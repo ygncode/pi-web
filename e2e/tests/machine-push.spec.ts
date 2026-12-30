@@ -29,15 +29,20 @@ test.describe("notifications from several machines", () => {
   let machines: TwoMachines | undefined;
   let push: PushService;
   let id: string; // the same session id on both machines
+  let second: string; // another one on the hub
 
   test.beforeEach(async ({}, testInfo) => {
     const cwd = realWorkingDir();
     id = `push-${randomUUID()}.jsonl`;
+    second = `push-${randomUUID()}.jsonl`;
     push = await PushService.start(`push-${testInfo.workerIndex}`);
     machines = await startTwoMachines(
       `push-${testInfo.workerIndex}`,
       {
-        hub: (dir) => seedSession(dir, id, cwd, "Session on the hub"),
+        hub: (dir) => {
+          seedSession(dir, id, cwd, "Session on the hub");
+          seedSession(dir, second, cwd, "Second session on the hub");
+        },
         remote: (dir) => seedSession(dir, id, cwd, "Session on the remote"),
       },
       { hub: push.env },
@@ -55,7 +60,7 @@ test.describe("notifications from several machines", () => {
   });
 
   // Playwright reaches the service worker in Chromium only.
-  test("a notification stays away only from the session on screen", async ({
+  test("one notification per machine counts the sessions that are not on screen", async ({
     page,
     context,
     browserName,
@@ -81,48 +86,76 @@ test.describe("notifications from several machines", () => {
     await page.evaluate(async () => void (await navigator.serviceWorker.ready));
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
 
+    // The headless browser refuses notifications, so this keeps them as it would.
+    await worker.evaluate(() => {
+      const { registration } = self as unknown as { registration: ServiceWorkerRegistration };
+      const byTag = new Map<string, Notification>();
+      registration.showNotification = async (title, options = {}) => {
+        const tag = options.tag!;
+        const close = () => void byTag.delete(tag);
+        byTag.set(tag, { title, ...options, close } as unknown as Notification);
+      };
+      registration.getNotifications = async ({ tag } = {}) =>
+        [...byTag.values()].filter((notification) => !tag || notification.tag === tag);
+    });
+    const shown = () =>
+      worker.evaluate(async () => {
+        const { registration } = self as unknown as { registration: ServiceWorkerRegistration };
+        return (await registration.getNotifications()).map(({ body }) => body).sort();
+      });
+
     /** Hands the next push to the service worker, as the browser would. */
     let handled = 0;
-    async function notificationsOfNextPush() {
+    async function notificationsAfterNextPush() {
       await expect.poll(() => push.received.length).toBe(handled + 1);
-      return worker.evaluate(async (payload) => {
+      await worker.evaluate(async (payload) => {
         const scope = self as unknown as {
-          registration: { showNotification: (title: string, options: { body: string }) => void };
           PushEvent: new (type: string, init: { data: string }) => Event;
         };
-        const shown: string[] = [];
-        scope.registration.showNotification = (_, { body }) => void shown.push(body);
         const event = new scope.PushEvent("push", { data: JSON.stringify(payload) });
         const work: Promise<unknown>[] = [];
         Object.assign(event, { waitUntil: (promise: Promise<unknown>) => work.push(promise) });
         self.dispatchEvent(event);
         await Promise.all(work);
-        return shown;
       }, push.received[handled++]);
+      return shown();
     }
 
     await expect(page.locator("#messages")).toContainText("Session on the hub");
     await startRun(hub, HUB_TOKEN, id, "one [[steps:1:500]]");
-    expect(await notificationsOfNextPush()).toEqual([]);
+    expect(await notificationsAfterNextPush()).toEqual([]);
     await expect.poll(sounds).toBe(1);
 
     await startRun(remote, REMOTE_TOKEN, id, "two [[steps:1:500]]");
-    expect(await notificationsOfNextPush()).toEqual([`Response ready on ${REMOTE_ID}`]);
+    expect(await notificationsAfterNextPush()).toEqual([`Response ready on ${REMOTE_ID}`]);
 
     // Inside the app, so for the service worker the page keeps its first address.
+    // Opening the session also takes its notification away.
     await page.evaluate((url) => history.pushState({}, "", url), `/m/${REMOTE_ID}/session?id=${id}`);
     await expect(page.locator("#messages")).toContainText("Session on the remote");
+    await expect.poll(shown).toEqual([]);
     await startRun(remote, REMOTE_TOKEN, id, "three [[steps:1:500]]");
-    expect(await notificationsOfNextPush()).toEqual([]);
-    await expect.poll(sounds).toBe(2);
-    await startRun(hub, HUB_TOKEN, id, "four [[steps:1:500]]");
-    expect(await notificationsOfNextPush()).toEqual(["Response ready"]);
+    expect(await notificationsAfterNextPush()).toEqual([]);
 
     await page.evaluate(() => history.pushState({}, "", "/settings"));
     await expect(page.locator(".settings-pane")).toBeAttached();
+    await startRun(hub, HUB_TOKEN, id, "four [[steps:1:500]]");
+    expect(await notificationsAfterNextPush()).toEqual(["Response ready"]);
     await startRun(hub, HUB_TOKEN, id, "five [[steps:1:500]]");
-    expect(await notificationsOfNextPush()).toEqual(["Response ready"]);
+    expect(await notificationsAfterNextPush()).toEqual(["Response ready"]);
+    await startRun(hub, HUB_TOKEN, second, "six [[steps:1:500]]");
+    expect(await notificationsAfterNextPush()).toEqual(["2 responses ready"]);
+    await startRun(remote, REMOTE_TOKEN, id, "seven [[steps:1:500]]");
+    expect(await notificationsAfterNextPush()).toEqual([
+      "2 responses ready",
+      `Response ready on ${REMOTE_ID}`,
+    ]);
+    // "one" and "three". The others ended within 30 seconds of a sound.
     expect(await sounds()).toBe(2);
+
+    await page.evaluate((url) => history.pushState({}, "", url), `/session?id=${id}`);
+    await expect(page.locator("#messages")).toContainText("Session on the hub");
+    await expect.poll(shown).toEqual(["Response ready", `Response ready on ${REMOTE_ID}`]);
   });
 
   test("a run that ends on a machine leads to its session there", async ({ page }) => {
@@ -130,6 +163,7 @@ test.describe("notifications from several machines", () => {
     const ready = {
       type: "session-done",
       machine: REMOTE_ID,
+      machineName: REMOTE_ID,
       url: `/m/${REMOTE_ID}/session?id=${id}`,
       title: "pi session",
       body: `Response ready on ${REMOTE_ID}`,

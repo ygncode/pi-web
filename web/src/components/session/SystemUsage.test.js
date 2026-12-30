@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { cleanup, render } from '@testing-library/svelte';
-import SystemUsage, { SYSTEM_USAGE_KEY } from './SystemUsage.svelte';
+import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
+import SystemUsage from './SystemUsage.svelte';
 
 const shown = () => document.querySelector('[data-system-usage]');
 const text = () => shown()?.textContent.replace(/\s+/g, ' ').trim();

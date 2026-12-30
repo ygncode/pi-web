@@ -16,8 +16,11 @@
 
   const SYSTEM_PROMPT_PREVIEW_LINES = 10;
 
+  // Counts of only the loaded part would be wrong, so they wait for the outline.
   const stats = $derived(
-    summarizeSessionStats(computeSessionStats(model.mergedEntries ?? model.entries)),
+    model.isOutlineMissing
+      ? null
+      : summarizeSessionStats(computeSessionStats(model.mergedEntries ?? model.entries)),
   );
   const sessionIdText = $derived(model.header?.id || 'unknown');
   const dateText = $derived(
@@ -114,19 +117,27 @@
       <span class="info-label">Date:</span><span class="info-value">{dateText}</span>
     </div>
     <div class="info-item">
-      <span class="info-label">Models:</span><span class="info-value">{stats.modelsText}</span>
+      <span class="info-label">Models:</span><span class="info-value"
+        >{stats?.modelsText ?? '…'}</span
+      >
     </div>
     <div class="info-item">
-      <span class="info-label">Messages:</span><span class="info-value">{stats.messagesText}</span>
+      <span class="info-label">Messages:</span><span class="info-value"
+        >{stats?.messagesText ?? '…'}</span
+      >
     </div>
     <div class="info-item">
-      <span class="info-label">Tool Calls:</span><span class="info-value">{stats.toolCalls}</span>
+      <span class="info-label">Tool Calls:</span><span class="info-value"
+        >{stats?.toolCalls ?? '…'}</span
+      >
     </div>
     <div class="info-item">
-      <span class="info-label">Tokens:</span><span class="info-value">{stats.tokensText}</span>
+      <span class="info-label">Tokens:</span><span class="info-value"
+        >{stats?.tokensText ?? '…'}</span
+      >
     </div>
     <div class="info-item">
-      <span class="info-label">Cost:</span><span class="info-value">{stats.costText}</span>
+      <span class="info-label">Cost:</span><span class="info-value">{stats?.costText ?? '…'}</span>
     </div>
   </div>
 </div>

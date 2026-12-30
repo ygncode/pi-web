@@ -79,14 +79,17 @@ export async function catchUpSessionReload({
   return reload();
 }
 
-// Fetches only what was appended since the loaded end. Resolves to the merged
-// payload (shaped like a full /api/session reply for the loaded range), or
-// null when the incremental assumption doesn't hold and a full reload is due.
+// Fetches only what was appended since the loaded end. Resolves to a function that
+// returns the merged payload (shaped like a full /api/session reply for the loaded
+// range). Either is null when the incremental assumption doesn't hold and a full
+// reload is due. Call it and update the model in one go: earlier entries or the
+// outline can land at any await in between, and would be lost.
 async function fetchIncrementalReload({ sessionId, machineId, fetchImpl, getLoaded }) {
   const requested = getLoaded();
   const cursor = liveCursor(requested);
   if (!cursor) return null;
-  const withOutline = Array.isArray(requested.outline);
+  // Also while the outline is still on its way: it may be there before the reply.
+  const withOutline = Array.isArray(requested.outline) || requested.from > 0;
   let data;
   try {
     const response = await fetchImpl(incrementalUrl(sessionId, cursor, { machineId, withOutline }));
@@ -97,14 +100,16 @@ async function fetchIncrementalReload({ sessionId, machineId, fetchImpl, getLoad
   }
   const plan = planIncrementalUpdate({ cursor, data, withOutline });
   if (!plan.ok) return null;
-  // Load earlier / click-to-load may have prepended entries while this was in
-  // flight; they never move the end. Merge onto what the page holds now, and
-  // only if that still ends where the request started.
-  const loaded = getLoaded();
-  const now = liveCursor(loaded);
-  if (!now || now.end !== cursor.end || now.hash !== cursor.hash) return null;
-  if (withOutline !== Array.isArray(loaded.outline)) return null;
-  return { ...data, ...mergeIncrementalUpdate(loaded, plan) };
+  return () => {
+    // Load earlier / click-to-load may have prepended entries while this was in
+    // flight; they never move the end. Merge onto what the page holds now, and
+    // only if that still ends where the request started.
+    const loaded = getLoaded();
+    const now = liveCursor(loaded);
+    if (!now || now.end !== cursor.end || now.hash !== cursor.hash) return null;
+    if (!withOutline && Array.isArray(loaded.outline)) return null;
+    return { ...data, ...mergeIncrementalUpdate(loaded, plan) };
+  };
 }
 
 export async function handleSessionReload({
@@ -132,20 +137,25 @@ export async function handleSessionReload({
   // False once the page is gone: a late reply must not touch the next one.
   isActive = () => true,
 } = {}) {
-  let data =
+  const merge =
     typeof getLoaded === 'function'
       ? await fetchIncrementalReload({ sessionId, machineId, fetchImpl, getLoaded })
       : null;
   if (!isActive()) return null;
+  let data = merge && merge();
   const incremental = data !== null;
   if (!data) {
     const response = await fetchImpl(
-      apiUrl('/api/session?id=' + encodeURIComponent(sessionId), machineId),
+      apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&images=later`, machineId),
     );
     // An error body has no entries; reconciling it would empty the page.
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     data = await response.json();
     if (!isActive()) return null;
+  }
+  // Entries that were loaded in front meanwhile are not news.
+  if (typeof getLoaded === 'function') {
+    for (const { id } of getLoaded().entries) if (id) entryState.seen.add(id);
   }
   const entries = data.entries || [];
   onReloaded({ ...data, entries });

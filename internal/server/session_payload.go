@@ -1,11 +1,19 @@
 package server
 
 import (
+	"encoding/base64"
 	"errors"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
+	"maps"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
+	"strings"
 )
 
 // browserEntries returns entries without the fields the browser never reads
@@ -75,6 +83,47 @@ func stripContentSignatures(content []any) ([]any, bool) {
 		out[i] = strippedBlock
 	}
 	return out, out != nil
+}
+
+// withoutResultImages replaces the data of pictures in tool results with their size.
+// They are most of a session's bytes, and the page shows them only inside an opened
+// step. Pictures in the user's own messages stay, and so does one whose size cannot
+// be read: the page reserves the room before the picture arrives.
+func withoutResultImages(entries []map[string]any) []map[string]any {
+	out := make([]map[string]any, len(entries))
+	for i, entry := range entries {
+		out[i] = entry
+		message, _ := entry["message"].(map[string]any)
+		content, _ := message["content"].([]any)
+		if message["role"] != "toolResult" || !slices.ContainsFunc(content, isImageBlock) {
+			continue
+		}
+		light := slices.Clone(content)
+		for j, item := range content {
+			if !isImageBlock(item) {
+				continue
+			}
+			block := item.(map[string]any)
+			data, _ := block["data"].(string)
+			size, _, err := image.DecodeConfig(base64.NewDecoder(base64.StdEncoding, strings.NewReader(data)))
+			if err == nil {
+				light[j] = map[string]any{
+					"type": "image", "mimeType": block["mimeType"],
+					"omitted": true, "width": size.Width, "height": size.Height,
+				}
+			}
+		}
+		out[i] = maps.Clone(entry)
+		lightMessage := maps.Clone(message)
+		lightMessage["content"] = light
+		out[i]["message"] = lightMessage
+	}
+	return out
+}
+
+func isImageBlock(item any) bool {
+	block, _ := item.(map[string]any)
+	return block["type"] == "image"
 }
 
 // handleApiSessionRaw serves the session file exactly as stored, so "Download

@@ -6,7 +6,7 @@ A schedule sends a prompt to pi at set times, for example every weekday at seven
 
 ## Create a schedule
 
-1. Open **Schedules** at the top of the page and choose **New schedule**.
+1. Choose **Schedules** in the session menu (**⋯**), then **New schedule**. Older pictures in these guides still show it at the top of the page.
 2. Give it a name, and write the instructions for pi.
 3. Choose the project folder. Without one, pi works in your home folder.
 4. Choose how often it runs, and the time zone.
@@ -30,7 +30,7 @@ To keep something from run to run, ask pi to write it to a file, and to read tha
 
 ## See what happened
 
-**Runs** on a schedule lists its runs, with a link to each session. If a run could not start, the reason is there too. With [notifications](phone.md#get-a-message-when-pi-is-done) turned on, you get one when a scheduled run has finished.
+**Runs** on a schedule lists its runs, with a link to each session. If a run could not start, the reason is there too. With [notifications](phone.md#get-a-message-when-pi-is-done) turned on, you get one when a scheduled run has finished, also while you use pi-web.
 
 ## Good to know
 

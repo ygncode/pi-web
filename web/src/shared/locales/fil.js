@@ -367,6 +367,34 @@ export default {
   'sidebar.scratchpad': 'Scratchpad',
   'sidebar.annotations': 'Mga Anotasyon',
   'sidebar.artifacts': 'Mga Artifact',
+
+  'projectFiles.title': 'Mga File',
+  'projectFiles.all': 'Lahat ng file',
+  'projectFiles.changes': 'Mga Pagbabago',
+  'projectFiles.changedFiles': 'Mga binagong file',
+  'projectFiles.root': 'Folder ng session',
+  'projectFiles.search': 'Maghanap ng mga pangalan at path ng file',
+  'projectFiles.results': 'Mga resulta ng paghahanap',
+  'projectFiles.ignored': 'Ipakita ang mga binabalewalang file',
+  'projectFiles.refresh': 'I-refresh ang mga file',
+  'projectFiles.review': 'Suriin ang diff',
+  'projectFiles.preview': 'Read-only na nilalaman ng file',
+  'projectFiles.loading': 'Nilo-load ang mga file…',
+  'projectFiles.limited':
+    'Ilang file lang ang ipinapakita. Magbukas ng folder o paliitin ang iyong paghahanap.',
+  'projectFiles.noMatches': 'Walang tumutugmang file.',
+  'projectFiles.emptyFolder': 'Walang maipapakitang file sa folder na ito.',
+  'projectFiles.emptyFile': 'Walang laman ang file na ito.',
+  'projectFiles.listError': 'Hindi mailista ang mga file. Subukang mag-refresh.',
+  'projectFiles.previewError': 'Hindi mabuksan ang file na ito. Maaaring nailipat o naalis na ito.',
+  'projectFiles.deleted':
+    'Na-delete ang file na ito. Suriin ang diff para makita kung ano ang inalis.',
+  'projectFiles.large': 'Hindi maaaring i-preview ang mga file na lampas sa 1 MiB.',
+  'projectFiles.binary': 'Hindi UTF-8 text ang file na ito at hindi ito maaaring i-preview.',
+  'projectFiles.sensitive':
+    'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
+  'projectFiles.modified': 'Binago',
+  'projectFiles.conflict': 'Salungatan',
   'sidebar.howArtifactsWork': 'Paano gumagana ang mga artifact',
   'sidebar.expandPanel': 'Palawakin ang panel',
   'sidebar.hidePanel': 'Itago ang panel',
@@ -725,7 +753,7 @@ export default {
   'settings.piDefault': 'sariling default ng pi',
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
-    'Sa ibaba ng kahon ng mensahe, para sa machine kung saan tumatakbo ang session. Nag-a-update bawat 2 segundo.',
+    'Nasa ibaba ng kahon ng mensahe para sa machine kung saan tumatakbo ang session, at nasa search palette at menu ng machine para sa bawat machine. Nag-a-update bawat 2 segundo.',
   'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
   'settings.touchFocusHint':
     'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
@@ -1123,6 +1151,14 @@ export default {
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'Handa na ang tugon',
+  'notification.responseMany': '{count} tugon ang handa na',
+  'notification.responseOnMachineOne': 'Handa na ang tugon sa {machine}',
+  'notification.responseOnMachineMany': '{count} tugon ang handa na sa {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'Naligaw ang pahinang ito',

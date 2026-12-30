@@ -11,8 +11,8 @@
 //     has typed a real search term (DeepQueryThreshold+ characters), so the
 //     expensive cross-tree scan never runs while the user is just browsing.
 //
-// Both skip heavy build/VCS directories, never follow symlinks (which bounds
-// traversal and keeps results inside cwd), and produce cwd-relative slash paths.
+// Both skip heavy build/VCS directories and resolve their starting folder
+// inside a project root. WalkScoped also skips traversing symlink entries.
 // WalkScoped is additionally capped on entries collected, entries scanned, and
 // recursion depth. Listing (filesystem) and Rank (pure scoring) are separate so
 // a caller can list once, cache it, and re-rank cheaply as the user types.
@@ -22,6 +22,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -96,33 +97,29 @@ func (o Options) withDefaults() Options {
 	return o
 }
 
-// resolveRoot validates cwd is a directory and returns the listing root
-// (cwd joined with the optional scope), ensuring the scope cannot escape cwd.
-func resolveRoot(cwd, scope string) (string, error) {
+// openScopedRoot anchors path resolution at cwd, including when an explicitly
+// scoped query arrives through a symlink. Missing scopes have no matches.
+func openScopedRoot(cwd, scope string) (*os.Root, error) {
 	if cwd == "" {
-		return "", ErrNotDir
+		return nil, ErrNotDir
 	}
-	if info, err := os.Stat(cwd); err != nil || !info.IsDir() {
-		return "", ErrNotDir
+	root, err := os.OpenRoot(cwd)
+	if err != nil {
+		return nil, ErrNotDir
 	}
 	if scope == "" {
-		return cwd, nil
+		return root, nil
 	}
-	root := filepath.Join(cwd, filepath.FromSlash(scope))
-	if !withinRoot(cwd, root) {
-		return "", ErrNotDir
+	defer root.Close()
+	name, err := filepath.Localize(scope)
+	if err != nil {
+		return nil, ErrNotDir
 	}
-	return root, nil
-}
-
-// relToCwd converts an absolute path under cwd to a cwd-relative slash path,
-// returning ok=false if it would escape cwd.
-func relToCwd(cwd, path string) (string, bool) {
-	rel, err := filepath.Rel(cwd, path)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return "", false
+	dir, err := root.OpenRoot(name)
+	if err != nil {
+		return nil, nil
 	}
-	return filepath.ToSlash(rel), true
+	return dir, nil
 }
 
 // TopLevel lists the immediate children (depth 1) of cwd/scope with paths
@@ -130,11 +127,12 @@ func relToCwd(cwd, path string) (string, bool) {
 // even on large trees. Heavy directories are omitted. A scope that points at a
 // missing path or a file yields an empty list rather than an error.
 func TopLevel(cwd, scope string) ([]Entry, error) {
-	root, err := resolveRoot(cwd, scope)
-	if err != nil {
-		return nil, err
+	root, err := openScopedRoot(cwd, scope)
+	if err != nil || root == nil {
+		return []Entry{}, err
 	}
-	dirents, err := os.ReadDir(root)
+	defer root.Close()
+	dirents, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		return []Entry{}, nil // scope points at a file or nothing to list
 	}
@@ -143,11 +141,7 @@ func TopLevel(cwd, scope string) ([]Entry, error) {
 		if d.IsDir() && skipDirs[d.Name()] {
 			continue
 		}
-		rel, ok := relToCwd(cwd, filepath.Join(root, d.Name()))
-		if !ok {
-			continue
-		}
-		out = append(out, Entry{Path: rel, IsDir: d.IsDir()})
+		out = append(out, Entry{Path: path.Join(scope, d.Name()), IsDir: d.IsDir()})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
 	return out, nil
@@ -159,22 +153,23 @@ func TopLevel(cwd, scope string) ([]Entry, error) {
 // hit. The result is suitable for caching and repeated Rank calls.
 func WalkScoped(cwd, scope string, opts Options) ([]Entry, error) {
 	opts = opts.withDefaults()
-	root, err := resolveRoot(cwd, scope)
-	if err != nil {
-		return nil, err
+	root, err := openScopedRoot(cwd, scope)
+	if err != nil || root == nil {
+		return []Entry{}, err
 	}
+	defer root.Close()
 
 	var out []Entry
 	scanned := 0
 
-	walkErr := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	walkErr := fs.WalkDir(root.FS(), ".", func(name string, d fs.DirEntry, err error) error {
 		if err != nil {
 			if d != nil && d.IsDir() {
 				return fs.SkipDir // unreadable subtree: skip it, don't abort
 			}
 			return nil
 		}
-		if path == root {
+		if name == "." {
 			return nil
 		}
 		if scanned >= opts.MaxScanned || len(out) >= opts.MaxEntries {
@@ -188,23 +183,13 @@ func WalkScoped(cwd, scope string, opts Options) ([]Entry, error) {
 
 		// Depth is measured from the walk root so a scoped walk isn't penalized
 		// for how deep the scope itself sits under cwd.
-		if rootRel, err := filepath.Rel(root, path); err == nil {
-			if strings.Count(filepath.ToSlash(rootRel), "/")+1 > opts.MaxDepth {
-				if d.IsDir() {
-					return fs.SkipDir
-				}
-				return nil
-			}
-		}
-
-		rel, ok := relToCwd(cwd, path)
-		if !ok {
+		if strings.Count(name, "/")+1 > opts.MaxDepth {
 			if d.IsDir() {
 				return fs.SkipDir
 			}
 			return nil
 		}
-		out = append(out, Entry{Path: rel, IsDir: d.IsDir()})
+		out = append(out, Entry{Path: path.Join(scope, name), IsDir: d.IsDir()})
 		return nil
 	})
 	if walkErr != nil && !errors.Is(walkErr, errBudgetExhausted) {
@@ -316,13 +301,4 @@ func scoreEntry(rel, term string, isDir bool) int {
 	default:
 		return 0
 	}
-}
-
-// withinRoot reports whether target is root itself or nested inside it.
-func withinRoot(root, target string) bool {
-	rel, err := filepath.Rel(root, target)
-	if err != nil {
-		return false
-	}
-	return rel == "." || !strings.HasPrefix(rel, "..")
 }

@@ -13,7 +13,8 @@ import { getSessionRuntime } from '../session-runtime-context.js';
 import { showActivityView } from './reading-position.js';
 import { sessionRuntime } from '../session-runtime.js';
 import { readTerminalSetting } from '../terminal/terminal-panel.svelte.js';
-import { loadEntries } from '../live/load-entries.js';
+import { loadEntries, loadOutline, loadTail } from '../live/load-entries.js';
+import { loadRest } from './load-rest.js';
 
 // First navigation of a freshly opened session. A deep link (?leafId / ?targetId)
 // into a long session may point at entries that are only outline stubs: load
@@ -33,20 +34,20 @@ export async function navigateInitially({
   const targetId = model.urlTargetId || null;
   // Only a link to an entry outside the loaded range loads anything: a plain
   // open (or a link into the loaded tail) keeps showing just the tail.
-  const linksOutsideLoaded = [model.urlLeafId, model.urlTargetId].some(
-    (id) => id && !model.byId.has(id),
-  );
-  const from = linksOutsideLoaded ? model.firstUnloadedIndex(leafId, targetId || leafId) : -1;
-  if (from >= 0 && from < model.from) {
+  const linksOutsideLoaded = () =>
+    [model.urlLeafId, model.urlTargetId].some((id) => id && !model.byId.has(id));
+  if (linksOutsideLoaded()) {
+    const page = { model, sessionId, machineId, fetchImpl };
     try {
-      await loadEntries({
-        model,
-        sessionId,
-        machineId,
-        from,
-        count: model.from - from,
-        fetchImpl,
-      });
+      if (model.from > model.tailFrom) await loadTail({ ...page, isDisposed });
+      if (linksOutsideLoaded()) {
+        // Only the outline tells where the entry is.
+        if (model.isOutlineMissing) await loadOutline(page);
+        const from = model.firstUnloadedIndex(leafId, targetId || leafId);
+        if (from >= 0 && from < model.from) {
+          await loadEntries({ ...page, from, count: model.from - from });
+        }
+      }
     } catch {
       if (isDisposed()) return;
       navigateTo(model.byId.has(leafId) ? leafId : model.entries.at(-1)?.id, 'bottom');
@@ -128,15 +129,14 @@ export function startSessionPageRuntime({
     ui.toggleController.reload();
     readTerminalSetting(windowImpl.localStorage);
   });
-  navigateInitially({
+  const opening = {
     model,
     sessionId,
     machineId,
-    navigateTo,
     fetchImpl: windowImpl.fetch?.bind(windowImpl),
     isDisposed: () => disposed,
-    keepScroll,
-  });
+  };
+  navigateInitially({ ...opening, navigateTo, keepScroll }).then(() => loadRest(opening));
 
   const disposeGlobals = setupSessionGlobals({ windowImpl, documentImpl, sessionId, machineId });
   const settingsEvents = createAppEvents({

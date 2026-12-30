@@ -46,9 +46,11 @@ Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux an
 ## What it does
 
 - **[Shows the answer first.](user-docs/en/follow-work.md)** Each run of agent work is one line. Open it to see every command, edit and thought.
-- **[Works on your phone.](user-docs/en/phone.md)** Add it to the home screen and get a notification when pi is done.
-- **[Lets you change course.](user-docs/en/chat.md)** Queue the next message or steer while pi works. Add images, files and commands.
-- **[Reviews code.](user-docs/en/review-changes.md)** Comment on lines of the diff, send the review to pi, then commit and open a pull request.
+- **[Works on your phone.](user-docs/en/phone.md)** Add it to the home screen and get a notification when pi is done, on any of your machines.
+- **[Lets you change course.](user-docs/en/chat.md)** Queue the next message or steer while pi works. Add images and files, or run a command with `!`.
+- **[Reviews code.](user-docs/en/review-changes.md)** Read the diff file by file and let a model explain it. Comment on lines, send the review to pi, then commit and open a pull request. Read the project's other files [beside the chat](user-docs/en/follow-work.md#look-through-the-files-of-a-project).
+- **[Has a terminal.](user-docs/en/browser-terminal.md)** Open a shell in the folder of a session, also on your phone.
+- **[Shows your app.](user-docs/en/preview.md)** Open a dev server on your computer from any of your devices.
 - **[Connects your computers.](user-docs/en/machines.md)** The sessions of all your machines in one sidebar.
 - **[Lets one session manage the others.](user-docs/en/manage-sessions.md)** Give it several jobs. It starts a session for each, checks the work and reports to you.
 - **[Runs on a schedule.](user-docs/en/schedules.md)** Send a prompt every morning, or by a cron expression.
@@ -58,11 +60,13 @@ Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux an
 
 ## Screenshots
 
-| Review the changes | All machines in one sidebar |
+Some pictures are from an earlier version and still show **Schedules** at the top of the page. It is in the session menu (**⋯**) now.
+
+| All machines in one sidebar | Files pi made |
 |---|---|
-| ![Two changed files side by side, with a comment on a line](user-docs/assets/media/diff-dark.webp) | ![The projects of two machines in one sidebar](user-docs/assets/media/machines-dark.webp) |
-| **Schedules** | **Files pi made** |
-| ![Three schedules with their next run](user-docs/assets/media/schedules-light.webp) | ![The preview of an HTML page that pi made](user-docs/assets/media/artifacts-light.webp) |
+| ![The projects of two machines in one sidebar](user-docs/assets/media/machines-dark.webp) | ![The preview of an HTML page that pi made](user-docs/assets/media/artifacts-light.webp) |
+
+![Three schedules with their next run](user-docs/assets/media/schedules-light.webp)
 
 ![pi-web on a phone: a chat, the steps of a run, and the list of projects](user-docs/assets/pi-web-mobile-screenshot.png)
 

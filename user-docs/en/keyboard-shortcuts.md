@@ -26,7 +26,8 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 | `⌘/` / `Ctrl+/` | Page-level | Show the keyboard shortcuts modal |
 | `⌘,` / `Ctrl+,` | Page-level | Open settings |
 | `⌘⇧L` / `Ctrl+Shift+L` | Page-level | Cycle to the next theme (Dark → Light → Nord → Dracula → Christmas 2026 → New Year 2027 → Custom → your own themes) |
-| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (scratchpad, annotations, artifacts) |
+| `⌘⇧N` / `Ctrl+Shift+N` | Page-level | Toggle the right sidebar (files, scratchpad, annotations, artifacts) |
+| `` Ctrl+` `` | Page-level | Show or hide the [terminal](browser-terminal.md). It is `Ctrl` on macOS too |
 
 > Some browsers keep `⌘T` and `⌘K` for themselves.
 
@@ -43,12 +44,13 @@ These work when focus is **not** in an input, textarea, or contenteditable eleme
 
 > `Ctrl+L` is `Ctrl` on macOS too; `⌘L` stays the browser's address bar.
 
-## Slash-command and @mention popups
+## Slash commands, @mentions and shell commands
 
 | Shortcut | Context | Action |
 |----------|---------|--------|
 | `/` | Start of the message | Open the prompt template / skill palette. `/compact` compacts the context; text after it tells pi what the summary should keep. `/reload` starts pi again for this session |
 | `@` | Anywhere in the message | Open file and folder autocomplete |
+| `!` / `!!` | Start of the message | [Run a shell command](chat.md#run-a-command-yourself). With `!!`, pi does not see the output |
 | `ArrowUp` / `ArrowDown` | Popup open | Navigate the list |
 | `Enter` / `Tab` | Popup open | Insert the highlighted item |
 | `Escape` | Popup open | Close the popup |
@@ -84,6 +86,8 @@ These work when focus is **not** in an input or text field. `t`, `o` and `p` wor
 | `⌘K` / `Ctrl+K` | Page-level | Open session list palette |
 | `ArrowUp` / `ArrowDown` | Session list palette | Navigate session results |
 | `Enter` | Session list palette | Open the selected (or first) session |
+| `⌘1` to `⌘9` / `Ctrl+1` to `Ctrl+9` | Session list palette | Switch to the [machine](machines.md) with that number. Hold `⌘` or `Ctrl` to see the numbers |
+| `⌘⇧K` / `Ctrl+Shift+K` | Session list palette | Add a machine, once you have added the first one in Settings |
 | `ArrowUp` / `ArrowDown` | Model selector popup | Navigate model list |
 | `Enter` | Model selector popup | Select highlighted model |
 | `ArrowUp` / `ArrowDown` | Fork modal | Navigate messages |

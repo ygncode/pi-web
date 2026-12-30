@@ -14,10 +14,12 @@ Most things are set on the Settings page. This page lists what is set outside of
 | `-host ADDRESS` | `127.0.0.1` | The address to listen on. Anything but this computer needs a token |
 | `-o` | | Opens the browser |
 | `-headless` | | Serves no web pages, only what [another pi-web](machines.md#turn-off-the-pages-of-a-machine) needs |
-| `-insecure` | | Allows another address without a token. **Dangerous**, for tests only |
+| `-insecure` | | Allows another address without a token. **Dangerous**, for tests only. Works only with IP addresses and [names of this computer](remote-access.md#your-local-network) |
 | `-version` | | Prints the version |
 
 Only one pi-web runs at a time. With `-host`, pi-web does not set up Tailscale.
+
+[Previews](preview.md) use the ports from 31420 to 31519. With another port for pi-web, they start 5 above it.
 
 ### Change the port
 
@@ -37,7 +39,7 @@ ExecStart=%h/.pi/agent/bin/pi-web -p 31500
 
 ## Environment file
 
-pi-web reads `~/.config/pi-web/env` when it starts at login, and passes the variables on to pi. Each line is `NAME=value`, without `export`:
+pi-web reads `~/.config/pi-web/env` when it starts at login, and passes the variables on to pi. The [terminal](browser-terminal.md) gets them too, except the token. Each line is `NAME=value`, without `export`:
 
 ```text
 PI_WEB_TOKEN=your-token
@@ -49,7 +51,7 @@ After a change, type `/pi-web restart` in pi. A pi-web that you start by hand on
 
 | Variable | What it does |
 |---|---|
-| `PI_WEB_TOKEN` | The access token. Without it pi-web answers only on this computer |
+| `PI_WEB_TOKEN` | The access token. Without it pi-web answers only on this computer, and refuses what comes through Tailscale or a proxy |
 | `PI_WEB_HEADLESS` | `1` is the same as `-headless` |
 | `PI_CODING_AGENT_DIR` | Where pi keeps its data, if not in `~/.pi/agent` |
 | `PATH` | Where to find `pi`, `git` and `gh`. The installer saves the one you had |
@@ -67,6 +69,8 @@ For the installer, `PI_WEB_INSTALL_DIR` sets the folder the program goes to.
 | `~/.pi/agent/pi-web.sqlite` | Settings, schedules, notes, annotations and queued messages |
 | `~/.pi/agent/pi-web/themes/` | Your themes |
 | `~/.pi/agent/pi-web/machines.json` | Your other machines and their tokens |
+| `~/.pi/agent/pi-web/session-key` | The key that keeps your browsers signed in. Without it, all have to sign in again |
+| `~/.pi/agent/pi-web/previews.json` | Your [previews](preview.md) |
 | `~/.pi/agent/pi-web/pi-web-state.json` | The port and address of the running pi-web |
 | `~/.pi/agent/bin/pi-web` | The program |
 | `~/.config/pi-web/env` | The variables above |
@@ -80,4 +84,8 @@ For a backup, copy `~/.pi/agent` and `~/.config/pi-web`. They contain your token
 | One image | 10 MB |
 | One message with its images | 32 MB |
 | Images waiting in the queue of a session | About 48 MB |
+| Unsent messages kept in a browser | The 50 newest, for up to 30 days |
+| Terminals open at once | 8 |
+| One file in the [Files tab](follow-work.md#look-through-the-files-of-a-project) | 1 MB of text |
+| One request to [explain a diff](review-changes.md#ask-for-an-explanation) | About 24 KB |
 | Idle pi process of a session | Ends after 10 minutes, and starts again with the next message |

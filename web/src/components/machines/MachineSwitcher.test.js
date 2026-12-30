@@ -13,6 +13,8 @@ import {
   resetMachineSessionsForTests,
 } from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
+import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
+import { setPageMachine } from '../../shared/view-machine.svelte.js';
 import { jsonResponse, pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -76,6 +78,8 @@ describe('MachineSwitcher', () => {
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/machines',
       '/m/pirc/api/session-index',
+      '/api/system-usage',
+      '/m/pirc/api/system-usage',
     ]);
   });
 
@@ -182,11 +186,13 @@ describe('MachineSwitcher', () => {
     expect(await fireEvent.click(option('pirc'))).toBe(false);
     expect(pushState).toHaveBeenLastCalledWith({}, '', '/m/pirc/');
 
+    setPageMachine('pirc'); // as the router does
     machineSessions('').open('hub-one');
     await tick();
     await fireEvent.click(button());
     await fireEvent.click(option(''));
     expect(pushState).toHaveBeenLastCalledWith({}, '', '/session?id=hub-one');
+    setPageMachine(null);
     pushState.mockRestore();
   });
 
@@ -228,5 +234,79 @@ describe('MachineSwitcher', () => {
     await fireEvent.click(option(''));
     expect(otherMachines.on).toBe(false);
     expect(button().textContent).toContain('mini');
+  });
+});
+
+describe('CPU and memory use in the machine menu', () => {
+  const machines = [
+    { ...pirc, id: 'pirc' },
+    { ...pirc, id: 'old' },
+    { ...pirc, id: 'off', status: 'offline' },
+  ];
+  const shown = (element) =>
+    element.querySelector('.machine-usage--known')?.textContent.replace(/\s+/g, ' ').trim();
+  const asked = () =>
+    fetch.mock.calls.map(([url]) => url).filter((url) => url.endsWith('/api/system-usage'));
+  const toggle = async () => {
+    await fireEvent.click(button());
+    await vi.advanceTimersByTimeAsync(0);
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    setMachines(machines);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        if (url === '/m/old/api/system-usage') return jsonResponse({ error: 'not found' }, 404);
+        if (url.endsWith('/api/system-usage'))
+          return jsonResponse({ cpuPercent: 7.4, memoryPercent: 58.6 });
+        return jsonResponse({ self: { name: 'mini' }, machines });
+      }),
+    );
+    render(MachineSwitcher);
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem(SYSTEM_USAGE_KEY);
+    vi.useRealTimers();
+  });
+
+  it('shows it for this and each ready machine, only while the menu is open', async () => {
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(asked()).toEqual([]);
+    await toggle();
+    expect(shown(option(''))).toBe('CPU 7% MEM 59%');
+    expect(shown(option('pirc'))).toBe('CPU 7% MEM 59%');
+    expect(q('[data-machine-all]').querySelector('.machine-usage')).toBeNull();
+    expect(option('off').querySelector('.machine-usage')).toBeNull();
+    expect(document.getElementById(option('').getAttribute('aria-describedby')).textContent).toBe(
+      'CPU and memory in use on mini: 7%, 59%',
+    );
+    await toggle();
+    const before = asked().length;
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(asked()).toHaveLength(before);
+  });
+
+  it('asks a machine that gives no numbers once, until it opens again', async () => {
+    const askedOld = () => asked().filter((url) => url.startsWith('/m/old/')).length;
+    await toggle();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(askedOld()).toBe(1);
+    expect(shown(option('old'))).toBeUndefined();
+    expect(option('old').textContent).toContain('Ready');
+    await toggle();
+    await toggle();
+    expect(askedOld()).toBe(2);
+  });
+
+  it('follows the setting', async () => {
+    localStorage.setItem(SYSTEM_USAGE_KEY, 'false');
+    await toggle();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(asked()).toEqual([]);
+    expect(option('pirc').textContent).toContain('Ready');
   });
 });

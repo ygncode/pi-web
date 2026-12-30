@@ -425,9 +425,9 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 			routes++
 			path := match[1]
 			reached.Store(false)
-			// POST, because GET serves pages from the hub and /events is GET-only.
+			// POST avoids requests that would serve pages on the hub.
 			method := http.MethodPost
-			if path == "/events" {
+			if path == "/events" || path == "/api/project-files" {
 				method = http.MethodGet
 			}
 			res, _ := do(t, browserRequest(t, t.Context(), method, hubSrv.URL+"/m/pirc"+path, nil))

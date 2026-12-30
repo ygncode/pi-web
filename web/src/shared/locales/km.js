@@ -361,6 +361,32 @@ export default {
   'sidebar.scratchpad': 'ក្រដាសព្រាង',
   'sidebar.annotations': 'ចំណារ',
   'sidebar.artifacts': 'អាទីហ្វាក់',
+
+  'projectFiles.title': 'ឯកសារ',
+  'projectFiles.all': 'ឯកសារទាំងអស់',
+  'projectFiles.changes': 'ការផ្លាស់ប្ដូរ',
+  'projectFiles.changedFiles': 'ឯកសារដែលបានផ្លាស់ប្ដូរ',
+  'projectFiles.root': 'ថតនៃសម័យ',
+  'projectFiles.search': 'ស្វែងរកឈ្មោះ និងផ្លូវឯកសារ',
+  'projectFiles.results': 'លទ្ធផលស្វែងរក',
+  'projectFiles.ignored': 'បង្ហាញឯកសារដែលមិនអើពើ',
+  'projectFiles.refresh': 'ផ្ទុកឯកសារឡើងវិញ',
+  'projectFiles.review': 'ពិនិត្យ diff',
+  'projectFiles.preview': 'ខ្លឹមសារឯកសារសម្រាប់អានតែប៉ុណ្ណោះ',
+  'projectFiles.loading': 'កំពុងផ្ទុកឯកសារ…',
+  'projectFiles.limited': 'បង្ហាញតែឯកសារមួយចំនួនប៉ុណ្ណោះ។ សូមបើកថតណាមួយ ឬបង្រួមការស្វែងរករបស់អ្នក។',
+  'projectFiles.noMatches': 'គ្មានឯកសារដែលត្រូវគ្នាទេ។',
+  'projectFiles.emptyFolder': 'គ្មានឯកសារត្រូវបង្ហាញក្នុងថតនេះទេ។',
+  'projectFiles.emptyFile': 'ឯកសារនេះទទេ។',
+  'projectFiles.listError': 'មិនអាចបង្ហាញបញ្ជីឯកសារបានទេ។ សូមសាកល្បងផ្ទុកឡើងវិញ។',
+  'projectFiles.previewError': 'មិនអាចបើកឯកសារនេះបានទេ។ វាអាចត្រូវបានផ្លាស់ទី ឬលុបចេញ។',
+  'projectFiles.deleted': 'ឯកសារនេះត្រូវបានលុប។ សូមពិនិត្យ diff ដើម្បីមើលអ្វីដែលត្រូវបានដកចេញ។',
+  'projectFiles.large': 'មិនអាចមើលឯកសារដែលធំជាង 1 MiB ជាមុនបានទេ។',
+  'projectFiles.binary': 'ឯកសារនេះមិនមែនជាអត្ថបទ UTF-8 ទេ ហើយមិនអាចមើលជាមុនបានឡើយ។',
+  'projectFiles.sensitive':
+    'ឯកសារនេះអាចមានព័ត៌មានសម្ងាត់សម្រាប់ចូលប្រើ ដូច្នេះខ្លឹមសាររបស់វាមិនត្រូវបានបង្ហាញទេ។',
+  'projectFiles.modified': 'បានកែប្រែ',
+  'projectFiles.conflict': 'ជម្លោះ',
   'sidebar.howArtifactsWork': 'របៀបដែលអាទីហ្វាក់ដំណើរការ',
   'sidebar.expandPanel': 'ពង្រីកផ្ទាំង',
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
@@ -707,7 +733,7 @@ export default {
   'settings.piDefault': 'លំនាំដើមរបស់ pi ផ្ទាល់',
   'settings.systemUsage': 'បង្ហាញការប្រើប្រាស់ CPU និងអង្គចងចាំ',
   'settings.systemUsageHint':
-    'នៅខាងក្រោមប្រអប់សារ សម្រាប់ម៉ាស៊ីនដែលសម័យកំពុងដំណើរការ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទីម្ដង។',
+    'នៅខាងក្រោមប្រអប់សារសម្រាប់ម៉ាស៊ីនដែលសេសសិនកំពុងដំណើរការ ហើយនៅក្នុងផ្ទាំងស្វែងរក និងម៉ឺនុយម៉ាស៊ីនសម្រាប់ម៉ាស៊ីននីមួយៗ។ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ 2 វិនាទី។',
   'settings.touchFocus': 'ផ្ដោតលើប្រអប់សារនៅលើទូរស័ព្ទ និងថេប្លេត',
   'settings.touchFocusHint':
     'ដាក់ទស្សន៍ទ្រនិចនៅទីនោះ ពេលអ្នកបើកវគ្គមួយ។ ពេលនោះក្ដារចុចអាចបាំងការជជែក។',
@@ -1099,6 +1125,14 @@ export default {
   'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
+
+  // ── Notifications of the device ──
+  // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
+  // always 2 or more; {machine} is a computer's name.
+  'notification.responseOne': 'ការឆ្លើយតបរួចរាល់ហើយ',
+  'notification.responseMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយ',
+  'notification.responseOnMachineOne': 'ការឆ្លើយតបរួចរាល់ហើយនៅលើ {machine}',
+  'notification.responseOnMachineMany': 'ការឆ្លើយតប {count} រួចរាល់ហើយនៅលើ {machine}',
 
   // ── Not found (404) ──
   'notFound.heading': 'ទំព័រនេះបានវង្វេងបាត់',

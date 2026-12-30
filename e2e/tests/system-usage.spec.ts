@@ -1,15 +1,21 @@
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
   addRemote,
+  api,
+  HUB_TOKEN,
   removeTwoMachines,
   seedSession,
   signIn,
   startTwoMachines,
   type TwoMachines,
 } from "../lib/machines";
+import { hold } from "../lib/hold";
+import { stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
 
-test.describe("CPU and memory beside btw", () => {
+test.use({ serviceWorkers: "block" });
+
+test.describe("CPU and memory in use", () => {
   let machines: TwoMachines;
   test.describe.configure({ timeout: 90_000 });
 
@@ -80,5 +86,63 @@ test.describe("CPU and memory beside btw", () => {
     await page.evaluate(() => fetch("/api/machine-info"));
     await expect(usage).toHaveCount(0);
     expect(asked).toEqual([]);
+  });
+
+  test("shows the other machines in the palette, and nothing moves", async ({ page }, testInfo) => {
+    const longName = "the-old-build-server-in-the-basement-behind-the-washing-machine";
+    const renamed = await api(machines.hub, HUB_TOKEN, "/api/machines", {
+      body: { id: "pirc", name: longName, url: machines.remote.baseURL },
+    });
+    expect(renamed.ok).toBe(true);
+    const held = await hold(
+      page,
+      (request) => new URL(request.url()).pathname === "/m/pirc/api/system-usage",
+    );
+    await page.goto(`${machines.hub.baseURL}/session?id=on-hub.jsonl`);
+    await expect(page.locator("#messages")).toContainText("Written on the hub");
+    const openPalette = () =>
+      page.evaluate(() =>
+        (window as unknown as { __piOpenSessionPalette: () => void }).__piOpenSessionPalette(),
+      );
+    await openPalette();
+    const row = page.locator('[data-palette-machine="pirc"]');
+    const numbers = row.locator(".machine-usage--known");
+    const status = row.locator(".machine-menu-status");
+    const places = async () => [
+      await row.boundingBox(),
+      await row.locator(".palette-result-title").boundingBox(),
+      await row.locator(".machine-status-slot").boundingBox(),
+    ];
+
+    await held.arrived;
+    await expect(status).toHaveText("Ready");
+    await expect(status).toHaveCSS("opacity", "1");
+    await expect(numbers).toHaveCount(0);
+    const before = await places();
+    await held.release();
+    await expect(numbers).toHaveText(/CPU \d+%\s+MEM \d+%/);
+    await expect(status).toHaveCSS("opacity", "0");
+    expect(await places()).toEqual(before);
+    // A long name gives way to the numbers.
+    const [box, name, end] = before;
+    expect(name!.x + name!.width).toBeLessThanOrEqual(end!.x);
+    expect(name!.width).toBeGreaterThan(100);
+    expect(end!.x + end!.width).toBeLessThanOrEqual(box!.x + box!.width);
+    await page.screenshot({ path: testInfo.outputPath("palette.png") });
+
+    const { command, touch } = await page.evaluate(() => ({
+      command: /mac/i.test(navigator.platform) ? "Meta" : "Control",
+      touch: matchMedia("(hover: none)").matches,
+    }));
+    await page.keyboard.down(command);
+    await expect(row.locator("kbd")).toBeVisible({ visible: !touch });
+    await expect(row.locator(".machine-usage")).toHaveCSS("opacity", touch ? "1" : "0");
+    expect(await places()).toEqual(before);
+    await page.keyboard.up(command);
+
+    await stopServerAndWait(machines.remote);
+    await expect(status).toHaveText("Offline");
+    await expect(row.locator(".machine-usage")).toHaveCount(0);
+    await expect(status).toHaveCSS("opacity", "1");
   });
 });

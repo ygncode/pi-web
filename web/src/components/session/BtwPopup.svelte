@@ -22,7 +22,13 @@
     setupBtwSessionEvents,
   } from './btw-events.js';
   import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
-  import { openDraft, returnDraft, startSend } from './chat/draft-store.js';
+  import {
+    holdBackSends,
+    openDraft,
+    returnDraft,
+    sendInTurn,
+    startSend,
+  } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
@@ -201,6 +207,7 @@
   }
 
   function cancel() {
+    holdBackSends(draftOwner());
     if (!sessionId) return;
     doFetch('/api/chat/cancel?id=' + encodeURIComponent(sessionId), { method: 'POST' })
       .then(() => setRunning(false))
@@ -262,10 +269,9 @@
       setRunning(true);
       const body = new window.FormData();
       body.set('message', message);
-      const resp = await doFetch('/api/chat?id=' + encodeURIComponent(targetId), {
-        method: 'POST',
-        body,
-      });
+      const resp = await sendInTurn(draftOwner(), () =>
+        doFetch('/api/chat?id=' + encodeURIComponent(targetId), { method: 'POST', body }),
+      );
       const data = await resp.json().catch(() => ({}));
       isRefused = isRefusal(resp, data);
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
@@ -275,9 +281,9 @@
         setRunning(false);
       }
       endSend();
-    } catch {
+    } catch (error) {
       const findSessionId = async () => targetId;
-      const mayHaveArrived = !!targetId && !isRefused;
+      const mayHaveArrived = !!targetId && !isRefused && !error.isHeldBack;
       if (mayHaveArrived && (await wasDelivered(sent, { machineId, findSessionId }))) {
         endSend();
         if (!disposed) loadTranscript();

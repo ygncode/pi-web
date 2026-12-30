@@ -60,6 +60,7 @@ pi-web/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
 │   ├── git/
+│   │   ├── command.go          # The only way pi-web runs git
 │   │   └── git.go              # git branch info, rename, PR URL detection
 │   ├── terminal/               # Shells for the browser, see terminal.md
 │   │   ├── terminal.go         # Manager and Terminal: start, list, end
@@ -91,6 +92,7 @@ pi-web/
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
+│   │   ├── project_files.go    # read-only Files listing, changes and preview
 │   │   ├── settings.go         # Server-backed user settings (/api/settings) + SPA shell helpers
 │   │   ├── machine_proxy.go    # /m/<id>/…: SPA shell for pages, proxy for data
 │   │   ├── machine_events.go   # /api/machines/events: every machine's __all__ events in one stream
@@ -324,7 +326,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/` | GET | `handleIndex` | Render the SPA shell with the id of the most recently active session (`newestSessionID`); the browser opens that one or the session last used on the device. Without an id it shows the first-session onboarding |
 | `/session` | GET | `handleSession` | Render SPA shell for the session route |
 | `/settings` | GET | `handleSettingsPage` | Render SPA shell for the settings route |
-| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, or `from`/`count` window; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
+| `/api/session` | GET | `handleApiSession` | JSON session data (full, `paginate=1` tail plus `outline` stubs when cut, `outline=later` for the shorter opening reply, or `from`/`count` window; `images=later` leaves out pictures of tool results; see [Large sessions](#large-sessions)). Entries omit `message.diagnostics` and content-block `thinkingSignature`/`textSignature`, which the browser never reads; the cached session and the stored file keep them |
 | `/api/session/raw` | GET | `handleApiSessionRaw` | The stored session file byte-for-byte (`application/x-ndjson`, attachment) — the live "Download JSONL" |
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
@@ -342,7 +344,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
-| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer; readings are shared between tabs |
+| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs |
 | `/api/metrics` | GET | `handleMetrics` | JSON snapshot: process + per-worker CPU/RSS (gopsutil); see `docs/dev/metrics-dashboard.md` |
 | `/api/debug/pprof/` | GET | `pprof.Index` (+ cmdline/profile/symbol/trace) | Go runtime profiler, auth-gated (`/api`-stripped before Index) |
 | `/events` | GET | `handleEvents` | SSE stream |
@@ -353,6 +355,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/label-session` | POST | `handleLabelSessionEntry` | Append a label to a session entry |
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
+| `/api/project-files` | GET | `handleProjectFiles` | Session-cwd directory (`dir`) or filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries in listings; `.git` and symlinks aren't browsable. Previews return plain UTF-8 text up to 1 MiB, or just metadata for other files. Results aren't cached by browsers or the hub. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files |
@@ -408,9 +411,28 @@ Sessions with more than `ui.LargeSessionThreshold` entries (default 200,
 `PI_WEB_LARGE_SESSION_THRESHOLD`) load only their last
 `ui.LargeSessionTailEntries` entries (default 150,
 `PI_WEB_LARGE_SESSION_TAIL_ENTRIES`) in full. This applies to
-`/api/session?paginate=1` and to the bootstrap embedded in the `/session` shell
-(`sessionBootstrap`), both through `paginatedEntries` in
+`/api/session?paginate=1`, through `paginatedEntries` in
 `internal/server/handlers.go`.
+
+The page itself opens with less: `paginate=1&outline=later` and the bootstrap embedded
+in the `/session` shell (`sessionBootstrap`) are the same reply, `openingResponse`. In
+a large session it has the last 40 entries, no outline, and `tailFrom`, where the
+tail above begins. The page then asks for the rest of the tail and for
+`outline=only`. All of it adds up to the `paginate=1` reply, which stays as it was
+for an older pi-web on another machine, `pi-web-ctl` and `message-delivery.js`.
+
+These follow-up requests carry `until=N&hash=H`: the page holds the file up to entry
+N, with that fingerprint. The server answers `{"reset": true}` when the file does not
+begin like that any more, so parts of two versions never end up in one conversation.
+
+Every reply with entries that begin after the first has `precedingId`: the entry in
+front of them, if a conversation began before it. The browser needs it to connect a
+resumed conversation (`stitchOrphanRoots`) while it has no outline.
+
+`images=later` replaces the data of pictures in tool results with `omitted: true` and
+their `width` and `height`. The browser fetches such an entry again without the
+parameter (`from=N&count=1`) when a picture is shown. Pictures in user messages, and
+pictures whose size cannot be read, are always sent.
 
 When that cut happens (`from > 0`) the response also carries `outline`: one stub
 per entry of the whole session, in file order (`len(outline) == total`), built by
@@ -594,6 +616,20 @@ Three signals are OR'd together to determine if a session is "running":
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.
+
+## Running git
+
+`git.Command` (`internal/git/command.go`) is the only way pi-web runs git, and `TestOnlyCommandRunsGit` fails for another one. A repository's own settings can name programs for git to start, and looking at a project must not start them.
+
+- **Always off:** the file system monitor, hooks, external diff programs, and fetching what a partial clone lacks. Submodules show as a changed commit, not as a diff of their own.
+- **Filters and `textconv`** decide what a diff shows, so the user's own (global and system settings) stay in force. Those of the repository, its worktree and its submodules are replaced by the user's filter of the same name, or by none.
+- **Settings are read in the folder where git then runs**, not in the top folder of its files: `core.worktree` can put those into another repository.
+- **Git LFS** works when it is installed for the user or for the repository with its usual commands. LFS extensions that a repository names turn LFS off for it.
+- A file under a repository's own filter is compared unfiltered, so it can show as changed when it is not.
+- Renaming a branch runs no hooks either.
+- At a time limit git ends with everything it started: it runs itself again for each submodule, and one can lead back to its project.
+- `gh pr view` runs git itself, but only to read settings and remotes.
+- **It needs git 2.26** (2020) for Diff and the list of changes: an older git cannot say which settings are the repository's own. These then fail instead of running something. The branch name still works.
 
 ## Default model
 
