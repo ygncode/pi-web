@@ -30,6 +30,7 @@ function open({ step = 'email', languages = ['en-US'], texts = { en, de }, scrip
     .replace(/\{\{[\s\S]*?\}\}/g, '');
   vi.stubGlobal('navigator', { languages });
   if (!scripts) return;
+  q('#token').form.remove(); // Go writes it only into pi-web's own page.
   q('#texts').textContent = JSON.stringify(texts);
   new Function('fetch', 'location', read('signin.js') + read('signin-website.js'))(
     async (url, { body }) => {
@@ -45,7 +46,7 @@ async function submit(step, value) {
   form.querySelector('input').value = value;
   form.dispatchEvent(new Event('submit', { cancelable: true }));
   await waitFor(() => expect(form.querySelector('button').disabled).toBe(false));
-  await new Promise((resolve) => setTimeout(resolve)); // The next step shows right after.
+  await new Promise((resolve) => setTimeout(resolve)); // What follows the answer.
 }
 
 beforeEach(() => {
