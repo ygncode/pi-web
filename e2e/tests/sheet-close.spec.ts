@@ -163,4 +163,22 @@ test.describe("closing a sheet", () => {
     await page.mouse.click(20, 200);
     await expect(sheet).toHaveCount(0);
   });
+
+  test("what is typed right after closing stays in the message box", async ({
+    page,
+    sessionsDir,
+  }, testInfo) => {
+    await openSession(page, sessionsDir, testInfo);
+    const sheet = await openFromMenu(page, "model-usage", "Usage");
+    if (await isMobileLayout(page)) await closeButton(sheet).click();
+    else await page.keyboard.press("Escape");
+    const composer = page.locator("#pi-chat-message");
+    await composer.focus();
+    // Longer than the sheet takes to slide away.
+    const message = "typed right after closing";
+    await page.keyboard.type(message, { delay: 40 });
+    await expect(sheet).toHaveCount(0);
+    await expect(composer).toHaveValue(message);
+    await expect(composer).toBeFocused();
+  });
 });
