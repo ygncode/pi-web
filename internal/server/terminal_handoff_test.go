@@ -265,15 +265,14 @@ func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 			root := t.TempDir()
 			path := writeSessionFile(t, root, "--tmp--project--", "session.jsonl")
 			sender := &fakeSender{sendCh: make(chan struct{}, 1)}
-			s, err := New(Deps{AgentDir: root, SessionsDir: root, ChatSender: sender, DisableBackgroundJobs: true})
+			// Activity counts for recentSessionActivityWindow only. The clock stands
+			// still so that a slow computer does not pass it before the check.
+			started := time.Now()
+			s, err := New(Deps{AgentDir: root, SessionsDir: root, ChatSender: sender, DisableBackgroundJobs: true, Now: func() time.Time { return started }})
 			if err != nil {
 				t.Fatalf("New: %v", err)
 			}
 			defer s.Shutdown()
-			// Activity counts for recentSessionActivityWindow only. The clock stands
-			// still so that a slow computer does not pass it before the check.
-			started := time.Now()
-			s.now = func() time.Time { return started }
 			// The session is already known to the watcher, as in a running server.
 			info, _ := os.Stat(path)
 			s.recordModTime("session.jsonl", info.ModTime(), info.Size())

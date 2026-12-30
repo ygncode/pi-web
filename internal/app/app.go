@@ -39,6 +39,12 @@ func Main(version string) {
 	if len(os.Args) > 1 && os.Args[1] == "remote" {
 		os.Exit(remote.Command(os.Args[2:], remoteAgentDirs(runtime.GOOS), os.Stdin, os.Stdout, os.Stderr))
 	}
+	if len(os.Args) > 1 && os.Args[1] == packageCommand {
+		os.Exit(runPackageCommand(os.Args[2:], version, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == watchCommand {
+		os.Exit(watchUpdate(os.Args[2:]))
+	}
 	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
 		if home, err := os.UserHomeDir(); err == nil {
 			loadEnvFile(home, os.Stderr)
@@ -54,8 +60,14 @@ func Main(version string) {
 	// pi-web without remote control refuses the unknown flag and exits, rather
 	// than starting a server as it would for "pi-web remote".
 	remoteProtocol := flag.Bool("remote-protocol", false, "print the protocol version of 'pi-web remote' and exit")
+	// Asked before "pi-web package", for the same reason.
+	packageAsked := flag.Bool("package-protocol", false, "print the protocol version of 'pi-web package' and exit")
 	flag.Parse()
 
+	if *packageAsked {
+		fmt.Println(packageProtocol)
+		os.Exit(0)
+	}
 	if *remoteProtocol {
 		fmt.Println(remote.ProtocolVersion)
 		os.Exit(0)
@@ -113,7 +125,12 @@ func Main(version string) {
 
 	var srv *server.Server
 	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
+		var ownerFile *os.File
+		if srv != nil {
+			ownerFile = srv.OwnerFile()
+		}
 		return rpc.NewPiWorkerWithStream(sessionPath, rpc.WorkerSinks{
+			OwnerFile: ownerFile,
 			Stream: func(preview rpc.StreamPreview) {
 				if srv != nil {
 					srv.BroadcastChatPreview(sessionID, preview)
@@ -134,6 +151,11 @@ func Main(version string) {
 					srv.BroadcastBash(sessionID, commands)
 				}
 			},
+			Copies: func(outcome workers.CopyOutcome, ids []int64) {
+				if srv != nil {
+					srv.SettleCopies(sessionID, outcome, ids)
+				}
+			},
 		})
 	})
 	var srvErr error
@@ -150,6 +172,9 @@ func Main(version string) {
 		TailscaleDNS:          tailscaleSelfDNS,
 		Updater:               versionChecker,
 		RunInstall:            runInstall,
+		InstallWatched:        installWatched,
+		CanInstallWatched:     canInstallWatched,
+		WatchedUpdateProblem:  watchedUpdateProblem,
 		RunRestart:            runRestart,
 		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,
@@ -227,7 +252,7 @@ func Main(version string) {
 		}
 	}
 
-	stateFilePath, stateFile, err := writeStateFile(agentDir, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
+	stateFilePath, stateFile, err := writeStateFile(agentDir, version, developmentMode, *headless, bindHost, *port, tailscaleServe, tailscaleURL)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
@@ -241,7 +266,32 @@ func Main(version string) {
 		_ = stateFile.Close()
 	}
 	defer releaseStateFile()
-	srv.ResumeMachineUpdate()
+	// Before any work: the queue and the schedules would start pi with an extension
+	// that may not belong to this program.
+	var updateProblem error
+	if !developmentMode {
+		restart, err := recoverExchanges(version, recoverClaimWait)
+		if restart {
+			fmt.Fprintln(os.Stderr, "update: went back to the version from before, starting it")
+			releaseStateFile()
+			_ = listener.Close()
+			err := startAgain(startedFrom)
+			fmt.Fprintf(os.Stderr, "update: %v\n", err)
+			os.Exit(1)
+		}
+		updateProblem = err
+	}
+	if !developmentMode {
+		if err := srv.EnableLocalCLI(); err != nil {
+			fmt.Fprintf(os.Stderr, "local pi-web-ctl access unavailable: %v\n", err)
+		}
+	}
+	if updateProblem == nil {
+		srv.StartBackgroundJobs()
+	} else {
+		fmt.Fprintf(os.Stderr, "update: %v. Schedules and waiting messages are paused until then.\n", updateProblem)
+	}
+	srv.ResumeMachineUpdate(updateProblem)
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {
 		fmt.Fprintf(os.Stderr, "previews: %v\n", err)
@@ -266,7 +316,8 @@ func Main(version string) {
 	warmModelsCache()
 
 	handler := server.CompressResponses(mux)
-	httpServer := newHTTPServer(addr, handler, srv.EndStreams)
+	check := newSelfCheck(handler)
+	httpServer := newHTTPServer(addr, check, srv.EndStreams)
 
 	// signal.NotifyContext would hide which signal arrived, and returning
 	// normally afterwards made a SIGTERM kill indistinguishable from a clean
@@ -308,6 +359,9 @@ func Main(version string) {
 		shutdownCode <- code
 	}()
 
+	if !developmentMode {
+		go finishCommitted(check, listener.Addr(), version)
+	}
 	serveErr := httpServer.Serve(listener)
 	if serveErr != nil && serveErr != http.ErrServerClosed {
 		fmt.Fprintf(os.Stderr, "server error: %v\n", serveErr)

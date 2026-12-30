@@ -290,9 +290,10 @@ describe('live events', () => {
 
     eventSource.onopen({ type: 'open' });
     expect(onReload).toHaveBeenCalledTimes(1);
-    expect(dispatched).toEqual(['pi-queue-event']);
+    const onOpen = ['pi-queue-event', 'pi-session-stream-open'];
+    expect(dispatched).toEqual(onOpen);
     finishReload();
-    await vi.waitFor(() => expect(dispatched).toEqual(['pi-queue-event', 'pi-session-reload']));
+    await vi.waitFor(() => expect(dispatched).toEqual([...onOpen, 'pi-session-reload']));
   });
 
   it('dispatches pi-session-reload window event on reload', () => {

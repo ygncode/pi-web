@@ -3,9 +3,18 @@
   import { getJSON } from '../../shared/api.js';
   import { icon, ChevronLeft, Folder, FileText, RefreshCw } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openDiff } from '../../session/session-modals.svelte.js';
+  import {
+    fileDraftKey,
+    listFileDrafts,
+    readFileDraft,
+    storeFileDraft,
+  } from '../../session/project-file-draft.js';
+  import ProjectFileEditor from './ProjectFileEditor.svelte';
+  import ProjectFileActions from './ProjectFileActions.svelte';
 
   let { sessionId, active = false } = $props();
   const machineId = viewMachine();
@@ -33,9 +42,31 @@
   let listingFailed = $state(false);
   let previewFailed = $state(false);
   let heading = $state(null);
+  let editButton = $state(null);
+  let draft = $state.raw(null);
+  let draftPaths = $state.raw([]);
+  let editing = $state(false);
+  let manageable = $state.raw(null);
+  let managing = $state.raw(null);
+  let manageButton = $state(null);
+  let inspectAgain = $state(0);
+  let actionNotice = $state.raw(null);
+  const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
+  const actionPath = $derived(
+    selected?.kind === 'deleted'
+      ? null
+      : (selected?.path ?? (mode === 'all' && !query.trim() ? folder || '.' : null)),
+  );
+  const actionUrl = $derived(
+    apiUrl(`/api/project-file-actions?${new URLSearchParams({ id: sessionId })}`, machineId),
+  );
+
+  function projectFilesUrl(params) {
+    return apiUrl(`/api/project-files?${new URLSearchParams(params)}`, machineId);
+  }
 
   function read(params, signal) {
-    return getJSON(apiUrl(`/api/project-files?${new URLSearchParams(params)}`, machineId), {
+    return getJSON(projectFilesUrl(params), {
       fetchImpl: (url, options) => fetch(url, { ...options, signal, cache: 'no-store' }),
     });
   }
@@ -73,6 +104,14 @@
   });
 
   $effect(() => {
+    draft = draftKey && readFileDraft(draftKey);
+  });
+
+  $effect(() => {
+    if (active && sessionId) draftPaths = listFileDrafts(machineId, sessionId);
+  });
+
+  $effect(() => {
     if (!active || !sessionId || !selected || selected.kind === 'deleted') return;
     reload;
     const params = { id: sessionId, file: selected.path };
@@ -81,11 +120,32 @@
     previewFailed = false;
     read(params, controller.signal).then(
       (data) => {
-        if (!controller.signal.aborted) preview = data;
+        if (controller.signal.aborted) return;
+        // The website cannot save (websiteMayChangeFiles in project_files.go), but
+        // machines before beta.56 send a revision for Edit all the same.
+        preview = isServiceMode() ? { ...data, revision: '' } : data;
       },
       () => {
         if (!controller.signal.aborted) previewFailed = true;
       },
+    );
+    return () => controller.abort();
+  });
+
+  $effect(() => {
+    manageable = null;
+    if (!active || !sessionId || !actionPath) return;
+    reload;
+    inspectAgain;
+    const controller = new AbortController();
+    getJSON(`${actionUrl}&${new URLSearchParams({ path: actionPath })}`, {
+      fetchImpl: (url, options) =>
+        fetch(url, { ...options, signal: controller.signal, cache: 'no-store' }),
+    }).then(
+      (entry) => {
+        if (!controller.signal.aborted) manageable = entry;
+      },
+      () => {},
     );
     return () => controller.abort();
   });
@@ -99,8 +159,46 @@
     if (entry.isDir) {
       query = '';
       folder = entry.path;
-    } else selected = entry;
+    } else {
+      preview = null;
+      previewFailed = false;
+      selected = entry;
+    }
     focusHeading();
+  }
+
+  function openEditor() {
+    if (draft && preview?.kind === 'text' && draft.text === (preview.content ?? '')) {
+      storeFileDraft(draftKey, null);
+      draft = null;
+    }
+    editing = true;
+  }
+
+  async function closeEditor() {
+    editing = false;
+    draft = readFileDraft(draftKey);
+    draftPaths = listFileDrafts(machineId, sessionId);
+    await tick();
+    (editButton ?? heading)?.focus();
+  }
+
+  async function closeActions() {
+    managing = null;
+    await tick();
+    (manageButton ?? heading)?.focus();
+    inspectAgain++;
+  }
+
+  function appliedAction(action, entry) {
+    actionNotice = { key: `projectFiles.action-${action}`, path: entry.path };
+    if (action === 'delete') {
+      if (selected) selected = null;
+      else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
+    } else {
+      openEntry(entry);
+    }
+    reload++;
   }
 
   function goBack() {
@@ -112,7 +210,23 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
+{#snippet manage()}
+  {#if manageable?.path === actionPath}
+    <button
+      type="button"
+      class="project-files-action"
+      bind:this={manageButton}
+      onclick={() => (managing = manageable)}>{t('projectFiles.manage')}</button
+    >
+  {/if}
+{/snippet}
+
 <div class="project-files">
+  {#if actionNotice}
+    <p class="project-files-status" role="status">
+      {t(actionNotice.key, { path: actionNotice.path })}
+    </p>
+  {/if}
   {#if selected}
     <div class="project-files-bar">
       <button
@@ -122,6 +236,15 @@
         onclick={goBack}>{@html icon(ChevronLeft)}</button
       >
       <h3 tabindex="-1" bind:this={heading}>{selected.path}</h3>
+      {#if preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted'))}
+        <button
+          type="button"
+          class="project-files-action"
+          bind:this={editButton}
+          onclick={openEditor}>{t(draft ? 'projectFiles.resumeEdit' : 'projectFiles.edit')}</button
+        >
+      {/if}
+      {@render manage()}
       {#if selected.kind !== 'deleted'}
         <button
           type="button"
@@ -199,6 +322,7 @@
             ? t('projectFiles.results')
             : folder || t('projectFiles.root')}
       </h3>
+      {@render manage()}
       {#if mode === 'changes' && listing?.isRepo}
         <button type="button" class="project-files-action" onclick={() => openDiff({ sessionId })}
           >{t('projectFiles.review')}</button
@@ -206,6 +330,20 @@
       {/if}
     </div>
     <div class="project-files-entries">
+      {#if mode === 'all' && !query.trim() && !folder && draftPaths.length}
+        <div class="project-files-bar"><h3>{t('projectFiles.drafts')}</h3></div>
+        <ul>
+          {#each draftPaths as path (path)}
+            <li>
+              <button type="button" class="project-files-entry" onclick={() => openEntry({ path })}>
+                {@html icon(FileText, { size: 15 })}
+                <span class="project-files-path">{path}</span>
+                <span class="project-files-kind">{t('projectFiles.unsavedDraft')}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
       {#if listingFailed}
         <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
       {:else if !listing}
@@ -245,3 +383,27 @@
     </div>
   {/if}
 </div>
+
+{#if selected && editing}
+  <ProjectFileEditor
+    path={selected.path}
+    url={projectFilesUrl({ id: sessionId, file: selected.path })}
+    initial={preview}
+    {draft}
+    {draftKey}
+    onSaved={(saved) => (preview = saved)}
+    onClose={closeEditor}
+  />
+{/if}
+
+{#if managing}
+  <ProjectFileActions
+    entry={managing}
+    url={actionUrl}
+    hasDraft={draftPaths.some(
+      (path) => path === managing.path || path.startsWith(`${managing.path}/`),
+    )}
+    onDone={appliedAction}
+    onClose={closeActions}
+  />
+{/if}

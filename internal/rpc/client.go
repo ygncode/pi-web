@@ -18,6 +18,8 @@ type response struct {
 	Error   string          `json:"error"`
 	// failure is why pi can no longer answer. It is not from pi.
 	failure error
+	// settledRuns is how many runs were over when it came.
+	settledRuns int
 }
 
 // refusal is the error of a response without success.
@@ -69,6 +71,12 @@ func BuildGetStateCommand(id string) map[string]any {
 
 func BuildAbortCommand(id string) map[string]any {
 	return map[string]any{"id": id, "type": "abort"}
+}
+
+// BuildClearQueueCommand takes the messages that wait for the current response
+// away from pi and returns them. pi knows it since 0.84.4.
+func BuildClearQueueCommand(id string) map[string]any {
+	return map[string]any{"id": id, "type": "clear_queue"}
 }
 
 // BuildCompactCommand asks pi to compact the session. It is its own command:

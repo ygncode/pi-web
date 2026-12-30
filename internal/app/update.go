@@ -67,9 +67,9 @@ func cleanupStaleNPMTemps() {
 	}
 }
 
-// runInstall installs the latest pi-web package via the `pi` CLI, and the program
-// of the same version. It succeeds only if the program is there: npm 12 blocks
-// the package's install script by default, and `pi install` still succeeds.
+// runInstall installs the latest pi-web package and the program of the same
+// version. It succeeds only if the program is there: npm 12 blocks the package's
+// install script by default, and `pi install` still succeeds.
 func runInstall(ctx context.Context) error {
 	program, err := programPath()
 	if err != nil {
@@ -78,10 +78,22 @@ func runInstall(ctx context.Context) error {
 	if !sameFile(startedFrom, program) {
 		return fmt.Errorf("this pi-web runs from %s, but an update installs to %s; update it the way it was installed", startedFrom, program)
 	}
+	checked, err := canCheckUpdates()
+	if err != nil {
+		return err
+	}
+	if checked {
+		return installChecked(ctx, program)
+	}
 	return installProgram(ctx, program)
 }
 
+// installProgram is the update without the checks of installChecked, for where
+// canCheckUpdates is false.
 func installProgram(ctx context.Context, program string) error {
+	if err := settleUpdates(""); err != nil {
+		return err
+	}
 	cleanupStaleNPMTemps()
 	if err := runCaptured(installCmd(ctx)); err != nil {
 		return err
@@ -187,16 +199,9 @@ func readJSON(path string, into any) error {
 // there is no service manager: the detached helper waits for this process to
 // exit (the fallback timer guarantees that) and then starts the new binary.
 func runRestart() error {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "darwin":
-		cmd = exec.Command("sh", "-lc", darwinRestartScript)
-	case "linux":
-		cmd = exec.Command("systemctl", "--user", "restart", "pi-web.service")
-	case "windows":
-		cmd = exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", windowsRestartScript())
-	default:
-		return fmt.Errorf("restart is not supported on %s", runtime.GOOS)
+	cmd, err := restartCommand(runtime.GOOS, os.Getpid())
+	if err != nil {
+		return err
 	}
 	detachSession(cmd)
 	cmd.Stdout = os.Stderr
@@ -207,6 +212,37 @@ func runRestart() error {
 	// If the service manager doesn't kill us (e.g. it already booted a fresh
 	// instance), exit so the old process doesn't linger holding the port.
 	time.AfterFunc(5*time.Second, func() { os.Exit(0) })
+	return nil
+}
+
+// restartCommand restarts the service that runs pid. When none does it is pi-web's
+// own, unless that runs another pi-web.
+func restartCommand(goos string, pid int) (*exec.Cmd, error) {
+	service, err := serviceOf(goos, pid)
+	if service == "" && len(serviceNames[goos]) > 0 {
+		service = serviceNames[goos][0]
+		ctx, cancel := context.WithTimeout(context.Background(), serviceQueryTimeout)
+		defer cancel()
+		if err == nil && servicePID(ctx, goos, service) != 0 {
+			return nil, fmt.Errorf("%s runs another pi-web; restart this one the way it was started", service)
+		}
+	}
+	if goos == "windows" {
+		return exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", windowsRestartScript()), nil
+	}
+	if cmd := serviceRestartCommand(goos, service); cmd != nil {
+		return cmd, nil
+	}
+	return nil, fmt.Errorf("restart is not supported on %s", goos)
+}
+
+func serviceRestartCommand(goos, service string) *exec.Cmd {
+	switch goos {
+	case "darwin":
+		return exec.Command("sh", "-lc", "label="+service+"\n"+darwinRestartScript)
+	case "linux":
+		return exec.Command("systemctl", "--user", "restart", service)
+	}
 	return nil
 }
 
@@ -228,7 +264,8 @@ func windowsRestartScript() string {
 // darwinRestartScript is the same as in the extension's `/pi-web restart`: load
 // the launchd job again and start it. pi-web reads ~/.config/pi-web/env itself
 // (see loadEnvFile), so the script only removes copies that older versions made.
-const darwinRestartScript = `plist="$HOME/Library/LaunchAgents/com.pi-web.plist"
+// $label is the service.
+const darwinRestartScript = `plist="$HOME/Library/LaunchAgents/$label.plist"
 if [ ! -f "$plist" ]; then exit 127; fi
 /usr/libexec/PlistBuddy -c "Delete :EnvironmentVariables:PI_WEB_HEADLESS" "$plist" 2>/dev/null || true
 if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
@@ -237,4 +274,4 @@ if grep -q '^PI_WEB_TOKEN=.' "$HOME/.config/pi-web/env" 2>/dev/null; then
 fi
 launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || launchctl load "$plist"
-launchctl kickstart -k "gui/$(id -u)/com.pi-web" 2>/dev/null || launchctl start com.pi-web`
+launchctl kickstart -k "gui/$(id -u)/$label" 2>/dev/null || launchctl start "$label"`

@@ -168,3 +168,38 @@ func TestPuttingASessionAwayClosesItsPreviews(t *testing.T) {
 		})
 	}
 }
+
+func TestShowingAPreviewTellsThePagesOfItsSession(t *testing.T) {
+	s := newTestServer(t)
+	s.SetPreviews(previewManager(t))
+	mux := http.NewServeMux()
+	s.Register(mux)
+	const local = "127.0.0.1:31415"
+	client := s.addClient(globalSessID)
+	shown := func() (found string) {
+		for {
+			select {
+			case msg := <-client.ch:
+				if strings.Contains(msg, "show-preview") {
+					found = msg
+				}
+			default:
+				return found
+			}
+		}
+	}
+	const open = `{"action":"open","appPort":5173,"sessionId":"a.jsonl","path":"/trails"`
+	callPreviews(t, mux, local, open+`,"show":true}`)
+	if msg := shown(); msg != "" {
+		t.Fatalf("while off: %q", msg)
+	}
+	callPreviews(t, mux, local, `{"action":"switch","on":true}`)
+	callPreviews(t, mux, local, open+"}")
+	if msg := shown(); msg != "" {
+		t.Fatalf("opened by the user: %q", msg)
+	}
+	callPreviews(t, mux, local, open+`,"show":true}`)
+	if msg := shown(); !strings.Contains(msg, `"sessionId":"a.jsonl"`) || !strings.Contains(msg, `"path":"/trails"`) {
+		t.Fatalf("msg = %q", msg)
+	}
+}

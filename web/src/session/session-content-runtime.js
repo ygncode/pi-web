@@ -118,6 +118,7 @@ export function wireSessionContentRuntime({
           })
           .then(async (res) => {
             const data = await res.json().catch(() => ({}));
+            if (data.reason === 'running') throw new Error(t('session.labelBlocked'));
             if (!res.ok || data.error) throw new Error(data.error || t('session.labelSaveFailed'));
             if (label) model.labelMap.set(id, label);
             else model.labelMap.delete(id);

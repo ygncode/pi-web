@@ -94,9 +94,55 @@ jobs:
           name: pi-web-${{ matrix.goos }}-${{ matrix.goarch }}
           path: pi-web-${{ matrix.goos }}-${{ matrix.goarch }}*
 
+  # The same as in the npm job, before anything is public.
+  package:
+    name: Check the npm package
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Write their checksums into the package
+        run: scripts/write-checksums.sh "$RUNNER_TEMP/programs"
+
+  # Last before anything is public. When it stops the release, "Re-run failed jobs" goes on
+  # from here once CI is green, with the programs already built.
+  tested:
+    name: Check that the code is tested
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Look for a green full CI run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-tested.mjs
+
   release:
     name: Create GitHub Release
-    needs: build
+    needs: tested
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -138,6 +184,20 @@ jobs:
             echo "package.json version ($package_version) does not match tag ($tag_version)"
             exit 1
           fi
+
+      # The installer in the package checks the program it downloads with these.
+      # From the build, not from the release, which can be changed later.
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Write their checksums into the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/write-checksums.sh "$RUNNER_TEMP/programs" "$GITHUB_REF_NAME"
 
       - name: Publish to npm
         run: |

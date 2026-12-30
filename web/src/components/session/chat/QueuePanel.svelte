@@ -19,6 +19,10 @@
   const visible = $derived(!store.isEmpty);
   const queuedCount = $derived(store.queuedCount);
   const steerCount = $derived(store.steerCount);
+  // Messages that Stop took back never leave by themselves.
+  const onlyStopped = $derived(
+    queuedCount > 0 && store.items.every((item) => item.kind !== 'queued' || item.stopped),
+  );
 
   const statusLabel = $derived(
     store.paused ? t('composer.queuePaused') : t('composer.queueActive'),
@@ -51,8 +55,15 @@
     store.actions.pause?.();
   }
 
+  // The row the user went to himself, by key or click.
+  let chosenId = null;
+  function rememberChoice() {
+    chosenId = store.focusedItem()?.id ?? null;
+  }
+
   function onItemClick(index) {
     store.setFocusIndex(index);
+    rememberChoice();
   }
 
   function onDelete(item) {
@@ -112,12 +123,14 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       store.focusDown();
+      rememberChoice();
       return;
     }
     if (key === 'ArrowUp') {
       event.preventDefault();
       event.stopImmediatePropagation();
       store.focusUp();
+      rememberChoice();
       return;
     }
     if (key === 'Escape') {
@@ -161,6 +174,9 @@
       store.setFocusIndex(0);
     }
     lastItemCount = count;
+    // Enter would send it and Backspace delete it, for a user who only sees the box.
+    const focused = store.focusedItem();
+    if (focused?.stopped && focused.id !== chosenId) store.setFocusIndex(-1);
   });
 
   onMount(() => {
@@ -182,7 +198,7 @@
       <div class="pi-queue-status">
         <span class="pi-queue-status-label">{statusLabel}</span>
         {#if countLabel}<span class="pi-queue-status-count"> · {countLabel}</span>{/if}
-        {#if store.persistsLocally}
+        {#if store.persistsLocally && !onlyStopped}
           <span
             class="pi-queue-status-saved"
             title={t('composer.queueSavedLocallyHint')}
@@ -202,7 +218,7 @@
           >
             {@html icon(Play, { size: 13 })}<span>{t('composer.resume')}</span>
           </button>
-        {:else}
+        {:else if !onlyStopped}
           <button
             type="button"
             class="pi-queue-toggle"
@@ -238,7 +254,11 @@
           <span class="pi-queue-item-icon" aria-hidden="true">
             {@html icon(item.kind === 'steer' ? CornerDownRight : Layers, { size: 12 })}
           </span>
-          <span class="pi-queue-item-text">{chipText(item)}</span>
+          <span class="pi-queue-item-text"
+            >{chipText(item)}{#if item.unsure}<small class="pi-queue-item-warning"
+                >{t('command.mayHaveRun')}</small
+              >{/if}</span
+          >
           {#if item.imageCount > 0}
             <span
               class="pi-queue-item-images"
@@ -250,6 +270,8 @@
           {/if}
           {#if item.kind === 'steer'}
             <span class="pi-queue-item-tag">{t('composer.steerTag')}</span>
+          {:else if item.stopped}
+            <span class="pi-queue-item-tag">{t('command.stopped')}</span>
           {/if}
           {#if item.kind === 'queued'}
             <button

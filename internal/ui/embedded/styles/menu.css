@@ -678,6 +678,36 @@ body.version-modal-open { overflow: hidden; }
     color: var(--text-soft, #b7bbc4);
 }
 
+.confirm-dialog-hint {
+    margin: 16px 0 8px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-soft, #b7bbc4);
+}
+
+.confirm-dialog-choices {
+    display: grid;
+    gap: 4px;
+    margin-top: 16px;
+}
+
+.confirm-dialog-choices label {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.confirm-dialog-choices input {
+    flex: none;
+    margin: 0;
+    accent-color: var(--accent, #9cc7c0);
+}
+
 /* 16px: iOS zooms in on a focused field with smaller text. */
 .confirm-dialog-input {
     width: 100%;

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, tick } from 'svelte';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import FullScreenSheet from './FullScreenSheet.svelte';
@@ -86,4 +86,61 @@ it('stays open while it is locked, also on the back gesture', async () => {
   await fireEvent.keyDown(document, { key: 'Escape' });
   await waitFor(() => expect(panel.classList.contains('open')).toBe(false));
   await waitFor(() => expect(window.history.state.__piSheet).toBeUndefined());
+});
+
+describe('the focus after closing', () => {
+  let before, field;
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    before = document.body.appendChild(document.createElement('button'));
+    field = document.body.appendChild(document.createElement('textarea'));
+    before.focus();
+  });
+  afterEach(() => {
+    before.remove();
+    field.remove();
+    vi.useRealTimers();
+  });
+
+  async function openThenClose(onClose) {
+    const children = createRawSnippet(() => ({ render: () => '<p>Text</p>' }));
+    const props = { open: true, title: 'Sheet', children, onClose };
+    const { rerender } = render(FullScreenSheet, props);
+    await tick();
+    await tick();
+    frames[0]();
+    expect(document.activeElement.getAttribute('role')).toBe('dialog');
+    return { close: () => rerender({ ...props, open: false }) };
+  }
+
+  it('goes back at once, so that nothing typed is lost', async () => {
+    const { close } = await openThenClose();
+    await close();
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('stays where the user put it while the sheet slides away', async () => {
+    const { close } = await openThenClose();
+    await close();
+    field.focus();
+    vi.advanceTimersByTime(1000);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('stays where the page put it, before or while closing', async () => {
+    const first = await openThenClose();
+    field.focus();
+    await first.close();
+    vi.advanceTimersByTime(1000);
+    expect(document.activeElement).toBe(field);
+    cleanup();
+    frames = [];
+    before.focus();
+
+    const second = await openThenClose(() => field.focus());
+    await second.close();
+    vi.advanceTimersByTime(1000);
+    expect(document.activeElement).toBe(field);
+  });
 });

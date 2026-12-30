@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 from pathlib import Path
@@ -151,6 +152,29 @@ class TestClientRequest(unittest.TestCase):
         self.assertNotIn("token=", req.full_url)
         sent = {k.lower(): v for k, v in req.header_items()}
         self.assertEqual(sent.get("x-pi-token"), "s3cret")
+
+    def test_proof_sent_only_for_a_local_cli_request(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=None):
+            captured.append({k.lower(): v for k, v in req.header_items()})
+            return FakeResponse("{}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PI_CODING_AGENT_DIR": tmp}
+            key_file = pi_web.state_path(env=env).with_name("local-cli-key")
+            key_file.parent.mkdir()
+            key_file.write_text("a" * 64)
+            client = pi_web.Client(env=env, urlopen=fake_urlopen)
+            client.request("GET", "/api/ui/machines", local_cli=True)
+            client.request("GET", "/api/ui/machines")
+            client.base_url = "http://127.0.0.1:31415@other.test"
+            with self.assertRaises(pi_web.CtlError):
+                client.request("GET", "/api/ui/machines", local_cli=True)
+
+        self.assertTrue(captured[0].get("x-pi-local-cli") == "a" * 64)
+        self.assertNotIn("x-pi-local-cli", captured[1])
+        self.assertEqual(len(captured), 2)
 
     def test_health_failure_message(self):
         def fake_urlopen(req, timeout=None):
@@ -994,6 +1018,107 @@ class TestMachines(MachinesTestCase):
         self.routes[("POST", "/api/machines/test")] = {"status": "ready", "version": "2.0", "hostname": "pirc"}
         self.assertEqual(self.ok("machine", "test", "pirc")["status"], "ready")
         self.assertEqual(json.loads(self.calls[1][2]), {"url": "https://pirc.x.ts.net", "token": ""})
+
+    USAGE = {
+        "cpuPercent": 12.345,
+        "memoryPercent": 50.0,
+        "memoryUsedBytes": 8 * 2**30,
+        "memoryTotalBytes": 16 * 2**30,
+        "diskFreeBytes": 100 * 2**30,
+        "diskTotalBytes": 500 * 2**30,
+    }
+    SHOWN = {
+        "cpuPercent": 12.3,
+        "memoryPercent": 50.0,
+        "memoryUsedGiB": 8.0,
+        "memoryTotalGiB": 16.0,
+        "diskFreeGiB": 100.0,
+        "diskTotalGiB": 500.0,
+    }
+
+    def test_usage_of_one_machine(self):
+        self.routes[("GET", "/api/machine-info")] = {"hostname": "mini"}
+        self.routes[("GET", "/api/system-usage")] = self.USAGE
+        self.routes[("GET", "/m/pirc/api/system-usage")] = {**self.USAGE, "cpuPercent": 0}
+        for argv in ([], ["this"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.ok("machine", "usage", *argv), {"machines": [{"machine": "mini", **self.SHOWN}]})
+                # Not the list of machines: the server looks for all of them first.
+                self.assertEqual(self.paths(), ["/api/machine-info", "/api/system-usage"])
+        got = self.ok("machine", "usage", "Pi RC")
+        self.assertEqual(got, {"machines": [{"machine": "Pi RC", **self.SHOWN, "cpuPercent": 0}]})
+        self.assertIn("laptop is offline", self.refused("machine", "usage", "laptop"))
+        self.assertIn("unknown machine 'nope'", self.refused("machine", "usage", "nope"))
+
+    def test_usage_leaves_out_what_is_not_known(self):
+        self.routes[("GET", "/api/machine-info")] = {"hostname": "mini"}
+        self.routes[("GET", "/api/system-usage")] = {"cpuPercent": None, "diskFreeBytes": 2**30, "diskTotalBytes": 2**31}
+        got = self.ok("machine", "usage")
+        self.assertEqual(got, {"machines": [{"machine": "mini", "diskFreeGiB": 1.0, "diskTotalGiB": 2.0}]})
+
+    def test_usage_of_all_with_an_older_and_a_silent_machine(self):
+        def silent():
+            raise TimeoutError("timed out")
+
+        def unknown_path():
+            raise FakeHTTPError(404, "404 page not found")
+
+        for name in ("silent", "ancient"):
+            self.machines.append({"id": name, "name": name, "url": f"https://{name}.x.ts.net", "status": "ready"})
+        self.routes[("GET", "/api/system-usage")] = self.USAGE
+        self.routes[("GET", "/m/pirc/api/system-usage")] = {"cpuPercent": 7.0, "memoryPercent": 40.0}
+        self.routes[("GET", "/m/silent/api/system-usage")] = silent
+        self.routes[("GET", "/m/ancient/api/system-usage")] = unknown_path
+        got = self.ok("machine", "usage", "all")
+        mini, pirc = got["machines"]
+        self.assertEqual(mini, {"machine": "mini", **self.SHOWN})
+        self.assertIn("update", pirc.pop("note"))
+        self.assertEqual(pirc, {"machine": "Pi RC", "cpuPercent": 7.0, "memoryPercent": 40.0})
+        errors = {e["machine"]: e["error"] for e in got["errors"]}
+        self.assertEqual(list(errors), ["laptop", "silent", "ancient"])
+        self.assertIn("offline", errors["laptop"])
+        self.assertIn("timed out", errors["silent"])
+        self.assertIn("update pi-web there", errors["ancient"])
+
+    def test_usage_asks_all_machines_at_the_same_time(self):
+        together = threading.Barrier(2, timeout=5)
+
+        def answer():
+            together.wait()  # breaks when the other request only starts after this one
+            return self.USAGE
+
+        self.machines.pop()
+        for path in ("/api/system-usage", "/m/pirc/api/system-usage"):
+            self.routes[("GET", path)] = answer
+        got = self.ok("machine", "usage", "all")
+        self.assertEqual([m["machine"] for m in got["machines"]], ["mini", "Pi RC"])
+        self.assertNotIn("errors", got)
+
+    def test_usage_on_a_headless_machine(self):
+        self.client.headless = True
+        self.routes[("GET", "/api/machine-info")] = {"hostname": "pirc"}
+        self.routes[("GET", "/api/system-usage")] = self.USAGE
+        for name in ("pirc", "all"):
+            self.assertEqual(self.ok("machine", "usage", name)["machines"], [{"machine": "pirc", **self.SHOWN}])
+            self.assertNotIn("/api/machines", self.paths())
+
+    def test_machine_list_with_a_website(self):
+        def fails(status, message):
+            def answer():
+                raise FakeHTTPError(status, message)
+            return answer
+
+        self.routes[("GET", "/api/machine-info")] = {"version": "3.0", "piReady": True, "hostname": "mini"}
+        website = {"url": "https://w.example", "machines": [{"name": "mac", "state": "ready", "this": False}]}
+        self.routes[("GET", "/api/ui/machines")] = {"website": website}
+        self.assertEqual(self.ok("machine", "list")["website"], website)
+        self.routes[("GET", "/api/ui/machines")] = {"website": None}
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(404, "404 page not found")  # an older pi-web
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(500, json.dumps({"error": "broken"}))
+        got = self.ok("machine", "list")
+        self.assertEqual((len(got["machines"]), got["website"]["error"]), (3, "broken"))
 
     def test_machine_add_reads_the_token_and_never_prints_it(self):
         self.routes[("POST", "/api/machines")] = {"id": "box", "name": "box", "url": "https://box.x.ts.net"}

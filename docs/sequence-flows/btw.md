@@ -85,8 +85,9 @@ session. The `__global__` sentinel parent is never reaped.
 
 ## SSE
 
-The window holds two streams while it is open: the btw's own session and the parent's
-topic. Nothing is announced for the time before a stream opens, so each opening, also
+The window holds one stream of its own while it is open, for the btw's session. The
+parent's events come through the stream the session page has anyway (`pi-btw-changed`,
+`pi-session-stream-open`); without a parent the window opens a second one. Nothing is announced for the time before a stream opens, so each opening, also
 after a lost connection, fetches the transcript and run state, or the active btw. When
 `/api/worker-status` says that a run is over, the transcript is fetched once more, so the
 reply also appears without any stream. `setupSessionLiveConnection()` reconnects them.

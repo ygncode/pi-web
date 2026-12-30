@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Error al cargar: {error}',
   'session.outlineLoadFailed': 'No se pudieron cargar estos mensajes: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi todavía está escribiendo. Pon la etiqueta cuando haya terminado.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Buscar sesiones',
@@ -409,6 +410,55 @@ export default {
     'Este archivo puede contener credenciales, por lo que no se muestra su contenido.',
   'projectFiles.modified': 'Modificado',
   'projectFiles.conflict': 'Conflicto',
+  'projectFiles.edit': 'Editar',
+  'projectFiles.resumeEdit': 'Reanudar edición',
+  'projectFiles.editorInput': 'Contenido del archivo',
+  'projectFiles.editUnchanged': 'No hay cambios sin guardar',
+  'projectFiles.drafts': 'Borradores sin guardar',
+  'projectFiles.unsavedDraft': 'Borrador sin guardar',
+  'projectFiles.draftRestored': 'Borrador restaurado',
+  'projectFiles.saving': 'Guardando…',
+  'projectFiles.editSaved': 'Guardado en disco',
+  'projectFiles.changedAfterSave':
+    'Este archivo volvió a cambiar después de guardarse. Actualiza la vista previa para verlo.',
+  'projectFiles.saveError': 'No se pudo confirmar el guardado. Tu texto sigue aquí.',
+  'projectFiles.editTooLarge': 'Los archivos de más de 1 MiB no se pueden guardar.',
+  'projectFiles.editUnavailable':
+    'Este archivo ya no se puede guardar aquí. Aún puedes copiar tu borrador.',
+  'projectFiles.draftUnavailable':
+    'Este navegador no pudo conservar tu borrador. Guarda o copia tu texto antes de salir.',
+  'projectFiles.editConflict': 'El archivo cambió en el disco. Tu borrador sigue aquí.',
+  'projectFiles.viewDisk': 'Ver versión del disco',
+  'projectFiles.overwriteDisk': 'Sobrescribir versión del disco',
+  'projectFiles.discardDraft': 'Descartar borrador',
+  'projectFiles.confirmDiscard': '¿Descartar los cambios sin guardar de este archivo?',
+  'projectFiles.manage': 'Gestionar',
+  'projectFiles.newFile': 'Nuevo archivo',
+  'projectFiles.newFolder': 'Nueva carpeta',
+  'projectFiles.renameEntry': 'Renombrar',
+  'projectFiles.deleteEntry': 'Eliminar',
+  'projectFiles.deleteFile': 'Eliminar archivo',
+  'projectFiles.deleteFolder': 'Eliminar carpeta',
+  'projectFiles.deleteFileConfirm': '¿Eliminar este archivo de forma permanente?',
+  'projectFiles.deleteFolderConfirm': '¿Eliminar esta carpeta de forma permanente?',
+  'projectFiles.deleteEmptyOnly': 'Solo se pueden eliminar carpetas vacías.',
+  'projectFiles.nameExists': 'Ya existe un archivo o una carpeta con ese nombre.',
+  'projectFiles.folderNotEmpty': 'Esta carpeta no está vacía. No se eliminó nada.',
+  'projectFiles.entryChanged':
+    'Este elemento cambió en el disco. Cierra y vuelve a abrir Gestionar para intentarlo de nuevo.',
+  'projectFiles.protectedFolder':
+    'Esta carpeta contiene elementos protegidos o no se pudo comprobar por completo.',
+  'projectFiles.nameRefused': 'Este nombre o ruta no está permitido en Archivos.',
+  'projectFiles.actionUnsupported': 'Este sistema de archivos no admite la acción de forma segura.',
+  'projectFiles.actionsOff': 'La edición en Archivos está desactivada en esta máquina.',
+  'projectFiles.actionFailed':
+    'No se pudo confirmar la acción sobre el archivo. Actualiza Archivos antes de intentarlo de nuevo.',
+  'projectFiles.finishEntryDraft':
+    'Guarda o descarta tus borradores aquí antes de renombrar o eliminar este elemento.',
+  'projectFiles.action-create-file': 'Se creó {path}',
+  'projectFiles.action-create-folder': 'Se creó {path}',
+  'projectFiles.action-rename': 'Se renombró a {path}',
+  'projectFiles.action-delete': 'Se eliminó {path}',
   'sidebar.howArtifactsWork': 'Cómo funcionan los artefactos',
   'sidebar.expandPanel': 'Expandir panel',
   'sidebar.hidePanel': 'Ocultar panel',
@@ -641,6 +691,8 @@ export default {
   'composer.queuedBehindCompaction':
     'En cola: tu mensaje se enviará cuando termine la compactación.',
   'composer.pathCopied': 'Ruta copiada',
+  'composer.stopNoAnswer':
+    'Aún no hay respuesta a Detener. Todavía puede llegar. Cerrar otras pestañas de pi-web puede ayudar.',
   'composer.draftWasBeingSent':
     'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
@@ -756,6 +808,9 @@ export default {
   'settings.terminalLiveHint':
     'Cuando una sesión también esté abierta en un pi de terminal en esta máquina, muestra la respuesta de pi-web transmitiéndose encima de su caja de entrada. Se aplica la próxima vez que la terminal abra la sesión.',
 
+  'settings.filesEdit': 'Permitir la edición en Archivos',
+  'settings.filesEditHint':
+    'Permite que la pestaña Archivos guarde archivos de texto dentro de las carpetas de sesión en esta máquina.',
   'settings.groupShared': 'Todas las máquinas',
   'settings.groupPerMachine': 'Por máquina',
   'settings.machineOptions': 'Otras opciones de la máquina',
@@ -848,6 +903,7 @@ export default {
   'previews.ask': 'Pedir a pi que la inicie',
   'previews.askText': 'Inicia la aplicación en el puerto {port}, por favor.',
   'previews.end': 'Cerrar vista previa',
+  'previews.openPreview': 'Abrir vista previa',
   'previews.grabbing': '{name} acaparaba el teclado una y otra vez, así que ya no se muestra.',
   'previews.showAgain': 'Mostrar de nuevo',
   'previews.errorOff': 'Las vistas previas están desactivadas.',
@@ -1086,13 +1142,61 @@ export default {
   'service.waiting': 'Esperando a que la máquina se conecte…',
   'service.readScript': 'Leer antes el script',
   'service.rename': 'Renombrar {name}',
+  'service.terminalOn': 'Terminal: activada. Para desactivarla, ejecuta allí:',
+  'service.terminalOff':
+    'Terminal: desactivada. Para activarla, revisa {place} en pi-web de esa máquina, y ejecuta allí:',
+  'service.terminalNotice':
+    'Este sitio web también puede abrir después una terminal allí: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí el comando de abajo. Si ya está instalada esta versión de pi-web o una más reciente, eso también funciona antes de conectar. Si pi-web no está en esa carpeta, usa su propia ruta; el comando de configuración la muestra.',
+  'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
+  'service.terminalNew':
+    'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
+  'service.namesTitle': 'Tus ordenadores conectados pueden ver los nombres de los demás',
+  'service.names':
+    'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',
+  'service.namesConfirm': 'Entendido',
+  'service.namesFailed': 'No se ha guardado. Inténtalo de nuevo.',
   'service.limitReached':
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
+  'service.updatesTitle': 'Este sitio web puede actualizar pi-web en tus ordenadores',
+  'service.updatesNotice':
+    'Tú la inicias aquí, y cada ordenador obtiene entonces por sí mismo la versión más reciente y comprueba que se generó con el proceso de publicación propio de pi-web. El sitio web no puede elegir ni la versión ni el origen. Una actualización reinicia pi-web allí: puede interrumpir las respuestas en curso y cerrar las terminales abiertas, también las que no se abrieron aquí. Quien pueda usar tu cuenta también puede iniciar actualizaciones.',
+  'service.updatesConfirm': 'Entendido',
+  'service.updatesAdding':
+    'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
+  'service.updateByHand':
+    'Esta versión no se puede actualizar desde aquí. Para actualizarla, ejecuta /pi-web update en pi en esa máquina.',
+  'service.updateWhenFinished': 'Actualizar cuando terminen',
+  'service.updateStopNow': 'Detenerlas y actualizar ahora',
+  'service.updateRunning': 'Un reinicio interrumpiría lo que aún se está ejecutando allí.',
+  'service.updateAllOrder':
+    'Una tras otra: {names}. Si una falla, o cierras esta página, las demás no se actualizan.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respuestas en curso en: {names}',
+  'service.unnamedSession': 'sesión sin nombre',
+  'service.updateTerminals': 'Terminales abiertas: {count}',
+  'service.updateWaits':
+    'Se actualizará cuando ya no se ejecute nada allí, en un plazo de 24 horas.',
+  'service.updateCancelWait': 'No actualizar',
+  'service.updateNotIdle': 'No se ha actualizado: hubo algo en ejecución allí durante 24 horas.',
+  'service.updateNoAnswer':
+    'Sin respuesta. Puede que la actualización no se haya iniciado; recarga la página para comprobarlo.',
+  'service.updateRefused.pinned':
+    'La configuración de pi en esa máquina mantiene pi-web en una versión fija. Ejecuta /pi-web update en pi en esa máquina una vez; después funcionará desde aquí.',
+  'service.updateRefused.noService':
+    'Ningún servicio ejecuta pi-web allí, así que nada volvería a iniciarlo. Actualízalo en esa máquina.',
+  'service.updateRefused.didNotStart':
+    '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
+  'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',
+  'service.updateRefused.busy': 'pi-web ya se está actualizando o reiniciando allí.',
+  'service.updateRefused.other':
+    'No se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
-    'Se desconecta de inmediato y su clave deja de funcionar. Sus sesiones permanecen en ella. Para volver a usarla aquí, añádela de nuevo.',
+    'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
+  'service.uninstallHint':
+    'Para eliminar también lo que instaló el comando de configuración, ejecuta esto en {name}. Detiene pi-web allí si lo instaló ese comando.',
   'machines.intro':
     'Usa desde aquí las sesiones de pi de tus otras máquinas. Cada una necesita pi y pi-web, en la misma tailnet.',
   'machines.securityNote':
@@ -1191,6 +1295,8 @@ export default {
   'machines.updateResult.no_return': 'pi-web no volvió tras el reinicio. Inícialo en esa máquina.',
   'machines.updateResult.old_version':
     'pi-web se reinició, pero sigue ejecutando {current}. Puede que haya otra copia de pi-web instalada allí.',
+  'machines.updateResult.rolled_back':
+    '{version} no se inició, así que se ha restaurado la versión anterior.',
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',

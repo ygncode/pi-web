@@ -214,6 +214,7 @@ export default {
   'session.loadEarlierFailed': 'Gagal memuat: {error}',
   'session.outlineLoadFailed': 'Tidak dapat memuat pesan ini: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi masih menulis. Atur label setelah selesai.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
@@ -406,6 +407,56 @@ export default {
   'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
   'projectFiles.modified': 'Diubah',
   'projectFiles.conflict': 'Konflik',
+  'projectFiles.edit': 'Edit',
+  'projectFiles.resumeEdit': 'Lanjutkan edit',
+  'projectFiles.editorInput': 'Isi file',
+  'projectFiles.editUnchanged': 'Tidak ada perubahan yang belum disimpan',
+  'projectFiles.drafts': 'Draf yang belum disimpan',
+  'projectFiles.unsavedDraft': 'Draf belum disimpan',
+  'projectFiles.draftRestored': 'Draf dipulihkan',
+  'projectFiles.saving': 'Menyimpan…',
+  'projectFiles.editSaved': 'Disimpan ke disk',
+  'projectFiles.changedAfterSave':
+    'File ini berubah lagi setelah disimpan. Segarkan pratinjau untuk melihat perubahannya.',
+  'projectFiles.saveError': 'Penyimpanan tidak dapat dikonfirmasi. Teks Anda masih ada di sini.',
+  'projectFiles.editTooLarge': 'File yang lebih besar dari 1 MiB tidak dapat disimpan.',
+  'projectFiles.editUnavailable':
+    'File ini tidak dapat lagi disimpan di sini. Anda masih dapat menyalin draf Anda.',
+  'projectFiles.draftUnavailable':
+    'Browser ini tidak dapat menyimpan draf Anda. Simpan atau salin teks Anda sebelum keluar.',
+  'projectFiles.editConflict': 'File telah berubah di disk. Draf Anda masih ada di sini.',
+  'projectFiles.viewDisk': 'Lihat versi di disk',
+  'projectFiles.overwriteDisk': 'Timpa versi di disk',
+  'projectFiles.discardDraft': 'Buang draf',
+  'projectFiles.confirmDiscard': 'Buang hasil edit yang belum disimpan pada file ini?',
+  'projectFiles.manage': 'Kelola',
+  'projectFiles.newFile': 'File baru',
+  'projectFiles.newFolder': 'Folder baru',
+  'projectFiles.renameEntry': 'Ganti nama',
+  'projectFiles.deleteEntry': 'Hapus',
+  'projectFiles.deleteFile': 'Hapus file',
+  'projectFiles.deleteFolder': 'Hapus folder',
+  'projectFiles.deleteFileConfirm': 'Hapus file ini secara permanen?',
+  'projectFiles.deleteFolderConfirm': 'Hapus folder ini secara permanen?',
+  'projectFiles.deleteEmptyOnly': 'Hanya folder kosong yang dapat dihapus.',
+  'projectFiles.nameExists': 'Sudah ada file atau folder dengan nama tersebut.',
+  'projectFiles.folderNotEmpty': 'Folder ini tidak kosong. Tidak ada yang dihapus.',
+  'projectFiles.entryChanged':
+    'Item ini berubah di disk. Tutup dan buka kembali Kelola untuk mencoba lagi.',
+  'projectFiles.protectedFolder':
+    'Folder ini berisi entri yang dilindungi atau tidak dapat diperiksa sepenuhnya.',
+  'projectFiles.nameRefused': 'Nama atau path ini tidak diizinkan di File.',
+  'projectFiles.actionUnsupported':
+    'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
+  'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
+  'projectFiles.actionFailed':
+    'Tidak dapat memastikan tindakan file. Segarkan File sebelum mencoba lagi.',
+  'projectFiles.finishEntryDraft':
+    'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
+  'projectFiles.action-create-file': '{path} dibuat',
+  'projectFiles.action-create-folder': '{path} dibuat',
+  'projectFiles.action-rename': 'Nama diganti menjadi {path}',
+  'projectFiles.action-delete': '{path} dihapus',
   'sidebar.howArtifactsWork': 'Cara kerja artefak',
   'sidebar.expandPanel': 'Perluas panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -636,6 +687,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam antrean: pesan Anda akan dikirim setelah pemadatan selesai.',
   'composer.pathCopied': 'Path disalin',
+  'composer.stopNoAnswer':
+    'Belum ada jawaban untuk permintaan Berhenti. Jawaban mungkin masih akan tiba. Menutup tab pi-web lain dapat membantu.',
   'composer.draftWasBeingSent':
     'Koneksi terputus saat mengirim pesan ini. Pastikan pesan belum sampai sebelum Anda mengirimnya lagi.',
   'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
@@ -748,6 +801,9 @@ export default {
   'settings.terminalLiveHint':
     'Saat sebuah sesi juga terbuka di terminal pi di mesin ini, tampilkan jawaban pi-web yang mengalir di atas kotak masukannya. Berlaku saat terminal membuka sesi tersebut berikutnya.',
 
+  'settings.filesEdit': 'Izinkan pengeditan di File',
+  'settings.filesEditHint':
+    'Izinkan tab File menyimpan file teks di dalam folder sesi pada mesin ini.',
   'settings.groupShared': 'Semua mesin',
   'settings.groupPerMachine': 'Per mesin',
   'settings.machineOptions': 'Opsi mesin lainnya',
@@ -838,6 +894,7 @@ export default {
   'previews.ask': 'Minta pi menjalankannya',
   'previews.askText': 'Tolong jalankan aplikasi di port {port}.',
   'previews.end': 'Tutup pratinjau',
+  'previews.openPreview': 'Buka pratinjau',
   'previews.grabbing': '{name} terus mengambil alih keyboard, jadi tidak lagi ditampilkan.',
   'previews.showAgain': 'Tampilkan lagi',
   'previews.errorOff': 'Pratinjau dinonaktifkan.',
@@ -1080,13 +1137,61 @@ export default {
   'service.waiting': 'Menunggu mesin terhubung…',
   'service.readScript': 'Baca skripnya terlebih dahulu',
   'service.rename': 'Ganti nama {name}',
+  'service.terminalOn': 'Terminal: aktif. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOff':
+    'Terminal: nonaktif. Untuk mengaktifkannya, periksa {place} di pi-web pada mesin tersebut, lalu jalankan di sana:',
+  'service.terminalNotice':
+    'Situs web ini kemudian juga dapat membuka terminal di sana: shell asli dengan hak akses pengguna Anda. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Untuk mematikannya, jalankan perintah di bawah ini di sana. Jika versi pi-web ini atau yang lebih baru sudah terpasang, itu juga berfungsi sebelum terhubung. Jika pi-web tidak ada di folder tersebut, gunakan jalur miliknya; perintah penyiapan akan menampilkannya.',
+  'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
+  'service.terminalNew':
+    'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
+  'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
+  'service.names':
+    'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
+  'service.namesConfirm': 'Saya mengerti',
+  'service.namesFailed': 'Gagal disimpan. Coba lagi.',
   'service.limitReached':
     'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
+  'service.updatesTitle': 'Situs web ini dapat memperbarui pi-web di komputer Anda',
+  'service.updatesNotice':
+    'Anda memulainya di sini, lalu setiap komputer mengambil sendiri rilis terbaru dan memeriksa bahwa rilis itu dibuat oleh proses rilis pi-web sendiri. Situs web ini tidak dapat memilih versi atau sumbernya. Pembaruan memulai ulang pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka dapat ikut berakhir, termasuk yang tidak dibuka dari sini. Siapa pun yang dapat menggunakan akun Anda juga dapat memulai pembaruan.',
+  'service.updatesConfirm': 'Saya mengerti',
+  'service.updatesAdding':
+    'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
+  'service.updateByHand':
+    'Versi ini tidak dapat diperbarui dari sini. Untuk memperbaruinya, jalankan /pi-web update di pi pada mesin tersebut.',
+  'service.updateWhenFinished': 'Perbarui setelah semuanya selesai',
+  'service.updateStopNow': 'Hentikan semuanya dan perbarui sekarang',
+  'service.updateRunning': 'Memulai ulang akan mengakhiri apa yang masih berjalan di sana.',
+  'service.updateAllOrder':
+    'Satu per satu: {names}. Jika salah satu gagal, atau Anda menutup halaman ini, sisanya tidak diperbarui.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respons yang sedang berjalan di: {names}',
+  'service.unnamedSession': 'sesi tanpa nama',
+  'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateWaits':
+    'Diperbarui setelah tidak ada lagi yang berjalan di sana, dalam waktu 24 jam.',
+  'service.updateCancelWait': 'Jangan perbarui',
+  'service.updateNotIdle': 'Tidak diperbarui: ada yang terus berjalan di sana selama 24 jam.',
+  'service.updateNoAnswer':
+    'Tidak ada jawaban. Pembaruan mungkin belum dimulai; muat ulang halaman untuk melihatnya.',
+  'service.updateRefused.pinned':
+    'Pengaturan pi di sana menahan pi-web pada satu versi. Jalankan /pi-web update di pi pada mesin tersebut satu kali; setelah itu pembaruan dapat dilakukan dari sini.',
+  'service.updateRefused.noService':
+    'Tidak ada layanan yang menjalankan pi-web di sana, jadi tidak ada yang akan memulainya kembali. Perbarui di mesin tersebut.',
+  'service.updateRefused.didNotStart':
+    '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
+  'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',
+  'service.updateRefused.busy': 'pi-web sudah sedang diperbarui atau dimulai ulang di sana.',
+  'service.updateRefused.other':
+    'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
-    'Koneksi mesin ini langsung diputus dan kuncinya tidak berlaku lagi. Sesi-sesinya tetap ada di mesin tersebut. Untuk menggunakannya lagi di sini, tambahkan kembali.',
+    'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHint':
+    'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':
     'Gunakan sesi pi di mesin Anda yang lain dari sini. Setiap mesin memerlukan pi dan pi-web, di tailnet yang sama.',
   'machines.securityNote':
@@ -1187,6 +1292,8 @@ export default {
     'pi-web tidak aktif kembali setelah dimulai ulang. Jalankan di mesin tersebut.',
   'machines.updateResult.old_version':
     'pi-web sudah dimulai ulang, tetapi masih menjalankan {current}. Mungkin ada salinan pi-web lain yang terpasang di sana.',
+  'machines.updateResult.rolled_back':
+    '{version} tidak dapat dimulai, jadi versi sebelumnya telah dikembalikan.',
   'machines.updateResult.interrupted':
     'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',

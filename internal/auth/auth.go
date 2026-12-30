@@ -80,7 +80,7 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 			h(w, r)
 			return
 		}
-		if !a.Enabled() && isForwarded(r) && !a.otherDevices {
+		if !a.Enabled() && IsForwarded(r) && !a.otherDevices {
 			http.Error(w, "This pi-web runs without a token, so it can be used only on its own computer.\n"+
 				"To open it from here, set PI_WEB_TOKEN there and restart pi-web.", http.StatusForbidden)
 			return
@@ -198,11 +198,11 @@ func (a *Middleware) allowsTokenlessHost(r *http.Request) bool {
 	return ok
 }
 
-// isForwarded reports whether a proxy passed the request on, so that it may come
+// IsForwarded reports whether a proxy passed the request on, so that it may come
 // from another device although the connection is local. The Host header cannot
 // tell: Tailscale Serve keeps the one the client sent, which may be "localhost".
 // Serve sets X-Forwarded-For itself, and a client cannot make it leave that out.
-func isForwarded(r *http.Request) bool {
+func IsForwarded(r *http.Request) bool {
 	for _, name := range []string{"X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded"} {
 		if len(r.Header.Values(name)) > 0 {
 			return true
@@ -272,7 +272,7 @@ func servesData(path string) bool {
 func runsSomething(path string) bool {
 	path = withoutMachine(path)
 	switch path {
-	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files":
+	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files", "/api/project-file-actions":
 		return true
 	}
 	return strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")

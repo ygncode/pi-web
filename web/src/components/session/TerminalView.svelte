@@ -19,6 +19,7 @@
 
   let {
     id: idProp,
+    machineId,
     focusOnOpen = false,
     // What a typed character becomes, for the Ctrl and Alt keys on screen.
     onType = (data) => data,
@@ -169,6 +170,7 @@
     const inOrder = (action) => term.write('', () => term && action());
     connection = connectTerminal({
       id,
+      machineId,
       size,
       onOutput: (bytes, shown) => term.write(bytes, shown),
       onMessage: (message) => {
@@ -193,7 +195,7 @@
       },
       stillRuns: async () => {
         try {
-          return (await listTerminals()).some((terminal) => terminal.id === id);
+          return (await listTerminals({ machineId })).some((terminal) => terminal.id === id);
         } catch (err) {
           if (err.code === 'off') return false;
           throw err;

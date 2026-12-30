@@ -51,6 +51,12 @@ type frame struct {
 	PiReady    *bool  `json:"piReady,omitempty"`
 	APIVersion int    `json:"apiVersion,omitempty"`
 	Push       bool   `json:"push,omitempty"`
+	// Terminal: whether the website may open terminals here, also in state.
+	// Terminals: who has some running, so that the website can say who signed out.
+	Terminal  *bool    `json:"terminal,omitempty"`
+	Terminals []string `json:"terminals,omitempty"`
+	// Update: which form of /api/self-update this pi-web knows, in hello.
+	Update int `json:"update,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`
@@ -61,6 +67,12 @@ type frame struct {
 	Status  int               `json:"status,omitempty"`
 	Code    string            `json:"code,omitempty"`
 	Bytes   int64             `json:"bytes,omitempty"`
+
+	// terminals: which signed-in browser asks, until when it is signed in (Unix
+	// milliseconds), and a JSON message of the terminal's own protocol
+	Who   string `json:"who,omitempty"`
+	Until int64  `json:"until,omitempty"`
+	Text  string `json:"text,omitempty"`
 
 	// topics
 	Topic string          `json:"topic,omitempty"`

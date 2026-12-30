@@ -2,7 +2,7 @@
   // Settings → Machines on the piremotecontrol website (service mode). There is
   // no machine of the website's own and no Tailscale: a machine is added by
   // running a command on it, which trades a one-time code for its key.
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
   import { Copy, icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
@@ -11,7 +11,16 @@
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { cleanVersion } from '../../shared/version.js';
+  import { markTerminalsTold, PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
+  import {
+    knowsUpdates,
+    markUpdatesTold,
+    refusedText,
+    ServiceUpdates,
+    updatesTold,
+    whatRuns,
+  } from './service-updates.svelte.js';
 
   let { onSaved, openPage = navigate, fetchImpl = (...args) => fetch(...args) } = $props();
 
@@ -35,8 +44,79 @@
     return data;
   }
 
+  const updates = new ServiceUpdates({ fetchImpl: (...args) => fetchImpl(...args) });
+  let told = $state(updatesTold());
+  const known = $derived(machinesStore.machines.filter(knowsUpdates));
+  const updatable = $derived(known.filter(({ id }) => updates.canUpdate(id)));
+
   onMount(() => refreshMachines());
-  onDestroy(() => clearInterval(poll));
+  onDestroy(() => {
+    clearInterval(poll);
+    updates.stop();
+  });
+
+  // Asks each machine once, also one that is connected later.
+  $effect(() => {
+    if (known.length) untrack(() => updates.load(known));
+  });
+
+  function confirmTold() {
+    markUpdatesTold();
+    told = true;
+  }
+
+  const CHOICES = [
+    { value: 'idle', label: t('service.updateWhenFinished') },
+    { value: 'now', label: t('service.updateStopNow') },
+  ];
+
+  // Resolves with 'now', 'idle' or false. `targets` are { name, status }.
+  function askForUpdate({ title, targets, first = '', confirmLabel }) {
+    const running = targets.flatMap(({ name, status }) => {
+      const lines = whatRuns(status);
+      return lines.length && targets.length > 1 ? [`${name}:`, ...lines] : lines;
+    });
+    return confirmDialog({
+      title,
+      message: [
+        first,
+        t('machines.confirmRestart'),
+        running.length ? [t('service.updateRunning'), ...running].join('\n') : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+      confirmLabel,
+      choices: running.length ? CHOICES : null,
+    }).then((answer) => (answer === true ? 'now' : answer));
+  }
+
+  async function update(machine) {
+    // Again: what runs may have changed since the page was opened.
+    const status = await updates.refreshNow(machine.id);
+    if (!updates.canUpdate(machine.id)) return;
+    const when = await askForUpdate({
+      title: t('machines.confirmUpdate', { name: machine.name }),
+      targets: [{ name: machine.name, status }],
+      confirmLabel: t('machines.update'),
+    });
+    if (when) await updates.update(machine.id, when, status);
+  }
+
+  async function updateAll() {
+    await Promise.all(updatable.map(({ id }) => updates.refreshNow(id)));
+    const isIdle = ({ status }) => whatRuns(status).length === 0;
+    const targets = updatable.map(({ id, name }) => ({ id, name, status: updates.statuses[id] }));
+    if (!targets.length) return;
+    // One where nothing runs goes first: it shows soonest whether the release works.
+    targets.sort((a, b) => isIdle(b) - isIdle(a));
+    const when = await askForUpdate({
+      title: t('machines.confirmUpdateAll'),
+      first: t('service.updateAllOrder', { names: targets.map(({ name }) => name).join(', ') }),
+      targets,
+      confirmLabel: t('machines.updateAll'),
+    });
+    if (when) await updates.updateAll(targets, when);
+  }
 
   async function startAdding() {
     error = '';
@@ -55,8 +135,10 @@
         }
         await refreshMachines();
         const added = machinesStore.machines.find((m) => !adding?.before.has(m.id));
-        if (added) {
+        // Listed before it is connected: nothing would tell this page when it is.
+        if (added && added.status !== 'offline') {
           stopAdding();
+          markTerminalsTold([added]); // Beside the command.
           onSaved?.();
         }
       }, 3000);
@@ -100,7 +182,9 @@
   async function remove(machine) {
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
-      message: t('service.confirmRemoveMessage'),
+      message: t('service.confirmRemoveMessage', { name: machine.name }),
+      command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
+      commandHint: t('service.uninstallHint', { name: machine.name }),
       confirmLabel: t('machines.remove', { name: machine.name }),
       danger: true,
     });
@@ -121,6 +205,30 @@
   }
 </script>
 
+{#snippet updateState(machine)}
+  {@const status = updates.statuses[machine.id]}
+  {@const progress = updates.progress(machine.id)}
+  {#if progress}
+    <span
+      class="machine-update-result"
+      class:is-error={progress.error}
+      role="status"
+      data-machine-update-result>{progress.text}</span
+    >
+  {:else if status?.hasUpdate}
+    <span class="hint machine-update-available" data-machine-update-available
+      >{t('machines.updateAvailable', { version: cleanVersion(status.latest) })}</span
+    >
+    {#if status.refused}
+      <span class="hint" data-machine-update-refused
+        >{refusedText(status.refused, status.latest)}</span
+      >
+    {/if}
+  {:else if machine.status !== 'offline' && machine.update === 0}
+    <span class="hint" data-machine-update-by-hand>{t('service.updateByHand')}</span>
+  {/if}
+{/snippet}
+
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
 <section class="settings-section" data-service-machines>
   <div class="settings-section-title">{t('machines.title')}</div>
@@ -133,6 +241,35 @@
       <div class="settings-mcp-status is-error" data-machine-error role="alert">{error}</div>
     {/if}
   </div>
+
+  {#if known.length && !told}
+    <div class="settings-row settings-row-stacked" data-updates-notice>
+      <div class="settings-row-label">
+        <span class="name">{t('service.updatesTitle')}</span>
+        <span class="hint machine-security-note">{t('service.updatesNotice')}</span>
+      </div>
+      <div class="settings-control">
+        <button type="button" class="settings-link" onclick={confirmTold} data-updates-told
+          >{t('service.updatesConfirm')}</button
+        >
+      </div>
+    </div>
+  {:else if updatable.length > 1 || updates.busy}
+    <div class="settings-row">
+      <div class="settings-row-label">
+        <span class="name">{t('machines.updates')}</span>
+      </div>
+      <div class="settings-control">
+        <button
+          type="button"
+          class="settings-link"
+          data-machines-update-all
+          disabled={busy || updates.busy}
+          onclick={updateAll}>{t('machines.updateAll')}</button
+        >
+      </div>
+    </div>
+  {/if}
 
   {#each machinesStore.machines as machine (machine.id)}
     <div class="settings-row" data-machine-row={machine.id}>
@@ -164,8 +301,36 @@
           {machineStatusLabel(machine.status)}
           {#if machine.version}<span>· {cleanVersion(machine.version)}</span>{/if}
         </span>
+        {@render updateState(machine)}
+        {#if machine.status !== 'offline' && typeof machine.terminal === 'boolean'}
+          <span class="hint" data-machine-terminal={machine.terminal ? 'on' : 'off'}>
+            {machine.terminal
+              ? t('service.terminalOn')
+              : t('service.terminalOff', {
+                  place: `${t('settings.title')} → ${t('terminal.title')}`,
+                })}
+            <code>{PI_WEB} remote terminal {machine.terminal ? 'off' : 'on'}</code>
+          </span>
+        {/if}
       </div>
       <div class="settings-control settings-mcp-actions">
+        {#if told && updates.progress(machine.id)?.waits}
+          <button
+            type="button"
+            class="settings-link"
+            data-machine-cancel-wait
+            onclick={() => updates.cancelWait(machine.id)}>{t('service.updateCancelWait')}</button
+          >
+        {:else if told && updates.canUpdate(machine.id)}
+          <button
+            type="button"
+            class="settings-link"
+            data-machine-update
+            aria-label={t('machines.updateMachine', { name: machine.name })}
+            disabled={busy || updates.busy}
+            onclick={() => update(machine)}>{t('machines.update')}</button
+          >
+        {/if}
         <button
           type="button"
           class="settings-link"
@@ -205,6 +370,12 @@
       <div class="settings-row-label">
         <span class="name">{t('service.runThis')}</span>
         <span class="hint">{t('service.runThisHint')}</span>
+        <span class="hint machine-security-note" data-machine-terminal-notice
+          >{t('service.terminalNotice')}<br /><code>{PI_WEB} remote terminal off</code></span
+        >
+        <span class="hint machine-security-note" data-machine-updates-notice
+          >{t('service.updatesAdding')}</span
+        >
       </div>
       <div class="service-command">
         <code data-machine-command>{adding.command}</code>

@@ -16,13 +16,16 @@ import (
 )
 
 type ChatSender interface {
-	Send(ctx context.Context, sessionID, sessionPath string, chat chat.Request) error
+	// StartSend takes the message's place in line and returns the function
+	// that sends it (see workers.Manager).
+	StartSend(sessionID, sessionPath string, message chat.Request) (send func(ctx context.Context, unsent func(error)) error, err error)
 	// StartRun reserves a new session for its first run and returns the
 	// function that starts it (see workers.Manager).
 	StartRun(sessionID, sessionPath string, run workers.NewRun) (start func(context.Context) error, err error)
 	SetModel(ctx context.Context, sessionID, sessionPath, provider, modelID string) error
 	SetThinkingLevel(ctx context.Context, sessionID, sessionPath, level string) error
 	Abort(ctx context.Context, sessionID string) error
+	AbortTakingSteers(ctx context.Context, sessionID string, keeper workers.SteerKeeper) error
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
@@ -30,6 +33,10 @@ type ChatSender interface {
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
+	// NameSession and WriteToSession append to a session file without getting in
+	// the way of its pi (see workers.Manager).
+	NameSession(ctx context.Context, sessionID, name string, write func() error) error
+	WriteToSession(sessionID string, write func() error) error
 	// Reload makes pi read its settings again (see workers.Manager).
 	Reload(ctx context.Context, sessionID, sessionPath string) error
 	GetState(ctx context.Context, sessionID string) (workers.WorkerStatus, error)
@@ -82,16 +89,39 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
 		return
 	}
-	if !s.startTask(func(ctx context.Context) {
-		err := s.chatSender.Send(ctx, sessionID, sessionPath, chatReq)
-		if errors.Is(err, workers.ErrCompacting) {
-			// A compaction started between the check above and the send.
-			err = s.queueBehindCompaction(sessionID, chatReq)
+	chatReq, err = s.addCopy(sessionID, sessionPath, chatReq)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
+		return
+	}
+	// Before the answer: the browser sends the next one after it.
+	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+	if err != nil {
+		send = func(_ context.Context, unsent func(error)) error {
+			unsent(err)
+			return err
 		}
-		if err != nil && !errors.Is(err, context.Canceled) {
+	}
+	keep := func(err error) {
+		// A compaction started between the check above and the send.
+		if errors.Is(err, workers.ErrCompacting) && s.requeue(sessionID, chatReq) == nil {
+			return
+		}
+		s.holdUnsent(sessionID, chatReq)
+	}
+	if !s.startTask(func(ctx context.Context) {
+		err := send(ctx, keep)
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
+		// Release the place in line without asking pi.
+		cancelled, cancel := context.WithCancel(context.Background())
+		cancel()
+		_ = send(cancelled, func(error) {}) // the browser keeps it
+		if s.chatQueue != nil {
+			_ = s.chatQueue.Remove(sessionID, chatReq.CopyID)
+		}
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
@@ -213,20 +243,137 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if err := s.chatSender.Abort(r.Context(), resolved.Session.ID); err != nil {
+	// Only for a caller that puts them back in front of the user.
+	var stopped []stoppedSteer
+	if r.URL.Query().Get("takeSteers") == "1" {
+		held := make(chan []stoppedSteer, 1)
+		err = s.chatSender.AbortTakingSteers(r.Context(), resolved.Session.ID, stoppedSteerKeeper{s, resolved.Session.ID, held})
+		select {
+		case stopped = <-held:
+		case <-time.After(stoppedSteersNotice):
+			// They go to the queue whenever pi answers.
+		}
+	} else {
+		err = s.chatSender.Abort(r.Context(), resolved.Session.ID)
+	}
+	if err != nil {
 		if errors.Is(err, workers.ErrCompactionNotCancelled) {
 			// pi before 0.85.0: the compaction keeps running. Say so instead
 			// of showing a session that looks stopped.
 			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "compacting": true})
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, workers.ForBrowser(err))
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"error": workers.ForBrowser(err), "steers": stopped,
+		})
 		return
 	}
 	_ = os.Remove(filepath.Join(s.sessionStatusDir(), resolved.Session.ID))
 	s.recomputeAndBroadcastStatus(resolved.Session.ID)
 	s.broadcast(resolved.Session.ID, "reload")
-	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled"})
+	writeJSON(w, 0, map[string]any{"ok": true, "status": "cancelled", "steers": stopped})
+}
+
+// requeue lets the drainer send a message that pi has not got.
+func (s *Server) requeue(sessionID string, message chat.Request) error {
+	if message.CopyID == 0 {
+		return s.queueBehindCompaction(sessionID, message)
+	}
+	if err := s.chatQueue.Requeue(sessionID, message.CopyID); err != nil {
+		return err
+	}
+	s.notifyQueueChanged(sessionID)
+	return nil
+}
+
+// holdUnsent puts a message that pi has not got into the session's queue, marked as
+// stopped: the browser has let go of it.
+func (s *Server) holdUnsent(sessionID string, message chat.Request) {
+	if s.chatQueue == nil {
+		return
+	}
+	if _, err := s.chatQueue.HoldStopped(sessionID, []chat.Request{message}); err != nil {
+		fmt.Fprintf(os.Stderr, "keep unsent message of %s: %v\n", sessionID, err)
+		return
+	}
+	s.notifyQueueChanged(sessionID)
+}
+
+// How long a browser usually needs at most to say that it has the stopped messages.
+const stoppedSteersNotice = 2 * time.Second
+
+type stoppedSteer struct {
+	Message string       `json:"message"`
+	Images  []chat.Image `json:"images,omitempty"`
+	// Position in the queue, for the browser to delete once it has the message.
+	Position int64 `json:"position,omitempty"`
+}
+
+type stoppedSteerKeeper struct {
+	s         *Server
+	sessionID string
+	held      chan []stoppedSteer // for the answer to the Stop
+}
+
+func (k stoppedSteerKeeper) Keep(requests []chat.Request) {
+	steers := k.s.holdStoppedSteers(k.sessionID, requests)
+	select {
+	case k.held <- steers:
+	default: // too late for the answer; the open tabs are told
+	}
+}
+
+func (k stoppedSteerKeeper) KeepUnsure(request chat.Request) (settle func(arrived bool)) {
+	queue := k.s.chatQueue
+	if queue == nil {
+		return func(bool) {}
+	}
+	item, err := queue.HoldUnsure(k.sessionID, request)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "keep stopped message of %s: %v\n", k.sessionID, err)
+		return func(bool) {}
+	}
+	k.s.notifyQueueChanged(k.sessionID)
+	return func(arrived bool) {
+		if arrived {
+			err = queue.Remove(k.sessionID, item.Position)
+		} else {
+			err = queue.SettleUnsure(k.sessionID, item.Position)
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "settle stopped message of %s: %v\n", k.sessionID, err)
+		}
+		k.s.notifyQueueChanged(k.sessionID)
+	}
+}
+
+// holdStoppedSteers returns the messages for the answer. pi has forgotten them, and
+// an answer can get lost, so they stay in the session's queue, marked as stopped, until
+// the browser deletes them there. If it does not soon, the open tabs are told to show them.
+func (s *Server) holdStoppedSteers(sessionID string, requests []chat.Request) []stoppedSteer {
+	steers := make([]stoppedSteer, 0, len(requests))
+	for _, request := range requests {
+		steers = append(steers, stoppedSteer{Message: request.Message, Images: request.Images})
+	}
+	if len(requests) == 0 || s.chatQueue == nil {
+		return steers
+	}
+	items, err := s.chatQueue.HoldStopped(sessionID, requests)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "keep stopped messages of %s: %v\n", sessionID, err)
+		return steers
+	}
+	for i, item := range items {
+		steers[i].Position = item.Position
+	}
+	s.startTask(func(ctx context.Context) {
+		select {
+		case <-ctx.Done():
+		case <-time.After(stoppedSteersNotice):
+			s.notifyQueueChanged(sessionID)
+		}
+	})
+	return steers
 }
 
 // workerStatusResponse adds to the worker's status. External: the session is running, but not through a
@@ -288,9 +435,14 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("id")
 
 	status := workerStatusResponse{WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle}}
-	if s.computeRunningStatus(sessionID) {
+	// Read once: a run that ends in between would be both running and over.
+	var workerStatus workers.WorkerStatus
+	if s.chatSender != nil {
+		workerStatus = s.chatSender.Status(sessionID)
+	}
+	if s.isRunning(sessionID, workerStatus) {
 		status.State = workers.WorkerStateRunning
-		status.External = !s.piWebRunsSession(sessionID)
+		status.External = workerStatus.State != workers.WorkerStateRunning
 	} else if s.chatSender != nil {
 		// Do not create/prewarm workers from status polling. A browser can poll
 		// many visible sessions at once; if one pi RPC switch_session hangs, eager
@@ -308,17 +460,14 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	if status.State != workers.WorkerStateRunning {
 		status.StartError = s.scheduleStartError(sessionID)
 	}
-	if s.chatSender != nil {
-		workerStatus := s.chatSender.Status(sessionID)
-		status.ExtensionStatuses = workerStatus.ExtensionStatuses
-		status.Compaction = workerStatus.Compaction
-		status.LastCompacted = workerStatus.LastCompacted
-		status.Steering = workerStatus.Steering
-		status.Bash = workerStatus.Bash
-		status.LastBashID = workerStatus.LastBashID
-		status.SendError = workerStatus.SendError
-		status.BashOnly = workerStatus.BashOnly && !status.External
-	}
+	status.ExtensionStatuses = workerStatus.ExtensionStatuses
+	status.Compaction = workerStatus.Compaction
+	status.LastCompacted = workerStatus.LastCompacted
+	status.Steering = workerStatus.Steering
+	status.Bash = workerStatus.Bash
+	status.LastBashID = workerStatus.LastBashID
+	status.SendError = workerStatus.SendError
+	status.BashOnly = workerStatus.BashOnly && !status.External
 	writeJSON(w, 0, status)
 }
 

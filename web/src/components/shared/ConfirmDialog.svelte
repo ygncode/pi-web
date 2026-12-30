@@ -4,6 +4,7 @@
   // Enter never confirms; a text field takes it instead, with its text selected.
   // Escape and a backdrop click cancel.
   import { t } from '../../shared/i18n.js';
+  import { Copy, icon } from '../../shared/icons.js';
   import {
     confirmRequest,
     saveConfirmInput,
@@ -15,9 +16,11 @@
   let cancelEl = $state(null);
   let inputEl = $state(null);
   let pressedInDialog = false;
+  let copied = $state(false);
 
   $effect(() => {
     if (!request) return;
+    copied = false;
     const previouslyFocused = document.activeElement;
     (inputEl || cancelEl)?.focus();
     inputEl?.select();
@@ -51,13 +54,23 @@
     };
   });
 
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(request.command);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+
   function onSubmit(e) {
     e.preventDefault();
     if (request.save) saveConfirmInput(inputEl.value);
-    else settleConfirm(true);
+    else settleConfirm(request.choices ? request.chosen : true);
   }
 </script>
 
+<!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
 {#key request}
   {#if request}
     <div
@@ -83,7 +96,32 @@
         {#if request.message}
           <p id="confirm-dialog-message" class="confirm-dialog-message">{request.message}</p>
         {/if}
+        {#if request.command}
+          <p class="confirm-dialog-hint">{request.commandHint}</p>
+          <div class="service-command">
+            <code data-confirm-command>{request.command}</code>
+            <button type="button" class="settings-link" onclick={copyCommand} data-confirm-copy
+              >{@html icon(Copy, { size: 14 })}<span
+                >{copied ? t('service.copied') : t('service.copy')}</span
+              ></button
+            >
+          </div>
+        {/if}
         <form onsubmit={onSubmit}>
+          {#if request.choices}
+            <div
+              class="confirm-dialog-choices"
+              role="radiogroup"
+              aria-labelledby="confirm-dialog-title"
+            >
+              {#each request.choices as { value, label } (value)}
+                <label>
+                  <input type="radio" name="confirm-choice" {value} bind:group={request.chosen} />
+                  <span>{label}</span>
+                </label>
+              {/each}
+            </div>
+          {/if}
           {#if request.save}
             <input
               type="text"

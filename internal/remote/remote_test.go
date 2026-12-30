@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -19,6 +21,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/machines"
+	"pi-web/internal/terminal"
 )
 
 // fakeMachine stands in for the running pi-web.
@@ -27,10 +30,14 @@ type fakeMachine struct {
 	mu      sync.Mutex
 	events  map[string]chan machines.Event
 	follows map[string]int
+	*terminal.Manager
+	waitsEnded atomic.Int64
 }
 
+func (m *fakeMachine) EndWebsiteUpdateWait() { m.waitsEnded.Add(1) }
+
 func newFakeMachine(handler http.Handler) *fakeMachine {
-	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}}
+	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}, Manager: terminal.NewManager(func() {})}
 }
 
 func (m *fakeMachine) Handler() http.Handler { return m.handler }
@@ -71,6 +78,16 @@ func (m *fakeMachine) FollowRunEnds(ctx context.Context, onEnd func(string)) { <
 
 func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 	return machines.Info{APIVersion: 1, Hostname: "box", PiReady: true}
+}
+
+func (m *fakeMachine) TerminalsOn() bool                  { return m.OnFor("") }
+func (m *fakeMachine) AllowWebsiteTerminals(allowed bool) { m.AllowWebsite(allowed) }
+func (m *fakeMachine) EndWebsiteTerminals(owner string, signedOut bool) {
+	m.EndOwned(owner, signedOut)
+}
+func (m *fakeMachine) WebsiteTerminalOwners() []string { return m.Owners() }
+func (m *fakeMachine) ServeWebsiteTerminal(ctx context.Context, owner string, query url.Values, conn terminal.Conn) error {
+	return m.Serve(ctx, owner, query, conn)
 }
 
 // website is the other end of the line.
@@ -126,7 +143,7 @@ func (w *website) accept() *lineEnd {
 			}
 		}()
 		hello := end.read()
-		if hello.T != "hello" || hello.V != ProtocolVersion {
+		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 {
 			w.t.Fatalf("first message %+v", hello)
 		}
 		end.send(frame{T: "ready", V: ProtocolVersion})
@@ -290,7 +307,7 @@ func TestRequestForAPathTheHubWouldNotForwardFails(t *testing.T) {
 		"/events?id=x", "/m/other/api/sessions", "/api/machines", "/api/machines/update", "/api/previews",
 		"/api/restart", "/api/update", "/api/version", "/api/metrics", "/api/debug/pprof/", "/api/push/subscribe",
 		"/api/terminals", "/api/terminals/socket", "/api/themes", "/session", "/", "api/sessions", "//api/sessions",
-		"/api/../api/restart", "/api/project-files",
+		"/api/../api/restart", "/api/project-files", "/api/self-update/", "/api/self-update/x", "/api/check-update",
 	} {
 		end.send(frame{T: "req", ID: uint32(i + 1), Method: "POST", Path: path})
 		if f := end.read(); f.T != "fail" || f.Code != machines.CodePathForbidden {
@@ -537,6 +554,34 @@ func waitFor(t *testing.T, what string, reached func() bool) {
 		}
 	}
 	t.Fatalf("not within 5 s: %s", what)
+}
+
+func TestTheWebsiteMayAskForAnUpdateOfThisPiWeb(t *testing.T) {
+	var asked []string
+	machine := newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !auth.FromRemoteLine(r.Context()) {
+			t.Error("without the mark of the line")
+		}
+		asked = append(asked, r.Method)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	}))
+	end := connect(t, machine)
+	for i, method := range []string{"GET", "POST", "DELETE"} {
+		end.send(frame{T: "req", ID: uint32(i + 1), Method: method, Path: "/api/self-update"})
+		if f := end.read(); f.T != "res" || f.Status != http.StatusOK {
+			t.Fatalf("%s: %+v", method, f)
+		}
+		for end.read().T != "end" {
+		}
+	}
+	end.send(frame{T: "req", ID: 9, Method: "PUT", Path: "/api/self-update"})
+	if f := end.read(); f.T != "fail" {
+		t.Errorf("PUT: %+v", f)
+	}
+	if got := strings.Join(asked, " "); got != "GET POST DELETE" {
+		t.Errorf("asked %s", got)
+	}
 }
 
 func TestDisconnectedByTheOwnerRemovesTheKey(t *testing.T) {

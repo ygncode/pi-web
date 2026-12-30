@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; change the default model for new sessions; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", and list, add or remove those machines. Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; change the default model for new sessions; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", list, add or remove those machines, or tell how busy they are (CPU, memory, free disk space). Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -32,16 +32,19 @@ This pi-web can use the pi-web on the user's other machines. `--machine NAME` ru
 
 ```bash
 pi-web-ctl machine list                        # name, id, url, status, version; `this` marks this computer
+pi-web-ctl machine usage [NAME|all]            # CPU, memory and free disk space; this computer without a name
 pi-web-ctl session list --machine pirc
 pi-web-ctl session list --machine all          # every machine; also `project list`
 pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 ```
 
-- `NAME` is a name or id from `machine list`. Without `--machine`, a command stays on this computer.
+- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. They are only listed: `--machine` works only with the names in the first list. If `website.error` is set, tell the user what it says.
+- `NAME` is a name or id from the first list of `machine list`. Without `--machine`, a command stays on this computer.
+- For "how busy are my machines?" use `machine usage all`. Memory and disk are in GiB; the disk is the one that holds pi's folder and sessions. A value that is missing could not be read: say so, never report it as 0. `errors` names the machines that did not answer, and `note` one whose pi-web is too old to tell everything: tell the user about both.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
-- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `terminal-live` and `show-btw`.
+- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw`.
 
 ```bash
 pi-web-ctl machine test NAME
@@ -61,11 +64,13 @@ A pi-web can also be used from the piremotecontrol website, through one connecti
 ```bash
 pi-web remote status                    # which website may use this computer
 pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
+pi-web remote terminal on|off           # let the website open a terminal here; on unless turned off
 pi-web remote disconnect                # forget the website here
 ```
 
 - Connect or disconnect only when the user asked for it: whoever can use the website account can then use chat, shell commands, schedules and files here, with the user's rights. It is not a sandbox; say so before connecting. The key is in `~/.pi/agent/pi-web/remote.json` (mode 0600); never read or print it.
-- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too. Disconnecting does not stop work that is already running, such as an answer, a shell command or a schedule.
+- A connected website can also open a terminal here: a real shell with the user's rights. No session records it, limits set inside pi do not apply, and passwords typed into it pass through the website. Say so before connecting, and that `pi-web remote terminal off` turns it off, also before the first connection. `off` ends the terminals the website opened and holds until the user wants it on; never run `on` unless the user asked for exactly that.
+- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too. Disconnecting does not stop work that is already running, such as an answer, a shell command or a schedule. It ends terminals that the website opened.
 - On the website, theme, language and fonts are settings of the account, not of this computer; `pi-web-ctl settings` and `theme` here change only this pi-web.
 
 ## Sessions
@@ -149,7 +154,7 @@ pi-web-ctl settings get [NAME]
 pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title off
 ```
 
-Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), files-edit (saving files in the Files tab, on by default; each machine has its own), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
 ## Default model
 

@@ -1,7 +1,10 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
+import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
+import { stoppedSteersDraft } from './steer-queue.js';
+import { createWaitingStop } from './waiting-stop.js';
 import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
@@ -37,21 +40,54 @@ export function setupChatSubmission({
   // Makes a request once it may leave, and takes back those that wait, see draft-store.js.
   sendInTurn = (request) => request(),
   holdBackSends = () => {},
+  showStopWaiting = () => {},
+  // Deletes a message from the session's queue on the server.
+  removeQueued = async () => {},
   // Takes back a draft that was not sent, also after this composer is gone.
   returnDraft = (draft) =>
     addDraftToComposer(draft, { textarea, attachments, autoResizeTextarea, updateSendEnabled }),
 } = {}) {
   let disposed = false;
   let refreshWorkerStatus = async () => {};
+  const waitingStop = createWaitingStop({ showWaiting: showStopWaiting });
+  const onRunEvent = (event) => waitingStop.onRun(event.detail?.state);
+  windowImpl.addEventListener('pi-run-event', onRunEvent);
+
+  // The server keeps them in the queue, as pi has forgotten them. Only what is safe on
+  // this device may go there.
+  async function takeBack(steers) {
+    if (!(await returnDraft(stoppedSteersDraft(steers)))) return;
+    for (const { position } of steers) {
+      if (position) await removeQueued(position).catch(() => {});
+    }
+  }
+
+  const { isSecondTap, forget: forgetTap } = createDoubleTapCheck();
+  textarea?.addEventListener('input', forgetTap);
+  // Capture: the popovers of the composer keep their clicks from bubbling up to here.
+  form?.addEventListener(
+    'click',
+    ({ target }) => {
+      if (!sendButton?.contains(target) && !cancelButton?.contains(target)) forgetTap();
+    },
+    { capture: true },
+  );
+  sendButton?.addEventListener('click', (event) => {
+    if (isSecondTap(event, 'send')) event.preventDefault();
+  });
 
   if (cancelButton) {
-    cancelButton.addEventListener('click', async () => {
+    cancelButton.addEventListener('click', async (event) => {
+      if (isSecondTap(event, 'stop')) return;
       cancelButton.disabled = true;
       setStatus('cancelling', 'running');
       holdBackSends();
       try {
-        const response = await chatApi.cancelChat(sessionId);
+        const response = await waitingStop.send((signal) =>
+          chatApi.cancelChat(sessionId, { signal }),
+        );
         const data = await response.json().catch(() => ({}));
+        if (data.steers?.length) void takeBack(data.steers);
         if (disposed) return;
         if (data.external) {
           notify(t('composer.cancelExternalRun'));
@@ -70,7 +106,10 @@ export function setupChatSubmission({
         setStatus('idle', '');
         refreshWorkerStatus();
       } catch (error) {
-        setStatus(error.message || String(error), 'error');
+        if (error.isDropped) refreshWorkerStatus();
+        else setStatus(error.message || String(error), 'error');
+        // What Stop took back from pi is there when its answer got lost.
+        windowImpl.dispatchEvent(new CustomEventImpl('pi-queue-event'));
       } finally {
         cancelButton.disabled = false;
       }
@@ -306,6 +345,7 @@ export function setupChatSubmission({
     // Requests under way go on, but no longer touch the page.
     dispose: () => {
       disposed = true;
+      windowImpl.removeEventListener('pi-run-event', onRunEvent);
     },
   };
 }

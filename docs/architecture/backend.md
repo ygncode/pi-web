@@ -299,7 +299,8 @@ type piRPCWorker struct {
     currentModel         string
     currentProvider      string
     currentThinkingLevel string
-    stderrBuf            *strings.Builder
+    stderrBuf            *stderrText // pi's error output, complete once exited is closed
+    exited               chan struct{}
     commands             []workers.SlashCommand // cached get_commands result
     commandsCached       bool
     lastActive           atomic.Int64 // unix nanos; user-initiated actions
@@ -355,7 +356,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
-| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs |
+| `/api/system-usage` | GET | `handleSystemUsage` | CPU and memory in use on the whole machine, for the bar under the composer, ⌘K and the machine menu; readings are shared between tabs. Also bytes of memory and of the disk that holds the agent folder and sessions (the fuller one if they are on two), for `pi-web-ctl machine usage`. What cannot be read is left out, or null for `cpuPercent` |
 | `/api/metrics` | GET | `handleMetrics` | JSON snapshot: process + per-worker CPU/RSS (gopsutil); see `docs/dev/metrics-dashboard.md` |
 | `/api/debug/pprof/` | GET | `pprof.Index` (+ cmdline/profile/symbol/trace) | Go runtime profiler, auth-gated (`/api`-stripped before Index) |
 | `/events` | GET | `handleEvents` | SSE stream |
@@ -366,7 +367,8 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/label-session` | POST | `handleLabelSessionEntry` | Append a label to a session entry |
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
-| `/api/project-files` | GET | `handleProjectFiles` | Session-cwd directory (`dir`) or filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries in listings; `.git` and symlinks aren't browsable. Previews return plain UTF-8 text up to 1 MiB, or just metadata for other files. Results aren't cached by browsers or the hub. |
+| `/api/project-file-actions` | GET/POST | `handleProjectFileActions` | GET `id` and `path`: type and revision of a manageable session-relative entry. POST `id` with `{action, path, name?, revision?}` to create a new empty file or folder, rename within one folder without replacing anything, or delete a file or empty folder. Rename and delete require the inspected revision, which covers mode, time, size and the identity of the file. Uses the same server-side Files switch. |
+| `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
@@ -385,6 +387,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/machines/versions` | GET/POST | `handleMachineVersions` | The version of this pi-web and every machine, and the sessions a restart would stop; POST looks for a new release first. See [machines.md](machines.md#updates) |
 | `/api/machines/update` | GET/POST | `handleMachineUpdate` | The current or last update of machines, or start one (409 while one runs). See [machines.md](machines.md#updates) |
 | `/api/machine-info` | GET | `handleMachineInfo` | What a hub needs to know about this pi-web: `{apiVersion, version, hostname, piReady, headless}` |
+| `/api/ui/machines` | GET | `handleWebsiteMachines` | The machines of the website account this computer is connected to, for `pi-web-ctl`. Only for requests made on this computer. See [remote-control.md](remote-control.md#what-this-computer-may-ask) |
 | `/api/run-ends` | GET | `handleRunEnds` | SSE stream of this machine's finished runs, for a hub. See [Notifications](machines.md#notifications) |
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
@@ -409,6 +412,10 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/check-update` | POST | `handleCheckUpdate` | Force a version check |
 | `/api/update` | POST | `handleUpdate` | Install the latest pi-web. 409 while an update of machines runs |
 | `/api/restart` | POST | `handleRestart` | Restart the service onto the new binary. Without a service pi-web exits and stays off. 409 while an update of machines runs |
+
+The Files editor switch (`pi-web:v1:files:edit`) applies on the session's machine, defaults on, and is checked before a save. With it off, or [from the website](remote-control.md#what-the-website-may-do), a preview has no edit revision, and saves and file actions return 403. Saves never create a missing file or write through a symlink; `.git`, known credential names, non-text files, and files over 1 MiB are not editable. LF and uniform CRLF are supported. The server serializes its own saves, checks the revision against the disk again after staging the replacement, and returns 412 for a changed file. It syncs a temporary sibling and atomically renames it over the original, without truncating the original in place. A save keeps permissions, owner, group and extended attributes, or fails without replacing the file; access lists on macOS are not kept. Files with more than one hard link, or of another owner, remain read-only; on Windows, the replacement must match the original security descriptor. The revision check cannot lock out other processes; one can still race the final check and rename, and a Pi tool that read the old version before a save might later write over the newer version.
+
+File actions in Files check the revision again right before the change, but do not lock other programs out. On Linux and macOS another program can still replace the entry between that check and the rename or delete, and a file written in that instant is then deleted. Deleting is permanent and takes only a file or an empty folder.
 
 PWA / static asset routes (registered outside `Server.Register`):
 

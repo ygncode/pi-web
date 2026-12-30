@@ -46,6 +46,9 @@ import {
 } from '../tree/session-tree.js';
 import { filterNodes } from '../tree/session-filter.js';
 
+const lastConversationEntry = (entries) =>
+  entries.findLast((entry) => entry?.id && !isTreeMetadata(entry) && entry.type !== 'session');
+
 function refillMap(target, source) {
   target.clear();
   if (source) source.forEach((value, key) => target.set(key, value));
@@ -64,6 +67,12 @@ function mergeOutline(outline, entries) {
   // update, so normally none) still belong in the tree.
   merged.push(...fullById.values());
   return stitchOrphanRoots(merged);
+}
+
+function isShownMessage(entry) {
+  if (entry?.type === 'message') return entry.message?.role !== 'system';
+  if (entry?.type === 'custom_message') return Boolean(entry.display);
+  return entry?.type === 'compaction' || entry?.type === 'branch_summary';
 }
 
 export class SessionDataModel {
@@ -258,6 +267,39 @@ export class SessionDataModel {
     return findNewestLeaf(nodeId, this.nodeMap);
   }
 
+  /**
+   * Whether the chat ends before the newest message of its branch, as after opening a
+   * link to an older one.
+   */
+  endsAtOlderMessage() {
+    const leafId = this.currentLeafId;
+    return Boolean(leafId) && this.#hasMessageAfter(leafId, this.newestLeaf(leafId));
+  }
+
+  /** Whether the page was opened by a link to a message with newer ones below it. */
+  isLinkedToOlderMessage() {
+    return Boolean(this.urlTargetId) && this.#hasMessageAfter(this.urlTargetId, this.currentLeafId);
+  }
+
+  // Titles, model changes and other entries that are no message can follow the last one.
+  #hasMessageAfter(entryId, leafId) {
+    // Linked, and not loaded yet.
+    if (!this.nodeMap.has(entryId)) return true;
+    let id = leafId;
+    while (id && id !== entryId) {
+      const entry = this.nodeMap.get(id)?.entry;
+      if (isShownMessage(entry)) return true;
+      id = entry?.parentId;
+    }
+    return false;
+  }
+
+  /** Whether the chat ends with the newest entry of the file. */
+  #isAtEnd() {
+    const newest = lastConversationEntry(this.entries);
+    return Boolean(newest) && this.newestLeaf(this.currentLeafId) === newest.id;
+  }
+
   // Live-reload / load-earlier reconciliation: replace entries in place and
   // refill the stable lookup maps (all reactive, so the Svelte tree, content
   // pane, and artifact panel update automatically), then advance the active
@@ -280,6 +322,7 @@ export class SessionDataModel {
     } = {},
   ) {
     if (!Array.isArray(entries)) return;
+    const wasAtEnd = this.#isAtEnd();
     this.outline = Array.isArray(outline) ? outline : null;
     this.from = from;
     this.total = Number.isInteger(total) ? total : from + entries.length;
@@ -320,6 +363,10 @@ export class SessionDataModel {
         }
       }
     }
+    // The conversation can go on beside the open branch: pi continues from the last line
+    // of the file, and a reload would show that too.
+    const newest = lastConversationEntry(this.entries);
+    if (wasAtEnd && newest) nextLeafId = newest.id;
     if (nextLeafId) {
       this.leafId = nextLeafId;
       this.currentLeafId = nextLeafId;

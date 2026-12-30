@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad } from "../lib/test";
 import {
@@ -11,6 +12,8 @@ import {
   uniqueSessionName,
   writeIdleSession,
 } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // Context compaction from the web UI: the "Compact context" action in the
 // context-usage popover (issue #41). It runs pi's `compact` rpc command; the
@@ -729,7 +732,7 @@ test.describe("compact context (stubbed pi)", () => {
     await expect(page.locator("#messages")).not.toContainText("Stub reply");
   });
 
-  test("the popover and its button fit and work at this viewport", async ({ page, sessionsDir }, testInfo) => {
+  test("the popover and its button fit and work at this viewport", { tag: REAL_DENSITY }, async ({ page, sessionsDir }, testInfo) => {
     await newSession(page, sessionsDir, testInfo, "compact-fit");
     const popover = await openPopover(page);
     const button = page.locator("#pi-chat-compact");

@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Hindi na-load: {error}',
   'session.outlineLoadFailed': 'Hindi ma-load ang mga mensaheng ito: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'Nagsusulat pa ang pi. Itakda ang label kapag tapos na ito.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Maghanap ng Session',
@@ -410,6 +411,56 @@ export default {
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
   'projectFiles.modified': 'Binago',
   'projectFiles.conflict': 'Salungatan',
+  'projectFiles.edit': 'I-edit',
+  'projectFiles.resumeEdit': 'Ituloy ang pag-edit',
+  'projectFiles.editorInput': 'Nilalaman ng file',
+  'projectFiles.editUnchanged': 'Walang hindi na-save na pagbabago',
+  'projectFiles.drafts': 'Mga hindi na-save na draft',
+  'projectFiles.unsavedDraft': 'Hindi na-save na draft',
+  'projectFiles.draftRestored': 'Naibalik ang draft',
+  'projectFiles.saving': 'Sine-save…',
+  'projectFiles.editSaved': 'Na-save sa disk',
+  'projectFiles.changedAfterSave':
+    'Nagbago ulit ang file na ito pagkatapos i-save. I-refresh ang preview para makita ito.',
+  'projectFiles.saveError': 'Hindi makumpirma ang pag-save. Narito pa rin ang iyong text.',
+  'projectFiles.editTooLarge': 'Hindi maaaring i-save ang mga file na lampas sa 1 MiB.',
+  'projectFiles.editUnavailable':
+    'Hindi na maaaring i-save dito ang file na ito. Maaari mo pa ring kopyahin ang iyong draft.',
+  'projectFiles.draftUnavailable':
+    'Hindi naitabi ng browser na ito ang iyong draft. I-save o kopyahin ang iyong text bago umalis.',
+  'projectFiles.editConflict': 'Nagbago ang file sa disk. Narito pa rin ang iyong draft.',
+  'projectFiles.viewDisk': 'Tingnan ang bersyon sa disk',
+  'projectFiles.overwriteDisk': 'I-overwrite ang bersyon sa disk',
+  'projectFiles.discardDraft': 'I-discard ang draft',
+  'projectFiles.confirmDiscard': 'I-discard ang mga hindi na-save na pag-edit mo sa file na ito?',
+  'projectFiles.manage': 'Pamahalaan',
+  'projectFiles.newFile': 'Bagong file',
+  'projectFiles.newFolder': 'Bagong folder',
+  'projectFiles.renameEntry': 'Palitan ang pangalan',
+  'projectFiles.deleteEntry': 'I-delete',
+  'projectFiles.deleteFile': 'I-delete ang file',
+  'projectFiles.deleteFolder': 'I-delete ang folder',
+  'projectFiles.deleteFileConfirm': 'Permanenteng i-delete ang file na ito?',
+  'projectFiles.deleteFolderConfirm': 'Permanenteng i-delete ang folder na ito?',
+  'projectFiles.deleteEmptyOnly': 'Mga folder na walang laman lang ang maaaring i-delete.',
+  'projectFiles.nameExists': 'May file o folder na may ganyang pangalan na.',
+  'projectFiles.folderNotEmpty': 'May laman ang folder na ito. Walang na-delete.',
+  'projectFiles.entryChanged':
+    'Nagbago ang item na ito sa disk. Isara at buksan muli ang Pamahalaan para subukan ulit.',
+  'projectFiles.protectedFolder':
+    'May mga protektadong item ang folder na ito o hindi ito ganap na nasuri.',
+  'projectFiles.nameRefused': 'Hindi pinapayagan ang pangalan o path na ito sa Mga File.',
+  'projectFiles.actionUnsupported':
+    'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
+  'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
+  'projectFiles.actionFailed':
+    'Hindi makumpirma ang pagkilos sa file. I-refresh ang Mga File bago subukan ulit.',
+  'projectFiles.finishEntryDraft':
+    'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
+  'projectFiles.action-create-file': 'Nagawa ang {path}',
+  'projectFiles.action-create-folder': 'Nagawa ang {path}',
+  'projectFiles.action-rename': 'Pinalitan ang pangalan at ginawang {path}',
+  'projectFiles.action-delete': 'Na-delete ang {path}',
   'sidebar.howArtifactsWork': 'Paano gumagana ang mga artifact',
   'sidebar.expandPanel': 'Palawakin ang panel',
   'sidebar.hidePanel': 'Itago ang panel',
@@ -642,6 +693,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
+  'composer.stopNoAnswer':
+    'Wala pang tugon sa Stop. Maaari pa rin itong dumating. Maaaring makatulong ang pagsasara ng ibang tab ng pi-web.',
   'composer.draftWasBeingSent':
     'Naputol ang koneksyon habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
@@ -757,6 +810,9 @@ export default {
   'settings.terminalLiveHint':
     'Kapag nakabukas din ang isang session sa terminal pi sa makinang ito, ipakita ang streaming na tugon ng pi-web sa itaas ng input box nito. Magkakabisa sa susunod na buksan ng terminal ang session.',
 
+  'settings.filesEdit': 'Payagan ang pag-edit sa Mga File',
+  'settings.filesEditHint':
+    'Hayaan ang tab na Mga File na mag-save ng mga text file sa loob ng mga folder ng session sa machine na ito.',
   'settings.groupShared': 'Lahat ng machine',
   'settings.groupPerMachine': 'Bawat machine',
   'settings.machineOptions': 'Iba pang opsyon sa machine',
@@ -848,6 +904,7 @@ export default {
   'previews.ask': 'Ipasimula ito sa pi',
   'previews.askText': 'Pakisimulan ang app sa port {port}.',
   'previews.end': 'Isara ang preview',
+  'previews.openPreview': 'Buksan ang preview',
   'previews.grabbing':
     'Paulit-ulit na inaagaw ng {name} ang keyboard, kaya hindi na ito ipinapakita.',
   'previews.showAgain': 'Ipakita ulit',
@@ -1092,13 +1149,60 @@ export default {
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
   'service.readScript': 'Basahin muna ang script',
   'service.rename': 'Palitan ang pangalan ng {name}',
+  'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
+  'service.terminalOff':
+    'Terminal: naka-off. Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
+  'service.terminalNotice':
+    'Maaari ring magbukas dito ang website na ito ng terminal: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin ang command sa ibaba doon. Kung naka-install na ang bersyong ito ng pi-web o mas bago, gumagana rin iyon bago kumonekta. Kung wala ang pi-web sa folder na iyon, gamitin ang sarili nitong path; ipinapakita ito ng setup command.',
+  'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
+  'service.terminalNew':
+    'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
+  'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
+  'service.names':
+    'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
+  'service.namesConfirm': 'Nauunawaan ko',
+  'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
   'service.limitReached':
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
+  'service.updatesTitle': 'Maaaring i-update ng website na ito ang pi-web sa mga computer mo',
+  'service.updatesNotice':
+    'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
+  'service.updatesConfirm': 'Nauunawaan ko',
+  'service.updatesAdding':
+    'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
+  'service.updateByHand':
+    'Hindi maa-update ang bersyong ito mula rito. Para i-update ito, patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+  'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
+  'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
+  'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
+  'service.updateAllOrder':
+    'Isa-isa, sunod-sunod: {names}. Kung may pumalya, o kung isara mo ang page na ito, hindi na maa-update ang mga natitira.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
+  'service.unnamedSession': 'session na walang pangalan',
+  'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
+  'service.updateCancelWait': 'Huwag i-update',
+  'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
+  'service.updateNoAnswer':
+    'Walang tugon. Maaaring hindi nagsimula ang update; i-reload ang page para makita.',
+  'service.updateRefused.pinned':
+    'Pinapanatili ng mga setting ng pi roon ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa machine na iyon; pagkatapos noon, gagana na ito mula rito.',
+  'service.updateRefused.noService':
+    'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
+  'service.updateRefused.didNotStart':
+    'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
+  'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
+  'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.other':
+    'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
-    'Madidiskonekta ito agad at hindi na gagana ang key nito. Mananatili rito ang mga session nito. Para magamit itong muli sa website na ito, idagdag ito ulit.',
+    'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHint':
+    'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':
     'Gamitin mula rito ang mga pi session sa iba mo pang machine. Kailangan ng bawat isa ang pi at pi-web, at dapat nasa iisang tailnet.',
   'machines.securityNote':
@@ -1200,6 +1304,8 @@ export default {
     'Hindi bumalik ang pi-web pagkatapos ng restart. Patakbuhin ito sa machine na iyon.',
   'machines.updateResult.old_version':
     'Nag-restart ang pi-web, pero {current} pa rin ang pinapatakbo nito. Maaaring may isa pang kopya ng pi-web na naka-install doon.',
+  'machines.updateResult.rolled_back':
+    'Hindi nagsimula ang {version}, kaya ibinalik ang dating bersyon.',
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',

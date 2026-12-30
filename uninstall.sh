@@ -35,36 +35,57 @@ else
   BINARY="${STANDALONE_DIR}/pi-web"
 fi
 
-SYSTEMD_SERVICE="${HOME}/.config/systemd/user/pi-web.service"
-LAUNCHD_PLIST="${HOME}/Library/LaunchAgents/com.pi-web.plist"
+# pi-web's own installer makes the first service, the setup command of the
+# piremotecontrol website the second.
+case "$(uname -s)" in
+  Linux)
+    SERVICES=(pi-web.service pi-remote-control.service)
+    SERVICE_DIR="${HOME}/.config/systemd/user"
+    ;;
+  Darwin)
+    SERVICES=(com.pi-web com.piremotecontrol.pi-web)
+    SERVICE_DIR="${HOME}/Library/LaunchAgents"
+    ;;
+  *)
+    SERVICES=()
+    SERVICE_DIR=""
+    ;;
+esac
 
-# The service may belong to another pi-web on this computer. Only the one that
+service_file() {
+  if [[ "$(uname -s)" == "Linux" ]]; then echo "${SERVICE_DIR}/$1"; else echo "${SERVICE_DIR}/$1.plist"; fi
+}
+
+# The service may belong to another pi-web on this computer. Only one that
 # starts $BINARY is ours to stop and remove.
 service_is_ours() {
-  case "$(uname -s)" in
-    Linux)
-      [[ -f "$SYSTEMD_SERVICE" ]] || return 1
-      local line
-      while IFS= read -r line; do
-        [[ "$line" == "ExecStart=${BINARY}" || "$line" == "ExecStart=${BINARY} "* ]] && return 0
-      done < "$SYSTEMD_SERVICE"
-      return 1
-      ;;
-    Darwin) grep -qF "<string>${BINARY}</string>" "$LAUNCHD_PLIST" 2>/dev/null ;;
-    *) return 1 ;;
-  esac
+  local file line
+  file="$(service_file "$1")"
+  [[ -f "$file" ]] || return 1
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    grep -qF "<string>${BINARY}</string>" "$file"
+    return
+  fi
+  while IFS= read -r line; do
+    case "$line" in
+      "ExecStart=${BINARY}" | "ExecStart=${BINARY} "* | "ExecStart=\"${BINARY}\"" | "ExecStart=\"${BINARY}\" "*) return 0 ;;
+    esac
+  done < "$file"
+  return 1
 }
 
 # ── Stop running instance ──────────────────────────────────────────
 stop_service() {
   info "Stopping running pi-web instance..."
-  if service_is_ours; then
+  local service
+  for service in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    service_is_ours "$service" || continue
     if [[ "$(uname -s)" == "Linux" ]]; then
-      systemctl --user stop pi-web.service 2>/dev/null || true
+      systemctl --user stop "$service" 2>/dev/null || true
     else
-      launchctl bootout "gui/$(id -u)/com.pi-web" 2>/dev/null || launchctl unload "$LAUNCHD_PLIST" 2>/dev/null || true
+      launchctl bootout "gui/$(id -u)/${service}" 2>/dev/null || launchctl unload "$(service_file "$service")" 2>/dev/null || true
     fi
-  fi
+  done
   # Only the program itself, not every command that mentions its path.
   pkill -f "^${BINARY}( |\$)" 2>/dev/null || true
   sleep 1
@@ -108,10 +129,26 @@ used_by_another() {
   return 1
 }
 
+another_has_a_service() {
+  local service
+  for service in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    if [[ -f "$(service_file "$service")" ]] && ! service_is_ours "$service"; then return 0; fi
+  done
+  return 1
+}
+
+we_have_a_service() {
+  local service
+  for service in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    if service_is_ours "$service"; then return 0; fi
+  done
+  return 1
+}
+
 # Whether there is another pi-web on this computer that $BINARY is not.
 another_is_installed() {
   local other
-  if [[ -f "$SYSTEMD_SERVICE" || -f "$LAUNCHD_PLIST" ]] && ! service_is_ours; then return 0; fi
+  if another_has_a_service; then return 0; fi
   for other in "${HOME}/.pi/agent/bin/pi-web" "${STANDALONE_DIR}/pi-web" "$(command -v pi-web || true)"; do
     if [[ -f "$other" && ! "$other" -ef "$BINARY" ]]; then return 0; fi
   done
@@ -122,7 +159,8 @@ another_is_installed() {
 key_is_ours() {
   if used_by_another "$1"; then return 1; fi
   if [[ "$1" -ef "$(service_agent_dir)" ]]; then
-    service_is_ours || ! another_is_installed
+    if another_has_a_service; then return 1; fi
+    we_have_a_service || ! another_is_installed
   else
     [[ -n "${PI_CODING_AGENT_DIR:-}" && "$1" -ef "$PI_CODING_AGENT_DIR" ]] && ! another_is_installed
   fi
@@ -207,33 +245,25 @@ cleanup_npm_temps() {
   fi
 }
 
-# ── Remove macOS launchd plist ─────────────────────────────────────
-remove_macos_plist() {
-  if service_is_ours; then
-    info "Removing launchd plist: ${LAUNCHD_PLIST}"
-    rm -f "$LAUNCHD_PLIST"
-  elif [[ -f "$LAUNCHD_PLIST" ]]; then
-    skip "launchd plist starts another pi-web: ${LAUNCHD_PLIST}"
-  else
-    skip "launchd plist not found"
-  fi
-}
-
-# ── Remove Linux systemd service ────────────────────────────────────
-remove_linux_service() {
-  if service_is_ours; then
-    info "Removing systemd user service: ${SYSTEMD_SERVICE}"
-    # Disable first (while the unit file still exists) to clear the
-    # default.target.wants symlink that `systemctl --user enable` created;
-    # removing the file alone would leave a dangling symlink.
-    systemctl --user disable pi-web.service 2>/dev/null || true
-    rm -f "$SYSTEMD_SERVICE"
-    systemctl --user daemon-reload 2>/dev/null || true
-  elif [[ -f "$SYSTEMD_SERVICE" ]]; then
-    skip "systemd service starts another pi-web: ${SYSTEMD_SERVICE}"
-  else
-    skip "systemd service not found"
-  fi
+# ── Remove the services ────────────────────────────────────────────
+remove_services() {
+  local service file
+  for service in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    file="$(service_file "$service")"
+    if service_is_ours "$service"; then
+      info "Removing service: ${file}"
+      # Disable first (while the unit file still exists) to clear the
+      # default.target.wants symlink that `systemctl --user enable` created;
+      # removing the file alone would leave a dangling symlink.
+      if [[ "$(uname -s)" == "Linux" ]]; then systemctl --user disable "$service" 2>/dev/null || true; fi
+      rm -f "$file"
+      if [[ "$(uname -s)" == "Linux" ]]; then systemctl --user daemon-reload 2>/dev/null || true; fi
+    elif [[ -f "$file" ]]; then
+      skip "service starts another pi-web: ${file}"
+    elif [[ "$service" == "${SERVICES[0]}" ]]; then
+      skip "service not found: ${file}"
+    fi
+  done
 }
 
 # ── Main ────────────────────────────────────────────────────────────
@@ -250,10 +280,7 @@ main() {
   remove_state
   cleanup_npm_temps
 
-  case "$(uname -s)" in
-    Darwin) remove_macos_plist ;;
-    Linux)  remove_linux_service ;;
-  esac
+  remove_services
 
   info "pi-web service and binary removed."
   info "Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.config/pi-web/env"

@@ -32,13 +32,13 @@ const (
 )
 
 // startPiWeb runs a real pi-web server, with auth and compression as in app.go.
-func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httptest.Server) {
+func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func(*Deps)) (*Server, *httptest.Server) {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "sessions"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	s, err := New(Deps{
+	deps := Deps{
 		AgentDir:    dir,
 		SessionsDir: filepath.Join(dir, "sessions"),
 		Auth:        auth.New(token),
@@ -54,7 +54,11 @@ func startPiWeb(t *testing.T, token string, sender ChatSender) (*Server, *httpte
 		},
 		Models:                func(context.Context, bool) (json.RawMessage, error) { return json.RawMessage(`{"models":[]}`), nil },
 		DisableBackgroundJobs: true,
-	})
+	}
+	for _, change := range configure {
+		change(&deps)
+	}
+	s, err := New(deps)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -397,10 +401,10 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	for _, path := range []string{
 		"/", "/session", "/settings", "/artifact-preview", "/custom-themes.css", "/themes/", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
-		"/api/machines/versions", "/api/machines/update", "/api/terminals", "/api/terminals/socket",
+		"/api/machines/versions", "/api/machines/update", "/api/ui/machines", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
-		"/api/version", "/api/check-update", "/api/update", "/api/restart",
+		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update",
 		"/api/push/vapid", "/api/push/subscribe", "/api/push/unsubscribe",
 	} {
 		hubOwned[path] = true

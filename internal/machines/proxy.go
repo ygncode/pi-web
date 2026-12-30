@@ -50,6 +50,7 @@ var forwardedPaths = map[string]bool{
 	"/api/models":                   true,
 	"/api/new-session":              true,
 	"/api/project-files":            true,
+	"/api/project-file-actions":     true,
 	"/api/projects":                 true,
 	"/api/recent-locations":         true,
 	"/api/rename-session":           true,
@@ -179,6 +180,9 @@ func NewProxy(lookup Lookup) http.Handler {
 				pr.Out.URL = &url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query.Encode()}
 				pr.Out.Host = target.Host
 				pr.Out.Header = pickHeaders(pr.Out.Header, forwardedRequestHeaders)
+				if path == "/api/project-files" && pr.In.Method == http.MethodPut {
+					pr.Out.Header.Set("If-Match", pr.In.Header.Get("If-Match"))
+				}
 				pr.Out.Trailer = nil
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
@@ -214,8 +218,13 @@ func eligibleProxyTarget(target *url.URL) bool {
 }
 
 func methodForwarded(path, method string) bool {
-	if path == "/events" || path == "/api/project-files" {
+	switch path {
+	case "/events":
 		return method == http.MethodGet
+	case "/api/project-files":
+		return method == http.MethodGet || method == http.MethodPut
+	case "/api/project-file-actions":
+		return method == http.MethodGet || method == http.MethodPost
 	}
 	switch method {
 	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:

@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': 'Failed to load: {error}',
   'session.outlineLoadFailed': 'Could not load these messages: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi is still writing. Set the label once it has finished.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Search Sessions',
@@ -402,6 +403,54 @@ export default {
   'projectFiles.sensitive': 'This file may contain credentials, so its contents are not shown.',
   'projectFiles.modified': 'Modified',
   'projectFiles.conflict': 'Conflict',
+  'projectFiles.edit': 'Edit',
+  'projectFiles.resumeEdit': 'Resume edit',
+  'projectFiles.editorInput': 'File contents',
+  'projectFiles.editUnchanged': 'No unsaved changes',
+  'projectFiles.drafts': 'Unsaved drafts',
+  'projectFiles.unsavedDraft': 'Unsaved draft',
+  'projectFiles.draftRestored': 'Draft restored',
+  'projectFiles.saving': 'Saving…',
+  'projectFiles.editSaved': 'Saved to disk',
+  'projectFiles.changedAfterSave':
+    'This file changed again after saving. Refresh the preview to see it.',
+  'projectFiles.saveError': 'The save could not be confirmed. Your text is still here.',
+  'projectFiles.editTooLarge': 'Files over 1 MiB cannot be saved.',
+  'projectFiles.editUnavailable':
+    'This file can no longer be saved here. You can still copy your draft.',
+  'projectFiles.draftUnavailable':
+    'This browser could not keep your draft. Save or copy your text before leaving.',
+  'projectFiles.editConflict': 'The file changed on disk. Your draft is still here.',
+  'projectFiles.viewDisk': 'View disk version',
+  'projectFiles.overwriteDisk': 'Overwrite disk version',
+  'projectFiles.discardDraft': 'Discard draft',
+  'projectFiles.confirmDiscard': 'Discard your unsaved edits to this file?',
+  'projectFiles.manage': 'Manage',
+  'projectFiles.newFile': 'New file',
+  'projectFiles.newFolder': 'New folder',
+  'projectFiles.renameEntry': 'Rename',
+  'projectFiles.deleteEntry': 'Delete',
+  'projectFiles.deleteFile': 'Delete file',
+  'projectFiles.deleteFolder': 'Delete folder',
+  'projectFiles.deleteFileConfirm': 'Permanently delete this file?',
+  'projectFiles.deleteFolderConfirm': 'Permanently delete this folder?',
+  'projectFiles.deleteEmptyOnly': 'Only empty folders can be deleted.',
+  'projectFiles.nameExists': 'A file or folder already has that name.',
+  'projectFiles.folderNotEmpty': 'This folder is not empty. Nothing was deleted.',
+  'projectFiles.entryChanged': 'This item changed on disk. Close and reopen Manage to try again.',
+  'projectFiles.protectedFolder':
+    'This folder contains protected entries or could not be checked in full.',
+  'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
+  'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
+  'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
+  'projectFiles.actionFailed':
+    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.finishEntryDraft':
+    'Save or discard your drafts here before renaming or deleting this item.',
+  'projectFiles.action-create-file': 'Created {path}',
+  'projectFiles.action-create-folder': 'Created {path}',
+  'projectFiles.action-rename': 'Renamed to {path}',
+  'projectFiles.action-delete': 'Deleted {path}',
   'sidebar.howArtifactsWork': 'How artifacts work',
   'sidebar.expandPanel': 'Expand panel',
   'sidebar.hidePanel': 'Hide panel',
@@ -626,6 +675,8 @@ export default {
     'This pi version cannot cancel a compaction (it needs pi 0.85.0 or newer). It will finish on its own.',
   'composer.queuedBehindCompaction': 'Queued: your message sends when the compaction finishes.',
   'composer.pathCopied': 'Path copied',
+  'composer.stopNoAnswer':
+    'No answer to Stop yet. It may still arrive. Closing other pi-web tabs can help.',
   'composer.draftWasBeingSent':
     'The connection was lost while sending this message. Check that it did not arrive before you send it again.',
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
@@ -736,6 +787,9 @@ export default {
   'settings.terminalLiveHint':
     "When a session is also open in a terminal pi on this machine, show pi-web's answer streaming above its input box. Takes effect the next time the terminal opens the session.",
 
+  'settings.filesEdit': 'Allow editing in Files',
+  'settings.filesEditHint':
+    'Let the Files tab change files and folders inside session folders on this machine.',
   'settings.groupShared': 'All machines',
   'settings.groupPerMachine': 'Per machine',
   'settings.machineOptions': 'Other machine options',
@@ -826,6 +880,7 @@ export default {
   'previews.ask': 'Ask pi to start it',
   'previews.askText': 'Start the app on port {port}, please.',
   'previews.end': 'Close preview',
+  'previews.openPreview': 'Open preview',
   'previews.grabbing': '{name} kept taking the keyboard, so it is no longer shown.',
   'previews.showAgain': 'Show again',
   'previews.errorOff': 'Previews are turned off.',
@@ -1060,13 +1115,59 @@ export default {
   'service.waiting': 'Waiting for the machine to connect…',
   'service.readScript': 'Read the script first',
   'service.rename': 'Rename {name}',
+  'service.terminalOn': 'Terminal: on. To turn it off, run there:',
+  'service.terminalOff':
+    'Terminal: off. To turn it on, check {place} in pi-web on that machine, and run there:',
+  'service.terminalNotice':
+    'This website can then also open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run the command below there. If this version of pi-web or a newer one is already installed, that also works before connecting. If pi-web is not in that folder, use its own path; the setup command prints it.',
+  'service.terminalNewTitle': 'This website can open a terminal on {names}',
+  'service.terminalNew':
+    'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.namesTitle': 'Your connected computers can see each other’s names',
+  'service.names':
+    'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesConfirm': 'I understand',
+  'service.namesFailed': 'That was not saved. Try again.',
   'service.limitReached':
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
+  'service.updatesTitle': 'This website can update pi-web on your computers',
+  'service.updatesNotice':
+    'You start it here, and each computer then gets the newest release itself and checks that it was built by pi-web’s own release process. The website cannot choose a version or a source. An update restarts pi-web there: responses that are running and open terminals can be ended with it, also those not opened here. Whoever can use your account can start updates too.',
+  'service.updatesConfirm': 'I understand',
+  'service.updatesAdding':
+    'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
+  'service.updateByHand':
+    'This version cannot be updated from here. To update it, run /pi-web update in pi on that machine.',
+  'service.updateWhenFinished': 'Update when they are finished',
+  'service.updateStopNow': 'Stop them and update now',
+  'service.updateRunning': 'A restart would end what still runs there.',
+  'service.updateAllOrder':
+    'One after the other: {names}. If one fails, or you close this page, the rest are not updated.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Responses running in: {names}',
+  'service.unnamedSession': 'unnamed session',
+  'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
+  'service.updateCancelWait': 'Do not update',
+  'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
+  'service.updateNoAnswer': 'No answer. The update may not have started; reload the page to see.',
+  'service.updateRefused.pinned':
+    'pi’s settings there keep pi-web at one version. Run /pi-web update in pi on that machine once; after that it works from here.',
+  'service.updateRefused.noService':
+    'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
+  'service.updateRefused.didNotStart':
+    '{version} did not start there before. Update it on that machine, or wait for the next release.',
+  'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
+  'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.other':
+    'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
-    'It is disconnected at once and its key stops working. Its sessions stay on it. To use it here again, add it again.',
+    'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
+  'service.uninstallHint':
+    'To also remove what the setup command installed, run this on {name}. It stops pi-web there if the command installed it.',
   'machines.intro':
     'Use the pi sessions on your other machines from here. Each one needs pi and pi-web, on the same tailnet.',
   'machines.securityNote':
@@ -1165,6 +1266,8 @@ export default {
     'pi-web did not come back after the restart. Start it on that machine.',
   'machines.updateResult.old_version':
     'pi-web restarted, but still runs {current}. Another copy of pi-web may be installed there.',
+  'machines.updateResult.rolled_back':
+    '{version} did not start, so the version from before is back.',
   'machines.updateResult.interrupted':
     'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',

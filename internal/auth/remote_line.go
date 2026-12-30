@@ -12,6 +12,21 @@ func WithRemoteLine(ctx context.Context) context.Context {
 	return context.WithValue(ctx, remoteLineKey{}, true)
 }
 
+type websiteTerminalKey struct{}
+
+// WithWebsiteTerminal marks a request over the line that may use the terminal,
+// for the signed-in browser that owner names. Only internal/remote sets it, and
+// only while the user has switched that on, on this computer.
+func WithWebsiteTerminal(ctx context.Context, owner string) context.Context {
+	return context.WithValue(ctx, websiteTerminalKey{}, owner)
+}
+
+// WebsiteTerminalOwner is the owner of WithWebsiteTerminal, "" without the mark.
+func WebsiteTerminalOwner(ctx context.Context) string {
+	owner, _ := ctx.Value(websiteTerminalKey{}).(string)
+	return owner
+}
+
 // FromRemoteLine reports whether ctx carries the mark of WithRemoteLine.
 func FromRemoteLine(ctx context.Context) bool {
 	marked, _ := ctx.Value(remoteLineKey{}).(bool)

@@ -124,7 +124,7 @@ also update an `outdated` machine. **Keep these working for older hubs too.**
 `/api/machines/versions` answers `{machines: [{id, name, current, latest, hasUpdate,
 isDev, canRestart, runningSessions, openTerminals, error}]}`, this pi-web first with the id `''`.
 
-- `canRestart` is whether pi-web's service runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
+- `canRestart` is whether [a service of pi-web](../sequence-flows/server-startup.md#install-and-update) runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
 - `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
 - `openTerminals` are the [terminals](terminal.md) a restart would end, from `terminals` in `/api/metrics`. It is left out when the version there does not report them. No release has a terminal but no such report, so nothing is said about it.
 - `error` is one of the results below. The version can be known all the same.
@@ -150,6 +150,7 @@ For each machine, with this pi-web always last:
 | `sessions_running`, `terminal_opened` | See step 2 and 4; `installed` tells them apart | No |
 | `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
 | `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
+| `rolled_back` | Only for the hub itself: the new version did not start, and the one from before is back. See [Watched updates](../sequence-flows/server-startup.md#watched-updates) | |
 | `interrupted` | The hub stopped during this machine's update | No |
 | `not_started` | An earlier machine failed | |
 
@@ -339,7 +340,7 @@ machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
 
-The read-only Files tab fetches `/api/project-files` from the machine that owns the session. The hub forwards only GET for this endpoint; the remote resolves the session's working directory and reads from its own disk.
+The Files tab uses `/api/project-files` on the machine that owns the session. The hub forwards only GET and PUT for this endpoint and passes the save revision in `If-Match`. The remote resolves the session's working directory, checks its own editor switch, and reads or saves on its own disk. `/api/project-file-actions` similarly forwards only GET (entry metadata) and POST (create, rename or delete) to that machine.
 
 ### Settings and schedules
 
@@ -406,8 +407,10 @@ group, with its status in words.
 ### Event streams
 
 Browsers allow six HTTP/1.1 connections per host across all tabs, and every event
-stream holds one. A session page holds two, and up to two more while its btw window is
-open:
+stream holds one. A session page holds two, and one more while its btw window is
+open. A Stop can therefore wait in the browser when several tabs are open; after 3 s the
+page says that there is no answer yet, and drops the Stop when a newer response starts
+(`waiting-stop.js`):
 
 | Page | Stream for lists and status | Stream for the open session |
 |---|---|---|

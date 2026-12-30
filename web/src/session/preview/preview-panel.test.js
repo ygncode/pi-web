@@ -113,6 +113,16 @@ describe('preview panel', () => {
     vi.useRealTimers();
   });
 
+  it('does not let pi bring a grabbing app back', async () => {
+    api.fetchPreviews.mockReturnValue(reply(app(5173)));
+    await refreshPreviews();
+    stopGrabbing(5173);
+    await showApp(5173, { path: '/trails', byUser: false });
+    expect(previewPanel).toMatchObject({ grabbing: [5173], chosen: 5173, path: '/trails' });
+    await showApp(5173);
+    expect(previewPanel.grabbing).toEqual([]);
+  });
+
   it('keeps the page of a grabbing app away until the user asks for it', async () => {
     api.fetchPreviews.mockReturnValue(reply(app(5173), app(3000)));
     await refreshPreviews();

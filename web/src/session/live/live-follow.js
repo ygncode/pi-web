@@ -7,6 +7,9 @@ import {
   setFollowButtonText,
 } from './live-scroll.js';
 
+// How long the page has to stand still for a glide to be over.
+const GLIDE_STOPPED_MS = 100;
+
 // Owns the follow-scroll decision state for the live session viewer: whether we
 // auto-stick to the bottom as new entries stream in, the floating "scroll to
 // bottom" button, the pending-entry counter, and the short window after a sent
@@ -18,9 +21,24 @@ export function createFollowScrollController({
   windowImpl = window,
   requestAnimationFrameImpl = windowImpl.requestAnimationFrame.bind(windowImpl),
   setTimeoutImpl = windowImpl.setTimeout.bind(windowImpl),
+  // Whether the page ends before the newest message, so that its end is not a place to
+  // follow from.
+  endsAtOlderMessage = () => false,
 } = {}) {
   const scrollImpls = { documentImpl, windowImpl };
   let following = true;
+  // Someone reads an older message, also when it is at the end of the page. They stay
+  // there until they go to the newest one themselves: the first new line can be so
+  // short that the page still counts as "at the bottom" when the next one comes.
+  let held = false;
+  let wantsNewest = false;
+  // The page scrolls by itself too, for example when it opens.
+  let userActed = false;
+  // The page glides to a new message, and the next one can land meanwhile. That is
+  // following, not being away from the end, until the user scrolls up or touches the
+  // page, or the page stops short of the end: then something else moved it.
+  let isGoingToEnd = false;
+  let glide = 0;
   let followBtn = null;
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
@@ -34,15 +52,54 @@ export function createFollowScrollController({
     cleanups.push(() => host.removeEventListener(type, handler, opts));
   };
 
+  function hold() {
+    if (!held) userActed = false;
+    held = true;
+    following = false;
+    isGoingToEnd = false;
+  }
+  function isHeld() {
+    if (!endsAtOlderMessage()) wantsNewest = false;
+    else if (!wantsNewest) hold();
+    return held;
+  }
+  function goToNewest() {
+    wantsNewest = true;
+    held = false;
+    following = true;
+    pendingCount = 0;
+  }
+
+  function startGlide() {
+    isGoingToEnd = true;
+    glide += 1;
+    watchGlide(glide, getScrollPosition());
+  }
+  function watchGlide(watched, lastPosition) {
+    // Looked at in a frame, so that a busy page is not taken for one that stands still.
+    const look = () => {
+      if (disposed || !isGoingToEnd || watched !== glide) return;
+      const position = getScrollPosition();
+      if (position !== lastPosition) {
+        watchGlide(watched, position);
+        return;
+      }
+      isGoingToEnd = false;
+      following = isAtBottom(scrollImpls);
+      if (!following) showFollowButton();
+    };
+    setTimeoutImpl(() => requestAnimationFrameImpl(look), GLIDE_STOPPED_MS);
+  }
+
   function showFollowButton() {
     if (followBtn) return;
     followBtn = createFollowButton({
       documentImpl,
       requestAnimationFrameImpl,
       onClick: () => {
-        following = true;
-        pendingCount = 0;
+        goToNewest();
         scrollToBottom(true, scrollImpls);
+        startGlide();
         hideFollowButton();
       },
     });
@@ -67,12 +124,31 @@ export function createFollowScrollController({
   }
   lastScrollTop = getScrollPosition();
 
+  /**
+   * Runs `change`, which can take something off the page, such as the line "Working…".
+   * At the end of the page Safari then moves it up a little, and if the reply lands
+   * before that is told, it looks like the user scrolling up. Only the move that
+   * `change` made is taken out, so a scroll by the user at the same time still counts.
+   */
+  function withoutOwnMove(change) {
+    const before = getScrollPosition();
+    const result = change();
+    lastScrollTop += getScrollPosition() - before;
+    return result;
+  }
+
   function disableFollowOnUserInteraction(e) {
     if (e.type === 'keydown') {
       const scrollingKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
       if (scrollingKeys.indexOf(e.key) === -1) return;
     }
     forcePreviewFollowUntil = 0;
+    isGoingToEnd = false;
+    // A press or a turn of the wheel at an older message is not a wish to leave it.
+    if (isHeld()) {
+      userActed = true;
+      return;
+    }
     if (isAtBottom(scrollImpls)) {
       following = true;
       hideFollowButton();
@@ -86,9 +162,15 @@ export function createFollowScrollController({
   function onScroll() {
     const currentScroll = getScrollPosition();
     const scrolledUp = currentScroll < lastScrollTop;
+    const scrolledDown = currentScroll > lastScrollTop;
     lastScrollTop = currentScroll;
     const atBottom = isAtBottom(scrollImpls);
-    following = atBottom;
+    if (isHeld() && atBottom) {
+      if (!userActed || !scrolledDown || endsAtOlderMessage()) return;
+      held = false;
+    }
+    if (atBottom || scrolledUp) isGoingToEnd = false;
+    following = atBottom || isGoingToEnd;
     if (scrolledUp && !atBottom) {
       // User manually scrolled up and away from the bottom; release the forced
       // follow so they can read previous messages without being yanked back
@@ -98,6 +180,7 @@ export function createFollowScrollController({
       // the "scroll to bottom" button wrongly appears when the agent finishes.
       forcePreviewFollowUntil = 0;
       following = false;
+      wantsNewest = false;
       timesLeftBottom++;
     }
     if (following) {
@@ -114,6 +197,8 @@ export function createFollowScrollController({
     const scroll = () => {
       if (disposed || timesLeftBottom !== timesLeftBefore) return;
       scrollElementAboveComposer(target, !!smooth, scrollImpls);
+      if (smooth) startGlide();
+      else isGoingToEnd = false;
     };
     requestAnimationFrameImpl(() => {
       scroll();
@@ -121,8 +206,7 @@ export function createFollowScrollController({
     });
   }
   function forceFollowToBottom(smooth) {
-    following = true;
-    pendingCount = 0;
+    goToNewest();
     hideFollowButton();
     scrollAfterLayout(!!smooth);
   }
@@ -132,14 +216,26 @@ export function createFollowScrollController({
   on(windowImpl, 'wheel', disableFollowOnUserInteraction, { passive: true });
   on(windowImpl, 'touchmove', disableFollowOnUserInteraction, { passive: true });
   on(windowImpl, 'keydown', disableFollowOnUserInteraction, { passive: true });
+  // Also the scroll bar.
+  const onPointerDown = ({ target }) => {
+    userActed = true;
+    if (contentEl?.contains(target)) isGoingToEnd = false;
+  };
+  on(windowImpl, 'pointerdown', onPointerDown, { passive: true });
 
   scrollToBottom(false, scrollImpls);
 
   return {
-    isFollowing: () => following,
-    isAtBottom: () => isAtBottom(scrollImpls),
-    shouldFollow: () => following || Date.now() < forcePreviewFollowUntil,
+    withoutOwnMove,
+    hold,
+    isHeld,
+    isFollowing: () => !isHeld() && following,
+    isAtBottom: () => !isHeld() && isAtBottom(scrollImpls),
+    shouldFollow: () => !isHeld() && (following || Date.now() < forcePreviewFollowUntil),
+    // For a message that was just sent: whoever sends one wants to see the answer.
     extendPreviewFollow: (ms = 30000) => {
+      wantsNewest = true;
+      held = false;
       forcePreviewFollowUntil = Date.now() + ms;
     },
     incrementPending: (count) => {

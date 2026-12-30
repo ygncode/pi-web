@@ -49,6 +49,16 @@ func TestDiffShowsNoSignInData(t *testing.T) {
 		"all deleted":           {func(p *project) { p.remove(".pi"); p.remove(".config") }, 3},
 		"folder put aside":      {func(p *project) { p.move(".pi/agent/pi-web", ".pi/agent/pi-web-old") }, 2},
 		"moved out in git":      {func(p *project) { p.git("mv", ".pi/agent/auth.json", "plain.txt") }, 1},
+		"moved in by git": {func(p *project) {
+			p.write("plain.json", "one\ntwo\nthree\nfour\nfive\nsix\n")
+			p.git("add", "-A")
+			p.git("commit", "-qm", "plain")
+			p.git("mv", "-f", "plain.json", ".pi/agent/new-login.json")
+			p.write(".pi/agent/new-login.json", "one\ntwo\nthree\nfour\nfive\nsix\n"+madeUpSecret+"\n")
+			if out := p.git("diff", "HEAD"); !strings.Contains(out, "rename to .pi/agent/new-login.json") {
+				p.t.Fatalf("git does not see a rename:\n%s", out)
+			}
+		}, 1},
 		"a folder in its place": {func(p *project) {
 			p.remove(".pi/agent/auth.json")
 			p.write(".pi/agent/auth.json/other", madeUpSecret+"\n")
@@ -173,5 +183,25 @@ func TestPatchWithUnreadableNamesIsNotShown(t *testing.T) {
 		if strings.Contains(got, madeUpSecret) || !strings.Contains(got, header) || !strings.Contains(got, notShown) {
 			t.Errorf("%s: %q", header, got)
 		}
+	}
+}
+
+func TestDiffDoesNotReadAFileThatTookThePlaceOfTheCheckedOne(t *testing.T) {
+	p := newHome(t)
+	p.write("new.txt", "harmless\n")
+	swapped := false
+	beforeOpen = func() {
+		if swapped {
+			return
+		}
+		swapped = true
+		p.remove("new.txt")
+		if err := os.Symlink(filepath.Join(p.dir, ".pi/agent/auth.json"), filepath.Join(p.dir, "new.txt")); err != nil {
+			t.Skip(err)
+		}
+	}
+	t.Cleanup(func() { beforeOpen = func() {} })
+	if patch := p.diff(); !swapped || strings.Contains(patch, madeUpSecret) {
+		t.Errorf("swapped = %v, patch:\n%s", swapped, patch)
 	}
 }

@@ -29,6 +29,10 @@
     startSend,
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
+  import { createDoubleTapCheck } from './chat/double-tap.js';
+  import { createWaitingStop } from './chat/waiting-stop.js';
+  import { createQueueApi } from './chat/queue-api.js';
+  import { stoppedSteersDraft } from './chat/steer-queue.js';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
 
@@ -52,6 +56,10 @@
   let spinnerChar = $state('');
   let spinnerStyle = $state('');
   let draftNotices = $state([]);
+  let isStopWaiting = $state(false);
+  const waitingStop = createWaitingStop({
+    showWaiting: (isWaiting) => (isStopWaiting = isWaiting),
+  });
 
   let winEl, headerEl, bodyEl, inputEl;
   // Non-reactive runtime handles.
@@ -125,6 +133,7 @@
   function catchUp() {
     loadTranscript();
     refreshStatus();
+    void collectStopped();
   }
 
   function subscribe() {
@@ -132,7 +141,8 @@
     sessionConnection = setupSessionLiveConnection({
       sessionId,
       machineId,
-      wireEvents: wireBtwSessionEvents,
+      wireEvents: (events) =>
+        wireBtwSessionEvents({ ...events, onQueue: collectStopped, onRun: waitingStop.onRun }),
       onOpen: catchUp,
       onReload: () => {
         streamingText = '';
@@ -159,6 +169,19 @@
       const id = await findBtwSession().catch(() => before);
       if (parentConnection && activeId === before && id !== before) setActive(id);
     };
+    if (parentId) {
+      // The page has a stream for this session already.
+      const onBtwChanged = (event) => setActive(event.detail.sessionId);
+      window.addEventListener('pi-btw-changed', onBtwChanged);
+      window.addEventListener('pi-session-stream-open', checkActive);
+      parentConnection = {
+        dispose() {
+          window.removeEventListener('pi-btw-changed', onBtwChanged);
+          window.removeEventListener('pi-session-stream-open', checkActive);
+        },
+      };
+      return;
+    }
     parentConnection = setupSessionLiveConnection({
       sessionId: parentTopic(),
       machineId,
@@ -230,12 +253,37 @@
     }
   }
 
+  // What Stop took back from pi waits in the session's queue on the server. This window
+  // does not show a queue, so it puts the text into its box. From the server only once it
+  // is safe on this device.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never rendered
+  const collected = new Set();
+  const collectStopped = serializeReloads(async () => {
+    if (!sessionId || disposed) return;
+    const queueApi = createQueueApi({ sessionId, machineId, fetchImpl: window.fetch });
+    const id = sessionId;
+    const { items = [] } = (await queueApi.list().catch(() => null)) || {};
+    const keyOf = ({ position }) => `${id} ${position}`;
+    const taken = items.filter((item) => item.stopped && !collected.has(keyOf(item)));
+    if (!taken.length) return;
+    for (const item of taken) collected.add(keyOf(item));
+    // All at once: each one that returns goes in front of the text in the box.
+    const { text } = stoppedSteersDraft(taken.map(({ message }) => ({ message })));
+    const isSaved = await returnDraft(draftOwner(), { text });
+    if (taken.some((item) => item.unsure)) draftNotices = [t('command.mayHaveRun')];
+    if (!isSaved) return;
+    for (const { position } of taken) await queueApi.remove(position).catch(() => {});
+  });
+
   function cancel() {
     holdBackSends(draftOwner());
     if (!sessionId) return;
-    doFetch('/api/chat/cancel?id=' + encodeURIComponent(sessionId), { method: 'POST' })
+    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1`;
+    waitingStop
+      .send((signal) => doFetch(url, { method: 'POST', signal }))
       .then(() => setRunning(false))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(collectStopped);
   }
 
   // ── actions ──
@@ -327,6 +375,7 @@
   }
 
   function onInput() {
+    forgetTap();
     const hasContent = !!inputEl.value.trim();
     if (!hasContent) draftNotices = [];
     draft?.changed(hasContent);
@@ -385,7 +434,9 @@
     e.preventDefault();
     submitMessage();
   }
-  function onSend() {
+  const { isSecondTap, forget: forgetTap } = createDoubleTapCheck();
+  function onSend(event) {
+    if (isSecondTap(event, running ? 'stop' : 'send')) return;
     if (running) cancel();
     else submitMessage();
   }
@@ -524,6 +575,7 @@
     {/if}
   </div>
   <DraftNotice notices={draftNotices} />
+  <DraftNotice notices={isStopWaiting ? [t('composer.stopNoAnswer')] : []} />
   <form class="pi-btw-input-row" id="pi-btw-form" onsubmit={onSubmit}>
     <input
       type="text"

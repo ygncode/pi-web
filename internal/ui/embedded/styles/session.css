@@ -957,6 +957,7 @@
     .project-files-status {
       margin: 8px 12px;
       color: var(--text-soft);
+      overflow-wrap: anywhere;
     }
     .project-files pre {
       margin: 0;
@@ -6351,6 +6352,12 @@
       white-space: nowrap;
     }
 
+    .pi-queue-item-warning {
+      display: block;
+      color: var(--warning, var(--muted));
+      white-space: normal;
+    }
+
     .pi-queue-item-images {
       display: inline-flex;
       flex-shrink: 0;
@@ -6876,6 +6883,10 @@
       -webkit-app-region: no-drag;
       app-region: no-drag;
     }
+    .pi-sheet-header-extra {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
     .pi-sheet-back {
       display: inline-flex;
       align-items: center;
@@ -6961,6 +6972,16 @@
       transform: translateY(0);
     }
 
+    .right-sidebar .pi-sheet-backdrop.pi-sheet-mobile.project-files-sheet-backdrop {
+      /* The Files drawer already tracks the visible viewport when typing. */
+      position: absolute;
+      inset: 0;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-files-sheet-panel {
+      height: 100%;
+      max-height: none;
+    }
+
     /* Both .pi-sheet-mobile classes, to win over the headers that single
        sheets have as a desktop dialog. */
     .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
@@ -6999,6 +7020,136 @@
 
     /* Diff review modal — full-page sheet hosting the @pierre/diffs viewer.
        Overrides the default centered-dialog sheet sizing. */
+    .file-action-form {
+      display: grid;
+      gap: 12px;
+    }
+    .file-action-form p {
+      margin: 0;
+      color: var(--text-soft);
+    }
+    .file-action-form .file-action-path {
+      color: var(--text);
+      overflow-wrap: anywhere;
+      font-family: var(--font-code);
+      font-weight: 600;
+    }
+    .file-action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .file-action-form input,
+    .file-action-form button {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--dim);
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+    }
+    .file-action-form input {
+      box-sizing: border-box;
+      width: 100%;
+      font-size: 16px;
+    }
+    .file-action-form button:disabled {
+      color: var(--text-soft);
+      cursor: default;
+    }
+    .file-action-form button[type='submit']:not(:disabled) {
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .file-action-form button[type='submit'].delete-confirm:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile) {
+      width: min(calc(100% - 32px), 760px);
+      max-width: none;
+      height: min(72vh, 720px);
+    }
+    .pi-sheet-panel.project-file-editor-panel .project-file-editor-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-inline: 12px;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel .pi-sheet-close-x {
+      width: 44px;
+      height: 44px;
+    }
+    .project-file-editor-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+      color: var(--text-soft);
+    }
+    .project-file-editor-info p {
+      margin: 0;
+    }
+    .project-file-editor-info details {
+      width: 100%;
+      overflow: auto;
+    }
+    .project-file-editor-info pre {
+      max-height: min(20vh, 144px);
+      overflow: auto;
+      margin: 4px 0 0;
+      padding: 8px;
+      background: var(--code-bg);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .project-file-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.project-file-editor-button {
+      min-height: 44px;
+      padding: 4px 8px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.project-file-editor-button.project-file-save {
+      min-width: 64px;
+      color: var(--body-bg);
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.project-file-editor-button:disabled {
+      color: var(--text-soft);
+      background: var(--surface-2);
+      border-color: var(--dim);
+      cursor: default;
+    }
+    .project-file-editor-input {
+      box-sizing: border-box;
+      flex: 1;
+      min-height: 72px;
+      width: 100%;
+      resize: none;
+      padding: 12px;
+      border: 1px solid var(--dim);
+      border-radius: 6px;
+      background: var(--input-bg, var(--surface));
+      color: var(--text);
+      font-family: var(--font-code, ui-monospace, monospace);
+      font-size: 16px;
+      line-height: 1.5;
+      tab-size: 4;
+    }
+
     .pi-sheet-panel.diff-sheet-panel {
       max-width: none;
       width: 100vw;
@@ -9121,6 +9272,31 @@
     }
     .right-sidebar[data-active-tab="preview"] .right-sidebar-content { padding: 0; }
     .right-sidebar[data-active-tab="preview"] .right-sidebar-footer { display: none; }
+    .preview-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      width: fit-content;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 0 12px;
+      font: inherit;
+      color: var(--accent);
+      background: var(--surface-2);
+      border: 1px solid var(--dim);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .preview-button:hover { background: var(--hover); }
+    .preview-button svg, .preview-button-action { flex: none; }
+    .preview-button-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--text);
+    }
     .preview-panel {
       flex: 1;
       min-height: 0;
@@ -9257,6 +9433,7 @@
     }
     @media (max-width: 900px), (pointer: coarse) {
       .preview-action { min-width: 44px; height: 44px; }
+      .preview-button { min-height: 44px; }
       .preview-choice select, .preview-message .btn-primary, .preview-end { min-height: 44px; }
       .preview-choice select, .preview-port input { font-size: 16px; }
     }

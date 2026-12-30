@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'Tải thất bại: {error}',
   'session.outlineLoadFailed': 'Không thể tải các tin nhắn này: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi vẫn đang viết. Hãy đặt nhãn sau khi pi hoàn tất.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Tìm phiên',
@@ -405,6 +406,55 @@ export default {
     'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
   'projectFiles.modified': 'Đã sửa đổi',
   'projectFiles.conflict': 'Xung đột',
+  'projectFiles.edit': 'Chỉnh sửa',
+  'projectFiles.resumeEdit': 'Tiếp tục chỉnh sửa',
+  'projectFiles.editorInput': 'Nội dung tệp',
+  'projectFiles.editUnchanged': 'Không có thay đổi chưa lưu',
+  'projectFiles.drafts': 'Bản nháp chưa lưu',
+  'projectFiles.unsavedDraft': 'Bản nháp chưa lưu',
+  'projectFiles.draftRestored': 'Đã khôi phục bản nháp',
+  'projectFiles.saving': 'Đang lưu…',
+  'projectFiles.editSaved': 'Đã lưu vào ổ đĩa',
+  'projectFiles.changedAfterSave':
+    'Tệp này lại thay đổi sau khi lưu. Hãy làm mới bản xem trước để xem thay đổi.',
+  'projectFiles.saveError': 'Không thể xác nhận việc lưu. Văn bản của bạn vẫn còn ở đây.',
+  'projectFiles.editTooLarge': 'Không thể lưu tệp lớn hơn 1 MiB.',
+  'projectFiles.editUnavailable':
+    'Không thể lưu tệp này tại đây nữa. Bạn vẫn có thể sao chép bản nháp của mình.',
+  'projectFiles.draftUnavailable':
+    'Trình duyệt này không thể giữ bản nháp của bạn. Hãy lưu hoặc sao chép văn bản trước khi rời đi.',
+  'projectFiles.editConflict': 'Tệp đã thay đổi trên ổ đĩa. Bản nháp của bạn vẫn còn ở đây.',
+  'projectFiles.viewDisk': 'Xem phiên bản trên ổ đĩa',
+  'projectFiles.overwriteDisk': 'Ghi đè phiên bản trên ổ đĩa',
+  'projectFiles.discardDraft': 'Hủy bản nháp',
+  'projectFiles.confirmDiscard': 'Hủy các chỉnh sửa chưa lưu của bạn đối với tệp này?',
+  'projectFiles.manage': 'Quản lý',
+  'projectFiles.newFile': 'Tệp mới',
+  'projectFiles.newFolder': 'Thư mục mới',
+  'projectFiles.renameEntry': 'Đổi tên',
+  'projectFiles.deleteEntry': 'Xóa',
+  'projectFiles.deleteFile': 'Xóa tệp',
+  'projectFiles.deleteFolder': 'Xóa thư mục',
+  'projectFiles.deleteFileConfirm': 'Xóa vĩnh viễn tệp này?',
+  'projectFiles.deleteFolderConfirm': 'Xóa vĩnh viễn thư mục này?',
+  'projectFiles.deleteEmptyOnly': 'Chỉ có thể xóa thư mục trống.',
+  'projectFiles.nameExists': 'Đã có tệp hoặc thư mục mang tên này.',
+  'projectFiles.folderNotEmpty': 'Thư mục này không trống. Chưa có gì bị xóa.',
+  'projectFiles.entryChanged':
+    'Mục này đã thay đổi trên ổ đĩa. Hãy đóng rồi mở lại Quản lý để thử lại.',
+  'projectFiles.protectedFolder':
+    'Thư mục này chứa các mục được bảo vệ hoặc không thể kiểm tra đầy đủ.',
+  'projectFiles.nameRefused': 'Tên hoặc đường dẫn này không được phép trong Tệp.',
+  'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
+  'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
+  'projectFiles.actionFailed':
+    'Không thể xác nhận thao tác với tệp. Hãy làm mới Tệp trước khi thử lại.',
+  'projectFiles.finishEntryDraft':
+    'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
+  'projectFiles.action-create-file': 'Đã tạo {path}',
+  'projectFiles.action-create-folder': 'Đã tạo {path}',
+  'projectFiles.action-rename': 'Đã đổi tên thành {path}',
+  'projectFiles.action-delete': 'Đã xóa {path}',
   'sidebar.howArtifactsWork': 'Cách tạo phẩm hoạt động',
   'sidebar.expandPanel': 'Mở rộng bảng',
   'sidebar.hidePanel': 'Ẩn bảng',
@@ -632,6 +682,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Đã xếp hàng: tin nhắn sẽ được gửi khi thao tác rút gọn hoàn tất.',
   'composer.pathCopied': 'Đã sao chép đường dẫn',
+  'composer.stopNoAnswer':
+    'Chưa có phản hồi cho lệnh Dừng. Phản hồi vẫn có thể đến sau. Đóng các tab pi-web khác có thể giúp ích.',
   'composer.draftWasBeingSent':
     'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
@@ -743,6 +795,9 @@ export default {
   'settings.terminalLiveHint':
     'Khi một phiên cũng đang mở trong terminal pi trên máy này, hiển thị phản hồi của pi-web đang phát trực tiếp phía trên ô nhập liệu. Có hiệu lực vào lần tiếp theo terminal mở phiên đó.',
 
+  'settings.filesEdit': 'Cho phép chỉnh sửa trong Tệp',
+  'settings.filesEditHint':
+    'Cho phép thẻ Tệp lưu các tệp văn bản bên trong thư mục phiên trên máy này.',
   'settings.groupShared': 'Tất cả các máy',
   'settings.groupPerMachine': 'Theo từng máy',
   'settings.machineOptions': 'Tùy chọn máy khác',
@@ -833,6 +888,7 @@ export default {
   'previews.ask': 'Nhờ pi khởi động ứng dụng',
   'previews.askText': 'Hãy khởi động ứng dụng trên cổng {port}.',
   'previews.end': 'Đóng bản xem trước',
+  'previews.openPreview': 'Mở bản xem trước',
   'previews.grabbing': '{name} liên tục chiếm bàn phím nên không còn được hiển thị nữa.',
   'previews.showAgain': 'Hiển thị lại',
   'previews.errorOff': 'Tính năng xem trước đang tắt.',
@@ -1070,13 +1126,60 @@ export default {
   'service.waiting': 'Đang chờ máy kết nối…',
   'service.readScript': 'Đọc script trước',
   'service.rename': 'Đổi tên {name}',
+  'service.terminalOn': 'Terminal: bật. Để tắt, chạy lệnh này trên máy:',
+  'service.terminalOff':
+    'Terminal: tắt. Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy lệnh này trên máy:',
+  'service.terminalNotice':
+    'Trang web này cũng có thể mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web phiên bản này hoặc một phiên bản mới hơn đã được cài đặt, cách này cũng hoạt động trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, hãy dùng đường dẫn riêng của nó; lệnh thiết lập sẽ in đường dẫn ra.',
+  'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
+  'service.terminalNew':
+    'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
+  'service.namesTitle': 'Các máy tính đã kết nối của bạn có thể thấy tên của nhau',
+  'service.names':
+    'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',
+  'service.namesConfirm': 'Tôi hiểu',
+  'service.namesFailed': 'Chưa lưu được. Hãy thử lại.',
   'service.limitReached':
     'Tài khoản này đã dùng hết thời gian bận của tháng này. Giờ đây câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
   'service.pagesFull':
     'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
+  'service.updatesTitle': 'Trang web này có thể cập nhật pi-web trên các máy tính của bạn',
+  'service.updatesNotice':
+    'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
+  'service.updatesConfirm': 'Tôi hiểu',
+  'service.updatesAdding':
+    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+  'service.updateByHand':
+    'Không thể cập nhật phiên bản này từ đây. Để cập nhật, hãy chạy /pi-web update trong pi trên máy đó.',
+  'service.updateWhenFinished': 'Cập nhật khi chúng hoàn tất',
+  'service.updateStopNow': 'Dừng chúng và cập nhật ngay',
+  'service.updateRunning': 'Khởi động lại sẽ làm kết thúc những gì vẫn đang chạy trên máy đó.',
+  'service.updateAllOrder':
+    'Lần lượt từng máy: {names}. Nếu một máy cập nhật thất bại, hoặc bạn đóng trang này, các máy còn lại sẽ không được cập nhật.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Phản hồi đang chạy trong: {names}',
+  'service.unnamedSession': 'phiên chưa đặt tên',
+  'service.updateTerminals': 'Terminal đang mở: {count}',
+  'service.updateWaits': 'Sẽ cập nhật khi không còn gì chạy trên máy đó, trong vòng 24 giờ.',
+  'service.updateCancelWait': 'Không cập nhật',
+  'service.updateNotIdle': 'Chưa cập nhật: có tác vụ chạy trên máy đó suốt 24 giờ.',
+  'service.updateNoAnswer':
+    'Không có phản hồi từ máy. Có thể việc cập nhật chưa bắt đầu; hãy tải lại trang để kiểm tra.',
+  'service.updateRefused.pinned':
+    'Cài đặt của pi trên máy đó giữ pi-web ở một phiên bản cố định. Hãy chạy /pi-web update trong pi trên máy đó một lần; sau đó bạn có thể cập nhật từ đây.',
+  'service.updateRefused.noService':
+    'Không có dịch vụ nào chạy pi-web trên máy đó, nên sẽ không có gì khởi động lại pi-web. Hãy cập nhật trên chính máy đó.',
+  'service.updateRefused.didNotStart':
+    'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
+  'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',
+  'service.updateRefused.busy': 'pi-web trên máy đó đang được cập nhật hoặc khởi động lại rồi.',
+  'service.updateRefused.other':
+    'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
-    'Máy sẽ bị ngắt kết nối ngay lập tức và khóa của máy sẽ ngừng hoạt động. Các phiên của máy vẫn được giữ trên máy đó. Để dùng lại máy ở đây, hãy thêm lại.',
+    'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHint':
+    'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':
     'Dùng các phiên pi trên những máy khác của bạn ngay từ đây. Mỗi máy cần có pi và pi-web, và cùng nằm trong một tailnet.',
   'machines.securityNote':
@@ -1177,6 +1280,8 @@ export default {
     'pi-web không hoạt động trở lại sau khi khởi động lại. Hãy khởi động nó trên máy đó.',
   'machines.updateResult.old_version':
     'pi-web đã khởi động lại nhưng vẫn chạy {current}. Có thể ở đó đang cài một bản pi-web khác.',
+  'machines.updateResult.rolled_back':
+    '{version} không khởi động được, nên phiên bản trước đó đã được khôi phục.',
   'machines.updateResult.interrupted':
     'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',

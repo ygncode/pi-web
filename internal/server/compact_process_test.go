@@ -9,6 +9,7 @@ import (
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/rpc"
 	"pi-web/internal/rpc/rpctest"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -43,6 +44,14 @@ func TestMessageQueuedDuringCompactionSurvivesAWedgedPi(t *testing.T) {
 	s.queueDrainer.start()
 	t.Cleanup(s.Shutdown)
 	c := &compactServer{Server: s, id: writeQueueTestSession(t, root)}
+	// The time limit above is for the compaction, not for the start of pi.
+	resolved, err := sessions.ResolveByID(root, c.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.EnsureWorker(t.Context(), c.id, resolved.Path); err != nil {
+		t.Fatal(err)
+	}
 
 	if code, body := c.post(t, "/api/compact", ""); code != http.StatusAccepted {
 		t.Fatalf("compact = %d %v", code, body)

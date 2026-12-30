@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': 'Gagal memuatkan: {error}',
   'session.outlineLoadFailed': 'Tidak dapat memuatkan mesej ini: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi masih menulis. Tetapkan label setelah ia selesai.',
 
   // ── Session command menu ──
   'menu.searchSessions': 'Cari Sesi',
@@ -408,6 +409,56 @@ export default {
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
   'projectFiles.modified': 'Diubah suai',
   'projectFiles.conflict': 'Konflik',
+  'projectFiles.edit': 'Sunting',
+  'projectFiles.resumeEdit': 'Sambung edit',
+  'projectFiles.editorInput': 'Kandungan fail',
+  'projectFiles.editUnchanged': 'Tiada perubahan yang belum disimpan',
+  'projectFiles.drafts': 'Draf belum disimpan',
+  'projectFiles.unsavedDraft': 'Draf belum disimpan',
+  'projectFiles.draftRestored': 'Draf dipulihkan',
+  'projectFiles.saving': 'Menyimpan…',
+  'projectFiles.editSaved': 'Disimpan ke cakera',
+  'projectFiles.changedAfterSave':
+    'Fail ini berubah lagi selepas disimpan. Segarkan semula pratonton untuk melihatnya.',
+  'projectFiles.saveError': 'Penyimpanan tidak dapat disahkan. Teks anda masih ada di sini.',
+  'projectFiles.editTooLarge': 'Fail melebihi 1 MiB tidak boleh disimpan.',
+  'projectFiles.editUnavailable':
+    'Fail ini tidak lagi boleh disimpan di sini. Anda masih boleh menyalin draf anda.',
+  'projectFiles.draftUnavailable':
+    'Pelayar ini tidak dapat mengekalkan draf anda. Simpan atau salin teks anda sebelum keluar.',
+  'projectFiles.editConflict': 'Fail ini telah berubah pada cakera. Draf anda masih ada di sini.',
+  'projectFiles.viewDisk': 'Lihat versi cakera',
+  'projectFiles.overwriteDisk': 'Tulis ganti versi cakera',
+  'projectFiles.discardDraft': 'Buang draf',
+  'projectFiles.confirmDiscard': 'Buang suntingan anda yang belum disimpan pada fail ini?',
+  'projectFiles.manage': 'Urus',
+  'projectFiles.newFile': 'Fail baharu',
+  'projectFiles.newFolder': 'Folder baharu',
+  'projectFiles.renameEntry': 'Namakan semula',
+  'projectFiles.deleteEntry': 'Padam',
+  'projectFiles.deleteFile': 'Padam fail',
+  'projectFiles.deleteFolder': 'Padam folder',
+  'projectFiles.deleteFileConfirm': 'Padam fail ini secara kekal?',
+  'projectFiles.deleteFolderConfirm': 'Padam folder ini secara kekal?',
+  'projectFiles.deleteEmptyOnly': 'Hanya folder kosong boleh dipadamkan.',
+  'projectFiles.nameExists': 'Fail atau folder dengan nama itu sudah wujud.',
+  'projectFiles.folderNotEmpty': 'Folder ini tidak kosong. Tiada apa-apa yang dipadamkan.',
+  'projectFiles.entryChanged':
+    'Item ini telah berubah pada cakera. Tutup dan buka semula Urus untuk mencuba lagi.',
+  'projectFiles.protectedFolder':
+    'Folder ini mengandungi entri yang dilindungi atau tidak dapat diperiksa sepenuhnya.',
+  'projectFiles.nameRefused': 'Nama atau laluan ini tidak dibenarkan dalam Fail.',
+  'projectFiles.actionUnsupported':
+    'Sistem fail ini tidak menyokong tindakan tersebut dengan selamat.',
+  'projectFiles.actionsOff': 'Penyuntingan dalam Fail dimatikan pada mesin ini.',
+  'projectFiles.actionFailed':
+    'Tidak dapat mengesahkan tindakan fail. Segarkan semula Fail sebelum mencuba lagi.',
+  'projectFiles.finishEntryDraft':
+    'Simpan atau buang draf anda di sini sebelum menamakan semula atau memadamkan item ini.',
+  'projectFiles.action-create-file': '{path} telah dicipta',
+  'projectFiles.action-create-folder': '{path} telah dicipta',
+  'projectFiles.action-rename': 'Dinamakan semula kepada {path}',
+  'projectFiles.action-delete': '{path} telah dipadamkan',
   'sidebar.howArtifactsWork': 'Cara artifak berfungsi',
   'sidebar.expandPanel': 'Kembangkan panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -636,6 +687,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Dalam baris gilir: mesej anda akan dihantar apabila pemadatan selesai.',
   'composer.pathCopied': 'Laluan disalin',
+  'composer.stopNoAnswer':
+    'Belum ada jawapan kepada Henti. Jawapan mungkin masih akan tiba. Menutup tab pi-web yang lain boleh membantu.',
   'composer.draftWasBeingSent':
     'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
@@ -750,6 +803,9 @@ export default {
   'settings.terminalLiveHint':
     'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
 
+  'settings.filesEdit': 'Benarkan pengeditan dalam Fail',
+  'settings.filesEditHint':
+    'Benarkan tab Fail menyimpan fail teks di dalam folder sesi pada mesin ini.',
   'settings.groupShared': 'Semua mesin',
   'settings.groupPerMachine': 'Setiap mesin',
   'settings.machineOptions': 'Pilihan mesin lain',
@@ -841,6 +897,7 @@ export default {
   'previews.ask': 'Minta pi memulakannya',
   'previews.askText': 'Sila mulakan aplikasi pada port {port}.',
   'previews.end': 'Tutup pratonton',
+  'previews.openPreview': 'Buka pratonton',
   'previews.grabbing': '{name} asyik mengambil alih papan kekunci, jadi ia tidak lagi dipaparkan.',
   'previews.showAgain': 'Papar semula',
   'previews.errorOff': 'Pratonton dimatikan.',
@@ -1080,13 +1137,62 @@ export default {
   'service.waiting': 'Menunggu mesin bersambung…',
   'service.readScript': 'Baca skrip dahulu',
   'service.rename': 'Namakan semula {name}',
+  'service.terminalOn': 'Terminal: dihidupkan. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOff':
+    'Terminal: dimatikan. Untuk menghidupkannya, semak {place} dalam pi-web pada mesin tersebut, dan jalankan di sana:',
+  'service.terminalNotice':
+    'Laman web ini kemudian juga boleh membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan arahan di bawah di sana. Jika versi pi-web ini atau yang lebih baharu sudah dipasang, itu juga berfungsi sebelum menyambung. Jika pi-web tiada dalam folder itu, gunakan laluan sendirinya; arahan persediaan akan memaparkannya.',
+  'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
+  'service.terminalNew':
+    'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
+  'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
+  'service.names':
+    'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',
+  'service.namesConfirm': 'Saya faham',
+  'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
   'service.limitReached':
     'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
   'service.pagesFull':
     'Mesin ini dibuka dalam terlalu banyak tab atau peranti. Halaman ini telah berhenti dikemas kini; muatkan semula untuk menggunakannya di sini.',
+  'service.updatesTitle': 'Laman web ini boleh mengemas kini pi-web pada komputer anda',
+  'service.updatesNotice':
+    'Anda memulakannya di sini, kemudian setiap komputer mendapatkan sendiri keluaran terbaharu dan menyemak bahawa ia dibina oleh proses keluaran pi-web sendiri. Laman web ini tidak boleh memilih versi atau sumber. Kemas kini memulakan semula pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka boleh turut ditamatkan, termasuk yang tidak dibuka di sini. Sesiapa yang boleh menggunakan akaun anda juga boleh memulakan kemas kini.',
+  'service.updatesConfirm': 'Saya faham',
+  'service.updatesAdding':
+    'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
+  'service.updateByHand':
+    'Versi ini tidak boleh dikemas kini dari sini. Untuk mengemas kininya, jalankan /pi-web update dalam pi pada mesin tersebut.',
+  'service.updateWhenFinished': 'Kemas kini apabila semuanya selesai',
+  'service.updateStopNow': 'Hentikan semuanya dan kemas kini sekarang',
+  'service.updateRunning': 'Permulaan semula akan menamatkan apa yang masih berjalan di sana.',
+  'service.updateAllOrder':
+    'Satu demi satu: {names}. Jika satu gagal, atau anda menutup halaman ini, yang selebihnya tidak dikemas kini.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respons sedang berjalan dalam: {names}',
+  'service.unnamedSession': 'sesi tanpa nama',
+  'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateWaits':
+    'Akan dikemas kini apabila tiada apa-apa lagi yang berjalan di sana, dalam masa 24 jam.',
+  'service.updateCancelWait': 'Jangan kemas kini',
+  'service.updateNotIdle': 'Tidak dikemas kini: ada sesuatu yang berjalan di sana selama 24 jam.',
+  'service.updateNoAnswer':
+    'Tiada jawapan. Kemas kini mungkin belum bermula; muatkan semula halaman untuk melihatnya.',
+  'service.updateRefused.pinned':
+    'Tetapan pi di sana mengekalkan pi-web pada satu versi. Jalankan /pi-web update dalam pi pada mesin tersebut sekali; selepas itu ia boleh dilakukan dari sini.',
+  'service.updateRefused.noService':
+    'Tiada perkhidmatan yang menjalankan pi-web di sana, jadi tiada apa-apa yang akan memulakannya semula. Kemas kininya pada mesin tersebut.',
+  'service.updateRefused.didNotStart':
+    '{version} tidak dapat bermula di sana sebelum ini. Kemas kininya pada mesin tersebut, atau tunggu keluaran seterusnya.',
+  'service.updateRefused.tooOften': 'Terlalu banyak percubaan. Tunggu sejam.',
+  'service.updateRefused.busy':
+    'pi-web sudah pun sedang dikemas kini atau dimulakan semula di sana.',
+  'service.updateRefused.other':
+    'Ia tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut.',
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
-    'Sambungannya diputuskan serta-merta dan kuncinya tidak lagi berfungsi. Sesi-sesinya kekal pada mesin itu. Untuk menggunakannya di sini lagi, tambahkannya semula.',
+    'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHint':
+    'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':
     'Gunakan sesi pi pada mesin anda yang lain dari sini. Setiap satu memerlukan pi dan pi-web, pada tailnet yang sama.',
   'machines.securityNote':
@@ -1190,6 +1296,8 @@ export default {
     'pi-web tidak kembali selepas dimulakan semula. Mulakannya pada mesin tersebut.',
   'machines.updateResult.old_version':
     'pi-web telah dimulakan semula, tetapi masih menjalankan {current}. Satu lagi salinan pi-web mungkin dipasang di sana.',
+  'machines.updateResult.rolled_back':
+    '{version} tidak dapat dimulakan, jadi versi sebelumnya telah dikembalikan.',
   'machines.updateResult.interrupted':
     'Kemas kini terganggu kerana pi-web ini berhenti. Semak kemas kini untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',

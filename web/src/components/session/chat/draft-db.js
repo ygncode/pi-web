@@ -243,7 +243,8 @@ export function readDraft(key) {
 /**
  * Applies all `changes` or none. `{ key, draft, images }` saves, without `images`
  * it leaves the stored ones alone, and `{ key }` deletes. Starts at once when the
- * database is open: a page that is going away gets no second chance.
+ * database is open: a page that is going away gets no second chance. Resolves to whether
+ * everything is stored.
  */
 export async function writeDrafts(changes) {
   const underWay = changes.map((change) => {
@@ -266,10 +267,12 @@ export async function writeDrafts(changes) {
       if (withImages && change.images.length) images.put(change.images, change.key);
       else images.delete(change.key);
     }
+    done(true);
     transaction.commit?.();
   };
+  let isStored = false;
   try {
-    await transactOrReconnect('readwrite', write(true));
+    isStored = !!(await transactOrReconnect('readwrite', write(true)));
   } catch {
     // Too large, most likely: the text matters more than the images.
     await transactOrReconnect('readwrite', write(false)).catch(() => {});
@@ -279,6 +282,7 @@ export async function writeDrafts(changes) {
     unfinished.delete(id);
     dropRescued(id);
   }
+  return isStored;
 }
 
 export async function deleteDrafts(matches) {

@@ -136,6 +136,9 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 }
 
 func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions string) workers.Compaction {
+	// A write that began while pi was idle ends first. Later ones see the compaction.
+	w.fileMu.Lock()
+	w.fileMu.Unlock() //nolint:staticcheck // only waits
 	// Like a prompt: compacting from a tree that misses entries another
 	// process appended would branch the session at the compaction.
 	if err := w.syncIfFileChanged(ctx); err != nil {

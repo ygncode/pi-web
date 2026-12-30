@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { releaseRun } from "../lib/chat";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
@@ -27,6 +28,8 @@ import {
 import { answerRename } from "../lib/rename";
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
+
+test.use(lowDensityInWebKit);
 
 // "All machines", on by default once a machine is added: one page lists the
 // projects and sessions of every machine. machines.spec.ts covers the rest.
@@ -541,7 +544,7 @@ test.describe("all machines", () => {
   });
 
   for (const width of [320, 390]) {
-    test(`fits a ${width}px phone`, async ({ page }) => {
+    test(`fits a ${width}px phone`, { tag: REAL_DENSITY }, async ({ page }) => {
       await page.setViewportSize({ width, height: 740 });
       await openHub(page);
       const expectToFit = async (locator: ReturnType<Page["locator"]>) => {

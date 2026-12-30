@@ -186,7 +186,7 @@ func TestDarwinRestartScript(t *testing.T) {
 				}
 			}
 			script := strings.ReplaceAll(darwinRestartScript, "/usr/libexec/PlistBuddy", "PlistBuddy")
-			cmd := exec.Command("sh", "-c", script)
+			cmd := exec.Command("sh", "-c", "label=com.pi-web\n"+script)
 			cmd.Env = []string{"HOME=" + home, "CALLS=" + calls, "PATH=" + bin + ":/usr/bin:/bin"}
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("%v: %s", err, out)

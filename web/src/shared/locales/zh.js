@@ -213,6 +213,7 @@ export default {
   'session.loadEarlierFailed': '加载失败：{error}',
   'session.outlineLoadFailed': '无法加载这些消息：{error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi 仍在写入。请等它完成后再设置标签。',
 
   // ── Session command menu ──
   'menu.searchSessions': '搜索会话',
@@ -395,6 +396,48 @@ export default {
   'projectFiles.sensitive': '此文件可能包含凭据，因此不显示其内容。',
   'projectFiles.modified': '已修改',
   'projectFiles.conflict': '冲突',
+  'projectFiles.edit': '编辑',
+  'projectFiles.resumeEdit': '继续编辑',
+  'projectFiles.editorInput': '文件内容',
+  'projectFiles.editUnchanged': '没有未保存的更改',
+  'projectFiles.drafts': '未保存的草稿',
+  'projectFiles.unsavedDraft': '未保存的草稿',
+  'projectFiles.draftRestored': '草稿已恢复',
+  'projectFiles.saving': '正在保存…',
+  'projectFiles.editSaved': '已保存到磁盘',
+  'projectFiles.changedAfterSave': '此文件在保存后又发生了更改。请刷新预览以查看。',
+  'projectFiles.saveError': '无法确认是否已保存。你的文本仍保留在此处。',
+  'projectFiles.editTooLarge': '无法保存超过 1 MiB 的文件。',
+  'projectFiles.editUnavailable': '此文件已无法在此处保存。你仍可以复制草稿。',
+  'projectFiles.draftUnavailable': '此浏览器无法保留你的草稿。请在离开前保存或复制文本。',
+  'projectFiles.editConflict': '磁盘上的文件已更改。你的草稿仍保留在此处。',
+  'projectFiles.viewDisk': '查看磁盘版本',
+  'projectFiles.overwriteDisk': '覆盖磁盘版本',
+  'projectFiles.discardDraft': '放弃草稿',
+  'projectFiles.confirmDiscard': '要放弃对此文件的未保存编辑吗？',
+  'projectFiles.manage': '管理',
+  'projectFiles.newFile': '新建文件',
+  'projectFiles.newFolder': '新建文件夹',
+  'projectFiles.renameEntry': '重命名',
+  'projectFiles.deleteEntry': '删除',
+  'projectFiles.deleteFile': '删除文件',
+  'projectFiles.deleteFolder': '删除文件夹',
+  'projectFiles.deleteFileConfirm': '永久删除此文件？',
+  'projectFiles.deleteFolderConfirm': '永久删除此文件夹？',
+  'projectFiles.deleteEmptyOnly': '只能删除空文件夹。',
+  'projectFiles.nameExists': '已有同名的文件或文件夹。',
+  'projectFiles.folderNotEmpty': '此文件夹不为空。未删除任何内容。',
+  'projectFiles.entryChanged': '此项目在磁盘上已发生更改。请关闭并重新打开“管理”后重试。',
+  'projectFiles.protectedFolder': '此文件夹包含受保护的条目，或无法对其进行完整检查。',
+  'projectFiles.nameRefused': '“文件”中不允许使用此名称或路径。',
+  'projectFiles.actionUnsupported': '此文件系统不支持安全地执行该操作。',
+  'projectFiles.actionsOff': '此机器上已关闭“文件”中的编辑功能。',
+  'projectFiles.actionFailed': '无法确认文件操作是否完成。请先刷新“文件”，然后再重试。',
+  'projectFiles.finishEntryDraft': '重命名或删除此项目之前，请先保存或放弃此处的草稿。',
+  'projectFiles.action-create-file': '已创建 {path}',
+  'projectFiles.action-create-folder': '已创建 {path}',
+  'projectFiles.action-rename': '已重命名为 {path}',
+  'projectFiles.action-delete': '已删除 {path}',
   'sidebar.howArtifactsWork': '产物的工作方式',
   'sidebar.expandPanel': '展开面板',
   'sidebar.hidePanel': '隐藏面板',
@@ -608,6 +651,8 @@ export default {
     '此 pi 版本无法取消压缩（需要 pi 0.85.0 或更高版本）。压缩会自行完成。',
   'composer.queuedBehindCompaction': '已排队：压缩完成后会发送你的消息。',
   'composer.pathCopied': '已复制路径',
+  'composer.stopNoAnswer':
+    '停止请求尚未得到响应，可能稍后才会送达。关闭其他 pi-web 标签页可能会有帮助。',
   'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
@@ -710,6 +755,8 @@ export default {
   'settings.terminalLiveHint':
     '当同一会话也在此机器的终端 pi 中打开时，在其输入框上方显示 pi-web 的回复流。下次终端打开该会话时生效。',
 
+  'settings.filesEdit': '允许在“文件”中编辑',
+  'settings.filesEditHint': '允许“文件”标签页保存此机器上会话文件夹内的文本文件。',
   'settings.groupShared': '所有机器',
   'settings.groupPerMachine': '按机器设置',
   'settings.machineOptions': '其他机器选项',
@@ -795,6 +842,7 @@ export default {
   'previews.ask': '让 pi 启动它',
   'previews.askText': '请启动端口 {port} 上的应用。',
   'previews.end': '关闭预览',
+  'previews.openPreview': '打开预览',
   'previews.grabbing': '{name} 不断抢占键盘输入，因此已不再显示。',
   'previews.showAgain': '重新显示',
   'previews.errorOff': '预览功能已关闭。',
@@ -1020,13 +1068,58 @@ export default {
   'service.waiting': '正在等待机器连接…',
   'service.readScript': '先阅读脚本',
   'service.rename': '重命名 {name}',
+  'service.terminalOn': '终端：已开启。如需关闭，请在该机器上运行：',
+  'service.terminalOff':
+    '终端：已关闭。如需开启，请在该机器上的 pi-web 中检查 {place}，然后在该机器上运行：',
+  'service.terminalNotice':
+    '随后，本网站还可以在该机器上打开终端：这是一个具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果已安装此版本或更新版本的 pi-web，则在连接之前也可以这样做。如果 pi-web 不在该文件夹中，请使用它自己的路径；安装命令会打印该路径。',
+  'service.terminalNewTitle': '本网站可以在 {names} 上打开终端',
+  'service.terminalNew':
+    '该机器上的终端是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果 pi-web 不在该文件夹中，该机器上 pi-web 的日志会显示完整命令。',
+  'service.namesTitle': '您已连接的电脑可以看到彼此的名称',
+  'service.names':
+    '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',
+  'service.namesConfirm': '我已了解',
+  'service.namesFailed': '未能保存。请重试。',
   'service.limitReached':
     '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
   'service.pagesFull':
     '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
+  'service.updatesTitle': '本网站可以更新您电脑上的 pi-web',
+  'service.updatesNotice':
+    '更新由您在此处启动，随后每台电脑会自行获取最新版本，并检查它是否由 pi-web 自己的发布流程构建。本网站无法选择版本或来源。更新会重启该电脑上的 pi-web：正在运行的回答和打开的终端可能会随之结束，包括并非在此处打开的那些。任何能使用您此处账户的人也都可以启动更新。',
+  'service.updatesConfirm': '我已了解',
+  'service.updatesAdding':
+    '本网站还可以在该机器上启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会结束正在运行的回答和所有打开的终端。',
+  'service.updateByHand':
+    '此版本无法从这里更新。如需更新，请在该机器上的 pi 中运行 /pi-web update。',
+  'service.updateWhenFinished': '等它们完成后再更新',
+  'service.updateStopNow': '停止它们并立即更新',
+  'service.updateRunning': '重启会结束该机器上仍在运行的内容。',
+  'service.updateAllOrder':
+    '逐台更新：{names}。如果其中一台失败，或者您关闭本页面，其余机器将不会更新。',
+  // {names} are names of sessions.
+  'service.updateSessions': '正在运行回答的会话：{names}',
+  'service.unnamedSession': '未命名会话',
+  'service.updateTerminals': '打开的终端：{count}',
+  'service.updateWaits': '将在该机器上没有任何内容运行时更新，最多等待 24 小时。',
+  'service.updateCancelWait': '不更新',
+  'service.updateNotIdle': '未更新：该机器上 24 小时内一直有内容在运行。',
+  'service.updateNoAnswer': '没有响应。更新可能尚未开始；请重新加载页面查看。',
+  'service.updateRefused.pinned':
+    '该机器上 pi 的设置将 pi-web 固定在某个版本。请在该机器上的 pi 中运行一次 /pi-web update；之后即可从这里更新。',
+  'service.updateRefused.noService':
+    '该机器上的 pi-web 不是由服务运行的，因此更新后没有任何程序会重新启动它。请在该机器上更新。',
+  'service.updateRefused.didNotStart':
+    '{version} 之前在该机器上未能启动。请在该机器上更新，或等待下一个版本。',
+  'service.updateRefused.tooOften': '尝试次数过多。请等待一小时。',
+  'service.updateRefused.busy': '该机器上的 pi-web 已在更新或重启中。',
+  'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
-    '它会立即断开连接，其密钥也将失效。它的会话仍会保留在该机器上。如需在此处再次使用，请重新添加。',
+    '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
+  'service.uninstallHint':
+    '如需同时移除安装命令所安装的内容，请在 {name} 上运行此命令。如果 pi-web 是由安装命令安装的，此命令会停止该机器上的 pi-web。',
   'machines.intro':
     '在这里使用其他机器上的 pi 会话。每台机器都需要安装 pi 和 pi-web，并位于同一 tailnet 中。',
   'machines.securityNote': '任何能使用此 pi-web 的人，都可以在你添加的每台机器上运行命令。',
@@ -1122,6 +1215,7 @@ export default {
   'machines.updateResult.no_return': 'pi-web 重启后未恢复运行。请在那台机器上启动它。',
   'machines.updateResult.old_version':
     'pi-web 已重启，但仍在运行 {current}。那里可能安装了另一份 pi-web。',
+  'machines.updateResult.rolled_back': '{version} 未能启动，因此已恢复到之前的版本。',
   'machines.updateResult.interrupted':
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',

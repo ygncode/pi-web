@@ -76,6 +76,12 @@ function lastEntryId() {
   return null;
 }
 
+// Like real pi, which writes a message right after it has sent message_end for it.
+function appendUserEntry(entry) {
+  send({ type: "message_end", message: entry.message });
+  appendEntry(entry);
+}
+
 function appendEntry(entry) {
   fs.appendFileSync(sessionPath, JSON.stringify(entry) + "\n");
 }
@@ -162,7 +168,7 @@ function parseTextEnd(raw) {
 
 function runTextEnd(userText, reply, textEndMs) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   const held = textEndMs === "held";
   nextStage(held ? "held" : 300, () => {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: reply } });
@@ -195,7 +201,7 @@ function parseAutoCompact(raw) {
 function runAutoCompact(userText, reply) {
   const before = sessionEntries();
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   send({ type: "compaction_start", reason: "threshold" });
   const compactThenAnswer = () => {
     if (!fs.existsSync(compactReleasePath())) {
@@ -245,7 +251,7 @@ function parseStream(raw) {
 
 function runStream(userText, reply, words, wordMs, rounds) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let round = 0;
   let word = 0;
@@ -284,7 +290,7 @@ function runStream(userText, reply, words, wordMs, rounds) {
 
 function runSteps(userText, reply, steps, stepMs) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let step = 0;
   const next = () => {
@@ -320,6 +326,8 @@ function runSteps(userText, reply, steps, stepMs) {
 // "[[tools:N:held:image]]" makes the read calls return an image.
 // A steer waits for the current call: real pi writes it after the call's result.
 let steersAfterCall = null;
+// The message of a run that writes it only together with the reply.
+let unwrittenPrompt = null;
 const sendQueueUpdate = () =>
   send({ type: "queue_update", steering: steersAfterCall, followUp: [] });
 const PIXEL =
@@ -352,7 +360,7 @@ function toolStep(n) {
 
 function runTools(userText, reply, tools, toolMs, readsImage) {
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   let parentId = user.id;
   let n = 0;
   steersAfterCall = [];
@@ -386,7 +394,7 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
       if (steers.length) sendQueueUpdate();
       for (const steer of steers) {
         const steered = messageEntry("user", steer, parentId);
-        appendEntry(steered.entry);
+        appendUserEntry(steered.entry);
         parentId = steered.id;
       }
       if (n < tools) {
@@ -405,15 +413,25 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
 }
 
 function writeTurn(userText, reply) {
+  if (userText === unwrittenPrompt) unwrittenPrompt = null;
   if (!sessionPath) return;
   const user = messageEntry("user", userText, lastEntryId());
-  appendEntry(user.entry);
+  appendUserEntry(user.entry);
   appendEntry(messageEntry("assistant", reply, user.id).entry);
 }
 
+// "[[prepare:MS]]" is an extension that works on the message for MS ms before pi queues or
+// starts it. pi answers other commands meanwhile.
 function handlePrompt(cmd) {
-  // Ack the prompt command first so POST /api/chat returns promptly.
-  respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
+  const prepare = /\s*\[\[prepare:(\d+)\]\]/.exec(cmd.message ?? "");
+  if (prepare) {
+    const message = cmd.message.replace(prepare[0], "");
+    return void setTimeout(() => handlePrompt({ ...cmd, message }), Number(prepare[1]));
+  }
+  // Ack the prompt command first so POST /api/chat returns promptly. A message that waits
+  // is acked below: real pi names it in queue_update first.
+  const waits = activeRunTimer !== null && steersAfterCall;
+  if (!waits) respond(cmd.id, "prompt", { disposition: activeRunTimer === null ? "started" : "queued" });
 
   const raw = typeof cmd.message === "string" ? cmd.message : JSON.stringify(cmd.message ?? "");
   const { text: streamText, words, wordMs, rounds } = parseStream(raw);
@@ -447,6 +465,7 @@ function handlePrompt(cmd) {
     if (steersAfterCall) {
       steersAfterCall.push(userText);
       sendQueueUpdate();
+      respond(cmd.id, "prompt", { disposition: "queued" });
       return;
     }
     writeTurn(userText, reply);
@@ -486,6 +505,8 @@ function handlePrompt(cmd) {
     runTextEnd(userText, reply, textEndMs);
     return;
   }
+
+  unwrittenPrompt = userText;
 
   if (delay !== 0) {
     send({ type: "message_update", assistantMessageEvent: { type: "text_delta", text: "working…" } });
@@ -732,7 +753,17 @@ function finishStarting(id) {
   poll();
 }
 
+// STUB_PI_RECEIVED is a folder where each session gets a file with the messages and
+// commands this pi was given, one per line (receivedByPi() in e2e/lib/chat.ts).
+function noteReceived({ type, message, command }) {
+  const text = type === "prompt" ? message : type === "bash" ? `!${command}` : null;
+  // Without a session it is asked for a title or an explanation.
+  if (text === null || !sessionPath || !process.env.STUB_PI_RECEIVED) return;
+  fs.appendFileSync(path.join(process.env.STUB_PI_RECEIVED, path.basename(sessionPath)), `${text}\n`);
+}
+
 function handle(cmd) {
+  noteReceived(cmd);
   switch (cmd.type) {
     case "switch_session":
       sessionPath = cmd.sessionPath || sessionPath;
@@ -750,6 +781,10 @@ function handle(cmd) {
       model = { id: cmd.modelId, name: cmd.modelId, provider: cmd.provider };
       respond(cmd.id, "set_model", model);
       break;
+    case "set_session_name":
+      appendEntry({ type: "session_info", id: nextId(), parentId: lastEntryId(), timestamp: new Date().toISOString(), name: cmd.name });
+      respond(cmd.id, "set_session_name");
+      break;
     case "set_thinking_level":
       thinkingLevel = cmd.level || thinkingLevel;
       respond(cmd.id, "set_thinking_level", { thinkingLevel });
@@ -760,11 +795,26 @@ function handle(cmd) {
       if (activeRunTimer !== null) {
         clearTimeout(activeRunTimer);
         activeRunTimer = null;
+        // Real pi has the message in the file from the start of the run.
+        if (unwrittenPrompt !== null) {
+          const user = messageEntry("user", unwrittenPrompt, lastEntryId());
+          appendUserEntry(user.entry);
+          const answer = messageEntry("assistant", "", user.id).entry;
+          Object.assign(answer.message, { content: [], stopReason: "aborted" });
+          appendEntry(answer);
+          unwrittenPrompt = null;
+        }
         send({ type: "agent_end" });
         send({ type: "agent_settled" });
       }
       respond(cmd.id, "abort", {});
       break;
+    case "clear_queue": {
+      const steering = steersAfterCall ? steersAfterCall.splice(0) : [];
+      if (steering.length) sendQueueUpdate();
+      respond(cmd.id, "clear_queue", { steering, followUp: [] });
+      break;
+    }
     case "get_commands":
       respond(cmd.id, "get_commands", { commands: COMMANDS });
       break;
@@ -831,7 +881,13 @@ rl.on("line", (line) => {
   }
   if (cmd && cmd.id) handle(cmd);
 });
+// With STUB_PI_OUTLIVES=held this pi still runs after its pi-web has ended, like one with an
+// extension that is slow to shut down, until the spec calls releaseEnd(id). At most a
+// minute, so that a failed test leaves none behind.
 rl.on("close", () => {
   bashChild?.stop();
-  process.exit(0);
+  if (process.env.STUB_PI_OUTLIVES !== "held") process.exit(0);
+  const release = path.join(os.tmpdir(), `${path.basename(sessionPath)}.end-release`);
+  const until = Date.now() + 60_000;
+  setInterval(() => (fs.existsSync(release) || Date.now() > until) && process.exit(0), 20);
 });

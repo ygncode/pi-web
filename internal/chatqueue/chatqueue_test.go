@@ -6,6 +6,8 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite"
+
+	"pi-web/internal/chat"
 )
 
 func newTestStore(t *testing.T) *Store {
@@ -16,7 +18,7 @@ func newTestStore(t *testing.T) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StateTableDDL} {
+	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StoppedTableDDL, UnsureTableDDL, SentTableDDL, StateTableDDL} {
 		if _, err := db.Exec(stmt); err != nil {
 			t.Fatalf("apply schema: %v", err)
 		}
@@ -198,5 +200,52 @@ func TestRestoreReturnsItemToItsPlace(t *testing.T) {
 	}
 	if added, _ := s.Add("sess-1", "four", "four", nil); added.Position <= snap.Items[2].Position {
 		t.Fatalf("position %d reused after a restore", added.Position)
+	}
+}
+
+func TestHoldStoppedNeverLeavesByItself(t *testing.T) {
+	s := newTestStore(t)
+	if _, err := s.HoldStopped("sid", []chat.Request{{Message: "one"}, {Message: "two"}}); err != nil {
+		t.Fatal(err)
+	}
+	if ids, err := s.SessionsWithItems(); err != nil || len(ids) != 0 {
+		t.Fatalf("SessionsWithItems = %v, %v", ids, err)
+	}
+	if _, err := s.Add("sid", "queued by the user", "", nil); err != nil {
+		t.Fatal(err)
+	}
+	item, found, err := s.PopHead("sid")
+	if err != nil || !found || item.Message != "queued by the user" {
+		t.Fatalf("PopHead = %+v, %v, %v", item, found, err)
+	}
+	snap, err := s.List("sid")
+	if err != nil || len(snap.Items) != 2 || !snap.Items[0].Stopped {
+		t.Fatalf("List = %+v, %v", snap, err)
+	}
+	if err := s.Remove("sid", snap.Items[0].Position); err != nil {
+		t.Fatal(err)
+	}
+	if snap, _ = s.List("sid"); len(snap.Items) != 1 || snap.Items[0].Message != "two" {
+		t.Fatalf("after Remove: %+v", snap)
+	}
+}
+
+func TestUnsureMessagesWaitWithTheirWarningUntilSettled(t *testing.T) {
+	s := newTestStore(t)
+	item, err := s.HoldUnsure("sid", chat.Request{Message: "maybe"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ids, err := s.SessionsWithItems(); err != nil || len(ids) != 0 {
+		t.Fatalf("SessionsWithItems = %v, %v", ids, err)
+	}
+	for _, unsure := range []bool{true, false} {
+		snap, err := s.List("sid")
+		if err != nil || len(snap.Items) != 1 || !snap.Items[0].Stopped || snap.Items[0].Unsure != unsure {
+			t.Fatalf("List = %+v, %v, want unsure %v", snap, err, unsure)
+		}
+		if err := s.SettleUnsure("sid", item.Position); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

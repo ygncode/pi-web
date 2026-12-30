@@ -21,6 +21,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/machines"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/preview"
 	"pi-web/internal/render"
 	"pi-web/internal/rpc"
@@ -61,6 +62,14 @@ type Deps struct {
 	// RunInstall installs the latest pi-web package (e.g. `pi install ...`).
 	// Optional; when nil /api/update responds 503.
 	RunInstall func(ctx context.Context) error
+	// InstallWatched installs an update of this pi-web and restarts into it. The old
+	// version comes back when the new one does not answer. agreed is asked right
+	// before the restart. It returns nil only when this process is about to end.
+	InstallWatched func(ctx context.Context, agreed func(version string) error) error
+	// CanInstallWatched is false where that does not work.
+	CanInstallWatched func() bool
+	// WatchedUpdateProblem is why the website can start no update here, or empty.
+	WatchedUpdateProblem func() string
 	// RunRestart restarts the pi-web service (detached) so the new binary
 	// takes over. Optional; when nil /api/restart responds 503.
 	RunRestart func() error
@@ -99,6 +108,8 @@ type Server struct {
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
+	copiesMu              sync.Mutex // see settleCopiesOf
+	owner                 *ownerlock.Owner
 	push                  *PushManager
 	runEnds               *runEnds
 	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
@@ -122,13 +133,19 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
+	installWatched        func(ctx context.Context, agreed func(version string) error) error
+	canInstallWatched     func() bool
+	watchedUpdateProblem  func() string
 	runRestart            func() error
 	canRestart            func() (bool, error)
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
+	websiteUpdates        websiteUpdates
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
+	jobsStarted           bool // guarded by taskMu
 	headless              bool
+	localCLIKey           string
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
@@ -140,6 +157,7 @@ type Server struct {
 	metrics     metricsState
 	systemUsage systemUsageMeter
 	autoTitle   autoTitleState
+	nameLocks   sync.Map // session ID to *sync.Mutex, see lockName
 
 	terminals *terminal.Manager
 
@@ -181,8 +199,13 @@ func New(deps Deps) (*Server, error) {
 		return nil, fmt.Errorf("create agent directory %s: %w", agentDir, err)
 	}
 
+	owner, err := ownerlock.New(filepath.Join(agentdir.WebDir(agentDir), "owners"))
+	if err != nil {
+		return nil, fmt.Errorf("lock for messages on their way to pi: %w", err)
+	}
 	db, err := initDB(agentDir)
 	if err != nil {
+		owner.Close()
 		return nil, err
 	}
 
@@ -216,6 +239,10 @@ func New(deps Deps) (*Server, error) {
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
 		runInstall:            deps.RunInstall,
+		installWatched:        deps.InstallWatched,
+		canInstallWatched:     deps.CanInstallWatched,
+		watchedUpdateProblem:  deps.WatchedUpdateProblem,
+		websiteUpdates:        websiteUpdates{poll: 2 * time.Second, settle: 10 * time.Second},
 		runRestart:            deps.RunRestart,
 		canRestart:            deps.CanRestart,
 		machineUpdate:         machineUpdateState{returnLimit: defaultMachineReturnLimit, returnPoll: defaultMachineReturnPoll},
@@ -241,6 +268,8 @@ func New(deps Deps) (*Server, error) {
 	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
 	s.schedules.Now = now
 	s.chatQueue.Now = now
+	s.owner = owner
+	s.chatQueue.Owner = owner.ID
 	if s.headless {
 		// No push either: browsers subscribed before the switch would get
 		// links to pages that are gone.
@@ -261,20 +290,51 @@ func New(deps Deps) (*Server, error) {
 		s.runStatusSweeper(s.stopCh, time.Second)
 	}()
 	if !s.disableBackgroundJobs {
+		s.queueDrainer = newQueueDrainer(s)
+	}
+	return s, nil
+}
+
+// OwnerFile is for the pis of this pi-web, which hold it open until they end.
+func (s *Server) OwnerFile() *os.File { return s.owner.File() }
+
+// StartBackgroundJobs starts what works on the shared files without a request: schedules,
+// the queue, and messages left by a pi-web that has ended. Only for the one pi-web that
+// has the port and the lock: a second one would take the running one's messages. Call it
+// before serving requests.
+func (s *Server) StartBackgroundJobs() {
+	if s.disableBackgroundJobs {
+		return
+	}
+	s.taskMu.Lock()
+	defer s.taskMu.Unlock()
+	if s.stopping || s.jobsStarted {
+		return
+	}
+	s.jobsStarted = true
+	s.wg.Add(2)
+	go func() {
+		defer s.wg.Done()
+		others, err := s.chatQueue.OtherOwners()
+		if err == nil {
+			s.owner.RemoveEnded(func(id string) bool { return others[id] != nil })
+		}
+		s.settleCopiesOfOthers(s.stopCh)
+	}()
+	go func() {
+		defer s.wg.Done()
+		s.runScheduler(s.stopCh, scheduleTickInterval)
+	}()
+	// Autonomous queue drainer: drains chat_queue items into the worker even
+	// when nobody has the session open in a browser. Stop in Shutdown.
+	s.queueDrainer.start()
+	if s.push != nil {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			s.runScheduler(s.stopCh, scheduleTickInterval)
+			s.followMachineRuns(s.taskCtx)
 		}()
-		// Autonomous queue drainer: drains chat_queue items into the worker even
-		// when nobody has the session open in a browser. Stop in Shutdown.
-		s.queueDrainer = newQueueDrainer(s)
-		s.queueDrainer.start()
-		if s.push != nil {
-			s.startTask(s.followMachineRuns)
-		}
 	}
-	return s, nil
 }
 
 // initDB opens the SQLite database and creates the schema. Any failure is
@@ -321,6 +381,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"project_prefs table", projectPrefsSchema},
 		{"app_settings table", appSettingsSchema},
 		{"btw_sessions table", btwSessionsSchema},
+		{"auto_titles table", autoTitlesSchema},
 		{"annotations table", annotationsSchema},
 		{"annotations index", annotationsIndex},
 		{"schedules table", schedules.SchedulesTableDDL},
@@ -332,6 +393,9 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_items table", chatqueue.ItemsTableDDL},
 		{"chat_queue_items index", chatqueue.ItemsSessionIndexDDL},
 		{"chat_queue_images table", chatqueue.ImagesTableDDL},
+		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
+		{"chat_queue_unsure table", chatqueue.UnsureTableDDL},
+		{"chat_queue_sent table", chatqueue.SentTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -367,8 +431,9 @@ func (s *Server) Shutdown() {
 		if s.stopCh != nil {
 			close(s.stopCh)
 		}
+		jobsStarted := s.jobsStarted
 		s.taskMu.Unlock()
-		if s.queueDrainer != nil {
+		if jobsStarted {
 			s.queueDrainer.stop()
 		}
 		if s.terminals != nil {
@@ -377,6 +442,9 @@ func (s *Server) Shutdown() {
 		s.wg.Wait()
 		if s.db != nil {
 			s.db.Close()
+		}
+		if s.owner != nil {
+			s.owner.Close()
 		}
 	})
 }
@@ -447,6 +515,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/projects", s.getPostHandler(s.handleApiProjects, s.handleUpdateProject))
 	mux.HandleFunc("/api/files", s.auth.Wrap(s.handleApiFiles))
 	mux.HandleFunc("/api/project-files", s.auth.Wrap(s.handleProjectFiles))
+	mux.HandleFunc("/api/project-file-actions", s.auth.Wrap(s.handleProjectFileActions))
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
@@ -460,6 +529,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
 	mux.HandleFunc("/api/default-model", s.getPostHandler(s.handleGetDefaultModel, s.handleSaveDefaultModel))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
+	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))
@@ -474,6 +544,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 		mux.HandleFunc("/api/check-update", s.auth.Wrap(s.handleCheckUpdate))
 		mux.HandleFunc("/api/update", s.auth.Wrap(s.handleUpdate))
 		mux.HandleFunc("/api/restart", s.auth.Wrap(s.handleRestart))
+		mux.HandleFunc("/api/self-update", s.auth.Wrap(s.handleSelfUpdate))
 	}
 	if s.headless {
 		s.registerHeadless(mux)

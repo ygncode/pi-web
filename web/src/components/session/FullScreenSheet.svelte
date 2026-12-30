@@ -35,6 +35,8 @@
     children,
     // Without it the content has its own bar and close button.
     showHeader = true,
+    // Controls in the header, before the close button.
+    headerExtra = null,
   } = $props();
 
   const SHEET_BREAKPOINT = 900;
@@ -208,9 +210,14 @@
     unlockScroll();
     shown = false;
     clearTimeout(removeTimer);
+    // At once, not after the animation: the user may type somewhere else by then.
+    // A focus that is outside the sheet already was put there on purpose.
+    const { activeElement } = document;
+    if (activeElement === document.body || panelEl?.contains(activeElement)) {
+      previousActive?.focus?.();
+    }
     removeTimer = setTimeout(() => {
       mounted = false;
-      if (previousActive && typeof previousActive.focus === 'function') previousActive.focus();
     }, REMOVE_DELAY);
     if (onClose) onClose();
   }
@@ -266,6 +273,9 @@
             </button>
           {:else}
             <div></div>
+          {/if}
+          {#if headerExtra}
+            <div class="pi-sheet-header-extra">{@render headerExtra()}</div>
           {/if}
           {#if showClose || mobile}
             <button

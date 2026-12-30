@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -17,31 +18,51 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/ownerlock"
 	"pi-web/internal/workers"
 )
 
 type piRPCWorker struct {
-	mu                   sync.Mutex
-	writeMu              sync.Mutex
-	sessionPath          string
-	startedAt            time.Time
-	cmd                  *exec.Cmd
-	stdin                io.WriteCloser
-	status               workers.WorkerStatus
-	runActive            bool // between agent_start and agent_settled
-	steering             []string
+	mu          sync.Mutex
+	writeMu     sync.Mutex
+	sessionPath string
+	startedAt   time.Time
+	cmd         *exec.Cmd
+	stdin       io.WriteCloser
+	status      workers.WorkerStatus
+	runActive   bool // between agent_start and agent_settled
+	steering    []string
+	// steersSent are the messages sent during the current run that pi has not said it
+	// queued, queued those it has. See asSentLocked.
+	steersSent []chat.Request
+	queued     []queuedSteer
+	// unanswered and givenUp are messages pi has not answered, see sentPrompt.
+	unanswered           []*sentPrompt
+	givenUp              []*sentPrompt
+	promptHolds          int // see holdPrompts
+	promptsFree          chan struct{}
+	stops                int
+	settledRuns          int
+	copies               []int64 // of messages pi was given, see reportCopies
+	startedCopy          int64   // of the message that started the run, until pi writes it
+	writtenCopies        []int64 // see noteUserMessage
+	copySink             func(workers.CopyOutcome, []int64)
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
 	currentProvider      string
 	currentThinkingLevel string
-	stderrBuf            *strings.Builder
-	commands             []workers.SlashCommand
-	commandsCached       bool
-	lastActive           atomic.Int64 // unix nanos; only user-initiated actions update this
-	streamSink           StreamEventSink
-	streamPreview        *streamPreviewAccumulator
-	runSink              RunEventSink
+	stderrBuf            *stderrText
+	exited               chan struct{} // closed when pi is gone and its error output is read
+	exitErr              error         // of cmd.Wait, once exited is closed
+	// wordsFollow: the status is already an error, and setError still adds why.
+	wordsFollow    bool
+	commands       []workers.SlashCommand
+	commandsCached bool
+	lastActive     atomic.Int64 // unix nanos; only user-initiated actions update this
+	streamSink     StreamEventSink
+	streamPreview  *streamPreviewAccumulator
+	runSink        RunEventSink
 	// syncedFile is the session file's size+mtime as of the last time this
 	// worker's in-memory tree matched it (spawn, or a settled run). A
 	// different value before the next prompt means another process (a
@@ -77,6 +98,9 @@ type piRPCWorker struct {
 	// changed file (switch_session) would stop a shell command that runs, and
 	// must not follow a prompt already on its way.
 	treeMu sync.Mutex
+	// fileMu is held while pi or pi-web writes a line outside a response, see WhileIdle.
+	// Taken after treeMu.
+	fileMu sync.Mutex
 	// bash are the user's shell commands that are not in the session file yet;
 	// at most the last one is running (see bash.go).
 	bash         []*bashRun
@@ -159,6 +183,8 @@ type WorkerSinks struct {
 	Run        RunEventSink
 	Compaction CompactionSink
 	Bash       BashSink
+	Copies     func(workers.CopyOutcome, []int64)
+	OwnerFile  *os.File // pi holds it open until it ends
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
@@ -175,8 +201,12 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	if err != nil {
 		return nil, err
 	}
-	var stderrBuf strings.Builder
-	cmd.Stderr = &stderrBuf
+	stderrBuf := &stderrText{}
+	cmd.Stderr = stderrBuf
+	cmd.WaitDelay = stderrDelay
+	if ownerlock.HeldByChildren && sinks.OwnerFile != nil {
+		cmd.ExtraFiles = []*os.File{sinks.OwnerFile}
+	}
 	worker := &piRPCWorker{
 		sessionPath:   sessionPath,
 		startedAt:     time.Now(),
@@ -184,13 +214,15 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 		stdin:         stdin,
 		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
 		pending:       make(map[string]chan response),
-		stderrBuf:     &stderrBuf,
+		stderrBuf:     stderrBuf,
+		exited:        make(chan struct{}),
 		streamSink:    sinks.Stream,
 		streamPreview: &streamPreviewAccumulator{},
 		runSink:       sinks.Run,
 
 		compactionSink: sinks.Compaction,
 		bashSink:       sinks.Bash,
+		copySink:       sinks.Copies,
 	}
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -222,6 +254,14 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 	if isCompactCommand(chat.Message) {
 		return ErrCompactAsPrompt
 	}
+	if err := w.waitForHeldPrompts(ctx); err != nil {
+		return err
+	}
+	return w.prompt(ctx, chat, nil)
+}
+
+// prompt does not send it when isStopped, if any, says so at the last moment.
+func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped func() bool) error {
 	w.touch()
 	w.mu.Lock()
 	if w.manualCompactionRunningLocked() {
@@ -247,27 +287,68 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 		// model_change, which must not land while a terminal runs the session.
 		w.restoreModelIfLost(ctx)
 	}
+	id := w.nextID()
+	sent := &sentPrompt{id: id, request: chat, answered: make(chan struct{}), givenUp: make(chan struct{})}
+	err := workers.HandOver(ctx, func() error {
+		w.mu.Lock()
+		if isStopped != nil && isStopped() {
+			w.mu.Unlock()
+			return workers.ErrStartStopped
+		}
+		w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+		if streaming {
+			w.steersSent = append(w.steersSent, chat)
+		} else if len(w.givenUp) == 0 {
+			w.steersSent = nil
+		}
+		// Before pi has it, so that a Stop knows of it.
+		sent.answer = make(chan response, 1)
+		w.pending[id] = sent.answer
+		w.unanswered = append(w.unanswered, sent)
+		if chat.CopyID != 0 && !slices.Contains(w.copies, chat.CopyID) {
+			w.copies = append(w.copies, chat.CopyID)
+		}
+		w.mu.Unlock()
+		w.writeMu.Lock()
+		defer w.writeMu.Unlock()
+		if err := WriteCommand(w.stdin, BuildPromptCommand(id, chat, streaming)); err != nil {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			if w.pending[id] != nil {
+				delete(w.pending, id)
+				sent.answer <- response{ID: id, Type: "response", failure: err}
+			}
+		}
+		return nil
+	})
 	w.mu.Lock()
 	w.promptsStarting--
-	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.mu.Unlock()
 	w.treeMu.Unlock()
-	id := w.nextID()
-	res, err := w.sendAndAwait(ctx, BuildPromptCommand(id, chat, streaming))
+	if errors.Is(err, workers.ErrStartStopped) {
+		return err
+	}
+	_, err, isMine := w.awaitPrompt(ctx, id, sent)
+	if !isMine {
+		return nil
+	}
 	if err != nil {
 		w.mu.Lock()
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
 		w.mu.Unlock()
+		if ctx.Err() == nil {
+			w.reportCopy(workers.CopyLost, chat.CopyID)
+		}
 		return err
 	}
-	var accepted struct {
-		Disposition string `json:"disposition"`
-	}
-	_ = json.Unmarshal(res.Data, &accepted)
-	if accepted.Disposition == "handled" {
+	if sent.disposition == "handled" {
+		w.reportCopy(workers.CopyUsed, chat.CopyID)
 		// An extension consumed the prompt without starting a run for it, so
 		// no agent_settled will follow to undo the optimistic running state.
 		w.mu.Lock()
+		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
+			w.steersSent = w.steersSent[:last]
+		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
 			w.status.State = workers.WorkerStateIdle
 		}
@@ -279,6 +360,8 @@ func (w *piRPCWorker) Prompt(ctx context.Context, chat chat.Request) error {
 
 func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) error {
 	w.touch()
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
 	fileWasSynced := w.fileIsSynced()
 	id := w.nextID()
 	ch := make(chan response, 1)
@@ -346,6 +429,8 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 
 func (w *piRPCWorker) SetThinkingLevel(ctx context.Context, level string) error {
 	w.touch()
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
 	fileWasSynced := w.fileIsSynced()
 	_, err := w.sendAndAwait(ctx, BuildSetThinkingLevelCommand(w.nextID(), level))
 	if err == nil && fileWasSynced {
@@ -585,6 +670,15 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	if id == "" {
 		return response{}, errors.New("rpc command missing id")
 	}
+	answer, err := w.begin(id, cmd)
+	if err != nil {
+		return response{}, err
+	}
+	return w.await(ctx, id, answer)
+}
+
+// begin sends the command; await gets its answer.
+func (w *piRPCWorker) begin(id string, cmd map[string]any) (chan response, error) {
 	ch := make(chan response, 1)
 	w.mu.Lock()
 	w.pending[id] = ch
@@ -595,10 +689,9 @@ func (w *piRPCWorker) sendAndAwait(ctx context.Context, cmd map[string]any) (res
 	w.writeMu.Unlock()
 	if err != nil {
 		w.removePending(id)
-		return response{}, err
+		return nil, err
 	}
-
-	return w.await(ctx, id, ch)
+	return ch, nil
 }
 
 func (w *piRPCWorker) await(ctx context.Context, id string, ch chan response) (response, error) {
@@ -633,9 +726,37 @@ func (w *piRPCWorker) consume(r io.Reader) {
 	// wait closes the pipe when pi exits, which can come before its end is read.
 	if err := scanner.Err(); err != nil && !errors.Is(err, os.ErrClosed) {
 		w.setError(err)
+		w.reportAllCopies(workers.CopyLost)
 		return
 	}
-	w.setError(errors.New("pi exited"))
+	w.setError(w.awaitExit())
+	w.reportAllCopies(workers.CopyLost)
+}
+
+// awaitExit returns why pi is gone, once all of its error output is there. The
+// worker is broken from the start, so that nothing is sent to it meanwhile.
+func (w *piRPCWorker) awaitExit() error {
+	gone := errors.New("pi exited")
+	if w.exited == nil {
+		return gone
+	}
+	w.mu.Lock()
+	if w.status.State != workers.WorkerStateError {
+		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: gone.Error()}
+		w.wordsFollow = true
+	}
+	w.mu.Unlock()
+	select {
+	case <-w.exited:
+	case <-time.After(exitLimit):
+		_ = w.Close()
+		<-w.exited
+	}
+	var exit *exec.ExitError
+	if errors.As(w.exitErr, &exit) {
+		return fmt.Errorf("pi exited: %w", exit)
+	}
+	return gone
 }
 
 func (w *piRPCWorker) handleRPCLine(line string) {
@@ -649,6 +770,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
 	}
+	w.reportWrittenCopies()
 	switch meta.Type {
 	case "response":
 		var res response
@@ -658,6 +780,13 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.mu.Lock()
 		ch := w.pending[res.ID]
 		delete(w.pending, res.ID)
+		res.settledRuns = w.settledRuns
+		switch dispositionOf(res) {
+		case "queued":
+			w.noteQueuedLocked(res.ID)
+		case "started":
+			w.noteStartedLocked(res.ID)
+		}
 		w.mu.Unlock()
 		if ch != nil {
 			ch <- res
@@ -684,9 +813,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.emitStreamPreview(msg.AssistantMessageEvent)
 		}
 	case "message_end", "turn_end", "agent_end":
+		w.noteUserMessage(line)
 		w.completeStreamPreview()
 	case "agent_settled":
 		w.mu.Lock()
+		w.settledRuns++
 		w.runActive = false
 		if w.status.State != workers.WorkerStateError {
 			w.status.State = workers.WorkerStateIdle
@@ -698,6 +829,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.markSynced()
 		w.forgetUnfinishedCompaction()
 		w.forgetSavedBash()
+		w.settleCopies()
 		w.emitRun(RunEvent{State: RunStateIdle})
 	case "queue_update":
 		// Always the complete list, so it replaces the last one.
@@ -752,9 +884,9 @@ func (w *piRPCWorker) completeStreamPreview() {
 }
 
 func (w *piRPCWorker) wait() {
-	if err := w.cmd.Wait(); err != nil {
-		w.setError(fmt.Errorf("pi exited: %w", err))
-	}
+	// It also closes pi's output, which ends consume.
+	w.exitErr = w.cmd.Wait()
+	close(w.exited)
 }
 
 func (w *piRPCWorker) setError(err error) {
@@ -763,8 +895,9 @@ func (w *piRPCWorker) setError(err error) {
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.status.State != workers.WorkerStateError {
+	if w.status.State != workers.WorkerStateError || w.wordsFollow {
 		w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
+		w.wordsFollow = false
 	}
 	if w.manualCompaction == nil && w.compaction != nil && w.compaction.State == workers.CompactionRunning {
 		failed := compactionFailure(workers.ForBrowser(err))

@@ -215,6 +215,7 @@ export default {
   'session.loadEarlierFailed': '読み込み失敗: {error}',
   'session.outlineLoadFailed': 'これらのメッセージを読み込めませんでした: {error}',
   'session.labelSaveFailed': 'Failed to save label',
+  'session.labelBlocked': 'pi はまだ書き込み中です。完了してからラベルを設定してください。',
 
   // ── Session command menu ──
   'menu.searchSessions': 'セッションを検索',
@@ -408,6 +409,55 @@ export default {
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
   'projectFiles.modified': '変更済み',
   'projectFiles.conflict': '競合',
+  'projectFiles.edit': '編集',
+  'projectFiles.resumeEdit': '編集を再開',
+  'projectFiles.editorInput': 'ファイルの内容',
+  'projectFiles.editUnchanged': '未保存の変更はありません',
+  'projectFiles.drafts': '未保存の下書き',
+  'projectFiles.unsavedDraft': '未保存の下書き',
+  'projectFiles.draftRestored': '下書きを復元しました',
+  'projectFiles.saving': '保存中…',
+  'projectFiles.editSaved': 'ディスクに保存しました',
+  'projectFiles.changedAfterSave':
+    'このファイルは保存後に再び変更されました。最新の内容を表示するには、プレビューを再読み込みしてください。',
+  'projectFiles.saveError': '保存を確認できませんでした。入力したテキストはここに残っています。',
+  'projectFiles.editTooLarge': '1 MiB を超えるファイルは保存できません。',
+  'projectFiles.editUnavailable':
+    'このファイルはここでは保存できなくなりました。下書きのコピーは引き続き可能です。',
+  'projectFiles.draftUnavailable':
+    'このブラウザーに下書きを保持できませんでした。ページを離れる前にテキストを保存またはコピーしてください。',
+  'projectFiles.editConflict': 'ディスク上のファイルが変更されました。下書きはここに残っています。',
+  'projectFiles.viewDisk': 'ディスク上のバージョンを表示',
+  'projectFiles.overwriteDisk': 'ディスク上のバージョンを上書き',
+  'projectFiles.discardDraft': '下書きを破棄',
+  'projectFiles.confirmDiscard': 'このファイルの未保存の編集内容を破棄しますか？',
+  'projectFiles.manage': '管理',
+  'projectFiles.newFile': '新規ファイル',
+  'projectFiles.newFolder': '新規フォルダー',
+  'projectFiles.renameEntry': '名前を変更',
+  'projectFiles.deleteEntry': '削除',
+  'projectFiles.deleteFile': 'ファイルを削除',
+  'projectFiles.deleteFolder': 'フォルダーを削除',
+  'projectFiles.deleteFileConfirm': 'このファイルを完全に削除しますか？',
+  'projectFiles.deleteFolderConfirm': 'このフォルダーを完全に削除しますか？',
+  'projectFiles.deleteEmptyOnly': '削除できるのは空のフォルダーのみです。',
+  'projectFiles.nameExists': '同じ名前のファイルまたはフォルダーが既に存在します。',
+  'projectFiles.folderNotEmpty': 'このフォルダーは空ではありません。何も削除されていません。',
+  'projectFiles.entryChanged':
+    'この項目はディスク上で変更されました。「管理」を閉じて開き直してから、もう一度お試しください。',
+  'projectFiles.protectedFolder':
+    'このフォルダーには保護された項目が含まれているか、すべてを確認できませんでした。',
+  'projectFiles.nameRefused': 'この名前またはパスは「ファイル」では使用できません。',
+  'projectFiles.actionUnsupported': 'このファイルシステムは、この操作を安全に実行できません。',
+  'projectFiles.actionsOff': 'このマシンでは「ファイル」での編集がオフになっています。',
+  'projectFiles.actionFailed':
+    'ファイル操作の結果を確認できませんでした。もう一度試す前に「ファイル」を再読み込みしてください。',
+  'projectFiles.finishEntryDraft':
+    'この項目の名前を変更または削除する前に、ここにある下書きを保存または破棄してください。',
+  'projectFiles.action-create-file': '{path} を作成しました',
+  'projectFiles.action-create-folder': '{path} を作成しました',
+  'projectFiles.action-rename': '名前を {path} に変更しました',
+  'projectFiles.action-delete': '{path} を削除しました',
   'sidebar.howArtifactsWork': 'アーティファクトの仕組み',
   'sidebar.expandPanel': 'パネルを展開',
   'sidebar.hidePanel': 'パネルを隠す',
@@ -640,6 +690,8 @@ export default {
   'composer.queuedBehindCompaction':
     'キューに追加しました: コンパクションが終わるとメッセージが送信されます。',
   'composer.pathCopied': 'パスをコピーしました',
+  'composer.stopNoAnswer':
+    '停止への応答がまだありません。これから届く可能性があります。他の pi-web タブを閉じると改善することがあります。',
   'composer.draftWasBeingSent':
     'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
@@ -752,6 +804,9 @@ export default {
   'settings.terminalLiveHint':
     'このマシンのターミナル pi でもセッションを開いている場合、pi-web の回答のストリーミングをその入力欄の上に表示します。次回ターミナルがセッションを開いたときに有効になります。',
 
+  'settings.filesEdit': '「ファイル」での編集を許可',
+  'settings.filesEditHint':
+    '「ファイル」タブから、このマシンのセッションフォルダー内のテキストファイルを保存できるようにします。',
   'settings.groupShared': 'すべてのマシン',
   'settings.groupPerMachine': 'マシンごと',
   'settings.machineOptions': 'その他のマシンのオプション',
@@ -842,6 +897,7 @@ export default {
   'previews.ask': 'pi に起動を依頼',
   'previews.askText': 'ポート {port} でアプリを起動してください。',
   'previews.end': 'プレビューを閉じる',
+  'previews.openPreview': 'プレビューを開く',
   'previews.grabbing': '{name} がキーボード入力を奪い続けたため、表示を停止しました。',
   'previews.showAgain': '再表示',
   'previews.errorOff': 'プレビューはオフになっています。',
@@ -1081,13 +1137,61 @@ export default {
   'service.waiting': 'マシンの接続を待っています…',
   'service.readScript': '先にスクリプトを確認する',
   'service.rename': '{name} の名前を変更',
+  'service.terminalOn': 'ターミナル: オン。オフにするには、そのマシンで次を実行してください:',
+  'service.terminalOff':
+    'ターミナル: オフ。オンにするには、そのマシンの pi-web で {place} を確認し、そのマシンで次を実行してください:',
+  'service.terminalNotice':
+    'その後、このウェブサイトからそのマシンでターミナルを開くこともできます。あなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。オフにするには、そのマシンで下のコマンドを実行してください。このバージョンの pi-web または新しいバージョンがインストール済みであれば、接続前でもこの方法は使えます。pi-web がそのフォルダーにない場合は、その場所のパスを使ってください。セットアップコマンドがパスを表示します。',
+  'service.terminalNewTitle': 'このウェブサイトは {names} でターミナルを開けます',
+  'service.terminalNew':
+    'そのマシンであなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。これを望まない場合は、そのマシンで下のコマンドを実行してください。pi-web がそのフォルダーにない場合は、そのマシンのログに、コマンドの全文が表示されています。',
+  'service.namesTitle': '接続されたコンピューターは、互いの名前を確認できます',
+  'service.names':
+    'pi が「自分のマシンには何がある？」という質問に答えられるように、接続された各コンピューターは、あなたのコンピューターの名前とオンラインかどうかをこのウェブサイトに問い合わせることができます。それ以外の情報は一切取得できず、他のコンピューターを使うこともできません。あなたがこれを確認するまで、名前は一切提供されません。これを望まないコンピューターがある場合は、先にそのコンピューターを削除してください。',
+  'service.namesConfirm': '理解しました',
+  'service.namesFailed': '保存できませんでした。もう一度お試しください。',
   'service.limitReached':
     'このアカウントは今月の稼働時間を使い切りました。回答は逐次表示されず、完了した時点で表示されます。送信、閲覧、停止は引き続き利用できます。',
   'service.pagesFull':
     'このマシンを開いているタブまたはデバイスが多すぎます。このページの更新は停止しました。ここで使うには再読み込みしてください。',
+  'service.updatesTitle': 'このウェブサイトから、あなたのコンピューターの pi-web を更新できます',
+  'service.updatesNotice':
+    '更新はここから開始します。その後、各コンピューターが自分で最新リリースを取得し、pi-web 自身のリリースプロセスでビルドされたものかどうかを確認します。このウェブサイトがバージョンや取得元を選ぶことはできません。更新すると、そのマシンの pi-web が再起動します。実行中の応答や開いているターミナルは、ここから開いたものでなくても、それに伴って終了することがあります。あなたのアカウントを使える人は誰でも、更新を開始できます。',
+  'service.updatesConfirm': '理解しました',
+  'service.updatesAdding':
+    'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
+  'service.updateByHand':
+    'このバージョンはここから更新できません。更新するには、そのマシンの pi で /pi-web update を実行してください。',
+  'service.updateWhenFinished': '完了したら更新',
+  'service.updateStopNow': '停止して今すぐ更新',
+  'service.updateRunning': '再起動すると、そのマシンでまだ実行中のものが終了します。',
+  'service.updateAllOrder':
+    '1 台ずつ順番に更新します: {names}。いずれかが失敗するか、このページを閉じると、残りは更新されません。',
+  // {names} are names of sessions.
+  'service.updateSessions': '応答を実行中のセッション: {names}',
+  'service.unnamedSession': '名前のないセッション',
+  'service.updateTerminals': '開いているターミナル: {count}',
+  'service.updateWaits': '24 時間以内に、そのマシンで実行中のものがなくなった時点で更新します。',
+  'service.updateCancelWait': '更新しない',
+  'service.updateNotIdle':
+    '更新されませんでした。そのマシンで 24 時間、何かが実行され続けていました。',
+  'service.updateNoAnswer':
+    '応答がありません。更新が開始されていない可能性があります。ページを再読み込みして確認してください。',
+  'service.updateRefused.pinned':
+    'そのマシンの pi の設定で、pi-web のバージョンが固定されています。そのマシンの pi で /pi-web update を一度実行してください。その後はここから更新できます。',
+  'service.updateRefused.noService':
+    'そのマシンでは pi-web がサービスとして動作していないため、終了後に再び起動するものがありません。そのマシンで更新してください。',
+  'service.updateRefused.didNotStart':
+    '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
+  'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
+  'service.updateRefused.busy': 'そのマシンの pi-web は、すでに更新中または再起動中です。',
+  'service.updateRefused.other':
+    'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
-    'マシンは直ちに切断され、キーは無効になります。セッションはマシンに残ります。ここで再び使うには、もう一度追加してください。',
+    '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHint':
+    'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':
     '他のマシン上の pi セッションをここから利用できます。各マシンには pi と pi-web が必要で、同じ tailnet に接続している必要があります。',
   'machines.securityNote':
@@ -1190,6 +1294,8 @@ export default {
     '再起動後、pi-web が復帰しませんでした。そのマシンで起動してください。',
   'machines.updateResult.old_version':
     'pi-web は再起動しましたが、まだ {current} が実行されています。そのマシンに別の pi-web がインストールされている可能性があります。',
+  'machines.updateResult.rolled_back':
+    '{version} が起動しなかったため、以前のバージョンに戻しました。',
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',

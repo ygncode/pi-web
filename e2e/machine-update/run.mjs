@@ -120,6 +120,9 @@ class Computer {
     mkdirSync(join(this.dir, "project"));
     mkdirSync(bin);
     copyFileSync(binary, this.binary);
+    // Nothing here has npm's proof of where it was built. With a command of the
+    // user's own, pi-web updates through `pi install`, which is a stand-in below.
+    writeFileSync(join(this.agentDir, "settings.json"), '{"npmCommand":["env","npm"]}');
     writeFileSync(join(bin, "pi"), `#!/bin/sh
 if [ "$1" = install ]; then
   [ "$PI_WEB_INPLACE_UPDATE" = 1 ] || exit 3

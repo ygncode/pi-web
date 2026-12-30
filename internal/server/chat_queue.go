@@ -68,6 +68,9 @@ func (s *Server) handleChatQueueGet(w http.ResponseWriter, r *http.Request) {
 	if snap.Items == nil {
 		snap.Items = []chatqueue.Item{} // ensure JSON encodes [] not null
 	}
+	if s.chatSender != nil {
+		snap.Waiting = s.chatSender.Status(sessionID).Steering
+	}
 	writeJSON(w, http.StatusOK, snap)
 }
 

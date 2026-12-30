@@ -143,6 +143,8 @@ export async function launchServer(
   ensureBinary();
   const sessionsDir = join(agentDir, "sessions");
   const baseURL = `http://127.0.0.1:${port}`;
+  const received = join(agentDir, "received");
+  mkdirSync(received, { recursive: true });
 
   const child = spawn(BINARY, ["-p", String(port), "-host", "127.0.0.1", ...args], {
     cwd: REPO_ROOT,
@@ -151,6 +153,7 @@ export async function launchServer(
       PI_CODING_AGENT_DIR: agentDir,
       // Prepend stub `pi` so chat workers spawn the fake, never the real pi.
       PATH: `${STUB_PI_DIR}:${process.env.PATH ?? ""}`,
+      STUB_PI_RECEIVED: received,
       // Always set, so the dev's own token never reaches a test server.
       PI_WEB_TOKEN: token,
       // Lower the large-session truncation thresholds so the load-earlier spec

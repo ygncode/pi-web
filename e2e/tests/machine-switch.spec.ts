@@ -2,6 +2,7 @@ import { answerRename } from "../lib/rename";
 import { randomUUID } from "node:crypto";
 import type { Locator, Page, Request } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
+import { lowDensityInWebKit, REAL_DENSITY } from "../lib/density";
 import { hold } from "../lib/hold";
 import {
   test,
@@ -66,7 +67,7 @@ const PNG = Buffer.from(
 );
 
 // On WebKit the service worker hides requests from page.route(), which hold() needs.
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", ...lowDensityInWebKit });
 
 test.describe("switching machine in place", () => {
   let machines: TwoMachines;
@@ -1011,7 +1012,7 @@ test.describe("switching machine in place", () => {
   // ── Scroll positions ─────────────────────────────────────────────────────
 
   for (const view of ["all machines", "one machine"]) {
-    test(`the sidebar keeps its scroll position, showing ${view}`, async ({ page }) => {
+    test(`the sidebar keeps its scroll position, showing ${view}`, { tag: REAL_DENSITY }, async ({ page }) => {
       await addRemote(machines);
       for (const machine of MACHINES) {
         for (let i = 0; i < 25; i++) {
@@ -1054,7 +1055,7 @@ test.describe("switching machine in place", () => {
     });
   }
 
-  test.describe("the place in a long session", () => {
+  test.describe("the place in a long session", { tag: REAL_DENSITY }, () => {
     const LONG = "long.jsonl";
     let lines: string[];
 

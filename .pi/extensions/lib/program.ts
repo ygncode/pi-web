@@ -48,6 +48,9 @@ export async function findProgramGap(
   if (!packageRoot.endsWith(join(sep, "node_modules", "@ygncode", "pi-web"))) return null;
   const wanted = packageVersion(packageRoot);
   if (!existsSync(programPath())) {
+    // The website's setup command puts it into the agent folder it was run with.
+    const agentDir = process.env["PI_CODING_AGENT_DIR"];
+    if (agentDir && existsSync(join(agentDir, "bin", "pi-web"))) return null;
     // Installed without the package, and updated that way.
     const other = await pi.exec(process.platform === "win32" ? "where" : "which", ["pi-web"]);
     return other.stdout.trim() ? null : { wanted, installed: "" };

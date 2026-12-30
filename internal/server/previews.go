@@ -51,6 +51,9 @@ func (s *Server) handleUpdatePreviews(w http.ResponseWriter, r *http.Request) {
 		AppPort   int    `json:"appPort"`
 		Title     string `json:"title"`
 		SessionID string `json:"sessionId"`
+		// Show and Path come from pi: the page of its session brings the app up.
+		Show bool   `json:"show"`
+		Path string `json:"path"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
@@ -82,6 +85,9 @@ func (s *Server) handleUpdatePreviews(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case err == nil:
 		s.notifyPreviewsChanged()
+		if body.Action == "open" && body.Show {
+			s.showPreview(body.SessionID, body.AppPort, body.Path)
+		}
 		s.writePreviews(w, r)
 	case errors.Is(err, preview.ErrSwitchOff):
 		refuse(http.StatusForbidden, "off")
@@ -131,6 +137,14 @@ func previewURL(p preview.Preview, host string) string {
 // depend on the visitor.
 func (s *Server) notifyPreviewsChanged() {
 	if msg, err := formatSSEJSONEvent("previews", struct{}{}); err == nil {
+		s.broadcast(globalSessID, msg)
+	}
+}
+
+// showPreview brings an app up on the open pages of a session.
+func (s *Server) showPreview(sessionID string, appPort int, path string) {
+	payload := map[string]any{"sessionId": sessionID, "appPort": appPort, "path": path}
+	if msg, err := formatSSEJSONEvent("show-preview", payload); err == nil {
 		s.broadcast(globalSessID, msg)
 	}
 }

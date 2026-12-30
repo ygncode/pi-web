@@ -156,10 +156,12 @@ On success, server creation immediately spawns three watcher goroutines:
 2. **`startSessionStatusWatcher()`** — watches `session-status/` for terminal activity
 3. **`runStatusSweeper()`** — revalidates running status every second
 
-Unless `DisableBackgroundJobs` is set (internal development mode), `New` also
-starts the autonomous work: the 30-second schedule loop (`runScheduler`) and the
-chat-queue drainer. Development mode skips those so `make dev` cannot duplicate
-the installed server's side effects.
+The autonomous work starts later, in `StartBackgroundJobs()`, once this pi-web has the
+port and the lock on the state file: the 30-second schedule loop (`runScheduler`), the
+chat-queue drainer, and messages left by a pi-web that has ended (`settleCopiesOfOthers`).
+A second pi-web on the same folder ends before that; it would take the messages of the
+running one. Development mode (`DisableBackgroundJobs`) skips all of it, so `make dev`
+cannot duplicate the installed server's side effects.
 
 ### 6. Route Registration
 
@@ -240,11 +242,96 @@ The pi package holds the extension and an installer for the program (`install.sh
 |---|---|
 | `pi install`, `pi update` | The extension compares the program with its package at the start of pi (`.pi/extensions/lib/program.ts`). It says when the program is missing or older. In a browser session this is an extension status |
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
-| `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
+| `/pi-web update` | Runs the installer if `pi install` did not leave the program of the package's version, checks it again, and fails otherwise |
+| `/api/update` | The checked update below. On Windows, and when the user set another `npmCommand` in pi's settings: as `/pi-web update` |
+
+The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
+
+**Two services can run pi-web:** `pi-web.service` or `com.pi-web`, from its own installer, and `pi-remote-control.service` or `com.piremotecontrol.pi-web`, which the setup command of the [piremotecontrol website](../architecture/remote-control.md) makes when there is no pi-web yet. pi-web restarts the one whose main process it is (`serviceOf` in `internal/app/service_status.go`), and `/pi-web start`, `stop` and `restart` use the one that runs this agent folder's pi-web, else the one there is (`piWebService` in the extension). `install.sh` keeps the website's service if it starts the same program, and makes no second one (`choose_service`). A service that runs another pi-web is left alone.
 
 On macOS the installer unloads the service `com.pi-web` before it replaces the program. launchd then no longer knows it, so the installer waits until the service is gone, for up to 30 seconds, and loads it again when it ends, also after an error. If pi-web ran before and cannot be loaded, the installer fails and names the command that starts it.
 
+**The installers check the program before they stop or replace anything** (`check_download`, `Assert-Download`). On a wrong or missing checksum they fail and the old program stays.
+
+| Installer from | Checksum from | Notices |
+|---|---|---|
+| The npm package | `checksums.txt` in the package, written by the release workflow from the build | A bad download, and a program exchanged on the GitHub release afterwards |
+| `curl \| bash`, `irm \| iex`, a git checkout | GitHub's own digest of the file, which every release has | A bad download only: GitHub counts it again for an exchanged file |
+
+Neither helps when the workflow, the tag or the npm package itself is taken over, and nothing checks an installer that is piped from GitHub. Packages up to beta.52 bring their own older installer, which checks nothing.
+
+### The checked update
+
+`/api/update` (`internal/app/checked_update.go`) serves Settings and a hub. It prepares the update in a folder `.pi-web-update-…` in pi's `npm` folder, where neither pi nor npm looks:
+
+1. npm plans the update there. The plan names the version and SHA-512 of the package, and of everything it needs. An older version than the installed program is refused.
+2. `internal/provenance` checks npm's proof for exactly this SHA-512, name and version: built by `.github/workflows/release.yml` of `ygncode/pi-web`, from the tag of this version. It asks npm and Sigstore; without an answer nothing is installed. GitHub's numbers of the repository and its owner count too, so somebody who takes over an old name is refused.
+3. npm installs the plan there, without running scripts, and refuses other bytes than planned. All that pi-web needs goes inside its own package folder (`--install-strategy=nested`). A package without `checksums.txt` is refused.
+4. The package's installer puts the program there and checks it with that list.
+
+Then `exchange()` puts it in place. **npm does not run in pi's folder: the checked package folder itself is moved there.**
+
+- A pi that starts at that moment installs a package that its settings name and that is missing, without any check. So the old and the new folder are swapped in one step (`renameat2`, `renamex_np`), and pi's own lock of `settings.json` is held from before the first change until the end, also while going back. That takes milliseconds; pi waits up to 200.
+- Under that lock pi's npm files and package folder must still be as they were when the update began, also if they were missing. The entries of other packages in `package.json` and `package-lock.json` stay as they are. Dependencies that only an older pi-web needed stay until npm cleans up.
+- If a step fails, the ones before are undone, each by itself. What somebody else changed meanwhile is left alone. If going back fails, or something wrote into the new package meanwhile (`treeSum`), the files stay in `npm/.pi-web-recovery-…` and the message names the folder. No later update deletes it. The program from before then stays beside the installed one as `.pi-web.pi-web-…`, also named in the message, because it can be a link and the folder has only a copy of what it leads to.
+- A link to nothing in place of `settings.json`, `package.json` or `package-lock.json` is refused, because going back could not restore it.
+- **An entry with a version or range in pi's settings is refused,** before anything is downloaded; the message names `/pi-web update`. The lock does not help there: pi reads its settings, gives the lock back, and looks at the packages later. A pi that read the old version before the swap would install it again after it. `@beta`, `@latest` and no version are fine.
+- A computer that had only the program, as the website's setup command leaves it, gets the package and an entry with `@beta`.
+
+**A record comes first** (`internal/app/exchange.go`). `exchange.json` in the recovery folder names every part with its old copy, and the phase: `prepared`, `changing`, `committed`, `undoing`, `undone`, `final`. Each phase is on disk before what it allows begins, and so are the old copies and the new files. The exchange itself is only renames.
+
+- Going back looks at what is there, so it does not matter where an exchange or an earlier way back stopped. The inodes of program and package tell which side is where, also when an update only repairs the package and both programs have the same bytes. A file system that does not keep them is refused before the download.
+- Whoever changes something holds the lock `claim` in that folder: pi-web, then the watcher, or a pi-web that starts.
+- A pi-web that starts looks at these folders before schedules, waiting messages or requests (`recoverExchanges` in `recover.go`). An exchange that was cut off goes back. If this process is the new program then, it starts the old one in its place. A complete one becomes final once this version serves.
+- If program and package do not belong together and that cannot be repaired, pi-web runs without schedules and waiting messages, and shows the reason at its last update.
+- A folder without a record that can be read, or with a file `kept`, is never deleted.
+
+#### Watched updates
+
+An update of this pi-web through `/api/machines/update`, so from Settings → Machines or `pi-web-ctl server update`, also comes back when the new version does not start (`watch.go`). `/api/update` and `/api/restart` alone do not, and neither does an update that another pi-web runs with them.
+
+```
+pi-web ── prepares, checks
+  ├── starts the watcher: the old program, as `pi-web update-watch FOLDER`
+  ├── exchanges, looks once more what runs, gives the claim to the watcher
+watcher ── restarts the service; 2 minutes for all of it
+  ├── the new version says that it runs: deletes the old files
+  └── it does not: stops the service, goes back, starts the old version
+```
+
+- The watcher runs before anything is exchanged. If it cannot start, nothing is changed. If pi-web ends before it gave the claim away, the watcher goes back and starts it again. If the watcher ends before it began with the restart, pi-web goes back. If it ends after that, nothing changes under the restart: the new version makes the update final when it starts.
+- systemd ends every process of a service with it, so on Linux the watcher is a unit of its own, `pi-web-update-watch`, from `systemd-run --user`. On macOS it is a detached process.
+- The new version says that it runs in `ready.json` in the recovery folder, which only this user can write. It first asks itself on its own port for a path that only it knows. The watcher also wants it to be the main process of the service, before and after, and to hold the lock of the state file with its version in it.
+- Nothing is changed under a pi-web that cannot be stopped, and nothing is started unless program and package are both the old ones.
+- What somebody else wrote into pi's `settings.json` or npm's `package.json` meanwhile stays; only what the update added goes. An entry without its package would make pi install the newest one, unchecked.
+- If program and package cannot both be put back, pi-web stays off, and a hub or the website shows it only as offline. The reason is in the watcher's log: `journalctl --user -u pi-web-update-watch` on Linux, `/tmp/pi-web.error.log` on macOS (the service of the website's setup command has no log there). Mostly it is also in the file `kept` of the recovery folder. If pi's settings were locked or the disk was full, nothing was put back yet, and starting pi-web by hand tries again.
+- `update-refused.json` lists the versions that did not start. The next start reads it, and the update's result is `rolled_back`.
+- Without a service, on Windows, and with an `npmCommand` of the user's own, updates are not watched, as before.
+
+**Limits.** The first time that the new version runs counts: one that stops a minute later does not come back. If the computer goes off after the restart, nobody watches any more, and a version that never starts stays. npm knows nothing of pi's lock: an `npm install` or `pi install` that runs in pi's folder during these milliseconds can still mix with it. **A new version must be able to go back:** what it writes to the database has to stay readable for the version before. A file system that cannot swap folders in one step is refused before the download. The packages that pi-web's extension depends on have a SHA-512 but no proof of where they were built. A takeover of the GitHub repository or its workflow is not noticed.
+
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
+
+### Adding the package: `pi-web package add`
+
+The website's setup command installs only the program. `pi-web package add` (`internal/app/package_add.go`) adds the pi package to it, with the skill, `pi-web-ctl` and the extension. The entry in pi's settings follows `@beta`. pi-web is not restarted.
+
+- It is the checked update above for **exactly the version of the program that was started**, with the same exchange. There is no argument for another version or source, and no fallback to `pi install`.
+- The program is not downloaded. Its SHA-256 must be the one in the package's `checksums.txt`; the package's installer does not run.
+- It uses the program and `PI_CODING_AGENT_DIR` it is started with, so it also works in an agent folder other than `~/.pi/agent`. Updates from Settings do not: they are only for the program in `~/.pi/agent/bin` or `PI_WEB_INSTALL_DIR`.
+- It is another process than the running pi-web. It stops while an update can still go back, which only pi-web or its watcher may do. If both prepare at the same time, the second exchange notices the first and changes nothing.
+- **What a killed `package add` left is put in order before anything newer begins:** every update and every `package add` first finishes or undoes it (`settleUpdates` in `recover.go`), and looks again right before its exchange. Else the next start would go back behind the newer version. Going back also leaves pi's entry and npm's files alone when another package is in place by then.
+- An entry for exactly this version becomes `@beta`, and the command says so: the package keeps that version, so a pi that read the old entry has nothing to install. Going back restores it. An entry for any other version is refused, and updates refuse every version.
+
+| Exit status | |
+|---|---|
+| 0 | Added, or there already. Also when only the old files could not be deleted, which the next run does |
+| 1 | It failed, and the package is as before; trying again can help |
+| 2 | Wrong arguments |
+| 3 | Not possible here: a build that was not published, a changed program, an entry with another version, a newer package, files of an earlier update that somebody has to look at, another `npmCommand`, no npm, a denied installer, Windows. The package is as before |
+| 4 | It failed, and not everything could be put back. The message names the folder with the old files; a script must change nothing more |
+
+A script asks `pi-web -package-protocol` first. A pi-web without the command refuses the unknown flag, but would start a server for `pi-web package`.
 
 ## Uninstall
 
@@ -252,4 +339,4 @@ Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in 
 
 `pi remove` alone removes the pi package and leaves pi-web running. It calls `npm uninstall`, and npm has no uninstall scripts since version 7. `package.json` must not get one either: npm 6 also runs it on every update. pi-web does not remove itself when the package folder is missing, because an update, a failed install and a standalone install look the same.
 
-`uninstall.sh` stops and removes the service only if it starts the binary being removed, so a second pi-web keeps running. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address. Both scripts remove `remote.json`, the key for the [piremotecontrol website](../architecture/remote-control.md), unless another pi-web may use it; then they name it.
+`uninstall.sh` stops and removes a service only if it starts the binary being removed, so a second pi-web keeps running. That can be pi-web's own service, that of the [website's](../architecture/remote-control.md) setup command (`pi-remote-control.service`, `com.piremotecontrol.pi-web`), or both. It keeps the database, the sessions, `~/.config/pi-web/env` and the Tailscale Serve address. Both scripts remove `remote.json`, the key for the [piremotecontrol website](../architecture/remote-control.md), unless another pi-web may use it; then they name it.
