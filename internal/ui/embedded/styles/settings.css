@@ -685,7 +685,7 @@ form.settings-row.settings-preview-add {
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
     z-index: 1000;
 }
-/* TerminalNotice.svelte, on the website. */
+/* TerminalNotice.svelte and MachineNamesNotice.svelte, on the website. */
 .terminal-new {
     position: fixed;
     right: 16px;

@@ -1144,6 +1144,11 @@ export default {
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
+  'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
+  'service.names':
+    'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',
+  'service.namesConfirm': 'Saya faham',
+  'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
   'service.limitReached':
     'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
   'service.pagesFull':

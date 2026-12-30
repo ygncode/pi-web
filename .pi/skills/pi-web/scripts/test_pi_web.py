@@ -995,6 +995,24 @@ class TestMachines(MachinesTestCase):
         self.assertEqual(self.ok("machine", "test", "pirc")["status"], "ready")
         self.assertEqual(json.loads(self.calls[1][2]), {"url": "https://pirc.x.ts.net", "token": ""})
 
+    def test_machine_list_with_a_website(self):
+        def fails(status, message):
+            def answer():
+                raise FakeHTTPError(status, message)
+            return answer
+
+        self.routes[("GET", "/api/machine-info")] = {"version": "3.0", "piReady": True, "hostname": "mini"}
+        website = {"url": "https://w.example", "machines": [{"name": "mac", "state": "ready", "this": False}]}
+        self.routes[("GET", "/api/ui/machines")] = {"website": website}
+        self.assertEqual(self.ok("machine", "list")["website"], website)
+        self.routes[("GET", "/api/ui/machines")] = {"website": None}
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(404, "404 page not found")  # an older pi-web
+        self.assertNotIn("website", self.ok("machine", "list"))
+        self.routes[("GET", "/api/ui/machines")] = fails(500, json.dumps({"error": "broken"}))
+        got = self.ok("machine", "list")
+        self.assertEqual((len(got["machines"]), got["website"]["error"]), (3, "broken"))
+
     def test_machine_add_reads_the_token_and_never_prints_it(self):
         self.routes[("POST", "/api/machines")] = {"id": "box", "name": "box", "url": "https://box.x.ts.net"}
         self.routes[("POST", "/api/machines/test")] = {"status": "ready", "version": "2.0", "hostname": "box"}

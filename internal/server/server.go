@@ -510,6 +510,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
 	mux.HandleFunc("/api/default-model", s.getPostHandler(s.handleGetDefaultModel, s.handleSaveDefaultModel))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
+	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

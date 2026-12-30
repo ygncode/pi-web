@@ -1,17 +1,25 @@
 import { getJSON } from './api.js';
 import { pageMachineId } from './view-machine.svelte.js';
 
-// The hub's machines, from GET /api/machines (always the hub's own API).
-export const machinesStore = $state({ self: { name: '' }, machines: [], loaded: false, error: '' });
+// The hub's machines, from GET /api/machines (always the hub's own API). namesNotice comes
+// only from the piremotecontrol website, see MachineNamesNotice.svelte.
+export const machinesStore = $state({
+  self: { name: '' },
+  machines: [],
+  namesNotice: false,
+  loaded: false,
+  error: '',
+});
 
 // Whether the "Add machine" sheet is open.
 export const addMachineSheet = $state({ open: false });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
-    const { self, machines } = await fetchMachines();
+    const { self, machines, namesNotice } = await fetchMachines();
     machinesStore.self = self;
     machinesStore.machines = machines;
+    machinesStore.namesNotice = namesNotice === true;
     machinesStore.loaded = true;
     machinesStore.error = '';
   } catch (err) {

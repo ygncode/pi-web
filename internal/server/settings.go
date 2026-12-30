@@ -409,6 +409,7 @@ var machineSettingKeys = map[string]bool{
 	settingDiffExplainModel:    true,
 	settingTerminalLiveEnabled: true,
 	settingShowBtwInIndex:      true,
+	settingProjectFilesEdit:    true,
 }
 
 // HubSettingDefaults returns the settings a hub keeps for all machines, with

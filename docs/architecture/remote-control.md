@@ -81,6 +81,19 @@ The requests run against the same handlers as those of the HTTP server, without 
 connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 `auth.Middleware` accepts instead of a token. It cannot come from the network.
 
+## What this computer may ask
+
+`internal/remote/website.go`. With its key, and outside the line, this computer can ask the
+website one thing: `GET /line/ui/machines`, the names of the account's machines, whether each
+is `ready`, `pi_not_ready` or `offline`, and which one is asking.
+
+- `GET /api/ui/machines` passes it on to `pi-web-ctl machine list`. It is only for requests made on this computer: not in `forwardedPaths`, and refused for the line, a proxy and other devices.
+- pi-web asks only then, never by itself. It follows no redirect, and neither the key nor words of the website get into an answer or error.
+- **pi can read the key in `remote.json`**, so what the website gives out for it, not this path, decides what pi can learn.
+- The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it.
+- An older website answers 404. The list then has an `error` instead.
+- `remote disconnect` deletes only the copy of the key on this computer. A copy somebody took works until the machine is removed on the website.
+
 ## The line
 
 `internal/remote/client.go`, `frames.go`, `stream.go` and `topics.go`.

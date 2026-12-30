@@ -1524,10 +1524,20 @@ def cmd_server_restart(client, args):
 
 
 def cmd_machine_list(client, _args):
-    machines = client.list_machines()
+    # A headless pi-web refuses to list machines: it uses none.
+    machines = [{"id": None, "url": None, "this": True}] if client.headless else client.list_machines()
     info = client.request("GET", "/api/machine-info")
+    machines[0].setdefault("name", info.get("hostname"))
     machines[0].update(status="ready" if info.get("piReady") else "pi_not_ready", version=info.get("version"))
-    emit({"machines": machines})
+    listed = {"machines": machines}
+    try:
+        website = client.request("GET", "/api/ui/machines", timeout=15).get("website")
+    except CtlError as err:
+        # A pi-web from before this has no such path.
+        website = None if err.http_status == 404 else {"machines": None, "error": str(err)}
+    if website:
+        listed["website"] = website
+    emit(listed)
 
 
 def _added_machines(client):
@@ -1909,7 +1919,7 @@ def build_parser():
     p.add_argument("--thinking", help='off, minimal, low, medium, high, xhigh, max; "" removes the default')
 
     machine = group("machine", "The other machines this pi-web can use")
-    command(machine, "list", cmd_machine_list, "This computer and the added machines, with status", target=False)
+    command(machine, "list", cmd_machine_list, "This computer, the added machines and those of the website account, with status", target=False)
     p = command(machine, "test", cmd_machine_test, "Check the connection to a machine", target=False)
     p.add_argument("target", metavar="NAME", help="Name or id")
     p = command(machine, "add", cmd_machine_add, "Let this pi-web use another machine", target=False)
