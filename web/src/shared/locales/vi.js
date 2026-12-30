@@ -1242,6 +1242,8 @@ export default {
     'pi-web không hoạt động trở lại sau khi khởi động lại. Hãy khởi động nó trên máy đó.',
   'machines.updateResult.old_version':
     'pi-web đã khởi động lại nhưng vẫn chạy {current}. Có thể ở đó đang cài một bản pi-web khác.',
+  'machines.updateResult.rolled_back':
+    '{version} không khởi động được, nên phiên bản trước đó đã được khôi phục.',
   'machines.updateResult.interrupted':
     'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',

@@ -1224,6 +1224,8 @@ export default {
   'machines.updateResult.no_return': 'pi-web ไม่กลับมาทำงานหลังรีสตาร์ท ให้เริ่มบนเครื่องนั้น',
   'machines.updateResult.old_version':
     'pi-web รีสตาร์ทแล้ว แต่ยังรัน {current} อยู่ อาจมี pi-web อีกชุดติดตั้งอยู่บนเครื่องนั้น',
+  'machines.updateResult.rolled_back':
+    '{version} ไม่สามารถเริ่มทำงานได้ จึงย้อนกลับไปใช้เวอร์ชันก่อนหน้าแล้ว',
   'machines.updateResult.interrupted':
     'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',

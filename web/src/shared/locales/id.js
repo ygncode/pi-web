@@ -1253,6 +1253,8 @@ export default {
     'pi-web tidak aktif kembali setelah dimulai ulang. Jalankan di mesin tersebut.',
   'machines.updateResult.old_version':
     'pi-web sudah dimulai ulang, tetapi masih menjalankan {current}. Mungkin ada salinan pi-web lain yang terpasang di sana.',
+  'machines.updateResult.rolled_back':
+    '{version} tidak dapat dimulai, jadi versi sebelumnya telah dikembalikan.',
   'machines.updateResult.interrupted':
     'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',

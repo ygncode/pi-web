@@ -1273,6 +1273,8 @@ export default {
     'pi-web ist nach dem Neustart nicht zurückgekehrt. Starte es auf dem betreffenden Rechner.',
   'machines.updateResult.old_version':
     'pi-web wurde neu gestartet, aber es läuft noch {current}. Möglicherweise ist dort eine weitere Kopie von pi-web installiert.',
+  'machines.updateResult.rolled_back':
+    '{version} ist nicht gestartet, daher ist die vorherige Version wieder aktiv.',
   'machines.updateResult.interrupted':
     'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
   'machines.updateResult.not_started':
