@@ -9,8 +9,14 @@ import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } fro
 
 const NO_ANSWER = "No answer to Stop yet";
 
-/** The session of `path` with its btw window open. Returns the streams the tab asks for. */
-async function openTab(page: Page, path: string) {
+// Holding a request back needs it on WebKit.
+test.use({ serviceWorkers: "block" });
+
+/**
+ * The session of `path` with its btw window open. Returns the streams the tab asks for.
+ * In a further tab the window opens by itself, as it was left.
+ */
+async function openTab(page: Page, path: string, { isFurther = false } = {}) {
   const streams: string[] = [];
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
@@ -18,7 +24,7 @@ async function openTab(page: Page, path: string) {
   });
   await collapseScratchpad(page);
   await page.goto(path);
-  await page.locator("#pi-btw-button").click();
+  if (!isFurther) await page.locator("#pi-btw-button").click();
   await expect(page.locator("#pi-btw-input")).toBeVisible();
   return streams;
 }
@@ -36,8 +42,8 @@ test.describe("Stop with several tabs", () => {
     await page.locator("#pi-btw-input").fill("hello");
     await page.locator("#pi-btw-send").click();
     await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: hello");
+    // One may be opened twice; the first is closed then.
     expect(new Set(streams).size).toBe(3);
-    expect(streams).toHaveLength(3);
   });
 
   for (const tabs of [2, 3]) {
@@ -58,7 +64,7 @@ test.describe("Stop with several tabs", () => {
         const other = await context.newPage();
         others.push(other);
         // With all connections in use a further page does not even load.
-        if (others.length === 1) await openTab(other, path);
+        if (others.length === 1) await openTab(other, path, { isFurther: true });
         else void other.goto(path).catch(() => {});
       }
       await expect(others[0].locator("#pi-btw-body")).toContainText("work");
@@ -119,7 +125,7 @@ test("Stop says so on a page of another machine too", async ({ page, context, br
     await page.locator("#pi-btw-send").click();
     await expect(page.locator("#pi-btw-body")).toContainText("work");
     const other = await context.newPage();
-    await openTab(other, path);
+    await openTab(other, path, { isFurther: true });
     await expect(other.locator("#pi-btw-body")).toContainText("work");
     await page.bringToFront();
     await page.locator("#pi-btw-send").click();
