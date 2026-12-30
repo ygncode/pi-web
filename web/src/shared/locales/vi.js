@@ -1150,7 +1150,8 @@ export default {
   'service.updatesAdding':
     'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
   'service.updateByHand':
-    'Không thể cập nhật phiên bản này từ đây. Hãy chạy /pi-web update trong pi trên máy đó. Nếu pi trên máy đó không nhận ra lệnh này, trước tiên hãy chạy lệnh sau trong terminal trên máy đó: pi install npm:@ygncode/pi-web@beta',
+    'Không thể cập nhật phiên bản này từ đây. Hãy cập nhật trong terminal của chính máy đó hoặc qua ssh, không phải trong terminal của pi-web hay của trang web này.',
+  'service.updateByHandGuide': 'Cách cập nhật trên máy đó',
   'service.updateWhenFinished': 'Cập nhật khi chúng hoàn tất',
   'service.updateStopNow': 'Dừng chúng và cập nhật ngay',
   'service.updateRunning': 'Khởi động lại sẽ làm kết thúc những gì vẫn đang chạy trên máy đó.',
@@ -1170,7 +1171,7 @@ export default {
   'service.updateRefused.noService':
     'Không có dịch vụ nào chạy pi-web trên máy đó, nên sẽ không có gì khởi động lại pi-web. Hãy cập nhật trên chính máy đó.',
   'service.updateRefused.installedElsewhere':
-    'pi-web trên máy đó không được cài đặt bằng pi hay bằng trang web này, nên cả trang này lẫn /pi-web update đều không thể thay đổi nó. Hãy cập nhật trên máy đó theo cách đã dùng để cài đặt, ví dụ bằng cách chạy lại script cài đặt.',
+    'pi-web trên máy đó nằm trong một thư mục mà trang này không thể cập nhật. Hãy cập nhật trên máy đó theo cách pi-web đã được thiết lập, không phải trong terminal của pi-web hay của trang web này.',
   'service.updateRefused.didNotStart':
     'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
   'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',

@@ -1166,7 +1166,8 @@ export default {
   'service.updatesAdding':
     'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
   'service.updateByHand':
-    'Esta versión no se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina. Si pi no reconoce allí ese comando, ejecuta antes esto en una terminal de esa máquina: pi install npm:@ygncode/pi-web@beta',
+    'Esta versión no se puede actualizar desde aquí. Actualízala en la propia terminal de esa máquina o por ssh, no en una terminal de pi-web ni de este sitio web.',
+  'service.updateByHandGuide': 'Cómo actualizarla allí',
   'service.updateWhenFinished': 'Actualizar cuando terminen',
   'service.updateStopNow': 'Detenerlas y actualizar ahora',
   'service.updateRunning': 'Un reinicio interrumpiría lo que aún se está ejecutando allí.',
@@ -1187,7 +1188,7 @@ export default {
   'service.updateRefused.noService':
     'Ningún servicio ejecuta pi-web allí, así que nada volvería a iniciarlo. Actualízalo en esa máquina.',
   'service.updateRefused.installedElsewhere':
-    'pi-web no fue instalado allí por pi ni por este sitio web, así que ni esta página ni /pi-web update pueden modificarlo. Actualízalo en esa máquina del mismo modo en que se instaló, por ejemplo ejecutando de nuevo el script de instalación.',
+    'En esa máquina, pi-web está en una carpeta que esta página no puede actualizar. Actualízalo allí de la misma forma en que se instaló, no en una terminal de pi-web ni de este sitio web.',
   'service.updateRefused.didNotStart':
     '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
   'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',

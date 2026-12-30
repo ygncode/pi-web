@@ -1181,7 +1181,8 @@ export default {
   'service.updatesAdding':
     "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a produite. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts.",
   'service.updateByHand':
-    "Cette version ne peut pas être mise à jour depuis ici. Exécutez /pi-web update dans pi sur cette machine. Si pi n'y connaît pas cette commande, exécutez d'abord ceci dans un terminal là-bas : pi install npm:@ygncode/pi-web@beta",
+    "Cette version ne peut pas être mise à jour d'ici. Mettez-la à jour dans le propre terminal de cette machine ou via ssh, pas dans un terminal de pi-web ou de ce site web.",
+  'service.updateByHandGuide': 'Comment la mettre à jour là-bas',
   'service.updateWhenFinished': 'Mettre à jour quand tout est terminé',
   'service.updateStopNow': 'Tout arrêter et mettre à jour maintenant',
   'service.updateRunning': 'Un redémarrage interromprait ce qui y est encore en cours.',
@@ -1202,7 +1203,7 @@ export default {
   'service.updateRefused.noService':
     "Aucun service n'exécute pi-web là-bas, donc rien ne le redémarrerait. Mettez-le à jour sur cette machine.",
   'service.updateRefused.installedElsewhere':
-    "Sur cette machine, pi-web n'a été installé ni par pi ni par ce site web : ni cette page ni /pi-web update ne peuvent donc le modifier. Mettez-le à jour sur cette machine de la même façon qu'il a été installé, par exemple en exécutant à nouveau le script d'installation.",
+    "Là-bas, pi-web se trouve dans un dossier que cette page ne peut pas mettre à jour. Mettez-le à jour sur cette machine de la même manière qu'il a été installé, pas dans un terminal de pi-web ou de ce site web.",
   'service.updateRefused.didNotStart':
     "{version} n'a pas démarré là-bas précédemment. Mettez pi-web à jour sur cette machine, ou attendez la prochaine version.",
   'service.updateRefused.tooOften': 'Trop de tentatives. Attendez une heure.',

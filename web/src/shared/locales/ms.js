@@ -1161,7 +1161,8 @@ export default {
   'service.updatesAdding':
     'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
   'service.updateByHand':
-    'Versi ini tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut. Jika pi di sana tidak mengenali perintah itu, jalankan ini dalam terminal di sana dahulu: pi install npm:@ygncode/pi-web@beta',
+    'Versi ini tidak boleh dikemas kini dari sini. Kemas kininya dalam terminal mesin itu sendiri atau melalui ssh, bukan dalam terminal pi-web atau laman web ini.',
+  'service.updateByHandGuide': 'Cara mengemas kininya di sana',
   'service.updateWhenFinished': 'Kemas kini apabila semuanya selesai',
   'service.updateStopNow': 'Hentikan semuanya dan kemas kini sekarang',
   'service.updateRunning': 'Permulaan semula akan menamatkan apa yang masih berjalan di sana.',
@@ -1182,7 +1183,7 @@ export default {
   'service.updateRefused.noService':
     'Tiada perkhidmatan yang menjalankan pi-web di sana, jadi tiada apa-apa yang akan memulakannya semula. Kemas kininya pada mesin tersebut.',
   'service.updateRefused.installedElsewhere':
-    'pi-web di sana tidak dipasang oleh pi atau oleh laman web ini, jadi halaman ini mahupun /pi-web update tidak boleh mengubahnya. Kemas kini pi-web pada mesin tersebut dengan cara ia dipasang, contohnya dengan menjalankan skrip pemasangan sekali lagi.',
+    'pi-web di sana berada dalam folder yang tidak boleh dikemas kini oleh halaman ini. Kemas kininya pada mesin itu mengikut cara ia disediakan, bukan dalam terminal pi-web atau laman web ini.',
   'service.updateRefused.didNotStart':
     '{version} tidak dapat bermula di sana sebelum ini. Kemas kininya pada mesin tersebut, atau tunggu keluaran seterusnya.',
   'service.updateRefused.tooOften': 'Terlalu banyak percubaan. Tunggu sejam.',
