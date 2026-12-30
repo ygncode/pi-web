@@ -1,0 +1,135 @@
+package server
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"reflect"
+	"testing"
+
+	"pi-web/internal/chat"
+	"pi-web/internal/workers"
+)
+
+func TestMessageThatCannotBeSavedIsRefused(t *testing.T) {
+	c := newCompactServer(t)
+	if _, err := c.db.Exec(`DROP TABLE chat_queue_sent`); err != nil {
+		t.Fatal(err)
+	}
+	// An answer with an error gives the text back to the box.
+	if code, got := c.chat(t, "keep me"); code != http.StatusInternalServerError || got["error"] == nil {
+		t.Fatalf("chat = %d %v", code, got)
+	}
+	if got := c.pi.seenPrompts(); len(got) != 0 {
+		t.Fatalf("pi got %q", got)
+	}
+}
+
+func TestCopiesAreComparedWithTheSessionFile(t *testing.T) {
+	image := []chat.Image{{Type: "image", Data: "aW1n", MimeType: "image/png"}}
+	type item struct {
+		message string
+		images  int
+		unsure  bool
+	}
+	for _, tc := range []struct {
+		name    string
+		before  []string // in the session before they were sent
+		sent    []chat.Request
+		written []string // by pi afterwards
+		outcome workers.CopyOutcome
+		want    []item
+	}{
+		{name: "pi-web ended before pi used it", before: []string{"same"}, sent: []chat.Request{{Message: "same", Images: image}},
+			outcome: workers.CopyLost, want: []item{{"same", 1, false}}},
+		{name: "pi-web ended just after pi used it", sent: []chat.Request{{Message: "two\r\nlines"}}, written: []string{"two\nlines"},
+			outcome: workers.CopyLost},
+		{name: "one of two equal ones was used", sent: []chat.Request{{Message: "same"}, {Message: "same"}}, written: []string{"same"},
+			outcome: workers.CopyLost, want: []item{{"same", 0, false}}},
+		{name: "pi may have changed the text", sent: []chat.Request{{Message: "/tidy"}}, written: []string{"Tidy the kitchen."},
+			outcome: workers.CopyLost, want: []item{{"/tidy", 0, true}}},
+		{name: "pi is idle and has used it under another text", sent: []chat.Request{{Message: "/tidy"}}, written: []string{"Tidy the kitchen."},
+			outcome: workers.CopySettled},
+		{name: "pi is idle and has never written it", sent: []chat.Request{{Message: "gone"}},
+			outcome: workers.CopySettled, want: []item{{"gone", 0, false}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newCompactServer(t)
+			resolved, err := c.resolveSummary(c.id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			write := func(texts []string) {
+				file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer file.Close()
+				for _, text := range texts {
+					fmt.Fprintf(file, `{"type":"message","id":"x","message":{"role":"user","content":[{"type":"text","text":%q}]}}`+"\n", text)
+				}
+			}
+			write(tc.before)
+			for _, request := range tc.sent {
+				if _, err := c.addCopy(c.id, resolved.Path, request); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if snap, err := c.chatQueue.List(c.id); err != nil || len(snap.Items) != 0 {
+				t.Fatalf("a copy is listed: %+v, %v", snap, err)
+			}
+			write(tc.written)
+			if tc.outcome == workers.CopyLost {
+				c.settleCopiesAtStart()
+			} else {
+				c.settleCopies(c.id, tc.outcome, nil)
+			}
+			snap, err := c.chatQueue.List(c.id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got []item
+			for _, it := range snap.Items {
+				if !it.Stopped {
+					t.Errorf("%q would be sent by itself", it.Message)
+				}
+				got = append(got, item{it.Message, it.ImageCount, it.Unsure})
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("queue = %+v, want %+v", got, tc.want)
+			}
+			if left, err := c.chatQueue.Sent(c.id); err != nil || len(left) != 0 {
+				t.Errorf("copies left: %+v, %v", left, err)
+			}
+		})
+	}
+}
+
+// One of two equal messages is written; the other must not be taken for it.
+func TestWrittenCopyLeavesAnEqualOneWaiting(t *testing.T) {
+	c := newCompactServer(t)
+	resolved, err := c.resolveSummary(c.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []int64
+	for range 2 {
+		request, err := c.addCopy(c.id, resolved.Path, chat.Request{Message: "same"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, request.CopyID)
+	}
+	file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprintln(file, `{"type":"message","id":"x","message":{"role":"user","content":"same"}}`)
+	file.Close()
+	c.settleCopies(c.id, workers.CopyWritten, ids[:1])
+	c.settleCopiesAtStart()
+	snap, err := c.chatQueue.List(c.id)
+	if err != nil || len(snap.Items) != 1 || snap.Items[0].Position != ids[1] || !snap.Items[0].Stopped {
+		t.Fatalf("queue = %+v, %v", snap, err)
+	}
+}

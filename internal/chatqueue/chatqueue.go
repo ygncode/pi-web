@@ -104,6 +104,8 @@ type Item struct {
 type Snapshot struct {
 	Items  []Item `json:"items"`
 	Paused bool   `json:"paused"`
+	// Waiting are the messages pi holds for the current response. Not from the store.
+	Waiting []string `json:"waiting,omitempty"`
 }
 
 // Store is a thin SQLite-backed repository for queues and paused state. The
@@ -141,7 +143,7 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 		                WHERE t.session_id = q.session_id AND t.position = q.position),
 		        EXISTS (SELECT 1 FROM chat_queue_unsure u
 		                WHERE u.session_id = q.session_id AND u.position = q.position)
-		 FROM chat_queue_items q WHERE q.session_id = ? ORDER BY q.position ASC`,
+		 FROM chat_queue_items q WHERE q.session_id = ? AND`+notSent+` ORDER BY q.position ASC`,
 		sessionID,
 	)
 	if err != nil {
@@ -212,7 +214,7 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 		}
 		var queuedBytes int64
 		if err := tx.QueryRow(
-			`SELECT COALESCE(SUM(LENGTH(data)), 0) FROM chat_queue_images WHERE session_id = ?`, sessionID,
+			`SELECT COALESCE(SUM(LENGTH(data)), 0) FROM chat_queue_images q WHERE session_id = ? AND`+notSent, sessionID,
 		).Scan(&queuedBytes); err != nil {
 			return Item{}, fmt.Errorf("sum queued images: %w", err)
 		}
@@ -327,17 +329,25 @@ func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 	); err != nil {
 		return fmt.Errorf("delete unsure mark: %w", err)
 	}
+	if _, err := tx.Exec(
+		`DELETE FROM chat_queue_sent WHERE session_id = ? AND position = ?`,
+		sessionID, position,
+	); err != nil {
+		return fmt.Errorf("delete sent mark: %w", err)
+	}
 	return nil
 }
 
+const headOfQueue = `SELECT position, message, display_text, created_at
+	 FROM chat_queue_items q WHERE session_id = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+	                 WHERE t.session_id = q.session_id AND t.position = q.position) AND` + notSent + `
+	 ORDER BY position ASC LIMIT 1`
+
 // PopHead removes and returns the lowest-position item for a session, images
 // included, in one transaction. Returns (Item{}, false, nil) if the queue is
-// empty — used by the autonomous drainer when the worker is idle.
+// empty.
 func (s *Store) PopHead(sessionID string) (Item, bool, error) {
-	return s.take(sessionID, `SELECT position, message, display_text, created_at
-		 FROM chat_queue_items q WHERE session_id = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
-		                 WHERE t.session_id = q.session_id AND t.position = q.position)
-		 ORDER BY position ASC LIMIT 1`, sessionID)
+	return s.take(sessionID, headOfQueue, sessionID)
 }
 
 // Take removes and returns one item by position, images included, in one
@@ -345,10 +355,17 @@ func (s *Store) PopHead(sessionID string) (Item, bool, error) {
 // drainer dispatched it first). Backs the panel's send-now and edit actions.
 func (s *Store) Take(sessionID string, position int64) (Item, bool, error) {
 	return s.take(sessionID, `SELECT position, message, display_text, created_at
-		 FROM chat_queue_items WHERE session_id = ? AND position = ?`, sessionID, position)
+		 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND`+notSent, sessionID, position)
 }
 
 func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, error) {
+	return s.read(sessionID, selectItem, func(tx *sql.Tx, item Item) error {
+		return deleteItem(tx, sessionID, item.Position)
+	}, args...)
+}
+
+// read returns one item with its images, and does the rest in the same transaction.
+func (s *Store) read(sessionID, selectItem string, finish func(*sql.Tx, Item) error, args ...any) (Item, bool, error) {
 	if sessionID == "" {
 		return Item{}, false, errors.New("sessionID is required")
 	}
@@ -388,7 +405,7 @@ func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, err
 		return Item{}, false, fmt.Errorf("close images: %w", err)
 	}
 	item.ImageCount = len(item.Images)
-	if err := deleteItem(tx, sessionID, item.Position); err != nil {
+	if err := finish(tx, item); err != nil {
 		return Item{}, false, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -462,21 +479,15 @@ func (s *Store) hold(sessionID string, requests []chat.Request, unsure bool) ([]
 	defer tx.Rollback()
 	items := make([]Item, 0, len(requests))
 	for _, request := range requests {
-		item, err := s.insert(tx, sessionID, request.Message, request.Message, request.Images)
+		item := Item{SessionID: sessionID, Position: request.CopyID, Message: request.Message, DisplayText: request.Message, ImageCount: len(request.Images)}
+		wasCopy, err := stopSent(tx, sessionID, request.CopyID, unsure)
+		if err == nil && !wasCopy {
+			if item, err = s.insert(tx, sessionID, request.Message, request.Message, request.Images); err == nil {
+				err = markStopped(tx, sessionID, item.Position, unsure)
+			}
+		}
 		if err != nil {
 			return nil, err
-		}
-		if _, err := tx.Exec(
-			`INSERT INTO chat_queue_stopped (session_id, position) VALUES (?, ?)`, sessionID, item.Position,
-		); err != nil {
-			return nil, fmt.Errorf("mark as stopped: %w", err)
-		}
-		if unsure {
-			if _, err := tx.Exec(
-				`INSERT INTO chat_queue_unsure (session_id, position) VALUES (?, ?)`, sessionID, item.Position,
-			); err != nil {
-				return nil, fmt.Errorf("mark as unsure: %w", err)
-			}
 		}
 		item.Stopped, item.Unsure = true, unsure
 		items = append(items, item)
@@ -517,7 +528,7 @@ func (s *Store) SessionsWithItems() ([]string, error) {
 		 FROM chat_queue_items q
 		 LEFT JOIN chat_queue_state st ON st.session_id = q.session_id
 		 WHERE COALESCE(st.paused, 0) = 0 AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
-		                 WHERE t.session_id = q.session_id AND t.position = q.position)`,
+		                 WHERE t.session_id = q.session_id AND t.position = q.position) AND` + notSent,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("query sessions: %w", err)
@@ -555,6 +566,9 @@ func (s *Store) Clear(sessionID string) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_unsure WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear unsure marks: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM chat_queue_sent WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("clear sent marks: %w", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_state WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear state: %w", err)

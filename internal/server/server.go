@@ -99,6 +99,7 @@ type Server struct {
 	compactTimeout        time.Duration                // 0 = defaultCompactTimeout
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
+	copiesMu              sync.Mutex // see settleCopies
 	push                  *PushManager
 	runEnds               *runEnds
 	machinePushChange     chan struct{} // buffered by one, see machinePushesChanged
@@ -268,6 +269,7 @@ func New(deps Deps) (*Server, error) {
 		}()
 		// Autonomous queue drainer: drains chat_queue items into the worker even
 		// when nobody has the session open in a browser. Stop in Shutdown.
+		s.settleCopiesAtStart()
 		s.queueDrainer = newQueueDrainer(s)
 		s.queueDrainer.start()
 		if s.push != nil {
@@ -334,6 +336,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_images table", chatqueue.ImagesTableDDL},
 		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
 		{"chat_queue_unsure table", chatqueue.UnsureTableDDL},
+		{"chat_queue_sent table", chatqueue.SentTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that

@@ -134,6 +134,11 @@ func Main(version string) {
 					srv.BroadcastBash(sessionID, commands)
 				}
 			},
+			Copies: func(outcome workers.CopyOutcome, ids []int64) {
+				if srv != nil {
+					srv.SettleCopies(sessionID, outcome, ids)
+				}
+			},
 		})
 	})
 	var srvErr error

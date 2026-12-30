@@ -30,6 +30,7 @@ export class QueueStore {
 
   #api = null;
   #steerSeq = 0;
+  #hasLoaded = false;
 
   /** @param {{ api?: { list, add, take, remove, setPaused }|null }} [opts] */
   constructor({ api = null } = {}) {
@@ -76,7 +77,14 @@ export class QueueStore {
 
   #mergeServerSnapshot(snapshot) {
     const serverItems = Array.isArray(snapshot?.items) ? snapshot.items : [];
+    const known = this.items.map((item) => item.position);
     const steers = this.items.filter((item) => item.kind === 'steer');
+    // One that is stopped is not on its way to pi any more.
+    for (const { stopped, position, message } of serverItems) {
+      if (!stopped || known.includes(position)) continue;
+      const row = steers.findIndex((steer) => steer.text === message);
+      if (row >= 0) steers.splice(row, 1);
+    }
     const queued = serverItems.map((entry) => ({
       id: `q-${entry.position}`,
       kind: 'queued',
@@ -91,7 +99,20 @@ export class QueueStore {
     }));
     this.items = [...queued, ...steers];
     this.paused = !!snapshot?.paused;
+    this.#showWaiting(snapshot?.waiting ?? []);
     this.#clampFocus();
+  }
+
+  // Messages pi held already when the page opened. Later ones are this page's own.
+  #showWaiting(waiting) {
+    if (this.#hasLoaded) return;
+    this.#hasLoaded = true;
+    const shown = this.items.filter((item) => item.kind === 'steer').map((item) => item.text);
+    for (const text of waiting) {
+      const at = shown.indexOf(text);
+      if (at >= 0) shown.splice(at, 1);
+      else this.pushSteer({ text });
+    }
   }
 
   // ── Mutations (queued items go through the API) ───────────────────────────

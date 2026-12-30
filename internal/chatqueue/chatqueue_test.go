@@ -18,7 +18,7 @@ func newTestStore(t *testing.T) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StoppedTableDDL, UnsureTableDDL, StateTableDDL} {
+	for _, stmt := range []string{ItemsTableDDL, ItemsSessionIndexDDL, ImagesTableDDL, StoppedTableDDL, UnsureTableDDL, SentTableDDL, StateTableDDL} {
 		if _, err := db.Exec(stmt); err != nil {
 			t.Fatalf("apply schema: %v", err)
 		}
