@@ -188,7 +188,6 @@
         border: 0 !important;
         border-top: 1px solid var(--pi-menu-border) !important;
         border-radius: 20px 20px 0 0 !important;
-        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.32) !important;
         transform: translateY(100%) !important;
         opacity: 1 !important;
         pointer-events: none !important;
@@ -197,6 +196,7 @@
 
     .mobile-command-panel.open,
     .web-menu.open {
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.32) !important;
         transform: translateY(0) !important;
         pointer-events: auto !important;
     }
