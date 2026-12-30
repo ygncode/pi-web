@@ -406,8 +406,10 @@ group, with its status in words.
 ### Event streams
 
 Browsers allow six HTTP/1.1 connections per host across all tabs, and every event
-stream holds one. A session page holds two, and up to two more while its btw window is
-open:
+stream holds one. A session page holds two, and one more while its btw window is
+open. A Stop can therefore wait in the browser when several tabs are open; after 3 s the
+page says that there is no answer yet, and drops the Stop when a newer response starts
+(`waiting-stop.js`):
 
 | Page | Stream for lists and status | Stream for the open session |
 |---|---|---|

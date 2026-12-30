@@ -279,6 +279,8 @@ export function wireSessionEvents({
   eventSource.onopen = (event) => {
     // Queue changes made before this point were not announced here either.
     dispatchQueueEvent();
+    if (windowImpl && CustomEventImpl)
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-session-stream-open'));
     const result = onOpen(event);
     if (result && typeof result.then === 'function') {
       result.then(dispatchReloadedEvent, dispatchReloadedEvent);
@@ -313,6 +315,16 @@ export function wireSessionEvents({
       }
     });
   }
+  // For the btw window, which has no stream of its own for this session.
+  eventSource.addEventListener('btw-changed', (event) => {
+    if (!windowImpl || !CustomEventImpl) return;
+    try {
+      const { sessionId = '' } = JSON.parse(event.data);
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-btw-changed', { detail: { sessionId } }));
+    } catch (error) {
+      onError(error);
+    }
+  });
   // 'queue' is fired by the backend whenever the per-session chat_queue
   // changes — autonomous drainer, another tab, etc. ChatComposer listens for
   // pi-queue-event on the window and refetches /api/chat/queue.
@@ -347,8 +359,9 @@ export function wireSessionEvents({
   eventSource.addEventListener('run', (event) => {
     if (!windowImpl || !CustomEventImpl) return;
     try {
-      if (JSON.parse(event.data).tool) return;
-      windowImpl.dispatchEvent(new CustomEventImpl('pi-run-event'));
+      const { tool, state } = JSON.parse(event.data);
+      if (tool) return;
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-run-event', { detail: { state } }));
     } catch (error) {
       onError(error);
     }

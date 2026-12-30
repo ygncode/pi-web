@@ -664,6 +664,8 @@ export default {
   'composer.queuedBehindCompaction':
     'Nakapila: ipapadala ang mensahe mo kapag natapos ang pag-compact.',
   'composer.pathCopied': 'Nakopya ang path',
+  'composer.stopNoAnswer':
+    'Wala pang tugon sa Stop. Maaari pa rin itong dumating. Maaaring makatulong ang pagsasara ng ibang tab ng pi-web.',
   'composer.draftWasBeingSent':
     'Naputol ang koneksyon habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',

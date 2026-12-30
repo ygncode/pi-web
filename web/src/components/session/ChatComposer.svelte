@@ -157,6 +157,7 @@
     </div>
   {/if}
   <DraftNotice notices={toolbar.draftNotices} />
+  <DraftNotice notices={toolbar.isStopWaiting ? [t('composer.stopNoAnswer')] : []} />
   <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
