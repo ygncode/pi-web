@@ -65,6 +65,19 @@ func WithPiPackage(settings []byte, name, source, unpin string) ([]byte, error) 
 	return root.indented()
 }
 
+// HasPiPackage is whether pi's settings have an entry for the npm package name, with
+// or without a version. False for settings that cannot be read.
+func HasPiPackage(settings []byte, name string) bool {
+	var root struct {
+		Packages []json.RawMessage `json:"packages"`
+	}
+	_ = json.Unmarshal(bytes.TrimPrefix(settings, []byte("\xef\xbb\xbf")), &root)
+	return slices.ContainsFunc(root.Packages, func(entry json.RawMessage) bool {
+		source := strings.TrimSpace(piPackageSource(entry))
+		return source == "npm:"+name || strings.HasPrefix(source, "npm:"+name+"@")
+	})
+}
+
 // withPackageSource keeps what else the user set for the entry.
 func withPackageSource(entry json.RawMessage, source string) (json.RawMessage, error) {
 	var plain string
