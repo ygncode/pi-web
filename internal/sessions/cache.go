@@ -294,18 +294,12 @@ func (c *Cache) ResolveSummary(sessionsDir, id string) (ResolvedSession, error) 
 	if id == "" || filepath.Base(id) != id || filepath.Ext(id) != ".jsonl" {
 		return ResolvedSession{}, ErrInvalidSessionID
 	}
-	summary, err := c.Summary(sessionsDir, id)
+	path, entry, err := c.summaryEntry(sessionsDir, id)
 	if err != nil {
 		return ResolvedSession{}, err
 	}
-	c.mu.Lock()
-	path := c.pathIndex[id]
-	cwd := c.entries[path].parsed.headerCwd
-	c.mu.Unlock()
-	if path == "" {
-		return ResolvedSession{}, ErrSessionNotFound
-	}
-	summary.checkFolder(cwd)
+	summary := entry.summary
+	summary.checkFolder(entry.parsed.headerCwd)
 	return ResolvedSession{Session: Session{SessionSummary: summary}, Path: path}, nil
 }
 
@@ -333,9 +327,16 @@ func (c *Cache) locate(sessionsDir, id string) (string, os.FileInfo, error) {
 // Summary returns the summary of one session, reading its file only when it
 // changed, and then only the new lines.
 func (c *Cache) Summary(sessionsDir, id string) (SessionSummary, error) {
+	_, entry, err := c.summaryEntry(sessionsDir, id)
+	return entry.summary, err
+}
+
+// summaryEntry returns the path together with what was read there: asked for later,
+// the cache may have forgotten the session or found it somewhere else.
+func (c *Cache) summaryEntry(sessionsDir, id string) (string, cacheEntry, error) {
 	path, info, err := c.locate(sessionsDir, id)
 	if err != nil {
-		return SessionSummary{}, err
+		return "", cacheEntry{}, err
 	}
 	dirName := filepath.Base(filepath.Dir(path))
 
@@ -343,18 +344,19 @@ func (c *Cache) Summary(sessionsDir, id string) (SessionSummary, error) {
 	ce, hasCached := c.entries[path]
 	c.mu.Unlock()
 	if hasCached && ce.modTime.Equal(info.ModTime()) && ce.size == info.Size() {
-		return ce.summary, nil
+		return path, ce, nil
 	}
 
 	summary, parsed, err := ce.parsed.update(path, dirName, id)
 	if err != nil {
-		return SessionSummary{}, err
+		return "", cacheEntry{}, err
 	}
+	entry := cacheEntry{modTime: info.ModTime(), size: info.Size(), dirName: dirName, summary: summary, parsed: parsed}
 	c.mu.Lock()
-	c.entries[path] = cacheEntry{modTime: info.ModTime(), size: info.Size(), dirName: dirName, summary: summary, parsed: parsed}
+	c.entries[path] = entry
 	c.pathIndex[id] = path
 	c.mu.Unlock()
-	return summary, nil
+	return path, entry, nil
 }
 
 // Forget drops every cached record for a session filename so a moved or

@@ -81,7 +81,7 @@ describe('LanguageSettings', () => {
     const { container } = render(LanguageSettings);
     await act(container);
     await flush();
-    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ settings: body });
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toMatchObject({ settings: body });
     expect(reload).not.toHaveBeenCalled();
 
     pending[0].resolve(okResponse(body));

@@ -43,8 +43,7 @@ async function openDiff(page: Page, sessionsDir: string, testInfo: TestInfo) {
   await collapseScratchpad(page);
   await page.goto(`/session?id=${encodeURIComponent(name)}`);
   await page
-    .locator("#tree-container .tree-node")
-    .first()
+    .locator("#tree-status", { hasText: "entries" })
     .waitFor({ state: "attached" });
   await openCommandMenu(page, '[data-action="diff"]');
   await expect(page.locator(".diff-files")).toBeVisible({ timeout: 15000 });
@@ -410,4 +409,170 @@ test("comments can still be read, deleted and sent after everything was committe
   await page.screenshot({ path: testInfo.outputPath("kept-comments.png") });
   await page.getByRole("button", { name: "Send 1 comment" }).click();
   await expect(page.locator("#pi-chat-message")).toHaveValue(/second thought/);
+});
+
+test("unchanged lines can be unfolded, commented on, and used by keyboard", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const { repo, name } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`);
+  const path = "src/long.js";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  writeFileSync(join(repo, "src/.env"), text.join("\n") + "\n");
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[9] = "TENTH line";
+  text[39] = "FORTIETH line";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  writeFileSync(join(repo, "src/.env"), text.join("\n") + "\n");
+  await page.request.post(`/api/diff/reviews?session=${encodeURIComponent(name)}`, {
+    data: { file: path, startLine: 25, endLine: 25, side: "new", body: "between the changes" },
+  });
+  await page.reload();
+  await row(page, path).click();
+
+  const fold = (label: string) => code(page).getByRole("button", { name: label });
+  const line = (n: number) => code(page).getByText(`line ${n}`, { exact: true });
+  // Before the first change, between them, and after the last one.
+  await expect(fold("6 unchanged lines")).toBeVisible();
+  await expect(fold("23 unchanged lines")).toBeVisible();
+  await expect(fold("17 unchanged lines")).toBeVisible();
+  await expect(line(25)).toHaveCount(0);
+  // The text is not cut off at the end of the line numbers.
+  const isCut = await fold("23 unchanged lines")
+    .locator("[data-unmodified-lines]")
+    .evaluate((el) => {
+      const right = el.closest("[data-separator-wrapper]")!.getBoundingClientRect().right;
+      return el.scrollWidth > el.clientWidth || el.getBoundingClientRect().right > right;
+    });
+  expect(isCut).toBe(false);
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
+    expect((await fold("6 unchanged lines").boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  }
+
+  await fold("23 unchanged lines").click();
+  await expect(line(25).first()).toBeVisible();
+  await expect(code(page).getByText("between the changes")).toBeVisible();
+  await expect(fold("23 unchanged lines")).toHaveCount(0);
+  await expect(fold("6 unchanged lines")).toBeVisible();
+
+  await fold("6 unchanged lines").focus();
+  await page.keyboard.press("Enter");
+  await expect(line(1).first()).toBeVisible();
+  await expect(page.locator(".diff-codeview")).toBeFocused();
+
+  // The rest of a file that usually holds secrets stays hidden.
+  if (await isPhone(page)) await page.getByRole("button", { name: "Back to the list" }).click();
+  await row(page, "src/.env").click();
+  await fold("23 unchanged lines").click();
+  await expect(page.getByText("The other lines of this file cannot be shown.")).toBeVisible();
+  await expect(line(25)).toHaveCount(0);
+});
+
+test.describe("without service worker", () => {
+  // It would answer before page.route() sees the request.
+  test.use({ serviceWorkers: "block" });
+
+  test("a file that was edited meanwhile does not unfold", async ({ page, sessionsDir }, testInfo) => {
+    const { repo } = await openDiff(page, sessionsDir, testInfo);
+    const text = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`);
+    const path = "src/long.js";
+    const save = () => writeFileSync(join(repo, path), text.join("\n") + "\n");
+    save();
+    execFileSync("git", ["add", "."], { cwd: repo });
+    execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+    text[9] = "TENTH line";
+    text[39] = "FORTIETH line";
+    save();
+    // The edit comes after the diff of the window and before that of the whole file.
+    await page.route(
+      (url) => url.pathname === "/api/git/diff" && url.searchParams.has("file"),
+      async (route) => {
+        text[24] = "EDITED LATER";
+        save();
+        await route.continue();
+      },
+    );
+    await page.reload();
+    await row(page, path).click();
+    const fold = code(page).getByRole("button", { name: "23 unchanged lines" });
+    await fold.click();
+    await expect(page.getByText("This file has changed meanwhile.")).toBeVisible();
+    await expect(fold).toBeVisible();
+    await expect(code(page).getByText("EDITED LATER")).toHaveCount(0);
+  });
+});
+
+/** Scrolls through the whole file in small steps, as a finger or a wheel does. */
+async function scrollThrough(page: Page, direction: 1 | -1) {
+  await page.locator(".diff-codeview").evaluate(async (el, step) => {
+    el.dispatchEvent(new PointerEvent("pointerdown"));
+    for (let i = 0; i < 200; i++) {
+      const before = el.scrollTop;
+      el.scrollTop += step * 90;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (el.scrollTop === before) return;
+    }
+  }, direction);
+}
+
+test("the last fold is still there after scrolling", async ({ page, sessionsDir }, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`);
+  const path = "src/long.js";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[9] = "TENTH line";
+  text[39] = "FORTIETH line";
+  writeFileSync(join(repo, path), text.join("\n") + "\n");
+  // Low enough to scroll on every device.
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+  await page.reload();
+  await row(page, path).click();
+  const fold = (label: string) => code(page).getByRole("button", { name: label });
+  await fold("23 unchanged lines").click();
+  await expect(fold("23 unchanged lines")).toHaveCount(0);
+  await scrollThrough(page, 1);
+  await expect(fold("17 unchanged lines")).toBeInViewport();
+  await scrollThrough(page, -1);
+  await scrollThrough(page, 1);
+  await fold("17 unchanged lines").click();
+  await expect(fold("17 unchanged lines")).toHaveCount(0);
+  await scrollThrough(page, 1);
+  await expect(code(page).getByText("line 60", { exact: true }).first()).toBeInViewport();
+});
+
+test("a comment is still there after scrolling", async ({ page, sessionsDir }, testInfo) => {
+  const { repo, name } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 130 }, (_, i) => `line ${i + 1}`);
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  for (const line of [70, 130]) {
+    await page.request.post(`/api/diff/reviews?session=${encodeURIComponent(name)}`, {
+      data: { file: "src/long.js", startLine: line, endLine: line, side: "new", body: `about ${line}` },
+    });
+  }
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+  await page.reload();
+  await row(page, "src/long.js").click();
+  await expect(code(page).getByText("line 1", { exact: true })).toBeVisible();
+  await scrollDiff(page, 99999);
+  await expect(code(page).getByText("about 130")).toBeInViewport();
+  // Line by line up, from where line 70 is at the bottom until it is no longer drawn.
+  // On the way it is once the last line that is kept.
+  await scrollDiff(page, 70 * 21 - 500);
+  await expect(code(page).getByText("about 70")).toHaveCount(1);
+  const lost = await page.locator(".diff-codeview").evaluate(async (el) => {
+    const root = el.querySelector("diffs-container")!.shadowRoot!;
+    const isDrawn = () => !!root.querySelector('[data-column-number="70"]');
+    let lost = 0;
+    while (isDrawn() && el.scrollTop > 0) {
+      if (!root.querySelector("[data-line-annotation]")) lost++;
+      el.scrollTop -= 21;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+    return { lost, isDrawn: isDrawn() };
+  });
+  expect(lost).toEqual({ lost: 0, isDrawn: false });
 });

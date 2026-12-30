@@ -7,6 +7,7 @@ const { views, diffs } = vi.hoisted(() => ({ views: [], diffs: [] }));
 vi.mock('@pierre/diffs', () => ({
   parsePatchFiles: () => [{ files: [...diffs] }],
   registerCustomTheme: () => {},
+  FileDiff: class {},
   CodeView: class {
     constructor(options) {
       this.options = options;
@@ -133,6 +134,8 @@ describe('DiffModal after the address moved to another machine', () => {
     expect(requests).toEqual([
       'GET /m/mini/api/git/diff?id=s.jsonl',
       'GET /m/mini/api/diff/reviews?session=s.jsonl',
+      // The unchanged lines of the open file, also from there.
+      'GET /m/mini/api/git/diff?id=s.jsonl&file=a.js',
     ]);
   });
 
@@ -313,6 +316,51 @@ describe('DiffModal one file at a time', () => {
     expect(sent[1].id).toBe(sent[0].id);
   });
 
+  it('says that a comment is being saved, not that the draft must be finished', async () => {
+    let finish;
+    answerSave = () => new Promise((resolve) => (finish = resolve));
+    const { getByText, queryByText, findByRole } = await open();
+    const [view] = views;
+    view.options.onGutterUtilityClick({ start: 2, end: 2 }, { item: { id: 'a.js' } });
+    const box = view.options.renderAnnotation(
+      view.items[0].annotations.find(({ metadata }) => metadata.__draft),
+    );
+    const textarea = box.querySelector('textarea');
+    textarea.value = 'new';
+    textarea.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(getByText('Save or cancel your draft first')).toBeVisible());
+    clickIn(box, 'Save');
+    await vi.waitFor(() => expect(getByText('Saving comment…')).toBeVisible());
+    expect(queryByText('Save or cancel your draft first')).toBeNull();
+    finish(Response.json({ comment: { ...saved, id: 'c2' } }));
+    expect(await findByRole('button', { name: 'Send 2 comments' })).toBeVisible();
+  });
+
+  it.each([
+    ['with changes', 'x', 1],
+    ['when everything is committed', '', 0],
+  ])('says that the comments could not be loaded, and tries again, %s', async (_, diff, count) => {
+    diffs.splice(count);
+    answerDiff = () => Response.json({ isRepo: true, diff });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const answer = globalThis.fetch;
+    let fails = true;
+    vi.stubGlobal('fetch', (url, init) =>
+      fails && url.includes('/api/diff/reviews')
+        ? Promise.reject(new TypeError('Failed to fetch'))
+        : answer(url, init),
+    );
+    const { findByRole, getByRole, queryByRole } = render(DiffModal, {
+      props: { open: true, sessionId: 's.jsonl' },
+    });
+    expect((await findByRole('alert')).textContent).toContain('could not be loaded');
+    expect(queryByRole('button', { name: /^Send/ })).toBeNull();
+    fails = false;
+    getByRole('button', { name: 'Try again' }).click();
+    expect(await findByRole('button', { name: /^Send/ })).toBeVisible();
+    expect(queryByRole('alert')).toBeNull();
+  });
+
   it('shows the size warning when the server omits changes', async () => {
     answerDiff = () => Response.json({ isRepo: true, diff: 'x', truncated: true });
     const { getByRole } = await open();
@@ -322,7 +370,7 @@ describe('DiffModal one file at a time', () => {
   it('lists and deletes comments that are not on a changed file', async () => {
     savedComments = [{ ...saved, file: 'gone.js' }];
     const { getByText, getByRole, queryByRole, queryByText } = await open();
-    getByText('Comments on code no longer in the diff (1)').click();
+    getByText('Comments outside the changes (1)').click();
     expect(getByText('gone.js')).toBeVisible();
     getByRole('button', { name: 'Delete', exact: true }).click();
     await vi.waitFor(() => expect(queryByText('gone.js')).toBeNull());

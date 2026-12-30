@@ -260,3 +260,139 @@ func TestGithubSlug(t *testing.T) {
 		}
 	}
 }
+
+func TestFileDiffHasEveryLine(t *testing.T) {
+	dir := initTestRepo(t)
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v (%s)", args, err, out)
+		}
+	}
+	var lines []string
+	for i := 1; i <= 60; i++ {
+		lines = append(lines, fmt.Sprintf("line %d", i))
+	}
+	text := strings.Join(lines, "\n") + "\n"
+	write("sub/long.txt", text)
+	write("sub/old.txt", text)
+	write("sub/[x].txt", text)
+	write("sub/x.txt", text)
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "files")
+	changed := strings.Replace(text, "line 30\n", "changed\n", 1)
+	write("sub/long.txt", changed)
+	write("sub/[x].txt", changed)
+	write("sub/x.txt", changed)
+	gitRun("mv", "sub/old.txt", "sub/new.txt")
+	write("sub/new.txt", changed)
+
+	for _, test := range []struct{ path, previous string }{
+		{"sub/long.txt", ""}, {"sub/new.txt", "sub/old.txt"}, {"sub/[x].txt", ""},
+	} {
+		// Paths start at the root, also for a session in a folder below it.
+		patch, err := FileDiff(t.Context(), filepath.Join(dir, "sub"), test.path, test.previous)
+		if err != nil {
+			t.Fatalf("%s: %v", test.path, err)
+		}
+		for _, want := range []string{"\n line 1\n", "\n line 60\n", "\n-line 30\n+changed\n"} {
+			if !strings.Contains(patch, want) {
+				t.Errorf("%s: no %q in the patch", test.path, want)
+			}
+		}
+		if n := strings.Count(patch, "diff --git "); n != 1 {
+			t.Errorf("%s: %d files in the patch, want 1", test.path, n)
+		}
+		if test.previous != "" && !strings.Contains(patch, "rename from "+test.previous) {
+			t.Errorf("%s: not shown as renamed", test.path)
+		}
+	}
+
+	write("sub/long.txt", strings.Repeat("a line of a large file\n", maxDiffBytes/20))
+	if _, err := FileDiff(t.Context(), dir, "sub/long.txt", ""); err != ErrDiffTooLarge {
+		t.Errorf("large file: got %v, want ErrDiffTooLarge", err)
+	}
+	if _, err := FileDiff(t.Context(), t.TempDir(), "a", ""); err != ErrNotRepo {
+		t.Errorf("no repository: got %v, want ErrNotRepo", err)
+	}
+}
+
+// A path can be a file in one version and a folder in the other. Only what is
+// at the path itself may be in the answer, as nobody checked the names below it.
+func TestFileDiffHasNothingBelowThePath(t *testing.T) {
+	dir := initTestRepo(t)
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v (%s)", args, err, out)
+		}
+	}
+	write := func(name, content string) {
+		t.Helper()
+		full := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	remove := func(name string) {
+		t.Helper()
+		if err := os.RemoveAll(filepath.Join(dir, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const secret = "MADE UP SECRET"
+	write("folder/.env", secret+"\n")
+	write("folder/a.txt", "one\n")
+	write("was-folder/.env", secret+"\n")
+	write("was-file", "the old file\n")
+	write("deleted.txt", "the deleted file\n")
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "files")
+	write("folder/.env", secret+" changed\n")
+	write("folder/a.txt", "two\n")
+	remove("was-folder")
+	write("was-folder", "a file now\n")
+	remove("was-file")
+	write("was-file/.env", secret+"\n")
+	remove("deleted.txt")
+	gitRun("add", ".")
+
+	for _, test := range []struct{ path, previous, want string }{
+		{"folder", "", ""},
+		// Renamed from "folder" to "folder/a.txt": rather nothing than too much.
+		{"folder/a.txt", "folder", ""},
+		{"was-folder", "", "+a file now"},
+		{"was-file", "", "-the old file"},
+		{"deleted.txt", "", "-the deleted file"},
+	} {
+		patch, err := FileDiff(t.Context(), dir, test.path, test.previous)
+		if err != nil {
+			t.Fatalf("%s: %v", test.path, err)
+		}
+		if strings.Contains(patch, secret) || strings.Contains(patch, ".env") {
+			t.Errorf("%s: shows a file below it:\n%s", test.path, patch)
+		}
+		if test.want == "" && patch != "" {
+			t.Errorf("%s: got a patch, want none", test.path)
+		}
+		if !strings.Contains(patch, test.want) {
+			t.Errorf("%s: no %q in the patch:\n%s", test.path, test.want, patch)
+		}
+	}
+}

@@ -314,6 +314,8 @@ result), and `[[textend:MS]]` sends `text_end`, keeps the message open MS ms,
 then writes the entry and sends `message_end` (real pi's order when a tool call
 follows the text; `live-incremental.spec.ts` uses it for the preview blink).
 
+`[[stream:N:MS]]` streams an answer of N words, one every MS ms; `[[stream:N:MS:steps:K]]` does it K times with a tool result in between.
+
 `[[tools:N:MS]]` makes a run of agent work without text in between: N times a
 message with a thought and one tool call (bash, read and edit take turns), its
 result MS ms later, then the reply. The message with the call is in the file
@@ -428,7 +430,9 @@ tmux session, with answers from pi-ai's faux provider. It never touches
 
 ## CI
 
-Three jobs in `.github/workflows/ci.yml`:
+A new push to a pull request cancels its older run. Runs of `main` are never cancelled.
+
+Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 1. `E2E build` runs `make build` once and passes the binary on as an artifact.
 2. `E2E shard N` runs `npx playwright test --shard=N/<total>` with 4 workers in the
@@ -441,6 +445,13 @@ Three jobs in `.github/workflows/ci.yml`:
    test. CI retries a failed test once, so look there for tests that only passed
    on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
    the failed first try instead (`webkitTrace` in `playwright.config.ts`).
+   A failed WebKit test also has the attachment `webkit-notes` (`e2e/lib/webkit-notes.ts`):
+   page loads, crashes, and whether the page still ran scripts and drew.
+
+A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
+browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
+says so. Any other changed file, or a push to `main`, runs all of them. `Test`,
+`Test (Windows)` and `E2E build` always run.
 
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.
@@ -472,5 +483,11 @@ before you read a change in duration as a speed-up or a regression.
    `goto`) and `setVisualViewport(page, { height, offsetTop, scale })` from
    `e2e/lib/keyboard.ts` report one to the page the way iOS does, so the real
    handler runs. Setting `--viewport-height` by hand would skip it.
+
+8. WebKit has no graphics card here and draws every pixel on the CPU, 4 to 9 times as
+   many on a Retina screen. A large spec that is not about how something looks can use
+   `...lowDensityInWebKit` (`e2e/lib/density.ts`) in `test.use()`, as `machine-switch.spec.ts`
+   and `drafts.spec.ts` do. Sizes in CSS pixels stay the same. Do not use it for
+   screenshots, images or thin lines.
 
 Keep this doc in sync when specs, fixtures, or the project matrix change.

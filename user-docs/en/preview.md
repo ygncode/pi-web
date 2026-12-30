@@ -13,16 +13,30 @@ The list shows whether each app is running. pi-web does not start or stop apps. 
 
 **Close** ends one preview, and **Close all** ends all of them. The app itself keeps running.
 
+## See it beside the chat
+
+While Preview is on, every session on this computer has it too:
+
+- **On a computer or a tablet in landscape,** it is the **Preview** tab on the right. Drag the edge to change the width. If there is little room, the project list hides while the tab is open.
+- **On a phone or a tablet in portrait,** choose **Preview** in the session menu (**⋯**). It fills the screen.
+- **Click a link** such as `http://localhost:5173` in the chat to see that app in Preview. If the app is not in the list yet, this adds it.
+
+When the app stops, Preview says so, and shows it again as soon as it runs. **Ask pi to start it** writes a message for you, but does not send it.
+
+If you add an app in a session, its preview closes when you archive or delete that session.
+
 ## Who can open it
 
 - **With Tailscale and a token,** all your devices can open a preview. They have to be in your Tailscale network and signed in to pi-web.
 - **Without them,** a preview opens only on the computer itself.
 
+**Preview only apps you trust.** If an app beside the chat keeps taking the keyboard while you type elsewhere, pi-web stops showing it and says so. **Show again** brings it back, but what you had typed in the app is gone. A letter or two can reach the app before that, and an app that does it slowly is not noticed.
+
 A preview is never public. pi-web keeps its own token and sign-in away from the app. [More about security](security.md)
 
 ## What does not work
 
-- Apps on your [other machines](machines.md). Open the pi-web of that machine instead.
+- Apps on your [other machines](machines.md), and sessions there. Open the pi-web of that machine instead.
 - Pages that load something from a second server at `localhost`, for example an API on another port.
 - Sign-in services that only return to `localhost`.
 - Live reload, if the app sets a fixed port for it. Otherwise it works.

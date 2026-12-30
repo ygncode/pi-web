@@ -1,4 +1,5 @@
 import { t } from '../../../shared/i18n.js';
+import { isServiceMode } from '../../../shared/line-events.js';
 import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 
 export function setupWorkerStatusPolling({
@@ -27,7 +28,16 @@ export function setupWorkerStatusPolling({
   clearIntervalImpl = windowImpl.clearInterval?.bind(windowImpl),
   CustomEventImpl = windowImpl.CustomEvent,
   intervalMs = 1500,
+  // On the website every request wakes the machine's line: no timer while
+  // nothing runs. The status is asked for when the session opens or comes
+  // back, after run, compaction, bash, queue and reload events, and while a
+  // run is on every runningIntervalMs, for what has no event.
+  serviceMode = isServiceMode(windowImpl.document),
+  runningIntervalMs = 10_000,
+  setTimeoutImpl = windowImpl.setTimeout?.bind(windowImpl) ?? globalThis.setTimeout,
+  clearTimeoutImpl = windowImpl.clearTimeout?.bind(windowImpl) ?? globalThis.clearTimeout,
 } = {}) {
+  let runningTimer = null;
   let inflight = false;
   let pending = false;
   let disposed = false;
@@ -105,6 +115,13 @@ export function setupWorkerStatusPolling({
       }
       if (state && state !== 'running') runSeen = false;
       if (state) lastWorkerState = state;
+      if (serviceMode) {
+        clearTimeoutImpl(runningTimer);
+        runningTimer = null;
+        const busy = data.state === 'running' || data.bashOnly || compacting;
+        if (busy && !disposed)
+          runningTimer = setTimeoutImpl(() => void refresh(), runningIntervalMs);
+      }
       setModelLabel(getKnownModelLabel());
       setThinkingLabel(getKnownThinkingLevel());
       updateContextUsage();
@@ -123,7 +140,7 @@ export function setupWorkerStatusPolling({
     }
   }
 
-  const pollTimer = setIntervalImpl ? setIntervalImpl(refresh, intervalMs) : null;
+  const pollTimer = setIntervalImpl && !serviceMode ? setIntervalImpl(refresh, intervalMs) : null;
   void refresh();
   updateContextUsage();
 
@@ -138,12 +155,22 @@ export function setupWorkerStatusPolling({
   const onServerEvent = () => void refresh();
   windowImpl.addEventListener?.('pi-run-event', onServerEvent);
   windowImpl.addEventListener?.('pi-compaction-event', onServerEvent);
+  const serviceEvents = serviceMode ? ['pi-bash-event', 'pi-queue-event'] : [];
+  for (const name of serviceEvents) windowImpl.addEventListener?.(name, onServerEvent);
+  const documentImpl = windowImpl.document;
+  const onVisible = () => {
+    if (documentImpl?.visibilityState !== 'hidden') void refresh();
+  };
+  if (serviceMode) documentImpl?.addEventListener?.('visibilitychange', onVisible);
 
   return {
     refresh,
     dispose: () => {
       disposed = true;
       if (pollTimer != null) clearIntervalImpl?.(pollTimer);
+      clearTimeoutImpl(runningTimer);
+      for (const name of serviceEvents) windowImpl.removeEventListener?.(name, onServerEvent);
+      if (serviceMode) documentImpl?.removeEventListener?.('visibilitychange', onVisible);
       windowImpl.removeEventListener?.('pi-session-reload', onSessionReload);
       windowImpl.removeEventListener?.('pi-tail-loaded', updateContextUsage);
       windowImpl.removeEventListener?.('pi-run-event', onServerEvent);
