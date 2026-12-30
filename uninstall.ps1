@@ -92,6 +92,10 @@ foreach ($dir in @(@($serviceDir, $env:PI_CODING_AGENT_DIR, $defaultDir) | Where
 if (Test-Path $Binary) {
   Info "Removing binary: $Binary"
   Remove-Item $Binary -Force -ErrorAction SilentlyContinue
+  if (Test-Path $Binary) {
+    Write-Error "could not remove $Binary. If pi-web still runs, stop it, then run this again."
+    exit 1
+  }
 } else {
   Skip "binary not found at $Binary"
 }

@@ -161,8 +161,17 @@ function Install-Binary($src, $tag) {
   # the next install removes it).
   $old = "$Binary.old"
   Remove-Item $old -Force -ErrorAction SilentlyContinue
-  if (Test-Path $Binary) { Move-Item $Binary $old -Force }
-  Move-Item $src $Binary -Force
+  # Beside the old one first: a full disk is noticed before that is moved.
+  $new = "$Binary.new"
+  try {
+    Move-Item $src $new -Force
+    if (Test-Path $Binary) { Move-Item $Binary $old -Force }
+    Move-Item $new $Binary -Force
+  } catch {
+    Remove-Item $new -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $Binary) -and (Test-Path $old)) { Move-Item $old $Binary -Force }
+    throw "Could not write the new program to ${InstallDir}: $_ The old program was kept."
+  }
   Remove-Item $old -Force -ErrorAction SilentlyContinue
 
   New-Item -ItemType Directory -Force -Path (Split-Path $VersionFile) | Out-Null
@@ -307,10 +316,21 @@ function Main {
   Assert-Download $tmpBinary "pi-web-windows-$arch.exe" $tag
 
   $inplace = [bool]$env:PI_WEB_INPLACE_UPDATE
+  $wasRunning = [bool](Get-Process -Name 'pi-web' -ErrorAction SilentlyContinue)
   if ((Test-Path $Binary) -and -not $inplace) { Stop-PiWeb }
 
-  Install-Binary $tmpBinary $tag
-  Install-Ctl
+  try {
+    Install-Binary $tmpBinary $tag
+    Install-Ctl
+    if (-not $inplace) {
+      $previousAgentDir = Get-ServiceAgentDir
+      Initialize-EnvFile
+      Initialize-Autostart
+    }
+  } catch {
+    if ($wasRunning -and -not $inplace -and (Test-Path $LauncherVbs)) { Start-PiWeb }
+    throw "$_ Fix this, then run the installer again. Installed is: $(Get-InstalledVersion)"
+  }
 
   # In-place self-update: pi-web triggered this and restarts itself afterward.
   # Skip env/auto-start setup so we don't kill the npm process running this
@@ -321,9 +341,6 @@ function Main {
     return
   }
 
-  $previousAgentDir = Get-ServiceAgentDir
-  Initialize-EnvFile
-  Initialize-Autostart
   Write-WebsiteKeys $previousAgentDir
 
   Info 'pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve.'
