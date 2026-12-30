@@ -24,6 +24,13 @@ exists. It makes no connection, and its pages do not change.
 | `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
 | `status` | Which website `remote.json` names |
 
+**Which folder.** The key belongs in the agent dir of the pi-web that shall connect. A shell
+and a pi-web service can have different ones: the service gets `PI_CODING_AGENT_DIR` from
+`~/.config/pi-web/env`. So `status` and `disconnect` look in the folder of the shell, that of
+the env file and `~/.pi/agent`, and name what they found. `disconnect` fails when it removed
+nothing, and with keys in several folders it removes none until `--agent-dir` says which.
+`connect` uses the folder that is set; when both are and differ, it stops before the code is used.
+
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
 because a pi-web without this feature would start a server for `pi-web remote`.
 

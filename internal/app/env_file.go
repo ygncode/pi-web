@@ -9,6 +9,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"pi-web/internal/agentdir"
+	"pi-web/internal/remote"
 )
 
 var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
@@ -48,6 +51,39 @@ func loadEnvFile(home string, log io.Writer) {
 	for _, line := range badLines {
 		fmt.Fprintf(log, "%s: line %d ignored, expected NAME=value without export\n", path, line)
 	}
+}
+
+// remoteAgentDirs says where `pi-web remote` looks for the key: a shell need not
+// have the PI_CODING_AGENT_DIR that a pi-web service gets from the env file.
+func remoteAgentDirs(goos string) remote.AgentDirs {
+	const name = "PI_CODING_AGENT_DIR"
+	dirs := remote.AgentDirs{Shell: os.Getenv(name)}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		dirs.Default = agentdir.Path()
+		return dirs
+	}
+	dirs.Default = filepath.Join(home, ".pi", "agent")
+	content, err := os.ReadFile(filepath.Join(home, ".config", "pi-web", "env"))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		fmt.Fprintf(os.Stderr, "cannot tell which folder a pi-web service uses: %v\n", err)
+	}
+	if goos == "windows" {
+		// The launcher of install.ps1 takes values literally, backslashes too.
+		for line := range strings.Lines(string(content)) {
+			if value, ok := strings.CutPrefix(line, name+"="); ok {
+				dirs.Service = strings.TrimSpace(value)
+			}
+		}
+		return dirs
+	}
+	assignments, _ := parseEnvFile(string(content))
+	for _, assignment := range assignments {
+		if assignment.name == name {
+			dirs.Service = assignment.value
+		}
+	}
+	return dirs
 }
 
 // parseEnvFile reads the syntax of systemd's EnvironmentFile=, so that one file

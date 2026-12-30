@@ -37,7 +37,7 @@ const headlessEnvVar = "PI_WEB_HEADLESS"
 // release builds can set it with -ldflags "-X main.version=...".
 func Main(version string) {
 	if len(os.Args) > 1 && os.Args[1] == "remote" {
-		os.Exit(remote.Command(os.Args[2:], agentdir.Path(), os.Stdin, os.Stdout, os.Stderr))
+		os.Exit(remote.Command(os.Args[2:], remoteAgentDirs(runtime.GOOS), os.Stdin, os.Stdout, os.Stderr))
 	}
 	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
 		if home, err := os.UserHomeDir(); err == nil {
