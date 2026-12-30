@@ -89,7 +89,8 @@ func export(out string) error {
 		ArtifactPolicy   string            `json:"artifactPolicy"`
 		HubSettings      map[string]string `json:"hubSettings"`
 		FontKeywords     map[string]string `json:"fontKeywords"`
-	}{Contract: machines.ProxyContract(), BuiltinThemes: slices.Clone(ui.BuiltinThemes), ThemeBackgrounds: map[string]string{}}
+		ThemeTokens      []string          `json:"themeTokens"`
+	}{Contract: machines.ProxyContract(), BuiltinThemes: slices.Clone(ui.BuiltinThemes), ThemeBackgrounds: map[string]string{}, ThemeTokens: slices.Clone(ui.ThemeTokens)}
 	contract.ArtifactPreview, contract.ArtifactPolicy = server.ArtifactPreview()
 	contract.HubSettings = server.HubSettingDefaults()
 	// The stacks of the named fonts; a raw family name is checked by the website

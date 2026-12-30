@@ -1237,6 +1237,34 @@ export default {
   'service.namesTitle': 'Vos ordinateurs connectés peuvent voir les noms des autres',
   'service.names':
     "Pour que pi puisse répondre à « quelles machines ai-je ? », chaque ordinateur connecté peut demander à ce site web les noms de vos ordinateurs et s'ils sont en ligne. Il n'obtient rien d'autre à leur sujet et ne peut pas les utiliser. Tant que vous n'avez pas confirmé ceci, aucun nom n'est communiqué. Si vous ne voulez pas de cela pour un ordinateur, retirez d'abord cet ordinateur.",
+  'service.namesAndDisplayTitle': 'Ce que pi sur vos ordinateurs connectés peut faire ici',
+  'service.displayTitle':
+    "pi sur vos ordinateurs connectés peut modifier l'apparence de ce site web",
+  'service.display':
+    "Pour que vous puissiez demander à pi « utilise le thème sombre », pi sur chaque ordinateur connecté peut lire et modifier ici votre thème, votre langue, vos polices et ce que le chat affiche, et créer ses propres thèmes. Il ne peut ni voir ni modifier les thèmes et les polices que vous avez ajoutés vous-même. Chaque modification est affichée ici, avec Annuler. Tant que vous n'avez pas confirmé ceci, rien ne peut être lu ni modifié.",
+  'service.displayOff':
+    "Ceci est activé pour tous les ordinateurs. Vous pouvez le désactiver pour chacun d'eux, même avant de confirmer : {place}.",
+  'service.displayAllowed': "pi sur {name} peut modifier l'apparence de ce site web",
+  'service.displayAllowedHint':
+    "Thème, langue, polices et ce que le chat affiche. Si vous retirez un ordinateur puis l'ajoutez de nouveau, ceci y est activé au départ.",
+  'service.displayAdd':
+    "pi sur cette machine peut aussi modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez ensuite le désactiver dans cette liste.",
+  'service.changesTitle': "pi a modifié l'apparence de ce site web",
+  'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
+  'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',
+  'service.changeThemeChanged':
+    'pi sur {machines} a modifié les couleurs de son thème « {theme} ».',
+  'service.changeThemeRemoved': 'pi sur {machines} a supprimé son thème « {theme} ».',
+  'service.changeDefault': 'valeur par défaut',
+  'service.changeOn': 'activé',
+  'service.changeOff': 'désactivé',
+  'service.changeUndo': 'Annuler',
+  'service.changeKeep': 'Conserver et ne plus pouvoir annuler',
+  'service.changeNoUndo': 'Ceci ne peut plus être annulé.',
+  'service.changeFailed': "Cela n'a pas fonctionné. Consultez la liste et réessayez.",
+  'service.changesShowAll': 'Tout afficher ({count})',
+  'service.changesMore':
+    'Il y en a {count} de plus. Elles apparaissent lorsque vous fermez certaines de celles-ci.',
   'service.namesConfirm': "J'ai compris",
   'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
   'service.limitReached':

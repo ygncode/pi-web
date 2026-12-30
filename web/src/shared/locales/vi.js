@@ -1206,6 +1206,35 @@ export default {
   'service.namesTitle': 'Các máy tính đã kết nối của bạn có thể thấy tên của nhau',
   'service.names':
     'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',
+  'service.namesAndDisplayTitle':
+    'Những gì pi trên các máy tính đã kết nối của bạn có thể làm ở đây',
+  'service.displayTitle':
+    'pi trên các máy tính đã kết nối của bạn có thể thay đổi giao diện của trang web này',
+  'service.display':
+    'Để bạn có thể yêu cầu pi “dùng chủ đề tối”, pi trên mỗi máy tính đã kết nối có thể đọc và thay đổi chủ đề, ngôn ngữ và phông chữ của bạn ở đây cũng như những gì cuộc trò chuyện hiển thị, và tạo các chủ đề của riêng nó. pi không thể xem hoặc thay đổi các chủ đề và phông chữ do chính bạn thêm vào. Mỗi thay đổi đều được hiển thị ở đây, kèm nút Hoàn tác. Trước khi bạn xác nhận điều này, không có gì có thể được đọc hoặc thay đổi.',
+  'service.displayOff':
+    'Tính năng này đang bật cho mọi máy tính. Bạn có thể tắt cho từng máy, kể cả trước khi xác nhận: {place}.',
+  'service.displayAllowed': 'pi trên {name} được phép thay đổi giao diện của trang web này',
+  'service.displayAllowedHint':
+    'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Máy tính mà bạn xóa rồi thêm lại sẽ bắt đầu với tính năng này được bật.',
+  'service.displayAdd':
+    'pi trên máy đó cũng có thể thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó bạn có thể tắt trong danh sách này.',
+  'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
+  'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
+  'service.changeThemeAdded': 'pi trên {machines} đã thêm chủ đề “{theme}”.',
+  'service.changeThemeChanged':
+    'pi trên {machines} đã thay đổi màu sắc của chủ đề “{theme}” của nó.',
+  'service.changeThemeRemoved': 'pi trên {machines} đã xóa chủ đề “{theme}” của nó.',
+  'service.changeDefault': 'mặc định',
+  'service.changeOn': 'bật',
+  'service.changeOff': 'tắt',
+  'service.changeUndo': 'Hoàn tác',
+  'service.changeKeep': 'Giữ lại và không thể hoàn tác nữa',
+  'service.changeNoUndo': 'Hiện không thể hoàn tác thay đổi này.',
+  'service.changeFailed': 'Thao tác không thành công. Hãy xem danh sách và thử lại.',
+  'service.changesShowAll': 'Hiển thị tất cả ({count})',
+  'service.changesMore':
+    'Còn {count} thay đổi nữa. Chúng sẽ xuất hiện khi bạn đóng bớt một số thay đổi ở đây.',
   'service.namesConfirm': 'Tôi hiểu',
   'service.namesFailed': 'Chưa lưu được. Hãy thử lại.',
   'service.limitReached':

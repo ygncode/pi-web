@@ -1,4 +1,5 @@
 import { getJSON } from './api.js';
+import { ACCOUNT_CHANGED, isServiceMode } from './line-events.js';
 import { apiUrl } from './machine.js';
 import { settingsForOwner } from './settings-store.js';
 import { fetchThemes } from './user-themes.js';
@@ -138,19 +139,30 @@ function unbindPageLifecycle(entry) {
 function onPageShown(windowImpl, load, onPayload) {
   const documentImpl = windowImpl?.document;
   let active = true;
+  // On the website, where a page is told that something changed, but not what.
+  let accountChanged = false;
   const refresh = async () => {
     if (documentImpl.visibilityState !== 'visible') return;
+    const wasTold = accountChanged;
+    accountChanged = false;
     let payload;
     try {
       payload = await load();
     } catch {
+      accountChanged ||= wasTold;
       return; // Keep what the page has; the next return tries again.
     }
-    if (active) onPayload(payload);
+    if (active) onPayload(payload, wasTold);
+  };
+  const onAccountChanged = () => {
+    accountChanged = true;
+    refresh();
   };
   documentImpl?.addEventListener('visibilitychange', refresh);
+  windowImpl?.addEventListener?.(ACCOUNT_CHANGED, onAccountChanged);
   return () => {
     active = false;
+    windowImpl?.removeEventListener?.(ACCOUNT_CHANGED, onAccountChanged);
     documentImpl?.removeEventListener('visibilitychange', refresh);
   };
 }
@@ -206,8 +218,16 @@ export function createAppEvents({
     if (subscriptions.size || stopHubRefresh || !EventSourceImpl || !event) return;
     const machineId = viewMachineId ?? pageMachineId();
     const url = apiUrl(`/events?id=${encodeURIComponent(topic)}`, machineId);
-    if (machineId && event === 'themes') {
-      stopHubRefresh = onPageShown(windowImpl, fetchThemes, onEvent);
+    // The website has no stream of its own.
+    const isWebsite = !machineId && isServiceMode(windowImpl?.document);
+    if ((machineId || isWebsite) && event === 'themes') {
+      stopHubRefresh = onPageShown(windowImpl, fetchThemes, (payload, accountChanged) => {
+        // The colors of the theme in use may be other ones now.
+        const changed = accountChanged && windowImpl.document.documentElement.dataset.theme;
+        onEvent(changed ? { ...payload, changed } : payload);
+      });
+    } else if (isWebsite && event === 'settings') {
+      stopHubRefresh = onPageShown(windowImpl, () => getJSON('/api/settings'), onEvent);
     } else if (machineId && event === 'settings') {
       const settingsOf = (owner) => (payload) => {
         const settings = settingsForOwner(payload?.settings, owner);

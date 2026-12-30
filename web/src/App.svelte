@@ -8,6 +8,7 @@
   import MachineUnavailable from './components/machines/MachineUnavailable.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
+  import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
   import TerminalNotice from './components/machines/TerminalNotice.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
@@ -408,5 +409,6 @@
 {#if isServiceMode()}
   <TerminalNotice />
   <MachineNamesNotice />
+  <DisplayChanges />
 {/if}
 <SeasonalGreeting />

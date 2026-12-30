@@ -1217,6 +1217,35 @@ export default {
   'service.namesTitle': 'Komputer anda yang disambungkan boleh melihat nama satu sama lain',
   'service.names':
     'Supaya pi boleh menjawab “mesin apa yang saya ada?”, setiap komputer yang disambungkan boleh meminta daripada laman web ini nama komputer-komputer anda dan sama ada ia dalam talian. Ia tidak mendapat apa-apa lagi tentang komputer-komputer itu dan tidak boleh menggunakannya. Sebelum anda mengesahkan ini, tiada nama diberikan. Jika anda tidak mahu ini untuk sesebuah komputer, alih keluar komputer itu dahulu.',
+  'service.namesAndDisplayTitle':
+    'Perkara yang pi pada komputer anda yang disambungkan boleh lakukan di sini',
+  'service.displayTitle':
+    'pi pada komputer anda yang disambungkan boleh mengubah rupa laman web ini',
+  'service.display':
+    'Supaya anda boleh meminta pi “gunakan tema gelap”, pi pada setiap komputer yang disambungkan boleh membaca dan mengubah tema, bahasa dan fon anda di sini serta apa yang dipaparkan dalam sembang, dan membuat temanya sendiri. Ia tidak boleh melihat atau mengubah tema dan fon yang anda tambah sendiri. Setiap perubahan ditunjukkan di sini, dengan Buat asal. Sebelum anda mengesahkan ini, tiada apa-apa boleh dibaca atau diubah.',
+  'service.displayOff':
+    'Ini dihidupkan untuk setiap komputer. Anda boleh mematikannya untuk setiap satu, juga sebelum anda mengesahkan: {place}.',
+  'service.displayAllowed': 'pi pada {name} boleh mengubah rupa laman web ini',
+  'service.displayAllowedHint':
+    'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Komputer yang anda alih keluar dan tambah semula bermula dengan ini dihidupkan.',
+  'service.displayAdd':
+    'pi di sana juga boleh mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam senarai ini selepas itu.',
+  'service.changesTitle': 'pi telah mengubah rupa laman web ini',
+  'service.changeSetting':
+    'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',
+  'service.changeThemeAdded': 'pi pada {machines} menambah tema “{theme}”.',
+  'service.changeThemeChanged': 'pi pada {machines} mengubah warna temanya “{theme}”.',
+  'service.changeThemeRemoved': 'pi pada {machines} mengalih keluar temanya “{theme}”.',
+  'service.changeDefault': 'lalai',
+  'service.changeOn': 'dihidupkan',
+  'service.changeOff': 'dimatikan',
+  'service.changeUndo': 'Buat asal',
+  'service.changeKeep': 'Kekalkan dan tamatkan Buat asal',
+  'service.changeNoUndo': 'Ini tidak boleh dibuat asal sekarang.',
+  'service.changeFailed': 'Itu tidak berjaya. Lihat senarai dan cuba lagi.',
+  'service.changesShowAll': 'Tunjukkan semua ({count})',
+  'service.changesMore':
+    'Ada {count} lagi. Ia akan muncul apabila anda menutup sebahagian daripada yang ini.',
   'service.namesConfirm': 'Saya faham',
   'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
   'service.limitReached':

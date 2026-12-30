@@ -18,8 +18,8 @@ import (
 // save needs, and only while the switch of this computer is on.
 func TestChangingFilesFromTheWebsite(t *testing.T) {
 	home := func(ctx context.Context) context.Context { return ctx }
-	oldWebsite := auth.WithRemoteLine
-	website := func(ctx context.Context) context.Context { return auth.WithWebsiteFiles(auth.WithRemoteLine(ctx)) }
+	oldWebsite := func(ctx context.Context) context.Context { return auth.WithRemoteLine(ctx, "website:test") }
+	website := func(ctx context.Context) context.Context { return auth.WithWebsiteFiles(oldWebsite(ctx)) }
 	for _, from := range []struct {
 		name  string
 		mark  func(context.Context) context.Context
@@ -113,7 +113,7 @@ func TestTheWebsiteGetsTheSameRefusals(t *testing.T) {
 			r.ContentLength++
 		}
 		w := httptest.NewRecorder()
-		handler(w, r.WithContext(auth.WithWebsiteFiles(auth.WithRemoteLine(r.Context()))))
+		handler(w, r.WithContext(auth.WithWebsiteFiles(auth.WithRemoteLine(r.Context(), "website:test"))))
 		return w
 	}
 	preview, err := files.PreviewFile(cwd, "a.txt")

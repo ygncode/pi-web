@@ -10,6 +10,23 @@ import (
 // custom-themes.css; every other theme the user adds is a user theme.
 var BuiltinThemes = []string{"dark", "light", "nord", "dracula", "christmas-2026", "2027-new-year", "custom"}
 
+// ThemeTokens are the colours of a theme, by what they paint: what the pi-web skill
+// lists, and all that a theme made by pi for the piremotecontrol website can have.
+var ThemeTokens = []string{
+	"--body-bg", "--surface", "--surface-2", "--container-bg", "--info-bg", "--code-bg", "--bg",
+	"--text", "--text-soft", "--muted", "--gray", "--dimGray", "--darkGray", "--toolOutput", "--thinkingText",
+	"--dim", "--dim-2", "--border", "--borderAccent", "--borderMuted", "--border-accent",
+	"--accent", "--accent-color", "--danger", "--success", "--error", "--warning", "--bashMode",
+	"--red", "--green", "--yellow", "--blue", "--cyan",
+	"--selectedBg", "--selected-bg", "--hover",
+	"--userMessageBg", "--userMessageText", "--customMessageBg", "--customMessageLabel", "--customMessageText", "--toolPendingBg", "--toolSuccessBg", "--toolErrorBg",
+	"--mdHeading", "--mdLink", "--mdLinkUrl", "--mdCode", "--mdCodeBlock", "--mdCodeBlockBorder", "--mdQuote", "--mdQuoteBorder", "--mdHr", "--mdListBullet",
+	"--syntaxComment", "--syntaxKeyword", "--syntaxFunction", "--syntaxVariable", "--syntaxString", "--syntaxNumber", "--syntaxType", "--syntaxOperator", "--syntaxPunctuation",
+	"--toolDiffAdded", "--toolDiffRemoved", "--toolDiffContext",
+	"--thinkingOff", "--thinkingMinimal", "--thinkingLow", "--thinkingMedium", "--thinkingHigh", "--thinkingXhigh",
+	"--pi-menu-bg", "--pi-menu-border", "--pi-menu-item-color", "--pi-menu-item-hover-color", "--pi-menu-muted-color", "--pi-menu-accent-color", "--pi-menu-hover-bg",
+}
+
 var userThemeNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 // ValidUserThemeName reports whether name can be a user theme. The pattern also

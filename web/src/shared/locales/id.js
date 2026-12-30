@@ -1218,6 +1218,34 @@ export default {
   'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
   'service.names':
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
+  'service.namesAndDisplayTitle':
+    'Apa yang dapat dilakukan pi di komputer Anda yang terhubung di sini',
+  'service.displayTitle':
+    'pi di komputer Anda yang terhubung dapat mengubah tampilan situs web ini',
+  'service.display':
+    'Agar Anda dapat meminta pi untuk “gunakan tema gelap”, pi di setiap komputer yang terhubung dapat membaca dan mengubah tema, bahasa, dan font Anda di sini serta apa yang ditampilkan di chat, dan membuat temanya sendiri. pi tidak dapat melihat atau mengubah tema dan font yang Anda tambahkan sendiri. Setiap perubahan ditampilkan di sini, dengan Urungkan. Sebelum Anda mengonfirmasi ini, tidak ada yang dapat dibaca atau diubah.',
+  'service.displayOff':
+    'Ini aktif untuk setiap komputer. Anda dapat mematikannya untuk masing-masing komputer, juga sebelum Anda mengonfirmasi: {place}.',
+  'service.displayAllowed': 'pi di {name} boleh mengubah tampilan situs web ini',
+  'service.displayAllowedHint':
+    'Tema, bahasa, font, dan apa yang ditampilkan di chat. Komputer yang Anda hapus lalu tambahkan kembali akan dimulai dengan opsi ini aktif.',
+  'service.displayAdd':
+    'pi di sana juga boleh mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, termasuk yang pernah Anda hapus sebelumnya. Anda dapat mematikannya di daftar ini setelahnya.',
+  'service.changesTitle': 'pi mengubah tampilan situs web ini',
+  'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
+  'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',
+  'service.changeThemeChanged': 'pi di {machines} mengubah warna temanya “{theme}”.',
+  'service.changeThemeRemoved': 'pi di {machines} menghapus temanya “{theme}”.',
+  'service.changeDefault': 'bawaan',
+  'service.changeOn': 'aktif',
+  'service.changeOff': 'nonaktif',
+  'service.changeUndo': 'Urungkan',
+  'service.changeKeep': 'Pertahankan dan akhiri Urungkan',
+  'service.changeNoUndo': 'Ini tidak dapat diurungkan sekarang.',
+  'service.changeFailed': 'Itu tidak berhasil. Lihat daftarnya dan coba lagi.',
+  'service.changesShowAll': 'Tampilkan semua ({count})',
+  'service.changesMore':
+    'Ada {count} lagi. Perubahan tersebut akan muncul saat Anda menutup beberapa di antara ini.',
   'service.namesConfirm': 'Saya mengerti',
   'service.namesFailed': 'Gagal disimpan. Coba lagi.',
   'service.limitReached':

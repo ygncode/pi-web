@@ -52,6 +52,7 @@ func (w *piRPCWorker) noteUserMessage(line string) {
 	text := workers.ContentText(event.Message.Content)
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	w.noteUserMessageSourceLocked()
 	id := w.startedCopy
 	w.startedCopy = 0
 	if id == 0 {

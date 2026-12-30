@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,45 +26,80 @@ type WebsiteMachine struct {
 	This  bool   `json:"this"`
 }
 
-// WebsiteMachines asks the website for the machines of the account. The address is
-// empty while this computer is not connected. The errors are for the user and
-// never have the key or words of the website.
-func WebsiteMachines(ctx context.Context, configPath string) (address string, list []WebsiteMachine, err error) {
+var (
+	errUnreadable = errors.New("the website's answer could not be read")
+	errNoAnswer   = errors.New("the website did not answer")
+	// ErrOtherEnrollment: this computer is connected anew since.
+	ErrOtherEnrollment = errors.New("this computer is connected to another website or account by now")
+)
+
+// askWebsite sends one request with this computer's key. With an enrollment it is sent
+// only while remote.json still is of that one. The address is empty while this
+// computer is not connected. A request is never sent twice.
+func askWebsite(ctx context.Context, configPath, enrollment, method, path string, send any) (address string, status int, body []byte, err error) {
 	config, err := LoadConfig(configPath)
 	if errors.Is(err, os.ErrNotExist) {
-		return "", nil, nil
+		return "", 0, nil, nil
 	}
 	if err != nil {
-		return "", nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
+		return "", 0, nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
+	}
+	if enrollment != "" && config.Enrollment() != enrollment {
+		return "", 0, nil, ErrOtherEnrollment
 	}
 	website, err := websiteURL(config.URL)
 	if err != nil {
-		return "", nil, err
+		return "", 0, nil, err
 	}
 	address = website.String()
 	ctx, cancel := context.WithTimeout(ctx, websiteTimeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address+"/line/ui/machines", nil)
+	var content io.Reader
+	if send != nil {
+		data, err := json.Marshal(send)
+		if err != nil {
+			return address, 0, nil, err
+		}
+		content = bytes.NewReader(data)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, address+path, content)
 	if err != nil {
-		return address, nil, err
+		return address, 0, nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+config.Key)
+	if send != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	// A redirect could send the key elsewhere.
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, err := client.Do(req)
 	if err != nil {
-		return address, nil, errors.New("the website did not answer")
+		return address, 0, nil, errNoAnswer
 	}
 	defer res.Body.Close()
-	if err := websiteRefusal(res.StatusCode, address); err != nil {
+	body, err = io.ReadAll(io.LimitReader(res.Body, maxWebsiteAnswer+1))
+	if err != nil || len(body) > maxWebsiteAnswer {
+		return address, res.StatusCode, nil, errUnreadable
+	}
+	return address, res.StatusCode, body, nil
+}
+
+// WebsiteMachines asks the website for the machines of the account. The address is
+// empty while this computer is not connected. The errors are for the user and
+// never have the key or words of the website.
+func WebsiteMachines(ctx context.Context, configPath string) (address string, list []WebsiteMachine, err error) {
+	address, status, body, err := askWebsite(ctx, configPath, "", http.MethodGet, "/line/ui/machines", nil)
+	if err != nil || address == "" {
+		return address, nil, err
+	}
+	if err := websiteRefusal(status, address); err != nil {
 		return address, nil, err
 	}
 	var answer struct {
 		Machines []WebsiteMachine `json:"machines"`
 	}
-	body, err := io.ReadAll(io.LimitReader(res.Body, maxWebsiteAnswer+1))
-	if err != nil || len(body) > maxWebsiteAnswer || json.Unmarshal(body, &answer) != nil || answer.Machines == nil {
-		return address, nil, errors.New("the website's answer could not be read")
+	if json.Unmarshal(body, &answer) != nil || answer.Machines == nil {
+		return address, nil, errUnreadable
 	}
 	for i := range answer.Machines {
 		machine := &answer.Machines[i]

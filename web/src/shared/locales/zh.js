@@ -1146,6 +1146,31 @@ export default {
   'service.namesTitle': '您已连接的电脑可以看到彼此的名称',
   'service.names':
     '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',
+  'service.namesAndDisplayTitle': '已连接电脑上的 pi 可以在此处做什么',
+  'service.displayTitle': '您已连接电脑上的 pi 可以更改本网站的外观',
+  'service.display':
+    '为了让您可以向 pi 提出“使用深色主题”之类的要求，每台已连接电脑上的 pi 都可以读取和更改您在此处的主题、语言和字体以及聊天中显示的内容，并可以创建自己的主题。它无法查看或更改您自己添加的主题和字体。每次更改都会显示在此处，并可撤销。在您确认之前，任何内容都不能被读取或更改。',
+  'service.displayOff':
+    '此功能对每台电脑都已开启。您可以为每台电脑单独关闭，在确认之前也可以：{place}。',
+  'service.displayAllowed': '{name} 上的 pi 可以更改本网站的外观',
+  'service.displayAllowedHint':
+    '主题、语言、字体以及聊天中显示的内容。移除后重新添加的电脑，此项默认开启。',
+  'service.displayAdd':
+    '该机器上的 pi 还可以更改本网站的外观：主题、语言、字体以及聊天中显示的内容。此功能对您添加的每台电脑都会开启，包括您之前移除过的电脑。之后您可以在此列表中将其关闭。',
+  'service.changesTitle': 'pi 更改了本网站的外观',
+  'service.changeSetting': '{machines} 上的 pi 将“{setting}”从 {before} 更改为 {value}。',
+  'service.changeThemeAdded': '{machines} 上的 pi 添加了主题“{theme}”。',
+  'service.changeThemeChanged': '{machines} 上的 pi 更改了其主题“{theme}”的颜色。',
+  'service.changeThemeRemoved': '{machines} 上的 pi 移除了其主题“{theme}”。',
+  'service.changeDefault': '默认值',
+  'service.changeOn': '开启',
+  'service.changeOff': '关闭',
+  'service.changeUndo': '撤销',
+  'service.changeKeep': '保留更改并不再提供撤销',
+  'service.changeNoUndo': '现在无法撤销此更改。',
+  'service.changeFailed': '操作未成功。请查看列表，然后重试。',
+  'service.changesShowAll': '显示全部（{count}）',
+  'service.changesMore': '还有 {count} 项。关闭其中一些后，它们就会显示出来。',
   'service.namesConfirm': '我已了解',
   'service.namesFailed': '未能保存。请重试。',
   'service.limitReached':
