@@ -7,6 +7,7 @@ const { views, diffs } = vi.hoisted(() => ({ views: [], diffs: [] }));
 vi.mock('@pierre/diffs', () => ({
   parsePatchFiles: () => [{ files: [...diffs] }],
   registerCustomTheme: () => {},
+  FileDiff: class {},
   CodeView: class {
     constructor(options) {
       this.options = options;

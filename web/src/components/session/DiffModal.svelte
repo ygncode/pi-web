@@ -53,6 +53,7 @@
     diffThemeType,
     registerDiffTheme,
   } from '../../session/chat/diff-theme.js';
+  import { keepRowsBelowLastLine } from '../../session/chat/diff-renderer-fix.js';
   import { canHaveMoreLines, hunkAfterFold, withAllLines } from '../../session/chat/diff-unfold.js';
   import { diffExcerpt } from '../../session/chat/diff-explain.js';
   import {
@@ -424,6 +425,7 @@
   function buildCodeView() {
     const { CodeView } = diffsMod;
     registerDiffTheme(diffsMod);
+    keepRowsBelowLastLine(diffsMod);
     codeViewOptions = {
       diffStyle: layout,
       themeType: diffThemeType(),
