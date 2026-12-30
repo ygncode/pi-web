@@ -35,7 +35,7 @@ No session yet? pi-web asks for a project folder and starts your first one there
 | Send messages, images and commands, or change course while pi works | [Chat with pi](chat.md) |
 | See what pi did, step by step | [Follow the work](follow-work.md) |
 | Check the code before it is committed, or have it explained | [Review changes](review-changes.md) |
-| Read the files of a project | [The Files tab](follow-work.md#look-through-the-files-of-a-project) |
+| Read and edit the files of a project | [The Files tab](follow-work.md#look-through-the-files-of-a-project) |
 | Look at the app pi is building | [Preview a running app](preview.md) |
 | Type commands yourself | [Use a terminal](browser-terminal.md) |
 | Find, fork, archive or download a session | [Manage sessions](sessions.md) |

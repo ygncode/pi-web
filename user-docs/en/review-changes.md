@@ -19,7 +19,7 @@ pi-web shows what changed in the project since the last commit. You can comment 
 - The button with two columns switches between old and new side by side and one column. On a phone there is always one column. Long lines wrap.
 - Saved comments stay with the session until you delete them, so you can close the page and continue later. Comments on lines that are not part of a change are also listed above the send button, under **Comments outside the changes**. When everything is committed, the window lists all saved comments. A comment you have not saved is lost when you close the diff.
 - The view shows every uncommitted change in the repository, including new files and changes you made yourself, also when the session runs in a folder below it. From about 2 MB on it leaves out further new files and says so. New files over 256 KB are only named.
-- Folded lines cannot be shown for files that usually hold secrets, such as `.env`, for the sign-in files of pi and pi-web, and for very large files (over 2 MB). If a file was edited after you opened the diff, close the diff and open it again to see them.
+- Folded lines cannot be shown for files that usually hold secrets, such as `.env`, for the sign-in files of pi and pi-web, or if the diff with all lines is over 2 MiB. If a file was edited after you opened the diff, close the diff and open it again to see them.
 
 The project has to be a git repository, and the computer needs git 2.26 or newer. A git filter that is set up only in the project is not used, so its files can show as changed. If you need the filter, set it up with `git config --global`. To read a file that has not changed, use the [Files tab](follow-work.md#look-through-the-files-of-a-project).
 
