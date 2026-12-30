@@ -52,3 +52,4 @@ A few short paragraphs.
 - **`llms.txt`** has one link, to `news.md`, the list of posts as Markdown. `llms-full.txt` has no posts, so that an AI does not take an old post for how pi-web works today.
 - The **sitemap**, the social pictures, the check for dead links and `make docs-check` include every post.
 - **Other languages** link to the English news. `build_userdocs.py` does not translate posts.
+
