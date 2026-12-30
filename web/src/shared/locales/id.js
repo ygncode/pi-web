@@ -1218,6 +1218,66 @@ export default {
   'account.loadFailed': 'Bagian ini tidak dapat dimuat.',
   'account.retry': 'Coba lagi',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Login dua langkah',
+  'twoStep.off': 'Nonaktif',
+  'twoStep.offHint':
+    'Setelah kode dari email Anda, minta juga kode dari aplikasi autentikator di ponsel Anda. Dengan begitu, orang yang bisa membaca email Anda tetap tidak bisa login.',
+  'twoStep.lostHint':
+    'Anda juga mendapat sepuluh kode pemulihan. Tanpa aplikasi dan tanpa kode pemulihan, tidak ada yang bisa memberi Anda akses masuk, lewat email pun tidak.',
+  'twoStep.setUp': 'Siapkan',
+  'twoStep.on': 'Aktif',
+  'twoStep.onHint': 'Login memerlukan kode dari email Anda dan satu kode dari aplikasi Anda.',
+  'twoStep.isOff': 'Login dua langkah nonaktif.',
+  'twoStep.changeApp': 'Gunakan aplikasi atau ponsel lain',
+  'twoStep.turnOff': 'Nonaktifkan',
+  'twoStep.offTitle': 'Nonaktifkan login dua langkah?',
+  'twoStep.offMessage':
+    'Siapa pun yang bisa membaca email Anda akan bisa login dan menggunakan pi di komputer Anda. Kode pemulihan Anda tidak akan berlaku lagi.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Sisa kode pemulihan: {count}',
+  'twoStep.codesLeftHint': 'Untuk login tanpa ponsel Anda. Setiap kode hanya berlaku sekali.',
+  'twoStep.codesFew': 'Sisanya tinggal sedikit. Dapatkan yang baru sebelum Anda membutuhkannya.',
+  'twoStep.newCodes': 'Dapatkan kode baru',
+  'twoStep.newCodesTitle': 'Dapatkan kode pemulihan baru?',
+  'twoStep.newCodesMessage': 'Kode yang Anda miliki sekarang langsung tidak berlaku lagi.',
+  'twoStep.proveTitle': 'Konfirmasi bahwa ini Anda',
+  'twoStep.proveHint':
+    'Diminta lagi karena Anda login lebih dari 10 menit yang lalu. Jika Anda baru saja login dengan sebuah kode, tunggu kode berikutnya.',
+  'twoStep.appOrRecoveryCode': 'Kode dari aplikasi, atau kode pemulihan',
+  'twoStep.emailCode': 'Kode dari email',
+  'twoStep.emailCodeHint': 'Gunakan di browser ini dalam 10 menit.',
+  'twoStep.emailSending': 'Mengirim kode ke email Anda…',
+  'twoStep.emailSent': 'Jika kode dapat dikirim, kode akan dikirim ke {email}.',
+  'twoStep.resend': 'Kirim ulang kode',
+  'twoStep.continue': 'Lanjutkan',
+  'twoStep.scanTitle': 'Tambahkan akun ini ke aplikasi autentikator Anda',
+  'twoStep.scanHint':
+    'Pindai ini dengan aplikasi seperti Google Authenticator, 1Password, atau Apple Passwords. Jangan perlihatkan kepada siapa pun.',
+  'twoStep.qrLabel': 'Kode QR untuk aplikasi autentikator',
+  'twoStep.openApp': 'Buka di aplikasi pada perangkat ini',
+  'twoStep.keyHint': 'Atau ketik kunci ini di aplikasi:',
+  'twoStep.appCode': '6 digit yang ditampilkan aplikasi sekarang',
+  'twoStep.confirmHint':
+    'Tindakan ini mengeluarkan semua perangkat Anda yang lain dari akun. Komputer Anda tetap terhubung.',
+  'twoStep.turnOn': 'Aktifkan',
+  'twoStep.useThisApp': 'Gunakan aplikasi ini',
+  'twoStep.codesTitle': 'Simpan kode pemulihan Anda sekarang',
+  'twoStep.codesHint':
+    'Setiap kode dapat dipakai sekali untuk login tanpa ponsel Anda, setelah kode dari email Anda.',
+  'twoStep.codesWarning':
+    'Kode ini hanya ditampilkan sekali ini saja. Simpan terpisah dari ponsel Anda, misalnya dicetak atau di pengelola kata sandi.',
+  'twoStep.download': 'Unduh',
+  'twoStep.saved': 'Sudah saya simpan',
+  'twoStep.fileTitle': 'Kode pemulihan {email} untuk Pi Remote Control',
+  'twoStep.wrongCode': 'Kode itu salah. Jika terus gagal, atur waktu ponsel Anda ke otomatis.',
+  'twoStep.wrongEmailCode': 'Kode itu salah atau sudah kedaluwarsa. Minta kode baru.',
+  'twoStep.usedCode': 'Kode itu sudah digunakan. Tunggu kode berikutnya.',
+  'twoStep.appUnavailable': 'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
+  'twoStep.setupExpired': 'Proses ini terlalu lama. Mulai lagi.',
+  'twoStep.proofLimit':
+    'Terlalu banyak kode salah hari ini. Logout lalu login lagi untuk mengubah ini.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web ini',
   'thisPiWeb.name': 'Nama',
