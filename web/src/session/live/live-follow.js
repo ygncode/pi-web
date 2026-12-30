@@ -18,9 +18,19 @@ export function createFollowScrollController({
   windowImpl = window,
   requestAnimationFrameImpl = windowImpl.requestAnimationFrame.bind(windowImpl),
   setTimeoutImpl = windowImpl.setTimeout.bind(windowImpl),
+  // Whether the page ends before the newest message, so that its end is not a place to
+  // follow from.
+  endsAtOlderMessage = () => false,
 } = {}) {
   const scrollImpls = { documentImpl, windowImpl };
   let following = true;
+  // Someone reads an older message, also when it is at the end of the page. They stay
+  // there until they go to the newest one themselves: the first new line can be so
+  // short that the page still counts as "at the bottom" when the next one comes.
+  let held = false;
+  let wantsNewest = false;
+  // The page scrolls by itself too, for example when it opens.
+  let userActed = false;
   let followBtn = null;
   let pendingCount = 0;
   let forcePreviewFollowUntil = 0;
@@ -34,14 +44,29 @@ export function createFollowScrollController({
     cleanups.push(() => host.removeEventListener(type, handler, opts));
   };
 
+  function hold() {
+    if (!held) userActed = false;
+    held = true;
+    following = false;
+  }
+  function isHeld() {
+    if (!wantsNewest && endsAtOlderMessage()) hold();
+    return held;
+  }
+  function goToNewest() {
+    wantsNewest = true;
+    held = false;
+    following = true;
+    pendingCount = 0;
+  }
+
   function showFollowButton() {
     if (followBtn) return;
     followBtn = createFollowButton({
       documentImpl,
       requestAnimationFrameImpl,
       onClick: () => {
-        following = true;
-        pendingCount = 0;
+        goToNewest();
         scrollToBottom(true, scrollImpls);
         hideFollowButton();
       },
@@ -73,6 +98,11 @@ export function createFollowScrollController({
       if (scrollingKeys.indexOf(e.key) === -1) return;
     }
     forcePreviewFollowUntil = 0;
+    // A press or a turn of the wheel at an older message is not a wish to leave it.
+    if (isHeld()) {
+      userActed = true;
+      return;
+    }
     if (isAtBottom(scrollImpls)) {
       following = true;
       hideFollowButton();
@@ -86,8 +116,13 @@ export function createFollowScrollController({
   function onScroll() {
     const currentScroll = getScrollPosition();
     const scrolledUp = currentScroll < lastScrollTop;
+    const scrolledDown = currentScroll > lastScrollTop;
     lastScrollTop = currentScroll;
     const atBottom = isAtBottom(scrollImpls);
+    if (isHeld() && atBottom) {
+      if (!userActed || !scrolledDown || endsAtOlderMessage()) return;
+      held = false;
+    }
     following = atBottom;
     if (scrolledUp && !atBottom) {
       // User manually scrolled up and away from the bottom; release the forced
@@ -98,6 +133,7 @@ export function createFollowScrollController({
       // the "scroll to bottom" button wrongly appears when the agent finishes.
       forcePreviewFollowUntil = 0;
       following = false;
+      wantsNewest = false;
       timesLeftBottom++;
     }
     if (following) {
@@ -121,8 +157,7 @@ export function createFollowScrollController({
     });
   }
   function forceFollowToBottom(smooth) {
-    following = true;
-    pendingCount = 0;
+    goToNewest();
     hideFollowButton();
     scrollAfterLayout(!!smooth);
   }
@@ -132,13 +167,17 @@ export function createFollowScrollController({
   on(windowImpl, 'wheel', disableFollowOnUserInteraction, { passive: true });
   on(windowImpl, 'touchmove', disableFollowOnUserInteraction, { passive: true });
   on(windowImpl, 'keydown', disableFollowOnUserInteraction, { passive: true });
+  // Also the scroll bar.
+  on(windowImpl, 'pointerdown', () => (userActed = true), { passive: true });
 
   scrollToBottom(false, scrollImpls);
 
   return {
-    isFollowing: () => following,
-    isAtBottom: () => isAtBottom(scrollImpls),
-    shouldFollow: () => following || Date.now() < forcePreviewFollowUntil,
+    hold,
+    isHeld,
+    isFollowing: () => !isHeld() && following,
+    isAtBottom: () => !isHeld() && isAtBottom(scrollImpls),
+    shouldFollow: () => !isHeld() && (following || Date.now() < forcePreviewFollowUntil),
     extendPreviewFollow: (ms = 30000) => {
       forcePreviewFollowUntil = Date.now() + ms;
     },

@@ -328,3 +328,33 @@ describe('SessionDataModel', () => {
     expect(m.currentTargetId).toBe('mid');
   });
 });
+
+describe('endsAtOlderMessage', () => {
+  const entry = (id, parentId, type = 'message') => ({
+    type,
+    id,
+    parentId,
+    timestamp: `2026-01-01T00:00:0${id.length}Z`,
+    ...(type === 'message' && { message: { role: 'user', content: id } }),
+  });
+  const file = [
+    entry('a', null),
+    entry('b', 'a'),
+    entry('side', 'a'),
+    entry('c', 'b'),
+    entry('model', 'c', 'model_change'),
+    entry('name', 'model', 'session_info'),
+  ];
+
+  it.each([
+    ['the newest message of the branch', 'c', false],
+    ['the last entry', 'model', false],
+    ['the end of another branch', 'side', false],
+    ['an older message', 'b', true],
+    ['one that is not loaded', 'gone', true],
+    ['nothing', '', false],
+  ])('%s', (_name, leafId, want) => {
+    const model = new SessionDataModel({ entries: file, header: {}, leafId });
+    expect(model.endsAtOlderMessage()).toBe(want);
+  });
+});

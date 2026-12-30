@@ -221,6 +221,27 @@ export class SessionDataModel {
     return findNewestLeaf(nodeId, this.nodeMap);
   }
 
+  /**
+   * Whether the chat ends before the newest message of its branch, as after opening a
+   * link to an older one.
+   */
+  endsAtOlderMessage() {
+    const leafId = this.currentLeafId;
+    if (!leafId) return false;
+    // Linked, and not loaded yet.
+    if (!this.nodeMap.has(leafId)) return true;
+    // Entries that the chat does not show can follow the last message.
+    let id = this.newestLeaf(leafId);
+    while (id && id !== leafId) {
+      const { entry } = this.nodeMap.get(id);
+      if (['message', 'custom_message', 'compaction', 'branch_summary'].includes(entry.type)) {
+        return true;
+      }
+      id = entry.parentId;
+    }
+    return false;
+  }
+
   // Live-reload / load-earlier reconciliation: replace entries in place and
   // refill the stable lookup maps (all reactive, so the Svelte tree, content
   // pane, and artifact panel update automatically), then advance the active

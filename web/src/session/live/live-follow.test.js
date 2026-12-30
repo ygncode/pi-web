@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
-function setup({ scrollHeight = 2000, innerHeight = 1000 } = {}) {
+function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } = {}) {
   const dom = new JSDOM('<body><main id="content"></main></body>');
   const documentImpl = dom.window.document;
   Object.defineProperty(documentImpl.documentElement, 'scrollHeight', {
@@ -48,6 +48,7 @@ function setup({ scrollHeight = 2000, innerHeight = 1000 } = {}) {
       cb();
       return 0;
     },
+    endsAtOlderMessage,
   });
   return { dom, documentImpl, windowImpl, handlers, fire, controller };
 }
@@ -189,5 +190,57 @@ describe('createFollowScrollController', () => {
     frames.pop()();
     expect(dom.window.scrollTo).toHaveBeenCalledTimes(2);
     controller.dispose();
+  });
+
+  describe('at an older message that ends the page', () => {
+    // scrollHeight 2000 and innerHeight 1000: the bottom is at 1000.
+    function atOlderMessage() {
+      let endsAtOlder = true;
+      const page = setup({ endsAtOlderMessage: () => endsAtOlder });
+      page.windowImpl.scrollY = 1000;
+      page.fire('scroll');
+      return { ...page, showNewest: () => (endsAtOlder = false) };
+    }
+    const follows = ({ controller }) =>
+      controller.isFollowing() || controller.isAtBottom() || controller.shouldFollow();
+
+    it('does not follow, and shows no button before something is new', () => {
+      const page = atOlderMessage();
+      page.fire('keydown', { key: 'End' });
+      expect(follows(page)).toBe(false);
+      expect(page.documentImpl.querySelector('.follow-button')).toBeNull();
+    });
+
+    it('still does not follow after a new line so short that the bottom is near', () => {
+      const page = atOlderMessage();
+      expect(page.controller.isHeld()).toBe(true);
+      page.showNewest();
+      expect(follows(page)).toBe(false);
+      // The page got shorter, for example because a preview was removed.
+      page.windowImpl.scrollY = 990;
+      page.fire('scroll');
+      expect(follows(page)).toBe(false);
+    });
+
+    it('follows again after scrolling down to the newest message', () => {
+      const page = atOlderMessage();
+      page.showNewest();
+      // Not by the page itself.
+      page.windowImpl.scrollY = 1010;
+      page.fire('scroll');
+      expect(follows(page)).toBe(false);
+
+      page.fire('wheel');
+      page.windowImpl.scrollY = 1020;
+      page.fire('scroll');
+      expect(follows(page)).toBe(true);
+    });
+
+    it('follows after sending a message, also before it is in the file', () => {
+      const page = atOlderMessage();
+      page.controller.forceFollowToBottom(false);
+      page.fire('scroll');
+      expect(follows(page)).toBe(true);
+    });
   });
 });

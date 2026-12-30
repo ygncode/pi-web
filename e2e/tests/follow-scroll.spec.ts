@@ -2,6 +2,7 @@ import { releaseRun } from "../lib/chat";
 import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
+  appendEntry,
   assistantTextEntry,
   buildSession,
   realWorkingDir,
@@ -202,4 +203,71 @@ test.describe("follow scroll", () => {
     expect(await fromBottom()).toBeGreaterThan(80);
     expect(await content.evaluate((el) => el.scrollTop)).toBe(reading);
   });
+});
+
+test.describe("at an older message that a link opened", () => {
+  const COUNT = 30;
+
+  function conversation() {
+    const { entries, lastId } = buildSession();
+    const ids: string[] = [];
+    let parentId = lastId;
+    for (let i = 0; i < COUNT; i += 1) {
+      const { id, entry } = assistantTextEntry(parentId, `Message ${i}. ${"word ".repeat(80)}`);
+      entries.push(entry);
+      ids.push(id);
+      parentId = id;
+    }
+    return { entries, ids };
+  }
+
+  for (const [name, query] of [
+    ["the chat ends there", (id: string) => `&leafId=${id}&targetId=${id}`],
+    ["without a target", (id: string) => `&leafId=${id}`],
+    ["the chat goes on", (id: string, newest: string) => `&leafId=${newest}&targetId=${id}`],
+  ] as const) {
+    test(`new answers do not move the page: ${name}`, async ({ page, sessionsDir }, testInfo) => {
+      const { entries, ids } = conversation();
+      const name = uniqueSessionName(testInfo, "stay");
+      const id = writeIdleSession(sessionsDir, name, entries);
+      const [linked, newest] = [ids[COUNT - 3], ids[COUNT - 1]];
+      await collapseScratchpad(page);
+      await page.goto(`/session?id=${encodeURIComponent(id)}${query(linked, newest)}`);
+      const message = page.locator(`#entry-${linked}`);
+      await expect(message).toBeInViewport();
+      const top = () => message.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+      // The page centers the linked message a moment after it is there.
+      let before = NaN;
+      await expect
+        .poll(async () => {
+          const last = before;
+          before = await top();
+          return before === last;
+        })
+        .toBe(true);
+
+      let parentId = newest;
+      for (const text of ["Short.", "Another one.", `A long one. ${"word ".repeat(300)}`]) {
+        const answer = assistantTextEntry(parentId, text);
+        appendEntry(sessionsDir, name, answer.entry);
+        await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+        // Longer than a smooth scroll to the bottom takes.
+        await page.waitForTimeout(700);
+        expect(Math.abs((await top()) - before)).toBeLessThan(3);
+        parentId = answer.id;
+      }
+
+      await page.locator(".follow-button").click();
+      // The page scrolls there smoothly.
+      await expect
+        .poll(() =>
+          page.locator("#content").evaluate((c) => c.scrollHeight - c.scrollTop - c.clientHeight),
+        )
+        .toBeLessThan(5);
+      await expect(page.locator(".follow-button")).toHaveCount(0);
+      const next = assistantTextEntry(parentId, "Followed again.");
+      appendEntry(sessionsDir, name, next.entry);
+      await expect(page.locator(`#entry-${next.id}`)).toBeInViewport();
+    });
+  }
 });
