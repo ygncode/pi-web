@@ -6,7 +6,10 @@ import (
 	"io"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
+
+	"pi-web/internal/ownfiles"
 )
 
 var (
@@ -46,9 +49,15 @@ func ProjectEntryInfo(cwd, rel string) (ProjectEntry, error) {
 	if !editableLocation(cwd, rel, root) {
 		return ProjectEntry{}, ErrProjectPath
 	}
-	entry, _, err := projectEntry(parent, rel)
+	entry, info, err := projectEntry(parent, rel)
+	// A folder stays manageable: ChangeProjectEntry checks what is done in it.
+	if err == nil && !entry.IsDir && ownfiles.Private(absolutePath(cwd, rel), info) {
+		return ProjectEntry{}, ErrProjectPath
+	}
 	return entry, err
 }
+
+func absolutePath(cwd, rel string) string { return filepath.Join(cwd, filepath.FromSlash(rel)) }
 
 func projectEntry(parent *os.Root, rel string) (ProjectEntry, os.FileInfo, error) {
 	info, err := parent.Lstat(path.Base(rel))
@@ -112,6 +121,9 @@ func ChangeProjectEntry(ctx context.Context, cwd string, action ProjectAction) (
 		if err := checkProjectParent(ctx, root, cwd, parentPath, parentInfo); err != nil {
 			return ProjectEntry{}, err
 		}
+		if ownfiles.Private(absolutePath(cwd, target), nil) {
+			return ProjectEntry{}, ErrProjectPath
+		}
 		if action.Action == "create-folder" {
 			err = parent.Mkdir(action.Name, 0777)
 		} else {
@@ -162,6 +174,15 @@ func ChangeProjectEntry(ctx context.Context, cwd string, action ProjectAction) (
 	defer parentFile.Close()
 	if err := checkProjectParent(ctx, root, cwd, parentPath, parentInfo); err != nil {
 		return ProjectEntry{}, err
+	}
+	if ownfiles.ContainsPrivate(absolutePath(cwd, rel)) {
+		if entry.IsDir {
+			return ProjectEntry{}, ErrProtectedTree
+		}
+		return ProjectEntry{}, ErrProjectPath
+	}
+	if target != "" && ownfiles.Private(absolutePath(cwd, target), nil) {
+		return ProjectEntry{}, ErrProjectPath
 	}
 	latest, err := parent.Lstat(path.Base(rel))
 	if err != nil || !sameFileVersion(info, latest) {

@@ -89,3 +89,50 @@ func TestChangeProjectEntryRefusesProtectedPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestChangeProjectEntryRefusesSignInFiles(t *testing.T) {
+	const agent = ".pi/agent/"
+	home := seedTree(t, ".config/pi-web/env", agent+"mcp.json", agent+"pi-web/machines.json", agent+"settings.json", "notes.txt")
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("PI_CODING_AGENT_DIR", "")
+	revision := func(rel string) string {
+		t.Helper()
+		info, err := os.Lstat(filepath.Join(home, filepath.FromSlash(rel)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fileRevision(nil, info)
+	}
+	for _, tc := range []struct {
+		action ProjectAction
+		want   error
+	}{
+		{ProjectAction{Action: "delete", Path: agent + "mcp.json"}, ErrProjectPath},
+		{ProjectAction{Action: "delete", Path: ".config/pi-web/env"}, ErrProjectPath},
+		{ProjectAction{Action: "rename", Path: agent + "pi-web/machines.json", Name: "x.txt"}, ErrProjectPath},
+		{ProjectAction{Action: "rename", Path: agent + "settings.json", Name: "models.json"}, ErrProjectPath},
+		{ProjectAction{Action: "create-file", Path: ".config/pi-web", Name: "new.txt"}, ErrProjectPath},
+		{ProjectAction{Action: "create-folder", Path: agent + "pi-web", Name: "new"}, ErrProjectPath},
+		{ProjectAction{Action: "rename", Path: ".pi/agent", Name: "moved"}, ErrProtectedTree},
+		{ProjectAction{Action: "rename", Path: ".pi", Name: "moved"}, ErrProtectedTree},
+		{ProjectAction{Action: "rename", Path: ".config", Name: "moved"}, ErrProtectedTree},
+		{ProjectAction{Action: "rename", Path: "notes.txt", Name: "plan.txt"}, nil},
+		{ProjectAction{Action: "create-file", Path: ".pi/agent", Name: "AGENTS.md"}, nil},
+	} {
+		if tc.action.Action == "rename" || tc.action.Action == "delete" {
+			tc.action.Revision = revision(tc.action.Path)
+		}
+		if _, err := ChangeProjectEntry(t.Context(), home, tc.action); !errors.Is(err, tc.want) {
+			t.Errorf("%+v: got %v, want %v", tc.action, err, tc.want)
+		}
+	}
+	for _, rel := range []string{".config/pi-web/env", agent + "mcp.json", agent + "pi-web/machines.json", agent + "settings.json"} {
+		if data, err := os.ReadFile(filepath.Join(home, filepath.FromSlash(rel))); err != nil || string(data) != "x" {
+			t.Errorf("%s = %q, %v", rel, data, err)
+		}
+	}
+	if _, err := ProjectEntryInfo(home, agent+"mcp.json"); !errors.Is(err, ErrProjectPath) {
+		t.Errorf("info of mcp.json: %v", err)
+	}
+}
