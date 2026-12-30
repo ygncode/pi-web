@@ -60,6 +60,7 @@ pi-web/
 │   │   ├── assets.go           # Vite manifest parsing helpers
 │   │   └── json.go             # WriteJSON / WriteJSONError helpers
 │   ├── git/
+│   │   ├── command.go          # The only way pi-web runs git
 │   │   └── git.go              # git branch info, rename, PR URL detection
 │   ├── terminal/               # Shells for the browser, see terminal.md
 │   │   ├── terminal.go         # Manager and Terminal: start, list, end
@@ -596,6 +597,20 @@ Three signals are OR'd together to determine if a session is "running":
 3. **Recent file activity**: JSONL file modtime within 800 ms
 
 Status changes are broadcast as SSE `status-delta` events to `__all__` subscribers. A 1-second sweeper periodically revalidates all known running sessions to clean up stale states.
+
+## Running git
+
+`git.Command` (`internal/git/command.go`) is the only way pi-web runs git, and `TestOnlyCommandRunsGit` fails for another one. A repository's own settings can name programs for git to start, and looking at a project must not start them.
+
+- **Always off:** the file system monitor, hooks, external diff programs, and fetching what a partial clone lacks. Submodules show as a changed commit, not as a diff of their own.
+- **Filters and `textconv`** decide what a diff shows, so the user's own (global and system settings) stay in force. Those of the repository, its worktree and its submodules are replaced by the user's filter of the same name, or by none.
+- **Settings are read in the folder where git then runs**, not in the top folder of its files: `core.worktree` can put those into another repository.
+- **Git LFS** works when it is installed for the user or for the repository with its usual commands. LFS extensions that a repository names turn LFS off for it.
+- A file under a repository's own filter is compared unfiltered, so it can show as changed when it is not.
+- Renaming a branch runs no hooks either.
+- At a time limit git ends with everything it started: it runs itself again for each submodule, and one can lead back to its project.
+- `gh pr view` runs git itself, but only to read settings and remotes.
+- **It needs git 2.26** (2020) for Diff and the list of changes: an older git cannot say which settings are the repository's own. These then fail instead of running something. The branch name still works.
 
 ## Default model
 

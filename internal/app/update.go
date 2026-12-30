@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/process"
 )
 
 // installChannel matches the dist-tag pi-web is published under and the
@@ -37,7 +38,7 @@ func inPlace(cmd *exec.Cmd) *exec.Cmd {
 	cmd.Env = append(os.Environ(), inPlaceUpdateEnv+"=1")
 	// npm runs below pi and holds its output open, so ending pi alone would
 	// neither stop the install nor let runCaptured return.
-	killWithChildren(cmd)
+	process.KillWithChildren(cmd)
 	cmd.WaitDelay = 5 * time.Second
 	return cmd
 }
