@@ -270,6 +270,10 @@ func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 				t.Fatalf("New: %v", err)
 			}
 			defer s.Shutdown()
+			// Activity counts for recentSessionActivityWindow only. The clock stands
+			// still so that a slow computer does not pass it before the check.
+			started := time.Now()
+			s.now = func() time.Time { return started }
 			// The session is already known to the watcher, as in a running server.
 			info, _ := os.Stat(path)
 			s.recordModTime("session.jsonl", info.ModTime(), info.Size())

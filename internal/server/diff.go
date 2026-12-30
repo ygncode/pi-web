@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"pi-web/internal/files"
 	"pi-web/internal/git"
 	"pi-web/internal/sessions"
 )
@@ -61,6 +62,10 @@ func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 	if resolveOrWriteError(w, err) {
 		return
 	}
+	if r.URL.Query().Has("file") {
+		s.writeFileDiff(w, r, cwd)
+		return
+	}
 	diff, truncated, err := git.WorkingTreeDiff(cwd)
 	if err != nil && !errors.Is(err, git.ErrNotRepo) {
 		writeJSONError(w, http.StatusInternalServerError, "git could not compare the files: "+err.Error())
@@ -76,6 +81,33 @@ func (s *Server) handleGitDiff(w http.ResponseWriter, r *http.Request) {
 		response["root"] = root
 	}
 	writeJSON(w, http.StatusOK, response)
+}
+
+// writeFileDiff answers with the diff of one file including its unchanged lines,
+// for unfolding them. The rest of a file that usually holds secrets is not shown.
+func (s *Server) writeFileDiff(w http.ResponseWriter, r *http.Request, cwd string) {
+	w.Header().Set("Cache-Control", "no-store")
+	file, previous := r.URL.Query().Get("file"), r.URL.Query().Get("previous")
+	for _, name := range []string{file, previous} {
+		if name == "" && name != file {
+			continue
+		}
+		if _, err := files.ProjectPath(name); err != nil || name == "." || files.SensitivePath(name) {
+			writeJSONError(w, http.StatusNotFound, "file unavailable")
+			return
+		}
+	}
+	diff, err := git.FileDiff(r.Context(), cwd, file, previous)
+	switch {
+	case errors.Is(err, git.ErrDiffTooLarge):
+		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
+	case errors.Is(err, git.ErrNotRepo):
+		writeJSONError(w, http.StatusNotFound, "file unavailable")
+	case err != nil:
+		writeJSONError(w, http.StatusInternalServerError, "git could not compare the file")
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{"isRepo": true, "diff": diff})
+	}
 }
 
 func (s *Server) listReviewComments(sessionID string) ([]reviewComment, error) {

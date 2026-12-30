@@ -127,7 +127,11 @@ test("selects an explanation model separately from the chat", async ({ page }) =
   await expect(select).toHaveValue("");
   const saved = page.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname === "/api/settings");
   await select.selectOption({ label: "Fast" });
-  expect((await saved).postDataJSON()).toEqual({ settings: { [key]: "test/fast" } });
+  expect((await saved).postDataJSON()).toEqual({
+    settings: { [key]: "test/fast" },
+    // Tells the server which of two changes is the newer one.
+    change: { page: expect.stringMatching(/^page-[0-9a-f]{24}$/), number: expect.any(Number) },
+  });
 });
 
 for (const { name, model } of [
