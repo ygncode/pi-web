@@ -136,7 +136,7 @@ The commands that pi-web prints have its own path (`ownCommand`): its folder is 
 - `open` starts a view of one terminal, `msg` and binary frames carry it, `cancel` ends it. The view is a `terminal.Conn`, as a page's own WebSocket is.
 - Output goes only to a view. A view whose page confirmed nothing for 45 seconds ends. The shell stays.
 - All views together send 20 messages a second, with bursts. The rest waits in the terminal and leaves together.
-- The website's shells end when their browser signs out (`signed-out`) or its sign-in runs out, when the terminal is turned off, when this computer is disconnected or its account blocked, and after 10 minutes without a line. Those of this computer stay.
+- The website's shells end when their browser signs out (`signed-out`) or its sign-in runs out, when the terminal is turned off, when this computer is disconnected or connected anew, also while there is no line, when its account is blocked, and after 10 minutes without a line. Those of this computer stay.
 
 ## The frontend in service mode
 

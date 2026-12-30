@@ -190,10 +190,17 @@ func (c Config) lineURL() string {
 // and files saved shortly after each other can have the same time.
 // It also changes with the choice about terminals.
 func configStamp(path string) string {
+	stamp, _ := readStamp(path)
+	return stamp
+}
+
+// readStamp also returns the choice about terminals that is part of the stamp.
+func readStamp(path string) (stamp string, terminalAllowed bool) {
+	terminalAllowed = TerminalAllowed(path)
 	info, err := os.Stat(path)
 	if err != nil {
-		return ""
+		return "", terminalAllowed
 	}
 	content, err := os.ReadFile(path)
-	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), TerminalAllowed(path))
+	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), terminalAllowed), terminalAllowed
 }

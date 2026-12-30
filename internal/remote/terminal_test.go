@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -516,4 +517,53 @@ func TestMain(m *testing.M) {
 		os.Exit(Command(os.Args[2:], AgentDirs{}, os.Stdin, os.Stdout, os.Stderr))
 	}
 	os.Exit(m.Run())
+}
+
+func TestShellsDoNotGoOverToAnotherWebsite(t *testing.T) {
+	setTiming(t, &configCheck, 20*time.Millisecond)
+	w, machine, line, path := startTerminalLine(t, true)
+	startShell(t, machine, browser)
+	w.server.Listener.Close()
+	_ = line.conn.CloseNow()
+	time.Sleep(200 * time.Millisecond)
+	other := newWebsite(t)
+	if err := SaveConfig(path, testConfig(other.server.URL)); err != nil {
+		t.Fatal(err)
+	}
+	other.accept()
+	if left := machine.List(""); len(left) != 0 {
+		t.Fatalf("the next website found %d shells of the first one", len(left))
+	}
+}
+
+// Off, on while the connection is made, and off again before anybody looked.
+func TestAChoiceThatChangedWhileConnectingIsNotMissed(t *testing.T) {
+	path := ConfigPath(t.TempDir())
+	machine := newFakeMachine(http.NotFoundHandler())
+	machine.SetOn(true)
+	t.Cleanup(machine.Close)
+	w := newWebsite(t)
+	upgrade := w.server.Config.Handler
+	var once sync.Once
+	w.server.Config.Handler = http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		once.Do(func() { _ = allowTerminal(path, true) })
+		upgrade.ServeHTTP(rw, r)
+	})
+	if err := SaveConfig(path, testConfig(w.server.URL)); err != nil {
+		t.Fatal(err)
+	}
+	if err := allowTerminal(path, false); err != nil {
+		t.Fatal(err)
+	}
+	setTiming(t, &configCheck, 500*time.Millisecond)
+	runClient(t, path, machine)
+	w.accept()
+	if err := allowTerminal(path, false); err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(1500 * time.Millisecond); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+		if machine.OnFor(browser) {
+			t.Fatal("the website may open a terminal although it is off")
+		}
+	}
 }

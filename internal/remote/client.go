@@ -115,8 +115,15 @@ func (c *Client) Run(ctx context.Context) {
 		}
 	})
 	defer grace.Stop()
+	last := ""
 	for ctx.Err() == nil {
-		stamp := configStamp(c.configPath)
+		stamp, terminalAllowed := readStamp(c.configPath)
+		if stamp != last {
+			// Turned off, disconnected, or another website or account, also while
+			// there was no line: the shells of before must not go over to it.
+			c.machine.AllowWebsiteTerminals(false)
+			last = stamp
+		}
 		config, err := LoadConfig(c.configPath)
 		if err != nil {
 			if !errors.Is(err, os.ErrNotExist) {
@@ -126,12 +133,8 @@ func (c *Client) Run(ctx context.Context) {
 			c.waitForConfig(ctx, stamp, 0)
 			continue
 		}
-		if !TerminalAllowed(c.configPath) {
-			// Also while the website cannot be reached: its shells end now.
-			c.machine.AllowWebsiteTerminals(false)
-		}
 		started := time.Now()
-		result := c.connectOnce(ctx, config, stamp)
+		result := c.connectOnce(ctx, config, stamp, terminalAllowed)
 		if ctx.Err() != nil {
 			return
 		}
@@ -238,7 +241,7 @@ const (
 
 type result struct{ code int }
 
-func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) result {
+func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, terminalAllowed bool) result {
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	// From here on, so that a disconnect also ends a handshake.
@@ -289,8 +292,6 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string) r
 	}
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
-	// After the stamp was taken: a later change ends this line.
-	terminalAllowed := TerminalAllowed(c.configPath)
 	line.terminal, line.owners = terminalAllowed, c.owners
 	defer line.close()
 
