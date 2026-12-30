@@ -759,7 +759,7 @@ form.settings-row.settings-preview-add {
         flex-wrap: wrap;
         align-items: center;
     }
-    .settings-account .settings-row-label {
+    .settings-account .settings-row:not(.settings-row-stacked) .settings-row-label {
         flex: 1 1 12rem;
     }
 }

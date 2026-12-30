@@ -31,6 +31,15 @@ test("shows who can use this pi-web, without the token or the key", async ({ pag
   await expect(pane).toContainText("Set up for 127.0.0.1:9");
   await expect(pane).toContainText("remote disconnect");
   expect(await page.content()).not.toContain(key);
+  // On a phone the command follows its text without a gap.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const row = pane.locator("[data-this-pi-web-website]");
+  const text = await row.locator(".settings-row-label").boundingBox();
+  const command = await row.locator(".service-command").boundingBox();
+  expect(command!.y - (text!.y + text!.height)).toBeLessThan(24);
+  const hint = await row.locator(".hint").boundingBox();
+  expect(text!.y + text!.height - (hint!.y + hint!.height)).toBeLessThan(4);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
