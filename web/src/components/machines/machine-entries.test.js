@@ -40,7 +40,10 @@ it('opening the menu and pointing at a machine loads its list once, then its ses
   const prepared = prepareMachine(pirc);
   answerList(list());
   await prepared;
-  expect(requested).toEqual(['/m/pirc/api/session-index', '/m/pirc/api/session?id=s&paginate=1']);
+  expect(requested).toEqual([
+    '/m/pirc/api/session-index',
+    '/m/pirc/api/session?id=s&paginate=1&outline=later&images=later',
+  ]);
 });
 
 it('leaves the session to the page once the user has gone there', async () => {

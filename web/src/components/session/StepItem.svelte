@@ -11,6 +11,7 @@
     stepTitle,
   } from '../../session/activity/step-words.js';
   import { stepImages, stepSections } from '../../session/activity/step-sections.js';
+  import { resultImage } from '../../session/render/result-image.js';
   import StepCode from './StepCode.svelte';
 
   let { step, isExpanded = false, showsAll = false, onToggle = () => {} } = $props();
@@ -58,7 +59,7 @@
           {#each stepImages(step) as image, index (index)}
             <img
               class="step-image"
-              src={`data:${image.mimeType || 'image/png'};base64,${image.data}`}
+              use:resultImage={{ image, entryId: step.resultEntryId }}
               alt=""
             />
           {/each}

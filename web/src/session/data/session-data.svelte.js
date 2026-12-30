@@ -22,6 +22,7 @@
 //
 // Outline (long sessions): the server sends only a tail of full `entries` plus
 // an `outline` of stubs (same shape as entries, `stub: true`) for EVERY entry.
+// The outline can arrive after the entries (`isOutlineMissing` until then).
 // `mergedEntries` is the outline with each loaded full entry substituted for its
 // stub; the tree, filters, search, outline count and stats run on it (and fall
 // back to `entries` when there is no outline). The content pane, `byId`,
@@ -79,6 +80,10 @@ export class SessionDataModel {
   from = $state(0);
   truncated = $state(false);
   outline = $state(null);
+  // Where the tail begins that a long session loads by itself after opening.
+  tailFrom = $state(0);
+  // The entry in front of the loaded ones, for as long as no outline tells.
+  precedingId = $state('');
   // Server fingerprint of file entries [0, total): lets a live update fetch
   // only what was appended after them (see session/live/live-incremental.js).
   hash = $state('');
@@ -94,6 +99,8 @@ export class SessionDataModel {
   currentTargetId = $state('');
   filterMode = $state('default');
   searchQuery = $state('');
+
+  isOutlineMissing = $derived(!this.outline && this.from > 0);
 
   // ── derived tree (recompute on entries / outline / labelMap / view changes) ──
   mergedEntries = $derived(mergeOutline(this.outline, this.entries));
@@ -146,24 +153,35 @@ export class SessionDataModel {
       truncated: payload?.truncated,
       outline: payload?.outline,
       hash: payload?.hash,
+      tailFrom: payload?.tailFrom,
+      precedingId: payload?.precedingId,
     });
+  }
+
+  // The entries in front of the loaded ones, as far as stitching needs them.
+  #entriesBefore() {
+    if (this.outline) return this.outline.slice(0, this.from);
+    return this.from > 0 && this.precedingId
+      ? [{ type: 'message', id: this.precedingId, parentId: null }]
+      : [];
   }
 
   // Initial / full load: reset data + view state from a payload-shaped object
   // (as produced by createSessionDataModel or fromPayload's argument).
   load(data) {
     this.outline = Array.isArray(data.outline) ? data.outline : null;
-    const from = Number.isInteger(data.from) ? data.from : 0;
+    this.from = Number.isInteger(data.from) ? data.from : 0;
+    this.tailFrom = Number.isInteger(data.tailFrom) ? data.tailFrom : this.from;
+    this.precedingId = data.precedingId || '';
     this.entries = stitchOrphanRoots(
       Array.isArray(data.entries) ? data.entries : [],
-      this.outline ? this.outline.slice(0, from) : [],
+      this.#entriesBefore(),
     );
     this.header = data.header ?? null;
     this.systemPrompt = data.systemPrompt ?? null;
     this.tools = data.tools ?? null;
     this.renderedTools = data.renderedTools ?? null;
     this.total = Number.isInteger(data.total) ? data.total : this.entries.length;
-    this.from = from;
     this.hash = typeof data.hash === 'string' ? data.hash : '';
     this.truncated = Boolean(data.truncated) || this.from > 0 || this.entries.length < this.total;
     this.urlLeafId = data.urlLeafId ?? null;
@@ -185,6 +203,23 @@ export class SessionDataModel {
     const merged = buildSessionLookups(this.mergedEntries);
     refillMap(this.toolCallMap, merged.toolCallMap);
     refillMap(this.labelMap, merged.labelMap);
+  }
+
+  /** Takes the outline of the file's first entries, up to one that is loaded. */
+  addOutline(outline) {
+    // Everything was loaded meanwhile, perhaps from a rewritten file.
+    if (!this.isOutlineMissing) return;
+    // What arrived since the request is loaded in full, and stands for itself.
+    this.outline = [...outline, ...this.entries.slice(outline.length - this.from)];
+    this.#refillLookups();
+  }
+
+  /** Puts the pictures of a tool result into its entry. */
+  addImages(entryId, content) {
+    const held = this.byId.get(entryId)?.message.content || [];
+    held.forEach((block, index) => {
+      if (block.omitted && content[index]?.data) held[index] = content[index];
+    });
   }
 
   // Outline index (= file index) of the earliest entry on the root→target (and
@@ -234,7 +269,13 @@ export class SessionDataModel {
   // omit them when the file's end hasn't moved (load earlier).
   reconcile(
     entries,
-    { outline = this.outline, from = this.from, total = this.total, hash = this.hash } = {},
+    {
+      outline = this.outline,
+      from = this.from,
+      total = this.total,
+      hash = this.hash,
+      precedingId = this.precedingId,
+    } = {},
   ) {
     if (!Array.isArray(entries)) return;
     this.outline = Array.isArray(outline) ? outline : null;
@@ -242,10 +283,10 @@ export class SessionDataModel {
     this.total = Number.isInteger(total) ? total : from + entries.length;
     this.hash = typeof hash === 'string' ? hash : '';
     this.truncated = from > 0;
-    // Stitch the loaded tail as part of the whole file: the outline holds the
-    // entries before it.
-    const before = this.outline ? this.outline.slice(0, from) : [];
-    this.entries.splice(0, this.entries.length, ...stitchOrphanRoots(entries, before));
+    this.precedingId = precedingId;
+    // Stitch the loaded tail as part of the whole file.
+    const stitched = stitchOrphanRoots(entries, this.#entriesBefore());
+    this.entries.splice(0, this.entries.length, ...stitched);
     this.#refillLookups();
 
     const nodeMap = buildTreeNodeMap(buildTree(this.entries, this.labelMap));

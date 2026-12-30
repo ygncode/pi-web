@@ -2719,6 +2719,13 @@
       padding: 4px 0;
     }
 
+    /* In line with the search field above it. */
+    .outline-loading {
+      padding: 4px 20px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
     .tree-node {
       padding: 0 8px;
       cursor: pointer;

@@ -33,7 +33,7 @@ it('opens the last session on its machine, and loads no other', async () => {
   await openStartSession();
   expect(here()).toBe('/m/pirc/session?id=old%20one.jsonl');
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    '/m/pirc/api/session?id=old%20one.jsonl&paginate=1',
+    '/m/pirc/api/session?id=old%20one.jsonl&paginate=1&outline=later&images=later',
   ]);
   expect(consumeSessionPrefetch('pirc', 'old one.jsonl')).not.toBeNull();
 });
