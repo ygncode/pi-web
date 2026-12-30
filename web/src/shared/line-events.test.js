@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createLineEventSource, isServiceMode } from './line-events.js';
+import { machinesStore } from './machines-store.svelte.js';
 
 class FakeSocket {
   static all = [];
@@ -359,18 +360,36 @@ describe('the busy-time limit', () => {
     FakeSocket.all = [];
   });
 
-  it('says so in words while it lasts', () => {
-    const { dom, LineEventSource } = setup();
+  it('is known while it lasts, and the list is asked for the numbers', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ self: null, machines: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { LineEventSource } = setup();
     const source = new LineEventSource('/m/abc/events?id=s1');
     const socket = FakeSocket.all[0];
     socket.open();
     socket.receive({ t: 'limit', over: true });
-    socket.receive({ t: 'limit', over: true });
-    const notices = dom.window.document.querySelectorAll('#service-limit-notice');
-    expect(notices).toHaveLength(1);
-    expect(notices[0].textContent).toMatch(/busy time/);
+    await vi.waitFor(() => expect(machinesStore.loaded).toBe(true));
+    expect(machinesStore.isOverLimit).toBe(true);
     socket.receive({ t: 'limit', over: false });
-    expect(dom.window.document.getElementById('service-limit-notice')).toBeNull();
+    expect(machinesStore.isOverLimit).toBe(false);
     source.close();
+    vi.unstubAllGlobals();
+  });
+
+  it('does not connect again when the machines are paused', async () => {
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ self: null, machines: [], liveTime: { state: 'paused' } }),
+    );
+    const { LineEventSource } = setup();
+    const source = new LineEventSource('/m/abc/events?id=s1');
+    FakeSocket.all[0].open();
+    vi.useFakeTimers();
+    FakeSocket.all[0].onclose({ code: 4004 });
+    await vi.advanceTimersByTimeAsync(120_000);
+    vi.useRealTimers();
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(machinesStore.liveTime).toEqual({ state: 'paused' });
+    source.close();
+    vi.unstubAllGlobals();
   });
 });

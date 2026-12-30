@@ -11,6 +11,7 @@
 // makes the session load what it missed.
 
 import { t } from './i18n.js';
+import { machinesStore, refreshMachines } from './machines-store.svelte.js';
 import { setWebsiteTerminal } from '../session/terminal/terminal-panel.svelte.js';
 
 const HIDDEN_UNSUB_MS = 60_000;
@@ -110,8 +111,9 @@ class MachineSocket {
       this.setOnline(false);
       for (const source of this.sources) source.lost();
       if (this.sources.size === 0 || this.parked) return;
-      // Signed out: going on would only be refused again.
+      // Signed out, or the machines are paused: going on would only be refused again.
       if (event.code === 4012) return;
+      if (event.code === 4004) return void refreshMachines();
       const delay = Math.min(30_000, 1000 * 2 ** this.retry) * (0.5 + Math.random());
       this.retry += 1;
       this.retryTimer = setTimeout(() => this.connect(), delay);
@@ -127,7 +129,9 @@ class MachineSocket {
       return;
     }
     if (frame.t === 'limit') {
-      showLimitNotice(this.env.documentImpl, !!frame.over);
+      machinesStore.isOverLimit = !!frame.over;
+      // Has the numbers, and how close a pause is.
+      refreshMachines();
       return;
     }
     if (frame.t === 'pages-full') {
@@ -212,10 +216,6 @@ class MachineSocket {
   }
 }
 
-/**
- * The account used up its busy time this month: live text stops, everything
- * else works. Said once per page, in words, and it stays until it is over.
- */
 function showNotice(documentImpl, id, text) {
   if (!documentImpl?.body || documentImpl.getElementById(id)) return;
   const notice = documentImpl.createElement('div');
@@ -223,22 +223,6 @@ function showNotice(documentImpl, id, text) {
   notice.className = 'service-limit-notice';
   notice.setAttribute('role', 'status');
   notice.textContent = text;
-  documentImpl.body.appendChild(notice);
-}
-
-function showLimitNotice(documentImpl, over) {
-  if (!documentImpl?.body) return;
-  let notice = documentImpl.getElementById('service-limit-notice');
-  if (!over) {
-    notice?.remove();
-    return;
-  }
-  if (notice) return;
-  notice = documentImpl.createElement('div');
-  notice.id = 'service-limit-notice';
-  notice.className = 'service-limit-notice';
-  notice.setAttribute('role', 'status');
-  notice.textContent = t('service.limitReached');
   documentImpl.body.appendChild(notice);
 }
 

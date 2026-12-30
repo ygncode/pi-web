@@ -659,6 +659,8 @@ export default {
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
   // ── Settings ──
+  'settings.notSaved': '此项未保存。目前仅在此浏览器中生效。',
+  'settings.tooManyChanges': '此项未保存：今天的更改次数过多。目前仅在此浏览器中生效。请明天再试。',
   'settings.title': '设置',
   'settings.appearance': '外观',
   'settings.theme': '主题',
@@ -1148,8 +1150,19 @@ export default {
     '为了让 pi 能够回答“我有哪些机器？”，每台已连接的电脑都可以向本网站查询您各台电脑的名称以及它们是否在线。它不会获得关于这些电脑的任何其他信息，也无法使用它们。在您确认之前，不会提供任何名称。如果您不希望某台电脑获得这些信息，请先移除该电脑。',
   'service.namesConfirm': '我已了解',
   'service.namesFailed': '未能保存。请重试。',
-  'service.limitReached':
-    '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.liveTimeNearTitle': '本月的实时时长已用掉大部分',
+  'service.liveTimeNear':
+    '已使用 {used} 小时，共 {hours} 小时。用完后，回答将在完成后一次性显示，而不是逐字显示。时长将于 {date} 重新计算。',
+  'service.liveTimeOverTitle': '本月的实时时长已用完',
+  'service.liveTimeOver':
+    '回答现在会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.liveTimePausingTitle': '你的机器即将在此处暂停',
+  'service.liveTimePausing':
+    '已使用 {used} 小时的实时时长。达到 {pause} 小时后，此网站将无法连接你的机器，直到 {date}。pi、会话、定时任务和 pi-web 本身会继续在这些机器上运行。',
+  'service.liveTimePausedTitle': '你的机器已在此处暂停，直到 {date}',
+  'service.liveTimePaused':
+    '这些机器使用的实时时长远超每月 {hours} 小时，因此在那之前此网站无法连接它们。pi、会话、定时任务和 pi-web 本身会继续在这些机器上运行。你仍然可以登录、更改设置和移除机器。',
+  'service.liveTimeOk': '确定',
   'service.pagesFull':
     '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
   'service.updatesTitle': '本网站可以更新您电脑上的 pi-web',

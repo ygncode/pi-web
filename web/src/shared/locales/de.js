@@ -708,6 +708,9 @@ export default {
     'Bilder, die nicht behalten werden konnten: {count}. Hängen Sie sie erneut an.',
 
   // ── Settings ──
+  'settings.notSaved': 'Dies wurde nicht gespeichert. Vorerst verwendet es nur dieser Browser.',
+  'settings.tooManyChanges':
+    'Dies wurde nicht gespeichert: zu viele Änderungen heute. Vorerst verwendet es nur dieser Browser. Versuche es morgen erneut.',
   'settings.title': 'Einstellungen',
   'settings.appearance': 'Erscheinungsbild',
   'settings.theme': 'Design',
@@ -1236,8 +1239,19 @@ export default {
     'Damit pi die Frage „Welche Rechner habe ich?“ beantworten kann, darf jeder verbundene Computer diese Website nach den Namen deiner Computer fragen und danach, ob sie online sind. Mehr erfährt er nicht über sie, und er kann sie nicht verwenden. Bevor du dies bestätigst, werden keine Namen herausgegeben. Wenn du das für einen Computer nicht möchtest, entferne diesen Computer zuerst.',
   'service.namesConfirm': 'Verstanden',
   'service.namesFailed': 'Das wurde nicht gespeichert. Versuche es erneut.',
-  'service.limitReached':
-    'Dieses Konto hat seine aktive Zeit für diesen Monat aufgebraucht. Antworten erscheinen jetzt erst, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
+  'service.liveTimeNearTitle': 'Der Großteil der Live-Zeit dieses Monats ist verbraucht',
+  'service.liveTimeNear':
+    '{used} von {hours} Stunden. Danach werden Antworten erst angezeigt, wenn sie fertig sind, nicht Wort für Wort. Die Stunden beginnen am {date} von Neuem.',
+  'service.liveTimeOverTitle': 'Die Live-Zeit dieses Monats ist aufgebraucht',
+  'service.liveTimeOver':
+    'Antworten werden jetzt erst angezeigt, wenn sie fertig sind, nicht Wort für Wort. Senden, Lesen und Stoppen funktionieren weiterhin.',
+  'service.liveTimePausingTitle': 'Deine Maschinen werden hier bald pausiert',
+  'service.liveTimePausing':
+    '{used} Stunden Live-Zeit sind verbraucht. Bei {pause} Stunden kann diese Website deine Maschinen bis zum {date} nicht erreichen. pi, Sitzungen, Zeitpläne und pi-web selbst laufen dort weiter.',
+  'service.liveTimePausedTitle': 'Deine Maschinen sind hier bis zum {date} pausiert',
+  'service.liveTimePaused':
+    'Sie haben weit mehr Live-Zeit verbraucht als die {hours} Stunden pro Monat, daher kann diese Website sie bis dahin nicht erreichen. pi, Sitzungen, Zeitpläne und pi-web selbst laufen dort weiter. Du kannst dich weiterhin anmelden, Einstellungen ändern und eine Maschine entfernen.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Dieser Rechner ist in zu vielen Tabs oder auf zu vielen Geräten geöffnet. Diese Seite wird nicht mehr aktualisiert; lade sie neu, um ihn hier zu verwenden.',
   'service.updatesTitle': 'Diese Website kann pi-web auf deinen Computern aktualisieren',

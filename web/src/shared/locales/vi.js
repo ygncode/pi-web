@@ -690,6 +690,9 @@ export default {
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
 
   // ── Settings ──
+  'settings.notSaved': 'Thay đổi này chưa được lưu. Hiện chỉ trình duyệt này dùng nó.',
+  'settings.tooManyChanges':
+    'Thay đổi này chưa được lưu: hôm nay có quá nhiều thay đổi. Hiện chỉ trình duyệt này dùng nó. Hãy thử lại vào ngày mai.',
   'settings.title': 'Cài đặt',
   'settings.appearance': 'Giao diện',
   'settings.theme': 'Chủ đề',
@@ -1208,8 +1211,19 @@ export default {
     'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',
   'service.namesConfirm': 'Tôi hiểu',
   'service.namesFailed': 'Chưa lưu được. Hãy thử lại.',
-  'service.limitReached':
-    'Tài khoản này đã dùng hết thời gian bận của tháng này. Giờ đây câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
+  'service.liveTimeNearTitle': 'Đã dùng gần hết thời gian trực tiếp của tháng này',
+  'service.liveTimeNear':
+    '{used} trên {hours} giờ. Sau đó, câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Số giờ được tính lại từ đầu vào {date}.',
+  'service.liveTimeOverTitle': 'Đã dùng hết thời gian trực tiếp của tháng này',
+  'service.liveTimeOver':
+    'Giờ đây câu trả lời hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
+  'service.liveTimePausingTitle': 'Các máy của bạn sắp bị tạm dừng tại đây',
+  'service.liveTimePausing':
+    'Đã dùng {used} giờ thời gian trực tiếp. Khi đạt {pause} giờ, trang web này không thể kết nối tới các máy của bạn cho đến {date}. pi, các phiên, lịch trình và chính pi-web vẫn tiếp tục chạy trên đó.',
+  'service.liveTimePausedTitle': 'Các máy của bạn bị tạm dừng tại đây cho đến {date}',
+  'service.liveTimePaused':
+    'Các máy đã dùng thời gian trực tiếp vượt xa mức {hours} giờ mỗi tháng, nên trang web này không thể kết nối tới chúng cho đến lúc đó. pi, các phiên, lịch trình và chính pi-web vẫn tiếp tục chạy trên đó. Bạn vẫn có thể đăng nhập, thay đổi cài đặt và xóa máy.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
   'service.updatesTitle': 'Trang web này có thể cập nhật pi-web trên các máy tính của bạn',

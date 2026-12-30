@@ -698,6 +698,9 @@ export default {
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
 
   // ── Settings ──
+  'settings.notSaved': '保存されませんでした。今のところ、このブラウザでのみ使用されます。',
+  'settings.tooManyChanges':
+    '保存されませんでした。今日の変更回数が多すぎます。今のところ、このブラウザでのみ使用されます。明日もう一度お試しください。',
   'settings.title': '設定',
   'settings.appearance': '外観',
   'settings.theme': 'テーマ',
@@ -1220,8 +1223,19 @@ export default {
     'pi が「自分のマシンには何がある？」という質問に答えられるように、接続された各コンピューターは、あなたのコンピューターの名前とオンラインかどうかをこのウェブサイトに問い合わせることができます。それ以外の情報は一切取得できず、他のコンピューターを使うこともできません。あなたがこれを確認するまで、名前は一切提供されません。これを望まないコンピューターがある場合は、先にそのコンピューターを削除してください。',
   'service.namesConfirm': '理解しました',
   'service.namesFailed': '保存できませんでした。もう一度お試しください。',
-  'service.limitReached':
-    'このアカウントは今月の稼働時間を使い切りました。回答は逐次表示されず、完了した時点で表示されます。送信、閲覧、停止は引き続き利用できます。',
+  'service.liveTimeNearTitle': '今月のライブ時間の大半を使用しました',
+  'service.liveTimeNear':
+    '{hours} 時間中 {used} 時間を使用しました。上限に達すると、回答は一語ずつではなく、完成してから表示されます。時間は {date} にリセットされます。',
+  'service.liveTimeOverTitle': '今月のライブ時間を使い切りました',
+  'service.liveTimeOver':
+    '回答は一語ずつではなく、完成してから表示されるようになりました。送信、閲覧、停止は引き続き使えます。',
+  'service.liveTimePausingTitle': 'まもなく、ここでのマシンの利用が一時停止されます',
+  'service.liveTimePausing':
+    'ライブ時間を {used} 時間使用しました。{pause} 時間に達すると、{date} までこのウェブサイトからマシンに接続できなくなります。pi、セッション、スケジュール、pi-web 自体は、マシン上で引き続き動作します。',
+  'service.liveTimePausedTitle': 'ここでのマシンの利用は {date} まで一時停止されています',
+  'service.liveTimePaused':
+    'ライブ時間の使用量が月 {hours} 時間を大幅に超えたため、それまでこのウェブサイトからマシンに接続できません。pi、セッション、スケジュール、pi-web 自体は、マシン上で引き続き動作します。サインイン、設定の変更、マシンの削除は引き続き行えます。',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'このマシンを開いているタブまたはデバイスが多すぎます。このページの更新は停止しました。ここで使うには再読み込みしてください。',
   'service.updatesTitle': 'このウェブサイトから、あなたのコンピューターの pi-web を更新できます',

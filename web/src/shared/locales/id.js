@@ -695,6 +695,9 @@ export default {
   'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
 
   // ── Settings ──
+  'settings.notSaved': 'Ini tidak tersimpan. Untuk saat ini hanya browser ini yang menggunakannya.',
+  'settings.tooManyChanges':
+    'Ini tidak tersimpan: terlalu banyak perubahan hari ini. Untuk saat ini hanya browser ini yang menggunakannya. Coba lagi besok.',
   'settings.title': 'Pengaturan',
   'settings.appearance': 'Tampilan',
   'settings.theme': 'Tema',
@@ -1220,8 +1223,19 @@ export default {
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
   'service.namesConfirm': 'Saya mengerti',
   'service.namesFailed': 'Gagal disimpan. Coba lagi.',
-  'service.limitReached':
-    'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
+  'service.liveTimeNearTitle': 'Sebagian besar waktu langsung bulan ini sudah terpakai',
+  'service.liveTimeNear':
+    '{used} dari {hours} jam. Setelah itu, jawaban ditampilkan saat sudah selesai, bukan kata demi kata. Jatah jam dimulai lagi pada {date}.',
+  'service.liveTimeOverTitle': 'Waktu langsung bulan ini sudah habis',
+  'service.liveTimeOver':
+    'Jawaban kini ditampilkan saat sudah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
+  'service.liveTimePausingTitle': 'Mesin Anda akan segera dijeda di sini',
+  'service.liveTimePausing':
+    '{used} jam waktu langsung sudah terpakai. Pada {pause} jam, situs web ini tidak dapat menjangkau mesin Anda hingga {date}. pi, sesi, jadwal, dan pi-web sendiri tetap berjalan di sana.',
+  'service.liveTimePausedTitle': 'Mesin Anda dijeda di sini hingga {date}',
+  'service.liveTimePaused':
+    'Mesin Anda memakai waktu langsung jauh lebih banyak daripada {hours} jam per bulan, sehingga situs web ini tidak dapat menjangkaunya hingga saat itu. pi, sesi, jadwal, dan pi-web sendiri tetap berjalan di sana. Anda masih dapat masuk, mengubah pengaturan, dan menghapus mesin.',
+  'service.liveTimeOk': 'Oke',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
   'service.updatesTitle': 'Situs web ini dapat memperbarui pi-web di komputer Anda',

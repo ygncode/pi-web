@@ -240,6 +240,25 @@ describe('two quick changes', () => {
     expect(more).toEqual([]);
   });
 
+  it.each([
+    [429, { code: 'too_many_changes' }, /too many changes today/],
+    [400, { error: 'x' }, /was not saved/],
+  ])(
+    'one that the server refuses with %i is not sent again, and the page says so',
+    async (status, body, text) => {
+      vi.useFakeTimers();
+      const fetchImpl = vi.fn(async () => Response.json(body, { status }));
+      configureSettingsSync({ fetchImpl });
+      writeSetting(theme, 'nord', { storage: fakeStorage() });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      const notice = document.getElementById('settings-not-saved');
+      expect(notice.textContent).toMatch(text);
+      expect(notice.classList.contains('visible')).toBe(true);
+      notice.remove();
+    },
+  );
+
   it('a failed one that was changed again is not sent again', async () => {
     vi.useFakeTimers();
     const fetchImpl = vi.fn(async () => Response.json({}));

@@ -700,6 +700,9 @@ export default {
     'Imágenes que no se pudieron conservar: {count}. Adjúntalas de nuevo.',
 
   // ── Settings ──
+  'settings.notSaved': 'Esto no se ha guardado. Por ahora solo lo usa este navegador.',
+  'settings.tooManyChanges':
+    'Esto no se ha guardado: demasiados cambios hoy. Por ahora solo lo usa este navegador. Inténtalo de nuevo mañana.',
   'settings.title': 'Ajustes',
   'settings.appearance': 'Apariencia',
   'settings.theme': 'Tema',
@@ -1225,8 +1228,19 @@ export default {
     'Para que pi pueda responder a «¿qué máquinas tengo?», cada ordenador conectado puede pedir a este sitio web los nombres de tus ordenadores y si están en línea. No obtiene nada más sobre ellos y no puede usarlos. Hasta que confirmes esto, no se facilita ningún nombre. Si no lo quieres para un ordenador, elimina antes ese ordenador.',
   'service.namesConfirm': 'Entendido',
   'service.namesFailed': 'No se ha guardado. Inténtalo de nuevo.',
-  'service.limitReached':
-    'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.liveTimeNearTitle': 'Ya se ha usado la mayor parte del tiempo en vivo de este mes',
+  'service.liveTimeNear':
+    '{used} de {hours} horas. Después, las respuestas se muestran cuando están terminadas, no palabra por palabra. Las horas vuelven a empezar el {date}.',
+  'service.liveTimeOverTitle': 'Se ha agotado el tiempo en vivo de este mes',
+  'service.liveTimeOver':
+    'Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.liveTimePausingTitle': 'Tus máquinas se pausarán aquí pronto',
+  'service.liveTimePausing':
+    'Se han usado {used} horas de tiempo en vivo. Al llegar a {pause} horas, este sitio web no podrá conectar con tus máquinas hasta el {date}. pi, las sesiones, las programaciones y el propio pi-web siguen funcionando en ellas.',
+  'service.liveTimePausedTitle': 'Tus máquinas están en pausa aquí hasta el {date}',
+  'service.liveTimePaused':
+    'Han usado mucho más tiempo en vivo que las {hours} horas al mes, así que este sitio web no puede conectar con ellas hasta entonces. pi, las sesiones, las programaciones y el propio pi-web siguen funcionando en ellas. Aún puedes iniciar sesión, cambiar los ajustes y eliminar una máquina.',
+  'service.liveTimeOk': 'Aceptar',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
   'service.updatesTitle': 'Este sitio web puede actualizar pi-web en tus ordenadores',
