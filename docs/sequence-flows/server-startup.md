@@ -240,7 +240,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 |---|---|
 | `pi install`, `pi update` | The extension compares the program with its package at the start of pi (`.pi/extensions/lib/program.ts`). It says when the program is missing or older. In a browser session this is an extension status |
 | `/pi-web install` | Runs the installer. It asks first when that restarts a running pi-web |
-| `/pi-web update`, `/api/update` | Run the installer if `pi install` did not leave the program of the package's version, check it again, and fail otherwise |
+| `/pi-web update` | Runs the installer if `pi install` did not leave the program of the package's version, checks it again, and fails otherwise |
+| `/api/update` | The checked update below. On Windows, and when the user set another `npmCommand` in pi's settings: as `/pi-web update` |
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 
@@ -254,6 +255,19 @@ On macOS the installer unloads the service `com.pi-web` before it replaces the p
 | `curl \| bash`, `irm \| iex`, a git checkout | GitHub's own digest of the file, which every release has | A bad download only: GitHub counts it again for an exchanged file |
 
 Neither helps when the workflow, the tag or the npm package itself is taken over, and nothing checks an installer that is piped from GitHub. Packages up to beta.52 bring their own older installer, which checks nothing.
+
+### The checked update
+
+`/api/update` (`internal/app/checked_update.go`) serves Settings and a hub. It prepares the update in `~/.pi/agent/pi-web/update`, where pi loads nothing:
+
+1. npm plans the update on a copy of pi's `npm/package.json` and `package-lock.json`. The plan names the version and SHA-512 of the package. An older version than the installed program is refused.
+2. `internal/provenance` checks npm's proof for exactly this SHA-512, name and version: built by `.github/workflows/release.yml` of `ygncode/pi-web`, from the tag of this version. It asks npm and Sigstore; without an answer nothing is installed.
+3. npm installs the plan there, without running scripts, and refuses other bytes than planned. A package without `checksums.txt` is refused.
+4. The package's installer puts the program there and checks it with that list.
+
+Then the exchange, which takes seconds: pi's settings entry, the npm files, the package, the program, `pi-web-ctl` and `pi-web-version`. If a step fails, the ones before are undone. A pinned entry changes to `@beta`, or pi would install the old version at its next start. A computer that had only the program, as the website's setup command leaves it, gets the package too.
+
+Not covered: the packages that pi-web's extension depends on have a SHA-512 but no such proof, and a takeover of the GitHub repository or its workflow. Going back restores pi-web's own package, not a dependency that changed with it. A computer that goes off during the exchange can be left half way.
 
 Both updates respect `npm install-scripts deny`. `/api/update` (`runInstall` in `internal/app/update.go`) also refuses when this process does not run from the place the installer writes to: a standalone install would stay old. The extension leaves source builds and standalone installs alone.
 

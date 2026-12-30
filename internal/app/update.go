@@ -67,9 +67,9 @@ func cleanupStaleNPMTemps() {
 	}
 }
 
-// runInstall installs the latest pi-web package via the `pi` CLI, and the program
-// of the same version. It succeeds only if the program is there: npm 12 blocks
-// the package's install script by default, and `pi install` still succeeds.
+// runInstall installs the latest pi-web package and the program of the same
+// version. It succeeds only if the program is there: npm 12 blocks the package's
+// install script by default, and `pi install` still succeeds.
 func runInstall(ctx context.Context) error {
 	program, err := programPath()
 	if err != nil {
@@ -78,9 +78,18 @@ func runInstall(ctx context.Context) error {
 	if !sameFile(startedFrom, program) {
 		return fmt.Errorf("this pi-web runs from %s, but an update installs to %s; update it the way it was installed", startedFrom, program)
 	}
+	checked, err := canCheckUpdates()
+	if err != nil {
+		return err
+	}
+	if checked {
+		return installChecked(ctx, program)
+	}
 	return installProgram(ctx, program)
 }
 
+// installProgram is the update without the checks of installChecked, for where
+// canCheckUpdates is false.
 func installProgram(ctx context.Context, program string) error {
 	cleanupStaleNPMTemps()
 	if err := runCaptured(installCmd(ctx)); err != nil {
