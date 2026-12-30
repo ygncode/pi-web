@@ -1,7 +1,7 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The pi package holds this extension and an installer for the pi-web program.
@@ -32,57 +32,37 @@ export const REPLACED_MESSAGE =
   `pi has both ${PI_WEB} and ${PI_REMOTE}. pi-web has everything of pi-remote, so only pi-web is used. ` +
   `Remove the other one: pi remove npm:${PI_REMOTE}`;
 
-interface PackageEntry {
-  source?: string;
-  autoload?: boolean;
-  extensions?: string[];
-}
-
-/** Where pi has the package of an entry in the settings of baseDir. */
-function entryFolder(source: string, baseDir: string): string {
-  const npm = /^npm:\s*(@?[^@]+)/.exec(source);
-  if (npm) return join(baseDir, "npm", "node_modules", ...npm[1].trim().split("/"));
-  if (/^(git:|git@|https?:|ssh:)/.test(source)) {
-    const repository = /([\w.-]+)(?::\d+)?[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:@[^:]*)?$/.exec(source);
-    return repository ? join(baseDir, "git", ...repository.slice(1)) : "";
-  }
-  return resolve(baseDir, source.replace(/^~(?=\/|$)/, homedir()));
-}
-
-function packageEntries(baseDir: string): PackageEntry[] {
-  try {
-    const settings = readFileSync(join(baseDir, "settings.json"), "utf-8").replace(/^\uFEFF/, "");
-    return JSON.parse(settings).packages.map((entry: string | PackageEntry) =>
-      typeof entry === "string" ? { source: entry } : entry,
-    );
-  } catch {
-    return [];
-  }
-}
-
-/** Whether the user chose which extensions of the package load. */
-const isFiltered = (entry: PackageEntry) => entry?.autoload === false || entry?.extensions !== undefined;
-
 /**
- * Whether this is pi-remote and pi loads pi-web too, which would run everything here
- * twice. pi-remote is the one that steps back: older pi-webs do not know it.
- * Only when it is certain: without both, pi would have nothing of pi-web. So a pi-web that
- * only a project names, with a filter, given with -e or as a plain file does not count.
+ * Registers an extension of this package. pi does not start when two extensions have the
+ * same tool or flag, and it loads pi-remote before the packages of a project. So pi-remote
+ * waits until all are loaded, and leaves it to pi-web when `isThere` finds it. It is
+ * pi-remote that waits, because older pi-webs do not know it. It has no flags: pi wants
+ * them earlier.
  */
-export function isReplacedByPiWeb(packageRoot = PACKAGE_ROOT, cwd = process.cwd()): boolean {
-  if (installedName(packageRoot) !== PI_REMOTE) return false;
-  const agentDir = process.env["PI_CODING_AGENT_DIR"] || join(homedir(), ".pi", "agent");
-  // A project can turn the user's packages off.
-  const isChangedByProject = packageEntries(join(cwd, ".pi")).some(
-    (entry) => isFiltered(entry) && entry.source?.includes("pi-web"),
-  );
-  return !isChangedByProject && packageEntries(agentDir).some((entry) => {
-    try {
-      const folder = entryFolder(entry.source!.trim(), agentDir);
-      return !isFiltered(entry) && JSON.parse(readFileSync(join(folder, "package.json"), "utf-8")).name === PI_WEB;
-    } catch {
-      return false; // not installed, so pi does not load it either
-    }
+export function registerOnce(
+  pi: ExtensionAPI,
+  register: (pi: ExtensionAPI) => void,
+  isThere: () => boolean,
+  whenThere?: (ctx: ExtensionContext) => void,
+  packageRoot = PACKAGE_ROOT,
+): void {
+  if (installedName(packageRoot) !== PI_REMOTE) return register(pi);
+  let isDone = false;
+  pi.on("session_start", async (event, ctx) => {
+    if (isDone) return;
+    isDone = true;
+    if (isThere()) return whenThere?.(ctx);
+    // pi calls handlers that are added now only from the next event on.
+    const starting: ((event: unknown, ctx: ExtensionContext) => unknown)[] = [];
+    register({
+      ...pi,
+      registerFlag: () => {},
+      on: (name: string, handler: (typeof starting)[number]) => {
+        if (name === "session_start") starting.push(handler);
+        return (pi.on as (name: string, handler: unknown) => unknown)(name, handler);
+      },
+    } as unknown as ExtensionAPI);
+    for (const handler of starting) await handler(event, ctx);
   });
 }
 

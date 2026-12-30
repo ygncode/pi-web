@@ -48,9 +48,9 @@ import {
   findProgramGap,
   installProgram,
   isInstallerDenied,
-  isReplacedByPiWeb,
   packageSource,
   packageVersion,
+  registerOnce,
 } from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
 import { registerPreviewTool } from "./lib/preview-tool.ts";
@@ -987,14 +987,18 @@ export function terminalLiveDisabledByEnv(env: NodeJS.ProcessEnv = process.env):
 }
 
 export default function (pi: ExtensionAPI) {
-  if (isReplacedByPiWeb()) {
-    pi.on("session_start", (_event, ctx) => {
+  registerOnce(
+    pi,
+    registerPiWeb,
+    () => pi.getCommands().some(({ name, source }) => name === "pi-web" && source === "extension"),
+    (ctx) => {
       if (ctx.mode === "rpc") ctx.ui.setStatus("pi-remote", REPLACED_MESSAGE);
       else ctx.ui.notify(REPLACED_MESSAGE, "warning");
-    });
-    return;
-  }
+    },
+  );
+}
 
+function registerPiWeb(pi: ExtensionAPI) {
   // Session auto-titling now lives in pi-web itself (see internal/server/
   // auto_title.go), gated by the /settings page, so the extension no longer
   // registers a title tool or input handler.
