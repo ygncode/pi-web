@@ -6,6 +6,8 @@ import { pageMachineId } from './view-machine.svelte.js';
 export const machinesStore = $state({
   self: { name: '' },
   machines: [],
+  // '' until somebody named it (WorkspaceSettings.svelte).
+  workspaceName: '',
   namesNotice: false,
   loaded: false,
   error: '',
@@ -16,9 +18,10 @@ export const addMachineSheet = $state({ open: false });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
-    const { self, machines, namesNotice } = await fetchMachines();
+    const { self, machines, workspace, namesNotice } = await fetchMachines();
     machinesStore.self = self;
     machinesStore.machines = machines;
+    machinesStore.workspaceName = workspace?.name || '';
     machinesStore.namesNotice = namesNotice === true;
     machinesStore.loaded = true;
     machinesStore.error = '';

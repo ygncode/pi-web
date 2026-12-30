@@ -566,6 +566,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
 	mux.HandleFunc("/artifact-preview", s.handleArtifactPreview)
 	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
+	mux.HandleFunc("/api/workspace", s.getPostHandler(s.handleGetWorkspace, s.handleSaveWorkspace))
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
 	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))

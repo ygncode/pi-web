@@ -1052,6 +1052,28 @@ export default {
   'greeting.newYear.message': '愿你新的一年工作顺利，也能好好休息。',
   'greeting.dismissHint': '按任意键或轻点以继续',
 
+  // ── Workspace ──
+  'workspace.title': '工作区',
+  'workspace.name': '名称',
+  'workspace.nameHint': '你的机器和自定义主题都属于此工作区。名称会显示在机器菜单顶部。',
+  'workspace.personal': '个人',
+  'workspace.loadFailed': '无法加载工作区:{error}',
+  'workspace.saveFailed': '名称未保存:{error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': '本月实时时长',
+  'workspace.liveTimeHint':
+    '本网站与你的机器保持通信的时长。用完后,回答将在完成后一次性显示,而不是逐字显示。将于 {date} 重新开始计算。',
+  'workspace.hours': '{used} / {max} 小时',
+  'workspace.record': '记录',
+  'workspace.recordHint': '过去 90 天内你的机器在此处发生的事件,最多显示最新的 100 条。',
+  'workspace.recordEmpty': '暂无记录。',
+  'workspace.recordFailed': '无法加载记录:{error}',
+  'workspace.machineAdded': '已添加 {name}',
+  'workspace.machineRemoved': '已移除 {name}',
+  'workspace.updateAsked': '已请求更新 {name}',
+  'workspace.lineReplaced':
+    '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': '账户',
   'account.email': '邮箱',

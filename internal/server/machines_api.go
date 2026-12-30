@@ -64,8 +64,9 @@ func (s *Server) listMachines(w http.ResponseWriter, r *http.Request) {
 		views[i] = machineView{ID: m.ID, Name: m.Name, URL: m.URL, Status: result.Status, Version: result.Version}
 	}
 	writeJSON(w, 0, map[string]any{
-		"self":     map[string]string{"name": s.machineName(r.Context())},
-		"machines": views,
+		"self":      map[string]string{"name": s.machineName(r.Context())},
+		"machines":  views,
+		"workspace": s.workspaceView(),
 	})
 }
 

@@ -1140,6 +1140,30 @@ export default {
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
+  // ── Workspace ──
+  'workspace.title': 'Espace de travail',
+  'workspace.name': 'Nom',
+  'workspace.nameHint':
+    'Vos machines et vos propres thèmes appartiennent à cet espace de travail. Son nom s’affiche en haut du menu des machines.',
+  'workspace.personal': 'Personnel',
+  'workspace.loadFailed': 'Impossible de charger l’espace de travail : {error}',
+  'workspace.saveFailed': 'Le nom n’a pas été enregistré : {error}',
+  'workspace.of': '{used} sur {max}',
+  'workspace.liveTime': 'Temps en direct ce mois-ci',
+  'workspace.liveTimeHint':
+    'Le temps pendant lequel ce site web a été occupé avec vos machines. Une fois ce temps épuisé, les réponses s’affichent lorsqu’elles sont terminées, et non mot à mot. Le compteur repart à zéro le {date}.',
+  'workspace.hours': '{used} sur {max} heures',
+  'workspace.record': 'Historique',
+  'workspace.recordHint':
+    'Ce qui est arrivé à vos machines ici au cours des 90 derniers jours, avec au maximum les 100 entrées les plus récentes.',
+  'workspace.recordEmpty': 'Rien pour l’instant.',
+  'workspace.recordFailed': 'Impossible de charger l’historique : {error}',
+  'workspace.machineAdded': '{name} a été ajoutée',
+  'workspace.machineRemoved': '{name} a été supprimée',
+  'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
+  'workspace.lineReplaced':
+    '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Compte',
   'account.email': 'E-mail',

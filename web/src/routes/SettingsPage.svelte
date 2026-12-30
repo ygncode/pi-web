@@ -17,6 +17,7 @@
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import ThisPiWebSettings from '../components/settings/ThisPiWebSettings.svelte';
+  import WorkspaceSettings from '../components/settings/WorkspaceSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
@@ -59,6 +60,7 @@
     { id: 'terminal', labelKey: 'terminal.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
+    { id: 'workspace', labelKey: 'workspace.title' },
     { id: 'machines', labelKey: 'machines.title' },
     { id: 'account', labelKey: isServiceMode() ? 'account.title' : 'thisPiWeb.title' },
     { id: 'about', labelKey: 'settings.about' },
@@ -300,6 +302,8 @@
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'workspace'}
+      <WorkspaceSettings onSaved={flashSaved} />
     {:else if activeSection === 'machines'}
       {#if isServiceMode()}
         <ServiceMachines onSaved={flashSaved} />
