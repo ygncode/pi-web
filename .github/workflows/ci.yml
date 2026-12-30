@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, ci-try-base]
     # "labeled" for the label full-ci, see e2e-build.
     types: [opened, synchronize, reopened, labeled]
 
