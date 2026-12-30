@@ -456,6 +456,10 @@ browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's s
 says so. Any other changed file, or a push to `main`, runs all of them. `Test`,
 `Test (Windows)` and `E2E build` always run.
 
+`Test (race detector)` runs `go test -race ./...`, only on pushes to `main`. It
+has a Go cache of its own, because the other jobs compile without `-race`. A race it
+reports is a bug in the code or in the test: there is no retry.
+
 The image tag is read from `@playwright/test` in `e2e/package-lock.json`, so the
 browsers always match the installed Playwright version.
 
