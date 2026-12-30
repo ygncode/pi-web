@@ -27,10 +27,12 @@ import {
   addDraftToComposer,
   hasUnansweredSends,
   holdBackSends,
+  noteArrivedSends,
   openDraft,
   returnDraft,
   sendInTurn,
   startSend,
+  unansweredSends,
 } from './draft-store.js';
 import { setupChatSubmission } from './chat-submit.js';
 import { wasDelivered } from './message-delivery.js';
@@ -359,6 +361,8 @@ export function runChatComposer({
       machineId,
       setStatus,
       setStatusStale: toolbar.setStatusStale,
+      unansweredSends: () => unansweredSends(draftOwner),
+      noteArrivedSends: (asked, arrived) => noteArrivedSends(draftOwner, asked, arrived),
       setModelLabel,
       setThinkingLabel,
       updateContextUsage,

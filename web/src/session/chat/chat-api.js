@@ -52,8 +52,10 @@ export function createChatApi({ machineId } = {}) {
       return postJSON('/api/compact', sessionId, { customInstructions, id }, fetchImpl);
     },
 
-    getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
-      return fetchImpl(urlFor('/api/worker-status', sessionId));
+    // sends: ids of messages without an answer; `arrived` names those the server has.
+    getWorkerStatus(sessionId, { fetchImpl = fetch, sends = [] } = {}) {
+      const ids = sends.map((id) => `&send=${encodeURIComponent(id)}`).join('');
+      return fetchImpl(urlFor('/api/worker-status', sessionId) + ids);
     },
 
     listModels({ fetchImpl = fetch, refresh = false } = {}) {

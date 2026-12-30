@@ -52,6 +52,7 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "id too long")
 		return
 	}
+	defer s.stoppedSends.noteArrived(body.ID)
 	sessionID := resolved.Session.ID
 	// A terminal pi moves the end of the conversation while it runs, so pi-web's
 	// entry would branch the session. A command cannot wait in the queue.

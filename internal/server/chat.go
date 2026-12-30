@@ -69,25 +69,16 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sendID := r.FormValue("sendId")
-	if s.stoppedSends.has(sendID) {
+	// Once it is in line: from then on the status says what becomes of it.
+	defer s.stoppedSends.noteArrived(sendID)
+	sessionID := resolved.Session.ID
+	sessionPath := resolved.Path
+	isAnswered := false
+	if s.stoppedSends.unlessStopped(sendID, func() { isAnswered = s.compactOrQueueInsteadOfChat(w, sessionID, sessionPath, chatReq) }) {
 		writeStoppedSend(w)
 		return
 	}
-	sessionID := resolved.Session.ID
-	sessionPath := resolved.Path
-	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
-		return
-	}
-	if s.runsOutsidePiWeb(sessionID) {
-		s.queueBehindExternalRun(w, sessionID, chatReq)
-		return
-	}
-	if manualCompactionRunning(s.chatSender.Status(sessionID)) {
-		if err := s.queueBehindCompaction(sessionID, chatReq); err != nil {
-			s.writeQueueAddError(w, err)
-			return
-		}
-		writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
+	if isAnswered {
 		return
 	}
 	if chat.IsReloadCommand(chatReq.Message) {
@@ -141,6 +132,25 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
+}
+
+func (s *Server) compactOrQueueInsteadOfChat(w http.ResponseWriter, sessionID, sessionPath string, chatReq chat.Request) (isAnswered bool) {
+	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
+		return true
+	}
+	if s.runsOutsidePiWeb(sessionID) {
+		s.queueBehindExternalRun(w, sessionID, chatReq)
+		return true
+	}
+	if !manualCompactionRunning(s.chatSender.Status(sessionID)) {
+		return false
+	}
+	if err := s.queueBehindCompaction(sessionID, chatReq); err != nil {
+		s.writeQueueAddError(w, err)
+		return true
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
+	return true
 }
 
 // reloadInsteadOfChat answers once the session runs with the new settings.
@@ -407,6 +417,9 @@ type workerStatusResponse struct {
 	External bool `json:"external,omitempty"`
 	// StartError is why the scheduled run this session was created for never started.
 	StartError string `json:"startError,omitempty"`
+	// Arrived are those of the messages in `send` that the server has got, nil when
+	// the page named none.
+	Arrived []string `json:"arrived,omitzero"`
 }
 
 // runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
@@ -457,7 +470,11 @@ func (s *Server) piWebRunsSession(sessionID string) bool {
 func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("id")
 
-	status := workerStatusResponse{WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle}}
+	status := workerStatusResponse{
+		WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle},
+		// Before the state, so that "idle" is from after it arrived.
+		Arrived: s.stoppedSends.arrivedOf(r.URL.Query()["send"]),
+	}
 	// Read once: a run that ends in between would be both running and over.
 	var workerStatus workers.WorkerStatus
 	if s.chatSender != nil {

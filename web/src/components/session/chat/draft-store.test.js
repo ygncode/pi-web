@@ -468,6 +468,20 @@ describe('sends one after the other', () => {
     expect(store.hasUnansweredSends(owner)).toBe(false);
     expect(store.holdBackSends(owner)).toEqual([]);
   });
+
+  it.each([
+    ['the server has it', (id) => [id], false],
+    ['the server does not have it yet', () => [], true],
+    ['an older server cannot say', () => undefined, false],
+  ])('without an answer: %s', async (_, arrivedOf, isUnanswered) => {
+    const store = await openWindow();
+    const sent = answerable();
+    void store.sendInTurn(owner, sent.request);
+    await settle();
+    const [id] = store.unansweredSends(owner);
+    store.noteArrivedSends(owner, [id], arrivedOf(id));
+    expect(store.hasUnansweredSends(owner)).toBe(isUnanswered);
+  });
 });
 
 describe('a message that failed without an answer', () => {

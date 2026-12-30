@@ -90,3 +90,25 @@ test("a /compact that arrives after Stop does not compact", async ({ page, sessi
   await expect(box(page)).toHaveValue("/compact keep the plan");
   await expect(status(page)).toHaveText("idle");
 });
+
+for (const { text, path } of [
+  { text: "!touch ran", path: "/api/bash" },
+  { text: "/compact", path: "/api/compact" },
+]) {
+  test(`a lost answer to ${text} does not leave the page running`, async ({ page, sessionsDir }, testInfo) => {
+    // The server gets it, and the page never hears of it.
+    let arrived = false;
+    await page.route(
+      (url) => url.pathname === path,
+      async (route) => {
+        await route.fetch();
+        arrived = true;
+      },
+    );
+    await open(page, sessionsDir, uniqueSessionName(testInfo, "lost-answer"));
+    await box(page).fill(text);
+    await page.locator("#pi-chat-send").click();
+    await expect.poll(() => arrived).toBe(true);
+    await expect(status(page)).toHaveText("idle", { timeout: 15000 });
+  });
+}

@@ -95,3 +95,39 @@ test("a btw message that arrives after Stop goes back into its box", async ({ pa
   await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: a newer one");
   expect(receivedByPi(sessionsDir, btwId)).toEqual(["a newer one"]);
 });
+
+/** The server gets the message, and the page never hears of it. */
+const loseAnswer = (page: Page) =>
+  page.route(
+    (url) => url.pathname === "/api/chat",
+    async (route) => {
+      await route.fetch();
+    },
+  );
+
+test("a lost answer does not leave the page running", async ({ page, sessionsDir }, testInfo) => {
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "lost-answer"), entries);
+  await loseAnswer(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await page.locator("#pi-chat-message").fill("hello there");
+  await page.locator("#pi-chat-send").click();
+  await expect(page.locator("body")).toContainText("Stub reply: hello there");
+  await expect(page.locator("#pi-chat-status")).toHaveText("idle");
+  expect(receivedByPi(sessionsDir, id)).toEqual(["hello there"]);
+});
+
+test("a lost answer does not leave the btw window running", async ({ page, sessionsDir }, testInfo) => {
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "lost-btw"), entries);
+  await loseAnswer(page);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+  await page.locator("#pi-btw-button").click();
+  await page.locator("#pi-btw-input").fill("hello there");
+  await page.locator("#pi-btw-send").click();
+  await expect(page.locator("#pi-btw-body")).toContainText("Stub reply: hello there");
+  // An "idle" of the first 3 s after sending does not count.
+  await expect(page.locator("#pi-btw-send")).not.toHaveClass(/cancel/, { timeout: 8000 });
+});

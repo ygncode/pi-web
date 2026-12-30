@@ -24,10 +24,12 @@
   import {
     hasUnansweredSends,
     holdBackSends,
+    noteArrivedSends,
     openDraft,
     returnDraft,
     sendInTurn,
     startSend,
+    unansweredSends,
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { createDoubleTapCheck } from './chat/double-tap.js';
@@ -226,10 +228,13 @@
   function refreshStatus() {
     if (!sessionId) return Promise.resolve();
     const id = sessionId;
-    return doFetch('/api/worker-status?id=' + encodeURIComponent(id))
+    const sends = unansweredSends(draftOwner());
+    const ids = sends.map((send) => `&send=${encodeURIComponent(send)}`).join('');
+    return doFetch('/api/worker-status?id=' + encodeURIComponent(id) + ids)
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
         if (!data || id !== sessionId) return;
+        noteArrivedSends(draftOwner(), sends, data.arrived);
         if (data.state === 'running') return setRunning(true);
         const isOver =
           data.state === 'error' ||

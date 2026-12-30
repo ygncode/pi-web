@@ -174,6 +174,7 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 	if r.ContentLength != 0 && !decodeJSONBody(w, r, &body) {
 		return
 	}
+	defer s.stoppedSends.noteArrived(body.ID)
 	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
 		err = s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
 	})
