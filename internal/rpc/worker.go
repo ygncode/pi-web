@@ -30,8 +30,10 @@ type piRPCWorker struct {
 	status      workers.WorkerStatus
 	runActive   bool // between agent_start and agent_settled
 	steering    []string
-	// steersSent are the messages sent during the current run, see asSentLocked.
+	// steersSent are the messages sent during the current run that pi has not said it
+	// queued, queued those it has. See asSentLocked.
 	steersSent []chat.Request
+	queued     []queuedSteer
 	// unanswered and givenUp are messages pi has not answered, see sentPrompt.
 	unanswered           []*sentPrompt
 	givenUp              []*sentPrompt
@@ -271,7 +273,7 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.restoreModelIfLost(ctx)
 	}
 	id := w.nextID()
-	sent := &sentPrompt{request: chat, answered: make(chan struct{}), givenUp: make(chan struct{})}
+	sent := &sentPrompt{id: id, request: chat, answered: make(chan struct{}), givenUp: make(chan struct{})}
 	err := workers.HandOver(ctx, func() error {
 		w.mu.Lock()
 		if isStopped != nil && isStopped() {
@@ -750,6 +752,9 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		ch := w.pending[res.ID]
 		delete(w.pending, res.ID)
 		res.settledRuns = w.settledRuns
+		if dispositionOf(res) == "queued" {
+			w.noteQueuedLocked(res.ID)
+		}
 		w.mu.Unlock()
 		if ch != nil {
 			ch <- res

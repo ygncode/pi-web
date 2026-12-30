@@ -20,6 +20,7 @@ var lateSteersWait = time.Second
 // input hooks, so until the answer the message is not in its queue, and a clear_queue
 // can overtake it.
 type sentPrompt struct {
+	id          string
 	request     chat.Request
 	answer      chan response
 	answered    chan struct{} // closed once disposition is set
@@ -28,6 +29,62 @@ type sentPrompt struct {
 	// stopWhenAnswered has it, not Prompt.
 	givenUp chan struct{}
 	taken   bool // by a Stop
+	// isBack: a clear_queue has taken it out of pi after it was given up.
+	isBack bool
+}
+
+// queuedSteer is a message in pi's queue. Its text there can be another than the user's:
+// input hooks change it, and pi expands templates and skills.
+type queuedSteer struct {
+	text string
+	sent *sentPrompt
+}
+
+// noteQueuedLocked is called when pi answers that it has queued a message. The
+// queue_update just before has it as the newest entry that belongs to no other message.
+func (w *piRPCWorker) noteQueuedLocked(id string) {
+	isIt := func(sent *sentPrompt) bool { return sent.id == id }
+	at := slices.IndexFunc(w.unanswered, isIt)
+	prompts := w.unanswered
+	if at < 0 {
+		at, prompts = slices.IndexFunc(w.givenUp, isIt), w.givenUp
+	}
+	if at < 0 {
+		return
+	}
+	sent := prompts[at]
+	if i := slices.IndexFunc(w.steersSent, func(request chat.Request) bool { return reflect.DeepEqual(request, sent.request) }); i >= 0 {
+		w.steersSent = slices.Delete(slices.Clone(w.steersSent), i, i+1)
+	}
+	older, stillQueued := w.queued, []queuedSteer(nil)
+	text, isFound := "", false
+	for _, entry := range slices.Backward(w.steering) {
+		if i := lastIndex(older, func(steer queuedSteer) bool { return steer.text == entry }); i >= 0 {
+			stillQueued = append(stillQueued, older[i])
+			older = slices.Delete(slices.Clone(older), i, i+1)
+		} else if !isFound {
+			text, isFound = entry, true
+		}
+	}
+	slices.Reverse(stillQueued)
+	w.queued = stillQueued
+	if isFound {
+		w.queued = append(w.queued, queuedSteer{text, sent})
+	}
+}
+
+// takenSteer is a message that clear_queue gave back.
+type takenSteer struct {
+	request chat.Request
+	isOurs  bool // known to be a message of the user, not of an extension
+}
+
+func requestsOf(steers []takenSteer) []chat.Request {
+	requests := make([]chat.Request, len(steers))
+	for i, steer := range steers {
+		requests[i] = steer.request
+	}
+	return requests
 }
 
 // awaitPrompt returns false when a Stop has given up the message.
@@ -141,7 +198,7 @@ func (w *piRPCWorker) TakeSteers() (collect func(workers.SteerKeeper)) {
 		if has("started") {
 			w.abortLate()
 		}
-		keeper.Keep(steers)
+		keeper.Keep(requestsOf(steers))
 		for _, sent := range givenUp {
 			go w.stopWhenAnswered(sent, keeper, keeper.KeepUnsure(sent.request))
 		}
@@ -158,7 +215,8 @@ func (w *piRPCWorker) giveUp(late []*sentPrompt) (givenUp []*sentPrompt) {
 			continue
 		}
 		w.unanswered = slices.DeleteFunc(w.unanswered, func(other *sentPrompt) bool { return other == sent })
-		if !slices.ContainsFunc(w.steersSent, func(steer chat.Request) bool { return reflect.DeepEqual(steer, sent.request) }) {
+		isQueued := slices.ContainsFunc(w.queued, func(steer queuedSteer) bool { return steer.sent == sent })
+		if !isQueued && !slices.ContainsFunc(w.steersSent, func(steer chat.Request) bool { return reflect.DeepEqual(steer, sent.request) }) {
 			w.steersSent = append(w.steersSent, sent.request)
 		}
 		w.givenUp = append(w.givenUp, sent)
@@ -190,13 +248,16 @@ func (w *piRPCWorker) stopWhenAnswered(sent *sentPrompt, keeper workers.SteerKee
 	newest := slices.Clone(w.unanswered)
 	w.mu.Unlock()
 
-	var newer []chat.Request
+	var newer []takenSteer
 	switch {
 	case res.Success && disposition == "queued":
-		var isCleared bool
-		newer, isCleared = w.clearQueue()()
+		newer, _ = w.clearQueue()()
 		forget()
-		if isCleared {
+		w.mu.Lock()
+		isBack := sent.isBack
+		w.mu.Unlock()
+		// Otherwise pi may have used it already, so the warning stays.
+		if isBack {
 			settle(false)
 		}
 	case res.Success && disposition == "started":
@@ -216,9 +277,14 @@ func (w *piRPCWorker) stopWhenAnswered(sent *sentPrompt, keeper workers.SteerKee
 			settle(false) // refused
 		}
 	}
-	for i, request := range newer {
-		if err := w.prompt(context.Background(), request, func() bool { return w.stops != stops }); err != nil {
-			keeper.Keep(newer[i:])
+	for i, steer := range newer {
+		// Sending what nobody knows could run a stopped message after all.
+		if !steer.isOurs {
+			keeper.Keep([]chat.Request{steer.request})
+			continue
+		}
+		if err := w.prompt(context.Background(), steer.request, func() bool { return w.stops != stops }); err != nil {
+			keeper.Keep(requestsOf(newer[i:]))
 			return
 		}
 	}
@@ -244,13 +310,13 @@ func (w *piRPCWorker) abortLate() {
 
 // clearQueue leaves out what the user has back already. isCleared is false for a pi
 // before 0.84.4, which keeps its messages, and one that died.
-func (w *piRPCWorker) clearQueue() (wait func() (requests []chat.Request, isCleared bool)) {
+func (w *piRPCWorker) clearQueue() (wait func() (steers []takenSteer, isCleared bool)) {
 	id := w.nextID()
 	answer, err := w.begin(id, BuildClearQueueCommand(id))
 	if err != nil {
-		return func() ([]chat.Request, bool) { return nil, false }
+		return func() ([]takenSteer, bool) { return nil, false }
 	}
-	return func() ([]chat.Request, bool) {
+	return func() ([]takenSteer, bool) {
 		// Without a limit: an answer nobody waits for would be lost. A pi that dies
 		// ends it.
 		res, err := w.await(context.Background(), id, answer)
@@ -264,39 +330,53 @@ func (w *piRPCWorker) clearQueue() (wait func() (requests []chat.Request, isClea
 		_ = json.Unmarshal(res.Data, &queue)
 		w.mu.Lock()
 		defer w.mu.Unlock()
-		requests := append(w.asSentLocked(queue.Steering), w.asSentLocked(queue.FollowUp)...)
-		for _, sent := range w.givenUp {
-			if i := slices.IndexFunc(requests, func(request chat.Request) bool { return reflect.DeepEqual(request, sent.request) }); i >= 0 {
-				requests = slices.Delete(requests, i, i+1)
-			}
-		}
-		return requests, true
+		return append(w.asSentLocked(queue.Steering), w.asSentLocked(queue.FollowUp)...), true
 	}
 }
 
-// asSentLocked finds what the user sent for the messages pi gives back: it has expanded
-// templates and skills in them, and leaves the images out. The search starts at the
-// newest, because pi has used up the front of its list.
-func (w *piRPCWorker) asSentLocked(waiting []string) []chat.Request {
-	requests := make([]chat.Request, len(waiting))
-	for i := len(waiting) - 1; i >= 0; i-- {
-		requests[i] = chat.Request{Message: waiting[i]}
-		at := lastIndex(w.steersSent, func(message string) bool { return message == waiting[i] })
+// asSentLocked finds what the user sent for the messages pi gives back, with its images,
+// and leaves out the given-up ones. The search starts at the newest, because pi has used
+// up the front of its list.
+func (w *piRPCWorker) asSentLocked(waiting []string) []takenSteer {
+	var steers []takenSteer
+	for _, text := range slices.Backward(waiting) {
+		if at := lastIndex(w.queued, func(steer queuedSteer) bool { return steer.text == text }); at >= 0 {
+			sent := w.queued[at].sent
+			w.queued = slices.Delete(slices.Clone(w.queued), at, at+1)
+			if slices.Contains(w.givenUp, sent) {
+				sent.isBack = true
+				continue
+			}
+			steers = append(steers, takenSteer{sent.request, true})
+			continue
+		}
+		// A pi that does not say what it has queued.
+		steer := takenSteer{request: chat.Request{Message: text}}
+		at := lastIndex(w.steersSent, func(request chat.Request) bool { return request.Message == text })
+		steer.isOurs = at >= 0
 		if at < 0 {
-			at = lastIndex(w.steersSent, func(message string) bool { return strings.HasPrefix(message, "/") })
+			at = lastIndex(w.steersSent, func(request chat.Request) bool { return strings.HasPrefix(request.Message, "/") })
 		}
 		// Anything else was put there by an extension.
 		if at >= 0 {
-			requests[i] = w.steersSent[at]
+			steer.request = w.steersSent[at]
 			w.steersSent = slices.Delete(slices.Clone(w.steersSent), at, at+1)
 		}
+		if i := slices.IndexFunc(w.givenUp, func(sent *sentPrompt) bool {
+			return !sent.isBack && reflect.DeepEqual(steer.request, sent.request)
+		}); at >= 0 && i >= 0 {
+			w.givenUp[i].isBack = true
+			continue
+		}
+		steers = append(steers, steer)
 	}
-	return requests
+	slices.Reverse(steers)
+	return steers
 }
 
-func lastIndex(requests []chat.Request, matches func(message string) bool) int {
-	for i := len(requests) - 1; i >= 0; i-- {
-		if matches(requests[i].Message) {
+func lastIndex[T any](list []T, matches func(T) bool) int {
+	for i, item := range slices.Backward(list) {
+		if matches(item) {
 			return i
 		}
 	}
