@@ -56,6 +56,14 @@ export const KEY_ACTIONS = [
   { id: 'toggle-tools', category: 'toggles', combo: 'o', plain: true },
   { id: 'toggle-tool-outputs', category: 'toggles', combo: 'p', plain: true },
 
+  // Diff window. It handles these before the navigation keys above, which use the
+  // same letters for the chat behind it.
+  { id: 'diff-next-change', category: 'diff', combo: 'n', literalKey: true },
+  { id: 'diff-previous-change', category: 'diff', combo: 'p', literalKey: true },
+  { id: 'diff-next-file', category: 'diff', combo: 'j', literalKey: true },
+  { id: 'diff-previous-file', category: 'diff', combo: 'k', literalKey: true },
+  { id: 'diff-toggle-seen', category: 'diff', combo: 's', literalKey: true },
+
   // Composer
   { id: 'cycle-thinking-level', category: 'composer', combo: 'shift+tab' },
   { id: 'open-model-selector', category: 'composer', combo: 'ctrl+i' },

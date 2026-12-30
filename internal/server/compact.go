@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
-	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -159,7 +158,7 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}

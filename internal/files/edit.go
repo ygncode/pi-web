@@ -30,9 +30,11 @@ func editablePath(rel string) bool {
 		return false
 	}
 	if runtime.GOOS == "windows" {
-		// Do not accept alternate spellings for a credential name or .git.
+		// The Windows API and os.Root can normalize trailing dots or spaces
+		// differently. Short names, including a short Temp directory, are
+		// checked against the real names by editableLocation instead.
 		for part := range strings.SplitSeq(rel, "/") {
-			if strings.Contains(part, "~") || strings.TrimRight(part, ". ") != part {
+			if strings.TrimRight(part, ". ") != part {
 				return false
 			}
 		}
@@ -133,7 +135,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	if err != nil {
 		return Preview{}, err
 	}
-	current, info, err := readProjectFile(dir, rel)
+	current, err := readProjectFile(dir, rel)
 	if err != nil {
 		return Preview{}, err
 	}
@@ -147,8 +149,9 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 		return Preview{}, ErrFileChanged
 	}
 	if current.Content == string(data) {
-		return current, nil
+		return current.Preview, nil
 	}
+	info := current.info
 
 	temp := editTempPrefix + rand.Text()
 	out, err := dir.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
@@ -163,7 +166,7 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	}()
 	_, err = out.Write(data)
 	if err == nil {
-		err = out.Chmod(info.Mode().Perm())
+		err = preserveEditFile(out, current.identity, info.Mode().Perm())
 	}
 	if err == nil {
 		err = out.Sync()
@@ -185,8 +188,8 @@ func SaveProjectFile(ctx context.Context, cwd, rel, revision string, data []byte
 	if err != nil || !os.SameFile(dirInfo, checkedInfo) {
 		return Preview{}, ErrFileChanged
 	}
-	latest, latestInfo, err := readProjectFile(checkedDir, rel)
-	if err != nil || latest.Revision != revision || !sameFileVersion(info, latestInfo) {
+	latest, err := readProjectFile(checkedDir, rel)
+	if err != nil || latest.Revision != revision || latest.identity != current.identity || !sameFileVersion(info, latest.info) {
 		return Preview{}, ErrFileChanged
 	}
 	stagedOnDisk, err := checkedDir.Lstat(temp)

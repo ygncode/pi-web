@@ -11,7 +11,7 @@ import (
 )
 
 func TestSaveProjectFileChecksRevision(t *testing.T) {
-	cwd := seedTree(t, "notes.txt")
+	cwd := filepath.Join(seedTree(t, "project~1/notes.txt"), "project~1")
 	full := filepath.Join(cwd, "notes.txt")
 	if err := os.Chmod(full, 0750); err != nil {
 		t.Fatal(err)
@@ -70,6 +70,33 @@ func TestSaveProjectFileRefusesUnsafePathsAndText(t *testing.T) {
 				t.Fatalf("got %v, want %v", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestSaveProjectFileDoesNotBreakHardLinks(t *testing.T) {
+	cwd := seedTree(t, "notes.txt")
+	file := filepath.Join(cwd, "notes.txt")
+	base, err := PreviewFile(cwd, "notes.txt")
+	if err != nil || base.Revision == "" {
+		t.Fatalf("preview = %+v, %v", base, err)
+	}
+	link := filepath.Join(cwd, "second.txt")
+	if err := os.Link(file, link); err != nil {
+		t.Skipf("hard links unavailable: %v", err)
+	}
+	if preview, err := PreviewFile(cwd, "notes.txt"); err != nil || preview.Kind != "text" || preview.Revision != "" {
+		t.Fatalf("linked preview = %+v, %v", preview, err)
+	}
+	if _, err := SaveProjectFile(t.Context(), cwd, "notes.txt", base.Revision, []byte("draft")); !errors.Is(err, ErrNotEditable) {
+		t.Fatalf("linked save = %v", err)
+	}
+	first, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := os.Stat(link)
+	if err != nil || !os.SameFile(first, second) {
+		t.Fatalf("the original link was cut: %v", err)
 	}
 }
 

@@ -12,7 +12,6 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
-	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -45,7 +44,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -197,7 +196,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -332,7 +331,7 @@ func (s *Server) handleDismissExtensionStatus(w http.ResponseWriter, r *http.Req
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -361,7 +360,7 @@ func (s *Server) handleCommands(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -408,7 +407,7 @@ func (s *Server) handleSetModel(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -435,7 +434,7 @@ func (s *Server) handleSetThinkingLevel(w http.ResponseWriter, r *http.Request) 
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
