@@ -68,7 +68,8 @@ the app has none. Sessions of other machines have no Preview.
 - The panel asks for the list every 3 seconds while it shows, because apps start and stop
   without telling pi-web. An app counts as stopped only
   after two answers in a row, because one that comes back is loaded again. A `previews` event on
-  the `__all__` stream tells other pages that the list changed.
+  the `__all__` stream tells other pages that the list changed. A page also asks each
+  time that stream opens, because it hears nothing before that.
 - "Ask pi to start it" only fills the message box.
 
 **The keyboard stays with the user.** An app can call `focus()` at any time, for example

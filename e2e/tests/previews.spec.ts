@@ -405,6 +405,14 @@ test.describe("previews of running apps", () => {
     await expect(button).toHaveCount(0);
     await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
     await expect(button).toBeVisible();
+    // It comes after the page has scrolled to the end, and must not end up below it.
+    await expect
+      .poll(async () => {
+        const box = (await button.boundingBox())!;
+        const content = (await page.locator("#content").boundingBox())!;
+        return box.y + box.height <= content.y + content.height;
+      })
+      .toBe(true);
 
     const mobile = await isMobileLayout(page);
     const place = mobile
