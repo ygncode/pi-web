@@ -153,11 +153,15 @@ pi install npm:@ygncode/pi-web@beta
 - **Use the computer's own terminal or ssh,** not a terminal or session of pi-web. There the update would stop itself halfway. If that happened, run the command again in a normal terminal.
 - **If the second line still shows the old version,** npm 12 did not run the installer. Start pi in a terminal and type `/pi-web install`.
 - **From beta.55 on,** you can use the update button in that computer's own pi-web instead. With an older version, pi-web can stay off after that button. On Linux, `systemctl --user start pi-remote-control.service` starts it again.
-- **If you ran the setup command with `PI_CODING_AGENT_DIR`,** the program is in the `bin` folder of that folder. Set the variable again and use this command, or you get a second pi-web:
+- **If you ran the setup command with `PI_CODING_AGENT_DIR`,** the program is in the `bin` folder of that folder. Set the variable again and use these commands instead, or you get a second pi-web:
 
 ```bash
-PI_WEB_INSTALL_DIR="$PI_CODING_AGENT_DIR/bin" pi install npm:@ygncode/pi-web@beta
+export PI_WEB_INSTALL_DIR="$PI_CODING_AGENT_DIR/bin"
+pi install npm:@ygncode/pi-web@beta
+"$PI_CODING_AGENT_DIR/bin/pi-web" -version
 ```
+
+If that still shows the old version, start pi in the same terminal and type `/pi-web install`. Without `PI_WEB_INSTALL_DIR` it finds nothing to install.
 
 Nobody has tried this first update on a Mac yet.
 
