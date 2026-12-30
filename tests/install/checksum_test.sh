@@ -87,6 +87,33 @@ SHIM
   rm -rf "$dir"
 }
 
+# On macOS an unloaded service stays stopped until the next login.
+run_macos_refused_case() {
+  local dir
+  dir="$(mktemp -d)"
+  mkdir -p "$dir/bin" "$dir/shim" "$dir/package" "$dir/Library/LaunchAgents"
+  cp "$REPO_ROOT/install.sh" "$dir/package/"
+  echo "$WRONG  pi-web-darwin-arm64" > "$dir/package/checksums.txt"
+  printf '#!/bin/sh\n[ "$1" = "-m" ] && echo arm64 || echo Darwin\n' > "$dir/shim/uname"
+  printf '#!/usr/bin/env bash\nwhile [[ $# -gt 0 ]]; do [[ "$1" == -o ]] && echo changed > "$2"; shift; done\n' > "$dir/shim/curl"
+  printf '#!/bin/sh\necho "$0 $*" >> "%s"\n' "$dir/calls.log" | tee "$dir/shim/launchctl" > "$dir/shim/pkill"
+  printf '#!/bin/sh\necho v0.0.0\n' > "$dir/bin/pi-web"
+  chmod +x "$dir/shim"/* "$dir/bin/pi-web"
+  echo "the service" > "$dir/Library/LaunchAgents/com.pi-web.plist"
+
+  if env -i "HOME=$dir" "PI_WEB_INSTALL_DIR=$dir/bin" "PATH=$dir/shim:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$dir/package/install.sh" </dev/null > "$dir/out.log" 2>&1; then
+    fail "[macos] reported success:"$'\n'"$(cat "$dir/out.log")"
+  fi
+  grep -q "checksum is wrong" "$dir/out.log" || fail "[macos] failed for another reason:"$'\n'"$(cat "$dir/out.log")"
+  [[ ! -e "$dir/calls.log" ]] || fail "[macos] the service was touched:"$'\n'"$(cat "$dir/calls.log")"
+  [[ "$("$dir/bin/pi-web")" == v0.0.0 ]] || fail "[macos] the installed program was changed"
+  [[ "$(cat "$dir/Library/LaunchAgents/com.pi-web.plist")" == "the service" ]] || fail "[macos] the service file was changed"
+  echo "ok: macos, changed download"
+  rm -rf "$dir"
+}
+
 RIGHT="$(sum_of "$NEW")"
 run_case "package" installed "$NEW" "$RIGHT" offline
 run_case "package, changed download" refused "$CHANGED" "$RIGHT" "$RIGHT"
@@ -99,4 +126,5 @@ run_case "standalone" installed "$NEW" standalone "$RIGHT"
 run_case "standalone, changed download" refused "$CHANGED" standalone "$RIGHT"
 run_case "standalone, release without a checksum" refused "$NEW" standalone none
 run_case "standalone, checksum not reachable" refused "$NEW" standalone offline
+run_macos_refused_case
 echo "PASS: checksums"

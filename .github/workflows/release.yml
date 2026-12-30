@@ -94,9 +94,35 @@ jobs:
           name: pi-web-${{ matrix.goos }}-${{ matrix.goarch }}
           path: pi-web-${{ matrix.goos }}-${{ matrix.goarch }}*
 
+  # The same as in the npm job, before anything is public.
+  package:
+    name: Check the npm package
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Write their checksums into the package
+        run: scripts/write-checksums.sh "$RUNNER_TEMP/programs"
+
   release:
     name: Create GitHub Release
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
@@ -140,7 +166,7 @@ jobs:
           fi
 
       # The installer in the package checks the program it downloads with these.
-      # From the build, not from the release, which can be changed.
+      # From the build, not from the release, which can be changed later.
       - name: Download the built programs
         uses: actions/download-artifact@v8
         with:
@@ -149,11 +175,9 @@ jobs:
           merge-multiple: true
 
       - name: Write their checksums into the package
-        run: |
-          (cd "$RUNNER_TEMP/programs" && sha256sum pi-web-*) > checksums.txt
-          cat checksums.txt
-          test "$(wc -l < checksums.txt)" -eq 6
-          npm pack --dry-run --ignore-scripts --json | grep -q '"checksums.txt"'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/write-checksums.sh "$RUNNER_TEMP/programs" "$GITHUB_REF_NAME"
 
       - name: Publish to npm
         run: |
