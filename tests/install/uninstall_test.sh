@@ -80,11 +80,14 @@ for os in Linux Darwin; do
   # As /pi-web uninstall runs it.
   setup "$package_binary"
   touch "$standalone_binary"
+  scope="$home/.pi/agent/npm/node_modules/@ygncode"
+  mkdir -p "$scope"/{.pi-web-a,.pi-remote-b,pi-remote}
   run npm_package_name=@ygncode/pi-web
   [[ ! -e "$package_binary" && ! -e "$service" ]] || fail "[$os] the package's pi-web is still there"
   called "$stop" || fail "[$os] the service was not stopped"
   called "pkill -f ^$package_binary( |\$)" || fail "[$os] pkill is not limited to the program"
   [[ -e "$standalone_binary" ]] || fail "[$os] removed the other pi-web"
+  [[ "$(ls -A "$scope")" == pi-remote ]] || fail "[$os] left npm's temporary folders, or removed a package"
   [[ -e "$home/.pi/agent/pi-web.sqlite" && -e "$home/.config/pi-web/env" ]] || fail "[$os] removed the user's data"
 
   # The service starts another pi-web: that one stays.

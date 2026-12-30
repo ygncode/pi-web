@@ -132,7 +132,8 @@ if ((Test-Path $stateDir) -and -not (Get-ChildItem $stateDir)) {
 }
 
 # Clean up stale npm temp dirs
-$temps = @(Get-Item (Join-Path $HOME '.pi\agent\npm\node_modules\@ygncode\.pi-web-*') -ErrorAction SilentlyContinue)
+$scope = Join-Path $HOME '.pi\agent\npm\node_modules\@ygncode'
+$temps = @(Get-Item (Join-Path $scope '.pi-web-*'), (Join-Path $scope '.pi-remote-*') -ErrorAction SilentlyContinue)
 foreach ($t in $temps) { Remove-Item $t.FullName -Recurse -Force -ErrorAction SilentlyContinue }
 if ($temps.Count -gt 0) { Info "Cleaned up $($temps.Count) stale npm temp dir(s)" }
 
