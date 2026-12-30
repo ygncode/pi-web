@@ -65,14 +65,82 @@ func recoverExchanges(version string, claimWait time.Duration) (restart bool, er
 	return false, nil
 }
 
-func recoverExchange(dir, version string, claimWait time.Duration) (wentBack, resolved bool, err error) {
+// settleUpdates puts in order what an update or "package add" left that nobody works on
+// any more, before another one begins. Else a later start would take it for unfinished
+// and go back behind the newer one. It fails while something is still going on. own is
+// the folder of the caller.
+func settleUpdates(own string) error {
+	for _, dir := range recoveryFolders() {
+		if dir == own || fileExists(filepath.Join(dir, keptName)) {
+			continue // no start touches the latter either
+		}
+		if err := settleUpdate(dir); err != nil {
+			return err
+		}
+		if fileExists(dir) && !needsPerson(dir) {
+			return fmt.Errorf("an earlier update could not be put in order; see %s", dir)
+		}
+	}
+	return nil
+}
+
+func settleUpdate(dir string) error {
+	claim, err := claimFolder(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if claim == nil {
+		return fmt.Errorf("another update is going on, see %s; try again in some minutes", dir)
+	}
+	record, err := readRecord(dir)
+	if err != nil {
+		claim.Close()
+		return nil // see needsPerson
+	}
+	isWatched := fileExists(filepath.Join(dir, planName))
+	switch {
+	case record.Phase == phaseFinal, record.Phase == phaseCommitted && !isWatched && record.isComplete(dir):
+		err = record.finish(dir)
+	case record.Phase == phaseCommitted && !isWatched:
+		err = keep(dir, fmt.Errorf("something else changed pi-web since the update to %s. The version from before is kept in %s", record.To, dir))
+	case isWatched || record.From != record.To:
+		// The running pi-web can belong to either version.
+		err = fmt.Errorf("the update to %s is not finished; restart pi-web first. Its files are in %s", record.To, dir)
+	default:
+		claim.Close()
+		// Always an error, of what was interrupted. The folder tells whether that is over.
+		if _, _, err := recoverExchange(dir, record.To, 0); fileExists(dir) {
+			return err
+		}
+		return nil
+	}
+	claim.Close()
+	return err
+}
+
+// needsPerson is whether pi-web leaves a recovery folder alone for good.
+func needsPerson(dir string) bool {
+	if isLocked(filepath.Join(dir, claimName)) {
+		return false // somebody works on it, and may have no record yet
+	}
 	if fileExists(filepath.Join(dir, keptName)) {
+		return true
+	}
+	// Of a pi-web without records, or damaged. It can have the only old copy.
+	_, err := readRecord(dir)
+	return err != nil && fileExists(dir)
+}
+
+func recoverExchange(dir, version string, claimWait time.Duration) (wentBack, resolved bool, err error) {
+	if needsPerson(dir) {
 		return false, false, nil
 	}
 	record, err := readRecord(dir)
 	if err != nil {
-		// Of a pi-web without records, or damaged. It can have the only old copy.
-		return false, false, nil
+		return false, errors.Is(err, fs.ErrNotExist), nil
 	}
 	if record.Phase == phaseCommitted {
 		// finishCommitted does the rest, once this version serves.

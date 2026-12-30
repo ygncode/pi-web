@@ -230,7 +230,7 @@ func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 
 func (b updateBox) prepare(t *testing.T) *preparedUpdate {
 	t.Helper()
-	update, err := prepareUpdate(t.Context(), b.program)
+	update, err := prepareUpdate(t.Context(), b.program, "")
 	if err != nil {
 		t.Fatal(err)
 	}
