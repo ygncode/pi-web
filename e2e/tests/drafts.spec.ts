@@ -933,15 +933,15 @@ test.describe("in one browser", () => {
     const { sessionId } = await (
       await page.request.get(`${baseURL}/api/btw?parent=${id}`)
     ).json();
-    await page.request.post(`${baseURL}/api/chat?id=${sessionId}`, {
-      multipart: { message: "still precious" },
-    });
+    for (const message of ["still precious", "and this after it"]) {
+      await page.request.post(`${baseURL}/api/chat?id=${sessionId}`, { multipart: { message } });
+    }
     await loseStopAnswer(page);
     await page.locator("#pi-btw-send").press("Enter");
-    await expect(input).toHaveValue("still precious");
+    await expect(input).toHaveValue(/^still precious\s+and this after it$/);
     await expect.poll(() => queued(page, baseURL!, sessionId)).toEqual([]);
     await page.reload();
-    await expect(input).toHaveValue("still precious");
+    await expect(input).toHaveValue(/^still precious\s+and this after it$/);
   });
 
   test("a connection that breaks does not bring back what arrived", async ({
