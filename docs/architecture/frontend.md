@@ -37,7 +37,7 @@ Browser routes served by the SPA shell:
 - `/schedules` → `web/src/routes/SchedulesPage.svelte`, which renders `components/schedules/SchedulesPanel.svelte`; so does Settings → Schedules
 - `/settings` → `web/src/routes/SettingsPage.svelte`; `?section=<id>` opens a section, e.g. `appearance`, `defaultModel`, `schedules` or `machineOptions`
 
-An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered token prompt (`internal/ui/auth_page.go` + `internal/ui/embedded/auth.html`) before the SPA ever loads.
+An unrecognized browser path renders `NotFoundPage.svelte`. There is **no SPA login route**: when `PI_WEB_TOKEN` is set and a request is unauthenticated, the auth middleware replies with the standalone Go-rendered [sign-in page](../dev/templates-vs-web.md#the-sign-in-page) before the SPA ever loads.
 
 The same pages exist under `/m/<id>/…`, where they use another machine; moving between them is ordinary in-app navigation. Machine-owned requests go through `apiUrl()` and page links through `pageUrl()` from `web/src/shared/machine.js`; see [machines.md](machines.md#frontend). With machines added, the sidebar, Manage Projects and ⌘K can list all of them at once; see [All machines](machines.md#all-machines). Settings and Schedules always cover every machine; see [Settings and schedules](machines.md#settings-and-schedules).
 

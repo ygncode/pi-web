@@ -1112,6 +1112,59 @@ export default {
   'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
   'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Đăng nhập',
+  'signIn.token.lead': 'Để xem token, gõ {command} trong pi trên máy tính đang chạy pi-web.',
+  'signIn.token.label': 'Token truy cập',
+  'signIn.token.wrong': 'Token truy cập không hợp lệ.',
+  'signIn.token.submit': 'Tiếp tục',
+  'signIn.email.title': 'Đăng nhập',
+  'signIn.email.lead':
+    'Dùng pi trên các máy tính của bạn từ bất kỳ trình duyệt nào. Đăng nhập bằng mã gửi qua email, không cần mật khẩu.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Gửi mã',
+  'signIn.email.sending': 'Đang gửi…',
+  'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
+  'signIn.email.note':
+    'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
+  'signIn.email.privacy': 'Chi tiết về quyền riêng tư',
+  'signIn.email.failed': 'Không thực hiện được. Hãy thử lại.',
+  'signIn.email.offline': 'Không thể kết nối. Hãy thử lại.',
+  'signIn.email.error.invalid_email': 'Hãy nhập địa chỉ email hợp lệ.',
+  'signIn.email.error.too_many': 'Quá nhiều lần thử. Hãy đợi một phút.',
+  'signIn.code.title': 'Kiểm tra email của bạn',
+  'signIn.code.lead': 'Nếu có thể gửi mã, mã sẽ được gửi đến {email}.',
+  'signIn.code.label': 'Mã trong email',
+  'signIn.code.hint': 'Dùng mã trong trình duyệt này trong vòng 10 phút.',
+  'signIn.code.submit': 'Đăng nhập',
+  'signIn.code.checking': 'Đang đăng nhập…',
+  'signIn.code.resend': 'Gửi lại mã',
+  'signIn.code.resent': 'Nếu có thể gửi mã mới, mã sẽ đến trong giây lát.',
+  'signIn.code.otherAddress': 'Dùng địa chỉ khác',
+  'signIn.code.error.wrong_code': 'Mã không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.',
+  'signIn.code.error.too_many': 'Quá nhiều lần thử. Hãy đợi một phút.',
+  'signIn.code.error.blocked': 'Tài khoản này không thể đăng nhập.',
+  'signIn.code.error.sign_up_closed': 'Chưa mở đăng ký.',
+  'signIn.code.error.too_many_accounts':
+    'Hôm nay có quá nhiều tài khoản mới từ mạng này. Hãy thử lại vào ngày mai.',
+  'signIn.code.error.sign_up_failed': 'Không thể hoàn tất đăng ký này. Hãy thử lại sau.',
+  'signIn.second.title': 'Thêm một mã nữa',
+  'signIn.second.lead':
+    'Tài khoản của bạn dùng đăng nhập hai bước. Nhập 6 chữ số đang hiển thị trong ứng dụng xác thực.',
+  'signIn.second.label': 'Mã từ ứng dụng hoặc mã khôi phục',
+  'signIn.second.hint': 'Không có điện thoại bên mình? Mỗi mã khôi phục dùng được một lần.',
+  'signIn.second.submit': 'Đăng nhập',
+  'signIn.second.restart': 'Bắt đầu lại',
+  'signIn.second.error.wrong_code':
+    'Mã không đúng hoặc đã được sử dụng. Nếu vẫn không được, hãy đặt giờ trên điện thoại thành tự động.',
+  'signIn.second.error.used_code': 'Mã đó đã được sử dụng. Hãy đợi mã tiếp theo.',
+  'signIn.second.error.second_expired':
+    'Lượt đăng nhập này đã hết hạn. Hãy bắt đầu lại bằng mã email mới.',
+  'signIn.second.error.app_limit':
+    'Hôm nay đã nhập sai mã ứng dụng quá nhiều lần. Hãy dùng mã khôi phục hoặc thử lại vào ngày mai.',
+  'signIn.second.error.app_unavailable':
+    'Hiện không thể kiểm tra mã ứng dụng. Hãy dùng mã khôi phục.',
+
   // ── Workspace ──
   'workspace.title': 'Không gian làm việc',
   'workspace.name': 'Tên',

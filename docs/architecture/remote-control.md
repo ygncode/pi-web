@@ -227,6 +227,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online.
 - Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
+- The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
 

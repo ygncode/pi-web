@@ -1128,6 +1128,62 @@ export default {
   'greeting.newYear.message': 'Te deseamos un año de buen trabajo y buen descanso.',
   'greeting.dismissHint': 'Pulsa cualquier tecla o toca para continuar',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Iniciar sesión',
+  'signIn.token.lead':
+    'Para ver el token, escribe {command} en pi en el ordenador donde se ejecuta pi-web.',
+  'signIn.token.label': 'Token de acceso',
+  'signIn.token.wrong': 'Token de acceso no válido.',
+  'signIn.token.submit': 'Continuar',
+  'signIn.email.title': 'Iniciar sesión',
+  'signIn.email.lead':
+    'Usa pi en tus ordenadores desde cualquier navegador. Inicia sesión con un código por correo, sin contraseña.',
+  'signIn.email.label': 'Correo electrónico',
+  'signIn.email.send': 'Enviar código',
+  'signIn.email.sending': 'Enviando…',
+  'signIn.email.newHere': '¿Es tu primera vez aquí? Estos pasos también crean tu cuenta.',
+  'signIn.email.note':
+    'Tus sesiones permanecen en tus ordenadores. Lo que ves pasa por este sitio, que podría leerlo, pero no lo almacena.',
+  'signIn.email.privacy': 'Detalles de privacidad',
+  'signIn.email.failed': 'No ha funcionado. Inténtalo de nuevo.',
+  'signIn.email.offline': 'No se pudo conectar. Inténtalo de nuevo.',
+  'signIn.email.error.invalid_email': 'Introduce una dirección de correo válida.',
+  'signIn.email.error.too_many': 'Demasiados intentos. Espera un minuto.',
+  'signIn.code.title': 'Revisa tu correo',
+  'signIn.code.lead': 'Si se puede enviar un código, llegará a {email}.',
+  'signIn.code.label': 'Código del correo',
+  'signIn.code.hint': 'Úsalo en este navegador en un plazo de 10 minutos.',
+  'signIn.code.submit': 'Iniciar sesión',
+  'signIn.code.checking': 'Iniciando sesión…',
+  'signIn.code.resend': 'Enviar código de nuevo',
+  'signIn.code.resent': 'Si se puede enviar un código nuevo, llegará en breve.',
+  'signIn.code.otherAddress': 'Usar otra dirección',
+  'signIn.code.error.wrong_code': 'El código no es correcto o ha caducado. Solicita uno nuevo.',
+  'signIn.code.error.too_many': 'Demasiados intentos. Espera un minuto.',
+  'signIn.code.error.blocked': 'Esta cuenta no puede iniciar sesión.',
+  'signIn.code.error.sign_up_closed': 'El registro aún no está abierto.',
+  'signIn.code.error.too_many_accounts':
+    'Demasiadas cuentas nuevas desde esta red hoy. Inténtalo de nuevo mañana.',
+  'signIn.code.error.sign_up_failed':
+    'No se pudo completar el registro. Inténtalo de nuevo más tarde.',
+  'signIn.second.title': 'Un código más',
+  'signIn.second.lead':
+    'Tu cuenta tiene activada la verificación en dos pasos. Introduce los 6 dígitos que muestra ahora tu aplicación de autenticación.',
+  'signIn.second.label': 'Código de la aplicación o código de recuperación',
+  'signIn.second.hint':
+    '¿No tienes el teléfono a mano? Cada código de recuperación funciona una sola vez.',
+  'signIn.second.submit': 'Iniciar sesión',
+  'signIn.second.restart': 'Empezar de nuevo',
+  'signIn.second.error.wrong_code':
+    'El código no es correcto o ya se ha usado. Si sigue fallando, configura la hora de tu teléfono en automático.',
+  'signIn.second.error.used_code': 'Ese código ya se ha usado. Espera al siguiente.',
+  'signIn.second.error.second_expired':
+    'Este inicio de sesión ha caducado. Empieza de nuevo con un nuevo código por correo.',
+  'signIn.second.error.app_limit':
+    'Demasiados códigos de la aplicación incorrectos hoy. Usa un código de recuperación o inténtalo de nuevo mañana.',
+  'signIn.second.error.app_unavailable':
+    'Los códigos de la aplicación no se pueden comprobar en este momento. Usa un código de recuperación.',
+
   // ── Workspace ──
   'workspace.title': 'Espacio de trabajo',
   'workspace.name': 'Nombre',

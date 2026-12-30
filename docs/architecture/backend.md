@@ -32,7 +32,7 @@ pi-web/
 │   │   ├── app_script.go       # SPA Vite module URL path + script tag
 │   │   ├── session_page.go     # Session page data prep (bootstrap base64 + CSS)
 │   │   ├── live_page.go        # Shared live document head + theme/font providers
-│   │   ├── auth_page.go        # Auth/token entry page
+│   │   ├── signin_page.go      # Sign-in page: pi-web's token, and the website's steps
 │   │   ├── pwa.go              # PWA routes: manifest, sw.js, icons, css, cat.webm
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/

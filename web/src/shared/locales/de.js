@@ -1140,6 +1140,61 @@ export default {
   'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
   'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Anmelden',
+  'signIn.token.lead':
+    'Um das Token zu sehen, gib {command} in pi auf dem Computer ein, auf dem pi-web läuft.',
+  'signIn.token.label': 'Zugriffstoken',
+  'signIn.token.wrong': 'Ungültiges Zugriffstoken.',
+  'signIn.token.submit': 'Weiter',
+  'signIn.email.title': 'Anmelden',
+  'signIn.email.lead':
+    'Nutze pi auf deinen Computern von jedem Browser aus. Melde dich mit einem E-Mail-Code an, ganz ohne Passwort.',
+  'signIn.email.label': 'E-Mail',
+  'signIn.email.send': 'Code senden',
+  'signIn.email.sending': 'Wird gesendet…',
+  'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
+  'signIn.email.note':
+    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
+  'signIn.email.privacy': 'Details zum Datenschutz',
+  'signIn.email.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
+  'signIn.email.offline': 'Verbindung fehlgeschlagen. Versuche es erneut.',
+  'signIn.email.error.invalid_email': 'Gib eine gültige E-Mail-Adresse ein.',
+  'signIn.email.error.too_many': 'Zu viele Versuche. Warte eine Minute.',
+  'signIn.code.title': 'Prüfe deine E-Mails',
+  'signIn.code.lead': 'Wenn ein Code gesendet werden kann, geht er an {email}.',
+  'signIn.code.label': 'Code aus der E-Mail',
+  'signIn.code.hint': 'Verwende ihn innerhalb von 10 Minuten in diesem Browser.',
+  'signIn.code.submit': 'Anmelden',
+  'signIn.code.checking': 'Anmeldung läuft…',
+  'signIn.code.resend': 'Code erneut senden',
+  'signIn.code.resent': 'Wenn ein neuer Code gesendet werden kann, kommt er in Kürze an.',
+  'signIn.code.otherAddress': 'Andere Adresse verwenden',
+  'signIn.code.error.wrong_code': 'Dieser Code ist falsch oder abgelaufen. Fordere einen neuen an.',
+  'signIn.code.error.too_many': 'Zu viele Versuche. Warte eine Minute.',
+  'signIn.code.error.blocked': 'Mit diesem Konto ist keine Anmeldung möglich.',
+  'signIn.code.error.sign_up_closed': 'Die Registrierung ist noch nicht geöffnet.',
+  'signIn.code.error.too_many_accounts':
+    'Heute wurden zu viele neue Konten aus diesem Netzwerk erstellt. Versuche es morgen erneut.',
+  'signIn.code.error.sign_up_failed':
+    'Diese Registrierung konnte nicht abgeschlossen werden. Versuche es später erneut.',
+  'signIn.second.title': 'Noch ein Code',
+  'signIn.second.lead':
+    'Für dein Konto ist die Anmeldung in zwei Schritten aktiv. Gib die 6 Ziffern ein, die deine Authenticator-App jetzt anzeigt.',
+  'signIn.second.label': 'Code aus der App oder ein Wiederherstellungscode',
+  'signIn.second.hint': 'Kein Handy zur Hand? Jeder Wiederherstellungscode funktioniert einmal.',
+  'signIn.second.submit': 'Anmelden',
+  'signIn.second.restart': 'Neu beginnen',
+  'signIn.second.error.wrong_code':
+    'Dieser Code ist falsch oder wurde bereits verwendet. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
+  'signIn.second.error.used_code': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
+  'signIn.second.error.second_expired':
+    'Diese Anmeldung ist abgelaufen. Beginne mit einem neuen E-Mail-Code von vorn.',
+  'signIn.second.error.app_limit':
+    'Heute wurden zu viele falsche App-Codes eingegeben. Verwende einen Wiederherstellungscode oder versuche es morgen erneut.',
+  'signIn.second.error.app_unavailable':
+    'App-Codes können derzeit nicht geprüft werden. Verwende einen Wiederherstellungscode.',
+
   // ── Workspace ──
   'workspace.title': 'Arbeitsbereich',
   'workspace.name': 'Name',

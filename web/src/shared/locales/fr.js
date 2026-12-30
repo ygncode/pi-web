@@ -1143,6 +1143,62 @@ export default {
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Se connecter',
+  'signIn.token.lead':
+    'Pour voir le jeton, saisissez {command} dans pi sur l’ordinateur qui exécute pi-web.',
+  'signIn.token.label': 'Jeton d’accès',
+  'signIn.token.wrong': 'Jeton d’accès non valide.',
+  'signIn.token.submit': 'Continuer',
+  'signIn.email.title': 'Se connecter',
+  'signIn.email.lead':
+    'Utilisez pi sur vos ordinateurs depuis n’importe quel navigateur. Connectez-vous avec un code reçu par e-mail, sans mot de passe.',
+  'signIn.email.label': 'E-mail',
+  'signIn.email.send': 'Envoyer le code',
+  'signIn.email.sending': 'Envoi…',
+  'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
+  'signIn.email.note':
+    'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
+  'signIn.email.privacy': 'Détails sur la confidentialité',
+  'signIn.email.failed': 'Cela n’a pas fonctionné. Réessayez.',
+  'signIn.email.offline': 'Connexion impossible. Réessayez.',
+  'signIn.email.error.invalid_email': 'Saisissez une adresse e-mail valide.',
+  'signIn.email.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.title': 'Consultez vos e-mails',
+  'signIn.code.lead': 'Si un code peut être envoyé, il le sera à {email}.',
+  'signIn.code.label': 'Code reçu par e-mail',
+  'signIn.code.hint': 'Utilisez-le dans ce navigateur dans les 10 minutes.',
+  'signIn.code.submit': 'Se connecter',
+  'signIn.code.checking': 'Connexion…',
+  'signIn.code.resend': 'Renvoyer un code',
+  'signIn.code.resent': 'Si un nouveau code peut être envoyé, il arrivera sous peu.',
+  'signIn.code.otherAddress': 'Utiliser une autre adresse',
+  'signIn.code.error.wrong_code': 'Ce code est incorrect ou a expiré. Demandez-en un nouveau.',
+  'signIn.code.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.error.blocked': 'Ce compte ne peut pas se connecter.',
+  'signIn.code.error.sign_up_closed': 'Les inscriptions ne sont pas encore ouvertes.',
+  'signIn.code.error.too_many_accounts':
+    'Trop de nouveaux comptes depuis ce réseau aujourd’hui. Réessayez demain.',
+  'signIn.code.error.sign_up_failed':
+    'Cette inscription n’a pas pu être finalisée. Réessayez plus tard.',
+  'signIn.second.title': 'Encore un code',
+  'signIn.second.lead':
+    'Votre compte utilise la connexion en deux étapes. Saisissez les 6 chiffres affichés en ce moment par votre application d’authentification.',
+  'signIn.second.label': 'Code de l’application ou code de récupération',
+  'signIn.second.hint':
+    'Pas de téléphone sous la main ? Chaque code de récupération fonctionne une seule fois.',
+  'signIn.second.submit': 'Se connecter',
+  'signIn.second.restart': 'Recommencer',
+  'signIn.second.error.wrong_code':
+    'Ce code est incorrect ou a déjà été utilisé. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
+  'signIn.second.error.used_code': 'Ce code a déjà été utilisé. Attendez le suivant.',
+  'signIn.second.error.second_expired':
+    'Cette connexion a expiré. Recommencez avec un nouveau code reçu par e-mail.',
+  'signIn.second.error.app_limit':
+    'Trop de codes d’application incorrects aujourd’hui. Utilisez un code de récupération ou réessayez demain.',
+  'signIn.second.error.app_unavailable':
+    'Les codes d’application ne peuvent pas être vérifiés pour le moment. Utilisez un code de récupération.',
+
   // ── Workspace ──
   'workspace.title': 'Espace de travail',
   'workspace.name': 'Nom',

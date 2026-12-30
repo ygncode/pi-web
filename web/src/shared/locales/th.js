@@ -1096,6 +1096,58 @@ export default {
   'greeting.newYear.message': 'ขอให้เป็นปีที่ทำงานได้ดีและได้พักผ่อนอย่างเต็มที่',
   'greeting.dismissHint': 'กดปุ่มใดก็ได้หรือแตะเพื่อดำเนินการต่อ',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'ลงชื่อเข้าใช้',
+  'signIn.token.lead': 'หากต้องการดูโทเค็น ให้พิมพ์ {command} ใน pi บนคอมพิวเตอร์ที่รัน pi-web',
+  'signIn.token.label': 'โทเค็นการเข้าถึง',
+  'signIn.token.wrong': 'โทเค็นการเข้าถึงไม่ถูกต้อง',
+  'signIn.token.submit': 'ดำเนินการต่อ',
+  'signIn.email.title': 'ลงชื่อเข้าใช้',
+  'signIn.email.lead':
+    'ใช้ pi บนคอมพิวเตอร์ของคุณได้จากทุกเบราว์เซอร์ ลงชื่อเข้าใช้ด้วยรหัสทางอีเมล ไม่ต้องใช้รหัสผ่าน',
+  'signIn.email.label': 'อีเมล',
+  'signIn.email.send': 'ส่งรหัส',
+  'signIn.email.sending': 'กำลังส่ง…',
+  'signIn.email.newHere': 'เพิ่งเคยใช้ใช่ไหม ขั้นตอนเหล่านี้จะสร้างบัญชีให้คุณด้วย',
+  'signIn.email.note':
+    'เซสชันของคุณจะอยู่บนคอมพิวเตอร์ของคุณเท่านั้น สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ ซึ่งสามารถอ่านข้อมูลได้แต่ไม่จัดเก็บไว้',
+  'signIn.email.privacy': 'รายละเอียดความเป็นส่วนตัว',
+  'signIn.email.failed': 'ไม่สำเร็จ โปรดลองอีกครั้ง',
+  'signIn.email.offline': 'เชื่อมต่อไม่ได้ โปรดลองอีกครั้ง',
+  'signIn.email.error.invalid_email': 'ป้อนที่อยู่อีเมลที่ถูกต้อง',
+  'signIn.email.error.too_many': 'ลองหลายครั้งเกินไป โปรดรอสักหนึ่งนาที',
+  'signIn.code.title': 'ตรวจสอบอีเมลของคุณ',
+  'signIn.code.lead': 'หากส่งรหัสได้ รหัสจะถูกส่งไปที่ {email}',
+  'signIn.code.label': 'รหัสจากอีเมล',
+  'signIn.code.hint': 'ใช้รหัสในเบราว์เซอร์นี้ภายใน 10 นาที',
+  'signIn.code.submit': 'ลงชื่อเข้าใช้',
+  'signIn.code.checking': 'กำลังลงชื่อเข้าใช้…',
+  'signIn.code.resend': 'ส่งรหัสอีกครั้ง',
+  'signIn.code.resent': 'หากส่งรหัสใหม่ได้ รหัสจะมาถึงในไม่ช้า',
+  'signIn.code.otherAddress': 'ใช้ที่อยู่อีเมลอื่น',
+  'signIn.code.error.wrong_code': 'รหัสไม่ถูกต้องหรือหมดอายุแล้ว โปรดขอรหัสใหม่',
+  'signIn.code.error.too_many': 'ลองหลายครั้งเกินไป โปรดรอสักหนึ่งนาที',
+  'signIn.code.error.blocked': 'บัญชีนี้ไม่สามารถลงชื่อเข้าใช้ได้',
+  'signIn.code.error.sign_up_closed': 'ยังไม่เปิดให้ลงทะเบียน',
+  'signIn.code.error.too_many_accounts':
+    'วันนี้มีการสร้างบัญชีใหม่จากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งในวันพรุ่งนี้',
+  'signIn.code.error.sign_up_failed': 'ลงทะเบียนให้เสร็จสมบูรณ์ไม่ได้ โปรดลองอีกครั้งภายหลัง',
+  'signIn.second.title': 'ขออีกหนึ่งรหัส',
+  'signIn.second.lead':
+    'บัญชีของคุณเปิดใช้การลงชื่อเข้าใช้แบบสองขั้นตอน ป้อนตัวเลข 6 หลักที่แอปยืนยันตัวตนแสดงอยู่ในขณะนี้',
+  'signIn.second.label': 'รหัสจากแอปหรือรหัสกู้คืน',
+  'signIn.second.hint': 'ไม่มีโทรศัพท์อยู่ใกล้ตัวใช่ไหม รหัสกู้คืนแต่ละรหัสใช้ได้หนึ่งครั้ง',
+  'signIn.second.submit': 'ลงชื่อเข้าใช้',
+  'signIn.second.restart': 'เริ่มใหม่',
+  'signIn.second.error.wrong_code':
+    'รหัสไม่ถูกต้องหรือถูกใช้ไปแล้ว หากยังไม่สำเร็จ ให้ตั้งเวลาของโทรศัพท์เป็นแบบอัตโนมัติ',
+  'signIn.second.error.used_code': 'รหัสนี้ถูกใช้ไปแล้ว โปรดรอรหัสถัดไป',
+  'signIn.second.error.second_expired':
+    'การลงชื่อเข้าใช้นี้หมดอายุแล้ว โปรดเริ่มใหม่ด้วยรหัสใหม่ทางอีเมล',
+  'signIn.second.error.app_limit':
+    'วันนี้ป้อนรหัสจากแอปผิดหลายครั้งเกินไป โปรดใช้รหัสกู้คืนหรือลองอีกครั้งในวันพรุ่งนี้',
+  'signIn.second.error.app_unavailable': 'ขณะนี้ตรวจสอบรหัสจากแอปไม่ได้ โปรดใช้รหัสกู้คืน',
+
   // ── Workspace ──
   'workspace.title': 'เวิร์กสเปซ',
   'workspace.name': 'ชื่อ',

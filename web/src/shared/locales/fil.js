@@ -1135,6 +1135,61 @@ export default {
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Mag-sign in',
+  'signIn.token.lead':
+    'Para makita ang token, i-type ang {command} sa pi sa computer na nagpapatakbo ng pi-web.',
+  'signIn.token.label': 'Token sa pag-access',
+  'signIn.token.wrong': 'Hindi valid ang access token.',
+  'signIn.token.submit': 'Magpatuloy',
+  'signIn.email.title': 'Mag-sign in',
+  'signIn.email.lead':
+    'Gamitin ang pi sa iyong mga computer mula sa anumang browser. Mag-sign in gamit ang code sa email, hindi kailangan ng password.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Ipadala ang code',
+  'signIn.email.sending': 'Ipinapadala…',
+  'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.note':
+    'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
+  'signIn.email.privacy': 'Mga detalye sa privacy',
+  'signIn.email.failed': 'Hindi iyon gumana. Subukan muli.',
+  'signIn.email.offline': 'Hindi makakonekta. Subukan muli.',
+  'signIn.email.error.invalid_email': 'Maglagay ng valid na email address.',
+  'signIn.email.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.title': 'Tingnan ang iyong email',
+  'signIn.code.lead': 'Kung may maipapadalang code, mapupunta ito sa {email}.',
+  'signIn.code.label': 'Code mula sa email',
+  'signIn.code.hint': 'Gamitin ito sa browser na ito sa loob ng 10 minuto.',
+  'signIn.code.submit': 'Mag-sign in',
+  'signIn.code.checking': 'Nagsa-sign in…',
+  'signIn.code.resend': 'Ipadala muli ang code',
+  'signIn.code.resent': 'Kung may maipapadalang bagong code, darating ito sa ilang sandali.',
+  'signIn.code.otherAddress': 'Gumamit ng ibang address',
+  'signIn.code.error.wrong_code': 'Mali ang code na iyon, o nag-expire na ito. Humingi ng bago.',
+  'signIn.code.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.error.blocked': 'Hindi makakapag-sign in ang account na ito.',
+  'signIn.code.error.sign_up_closed': 'Hindi pa bukas ang pag-sign up.',
+  'signIn.code.error.too_many_accounts':
+    'Masyadong maraming bagong account mula sa network na ito ngayong araw. Subukan muli bukas.',
+  'signIn.code.error.sign_up_failed': 'Hindi natapos ang pag-sign up na ito. Subukan muli mamaya.',
+  'signIn.second.title': 'Isa pang code',
+  'signIn.second.lead':
+    'May two-step sign-in ang iyong account. Ilagay ang 6 na digit na ipinapakita ngayon ng iyong authenticator app.',
+  'signIn.second.label': 'Code mula sa app, o recovery code',
+  'signIn.second.hint':
+    'Wala sa iyo ang telepono mo? Isang beses lang magagamit ang bawat recovery code.',
+  'signIn.second.submit': 'Mag-sign in',
+  'signIn.second.restart': 'Magsimula muli',
+  'signIn.second.error.wrong_code':
+    'Mali ang code na iyon, o nagamit na ito. Kung patuloy itong hindi gumagana, itakda sa awtomatiko ang oras ng iyong telepono.',
+  'signIn.second.error.used_code': 'Nagamit na ang code na iyon. Hintayin ang susunod.',
+  'signIn.second.error.second_expired':
+    'Nag-expire na ang pag-sign in na ito. Magsimula muli gamit ang bagong code sa email.',
+  'signIn.second.error.app_limit':
+    'Masyadong maraming maling code mula sa app ngayong araw. Gumamit ng recovery code, o subukan muli bukas.',
+  'signIn.second.error.app_unavailable':
+    'Hindi masuri ang mga code mula sa app sa ngayon. Gumamit ng recovery code.',
+
   // ── Workspace ──
   'workspace.title': 'Lugar ng Trabaho',
   'workspace.name': 'Pangalan',
