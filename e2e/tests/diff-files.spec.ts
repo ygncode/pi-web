@@ -470,3 +470,32 @@ test("unchanged lines can be unfolded, commented on, and used by keyboard", asyn
   await expect(page.getByText("The other lines of this file cannot be shown.")).toBeVisible();
   await expect(line(25)).toHaveCount(0);
 });
+
+test("a file that was edited meanwhile does not unfold", async ({ page, sessionsDir }, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`);
+  const path = "src/long.js";
+  const save = () => writeFileSync(join(repo, path), text.join("\n") + "\n");
+  save();
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[9] = "TENTH line";
+  text[39] = "FORTIETH line";
+  save();
+  // The edit comes after the diff of the window and before that of the whole file.
+  await page.route(
+    (url) => url.pathname === "/api/git/diff" && url.searchParams.has("file"),
+    async (route) => {
+      text[24] = "EDITED LATER";
+      save();
+      await route.continue();
+    },
+  );
+  await page.reload();
+  await row(page, path).click();
+  const fold = code(page).getByRole("button", { name: "23 unchanged lines" });
+  await fold.click();
+  await expect(page.getByText("This file has changed meanwhile.")).toBeVisible();
+  await expect(fold).toBeVisible();
+  await expect(code(page).getByText("EDITED LATER")).toHaveCount(0);
+});

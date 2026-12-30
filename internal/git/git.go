@@ -205,7 +205,8 @@ var ErrDiffTooLarge = errors.New("the file is too large")
 
 // FileDiff returns the patch of one tracked file with all its unchanged lines.
 // path starts at the repository root, and previous is the old path of a renamed
-// file, or empty.
+// file, or empty. For a folder the patch is empty, and also for a file that was
+// moved into a folder with its old name.
 func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
 	root, _, err := RepoRoot(dir)
 	if err != nil {
@@ -214,9 +215,12 @@ func FileDiff(ctx context.Context, dir, path, previous string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	// No file within the limit has as many lines as this.
-	args := []string{"diff", fmt.Sprintf("--unified=%d", maxDiffBytes), "HEAD", "--", ":(literal)" + path}
-	if previous != "" {
-		args = append(args, ":(literal)"+previous)
+	args := []string{"diff", fmt.Sprintf("--unified=%d", maxDiffBytes), "HEAD", "--"}
+	for _, name := range []string{path, previous} {
+		if name != "" {
+			// A folder would bring everything below it, whose names nobody checked.
+			args = append(args, ":(literal)"+name, ":(exclude,literal)"+name+"/")
+		}
 	}
 	cmd := Command(ctx, root, args...)
 	stdout, err := cmd.StdoutPipe()

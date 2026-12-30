@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parsePatchFiles, processFile } from '@pierre/diffs';
 import { diffExcerpt } from './diff-explain.js';
 import { canHaveMoreLines, withAllLines } from './diff-unfold.js';
@@ -45,6 +49,52 @@ describe('withAllLines', () => {
     ['the answer is empty', ''],
   ])('refuses when %s', (_, wholePatch) => {
     expect(whole(wholePatch)).toBeNull();
+  });
+});
+
+describe('a file that is edited after the window was opened', () => {
+  let dir;
+  let patch;
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+  const write = (text) => writeFileSync(join(dir, 'b.js'), text.join('\n') + '\n');
+  const opened = lines(1, 60);
+  opened[9] = 'TEN';
+  opened[39] = 'FORTY';
+
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'pi-web-unfold-'));
+    git('init', '-q');
+    write(lines(1, 60));
+    git('add', '.');
+    git('-c', 'user.name=T', '-c', 'user.email=t@t.t', 'commit', '-qm', 'start');
+    write(opened);
+    patch = git('diff', 'HEAD');
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const unfoldAfter = (edit) => {
+    const text = [...opened];
+    edit(text);
+    write(text);
+    return whole(git('diff', '--unified=100000', 'HEAD'), patch);
+  };
+
+  it('unfolds when nothing was edited', () => {
+    expect(unfoldAfter(() => {}).additionLines).toHaveLength(60);
+  });
+
+  it.each([
+    ['a line before the first change', (text) => (text[1] = 'LATER')],
+    ['a line between the changes', (text) => (text[24] = 'LATER')],
+    ['a line after the last change', (text) => (text[54] = 'LATER')],
+    ['a new line between the changes', (text) => text.splice(24, 0, 'LATER')],
+    ['a new line at the end', (text) => text.push('LATER')],
+    ['a removed line after the last change', (text) => text.splice(54, 1)],
+    ['a removed last line', (text) => text.pop()],
+    ['a line that is shown', (text) => (text[10] = 'LATER')],
+    ['a change that was undone', (text) => (text[39] = 'line 40')],
+  ])('refuses: %s', (_, edit) => {
+    expect(unfoldAfter(edit)).toBeNull();
   });
 });
 

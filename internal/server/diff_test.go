@@ -207,8 +207,17 @@ func TestGitDiffOfOneFile(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if err := os.Mkdir(filepath.Join(cwd, "app"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cwd, "app/.env"), []byte("made up\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	gitRun("add", ".")
 	gitRun("commit", "-qm", "start")
+	if err := os.WriteFile(filepath.Join(cwd, "app/.env"), []byte("made up too\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	for _, file := range []string{"a.txt", ".env"} {
 		if err := os.WriteFile(filepath.Join(cwd, file), []byte("first\n"+text+"new\n"), 0o644); err != nil {
 			t.Fatal(err)
@@ -238,5 +247,8 @@ func TestGitDiffOfOneFile(t *testing.T) {
 		if w := get(query); w.Code != http.StatusNotFound || strings.Contains(w.Body.String(), "same") {
 			t.Errorf("%s: status = %d, want 404 without content", query, w.Code)
 		}
+	}
+	if w := get("file=app"); strings.Contains(w.Body.String(), "made up") {
+		t.Errorf("a folder shows the files in it: %s", w.Body.String())
 	}
 }

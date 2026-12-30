@@ -15,6 +15,20 @@ function linesMatch(hunks, part, whole) {
   );
 }
 
+/** Whether the lines outside the hunks are the same, old and new, as they are drawn as unchanged. */
+function gapsMatch(hunks, { additionLines, deletionLines }) {
+  let addition = 0;
+  let deletion = 0;
+  const end = { additionStart: additionLines.length + 1, deletionStart: deletionLines.length + 1 };
+  return [...hunks, end].every((hunk) => {
+    const added = additionLines.slice(addition, hunk.additionStart - 1);
+    const deleted = deletionLines.slice(deletion, hunk.deletionStart - 1);
+    addition = hunk.additionStart - 1 + hunk.additionCount;
+    deletion = hunk.deletionStart - 1 + hunk.deletionCount;
+    return added.length === deleted.length && added.every((line, i) => line === deleted[i]);
+  });
+}
+
 /**
  * The diff of `part.name` in `patch`, now with every line from `wholePatch`, or
  * null when that does not fit, for example because the file changed meanwhile.
@@ -26,7 +40,7 @@ export function withAllLines({ parsePatchFiles, processFile }, { part, patch, wh
   const [hunk, ...others] = whole?.hunks ?? [];
   // An older pi-web on another machine answers with the usual short diff.
   if (!hunk || others.length || hunk.additionStart > 1 || hunk.deletionStart > 1) return null;
-  if (!linesMatch(part.hunks, part, whole)) return null;
+  if (!linesMatch(part.hunks, part, whole) || !gapsMatch(part.hunks, whole)) return null;
   const own = patchesOf(patch).findLast((text) => processFile(text)?.name === part.name);
   return (
     processFile(own, {

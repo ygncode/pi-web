@@ -327,3 +327,72 @@ func TestFileDiffHasEveryLine(t *testing.T) {
 		t.Errorf("no repository: got %v, want ErrNotRepo", err)
 	}
 }
+
+// A path can be a file in one version and a folder in the other. Only what is
+// at the path itself may be in the answer, as nobody checked the names below it.
+func TestFileDiffHasNothingBelowThePath(t *testing.T) {
+	dir := initTestRepo(t)
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v (%s)", args, err, out)
+		}
+	}
+	write := func(name, content string) {
+		t.Helper()
+		full := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	remove := func(name string) {
+		t.Helper()
+		if err := os.RemoveAll(filepath.Join(dir, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const secret = "MADE UP SECRET"
+	write("folder/.env", secret+"\n")
+	write("folder/a.txt", "one\n")
+	write("was-folder/.env", secret+"\n")
+	write("was-file", "the old file\n")
+	write("deleted.txt", "the deleted file\n")
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "files")
+	write("folder/.env", secret+" changed\n")
+	write("folder/a.txt", "two\n")
+	remove("was-folder")
+	write("was-folder", "a file now\n")
+	remove("was-file")
+	write("was-file/.env", secret+"\n")
+	remove("deleted.txt")
+	gitRun("add", ".")
+
+	for _, test := range []struct{ path, previous, want string }{
+		{"folder", "", ""},
+		// Renamed from "folder" to "folder/a.txt": rather nothing than too much.
+		{"folder/a.txt", "folder", ""},
+		{"was-folder", "", "+a file now"},
+		{"was-file", "", "-the old file"},
+		{"deleted.txt", "", "-the deleted file"},
+	} {
+		patch, err := FileDiff(t.Context(), dir, test.path, test.previous)
+		if err != nil {
+			t.Fatalf("%s: %v", test.path, err)
+		}
+		if strings.Contains(patch, secret) || strings.Contains(patch, ".env") {
+			t.Errorf("%s: shows a file below it:\n%s", test.path, patch)
+		}
+		if test.want == "" && patch != "" {
+			t.Errorf("%s: got a patch, want none", test.path)
+		}
+		if !strings.Contains(patch, test.want) {
+			t.Errorf("%s: no %q in the patch:\n%s", test.path, test.want, patch)
+		}
+	}
+}
