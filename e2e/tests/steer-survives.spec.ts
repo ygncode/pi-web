@@ -16,6 +16,9 @@ const PNG = Buffer.from(
   "base64",
 );
 
+// Keeping a Stop from the server needs it on WebKit.
+test.use({ serviceWorkers: "block" });
+
 let server: StartedServer;
 let id: string;
 
