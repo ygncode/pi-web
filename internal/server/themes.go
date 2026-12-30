@@ -176,9 +176,12 @@ func (s *Server) handleUpdateThemes(w http.ResponseWriter, r *http.Request) {
 		}
 		// A removed theme has no stylesheet left; fall back before tabs repaint.
 		if s.db != nil && s.ThemeSetting() == name {
+			s.settingChanges.mu.Lock()
 			if err := s.storeSetting("pi-web-theme", "dark"); err == nil {
+				s.settingChanges.noteLocked("pi-web-theme", settingsChange{})
 				s.notifySettingsChanged(s.getSettings())
 			}
+			s.settingChanges.mu.Unlock()
 		}
 	default:
 		writeJSONError(w, http.StatusBadRequest, "action must be save or remove")

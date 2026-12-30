@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"pi-web/internal/auth"
@@ -249,20 +250,92 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"settings": s.getSettings()})
 }
 
+// settingsChange numbers the saves of one browser page. Clients that do not send it
+// (pi-web-ctl, an older hub) are saved in the order they arrive.
+type settingsChange struct {
+	Page   string `json:"page"`
+	Number int64  `json:"number"`
+}
+
+// How long a save can be on its way and still be recognised as overtaken.
+const settingChangeMemory = 10 * time.Minute
+
+type settingChangeKey struct{ page, key string }
+
+type settingChangeNote struct {
+	number int64
+	at     time.Time
+}
+
+// settingChanges remembers the last change per page and setting. Of two saves of one
+// page the one made last counts, whichever arrives first.
+type settingChanges struct {
+	mu   sync.Mutex
+	last map[settingChangeKey]settingChangeNote
+	// Per setting, whose change is stored. Its Page is empty for a client without numbers.
+	stored map[string]settingsChange
+}
+
+// mayRepeatLocked: a save that is sent again may only replace an older change of the same
+// page. Anything else could undo what another page, device or pi-web-ctl saved meanwhile,
+// such as turning the terminal off. After a restart nothing is known, so it is ignored.
+func (c *settingChanges) mayRepeatLocked(key string, change settingsChange) bool {
+	stored := c.stored[key]
+	return change.Page != "" && stored.Page == change.Page && stored.Number < change.Number
+}
+
+func (c *settingChanges) isOvertakenLocked(key string, change settingsChange) bool {
+	return change.Page != "" && change.Number < c.last[settingChangeKey{change.Page, key}].number
+}
+
+func (c *settingChanges) noteLocked(key string, change settingsChange) {
+	if c.stored == nil {
+		c.stored = make(map[string]settingsChange)
+	}
+	c.stored[key] = change
+	if change.Page == "" {
+		return
+	}
+	if c.last == nil {
+		c.last = make(map[settingChangeKey]settingChangeNote)
+	}
+	now := time.Now()
+	for other, note := range c.last {
+		if now.Sub(note.at) > settingChangeMemory {
+			delete(c.last, other)
+		}
+	}
+	c.last[settingChangeKey{change.Page, key}] = settingChangeNote{change.Number, now}
+}
+
 func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
 
-	var body struct {
+	type save struct {
 		Settings map[string]string `json:"settings"`
+		Change   settingsChange    `json:"change"`
+	}
+	var body struct {
+		save
+		// A save that is sent again. In a field of its own, so that an older pi-web, which
+		// would take it as a new one, refuses it.
+		Repeat *save `json:"repeat"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
 	}
+	if body.Repeat != nil {
+		body.save = *body.Repeat
+	}
 	if len(body.Settings) == 0 {
 		writeJSONError(w, http.StatusBadRequest, "settings is required")
+		return
+	}
+	if len(body.Change.Page) > 100 {
+		writeJSONError(w, http.StatusBadRequest, "change.page is too long")
 		return
 	}
 
@@ -279,14 +352,24 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Held until the change is announced, so that pages also hear the last one last.
+	s.settingChanges.mu.Lock()
+	defer s.settingChanges.mu.Unlock()
 	for key, value := range body.Settings {
 		if _, ok := settingDefaults[key]; !ok {
 			continue // ignore unknown keys
+		}
+		if s.settingChanges.isOvertakenLocked(key, body.Change) {
+			continue
+		}
+		if body.Repeat != nil && !s.settingChanges.mayRepeatLocked(key, body.Change) {
+			continue
 		}
 		if err := s.storeSetting(key, value); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "failed to save settings: "+err.Error())
 			return
 		}
+		s.settingChanges.noteLocked(key, body.Change)
 		if key == settingTerminalEnabled {
 			s.syncTerminalSetting()
 		}
