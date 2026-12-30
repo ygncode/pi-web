@@ -59,40 +59,28 @@ test("a command, then a message", async ({ page, slowPi }) => {
   await expect.poll(() => slowPi.received()).toEqual(["!sleep 300", "after it"]);
 });
 
-test("a command between two messages, one of them from the queue", async ({ page, slowPi }) => {
-  await open(page, slowPi);
-  await send(page, "first");
-  await send(page, "!echo between");
-  await send(page, "from the queue");
-  await expect(rows(page)).toHaveCount(1);
-  releaseStart(slowPi.id);
-  await expect
-    .poll(() => slowPi.received())
-    .toEqual(["first", "!echo between", "from the queue"]);
-});
-
-test("send now on a queued message", async ({ page, slowPi }) => {
+test("a command between two messages, after send now and before the queue", async ({
+  page,
+  slowPi,
+}) => {
   await open(page, slowPi);
   await send(page, "first");
   await send(page, "sent now");
   await rows(page).locator(".pi-queue-item-send").click();
   await expect(page.locator(".pi-queue-item:not(.pi-queue-item--steer)")).toHaveCount(0);
-  await send(page, "!echo last");
+  await send(page, "!echo between");
+  await send(page, "from the queue");
   releaseStart(slowPi.id);
-  await expect.poll(() => slowPi.received()).toEqual(["first", "sent now", "!echo last"]);
+  await expect
+    .poll(() => slowPi.received())
+    .toEqual(["first", "sent now", "!echo between", "from the queue"]);
 });
 
-test("two messages in the btw window", async ({ page, slowPi }) => {
-  await open(page, slowPi);
-  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+/** Sends two messages in a new btw chat and returns its id. */
+async function sendTwoInBtw(page: Page) {
   await page.locator("#pi-btw-button").click();
   const input = page.locator("#pi-btw-input");
-  const btwId = new Promise<string>((resolve) =>
-    page.on("request", (request) => {
-      const { pathname, searchParams } = new URL(request.url());
-      if (request.method() === "POST" && pathname === "/api/chat") resolve(searchParams.get("id")!);
-    }),
-  );
+  let id = "";
   for (const text of ["asked first", "asked second"]) {
     const answer = page.waitForResponse(
       (response) => new URL(response.url()).pathname === "/api/chat",
@@ -100,10 +88,30 @@ test("two messages in the btw window", async ({ page, slowPi }) => {
     await input.fill(text);
     await input.press("Enter");
     expect((await answer).ok()).toBe(true);
+    id = new URL((await answer).url()).searchParams.get("id")!;
   }
-  const id = await btwId;
+  return id;
+}
+
+test("two messages in the btw window", async ({ page, slowPi }) => {
+  await open(page, slowPi);
+  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+  const id = await sendTwoInBtw(page);
   releaseStart(id);
   await expect.poll(() => slowPi.received(id)).toEqual(["asked first", "asked second"]);
+});
+
+test("Stop in the btw window gives back what pi has not got", async ({ page, slowPi }) => {
+  await open(page, slowPi);
+  test.skip(await isMobileLayout(page), "the btw window is made for desktop layouts");
+  const id = await sendTwoInBtw(page);
+  const input = page.locator("#pi-btw-input");
+  await page.locator("#pi-btw-send").click();
+  await expect(input).toHaveValue(/asked first\s+asked second/);
+  releaseStart(id);
+  await input.fill("sent after all");
+  await input.press("Enter");
+  await expect.poll(() => slowPi.received(id)).toEqual(["sent after all"]);
 });
 
 test("Stop gives back what pi has not got, and pi never gets it", async ({ page, slowPi }) => {
