@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Opens every page of the built docs site (website/dist) in all sizes and themes and
 // fails when one scrolls sideways, or far past its last content, or when the
-// navigation bar does not fit.
+// navigation bar does not fit, or when a link names a section that does not exist.
 //
 //   node scripts/check-docs-layout.mjs [--browser webkit] [folder]
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -62,7 +62,17 @@ function measure() {
   return { cutOff, spaceAtEnd: canScroll ? Math.round(spaceAtEnd) : 0, sideways: scrollWidth - innerWidth };
 }
 
+/** Runs in the page: the ids that links can name, and the links of this site that name one. */
+function sections() {
+  const links = [...document.querySelectorAll('a[href*="#"]')].filter(({ origin, hash }) => origin === location.origin && hash);
+  return {
+    ids: [...document.querySelectorAll('[id]')].map(({ id }) => id),
+    links: links.map(({ pathname, hash }) => [pathname, decodeURIComponent(hash.slice(1))]),
+  };
+}
+
 const problems = [];
+const sectionsOf = new Map();
 const browser = await playwright[values.browser].launch();
 const page = await browser.newPage();
 await page.route(/^https:/, (route) => route.abort());
@@ -71,6 +81,7 @@ await page.addInitScript(() => localStorage.setItem('pi-web-docs-stars', JSON.st
 for (const name of pages) {
   await page.goto(site + name);
   await page.waitForFunction(() => document.querySelector('#app')?.__vue_app__);
+  sectionsOf.set(new URL(site + name).pathname, await page.evaluate(sections));
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const theme of THEMES) {
@@ -84,6 +95,11 @@ for (const name of pages) {
       if (cutOff > 0) problems.push(`${where}: the navigation bar is ${cutOff}px too wide`);
       if (sideways > 0) problems.push(`${where}: scrolls ${sideways}px sideways`);
     }
+  }
+}
+for (const [from, { links }] of sectionsOf) {
+  for (const [to, id] of links) {
+    if (!sectionsOf.get(to)?.ids.includes(id)) problems.push(`${from}: no section "${id}" in ${to}`);
   }
 }
 await browser.close();

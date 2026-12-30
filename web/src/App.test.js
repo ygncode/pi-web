@@ -21,6 +21,14 @@ afterAll(() => {
 
 let mounted;
 
+// jsdom has no Element.scrollTo, which the page calls a frame after a message is sent.
+beforeEach(() => {
+  Element.prototype.scrollTo = vi.fn();
+});
+afterAll(() => {
+  delete Element.prototype.scrollTo;
+});
+
 beforeEach(() => {
   document.body.innerHTML = '';
   mounted = null;
