@@ -84,6 +84,8 @@ apply. iPad portrait exercises mobile, iPad landscape exercises desktop.
 Some tests intentionally use `test.skip()` guards rather than running redundant
 or conflicting cases across every project:
 
+- `right-side-width.spec.ts` drags the edge of the right sidebar on desktop layouts; the
+  mobile drawer has none.
 - `mobile-layout.spec.ts` selects the mobile or desktop case for each project's
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
