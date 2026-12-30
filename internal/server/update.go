@@ -82,6 +82,7 @@ func (s *Server) handleUpdate(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "in-place update is not available")
 		return
 	}
+	s.EndWebsiteUpdateWait()
 	s.updateMu.Lock()
 	defer s.updateMu.Unlock()
 	if s.machineUpdate.active() {
@@ -108,6 +109,7 @@ func (s *Server) handleRestart(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "restart is not available")
 		return
 	}
+	s.EndWebsiteUpdateWait()
 	if !s.machineUpdate.beginRestart() {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return

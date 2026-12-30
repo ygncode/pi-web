@@ -1166,6 +1166,38 @@ export default {
     'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
+  'service.updatesTitle': 'Maaaring i-update ng website na ito ang pi-web sa mga computer mo',
+  'service.updatesNotice':
+    'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
+  'service.updatesConfirm': 'Nauunawaan ko',
+  'service.updatesAdding':
+    'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
+  'service.updateByHand':
+    'Hindi maa-update ang bersyong ito mula rito. Para i-update ito, patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+  'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
+  'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
+  'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
+  'service.updateAllOrder':
+    'Isa-isa, sunod-sunod: {names}. Kung may pumalya, o kung isara mo ang page na ito, hindi na maa-update ang mga natitira.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
+  'service.unnamedSession': 'session na walang pangalan',
+  'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
+  'service.updateCancelWait': 'Huwag i-update',
+  'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
+  'service.updateNoAnswer':
+    'Walang tugon. Maaaring hindi nagsimula ang update; i-reload ang page para makita.',
+  'service.updateRefused.pinned':
+    'Pinapanatili ng mga setting ng pi roon ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa machine na iyon; pagkatapos noon, gagana na ito mula rito.',
+  'service.updateRefused.noService':
+    'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
+  'service.updateRefused.didNotStart':
+    'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
+  'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
+  'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.other':
+    'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',

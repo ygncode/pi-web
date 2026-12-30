@@ -1143,6 +1143,38 @@ export default {
     'Tài khoản này đã dùng hết thời gian bận của tháng này. Giờ đây câu trả lời sẽ hiển thị khi hoàn tất, không hiện dần từng từ. Việc gửi, đọc và dừng vẫn hoạt động.',
   'service.pagesFull':
     'Máy này đang được mở trong quá nhiều tab hoặc thiết bị. Trang này đã ngừng cập nhật; hãy tải lại trang để dùng máy ở đây.',
+  'service.updatesTitle': 'Trang web này có thể cập nhật pi-web trên các máy tính của bạn',
+  'service.updatesNotice':
+    'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
+  'service.updatesConfirm': 'Tôi hiểu',
+  'service.updatesAdding':
+    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+  'service.updateByHand':
+    'Không thể cập nhật phiên bản này từ đây. Để cập nhật, hãy chạy /pi-web update trong pi trên máy đó.',
+  'service.updateWhenFinished': 'Cập nhật khi chúng hoàn tất',
+  'service.updateStopNow': 'Dừng chúng và cập nhật ngay',
+  'service.updateRunning': 'Khởi động lại sẽ làm kết thúc những gì vẫn đang chạy trên máy đó.',
+  'service.updateAllOrder':
+    'Lần lượt từng máy: {names}. Nếu một máy cập nhật thất bại, hoặc bạn đóng trang này, các máy còn lại sẽ không được cập nhật.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Phản hồi đang chạy trong: {names}',
+  'service.unnamedSession': 'phiên chưa đặt tên',
+  'service.updateTerminals': 'Terminal đang mở: {count}',
+  'service.updateWaits': 'Sẽ cập nhật khi không còn gì chạy trên máy đó, trong vòng 24 giờ.',
+  'service.updateCancelWait': 'Không cập nhật',
+  'service.updateNotIdle': 'Chưa cập nhật: có tác vụ chạy trên máy đó suốt 24 giờ.',
+  'service.updateNoAnswer':
+    'Không có phản hồi từ máy. Có thể việc cập nhật chưa bắt đầu; hãy tải lại trang để kiểm tra.',
+  'service.updateRefused.pinned':
+    'Cài đặt của pi trên máy đó giữ pi-web ở một phiên bản cố định. Hãy chạy /pi-web update trong pi trên máy đó một lần; sau đó bạn có thể cập nhật từ đây.',
+  'service.updateRefused.noService':
+    'Không có dịch vụ nào chạy pi-web trên máy đó, nên sẽ không có gì khởi động lại pi-web. Hãy cập nhật trên chính máy đó.',
+  'service.updateRefused.didNotStart':
+    'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
+  'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',
+  'service.updateRefused.busy': 'pi-web trên máy đó đang được cập nhật hoặc khởi động lại rồi.',
+  'service.updateRefused.other':
+    'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',

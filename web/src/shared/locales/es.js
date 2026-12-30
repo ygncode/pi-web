@@ -1159,6 +1159,39 @@ export default {
     'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
+  'service.updatesTitle': 'Este sitio web puede actualizar pi-web en tus ordenadores',
+  'service.updatesNotice':
+    'Tú la inicias aquí, y cada ordenador obtiene entonces por sí mismo la versión más reciente y comprueba que se generó con el proceso de publicación propio de pi-web. El sitio web no puede elegir ni la versión ni el origen. Una actualización reinicia pi-web allí: puede interrumpir las respuestas en curso y cerrar las terminales abiertas, también las que no se abrieron aquí. Quien pueda usar tu cuenta también puede iniciar actualizaciones.',
+  'service.updatesConfirm': 'Entendido',
+  'service.updatesAdding':
+    'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
+  'service.updateByHand':
+    'Esta versión no se puede actualizar desde aquí. Para actualizarla, ejecuta /pi-web update en pi en esa máquina.',
+  'service.updateWhenFinished': 'Actualizar cuando terminen',
+  'service.updateStopNow': 'Detenerlas y actualizar ahora',
+  'service.updateRunning': 'Un reinicio interrumpiría lo que aún se está ejecutando allí.',
+  'service.updateAllOrder':
+    'Una tras otra: {names}. Si una falla, o cierras esta página, las demás no se actualizan.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Respuestas en curso en: {names}',
+  'service.unnamedSession': 'sesión sin nombre',
+  'service.updateTerminals': 'Terminales abiertas: {count}',
+  'service.updateWaits':
+    'Se actualizará cuando ya no se ejecute nada allí, en un plazo de 24 horas.',
+  'service.updateCancelWait': 'No actualizar',
+  'service.updateNotIdle': 'No se ha actualizado: hubo algo en ejecución allí durante 24 horas.',
+  'service.updateNoAnswer':
+    'Sin respuesta. Puede que la actualización no se haya iniciado; recarga la página para comprobarlo.',
+  'service.updateRefused.pinned':
+    'La configuración de pi en esa máquina mantiene pi-web en una versión fija. Ejecuta /pi-web update en pi en esa máquina una vez; después funcionará desde aquí.',
+  'service.updateRefused.noService':
+    'Ningún servicio ejecuta pi-web allí, así que nada volvería a iniciarlo. Actualízalo en esa máquina.',
+  'service.updateRefused.didNotStart':
+    '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
+  'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',
+  'service.updateRefused.busy': 'pi-web ya se está actualizando o reiniciando allí.',
+  'service.updateRefused.other':
+    'No se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
     'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',

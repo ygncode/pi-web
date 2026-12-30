@@ -47,6 +47,8 @@ type Machine interface {
 	// EndWebsiteTerminals ends those of one browser. One that signed out can
 	// start no more.
 	EndWebsiteTerminals(owner string, signedOut bool)
+	// EndWebsiteUpdateWait ends an update that waits until nothing runs.
+	EndWebsiteUpdateWait()
 	// WebsiteTerminalOwners lists the browsers that have terminals here.
 	WebsiteTerminalOwners() []string
 	// ServeWebsiteTerminal shows a terminal over conn until it or ctx ends.
@@ -122,6 +124,7 @@ func (c *Client) Run(ctx context.Context) {
 			// Turned off, disconnected, or another website or account, also while
 			// there was no line: the shells of before must not go over to it.
 			c.machine.AllowWebsiteTerminals(false)
+			c.machine.EndWebsiteUpdateWait()
 			last = stamp
 		}
 		config, err := LoadConfig(c.configPath)
@@ -145,6 +148,7 @@ func (c *Client) Run(ctx context.Context) {
 		case resultConfigChanged, closeDisconnected, closeBlocked, resultUnknownKey:
 			// Turned off, disconnected here or there, or another website.
 			c.machine.AllowWebsiteTerminals(false)
+			c.machine.EndWebsiteUpdateWait()
 		}
 		if time.Since(started) > maxRetry {
 			retry = minRetry
@@ -306,6 +310,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
 		Terminal: boolPtr(terminalOn), Terminals: c.machine.WebsiteTerminalOwners(),
+		Update: selfUpdateVersion,
 	})
 	go line.writeLoop()
 
@@ -834,7 +839,7 @@ func (l *line) startRequest(f frame) error {
 	owner := ""
 	if l.terminalRequest(f, path, method) {
 		owner = f.Who
-	} else if !strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method) {
+	} else if !isSelfUpdate(path, method) && (!strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method)) {
 		l.failStream(s, machines.CodePathForbidden)
 		return nil
 	}
@@ -849,6 +854,16 @@ func (l *line) startRequest(f frame) error {
 		s.serve(method, path, query, header, owner)
 	}()
 	return nil
+}
+
+// selfUpdateVersion is the form of /api/self-update. An old website must be able to
+// update a new pi-web and the other way round, so a form never changes: something
+// new gets the next number beside it.
+const selfUpdateVersion = 1
+
+// isSelfUpdate: not one of machines.ForwardedPath, because a hub has its own way.
+func isSelfUpdate(path, method string) bool {
+	return path == "/api/self-update" && (method == http.MethodGet || method == http.MethodPost || method == http.MethodDelete)
 }
 
 func (l *line) failStream(s *stream, code string) {

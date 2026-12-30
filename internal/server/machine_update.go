@@ -66,6 +66,9 @@ type machineUpdate struct {
 	StartedAt  time.Time             `json:"startedAt"`
 	FinishedAt time.Time             `json:"finishedAt,omitzero"`
 	Machines   []machineUpdateStatus `json:"machines"`
+	// Website is set when the piremotecontrol website asked for it, see
+	// self_update.go. It is then about this pi-web alone.
+	Website bool `json:"website,omitempty"`
 }
 
 type machineUpdateStatus struct {
@@ -101,6 +104,13 @@ func (u *machineUpdateState) active() bool {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	return u.run != nil && u.run.FinishedAt.IsZero()
+}
+
+// busy is also true while pi-web restarts by itself.
+func (u *machineUpdateState) busy() bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.restarting || u.run != nil && u.run.FinishedAt.IsZero()
 }
 
 // beginRestart refuses a restart that would end a run halfway, and keeps a run
@@ -514,13 +524,8 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 		return 0
 	})
 
-	// An update started from the version window ends in a restart of its own.
-	if !s.updateMu.TryLock() {
-		s.writeUpdateConflict(w)
-		return
-	}
-	started, err := s.machineUpdate.begin(run)
-	s.updateMu.Unlock()
+	s.EndWebsiteUpdateWait()
+	started, err := s.beginMachineUpdate(run)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "could not save the update: "+err.Error())
 		return
@@ -537,6 +542,16 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusAccepted, map[string]any{"update": snapshot})
 }
 
+// beginMachineUpdate makes run the current one, unless another update is going on.
+func (s *Server) beginMachineUpdate(run *machineUpdate) (started bool, err error) {
+	// An update started from the version window ends in a restart of its own.
+	if !s.updateMu.TryLock() {
+		return false, nil
+	}
+	defer s.updateMu.Unlock()
+	return s.machineUpdate.begin(run)
+}
+
 func (s *Server) writeUpdateConflict(w http.ResponseWriter) {
 	writeJSON(w, http.StatusConflict, map[string]any{
 		"error": "an update is already running, or this pi-web is restarting", "update": s.machineUpdate.snapshot(),
@@ -547,12 +562,13 @@ func (s *Server) writeUpdateConflict(w http.ResponseWriter) {
 // this pi-web stops; the next process then completes the record in resume.
 func (s *Server) runMachineUpdate(ctx context.Context) {
 	failed := false
-	for i, machine := range s.machineUpdate.snapshot().Machines {
+	run := s.machineUpdate.snapshot()
+	for i, machine := range run.Machines {
 		status := machine
 		if failed {
 			status.Result = resultNotStarted
 		} else {
-			s.updateMachine(ctx, &status, func() error {
+			s.updateMachine(ctx, &status, run.Website, func() error {
 				return s.machineUpdate.change(func(run *machineUpdate) { run.Machines[i] = status })
 			})
 			if ctx.Err() != nil || status.Result == "" {
@@ -568,7 +584,7 @@ func (s *Server) runMachineUpdate(ctx context.Context) {
 
 // updateMachine sets status.Result, or leaves it empty when this pi-web is about
 // to restart into its new version. save publishes status after each step.
-func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus, save func() error) {
+func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus, fromWebsite bool, save func() error) {
 	fail := func(err error, refused string) {
 		status.Result = updateErrorResult(err, refused)
 		var message machines.RefusedError
@@ -612,10 +628,16 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		return
 	}
 
+	watched := isThis && s.installWatched != nil && s.canInstallWatched() && release.CanRestart != nil && *release.CanRestart
+	if fromWebsite && !watched {
+		// Never the way without the checks and without the way back.
+		status.Result = resultUnsupported
+		return
+	}
 	status.State = updateInstalling
 	_ = save()
-	if isThis && s.installWatched != nil && s.canInstallWatched() && release.CanRestart != nil && *release.CanRestart {
-		s.updateThisWatched(ctx, status, save)
+	if watched {
+		s.updateThisWatched(ctx, status, fromWebsite, save)
 		return
 	}
 	if err := target.Install(ctx); err != nil {
@@ -661,13 +683,16 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 }
 
 // updateThisWatched leaves status.Result empty when this pi-web is about to end.
-func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateStatus, save func() error) {
+func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateStatus, fromWebsite bool, save func() error) {
 	s.updateMu.Lock()
 	defer s.updateMu.Unlock()
 	refused := ""
 	err := s.installWatched(ctx, func(version string) error {
 		// npm can have a newer one by now than the check found.
 		status.To = version
+		if fromWebsite && s.wasRefusedSince(version, time.Time{}) {
+			return errors.New("this version did not start here before")
+		}
 		// The install can take minutes, so look again at what the restart stops.
 		process, err := thisPiWeb{s}.Process(ctx)
 		if err != nil {

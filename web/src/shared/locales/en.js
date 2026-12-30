@@ -1132,6 +1132,37 @@ export default {
     'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
+  'service.updatesTitle': 'This website can update pi-web on your computers',
+  'service.updatesNotice':
+    'You start it here, and each computer then gets the newest release itself and checks that it was built by pi-web’s own release process. The website cannot choose a version or a source. An update restarts pi-web there: responses that are running and open terminals can be ended with it, also those not opened here. Whoever can use your account can start updates too.',
+  'service.updatesConfirm': 'I understand',
+  'service.updatesAdding':
+    'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
+  'service.updateByHand':
+    'This version cannot be updated from here. To update it, run /pi-web update in pi on that machine.',
+  'service.updateWhenFinished': 'Update when they are finished',
+  'service.updateStopNow': 'Stop them and update now',
+  'service.updateRunning': 'A restart would end what still runs there.',
+  'service.updateAllOrder':
+    'One after the other: {names}. If one fails, or you close this page, the rest are not updated.',
+  // {names} are names of sessions.
+  'service.updateSessions': 'Responses running in: {names}',
+  'service.unnamedSession': 'unnamed session',
+  'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
+  'service.updateCancelWait': 'Do not update',
+  'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
+  'service.updateNoAnswer': 'No answer. The update may not have started; reload the page to see.',
+  'service.updateRefused.pinned':
+    'pi’s settings there keep pi-web at one version. Run /pi-web update in pi on that machine once; after that it works from here.',
+  'service.updateRefused.noService':
+    'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
+  'service.updateRefused.didNotStart':
+    '{version} did not start there before. Update it on that machine, or wait for the next release.',
+  'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
+  'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.other':
+    'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',

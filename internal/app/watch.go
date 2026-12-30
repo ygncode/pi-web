@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/provenance"
 	"pi-web/internal/server"
 )
 
@@ -93,6 +94,45 @@ func canInstallWatched() bool {
 	}
 	checked, err := canCheckUpdates()
 	return err == nil && checked
+}
+
+// watchedUpdateProblem says before anything is downloaded why installWatched would
+// refuse, as a code for the website. It has no paths and no error texts.
+func watchedUpdateProblem() string {
+	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+		return "platform"
+	}
+	checked, err := canCheckUpdates()
+	if err != nil {
+		return "pi_settings"
+	}
+	if !checked {
+		return "npm_command"
+	}
+	program, err := programPath()
+	if err != nil || !sameFile(startedFrom, program) {
+		return "installed_elsewhere"
+	}
+	service, err := serviceOf(runtime.GOOS, os.Getpid())
+	if err != nil {
+		return "service_unknown"
+	}
+	if service == "" {
+		return "no_service"
+	}
+	settings, err := readIfThere(piSettingsPath())
+	if err != nil {
+		return "pi_settings"
+	}
+	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage, ""); errors.Is(err, server.ErrPinned) {
+		return "pinned"
+	} else if err != nil {
+		return "pi_settings"
+	}
+	if installScriptDenied(filepath.Join(agentdir.Path(), "npm"), "") {
+		return "installer_denied"
+	}
+	return ""
 }
 
 func (u *preparedUpdate) exchangeWatched(ctx context.Context, plan watchPlan, start func(program, dir string) error, agreed func(version string) error) error {
