@@ -36,6 +36,7 @@ The picture is from an earlier version: the menu now stays inside the sidebar.
 - **All machines** shows the projects and sessions of every machine in one sidebar, and `⌘K` searches all of them.
 - Choose one machine to see only that one. The browser remembers your choice.
 - **With the keyboard:** open `⌘K`, hold `⌘` to see a number beside each machine, and press it, for example `⌘1`. On Windows and Linux, use `Ctrl`.
+- **To find one that is not busy:** the menu and `⌘K` show how much CPU and memory each machine uses. A machine that does not answer in time shows **Ready** instead. To hide the numbers, turn off **Settings → Session Display → Show CPU and memory use**.
 
 The message box says which machine a session runs on. Its files, git, notes, models and MCP servers are those of that machine.
 
@@ -47,7 +48,7 @@ The [terminal](browser-terminal.md) and [previews](preview.md) work only on the 
 
 ## Notifications
 
-Turn on [notifications](phone.md#get-a-message-when-pi-is-done) once, on the pi-web you use. You then also get one when a session finishes on another machine, with the name of that machine. A tap opens the session there.
+Turn on [notifications](phone.md#get-a-message-when-pi-is-done) once, on the pi-web you use. You then also get one when a session finishes on another machine, with the name of that machine. A tap opens the session there. When several finish, the notification [counts them](phone.md#get-a-message-when-pi-is-done).
 
 - Both machines need beta.50 or newer.
 - If the connection to the machine was lost, the notification can come up to 5 minutes late. After that it is left out.
