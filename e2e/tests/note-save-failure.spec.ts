@@ -97,7 +97,10 @@ test("a note that was not saved says so, survives a reload and can be saved agai
   await tryAgain(page).click();
   await expect(error(page)).toHaveCount(0);
   await expect(notes(page)).toHaveCount(1);
-  expect((await savedNotes(page, id)).map(({ text }) => text)).toEqual(["Do not lose this"]);
+  // The error goes away when saving starts, not when it is done.
+  await expect
+    .poll(async () => (await savedNotes(page, id)).map(({ text }) => text))
+    .toEqual(["Do not lose this"]);
 });
 
 test("the reason of a refusal is shown, and a note that cannot be deleted comes back", async ({
