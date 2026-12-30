@@ -3,6 +3,7 @@
   import { getJSON } from '../../shared/api.js';
   import { icon, ChevronLeft, Folder, FileText, RefreshCw } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openDiff } from '../../session/session-modals.svelte.js';
@@ -119,7 +120,10 @@
     previewFailed = false;
     read(params, controller.signal).then(
       (data) => {
-        if (!controller.signal.aborted) preview = data;
+        if (controller.signal.aborted) return;
+        // The website cannot save (websiteMayChangeFiles in project_files.go), but
+        // machines before beta.56 send a revision for Edit all the same.
+        preview = isServiceMode() ? { ...data, revision: '' } : data;
       },
       () => {
         if (!controller.signal.aborted) previewFailed = true;
