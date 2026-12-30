@@ -107,6 +107,7 @@
     });
     // A link to an older message.
     if (model?.isLinkedToOlderMessage?.()) followScroll.hold();
+    sessionRuntime.followScroll = followScroll;
     cleanups.push(followScroll.dispose);
     const {
       shouldFollow,

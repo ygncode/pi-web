@@ -11,6 +11,7 @@ export function createSessionNavigator({
   onNavigate = () => {},
   // The element that stands for an entry the page does not show itself.
   findHiddenEntry = () => null,
+  onJump = () => {},
   setTimeoutImpl = (fn, delay = 0) => setTimeout(fn, delay),
 } = {}) {
   function navigateTo(
@@ -39,6 +40,7 @@ export function createSessionNavigator({
           findHiddenEntry(scrollTargetId, { openSteps });
         if (targetEl) {
           targetEl.scrollIntoView?.({ block: 'center' });
+          onJump();
           if (scrollToEntryId) {
             targetEl.classList.add('highlight');
             setTimeoutImpl(() => targetEl.classList.remove('highlight'), 2000);
