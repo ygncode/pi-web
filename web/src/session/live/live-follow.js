@@ -1,3 +1,4 @@
+import { isEditableTarget } from '../ui/search-filters.js';
 import {
   createFollowButton,
   isAtBottom,
@@ -6,6 +7,8 @@ import {
   scrollToBottom,
   setFollowButtonText,
 } from './live-scroll.js';
+
+const USER_SCROLL_GAP_MS = 300;
 
 // Owns the follow-scroll decision state for the live session viewer: whether we
 // auto-stick to the bottom as new entries stream in, the floating "scroll to
@@ -26,6 +29,8 @@ export function createFollowScrollController({
   let forcePreviewFollowUntil = 0;
   let lastScrollTop = 0;
   let timesLeftBottom = 0;
+  // A smooth scroll to the end is under way.
+  let isGoingToEnd = false;
   let disposed = false;
   const contentEl = documentImpl.getElementById('content');
   const cleanups = [];
@@ -41,6 +46,7 @@ export function createFollowScrollController({
       requestAnimationFrameImpl,
       onClick: () => {
         following = true;
+        isGoingToEnd = true;
         pendingCount = 0;
         scrollToBottom(true, scrollImpls);
         hideFollowButton();
@@ -67,43 +73,71 @@ export function createFollowScrollController({
   }
   lastScrollTop = getScrollPosition();
 
-  function disableFollowOnUserInteraction(e) {
-    if (e.type === 'keydown') {
+  // The page also moves when what is on it changes: a sent message gives way to the
+  // saved one, a reply grows, the keyboard opens. Only a scroll by the user, or a jump to
+  // another place, may end the following.
+  function readLayout() {
+    const { scrollHeight, clientHeight } = contentEl || documentImpl.documentElement;
+    return `${scrollHeight} ${clientHeight}`;
+  }
+  let lastLayout = readLayout();
+  // The last sign of the user scrolling. After the finger is lifted the page rolls on,
+  // so each scroll up soon after it counts as another one. Not a scroll down: that is
+  // also how the page follows a reply.
+  let userScrolledAt = -Infinity;
+  const isUserScrolling = () => Date.now() - userScrolledAt < USER_SCROLL_GAP_MS;
+
+  function onUserScroll({ type, key, target }) {
+    if (type === 'keydown') {
       const scrollingKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
-      if (scrollingKeys.indexOf(e.key) === -1) return;
+      if (!scrollingKeys.includes(key) || isEditableTarget(target)) return;
+    } else if (contentEl && target && !contentEl.contains(target)) {
+      return;
     }
-    forcePreviewFollowUntil = 0;
+    userScrolledAt = Date.now();
+    isGoingToEnd = false;
     if (isAtBottom(scrollImpls)) {
       following = true;
       hideFollowButton();
-    } else {
-      following = false;
+    } else if (!following) {
+      forcePreviewFollowUntil = 0;
       timesLeftBottom++;
       showFollowButton();
     }
   }
 
+  /** The page went to another place, which may be away from the bottom. */
+  function leaveBottom() {
+    if (isAtBottom(scrollImpls)) return;
+    forcePreviewFollowUntil = 0;
+    following = false;
+    isGoingToEnd = false;
+    timesLeftBottom++;
+    showFollowButton();
+  }
+
   function onScroll() {
     const currentScroll = getScrollPosition();
     const scrolledUp = currentScroll < lastScrollTop;
+    const layout = readLayout();
+    const isLayoutChange = layout !== lastLayout;
     lastScrollTop = currentScroll;
-    const atBottom = isAtBottom(scrollImpls);
-    following = atBottom;
-    if (scrolledUp && !atBottom) {
-      // User manually scrolled up and away from the bottom; release the forced
-      // follow so they can read previous messages without being yanked back
-      // down. A downward scrollTop clamp (the browser shrinking the document
-      // when a streaming preview is finalized/removed) also decreases scrollTop
-      // but leaves us pinned at the bottom — that must not release follow, or
-      // the "scroll to bottom" button wrongly appears when the agent finishes.
-      forcePreviewFollowUntil = 0;
-      following = false;
-      timesLeftBottom++;
-    }
-    if (following) {
-      hideFollowButton();
+    lastLayout = layout;
+    const byUser = isUserScrolling();
+    if (byUser && scrolledUp) userScrolledAt = Date.now();
+
+    if (isAtBottom(scrollImpls)) {
+      following = true;
+      isGoingToEnd = false;
       pendingCount = 0;
-    } else {
+      hideFollowButton();
+      return;
+    }
+    if (isLayoutChange && !(byUser && scrolledUp)) return;
+    if (scrolledUp) {
+      leaveBottom();
+    } else if (!isGoingToEnd) {
+      following = false;
       showFollowButton();
     }
   }
@@ -113,6 +147,7 @@ export function createFollowScrollController({
     const timesLeftBefore = timesLeftBottom;
     const scroll = () => {
       if (disposed || timesLeftBottom !== timesLeftBefore) return;
+      isGoingToEnd = Boolean(smooth);
       scrollElementAboveComposer(target, !!smooth, scrollImpls);
     };
     requestAnimationFrameImpl(() => {
@@ -129,13 +164,27 @@ export function createFollowScrollController({
 
   on(windowImpl, 'scroll', onScroll, { passive: true });
   if (contentEl) on(contentEl, 'scroll', onScroll, { passive: true });
-  on(windowImpl, 'wheel', disableFollowOnUserInteraction, { passive: true });
-  on(windowImpl, 'touchmove', disableFollowOnUserInteraction, { passive: true });
-  on(windowImpl, 'keydown', disableFollowOnUserInteraction, { passive: true });
+  // The scroll bar belongs to the element itself, not to anything in it.
+  const onPointerDown = ({ target }) => target === contentEl && (userScrolledAt = Date.now());
+  if (contentEl) on(contentEl, 'pointerdown', onPointerDown, { passive: true });
+  on(windowImpl, 'wheel', onUserScroll, { passive: true });
+  on(windowImpl, 'touchmove', onUserScroll, { passive: true });
+  on(windowImpl, 'keydown', onUserScroll, { passive: true });
+
+  // The keyboard opens or closes, or the message box changes its height.
+  const viewObserver =
+    contentEl &&
+    windowImpl.ResizeObserver &&
+    new windowImpl.ResizeObserver(() => {
+      if (following && !isGoingToEnd && !isUserScrolling()) scrollToBottom(false, scrollImpls);
+    });
+  viewObserver?.observe(contentEl);
+  cleanups.push(() => viewObserver?.disconnect());
 
   scrollToBottom(false, scrollImpls);
 
   return {
+    leaveBottom,
     isFollowing: () => following,
     isAtBottom: () => isAtBottom(scrollImpls),
     shouldFollow: () => following || Date.now() < forcePreviewFollowUntil,
