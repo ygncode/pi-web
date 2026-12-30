@@ -9,7 +9,6 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
-	"pi-web/internal/sessions"
 )
 
 // /api/chat/queue: single endpoint that demuxes on method.
@@ -49,7 +48,7 @@ func (s *Server) handleChatQueue(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) resolveQueueSession(r *http.Request, w http.ResponseWriter) (string, bool) {
-	resolved, err := sessions.ResolveByID(s.sessionsDir, r.URL.Query().Get("id"))
+	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return "", false
 	}
