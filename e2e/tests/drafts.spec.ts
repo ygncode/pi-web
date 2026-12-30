@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
 import { test as base, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
-import { receivedByPi, releaseRun } from "../lib/chat";
+import { pressStop, receivedByPi, releaseRun } from "../lib/chat";
 import { lowDensityInWebKit } from "../lib/density";
 import { hold } from "../lib/hold";
 import { killableApp, type KillableApp } from "../lib/killable-app";
@@ -849,7 +849,7 @@ test.describe("in one browser", () => {
     await draft(page).press("ControlOrMeta+Enter");
     await answered;
     await expect(page.locator(".pi-queue-item--steer")).toHaveCount(1);
-    await page.locator("#pi-chat-cancel").press("Enter");
+    await pressStop(page);
     await expect(draft(page)).toHaveValue("for the response\nin two lines");
     await expect(attachments(page)).toHaveCount(1);
     await expect(notice(page)).toHaveCount(0);
@@ -897,7 +897,7 @@ test.describe("in one browser", () => {
       await draft(page).press("ControlOrMeta+Enter");
       await answered;
       await loseStopAnswer(page);
-      await page.locator("#pi-chat-cancel").press("Enter");
+      await pressStop(page);
       if (reloads) await page.reload();
       const item = page.locator(".pi-queue-item").filter({ hasText: "still precious" });
       await expect(item).toContainText("Stopped");
@@ -931,7 +931,7 @@ test.describe("in one browser", () => {
     await page.request.post(`${baseURL}/api/chat?id=${id}`, {
       multipart: { message: "slow one [[prepare:6000]]" },
     });
-    await page.locator("#pi-chat-cancel").press("Enter");
+    await pressStop(page);
     const row = page.locator(".pi-queue-item");
     await expect(row).toContainText("slow one");
     await expect(row.locator(".pi-queue-item-warning")).toBeVisible();
