@@ -99,12 +99,9 @@ test.describe("signing in", () => {
       else await expect(page.locator("html")).toHaveAttribute("lang", "de");
       expect(page.url()).toBe(`${sessionURL}&error=1`);
       await page.locator("#token").fill(TOKEN);
-      const [response] = await Promise.all([
-        page.waitForResponse((r) => r.request().isNavigationRequest() && r.status() === 200),
-        page.locator("button").click(),
-      ]);
-      expect(response.url()).toBe(sessionURL);
-      expect(await response.text()).toContain('id="spa-root"');
+      await page.locator("button").click();
+      await expect(page.locator("#spa-root")).toBeAttached();
+      expect(page.url()).toBe(sessionURL);
       expect(problems).toEqual([]);
       await context.close();
     });
