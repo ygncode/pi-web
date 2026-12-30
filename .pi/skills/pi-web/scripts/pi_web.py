@@ -946,7 +946,47 @@ def _message_text(args):
     return args.message or ""
 
 
-def _chat_form(args):
+def sender_mark(client):
+    """The line that tells pi, and the user, that a message came from a session. "" outside of one."""
+    path = (client.env.get("PI_SESSION_FILE") or "").strip()
+    if not path:
+        return ""
+    sid = os.path.basename(path)
+    here = copy.copy(client)
+    here.machine = None
+    try:
+        name = here.request("GET", _query("/api/session", id=sid, **{"from": 0, "count": 0})).get("name") or ""
+    except CtlError:
+        name = ""
+    # A name is written by pi or the user: it must not end the line or the quotation marks.
+    name = "".join(c for c in name if c.isprintable() and c not in '"[]').strip()[:80].strip()
+    uuid = re.sub(r"[^\w-]", "", sid.removesuffix(".jsonl").rsplit("_", 1)[-1])
+    return f'[From the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid}), not from the user]'
+
+
+def mark_sender(client, sid, message):
+    """Put sender_mark() before the message; after it when pi would no longer see a command."""
+    mark = sender_mark(client)
+    if not mark:
+        return message
+    text = message.strip()
+    if text.startswith("/"):
+        command = text[1:].split(None, 1)[0] if text[1:].strip() else ""
+        if command in ("compact", "reload"):
+            return message
+        try:
+            known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
+        except CtlError:
+            known = {}
+        sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
+        if sources.get(command) == "extension":
+            return message  # Runs a program; its arguments must stay as they are.
+        if command in sources or not known.get("workerReady"):
+            return f"{text}\n\n{mark}"
+    return f"{mark}\n\n{text}".strip()
+
+
+def _chat_form(client, sid, args):
     message = _message_text(args)
     files = []
     for path in args.image or []:
@@ -958,7 +998,7 @@ def _chat_form(args):
         files.append(("images", os.path.basename(path), mime, data))
     if not message.strip() and not files:
         raise CtlError("a message or an image is required (--message, --message-file or --image)")
-    return message, files
+    return mark_sender(client, sid, message), files
 
 
 def _session_total(client, session_id):
@@ -1064,7 +1104,7 @@ def cmd_session_new(client, args):
         level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
         out["thinkingLevel"] = level.get("thinkingLevel")
     if args.message or args.message_file or args.image:
-        message, files = _chat_form(args)
+        message, files = _chat_form(client, sid, args)
         data, content_type = encode_multipart({"message": message}, files)
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
@@ -1078,7 +1118,7 @@ def cmd_session_rename(client, args):
 
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
-    message, files = _chat_form(args)
+    message, files = _chat_form(client, sid, args)
     is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")

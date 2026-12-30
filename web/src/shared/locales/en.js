@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'Resize session sidebar',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copy message',
+  'session.fromSession': 'From the session “{name}”, not from you',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
