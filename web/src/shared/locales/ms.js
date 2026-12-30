@@ -408,6 +408,28 @@ export default {
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
   'projectFiles.modified': 'Diubah suai',
   'projectFiles.conflict': 'Konflik',
+  'projectFiles.edit': 'Sunting',
+  'projectFiles.resumeEdit': 'Sambung edit',
+  'projectFiles.editorInput': 'Kandungan fail',
+  'projectFiles.editUnchanged': 'Tiada perubahan yang belum disimpan',
+  'projectFiles.drafts': 'Draf belum disimpan',
+  'projectFiles.unsavedDraft': 'Draf belum disimpan',
+  'projectFiles.draftRestored': 'Draf dipulihkan',
+  'projectFiles.saving': 'Menyimpan…',
+  'projectFiles.editSaved': 'Disimpan ke cakera',
+  'projectFiles.changedAfterSave':
+    'Fail ini berubah lagi selepas disimpan. Segarkan semula pratonton untuk melihatnya.',
+  'projectFiles.saveError': 'Penyimpanan tidak dapat disahkan. Teks anda masih ada di sini.',
+  'projectFiles.editTooLarge': 'Fail melebihi 1 MiB tidak boleh disimpan.',
+  'projectFiles.editUnavailable':
+    'Fail ini tidak lagi boleh disimpan di sini. Anda masih boleh menyalin draf anda.',
+  'projectFiles.draftUnavailable':
+    'Pelayar ini tidak dapat mengekalkan draf anda. Simpan atau salin teks anda sebelum keluar.',
+  'projectFiles.editConflict': 'Fail ini telah berubah pada cakera. Draf anda masih ada di sini.',
+  'projectFiles.viewDisk': 'Lihat versi cakera',
+  'projectFiles.overwriteDisk': 'Tulis ganti versi cakera',
+  'projectFiles.discardDraft': 'Buang draf',
+  'projectFiles.confirmDiscard': 'Buang suntingan anda yang belum disimpan pada fail ini?',
   'sidebar.howArtifactsWork': 'Cara artifak berfungsi',
   'sidebar.expandPanel': 'Kembangkan panel',
   'sidebar.hidePanel': 'Sembunyikan panel',
@@ -750,6 +772,9 @@ export default {
   'settings.terminalLiveHint':
     'Apabila sesi juga dibuka dalam terminal pi pada mesin ini, paparkan strim jawapan pi-web di atas kotak inputnya. Berkuat kuasa pada kali seterusnya terminal membuka sesi.',
 
+  'settings.filesEdit': 'Benarkan pengeditan dalam Fail',
+  'settings.filesEditHint':
+    'Benarkan tab Fail menyimpan fail teks di dalam folder sesi pada mesin ini.',
   'settings.groupShared': 'Semua mesin',
   'settings.groupPerMachine': 'Setiap mesin',
   'settings.machineOptions': 'Pilihan mesin lain',

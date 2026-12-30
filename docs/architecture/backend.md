@@ -367,7 +367,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/label-session` | POST | `handleLabelSessionEntry` | Append a label to a session entry |
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
-| `/api/project-files` | GET | `handleProjectFiles` | Session-cwd directory (`dir`) or filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries in listings; `.git` and symlinks aren't browsable. Previews return plain UTF-8 text up to 1 MiB, or just metadata for other files. Results aren't cached by browsers or the hub. |
+| `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
@@ -410,6 +410,8 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/check-update` | POST | `handleCheckUpdate` | Force a version check |
 | `/api/update` | POST | `handleUpdate` | Install the latest pi-web. 409 while an update of machines runs |
 | `/api/restart` | POST | `handleRestart` | Restart the service onto the new binary. Without a service pi-web exits and stays off. 409 while an update of machines runs |
+
+The Files editor switch (`pi-web:v1:files:edit`) applies on the session's machine, defaults on, and is checked before a save. With it off, a preview has no edit revision and writes return 403. Saves never create a missing file or write through a symlink; `.git`, known credential names, non-text files, and files over 1 MiB are not editable. LF and uniform CRLF are supported. The server serializes its own saves, checks the revision against the disk again after staging the replacement, and returns 412 for a changed file. It syncs a temporary sibling and atomically renames it over the original, without truncating the original in place. A save keeps permissions, owner, group and extended attributes, or fails without replacing the file; access lists on macOS are not kept. Files with more than one hard link, or of another owner, remain read-only; on Windows, the replacement must match the original security descriptor. The revision check cannot lock out other processes; one can still race the final check and rename, and a Pi tool that read the old version before a save might later write over the newer version.
 
 PWA / static asset routes (registered outside `Server.Register`):
 

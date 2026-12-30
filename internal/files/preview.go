@@ -20,10 +20,11 @@ const MaxPreviewBytes = 1 << 20
 var ErrProjectPath = errors.New("not a file path in the project")
 
 type Preview struct {
-	Path    string `json:"path"`
-	Kind    string `json:"kind"`
-	Size    int64  `json:"size"`
-	Content string `json:"content,omitempty"`
+	Path     string `json:"path"`
+	Kind     string `json:"kind"`
+	Size     int64  `json:"size"`
+	Content  string `json:"content,omitempty"`
+	Revision string `json:"revision,omitempty"`
 }
 
 // ProjectPath accepts only slash-separated paths that need no normalization.
@@ -34,7 +35,7 @@ func ProjectPath(rel string) (string, error) {
 		return "", ErrProjectPath
 	}
 	for _, part := range strings.Split(rel, "/") {
-		if strings.EqualFold(part, ".git") {
+		if strings.EqualFold(part, ".git") || strings.HasPrefix(strings.ToLower(part), editTempPrefix) {
 			return "", ErrProjectPath
 		}
 	}
@@ -127,54 +128,79 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 		return Preview{}, err
 	}
 	defer dir.Close()
-	name, err := ProjectPath(path.Base(rel))
-	if err != nil {
-		return Preview{}, err
+	read, err := readProjectFile(dir, cwd, rel)
+	if read.Revision != "" && !editableLocation(cwd, rel, root) {
+		read.Revision = ""
 	}
+	return read.Preview, err
+}
+
+type projectFileRead struct {
+	Preview
+	info     os.FileInfo
+	identity editFileIdentity
+}
+
+func readProjectFile(dir *os.Root, cwd, rel string) (projectFileRead, error) {
+	name := path.Base(rel)
 	info, err := dir.Lstat(name)
 	if err != nil {
-		return Preview{}, err
+		return projectFileRead{}, err
 	}
 	if !info.Mode().IsRegular() {
-		return Preview{}, ErrProjectPath
+		return projectFileRead{}, ErrProjectPath
 	}
-	preview := Preview{Path: rel, Size: info.Size()}
+	read := projectFileRead{Preview: Preview{Path: rel, Size: info.Size()}, info: info}
 	// info is what is opened below, see the check there.
 	if SensitivePath(rel) || ownfiles.Private(filepath.Join(cwd, filepath.FromSlash(rel)), info) {
-		preview.Kind = "sensitive"
-		return preview, nil
+		read.Kind = "sensitive"
+		return read, nil
 	}
 	if info.Size() > MaxPreviewBytes {
-		preview.Kind = "large"
-		return preview, nil
+		read.Kind = "large"
+		return read, nil
 	}
 	beforeOpen()
 	// A file replaced by a FIFO between Lstat and Open must not block here.
 	file, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
-		return Preview{}, err
+		return projectFileRead{}, err
 	}
 	defer file.Close()
 	opened, err := file.Stat()
 	if err != nil {
-		return Preview{}, err
+		return projectFileRead{}, err
 	}
 	if !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
-		return Preview{}, fs.ErrInvalid
+		return projectFileRead{}, fs.ErrInvalid
 	}
 	data, err := io.ReadAll(io.LimitReader(file, MaxPreviewBytes+1))
 	if err != nil {
-		return Preview{}, err
+		return projectFileRead{}, err
 	}
-	preview.Size = opened.Size()
+	after, err := file.Stat()
+	if err != nil {
+		return projectFileRead{}, err
+	}
+	if !sameFileVersion(opened, after) {
+		return projectFileRead{}, ErrFileChanged
+	}
+	read.Size, read.info = after.Size(), after
 	switch {
 	case len(data) > MaxPreviewBytes:
-		preview.Kind = "large"
+		read.Kind = "large"
 	case !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0:
-		preview.Kind = "binary"
+		read.Kind = "binary"
 	default:
-		preview.Kind = "text"
-		preview.Content = string(data)
+		read.Kind = "text"
+		read.Content = string(data)
+		if editableText(read.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
+			after.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) == 0 {
+			if identity, ok := inspectEditFile(file, after); ok {
+				read.identity = identity
+				read.Revision = fileRevision(data, after)
+			}
+		}
 	}
-	return preview, nil
+	return read, nil
 }

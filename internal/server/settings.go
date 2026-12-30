@@ -59,6 +59,8 @@ const settingTerminalEnabled = "pi-web:v1:terminal:enabled"
 
 const settingDiffExplainModel = "pi-web:v1:diff:explain-model"
 
+const settingProjectFilesEdit = "pi-web:v1:files:edit"
+
 var settingDefaults = map[string]string{
 	"pi-web-theme":                   "dark",
 	"pi-web:v1:locale":               "en",
@@ -91,6 +93,7 @@ var settingDefaults = map[string]string{
 	settingTerminalLiveEnabled:       "true",
 	"pi-web:v1:system-usage:enabled": "true",
 	settingTerminalEnabled:           "true",
+	settingProjectFilesEdit:          "true",
 	"pi-web:v1:touch-focus:enabled":  "false",
 	// Seasonal greetings (web/src/shared/seasonal-greeting.js): "seen" holds the
 	// id of the last greeting shown, so it is shown once and not per browser.

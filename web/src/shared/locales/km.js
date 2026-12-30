@@ -402,6 +402,28 @@ export default {
     'ឯកសារនេះអាចមានព័ត៌មានសម្ងាត់សម្រាប់ចូលប្រើ ដូច្នេះខ្លឹមសាររបស់វាមិនត្រូវបានបង្ហាញទេ។',
   'projectFiles.modified': 'បានកែប្រែ',
   'projectFiles.conflict': 'ជម្លោះ',
+  'projectFiles.edit': 'កែសម្រួល',
+  'projectFiles.resumeEdit': 'បន្តកែសម្រួល',
+  'projectFiles.editorInput': 'ខ្លឹមសារឯកសារ',
+  'projectFiles.editUnchanged': 'គ្មានការផ្លាស់ប្ដូរដែលមិនទាន់រក្សាទុកទេ',
+  'projectFiles.drafts': 'សេចក្ដីព្រាងដែលមិនទាន់រក្សាទុក',
+  'projectFiles.unsavedDraft': 'សេចក្ដីព្រាងមិនទាន់រក្សាទុក',
+  'projectFiles.draftRestored': 'បានស្ដារសេចក្ដីព្រាងឡើងវិញ',
+  'projectFiles.saving': 'កំពុងរក្សាទុក…',
+  'projectFiles.editSaved': 'បានរក្សាទុកទៅថាស',
+  'projectFiles.changedAfterSave':
+    'ឯកសារនេះបានផ្លាស់ប្ដូរម្ដងទៀតបន្ទាប់ពីរក្សាទុក។ សូមផ្ទុកការមើលជាមុនឡើងវិញ ដើម្បីមើលការផ្លាស់ប្ដូរនោះ។',
+  'projectFiles.saveError': 'មិនអាចបញ្ជាក់ថាបានរក្សាទុកទេ។ អត្ថបទរបស់អ្នកនៅទីនេះដដែល។',
+  'projectFiles.editTooLarge': 'មិនអាចរក្សាទុកឯកសារដែលធំជាង 1 MiB បានទេ។',
+  'projectFiles.editUnavailable':
+    'មិនអាចរក្សាទុកឯកសារនេះនៅទីនេះបានទៀតទេ។ អ្នកនៅតែអាចចម្លងសេចក្ដីព្រាងរបស់អ្នកបាន។',
+  'projectFiles.draftUnavailable':
+    'កម្មវិធីរុករកនេះមិនអាចរក្សាសេចក្ដីព្រាងរបស់អ្នកបានទេ។ សូមរក្សាទុក ឬចម្លងអត្ថបទរបស់អ្នកមុនពេលចាកចេញ។',
+  'projectFiles.editConflict': 'ឯកសារនៅលើថាសបានផ្លាស់ប្ដូរ។ សេចក្ដីព្រាងរបស់អ្នកនៅទីនេះដដែល។',
+  'projectFiles.viewDisk': 'មើលកំណែនៅលើថាស',
+  'projectFiles.overwriteDisk': 'សរសេរជាន់លើកំណែនៅលើថាស',
+  'projectFiles.discardDraft': 'បោះបង់សេចក្ដីព្រាង',
+  'projectFiles.confirmDiscard': 'បោះបង់ការកែសម្រួលដែលមិនទាន់រក្សាទុករបស់អ្នកចំពោះឯកសារនេះឬ?',
   'sidebar.howArtifactsWork': 'របៀបដែលអាទីហ្វាក់ដំណើរការ',
   'sidebar.expandPanel': 'ពង្រីកផ្ទាំង',
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
@@ -737,6 +759,8 @@ export default {
   'settings.terminalLiveHint':
     'នៅពេលវគ្គមួយក៏បើកក្នុង pi ស្ថានីយនៅលើម៉ាស៊ីននេះដែរ បង្ហាញការផ្សាយចម្លើយរបស់ pi-web ខាងលើប្រអប់បញ្ចូលរបស់វា។ មានប្រសិទ្ធភាពនៅពេលបន្ទាប់ដែលស្ថានីយបើកវគ្គនោះ។',
 
+  'settings.filesEdit': 'អនុញ្ញាតឱ្យកែសម្រួលក្នុងផ្ទាំងឯកសារ',
+  'settings.filesEditHint': 'អនុញ្ញាតឱ្យផ្ទាំងឯកសាររក្សាទុកឯកសារអត្ថបទនៅក្នុងថតនៃសម័យលើម៉ាស៊ីននេះ។',
   'settings.groupShared': 'ម៉ាស៊ីនទាំងអស់',
   'settings.groupPerMachine': 'តាមម៉ាស៊ីននីមួយៗ',
   'settings.machineOptions': 'ជម្រើសម៉ាស៊ីនផ្សេងទៀត',
