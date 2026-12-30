@@ -316,7 +316,7 @@ func TestHandleApiSession_OutlineOnlyOnCutPaginatedLoad(t *testing.T) {
 	}
 }
 
-func TestSessionBootstrap_OutlineMatchesPaginate(t *testing.T) {
+func TestSessionBootstrap_MatchesOpeningReply(t *testing.T) {
 	for _, messages := range []int{ui.LargeSessionThreshold + 50, ui.LargeSessionThreshold - 1} {
 		t.Run(fmt.Sprintf("messages=%d", messages), func(t *testing.T) {
 			root := t.TempDir()
@@ -334,19 +334,14 @@ func TestSessionBootstrap_OutlineMatchesPaginate(t *testing.T) {
 			if err := json.Unmarshal(raw, &boot); err != nil {
 				t.Fatal(err)
 			}
-			_, paginated := getSession(t, s, "&paginate=1")
+			_, opening := getSession(t, s, "&paginate=1&outline=later&images=later")
 
-			if string(boot.Data["outline"]) != string(paginated["outline"]) {
-				t.Errorf("bootstrap outline differs from paginate=1 (bootstrap %d bytes, paginate %d bytes)",
-					len(boot.Data["outline"]), len(paginated["outline"]))
+			if len(boot.Data) != len(opening) {
+				t.Errorf("bootstrap has %d fields, the opening reply %d", len(boot.Data), len(opening))
 			}
-			_, wantOutline := paginated["outline"]
-			if wantOutline != (messages > ui.LargeSessionThreshold) {
-				t.Errorf("paginate=1 outline present = %v for %d messages", wantOutline, messages)
-			}
-			for _, k := range []string{"entries", "total", "from"} {
-				if string(boot.Data[k]) != string(paginated[k]) {
-					t.Errorf("bootstrap %s differs from paginate=1", k)
+			for k := range opening {
+				if string(boot.Data[k]) != string(opening[k]) {
+					t.Errorf("bootstrap %s differs from the opening reply", k)
 				}
 			}
 			if after := cachedEntriesJSON(t, s); after != before {

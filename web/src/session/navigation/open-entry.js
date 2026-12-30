@@ -1,4 +1,4 @@
-import { loadEntries } from '../live/load-entries.js';
+import { loadEntries, loadOutline } from '../live/load-entries.js';
 
 // Shows an entry of the session that is already open, for a link to it. Entries
 // that are only outline stubs are loaded first. An unknown entry, or one that
@@ -13,6 +13,9 @@ export async function openEntry({
   fetchImpl,
 }) {
   const entryId = targetId || leafId;
+  if (!model.nodeMap.has(entryId)) {
+    await loadOutline({ model, sessionId, machineId, fetchImpl }).catch(() => {});
+  }
   if (!model.nodeMap.has(entryId)) return;
   const leaf = model.nodeMap.has(leafId) ? leafId : model.newestLeaf(entryId) || entryId;
   const from = model.firstUnloadedIndex(leaf, entryId);

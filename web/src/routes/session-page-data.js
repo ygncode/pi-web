@@ -1,9 +1,8 @@
-import { apiUrl } from '../shared/machine.js';
 import { decodeBase64JSON } from '../session/data/session-data.js';
 import { t } from '../shared/i18n.js';
 import { machineGeneration } from '../shared/machine-generation.svelte.js';
 import { readSessionCache, writeSessionCache } from '../shared/route-cache.js';
-import { consumeSessionPrefetch } from './session-prefetch.js';
+import { consumeSessionPrefetch, openingUrl } from './session-prefetch.js';
 
 // The session route's HTML shell embeds the session payload (and scratchpad) in
 // a <script id="pi-session-bootstrap"> so the first paint needs no round-trip to
@@ -114,6 +113,8 @@ export function buildSessionPageState({
         truncated: entries.length < total,
         outline: Array.isArray(data?.outline) ? data.outline : null,
         hash: typeof data?.hash === 'string' ? data.hash : '',
+        tailFrom: data?.tailFrom,
+        precedingId: data?.precedingId,
       },
       { btoaImpl, TextEncoderImpl },
     ),
@@ -172,12 +173,9 @@ export async function loadSessionPageState({
     }
   }
   if (!data) {
-    const resp = await fetchImpl(
-      apiUrl(`/api/session?id=${encodeURIComponent(sessionId)}&paginate=1`, machineId),
-      {
-        headers: { Accept: 'application/json' },
-      },
-    );
+    const resp = await fetchImpl(openingUrl(machineId, sessionId), {
+      headers: { Accept: 'application/json' },
+    });
     if (!resp.ok)
       throw new Error(resp.status === 404 ? t('session.notFound') : t('session.loadFailed'));
     data = await resp.json();

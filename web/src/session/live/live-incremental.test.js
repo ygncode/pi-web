@@ -34,10 +34,10 @@ describe('liveCursor', () => {
 describe('incrementalUrl', () => {
   it('encodes the id and hash and asks for the outline only when held', () => {
     expect(incrementalUrl('a b.jsonl', { end: 7, hash: 'x/y' }, { machineId: '' })).toBe(
-      '/api/session?id=a%20b.jsonl&since=7&hash=x%2Fy',
+      '/api/session?id=a%20b.jsonl&since=7&hash=x%2Fy&images=later',
     );
     expect(incrementalUrl('s', { end: 0, hash: 'h' }, { machineId: '', withOutline: true })).toBe(
-      '/api/session?id=s&since=0&hash=h&outline=1',
+      '/api/session?id=s&since=0&hash=h&outline=1&images=later',
     );
   });
 });

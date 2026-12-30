@@ -502,7 +502,9 @@ describe('App', () => {
         expect(document.getElementById('messages')?.textContent).toContain('hello pirc-one');
       });
       const requests = fetchImpl.mock.calls.map(([url]) => url);
-      expect(requests).toContain('/m/pirc/api/session?id=pirc-one&paginate=1');
+      expect(requests).toContain(
+        '/m/pirc/api/session?id=pirc-one&paginate=1&outline=later&images=later',
+      );
       expect(requests).toContain('/m/pirc/api/session-index');
       expect(requests).toContain('/api/machines');
       expect(requests).toContain('/api/settings');
@@ -844,7 +846,7 @@ describe('App', () => {
     it('ignores a session that arrives after the user has moved on', async () => {
       await start('/session?id=same');
       await shows('hello from hub same');
-      const release = hold('/m/pirc/api/session?id=slow&paginate=1');
+      const release = hold('/m/pirc/api/session?id=slow&paginate=1&outline=later&images=later');
       go('/m/pirc/session?id=slow');
       // The hold runs out: the header stays, without the old session under it.
       await vi.waitFor(() => expect(messages()).toBe(''));
@@ -928,7 +930,7 @@ describe('App', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
       const create = hold('/m/pirc/api/new-session');
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      const load = hold('/api/session?id=other&paginate=1');
+      const load = hold('/api/session?id=other&paginate=1&outline=later&images=later');
       go('/session?id=other');
       // The form is still on screen while the next page loads.
       expect(document.querySelector('.session-onboarding-form')).toBe(form);
