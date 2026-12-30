@@ -165,6 +165,7 @@ func Main(version string) {
 		RunInstall:            runInstall,
 		InstallWatched:        installWatched,
 		CanInstallWatched:     canInstallWatched,
+		WatchedUpdateProblem:  watchedUpdateProblem,
 		RunRestart:            runRestart,
 		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,

@@ -13,6 +13,9 @@ import (
 // writes the file until unlock. Hold it only for moments, pi waits 200 ms.
 func LockPiSettings(path string) (unlock func(), err error) { return lockPiFile(path) }
 
+// ErrPiPackagePinned: the user keeps the package at a version.
+var ErrPiPackagePinned = errors.New("the package is pinned")
+
 // WithPiPackage returns pi's settings with source, such as
 // "npm:@ygncode/pi-web@beta", added when they have no entry for the npm package
 // name. An entry that follows a channel stays as it is.
@@ -38,8 +41,8 @@ func WithPiPackage(settings []byte, name, source string) ([]byte, error) {
 			continue
 		}
 		if version != "" && version != "@beta" && version != "@latest" {
-			return nil, fmt.Errorf("pi's settings keep %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
-				name, strings.TrimPrefix(version, "@"))
+			return nil, fmt.Errorf("%w: pi's settings keep %s at %s; to follow new versions again, run /pi-web update in pi on this computer",
+				ErrPiPackagePinned, name, strings.TrimPrefix(version, "@"))
 		}
 		found = true
 	}
