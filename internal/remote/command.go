@@ -37,6 +37,10 @@ To stop it: pi-web remote disconnect
 
 `
 
+const disconnectNotice = `Disconnected here. The website still lists this machine until you remove it there, in Settings → Machines.
+What was started from the website goes on: answers of pi, shell commands and schedules. Stop them in pi-web.
+`
+
 // Command runs `pi-web remote …` and returns the exit code.
 func Command(args []string, agentDir string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
@@ -52,7 +56,7 @@ func Command(args []string, agentDir string, stdin io.Reader, stdout, stderr io.
 			fmt.Fprintf(stderr, "could not remove %s: %v\n", path, err)
 			return 1
 		}
-		fmt.Fprintln(stdout, "Disconnected here. The website still lists this machine until you remove it there, in Settings → Machines.")
+		fmt.Fprint(stdout, disconnectNotice)
 		return 0
 	case "status":
 		config, err := LoadConfig(path)

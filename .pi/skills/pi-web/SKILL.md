@@ -65,7 +65,7 @@ pi-web remote disconnect                # forget the website here
 ```
 
 - Connect or disconnect only when the user asked for it: whoever can use the website account can then use chat, shell commands, schedules and files here, with the user's rights. It is not a sandbox; say so before connecting. The key is in `~/.pi/agent/pi-web/remote.json` (mode 0600); never read or print it.
-- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too.
+- The running pi-web notices `connect` and `disconnect` within seconds; no restart. Removing the machine on the website disconnects it at once and deletes the key here. The other way round the website still lists the machine until it is removed there; uninstalling pi-web deletes the key too. Disconnecting does not stop work that is already running, such as an answer, a shell command or a schedule.
 - On the website, theme, language and fonts are settings of the account, not of this computer; `pi-web-ctl settings` and `theme` here change only this pi-web.
 
 ## Sessions

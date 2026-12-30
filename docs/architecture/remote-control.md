@@ -21,7 +21,7 @@ exists. It makes no connection, and its pages do not change.
 | `connect --code-stdin` | Says what the website may do here, reads a one-time code, trades it for a key and writes `remote.json` |
 | `connect --key-stdin` | The same with a key |
 | `connect --code CODE` | As `--code-stdin`, but other users of the computer can see the code in the process list |
-| `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there |
+| `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
 | `status` | Which website `remote.json` names |
 
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
@@ -50,6 +50,11 @@ left without a word:
 A key in a folder that none of these name cannot be found. An install or update keeps the
 key; an install that sets up the service says when that pi-web will connect. The Windows
 scripts were tried only with PowerShell on Linux.
+
+**Disconnecting stops new requests, not work that has started.** An answer of pi, a shell
+command or a schedule that the website started belongs to pi-web and goes on until it ends
+or is stopped there. The same holds when the machine is removed on the website or the
+connection is lost.
 
 ## What the website may do
 

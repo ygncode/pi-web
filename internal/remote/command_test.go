@@ -44,6 +44,25 @@ func TestConnectRefusesAnEmptyCodeOnStandardInput(t *testing.T) {
 	}
 }
 
+func TestDisconnectSaysWhatItDoesNotEnd(t *testing.T) {
+	dir := t.TempDir()
+	if err := SaveConfig(ConfigPath(dir), testConfig(DefaultURL)); err != nil {
+		t.Fatal(err)
+	}
+	var out, errs bytes.Buffer
+	if status := Command([]string{"disconnect"}, dir, nil, &out, &errs); status != 0 {
+		t.Fatalf("status %d: %s", status, errs.String())
+	}
+	if _, err := os.Stat(ConfigPath(dir)); !os.IsNotExist(err) {
+		t.Fatalf("remote.json is still there: %v", err)
+	}
+	for _, text := range []string{"still lists this machine", "started from the website goes on"} {
+		if !strings.Contains(out.String(), text) {
+			t.Errorf("%q is missing: %s", text, out.String())
+		}
+	}
+}
+
 // The user learns what the website may do before anything is sent to it.
 func TestConnectSaysWhatTheWebsiteMayDoFirst(t *testing.T) {
 	var out, errs bytes.Buffer
