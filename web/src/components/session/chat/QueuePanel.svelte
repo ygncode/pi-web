@@ -48,7 +48,7 @@
   }
 
   function onPause() {
-    store.setPaused(true);
+    store.actions.pause?.();
   }
 
   function onItemClick(index) {

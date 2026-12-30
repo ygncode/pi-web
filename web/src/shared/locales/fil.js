@@ -523,6 +523,8 @@ export default {
   'composer.queueSendNow': 'ipadala ngayon',
   'composer.queueExit': 'lumabas',
   'composer.queueImageCount': 'Mga nakakabit na larawan: {count}',
+  'composer.queuePauseFailed': 'Hindi maihinto ang pila: {error}',
+  'composer.queueResumeFailed': 'Hindi maipagpatuloy ang pila: {error}',
   'composer.queueAddFailed': 'Hindi maipila ang mensahe: {error}',
   'composer.queueSavedLocally': 'awtomatiko',
   'composer.queueSavedLocallyHint':

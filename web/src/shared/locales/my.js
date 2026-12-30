@@ -523,6 +523,8 @@ export default {
   'composer.queueSendNow': 'ချက်ချင်းပို့',
   'composer.queueExit': 'ထွက်',
   'composer.queueImageCount': 'ပူးတွဲထားသော ပုံများ: {count}',
+  'composer.queuePauseFailed': 'တန်းစီကို ခေတ္တရပ်၍မရပါ- {error}',
+  'composer.queueResumeFailed': 'တန်းစီကို ပြန်စ၍မရပါ- {error}',
   'composer.queueAddFailed': 'စာကို တန်းစီ၍ မရပါ: {error}',
   'composer.queueSavedLocally': 'အလိုအလျောက်ပို့',
   'composer.queueSavedLocallyHint':

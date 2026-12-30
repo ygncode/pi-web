@@ -523,6 +523,8 @@ export default {
   'composer.queueSendNow': 'jetzt senden',
   'composer.queueExit': 'beenden',
   'composer.queueImageCount': 'Bilder angehängt: {count}',
+  'composer.queuePauseFailed': 'Warteschlange konnte nicht pausiert werden: {error}',
+  'composer.queueResumeFailed': 'Warteschlange konnte nicht fortgesetzt werden: {error}',
   'composer.queueAddFailed': 'Nachricht konnte nicht eingereiht werden: {error}',
   'composer.queueSavedLocally': 'automatisch',
   'composer.queueSavedLocallyHint':

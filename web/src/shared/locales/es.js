@@ -522,6 +522,8 @@ export default {
   'composer.queueSendNow': 'enviar ahora',
   'composer.queueExit': 'salir',
   'composer.queueImageCount': 'Imágenes adjuntas: {count}',
+  'composer.queuePauseFailed': 'No se pudo pausar la cola: {error}',
+  'composer.queueResumeFailed': 'No se pudo reanudar la cola: {error}',
   'composer.queueAddFailed': 'No se pudo poner el mensaje en cola: {error}',
   'composer.queueSavedLocally': 'envío automático',
   'composer.queueSavedLocallyHint':

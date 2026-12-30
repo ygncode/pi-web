@@ -517,6 +517,8 @@ export default {
   'composer.queueSendNow': 'kirim sekarang',
   'composer.queueExit': 'keluar',
   'composer.queueImageCount': 'Gambar terlampir: {count}',
+  'composer.queuePauseFailed': 'Tidak dapat menjeda antrean: {error}',
+  'composer.queueResumeFailed': 'Tidak dapat melanjutkan antrean: {error}',
   'composer.queueAddFailed': 'Tidak dapat mengantrekan pesan: {error}',
   'composer.queueSavedLocally': 'mengirim otomatis',
   'composer.queueSavedLocallyHint':

@@ -506,6 +506,8 @@ export default {
   'composer.queueSendNow': '立即发送',
   'composer.queueExit': '退出',
   'composer.queueImageCount': '已附加图片：{count}',
+  'composer.queuePauseFailed': '无法暂停排队:{error}',
+  'composer.queueResumeFailed': '无法继续排队:{error}',
   'composer.queueAddFailed': '无法将消息加入队列：{error}',
   'composer.queueSavedLocally': '自动发送',
   'composer.queueSavedLocallyHint':

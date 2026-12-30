@@ -516,6 +516,8 @@ export default {
   'composer.queueSendNow': 'gửi ngay',
   'composer.queueExit': 'thoát',
   'composer.queueImageCount': 'Ảnh đã đính kèm: {count}',
+  'composer.queuePauseFailed': 'Không thể tạm dừng hàng đợi: {error}',
+  'composer.queueResumeFailed': 'Không thể tiếp tục hàng đợi: {error}',
   'composer.queueAddFailed': 'Không thể xếp tin nhắn vào hàng đợi: {error}',
   'composer.queueSavedLocally': 'tự động gửi',
   'composer.queueSavedLocallyHint':

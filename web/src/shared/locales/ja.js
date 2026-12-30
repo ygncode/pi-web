@@ -519,6 +519,8 @@ export default {
   'composer.queueSendNow': '今すぐ送信',
   'composer.queueExit': '終了',
   'composer.queueImageCount': '添付画像: {count}',
+  'composer.queuePauseFailed': 'キューを一時停止できませんでした: {error}',
+  'composer.queueResumeFailed': 'キューを再開できませんでした: {error}',
   'composer.queueAddFailed': 'メッセージをキューに入れられませんでした: {error}',
   'composer.queueSavedLocally': '自動送信',
   'composer.queueSavedLocallyHint':
