@@ -225,6 +225,35 @@ func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 			},
 		},
 		{
+			name: "auto-title that the watcher has not seen yet",
+			write: func(t *testing.T, s *Server, path string) {
+				// As after a fork or clone, whose file is pi-web's own write too.
+				s.noteOwnWrite("session.jsonl", path)
+				if err := sessions.AutoTitleSession(path, "Auto Title", time.Now); err != nil {
+					t.Fatal(err)
+				}
+				later := time.Now().Add(time.Second)
+				if err := os.Chtimes(path, later, later); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
+			},
+		},
+		{
+			name: "the same in one modtime tick",
+			write: func(t *testing.T, s *Server, path string) {
+				s.noteOwnWrite("session.jsonl", path)
+				info, _ := os.Stat(path)
+				if err := sessions.AutoTitleSession(path, "Auto Title", time.Now); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
+			},
+		},
+		{
 			name: "another process appending still counts as running",
 			write: func(t *testing.T, s *Server, path string) {
 				s.noteOwnWrite("session.jsonl", path)
