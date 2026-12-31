@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"errors"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -233,6 +234,35 @@ func TestTheNextMessageDoesNotChangeHowARunEnded(t *testing.T) {
 			time.Sleep(time.Second)
 			if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != tt.kind || got[0].EntryID != tt.entry {
 				t.Fatalf("entries = %+v, want %s of %s", got, tt.kind, tt.entry)
+			}
+		})
+	}
+}
+
+// The status goes idle while the failure still waits for news of a stop. That end knows
+// nothing of the message.
+func TestAFailedMessageIsToldWhenTheSessionIsIdleMeanwhile(t *testing.T) {
+	const id = "s.jsonl"
+	for want, failure := range map[string]error{
+		inboxNotStarted: &workers.NotHandedOver{Err: errors.New("no such model")},
+		inboxNoAnswer:   errors.New("pi exited"),
+	} {
+		t.Run(want, func(t *testing.T) {
+			dir := t.TempDir()
+			addLines(t, writeSessionFile(t, dir, "p", id), at(answerLine, time.Now().Add(-time.Minute)))
+			s, sender := ranServer(t, dir, id)
+			s.stopNewsWait = 500 * time.Millisecond
+			sender.statuses.Delete(id)
+			told := make(chan struct{})
+			go func() {
+				defer close(told)
+				s.noteSendFailed(t.Context(), id, failure)
+			}()
+			time.Sleep(100 * time.Millisecond)
+			s.recomputeAndBroadcastStatus(id)
+			<-told
+			if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != want {
+				t.Fatalf("entries = %+v, want %s", got, want)
 			}
 		})
 	}

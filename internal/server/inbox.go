@@ -200,11 +200,6 @@ func (s *Server) noteInInbox(end endedRun, schedule, startError string) {
 	if s.notedEnds[sessionID] > end.number {
 		return // a later run has ended meanwhile
 	}
-	if s.notedEnds == nil {
-		s.notedEnds = make(map[string]int64)
-	}
-	s.notedEnds[sessionID] = end.number
-
 	var err error
 	entry := lastRunEnd(end.entries, end.beganAt)
 	if end.stopAsked && entry.Kind == inboxNoAnswer {
@@ -219,6 +214,11 @@ func (s *Server) noteInInbox(end endedRun, schedule, startError string) {
 	if end.outside && entry.Kind == inboxNoAnswer {
 		return // It may just think or wait for a tool.
 	}
+	// Only now: an end that says nothing must not hide the one that noteSendFailed tells.
+	if s.notedEnds == nil {
+		s.notedEnds = make(map[string]int64)
+	}
+	s.notedEnds[sessionID] = end.number
 	if question, isOpen := openQuestion(end.entries); isOpen {
 		// A later run that went wrong makes it unread again. Otherwise the same question is
 		// no news, however often messages of other sessions end a run.

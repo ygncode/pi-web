@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/auth"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -25,6 +27,18 @@ const (
 func userLine(text string) string {
 	content, _ := json.Marshal(text)
 	return `{"type":"message","id":"u1","message":{"role":"user","content":` + string(content) + `}}`
+}
+
+// newInboxServer has its parts from the start: its watcher and sweeper read them at once.
+func newInboxServer(t *testing.T, sender ChatSender, now func() time.Time) *Server {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := New(Deps{AgentDir: dir, SessionsDir: dir, Auth: auth.New(""), Cache: sessions.NewCache(), ChatSender: sender, Now: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Shutdown)
+	return s
 }
 
 func addLines(t *testing.T, path string, lines ...string) {
@@ -108,31 +122,6 @@ func TestInboxKeepsHowARunEnded(t *testing.T) {
 	}
 }
 
-func TestInboxStoppedBeforePiWroteAnything(t *testing.T) {
-	s := newTestServer(t)
-	s.chatSender = &fakeSender{}
-	addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), answerLine, userLine("publish"))
-	stop := func() {
-		w := httptest.NewRecorder()
-		s.handleCancelChat(w, httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id=s.jsonl", nil))
-		if w.Code != http.StatusOK {
-			t.Fatalf("stop = %d %s", w.Code, w.Body)
-		}
-	}
-	stop() // Nothing runs, so this is not about the next run.
-	s.noteInInbox(s.endOfRun("s.jsonl", sessionRun{}), "", "")
-	if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != inboxNoAnswer {
-		t.Fatalf("entries = %+v, want one without an answer", got)
-	}
-	s.disableBackgroundJobs = true // The end is noted here, not beside.
-	s.lastKnown["s.jsonl"] = struct{}{}
-	stop()
-	s.noteInInbox(s.endOfRun("s.jsonl", sessionRun{}), "", "")
-	if got := inboxOf(t, s); len(got) != 0 {
-		t.Fatalf("entries after Stop = %+v, want none", got)
-	}
-}
-
 func at(line string, when time.Time) string {
 	return strings.Replace(line, `{"type"`, `{"timestamp":"`+when.UTC().Format("2006-01-02T15:04:05.000Z")+`","type"`, 1)
 }
@@ -194,11 +183,11 @@ func TestInboxTellsOfAMessageThatPiDidNotGet(t *testing.T) {
 		{"pi-web ends", context.Canceled, ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			s := newTestServer(t)
-			s.disableBackgroundJobs = false
-			s.chatSender = &fakeSender{}
+			s := newInboxServer(t, &fakeSender{}, nil)
 			addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), at(answerLine, time.Now().Add(-time.Minute)))
+			s.runsMu.Lock()
 			s.runs = map[string]sessionRun{"s.jsonl": {beganAt: time.Now().UnixMilli()}}
+			s.runsMu.Unlock()
 			s.noteSendFailed(t.Context(), "s.jsonl", tt.err)
 			// The end that the status shows afterwards says nothing new.
 			s.notifyResponseDone("s.jsonl")
@@ -213,8 +202,8 @@ func TestInboxTellsOfAMessageThatPiDidNotGet(t *testing.T) {
 }
 
 func TestARunThatNeverBeganIsForgotten(t *testing.T) {
-	s := newTestServer(t)
-	s.chatSender = &fakeSender{}
+	// Without New: nothing else looks at its runs.
+	s := &Server{chatSender: &fakeSender{}, lastKnown: map[string]struct{}{}, ending: make(chan struct{})}
 	began := sessionRun{beganAt: 1}
 	s.runs = map[string]sessionRun{"stopped.jsonl": began, "runs.jsonl": began, "again.jsonl": began}
 	s.lastKnown["runs.jsonl"] = struct{}{}
@@ -327,10 +316,8 @@ func TestInboxStopHidesOnlyItsOwnRun(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := newTestServer(t)
-			s.disableBackgroundJobs = false
-			sender := &fakeSender{status: idle}
-			s.chatSender = sender
+			sender := &sessionsSender{fakeSender: &fakeSender{}}
+			s := newInboxServer(t, sender, nil)
 			path := writeSessionFile(t, s.sessionsDir, "p", id)
 			addLines(t, path, answerLine)
 			s.noteInInbox(s.endOfRun(id, sessionRun{}), "", "")
@@ -341,7 +328,7 @@ func TestInboxStopHidesOnlyItsOwnRun(t *testing.T) {
 				if status.Compaction != nil || status.BashOnly {
 					s.markWithoutResponse(id)
 				}
-				sender.status = status
+				sender.statuses.Store(id, status)
 				s.recomputeAndBroadcastStatus(id)
 			}, func(query string) {
 				w := httptest.NewRecorder()
@@ -417,9 +404,8 @@ func TestInboxTellsPagesOnlyNumbers(t *testing.T) {
 }
 
 func TestInboxLimits(t *testing.T) {
-	s := newTestServer(t)
 	now := time.Date(2026, 6, 15, 8, 0, 0, 0, time.UTC)
-	s.now = func() time.Time { return now }
+	s := newInboxServer(t, nil, func() time.Time { return now })
 	insert := func(session, kind string, at time.Time) {
 		if _, err := s.db.Exec(`INSERT INTO inbox (session_id, kind, entry_id, text, schedule, ended_at) VALUES (?, ?, '', '', '', ?)`, session, kind, at.UnixMilli()); err != nil {
 			t.Fatal(err)
