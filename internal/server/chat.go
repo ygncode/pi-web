@@ -29,7 +29,7 @@ type ChatSender interface {
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
-	StopBash(sessionID string)
+	StopBash(sessionID, commandID string)
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
@@ -260,6 +260,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
+	unanswered := r.URL.Query()["unanswered"]
+	s.stoppedSends.add(unanswered)
+	// A command among them that has started already. A message has no command's id.
+	for _, id := range unanswered {
+		if id != "" {
+			s.chatSender.StopBash(resolved.Session.ID, id)
+		}
+	}
 	// A run pi-web does not own cannot be aborted from here. Report that
 	// instead of claiming success, and leave the other process's status file.
 	if s.runsOutsidePiWeb(resolved.Session.ID) {
@@ -269,7 +277,6 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	s.stoppedSends.add(r.URL.Query()["unanswered"])
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {

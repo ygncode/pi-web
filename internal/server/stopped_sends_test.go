@@ -2,10 +2,13 @@ package server
 
 import (
 	"bytes"
+	"fmt"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"pi-web/internal/workers"
@@ -48,6 +51,48 @@ func TestStopReachesMessagesStillOnTheirWay(t *testing.T) {
 				t.Fatalf("body = %s", w.Body)
 			}
 		})
+	}
+}
+
+func TestStopReachesCommandsStillOnTheirWay(t *testing.T) {
+	c := newCompactServer(t)
+	stop := func(id string) {
+		t.Helper()
+		if code, got := c.post(t, "/api/chat/cancel?unanswered="+id, ""); code != http.StatusOK {
+			t.Fatalf("stop = %d %v", code, got)
+		}
+	}
+	stop("one")
+	if code, got := c.post(t, "/api/bash", `{"id":"one","command":"rm -r build"}`); code != http.StatusConflict || got["stopped"] != true {
+		t.Fatalf("stopped command = %d %v", code, got)
+	}
+	stop("compact-one")
+	if code, got := c.post(t, "/api/compact", `{"id":"compact-one"}`); code != http.StatusConflict || got["stopped"] != true {
+		t.Fatalf("stopped compaction = %d %v", code, got)
+	}
+	if status := c.chatSender.Status(c.id); status.State == workers.WorkerStateRunning {
+		t.Fatalf("status = %+v", status)
+	}
+	if code, got := c.post(t, "/api/bash", `{"id":"two","command":"ls"}`); code != http.StatusAccepted {
+		t.Fatalf("newer command = %d %v", code, got)
+	}
+	eventually(t, "only the newer one runs", func() bool { return reflect.DeepEqual(c.pi.seenCommands(), []string{"ls"}) })
+	stop("two")
+	eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
+	if ran := c.pi.seenCompactions(); len(ran) != 0 {
+		t.Fatalf("compacted %v", ran)
+	}
+}
+
+func TestACommandAndItsStopAtTheSameMoment(t *testing.T) {
+	c := newCompactServer(t)
+	for i := range 50 {
+		id := fmt.Sprintf("command-%d", i)
+		var both sync.WaitGroup
+		both.Go(func() { c.post(t, "/api/bash", fmt.Sprintf(`{"id":%q,"command":"sleep"}`, id)) })
+		both.Go(func() { c.post(t, "/api/chat/cancel?unanswered="+id, "") })
+		both.Wait()
+		eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
 	}
 }
 
@@ -98,4 +143,21 @@ func TestWorkerStatusSaysWhichMessagesArrived(t *testing.T) {
 	if !strings.Contains(w.Body.String(), `"arrived":[]`) {
 		t.Fatalf("status = %s", w.Body)
 	}
+}
+
+func TestWorkerStatusSaysWhichCommandsArrived(t *testing.T) {
+	c := newCompactServer(t)
+	if code, got := c.post(t, "/api/bash", `{"id":"command","command":"ls"}`); code != http.StatusAccepted {
+		t.Fatalf("command = %d %v", code, got)
+	}
+	c.post(t, "/api/chat/cancel", "")
+	eventually(t, "the session is idle", func() bool { return c.chatSender.Status(c.id).State == workers.WorkerStateIdle })
+	if code, got := c.post(t, "/api/compact", `{"id":"compaction"}`); code != http.StatusAccepted {
+		t.Fatalf("compact = %d %v", code, got)
+	}
+	if got := c.stoppedSends.arrivedOf([]string{"command", "compaction", "other"}); !reflect.DeepEqual(got, []string{"command", "compaction"}) {
+		t.Fatalf("arrived = %v", got)
+	}
+	c.waitCompacting(t)
+	c.pi.release <- workers.Compaction{State: workers.CompactionDone}
 }

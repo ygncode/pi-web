@@ -45,6 +45,8 @@ Browser                    Server                    workers.Manager        pi w
 
 `POST /api/chat/cancel` stops the response, or the command when there is no response, like Escape in pi's terminal.
 
+A Stop can reach the server before the command it is meant for. It names what has no answer yet (`unanswered=<id>`): the server refuses that if it arrives later (`409 {stopped: true}`), and stops it if it has started. The command goes back into the box with "Stopped before it started". The same holds for messages and `/compact` (`internal/server/stopped_sends.go`).
+
 ## State
 
 `/api/worker-status` and the `bash` SSE event list the commands that are **not in the session file yet** (`workers.BashCommand`): the running one with the last 20 lines of its output, and those that finished during a response still going on. A command that pi could not run (`failed`), or that was stopped before pi had it (`not_started`), has no entry in the file; it is listed until the next command or message.

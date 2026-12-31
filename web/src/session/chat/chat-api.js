@@ -44,8 +44,12 @@ export function createChatApi({ machineId } = {}) {
     // Compaction is its own endpoint: "/compact" sent as a chat message would
     // reach the model as text. 202 = accepted; 409 carries a `reason`
     // ("running", "compacting", "external").
-    compactSession(sessionId, { customInstructions = '' } = {}, { fetchImpl = fetch } = {}) {
-      return postJSON('/api/compact', sessionId, { customInstructions }, fetchImpl);
+    compactSession(
+      sessionId,
+      { customInstructions = '', id = '' } = {},
+      { fetchImpl = fetch } = {},
+    ) {
+      return postJSON('/api/compact', sessionId, { customInstructions, id }, fetchImpl);
     },
 
     // sends: ids of messages without an answer; `arrived` names those the server has.
