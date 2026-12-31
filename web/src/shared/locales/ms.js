@@ -1416,6 +1416,8 @@ export default {
     'Sesiapa yang boleh menggunakan akaun anda di sini boleh menjalankan perintah pada komputer-komputer ini. Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa daripadanya.',
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty': 'Tambah satu: anda jalankan satu perintah padanya, dan ia akan muncul di sini.',
+  'service.machineNeeded': 'Tetapan dan jadual ini milik sesebuah mesin. Tambah satu mesin dahulu.',
+  'service.chooseMachine': 'Pilih mesin.',
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',

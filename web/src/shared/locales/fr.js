@@ -1441,6 +1441,9 @@ export default {
     "Toute personne pouvant utiliser votre compte ici peut exécuter des commandes sur ces ordinateurs. Ce que vous voyez passe par ce site web, qui n'en conserve rien.",
   'service.emptyTitle': "Aucune machine pour l'instant",
   'service.empty': 'Ajoutez-en une : vous y exécutez une seule commande, et elle apparaît ici.',
+  'service.machineNeeded':
+    "Ces paramètres et planifications appartiennent à une machine. Ajoutez-en une d'abord.",
+  'service.chooseMachine': 'Choisissez une machine.',
   'service.runThis': 'Exécutez ceci sur la machine',
   'service.runThisHint':
     'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',

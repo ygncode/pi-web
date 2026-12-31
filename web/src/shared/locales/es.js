@@ -1423,6 +1423,9 @@ export default {
     'Quien pueda usar tu cuenta aquí puede ejecutar comandos en estos ordenadores. Lo que ves pasa por este sitio web, que no almacena nada de ello.',
   'service.emptyTitle': 'Aún no hay máquinas',
   'service.empty': 'Añade una: ejecutas un comando en ella y aparece aquí.',
+  'service.machineNeeded':
+    'Estos ajustes y programaciones pertenecen a una máquina. Añade una primero.',
+  'service.chooseMachine': 'Elige una máquina.',
   'service.runThis': 'Ejecuta esto en la máquina',
   'service.runThisHint':
     'En una terminal de esa máquina, con tu usuario normal. El código funciona una sola vez, durante 10 minutos.',

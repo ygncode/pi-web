@@ -1385,6 +1385,8 @@ export default {
     'Whoever can use your account here can run commands on these computers. What you see passes through this website, which stores none of it.',
   'service.emptyTitle': 'No machine yet',
   'service.empty': 'Add one: you run one command on it, and it appears here.',
+  'service.machineNeeded': 'These settings and schedules belong to a machine. Add one first.',
+  'service.chooseMachine': 'Choose a machine.',
   'service.runThis': 'Run this on the machine',
   'service.runThisHint':
     'In a terminal there, as your normal user. The code works once, for 10 minutes.',

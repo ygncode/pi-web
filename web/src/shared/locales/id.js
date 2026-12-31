@@ -1414,6 +1414,9 @@ export default {
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty':
     'Tambahkan satu: jalankan satu perintah di mesin tersebut, lalu mesin itu akan muncul di sini.',
+  'service.machineNeeded':
+    'Pengaturan dan jadwal ini milik sebuah mesin. Tambahkan mesin terlebih dahulu.',
+  'service.chooseMachine': 'Pilih mesin.',
   'service.runThis': 'Jalankan ini di mesin tersebut',
   'service.runThisHint':
     'Di terminal mesin tersebut, sebagai pengguna biasa Anda. Kode ini hanya berlaku sekali, selama 10 menit.',

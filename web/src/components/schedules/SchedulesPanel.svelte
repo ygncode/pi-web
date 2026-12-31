@@ -10,9 +10,11 @@
   import { isServiceMode } from '../../shared/line-events.js';
   import { t } from '../../shared/i18n.js';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
+  import MachineNeeded from '../machines/MachineNeeded.svelte';
   import MachineLabel from '../machines/MachineLabel.svelte';
   import {
     hasSeveralMachines,
+    lacksMachine,
     machineEntries,
     machineStatusLabel,
     viewedMachineName,
@@ -54,10 +56,12 @@
   import { readRouteCache, writeRouteCache } from '../../shared/route-cache.js';
 
   // /schedules has its own New buttons in the page header.
-  let { showNew = true } = $props();
+  let { showNew = true, onAddMachine = undefined } = $props();
 
   const REFRESH_MS = 30_000;
   const ownId = viewMachine();
+  // The website's own pages belong to no machine, so nothing may be asked of one.
+  const hasOwn = !!ownId || !isServiceMode();
 
   // A revisit renders the previous visit's lists at once, then refreshes them.
   const cached = readRouteCache('schedules');
@@ -69,6 +73,7 @@
   const several = $derived(hasSeveralMachines());
   const machines = $derived.by(() => {
     const entries = machineEntries();
+    if (!hasOwn) return entries;
     const own = entries.find(({ current }) => current) || {
       id: ownId,
       name: viewedMachineName(),
@@ -103,7 +108,8 @@
   let runsLoading = $state(false);
 
   const blankForm = () => ({
-    machineId: ownId,
+    // '' on the website with several machines: the user has to choose.
+    machineId: hasOwn || machines.length !== 1 ? ownId : machines[0].id,
     name: '',
     instructions: '',
     modelProvider: '',
@@ -120,6 +126,7 @@
     enabled: true,
   });
   let form = $state(blankForm());
+  const mustChoose = $derived(!hasOwn && !form.machineId);
   const models = $derived(choices[form.machineId]?.models);
   const recent = $derived(choices[form.machineId]?.recent || []);
 
@@ -195,8 +202,10 @@
   });
 
   onMount(() => {
-    load(ownId);
-    loadChoices(ownId);
+    if (hasOwn) {
+      load(ownId);
+      loadChoices(ownId);
+    }
     // On a full page load App.svelte is already fetching the list.
     if (machinesStore.loaded) refreshMachines();
 
@@ -205,10 +214,10 @@
       machineId: ownId,
       onEvent: () => load(ownId),
     });
-    events.connect();
+    if (hasOwn) events.connect();
     // The other machines have no event stream here.
     const refreshOthers = () => {
-      if (document.hidden || !(several || machinesStore.error)) return;
+      if (document.hidden || !(several || !hasOwn || machinesStore.error)) return;
       refreshMachines();
       loadOthers();
     };
@@ -227,6 +236,7 @@
   export function openCreate() {
     editingId = '';
     form = blankForm();
+    if (!hasOwn && form.machineId) loadChoices(form.machineId);
     formError = '';
     modelFilter = '';
     modelPickerOpen = false;
@@ -314,6 +324,10 @@
 
   async function save() {
     formError = '';
+    if (mustChoose) {
+      formError = t('service.chooseMachine');
+      return;
+    }
     if (!form.name.trim()) {
       formError = t('schedules.errNameRequired');
       return;
@@ -633,7 +647,9 @@
 {/snippet}
 
 <div class="schedules-panel" data-schedules-panel>
-  {#if showNew}
+  {#if lacksMachine()}
+    <MachineNeeded onAdd={onAddMachine} />
+  {:else if showNew}
     <div class="schedules-panel-actions">
       <button
         type="button"
@@ -649,7 +665,7 @@
 
   {#each machines as machine (machine.id)}
     <section class="schedule-machine" data-schedule-machine={machine.id}>
-      {#if several}
+      {#if several || !isUsable(machine)}
         <h2 class="schedule-machine-heading">
           <MachineLabel name={machine.name} status={machine.status} />
         </h2>
@@ -677,6 +693,9 @@
         disabled={!!editingId || saving}
         onchange={(e) => chooseMachine(e.currentTarget.value)}
       >
+        {#if mustChoose}
+          <option value="" disabled>{t('service.chooseMachine')}</option>
+        {/if}
         {#each machines as machine (machine.id)}
           <option value={machine.id} disabled={!isUsable(machine)}>
             {machine.name}{isUsable(machine) ? '' : ` (${machineStatusLabel(machine.status)})`}
@@ -743,6 +762,7 @@
       <button
         type="button"
         class="model-trigger"
+        disabled={mustChoose}
         onclick={() => (modelPickerOpen = !modelPickerOpen)}
       >
         {form.modelLabel || t('schedules.modelDefault')}

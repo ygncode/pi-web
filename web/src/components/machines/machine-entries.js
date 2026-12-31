@@ -2,6 +2,7 @@ import { machineSessions } from '../../index/machine-sessions.svelte.js';
 import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
 import { prefetchSession } from '../../routes/session-prefetch.js';
 import { t } from '../../shared/i18n.js';
+import { isServiceMode } from '../../shared/line-events.js';
 import { pageUrl } from '../../shared/machine.js';
 import { currentMachineName, machinesStore } from '../../shared/machines-store.svelte.js';
 import { systemUsageEnabled } from '../../shared/system-usage.js';
@@ -21,9 +22,9 @@ export function machineEntries() {
     currentId && !machinesStore.loaded
       ? [{ id: currentId, name: currentMachineName(), status: '' }]
       : machinesStore.machines || [];
-  // On the website there is no machine of its own: `self` is null.
+  // On the website there is no machine of its own: `self` is null once the list has loaded.
   const own =
-    machinesStore.self === null
+    machinesStore.self === null || isServiceMode()
       ? []
       : [{ id: '', name: machinesStore.self?.name || t('machines.thisMachine'), status: 'ready' }];
   return [...own, ...remotes].map(({ id, name, status }) => ({
@@ -32,6 +33,12 @@ export function machineEntries() {
     status,
     current: id === currentId,
   }));
+}
+
+// Whether the page has no machine at all that its settings and schedules could belong to.
+// Only on the website; MachineNeeded.svelte says what to do.
+export function lacksMachine() {
+  return isServiceMode() && machineEntries().length === 0;
 }
 
 export function viewedMachineName(machineId = pageMachineId()) {
