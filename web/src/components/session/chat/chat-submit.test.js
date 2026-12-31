@@ -799,6 +799,17 @@ describe('commands', () => {
     expect(s.returnDraft).toHaveBeenCalledWith({ text: '!ls', isCommand: true, mayHaveRun: false });
   });
 
+  it.each(['hello', '!ls'])('says on the website that one is signed out: %s', async (typed) => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+    const answer = () => Promise.resolve(Response.json({ error: 'unauthorized' }, { status: 401 }));
+    const s = setup({ typed, runBash: vi.fn(answer) });
+    s.sendChat.mockImplementation(answer);
+    await s.submission.submitDraft();
+    document.querySelector('meta[name="pi-web-service"]').remove();
+    expect(s.notify).toHaveBeenCalledWith(expect.stringMatching(/signed out.*Reload the page/));
+    expect(s.returnDraft).toHaveBeenCalledWith(expect.objectContaining({ text: typed }));
+  });
+
   it.each([{ files: [{}] }, { textAttachments: [{}] }])('refuses attachments', async (attached) => {
     const s = setup({ typed: '!ls', ...attached });
     await s.submission.submitDraft();

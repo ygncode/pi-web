@@ -405,7 +405,7 @@ export default {
     'No se pudo abrir este archivo. Es posible que se haya movido o eliminado.',
   'projectFiles.deleted': 'Este archivo se eliminó. Revisa el diff para ver qué se quitó.',
   'projectFiles.large': 'Los archivos de más de 1 MiB no se pueden previsualizar.',
-  'projectFiles.binary': 'Este archivo no es texto UTF-8 y no se puede previsualizar.',
+  'projectFiles.binary': 'Aquí solo se pueden mostrar archivos de texto.',
   'projectFiles.sensitive':
     'Este archivo puede contener credenciales, por lo que no se muestra su contenido.',
   'projectFiles.modified': 'Modificado',
@@ -1537,6 +1537,11 @@ export default {
     'No se ha iniciado: pi-web no pudo guardar allí el registro de la actualización. Puede que el disco esté lleno o que no se pueda escribir en su carpeta. Compruébalo allí y vuelve a intentarlo.',
   'service.updateRefused.other':
     'No se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina.',
+  'service.themeHint': 'Se aplica en todos los navegadores en los que hayas iniciado sesión.',
+  'service.userThemesHint':
+    'Añade tus propios temas de color, escritos en CSS. Pertenecen a tu cuenta.',
+  'service.signedOut':
+    'No enviado: tu sesión no está iniciada aquí. Tu texto sigue aquí. Recarga la página para iniciar sesión.',
   'service.offlineMessage':
     'Comprueba que esté encendida, conectada a internet y ejecutando pi-web.',
   'service.unknownMessage': 'Es posible que se haya eliminado de tu cuenta.',

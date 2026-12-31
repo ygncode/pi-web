@@ -6583,6 +6583,9 @@
 
     .pi-queue-shortcut--right { margin-left: auto; }
 
+    @media (hover: none) {
+      .pi-queue-shortcuts { display: none; }
+    }
     .pi-queue-shortcuts kbd {
       display: inline-flex;
       align-items: center;

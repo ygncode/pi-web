@@ -250,3 +250,14 @@ describe('CommandMenu after the address moved to another machine', () => {
     expect(window.location.pathname + window.location.search).toBe('/session?id=clone.jsonl');
   });
 });
+
+it.each([true, false])('has a version except on the website: %s', (website) => {
+  if (website)
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+  try {
+    render(CommandMenu, { props: { sessionId: 's' } });
+    expect(!!document.querySelector('[data-version-row]')).toBe(!website);
+  } finally {
+    document.querySelector('meta[name="pi-web-service"]')?.remove();
+  }
+});

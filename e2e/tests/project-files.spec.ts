@@ -76,7 +76,7 @@ test("browses working files and changes without leaving the session folder", asy
     await back.click();
     await back.click();
     await pane.getByRole("button", { name: "blob.bin" }).click();
-    await expect(pane.getByText(/not UTF-8 text/)).toBeVisible();
+    await expect(pane.getByText("Only text files can be shown here.")).toBeVisible();
     await back.click();
     await pane.getByRole("button", { name: "large.txt" }).click();
     await expect(pane.getByText(/over 1 MiB/)).toBeVisible();

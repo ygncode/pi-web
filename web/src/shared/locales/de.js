@@ -407,7 +407,7 @@ export default {
   'projectFiles.deleted':
     'Diese Datei wurde gelöscht. Prüfe den Diff, um zu sehen, was entfernt wurde.',
   'projectFiles.large': 'Für Dateien über 1 MiB ist keine Vorschau möglich.',
-  'projectFiles.binary': 'Diese Datei ist kein UTF-8-Text, daher ist keine Vorschau möglich.',
+  'projectFiles.binary': 'Hier können nur Textdateien angezeigt werden.',
   'projectFiles.sensitive':
     'Diese Datei enthält möglicherweise Zugangsdaten, daher wird ihr Inhalt nicht angezeigt.',
   'projectFiles.modified': 'Geändert',
@@ -1554,6 +1554,11 @@ export default {
     'Nicht gestartet: pi-web konnte dort den Eintrag über das Update nicht speichern. Möglicherweise ist die Festplatte voll, oder in den Ordner von pi-web kann nicht geschrieben werden. Sieh dort nach und versuche es dann erneut.',
   'service.updateRefused.other':
     'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
+  'service.themeHint': 'Gilt in jedem Browser, in dem du angemeldet bist.',
+  'service.userThemesHint':
+    'Füge eigene, in CSS geschriebene Farbthemen hinzu. Sie gehören zu deinem Konto.',
+  'service.signedOut':
+    'Nicht gesendet: Du bist hier abgemeldet. Dein Text ist noch da. Lade die Seite neu, um dich anzumelden.',
   'service.offlineMessage':
     'Prüfen Sie, ob das Gerät eingeschaltet und mit dem Internet verbunden ist und pi-web darauf läuft.',
   'service.unknownMessage': 'Möglicherweise wurde das Gerät aus Ihrem Konto entfernt.',
