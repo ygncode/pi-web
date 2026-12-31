@@ -141,6 +141,8 @@ type Server struct {
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
 	websiteUpdates        websiteUpdates
+	scratchpadWritersMu   sync.Mutex
+	scratchpadWriters     map[string]scratchpadWriter // by project path
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu

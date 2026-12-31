@@ -147,3 +147,21 @@ export function mergeNotes(base, mine, theirs) {
   merged.push(...baseLines.slice(at));
   return { text: merged.join('\n'), hasConflict };
 }
+
+/**
+ * Like mergeNotes(), when `sent` was saved on `base` but its answer never came: `theirs`
+ * may be made from `sent` or still from `base`. A line that `sent` took out and that is
+ * back in `mine` stays.
+ */
+export function mergeAfterLostAnswer(base, sent, mine, theirs) {
+  // Everything of `sent` is there, so only what was done after it is new.
+  if (mergeNotes(base, sent, theirs).text === theirs) return mergeNotes(sent, mine, theirs);
+  const baseLines = base.split('\n');
+  const isTakenOut = (text) => {
+    const changes = changedLines(baseLines, text.split('\n'));
+    return (index) => changes.some(({ start, end }) => start <= index && index < end);
+  };
+  const [bySent, byMine] = [isTakenOut(sent), isTakenOut(mine)];
+  const known = baseLines.filter((_, index) => !bySent(index) || byMine(index));
+  return mergeNotes(known.join('\n'), mine, theirs);
+}

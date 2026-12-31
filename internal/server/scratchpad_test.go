@@ -337,9 +337,9 @@ func TestScratchpadSaveWithoutVersionKeepsWhatItReplaces(t *testing.T) {
 		want          []string
 	}{
 		{"the first text", "buy milk", nil},
-		{"typing on", "buy milk and eggs\nbread", nil},
-		{"somebody else's text over it", "from pi", []string{"buy milk and eggs\nbread"}},
-		{"clearing the notes", "", []string{"from pi", "buy milk and eggs\nbread"}},
+		{"a line more", "buy milk\n\n  no  ", nil},
+		{"a line that is only part of another one now", "buy milk\nnote", []string{"buy milk\n\n  no  "}},
+		{"clearing the notes", "", []string{"buy milk\nnote", "buy milk\n\n  no  "}},
 	} {
 		if code, got := saveScratchpad(t, s, step.content, ""); code != http.StatusOK {
 			t.Fatalf("%s: %d %v", step.name, code, got)
@@ -367,7 +367,7 @@ func TestScratchpadSavesAtTheSameTime(t *testing.T) {
 		writers.Go(func() {
 			current := ""
 			for {
-				now, saved, err := s.replaceScratchpad("/p", current+strconv.Itoa(i)+"\n", scratchpadVersion(current))
+				now, saved, err := s.replaceScratchpad("/p", current+strconv.Itoa(i)+"\n", scratchpadVersion(current), savedWithVersion)
 				if err != nil {
 					t.Error(err)
 				}
@@ -387,5 +387,63 @@ func TestScratchpadSavesAtTheSameTime(t *testing.T) {
 		if strings.Count(got, strconv.Itoa(i)+"\n") != 1 {
 			t.Errorf("line %d is not there once: %q", i, got)
 		}
+	}
+}
+
+func TestScratchpadReplacedTextOfSomebodyElseOutlivesOwnSteps(t *testing.T) {
+	for _, tc := range []struct{ name, pi string }{
+		{"with a version", `{"project":"/p","content":"from pi","version":"` + scratchpadVersion("") + `"}`},
+		{"with an older pi-web-ctl", `{"project":"/p","content":"from pi","mode":"replace"}`},
+		{"added", `{"project":"/p","content":"from pi","mode":"append"}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &Server{db: newTestDB(t)}
+			if code, got := scratchpadRequest(t, s, http.MethodPost, "", tc.pi); code != http.StatusOK {
+				t.Fatalf("%d %v", code, got)
+			}
+			// An older page that never saw it, and then types on.
+			for i := range 3 * keptReplacedScratchpads {
+				saveScratchpad(t, s, "step "+strconv.Itoa(i), "")
+			}
+			texts, err := s.replacedScratchpads("/p")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(texts) != keptReplacedScratchpads+1 || texts[len(texts)-1].Content != "from pi" {
+				t.Errorf("%d texts, the oldest is %q", len(texts), texts[len(texts)-1].Content)
+			}
+		})
+	}
+}
+
+func TestScratchpadTellsAboutReplacedText(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+	last := func(step string) float64 {
+		t.Helper()
+		var event map[string]any
+		_, data, _ := strings.Cut(<-client.ch, "data: ")
+		if err := json.Unmarshal([]byte(strings.TrimSpace(data)), &event); err != nil {
+			t.Fatal(err)
+		}
+		_, read := scratchpadRequest(t, s, http.MethodGet, "project=/p", "")
+		if event["lastReplaced"] != read["lastReplaced"] {
+			t.Errorf("%s: event %v, read %v", step, event["lastReplaced"], read["lastReplaced"])
+		}
+		return read["lastReplaced"].(float64)
+	}
+	_, got := saveScratchpad(t, s, "from the user", "")
+	if last("first save") != 0 || got["warning"] != nil {
+		t.Errorf("nothing was replaced yet: %v", got)
+	}
+	_, got = saveScratchpad(t, s, "from the user\nmore", got["version"].(string))
+	_, removed := saveScratchpad(t, s, "changed on purpose", got["version"].(string))
+	if last("typing"); last("a save with a version") != 0 || removed["warning"] != nil {
+		t.Errorf("a save with a version replaces nothing unseen: %v", removed)
+	}
+	_, got = scratchpadRequest(t, s, http.MethodPost, "", `{"project":"/p","content":"from an older pi-web-ctl","mode":"replace"}`)
+	if last("a save without a version") == 0 || got["warning"] == nil {
+		t.Errorf("nobody is told: %v", got)
 	}
 }

@@ -443,6 +443,10 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.replaced':
+    '旧版 pi-web 页面或 pi-web-ctl 覆盖了这些笔记中的文本。被覆盖的文本已保留。',
+  'scratchpad.replacedFailed': '无法加载该文本。请重试。',
+  'scratchpad.showReplaced': '显示该文本',
   'scratchpad.conflict':
     '这些笔记在此处和其他地方同时被修改。两份文本都已保留，并用标记隔开。请保留你需要的内容，并删除这些标记。',
 

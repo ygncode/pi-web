@@ -461,6 +461,10 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis catatan proyek, papan coret, tugas...',
   'sidebar.resizeScratchpad': 'Ubah ukuran bilah papan coret',
+  'scratchpad.replaced':
+    'Halaman pi-web versi lama atau pi-web-ctl menimpa teks di catatan ini. Teks tersebut tetap disimpan.',
+  'scratchpad.replacedFailed': 'Teks tidak dapat dimuat. Coba lagi.',
+  'scratchpad.showReplaced': 'Tampilkan teks',
   'scratchpad.conflict':
     'Catatan ini diubah di sini dan di tempat lain pada saat yang sama. Kedua teks ada di sana, di antara tanda. Simpan yang Anda inginkan dan hapus tandanya.',
 

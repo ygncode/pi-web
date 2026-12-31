@@ -462,6 +462,10 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.replaced':
+    '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
+  'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',
+  'scratchpad.showReplaced': 'テキストを表示',
   'scratchpad.conflict':
     'このメモは、ここと別の場所で同時に変更されました。両方のテキストがマークで区切られて残っています。必要な部分を残し、マークを削除してください。',
 

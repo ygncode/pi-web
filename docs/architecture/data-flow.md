@@ -343,11 +343,13 @@ Browser POST /api/scratchpad
            ├──▶ replace with the present version: saved
            ├──▶ replace with an old version: 409 {"code": "scratchpad_changed", "content", "version"},
            │    nothing is saved
-           ├──▶ replace without a version (older page or pi-web-ctl): saved, and the text it
-           │    replaced is kept if its lines do not go on in the new one
+           ├──▶ replace without a version (older page or pi-web-ctl): saved. If a line of the old
+           │    text is missing in the new one, the old text is kept, and the answer has a "warning"
            │
            └──▶ {"ok": true, "content", "version"}, and the SSE event "scratchpad" on __all__
                 with the same content and version
+
+Every answer and event also has "lastReplaced", the id of the newest kept text (0: none).
 ```
 
 **The user, other windows and pi change the notes at the same time, and no text may get lost
@@ -363,10 +365,15 @@ clock, and `pi-web-ctl` can compute it for a pi-web that sends none.
 - **Unsaved text** is kept in localStorage per window (`notes-drafts.js`) until it is saved, and the
   next page of the project adds it once that window is gone. Failed saves are tried again every 10 seconds, when the browser is
   online again, and when the page is hidden.
-- **A save whose answer got lost** may have arrived. The page remembers the text it sent, and does not
-  add it a second time when it finds it in the notes.
+- **The draft always says what the page says**, also after a change was taken back. An older one would
+  be saved by the next page and could empty the notes.
+- **A save whose answer got lost** may have arrived (`sent`). The page then reads the notes before it
+  sends again, does not add that text a second time, and also saves when its own text is back at the
+  last saved one: the lost save may have taken out what the user has restored.
 - **An older pi-web on another machine** compares no versions. The page then reads the notes right
   before each save and merges, which leaves a gap of one request.
-- **Kept texts:** the last 20 per project, in `scratchpads_replaced`. `pi-web-ctl notes read
-  --replaced` prints them.
-```
+- **Kept texts** (`scratchpads_replaced`): when `lastReplaced` is newer than what the user has closed on
+  this device, the page says so above the notes and shows the texts. `pi-web-ctl notes read
+  --replaced` prints them. Per project there are the last 20 that somebody else's save replaced, and
+  apart from them the last 20 of a writer's own steps, because an older page saves after every pause.
+  The server tells an older page from an older `pi-web-ctl` by `mode`, but not two older pages.

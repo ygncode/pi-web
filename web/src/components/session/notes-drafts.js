@@ -32,11 +32,13 @@ export function notesDraft(machineId, projectPath) {
   const open = new Promise((resolve) => (letGo = resolve));
   navigator.locks?.request(key, () => open).catch(() => {});
   return {
+    /** Returns whether it is kept. Not when storage is blocked or full. */
     keep(draft) {
       try {
         localStorage.setItem(key, JSON.stringify(draft));
+        return true;
       } catch {
-        // Blocked or full: the text is then only on the page.
+        return false;
       }
     },
     remove: () => removeNotesDraft(key),

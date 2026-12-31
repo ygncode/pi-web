@@ -151,7 +151,7 @@ Append by default. Replace only when the user asks for a rewrite, a change insid
 2. Change only what was asked, and keep everything else the user wrote.
 3. `notes replace` with that `version`. If it says that the notes have changed, nothing was saved: start again at 1. Never pass a version whose text you have not read.
 
-Lines such as `--- Written elsewhere: ---` mark a place that was changed twice at the same time. Both texts are the user's to choose from: do not remove one unless asked. `notes read --replaced` also prints older texts that an older pi-web page or `pi-web-ctl` overwrote.
+Lines such as `--- Written elsewhere: ---` mark a place that was changed twice at the same time. Both texts are the user's to choose from: do not remove one unless asked. `notes read --replaced` also prints older texts that an older pi-web page or `pi-web-ctl` overwrote. If a command prints a `warning` about removed text, tell the user.
 
 The notes are not transcript annotations.
 

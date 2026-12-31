@@ -374,9 +374,13 @@ describe('createScratchpadController', () => {
         if (then === 'staying') textarea.dispatchEvent(new Event('input'));
         else leave();
         requests[0].fail();
+        // Looks again before it saves, because this server compares no versions.
         await vi.waitFor(() => expect(requests).toHaveLength(2));
-        expect(requests[1].saved).toBe('notes, and more');
-        requests[1].answer('notes, and more');
+        expect(requests[1].saved).toBeUndefined();
+        requests[1].answer('notes');
+        await vi.waitFor(() => expect(requests).toHaveLength(3));
+        expect(requests[2].saved).toBe('notes, and more');
+        requests[2].answer('notes, and more');
         await settle();
         if (then === 'staying') leave();
       });
@@ -835,6 +839,111 @@ describe('notes that change here and elsewhere at the same time', () => {
     expect(stored).toBe('milk\nbread\neggs\nstill typing this');
     expect(second.textarea.value).toBe(stored);
     vi.unstubAllGlobals();
+  });
+
+  describe('a change that the user takes back', () => {
+    const START = 'milk\nbread\neggs';
+    const changes = [
+      ['clearing the notes', ''],
+      ['deleting a line', 'milk\neggs'],
+      ['adding a line', `${START}\nregretted`],
+    ];
+    const reopen = async (page) => {
+      page.close();
+      await seconds(0);
+      const next = await openPage();
+      await seconds(2);
+      return next;
+    };
+
+    it.each(changes)('stays taken back after a save that failed: %s', async (_, changed) => {
+      const page = await openPage();
+      fails = () => 'before';
+      page.setText(changed);
+      await seconds(2);
+      page.setText(START);
+      fails = () => '';
+      await seconds(12);
+      expect(page.statusEl.textContent).toBe('Saved');
+      expect(Object.keys(localStorage)).toEqual([]);
+      const next = await reopen(page);
+      expect([next.textarea.value, stored]).toEqual([START, START]);
+    });
+
+    it.each(changes)('also when the browser is killed right after: %s', async (_, changed) => {
+      const page = await openPage();
+      fails = () => 'before';
+      page.setText(changed);
+      await seconds(2);
+      page.setText(START);
+      // No pagehide, and no timer runs any more.
+      const kept = { ...localStorage };
+      page.close();
+      await seconds(0);
+      localStorage.clear();
+      for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, value);
+      fails = () => '';
+      const next = await openPage();
+      await seconds(2);
+      expect([next.textarea.value, stored]).toEqual([START, START]);
+    });
+
+    it.each(changes)(
+      'is saved when the first save arrived without an answer: %s',
+      async (_, changed) => {
+        const page = await openPage();
+        fails = (body) => (body ? 'answer' : '');
+        page.setText(changed);
+        await seconds(1);
+        expect(stored).toBe(changed);
+        // The connection is gone now, so a second save does not arrive.
+        fails = () => 'before';
+        page.setText(`${changed}\nmore`);
+        await seconds(2);
+        page.setText(START);
+        await seconds(2);
+        fails = () => '';
+        await seconds(12);
+        expect([page.textarea.value, stored]).toEqual([START, START]);
+      },
+    );
+
+    it.each(changes)(
+      'is saved by the next page when this one closes at once: %s',
+      async (_, changed) => {
+        const page = await openPage();
+        fails = (body) => (body ? 'answer' : 'before');
+        page.setText(changed);
+        await seconds(1);
+        page.setText(START);
+        fails = () => 'before';
+        page.close();
+        await seconds(0);
+        fails = () => '';
+        const next = await openPage();
+        await seconds(2);
+        expect([next.textarea.value, stored]).toEqual([START, START]);
+      },
+    );
+
+    it('and was in the draft of an earlier page', async () => {
+      const first = await openPage();
+      fails = () => 'before';
+      first.setText('milk\neggs');
+      await seconds(2);
+      first.close();
+      await seconds(0);
+      // The next page takes the draft over, but cannot save either.
+      fails = (body) => (body ? 'before' : '');
+      const second = await openPage();
+      expect(second.textarea.value).toBe('milk\neggs');
+      second.setText(`${START}\nham`);
+      await seconds(2);
+      fails = () => '';
+      const third = await reopen(second);
+      expect(stored).toBe(`${START}\nham`);
+      expect(third.textarea.value).toBe(stored);
+    });
   });
 
   it('changes nothing while an input method composes a word', async () => {

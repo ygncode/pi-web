@@ -467,6 +467,10 @@ export default {
   'sidebar.hidePanel': 'Panel ausblenden',
   'sidebar.scratchpadPlaceholder': 'Schreibe projektbezogene Notizen, Notizblock, Aufgaben...',
   'sidebar.resizeScratchpad': 'Notizblock-Seitenleiste anpassen',
+  'scratchpad.replaced':
+    'Eine ältere pi-web-Seite oder pi-web-ctl hat Text in diesen Notizen überschrieben. Der Text wurde aufbewahrt.',
+  'scratchpad.replacedFailed': 'Er konnte nicht geladen werden. Versuche es erneut.',
+  'scratchpad.showReplaced': 'Text anzeigen',
   'scratchpad.conflict':
     'Diese Notizen wurden hier und an anderer Stelle gleichzeitig geändert. Beide Texte sind vorhanden, jeweils zwischen Markierungen. Behalte, was du möchtest, und entferne die Markierungen.',
 

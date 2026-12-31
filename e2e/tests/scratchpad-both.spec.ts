@@ -93,6 +93,72 @@ test("text that could not be saved comes back after the page was closed", async 
   await expect.poll(() => stored(page)).toBe(both);
 });
 
+test("notes cleared by accident while offline and restored stay there", async ({ page }) => {
+  await page.route("**/api/scratchpad", (route) => route.abort("connectionrefused"));
+  await textarea(page).focus();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Delete");
+  const status = page.locator("#scratchpad-status");
+  await expect(status).toHaveText("Save failed");
+  await page.keyboard.press("ControlOrMeta+Z");
+  await expect(textarea(page)).toHaveValue(START);
+  await page.unroute("**/api/scratchpad");
+  await expect(status).toHaveText("Saved", { timeout: 25_000 });
+
+  await page.goto("about:blank");
+  await page.goto(path);
+  await expect(textarea(page)).toHaveValue(START);
+  // An old draft would be saved right after the notes have loaded.
+  await page.waitForTimeout(1_500);
+  await expect(textarea(page)).toHaveValue(START);
+  expect(await stored(page)).toBe(START);
+});
+
+test("a line restored after a save whose answer got lost is there again", async ({ page }) => {
+  let isOffline = false;
+  await page.route("**/api/scratchpad?*", (route) =>
+    isOffline ? route.abort("connectionrefused") : route.fallback(),
+  );
+  await page.route("**/api/scratchpad", async (route) => {
+    if (!isOffline) await route.fetch(); // it arrives
+    isOffline = true;
+    await route.abort("connectionreset");
+  });
+  await textarea(page).focus();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Delete");
+  await expect(page.locator("#scratchpad-status")).toHaveText("Save failed");
+  expect(await stored(page)).toBe("");
+  await page.keyboard.press("ControlOrMeta+Z");
+  await expect(textarea(page)).toHaveValue(START);
+
+  await page.goto("about:blank");
+  await page.unrouteAll({ behavior: "wait" });
+  await page.goto(path);
+  await expect(textarea(page)).toHaveValue(START);
+  await expect.poll(() => stored(page)).toBe(START);
+});
+
+test("text that an older pi-web-ctl overwrites is told and can be read", async ({ page }) => {
+  await textarea(page).fill(`${START}\nmy wish`);
+  await expect.poll(() => stored(page)).toBe(`${START}\nmy wish`);
+  const saved = await page.request.post("/api/scratchpad", {
+    data: { project: cwd, content: "only from pi", mode: "replace" },
+  });
+  expect((await saved.json()).warning).toContain("kept");
+  await expect(textarea(page)).toHaveValue("only from pi");
+  const notice = page.locator(".scratchpad-replaced");
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Show the text" }).click();
+  await expect(notice.locator("pre")).toHaveText(`${START}\nmy wish`);
+  await notice.getByRole("button", { name: "Close" }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await page.locator("#toggle-right-sidebar-btn").click();
+  await expect(textarea(page)).toHaveValue("only from pi");
+  await expect(notice).toHaveCount(0);
+});
+
 test("two windows keep what was typed in both", async ({ page, context }) => {
   const other = await context.newPage();
   await open(other);

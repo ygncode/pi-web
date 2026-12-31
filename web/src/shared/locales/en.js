@@ -455,6 +455,10 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.replaced':
+    'An older pi-web page or pi-web-ctl overwrote text in these notes. The text was kept.',
+  'scratchpad.replacedFailed': 'It could not be loaded. Try again.',
+  'scratchpad.showReplaced': 'Show the text',
   'scratchpad.conflict':
     'These notes were changed here and elsewhere at the same time. Both texts are there, between marks. Keep what you want and remove the marks.',
 

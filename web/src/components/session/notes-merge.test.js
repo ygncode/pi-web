@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedLines, hasMarks, mergeNotes } from './notes-merge.js';
+import { changedLines, hasMarks, mergeAfterLostAnswer, mergeNotes } from './notes-merge.js';
 
 const merge = mergeNotes;
 
@@ -75,6 +75,69 @@ describe('mergeNotes', () => {
     const { text } = merge(base.join('\n'), mine.join('\n'), theirs.join('\n'));
     expect(text).toContain('line 19998 mine');
     expect(text).toContain('theirs');
+  });
+});
+
+describe('mergeAfterLostAnswer', () => {
+  const START = 'milk\nbread\neggs';
+  it.each([
+    ['nothing arrived', 'milk\neggs', 'milk\neggs', START, 'milk\neggs'],
+    ['a line taken out and back, arrived', 'milk\neggs', START, 'milk\neggs', START],
+    [
+      'the same, and pi changed its neighbour',
+      'milk\neggs',
+      START,
+      'milk\nham',
+      'milk\nbread\nham',
+    ],
+    ['everything taken out and back, arrived', '', START, '', START],
+    ['the same, and pi wrote', '', START, 'from pi', `from pi\n${START}`],
+    [
+      'typed on after it arrived',
+      `${START} and`,
+      `${START} and ham`,
+      `tea\n${START} and`,
+      `tea\n${START} and ham`,
+    ],
+    [
+      'typed on, and it did not arrive',
+      `${START}\na`,
+      `${START}\na\nb`,
+      `tea\n${START}`,
+      `tea\n${START}\na\nb`,
+    ],
+  ])('%s', (_, sent, mine, theirs, text) => {
+    expect(mergeAfterLostAnswer(START, sent, mine, theirs).text).toBe(text);
+  });
+
+  it('leaves out no line of the page that nobody else took out', () => {
+    let seed = 3;
+    const random = (n) => ((seed = (seed * 48271) % 2147483647) >> 4) % n;
+    let count = 0;
+    const edit = (text, who) => {
+      const lines = text ? text.split('\n') : [];
+      for (let i = random(3) + 1; i > 0; i--) {
+        const added = Array.from({ length: random(3) }, () => `${who}${count++}`);
+        lines.splice(random(lines.length + 1), random(3), ...added);
+      }
+      return lines.join('\n');
+    };
+    for (let round = 0; round < 5000; round++) {
+      const base = Array.from({ length: random(7) }, () => `b${count++}`).join('\n');
+      const sent = edit(base, 's');
+      const mine = [base, edit(base, 'm'), edit(sent, 'm')][random(3)];
+      const server = random(2) ? sent : base;
+      const theirs = random(3) ? edit(server, 't') : server;
+      const result = mergeAfterLostAnswer(base, sent, mine, theirs).text.split('\n');
+      const linesOf = (text) => text.split('\n').filter(Boolean);
+      const takenOut = linesOf(server).filter((line) => !linesOf(theirs).includes(line));
+      const wanted = [
+        ...linesOf(mine).filter((line) => !takenOut.includes(line)),
+        ...linesOf(theirs).filter((line) => line.startsWith('t')),
+      ];
+      const missing = wanted.filter((line) => !result.includes(line));
+      expect(missing, JSON.stringify({ base, sent, mine, theirs, result })).toEqual([]);
+    }
   });
 });
 

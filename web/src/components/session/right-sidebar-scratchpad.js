@@ -1,7 +1,7 @@
 import { t } from '../../shared/i18n.js';
 import { apiUrl } from '../../shared/machine.js';
 import { listNotesDrafts, notesDraft, removeNotesDraft } from './notes-drafts.js';
-import { changedLines, hasMarks, mergeNotes } from './notes-merge.js';
+import { changedLines, hasMarks, mergeAfterLostAnswer, mergeNotes } from './notes-merge.js';
 
 // Requests wait for each other, so one that never answers must not hold up the rest.
 const REQUEST_LIMIT_MS = 20_000;
@@ -74,6 +74,8 @@ export function createScratchpadController({
   isCurrent = () => true,
   // Gets whether the notes have a place that both sides changed.
   onConflictChange = () => {},
+  // Gets the id of the newest text that a save without a version replaced, or 0.
+  onReplaced = () => {},
 } = {}) {
   let saveTimer = null;
   let retryTimer = null;
@@ -86,13 +88,14 @@ export function createScratchpadController({
   const givenUp = new Promise((resolve) => (giveUpLoading = resolve));
   const requestKey = JSON.stringify([machineId, projectPath]);
   const draft = notesDraft(machineId, projectPath);
-  // Drafts of earlier pages that are in the text now, to remove once it is saved.
+  // Drafts of earlier pages that are in the text now.
   let takenOver = [];
   // The notes as the server had them, and their version. Undefined for a pi-web that
   // has no versions, and for notes that came with the page.
   let lastSaved = textarea ? textarea.value : '';
   let version;
-  // A text that was sent and whose answer has not come, or never came.
+  // A text that was sent and whose answer has not come, or never came. It may be the
+  // notes by now, also when the user has taken that change back meanwhile.
   let sent;
   // Changing the text would break off what an input method is composing.
   let composing = false;
@@ -113,6 +116,7 @@ export function createScratchpadController({
       if (!res.ok && reply?.code !== 'scratchpad_changed') {
         throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
       }
+      if (reply?.lastReplaced !== undefined) onReplaced(reply.lastReplaced);
       return { ...reply, isRefused: !res.ok };
     } finally {
       clearTimeout(limit);
@@ -133,7 +137,7 @@ export function createScratchpadController({
 
   function load() {
     if (!projectPath || !textarea || loading) return Promise.resolve();
-    if (everLoaded && isDirty()) return save();
+    if (everLoaded && isOpen()) return save();
     loading = true;
     announced = null;
     if (!everLoaded) setStatus(t('session.loadingEarlier'), '');
@@ -144,18 +148,23 @@ export function createScratchpadController({
     return request(apiUrl(`/api/scratchpad?project=${encodeURIComponent(projectPath)}`, machineId));
   }
 
-  // `text` was typed on `base`. When `theirs` already has everything of `sentText`, that
-  // save did arrive, and only what was typed after it is new.
+  /** The texts that saves without a version replaced: [{ id, content, replacedAt }]. */
+  async function fetchReplaced() {
+    const query = `project=${encodeURIComponent(projectPath)}&replaced=1`;
+    return (await request(apiUrl(`/api/scratchpad?${query}`, machineId))).replaced || [];
+  }
+
+  // `text` was typed on `base`.
   function mergeInto(theirs, base, text, sentText) {
-    const arrived = sentText && mergeNotes(base, sentText, theirs).text === theirs;
-    return mergeNotes(arrived ? sentText : base, text, theirs).text;
+    if (sentText === undefined) return mergeNotes(base, text, theirs).text;
+    return mergeAfterLostAnswer(base, sentText, text, theirs).text;
   }
 
   /** Takes the server's text and version, and keeps what was typed. */
   function receive(reply) {
     const theirs = withPlainLineEnds(reply.content);
     const mine = textarea.value;
-    const merged = mine === lastSaved ? theirs : mergeInto(theirs, lastSaved, mine, sent);
+    const merged = mergeInto(theirs, lastSaved, mine, sent);
     if (merged !== mine) replaceText(textarea, merged);
     lastSaved = theirs;
     version = reply.version;
@@ -180,6 +189,7 @@ export function createScratchpadController({
   }
 
   async function loadNow() {
+    let justRead = false;
     try {
       let reply;
       let seen;
@@ -193,50 +203,55 @@ export function createScratchpadController({
         return;
       }
       receive(reply);
+      justRead = true;
       if (!everLoaded) await takeOverDrafts();
       everLoaded = true;
-      if (!isDirty()) setStatus('Saved', 'saved');
+      if (!isOpen()) setStatus('Saved', 'saved');
     } catch {
       setStatus('Load failed', '');
       loading = false;
-      if (announced && !isDirty()) show(announced);
+      if (announced && !isOpen()) show(announced);
       tryAgainLater();
     } finally {
       loading = false;
     }
-    if (everLoaded && isDirty()) await saveNow({ justRead: true });
+    if (everLoaded && isOpen()) await saveNow({ justRead });
   }
 
   function save() {
     return afterLastRequest(requestKey, saveNow);
   }
 
-  function keepDraft() {
-    if (isDirty() && isCurrent()) draft.keep({ base: lastSaved, sent, text: textarea.value });
+  // The draft says what the page says. An older one would bring back a change that the
+  // user has taken back: the next page would save it, and could empty the notes.
+  function updateDraft() {
+    if (!textarea || !isCurrent()) return;
+    if (isOpen() && !draft.keep({ base: lastSaved, sent, text: textarea.value })) return;
+    if (!isOpen()) draft.remove();
+    takenOver.splice(0).forEach(removeNotesDraft);
   }
 
   async function saveNow({ justRead = false } = {}) {
-    if (!projectPath || !textarea || !isCurrent() || !isDirty()) return;
+    if (!projectPath || !textarea || !isCurrent() || !isOpen()) return;
     setStatus('Saving…', 'saving');
-    keepDraft();
+    updateDraft();
     try {
-      for (let tries = 0; isDirty(); tries++) {
+      for (let tries = 0; isOpen(); tries++) {
         if (tries === MAX_SAVE_TRIES) throw new Error('the notes keep changing');
         // onInput() comes back to this when the input method is done.
         if (composing) return;
-        // Without a version to compare, at least look first.
-        if (!version && !(justRead && tries === 0)) {
+        // Look first without a version to compare, and when an earlier save may have
+        // arrived. So there is never more than one whose fate is not known.
+        if ((!version || sent !== undefined) && !(justRead && tries === 0)) {
           const reply = await fetchNotes();
           if (composing) return;
           receive(reply);
-          if (!isDirty()) break;
+          if (!isOpen()) break;
         }
         const content = textarea.value;
         const body = JSON.stringify({ project: projectPath, content, version });
-        // An earlier save whose answer got lost may have arrived.
-        const unsure = sent;
         sent = content;
-        keepDraft();
+        updateDraft();
         const reply = await request(apiUrl('/api/scratchpad', machineId), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -244,10 +259,10 @@ export function createScratchpadController({
           keepalive: body.length < MAX_KEEPALIVE_CHARS,
         });
         if (reply.isRefused) {
-          sent = unsure;
+          sent = undefined;
           if (composing) return;
           receive(reply);
-          keepDraft();
+          updateDraft();
           continue;
         }
         lastSaved = content;
@@ -255,13 +270,12 @@ export function createScratchpadController({
         sent = undefined;
         break;
       }
-      // Not what was typed during the request.
-      if (isDirty()) keepDraft();
-      else draft.remove();
       takenOver.splice(0).forEach(removeNotesDraft);
-      if (!isDirty()) setStatus('Saved', 'saved');
+      updateDraft();
+      // Not when something was typed during the request.
+      if (!isOpen()) setStatus('Saved', 'saved');
     } catch (err) {
-      keepDraft();
+      updateDraft();
       setStatus('Save failed', '');
       // Too long: only the user can change that.
       if (err.status !== 413) tryAgainLater();
@@ -270,6 +284,7 @@ export function createScratchpadController({
 
   function onInput() {
     reportConflict();
+    updateDraft();
     setStatus('Saving…', 'saving');
     clearTimeoutImpl(saveTimer);
     saveTimer = setTimeoutImpl(() => (everLoaded ? save() : load()), saveDelayMs);
@@ -287,6 +302,11 @@ export function createScratchpadController({
 
   function isDirty() {
     return !!(textarea && textarea.value !== lastSaved);
+  }
+
+  /** Whether there is something to save, or a save that may have changed the notes. */
+  function isOpen() {
+    return isDirty() || sent !== undefined;
   }
 
   function show({ content, version: shown }) {
@@ -317,11 +337,11 @@ export function createScratchpadController({
       void afterLastRequest(requestKey, async () => {
         if (left || remoteVersion === version) return;
         announced = null;
-        await (isDirty() ? saveNow() : loadNow());
+        await (isOpen() ? saveNow() : loadNow());
       });
       return false;
     }
-    if (isDirty() || composing) return false;
+    if (isOpen() || composing) return false;
     show(next);
     return true;
   }
@@ -333,12 +353,12 @@ export function createScratchpadController({
       onInput();
     };
     const onOnline = () => {
-      if (isDirty()) void load();
+      if (isOpen()) void load();
     };
     // The last chance on a phone, and before a reload or closing.
     const onHidden = () => {
-      if (document.visibilityState !== 'hidden' || !isDirty()) return;
-      keepDraft();
+      if (document.visibilityState !== 'hidden' || !isOpen()) return;
+      updateDraft();
       if (everLoaded) void save();
     };
     const listeners = [
@@ -346,7 +366,7 @@ export function createScratchpadController({
       [textarea, 'compositionstart', onCompositionStart],
       [textarea, 'compositionend', onCompositionEnd],
       [window, 'online', onOnline],
-      [window, 'pagehide', keepDraft],
+      [window, 'pagehide', updateDraft],
       [document, 'visibilitychange', onHidden],
     ];
     for (const [target, type, listener] of listeners) target?.addEventListener(type, listener);
@@ -356,8 +376,8 @@ export function createScratchpadController({
       clearTimeout(retryTimer);
       left = true;
       composing = false;
-      keepDraft();
-      if (isDirty()) void (everLoaded ? save() : load()).finally(draft.letGo);
+      updateDraft();
+      if (isOpen()) void (everLoaded ? save() : load()).finally(draft.letGo);
       // Nobody waits for these notes any more, so the next page must not either.
       else {
         giveUpLoading();
@@ -373,6 +393,7 @@ export function createScratchpadController({
     adoptCurrentValue,
     isDirty,
     applyRemote,
+    fetchReplaced,
     bind,
   };
 }

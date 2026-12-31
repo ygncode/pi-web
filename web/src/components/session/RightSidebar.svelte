@@ -10,6 +10,7 @@
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
   import { machineGeneration } from '../../shared/machine-generation.svelte.js';
+  import { loadJSON, saveJSON } from '../../shared/storage.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { createAppEvents } from '../../shared/app-events.js';
   import { previewAvailable, previewPanel } from '../../session/preview/preview-panel.svelte.js';
@@ -85,6 +86,30 @@
   }
 
   let notesHaveConflict = $state(false);
+
+  // Texts that an older page or pi-web-ctl overwrote. The user has seen those up to
+  // `seenReplaced`, on this device.
+  const seenReplacedKey = `pi-web:v1:notes-replaced-seen:${JSON.stringify([machineId, notesProject])}`;
+  let lastReplaced = $state(0);
+  let seenReplaced = $state(loadJSON(seenReplacedKey, 0));
+  let replacedTexts = $state(null);
+  let replacedError = $state(false);
+  let fetchReplaced = async () => [];
+  async function showReplaced() {
+    replacedError = false;
+    try {
+      const texts = await fetchReplaced();
+      const unseen = texts.filter(({ id }) => id > seenReplaced);
+      replacedTexts = unseen.length ? unseen : texts;
+    } catch {
+      replacedError = true;
+    }
+  }
+  function closeReplaced() {
+    seenReplaced = lastReplaced;
+    replacedTexts = null;
+    saveJSON(seenReplacedKey, seenReplaced);
+  }
 
   // Assigned in onMount once the scratchpad controller exists; the visibility
   // helpers below call it when un-collapsing the sidebar.
@@ -268,7 +293,9 @@
       fetchImpl: fetch,
       isCurrent: () => machineGeneration(machineId) === generation,
       onConflictChange: (hasConflict) => (notesHaveConflict = hasConflict),
+      onReplaced: (id) => (lastReplaced = id),
     });
+    fetchReplaced = scratchpadController.fetchReplaced;
     loadScratchpad = scratchpadController.load;
     if (textarea) cleanups.push(scratchpadController.bind());
     const scratchpadEvents = createAppEvents({
@@ -276,6 +303,7 @@
       machineId,
       onEvent: (payload) => {
         if (!payload || payload.project !== notesProject) return;
+        if (payload.lastReplaced !== undefined) lastReplaced = payload.lastReplaced;
         scratchpadController.applyRemote(payload.content ?? '', payload.version);
       },
     });
@@ -402,6 +430,8 @@
       scratchpadController.load();
     } else {
       scratchpadController.adoptCurrentValue();
+      // For the version, and whether something was replaced.
+      if (notesProject) scratchpadController.load();
     }
 
     // ── Artifacts help (?) modal ─────────────────────────────────────────────
@@ -575,6 +605,26 @@
       <div class="scratchpad-conflict" role="status" hidden={!notesHaveConflict}>
         {notesHaveConflict ? t('scratchpad.conflict') : ''}
       </div>
+      {#if lastReplaced > seenReplaced}
+        <div class="scratchpad-conflict scratchpad-replaced" role="status">
+          {t('scratchpad.replaced')}
+          {#if replacedError}{t('scratchpad.replacedFailed')}{/if}
+          {#each replacedTexts || [] as { id, content, replacedAt } (id)}
+            <div class="scratchpad-replaced-time">{new Date(replacedAt).toLocaleString()}</div>
+            <pre class="scratchpad-replaced-text" tabindex="0">{content}</pre>
+          {/each}
+          <div class="scratchpad-replaced-actions">
+            {#if !replacedTexts}
+              <button type="button" class="annotation-retry" onclick={showReplaced}
+                >{t('scratchpad.showReplaced')}</button
+              >
+            {/if}
+            <button type="button" class="annotation-retry" onclick={closeReplaced}
+              >{t('common.close')}</button
+            >
+          </div>
+        </div>
+      {/if}
       <textarea
         id="scratchpad-textarea"
         class="scratchpad-textarea"
