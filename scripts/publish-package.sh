@@ -59,10 +59,11 @@ npm_write() {
   NPM_ID_TOKEN=unused npm "$@"
 }
 
-# The token ends on 28 February 2027, so say whether a release still needed it.
+# The token ends on 28 February 2027, so say whether a release still needed it. npm's
+# answers are cached for 5 minutes, and on_npm asked right before the package was published.
 say_which_way() {
   local attempt
-  for attempt in 1 2 3 4 5 6; do
+  for attempt in {1..42}; do # 7 minutes
     if npm view "$name@$version" _npmUser > "$work/answer" 2> /dev/null && [[ -s "$work/answer" ]]; then
       # npm's name for who published without a token.
       if grep -q 'npm-oidc-no-reply@github.com' "$work/answer"; then
@@ -77,6 +78,7 @@ say_which_way() {
   echo "::notice title=npm::npm does not say yet how $name $version was published."
 }
 
+published=""
 newest="$(on_npm "$name" "dist-tags.$channel")"
 there="$(on_npm "$name@$version" version)"
 if [[ -n "$there" ]]; then
@@ -90,7 +92,7 @@ elif [[ -n "$dry_run" ]]; then
   npm publish "$folder" --dry-run --ignore-scripts --access public --tag "$channel"
 else
   npm_write publish "$folder" --access public --tag "$channel" --provenance
-  say_which_way
+  published=yes
   newest="$version"
 fi
 
@@ -98,3 +100,6 @@ fi
 if [[ "$channel" == beta && -z "$dry_run" && "$newest" == "$version" ]]; then
   npm_write dist-tag add "$name@$version" latest
 fi
+
+# Last, because it can wait: by now everybody gets the new version.
+if [[ -n "$published" ]]; then say_which_way; fi

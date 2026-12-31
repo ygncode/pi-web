@@ -26,7 +26,13 @@ const fail = (code) => { console.error("npm error code " + code); process.exit(1
 const versionOf = (spec) => spec.slice(1).split("@")[1];
 if (command === "view") {
   if (state.isDown) fail("E500");
-  if (args[1] === "_npmUser") { console.log(state.by ?? ""); process.exit(0); }
+  if (args[1] === "_npmUser") {
+    state.tagsWhenAsked ??= state.tags;
+    if (state.cached > 0) { state.cached--; save(); fail("E404"); }
+    save();
+    console.log(state.by ?? "");
+    process.exit(0);
+  }
   if (Object.keys(state.versions).length === 0) fail("E404");
   const version = versionOf(args[0]);
   if (version) version in state.versions ? console.log(JSON.stringify(version)) : fail("E404");
@@ -137,6 +143,21 @@ test("without a setting on npmjs.com the token publishes, and the release says s
   const { status, stdout } = publish("v1.0.0-beta.10");
   assert.equal(status, 0);
   assert.match(stdout, /::warning.*was published with the token, which npm ends on 28 February 2027/);
+});
+
+test("says so also when npm's answers are 5 minutes old, and nobody waits for it", () => {
+  change({ cached: 30 }); // one question every 10 seconds
+  const { status, stdout } = publish("v1.0.0-beta.10");
+  assert.equal(status, 0);
+  assert.match(stdout, /::warning.*was published with the token/);
+  assert.equal(state().tagsWhenAsked.latest, "1.0.0-beta.10");
+});
+
+test("a release does not fail because npm never says it", () => {
+  change({ cached: 1000 });
+  const { status, stdout } = publish("v1.0.0-beta.10");
+  assert.equal(status, 0);
+  assert.match(stdout, /::notice.*does not say yet/);
 });
 
 test("with the setting no token is needed", () => {
