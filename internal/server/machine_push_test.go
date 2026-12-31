@@ -522,9 +522,14 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 func TestATitleRightAfterAnAnswerDoesNotHideItsEnd(t *testing.T) {
 	for name, hasTitleBefore := range map[string]bool{"first title": false, "a later title": true} {
 		t.Run(name, func(t *testing.T) {
-			s, _ := startPiWeb(t, "", nil)
-			s.disableBackgroundJobs = false // only now, so that no watcher runs
-			path := writeSessionFile(t, s.sessionsDir, "test-project", "session.jsonl")
+			// The clock stands still, so that a slow computer does not pass
+			// recentSessionActivityWindow.
+			started := time.Now()
+			s, _ := startPiWeb(t, "", nil, func(d *Deps) { d.Now = func() time.Time { return started } })
+			s.disableBackgroundJobs = false
+			// Not in the folder of the sessions: the watcher there would look at the file
+			// too, and on a slow computer between the steps below.
+			path := writeSessionFile(t, t.TempDir(), "test-project", "session.jsonl")
 			title := func(name string) os.FileInfo {
 				t.Helper()
 				if err := sessions.AutoTitleSession(path, name, time.Now); err != nil {
@@ -560,6 +565,9 @@ func TestATitleRightAfterAnAnswerDoesNotHideItsEnd(t *testing.T) {
 			s.recomputeAndBroadcastStatus("session.jsonl")
 			s.recordModTime("session.jsonl", titled.ModTime(), titled.Size())
 			s.recomputeAndBroadcastStatus("session.jsonl")
+			// The status sweeper can be the one that sees the end, and would tell it too late
+			// for a server that stops.
+			eventually(t, "the end", func() bool { ends, _ := s.runEnds.after(0); return len(ends) > 0 })
 			s.Shutdown()
 			if ends, _ := s.runEnds.after(0); len(ends) != 1 {
 				t.Fatalf("ends = %+v, want one", ends)
