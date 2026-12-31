@@ -96,7 +96,7 @@ func canCheckUpdates() (bool, error) {
 func piSettingsPath() string { return filepath.Join(agentdir.Path(), "settings.json") }
 
 func installChecked(ctx context.Context, program string) error {
-	update, err := prepareUpdate(ctx, program, "", "")
+	update, err := prepareUpdate(ctx, program, "", server.SettledRelease{})
 	if err != nil || update == nil {
 		return err
 	}
@@ -126,7 +126,7 @@ func (u *preparedUpdate) exchange() error {
 // published one and stays. It returns nil when everything is installed already.
 //
 // only is for "": the newest release has to be this one, or nothing is downloaded.
-func prepareUpdate(ctx context.Context, program, wanted, only string) (update *preparedUpdate, err error) {
+func prepareUpdate(ctx context.Context, program, wanted string, only server.SettledRelease) (update *preparedUpdate, err error) {
 	if err := settleUpdates(""); err != nil {
 		return nil, err
 	}
@@ -184,7 +184,11 @@ func prepareUpdate(ctx context.Context, program, wanted, only string) (update *p
 	if wanted != "" {
 		spec = u.name + "@" + wanted
 	}
-	if err := u.npm(ctx, "install", spec, "--package-lock-only"); err != nil {
+	plan := []string{"install", spec, "--package-lock-only"}
+	if !only.Before.IsZero() {
+		plan = append(plan, "--before="+only.Before.UTC().Format(time.RFC3339))
+	}
+	if err := u.npm(ctx, plan...); err != nil {
 		return nil, err
 	}
 	version, sha512, err := plannedPackage(u.staged(), u.name)
@@ -194,8 +198,8 @@ func prepareUpdate(ctx context.Context, program, wanted, only string) (update *p
 	if wanted != "" && version != wanted {
 		return nil, fmt.Errorf("npm offers %s instead of %s", version, wanted)
 	}
-	if only != "" && version != strings.TrimPrefix(only, "v") {
-		return nil, fmt.Errorf("%w: npm offers %s instead of %s", server.ErrOtherRelease, version, only)
+	if only.Version != "" && version != strings.TrimPrefix(only.Version, "v") {
+		return nil, fmt.Errorf("%w: npm offers %s instead of %s", server.ErrOtherRelease, version, only.Version)
 	}
 	u.version = "v" + version
 	installed := programVersion(ctx, program)

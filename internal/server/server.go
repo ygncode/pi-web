@@ -66,7 +66,7 @@ type Deps struct {
 	// version comes back when the new one does not answer. agreed is asked right
 	// before the restart. It returns nil only when this process is about to end. With
 	// only it installs this version, or ErrOtherRelease.
-	InstallWatched func(ctx context.Context, only string, agreed func(version string) error) error
+	InstallWatched func(ctx context.Context, only SettledRelease, agreed func(version string) error) error
 	// CanInstallWatched is false where that does not work.
 	CanInstallWatched func() bool
 	// WatchedUpdateProblem is why the website can start no update here, or empty.
@@ -135,7 +135,7 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
-	installWatched        func(ctx context.Context, only string, agreed func(version string) error) error
+	installWatched        func(ctx context.Context, only SettledRelease, agreed func(version string) error) error
 	canInstallWatched     func() bool
 	watchedUpdateProblem  func() string
 	runRestart            func() error

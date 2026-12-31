@@ -13,9 +13,11 @@ All of this has to be true. The numbers are constants at the top of the file.
 | Time | From 02:00, the computer's own time. Nothing begins after 04:45 |
 | Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. What happened before pi-web started is unknown and counts as work |
 | Schedules | None is due within 15 minutes: one that is missed during a restart is skipped |
-| Release | The newest of the channel, newer than what runs, **out for 12 hours** by npm's time, not deprecated there, and not in `update-refused.json` |
+| Release | The newest of the channel, newer than what runs, **out for 12 hours**, by npm's time for the release and npm's clock for now, so a wrong clock here does not matter, not deprecated there, and not in `update-refused.json` |
 
 It looks every 10 minutes. The version that was looked at is the only one that is installed (`only` in `prepareUpdate`): if npm has another one by the time of the download, nothing happens (`ErrOtherRelease`). npm, the switch, the time without work and the schedules are looked at again right before the restart, after minutes of downloading; if one changed, or npm does not answer, the old version is put back.
+
+The hours of the night and the 30 minutes are by the clock of this computer.
 
 A computer that is off or asleep during these hours is not updated, and neither is one that is never idle for 30 minutes, for example with a schedule every ten minutes.
 
@@ -28,9 +30,13 @@ A computer that is off or asleep during these hours is not updated, and neither 
 - Every try is written down before it begins and never taken back, so a pi-web that ends halfway does not try without an end either.
 - **Not covered:** a release that starts but has a fault nobody notices in 12 hours. No computer reports faults.
 
+## The packages that pi-web needs
+
+`qrcode` and what it brings (some 30 packages) have npm's checksum but no proof of ours, and npm takes the newest that fit. Nobody clicks before they are installed at night, so an automatic update takes only what was on npm 12 hours before (`--before` in `prepareUpdate`), as for pi-web itself. Their install scripts never run; the extension loads `qrcode` when it shows a code. The Update button has no such limit.
+
 ## What is kept
 
-`~/.pi/agent/pi-web/auto-update.json`, mode 0600: `on`, `changedAt`, `changedBy` (`here` or `website`), the tries of the current release, and `last`, the last update that did something or failed. A missing or damaged file means off. An update that did not take place because it was switched off, or because the release was withdrawn, is not kept: nothing was changed.
+`~/.pi/agent/pi-web/auto-update.json`, mode 0600: `on`, `changedAt`, `changedBy` (`here` or `website`), the tries of the current release, and `last`, the last update that did something or failed. A missing or damaged file means off. `uninstall.sh` removes it, under the same rules as the key of the website, so that a pi-web installed later starts with it off. An update that did not take place because it was switched off, or because the release was withdrawn, is not kept: nothing was changed.
 
 `machine-update.json` has `automatic: true` for such an update, and the process after the restart copies its result into `last` (`keepAutoUpdateResult`).
 

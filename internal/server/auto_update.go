@@ -158,7 +158,7 @@ func (s *Server) tryAutoUpdate(ctx context.Context) {
 	info, err := s.updater.Check(checkCtx)
 	cancel()
 	if err == nil && s.mayInstallByItself(info, s.now()) {
-		s.updateByItself(ctx, info.Latest)
+		s.updateByItself(ctx, SettledRelease{info.Latest, info.AskedAt.Add(-autoUpdateReleaseAge)})
 	}
 }
 
@@ -179,7 +179,7 @@ func (a *autoUpdates) mayLook(now time.Time) bool {
 }
 
 func (s *Server) mayInstallByItself(info updater.Info, now time.Time) bool {
-	if !info.HasUpdate || !isSettled(info, now) || s.wasRefusedSince(info.Latest, time.Time{}) {
+	if !info.HasUpdate || !isSettled(info) || s.wasRefusedSince(info.Latest, time.Time{}) {
 		return false
 	}
 	tried := s.autoUpdates.read().Tried
@@ -193,18 +193,18 @@ func (s *Server) mayInstallByItself(info updater.Info, now time.Time) bool {
 }
 
 // isSettled is whether a release is out for long enough and was not withdrawn.
-func isSettled(info updater.Info, now time.Time) bool {
-	return !info.Withdrawn && !info.ReleasedAt.IsZero() && now.Sub(info.ReleasedAt) >= autoUpdateReleaseAge
+func isSettled(info updater.Info) bool {
+	return !info.Withdrawn && !info.ReleasedAt.IsZero() && info.AskedAt.Sub(info.ReleasedAt) >= autoUpdateReleaseAge
 }
 
 func night(now time.Time) string { return now.Format(time.DateOnly) }
 
-func (s *Server) updateByItself(ctx context.Context, version string) {
+func (s *Server) updateByItself(ctx context.Context, release SettledRelease) {
 	now := s.now()
 	// Written first, and never taken back: whatever becomes of it, a try is a try.
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {
-		if file.Tried.Version != version {
-			file.Tried = autoUpdateTries{Version: version}
+		if file.Tried.Version != release.Version {
+			file.Tried = autoUpdateTries{Version: release.Version}
 		}
 		if file.Tried.Night != night(now) {
 			file.Tried.Night, file.Tried.Tries = night(now), 0
@@ -218,7 +218,7 @@ func (s *Server) updateByItself(ctx context.Context, version string) {
 	}
 	s.EndWebsiteUpdateWait()
 	started, err := s.beginMachineUpdate(&machineUpdate{StartedAt: now, Automatic: true, Machines: []machineUpdateStatus{
-		{State: updateWaiting, KeepJobs: true, Only: version},
+		{State: updateWaiting, KeepJobs: true, Only: release.Version, Before: release.Before},
 	}})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "no automatic update, because it cannot be saved: %v\n", err)
@@ -283,7 +283,7 @@ func (s *Server) autoUpdateWithdrawn(ctx context.Context, version string) string
 	switch {
 	case err != nil:
 		return resultCheckFailed
-	case strings.TrimPrefix(info.Latest, "v") != strings.TrimPrefix(version, "v"), !isSettled(info, s.now()):
+	case strings.TrimPrefix(info.Latest, "v") != strings.TrimPrefix(version, "v"), !isSettled(info):
 		return resultNotStarted
 	}
 	return ""

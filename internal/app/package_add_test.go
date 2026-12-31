@@ -198,7 +198,7 @@ func TestPackageAddAfterOneThatWasKilled(t *testing.T) {
 		for _, killedAt := range addSteps(source) {
 			t.Run(killedAt+" "+source, func(t *testing.T) {
 				box := newPackageBox(t, source)
-				update, err := prepareUpdate(t.Context(), box.program, "1.2.3", "")
+				update, err := prepareUpdate(t.Context(), box.program, "1.2.3", server.SettledRelease{})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -291,7 +291,7 @@ func TestPackageAddAndAnUpdateAtTheSameTime(t *testing.T) {
 	for _, addFirst := range []bool{true, false} {
 		t.Run(fmt.Sprintf("add first=%v", addFirst), func(t *testing.T) {
 			box := newPackageBox(t, "npm:@ygncode/pi-web@beta")
-			add, err := prepareUpdate(t.Context(), box.program, "1.2.3", "")
+			add, err := prepareUpdate(t.Context(), box.program, "1.2.3", server.SettledRelease{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -321,7 +321,7 @@ func TestAnExchangeThatIsInPlaceIsNoFailure(t *testing.T) {
 	for _, wanted := range []string{"1.2.3", ""} {
 		t.Run("wanted "+wanted, func(t *testing.T) {
 			box := newPackageBox(t, "npm:@ygncode/pi-web@beta")
-			update, err := prepareUpdate(t.Context(), box.program, wanted, "")
+			update, err := prepareUpdate(t.Context(), box.program, wanted, server.SettledRelease{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -377,7 +377,7 @@ func TestAnUpdateAfterAKilledPackageAdd(t *testing.T) {
 			for _, meanwhile := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s %s prepared before=%v", killedAt, source, meanwhile), func(t *testing.T) {
 					box := newPackageBox(t, source)
-					add, err := prepareUpdate(t.Context(), box.program, "1.2.3", "")
+					add, err := prepareUpdate(t.Context(), box.program, "1.2.3", server.SettledRelease{})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -423,7 +423,7 @@ func TestAnUpdateSaysThatAChangedPackageAddIsInTheWay(t *testing.T) {
 	for _, killedAt := range []string{"committed", "program"} {
 		t.Run(killedAt, func(t *testing.T) {
 			box := newPackageBox(t, "npm:@ygncode/pi-web@beta")
-			add, err := prepareUpdate(t.Context(), box.program, "1.2.3", "")
+			add, err := prepareUpdate(t.Context(), box.program, "1.2.3", server.SettledRelease{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -464,7 +464,7 @@ func (b updateBox) offers124(t *testing.T) {
 // A folder that an older pi-web did not put in order before it updated itself.
 func TestGoingBackLeavesTheEntryOfAnotherPackage(t *testing.T) {
 	box := newPackageBox(t, "")
-	add, err := prepareUpdate(t.Context(), box.program, "1.2.3", "")
+	add, err := prepareUpdate(t.Context(), box.program, "1.2.3", server.SettledRelease{})
 	if err != nil {
 		t.Fatal(err)
 	}

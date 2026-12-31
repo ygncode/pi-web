@@ -56,7 +56,7 @@ type watchPlan struct {
 // when the new version is in place, right before the restart; an error from it goes
 // back. It returns nil only when this process is about to end. only is as in
 // prepareUpdate.
-func installWatched(ctx context.Context, only string, agreed func(version string) error) error {
+func installWatched(ctx context.Context, only server.SettledRelease, agreed func(version string) error) error {
 	program, err := programPath()
 	if err != nil {
 		return err

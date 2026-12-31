@@ -42,8 +42,10 @@ type Info struct {
 	ChangelogURL string `json:"changelogUrl"`
 	CheckedAt    string `json:"checkedAt"`
 	// ReleasedAt is when npm got Latest, zero when it does not say. Withdrawn is
-	// whether it was deprecated there since. Both are for automatic updates only.
+	// whether it was deprecated there since. AskedAt is when npm said so, by npm's own
+	// clock: that of this computer can be wrong. All are for automatic updates only.
 	ReleasedAt time.Time `json:"-"`
+	AskedAt    time.Time `json:"-"`
 	Withdrawn  bool      `json:"-"`
 }
 
@@ -105,6 +107,7 @@ func (c *Checker) snapshotLocked() Info {
 		Current:      c.current,
 		Latest:       c.latest.version,
 		ReleasedAt:   c.latest.at,
+		AskedAt:      c.latest.askedAt,
 		Withdrawn:    c.latest.withdrawn,
 		Package:      c.packageName(),
 		IsDev:        c.isDev(),
@@ -179,6 +182,7 @@ func (c *Checker) Start(ctx context.Context) {
 type release struct {
 	version   string
 	at        time.Time
+	askedAt   time.Time
 	withdrawn bool
 }
 
@@ -186,7 +190,7 @@ type release struct {
 // the npm registry packument (dist-tags), falling back to "latest".
 func (c *Checker) fetchLatest(ctx context.Context) (release, error) {
 	name := c.packageName()
-	body, err := c.get(ctx, c.npmURL+name, "")
+	body, askedAt, err := c.get(ctx, c.npmURL+name, "")
 	if err != nil {
 		return release{}, err
 	}
@@ -207,7 +211,7 @@ func (c *Checker) fetchLatest(ctx context.Context) (release, error) {
 	}
 	at, _ := time.Parse(time.RFC3339, doc.Time[version])
 	deprecated := doc.Versions[version].Deprecated
-	return release{version: version, at: at, withdrawn: deprecated != nil && deprecated != "" && deprecated != false}, nil
+	return release{version: version, at: at, askedAt: askedAt, withdrawn: deprecated != nil && deprecated != "" && deprecated != false}, nil
 }
 
 // fetchChangelog tries the version-specific GitHub release first, then the
@@ -231,7 +235,7 @@ type githubRelease struct {
 
 func (c *Checker) fetchRelease(ctx context.Context, url string) (githubRelease, error) {
 	var rel githubRelease
-	body, err := c.get(ctx, url, githubToken())
+	body, _, err := c.get(ctx, url, githubToken())
 	if err != nil {
 		return rel, err
 	}
@@ -241,10 +245,11 @@ func (c *Checker) fetchRelease(ctx context.Context, url string) (githubRelease, 
 	return rel, nil
 }
 
-func (c *Checker) get(ctx context.Context, url, bearer string) ([]byte, error) {
+// get also returns when the server answered, by its clock, or zero.
+func (c *Checker) get(ctx context.Context, url, bearer string) (body []byte, answeredAt time.Time, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "pi-web-updater")
@@ -253,17 +258,18 @@ func (c *Checker) get(ctx context.Context, url, bearer string) ([]byte, error) {
 	}
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	body, err = io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("GET %s: HTTP %d", url, resp.StatusCode)
+		return nil, time.Time{}, fmt.Errorf("GET %s: HTTP %d", url, resp.StatusCode)
 	}
-	return body, nil
+	answeredAt, _ = http.ParseTime(resp.Header.Get("Date"))
+	return body, answeredAt, nil
 }
 
 func githubToken() string {
