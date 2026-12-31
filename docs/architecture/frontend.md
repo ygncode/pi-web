@@ -281,6 +281,9 @@ because the new text would pop up while the user is in the app.
 iPhone or iPad outside the installed app) shows it off and disabled, whatever the setting is. Where the user or the browser
 refuses permission it goes back, and nothing is saved.
 
+**Signing out** on the website (Settings → Account) first ends this browser's push subscription, for at most 3 seconds, so
+that the push service has nowhere to deliver what it still keeps. A device that is signed out from another browser can still show such a push.
+
 ### Install as an app
 
 Settings → Notifications has one row for it, and nothing asks anywhere else

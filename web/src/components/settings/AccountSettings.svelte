@@ -3,7 +3,11 @@
   // browsers that are signed in. It knows only the shape of /api/account….
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import { unregisterPushSubscription } from '../../session/chat/done-notifier.js';
   import SecondFactor from '../account/SecondFactor.svelte';
+
+  // Signing out does not wait longer for a browser that cannot unsubscribe.
+  const UNSUBSCRIBE_MS = 3000;
 
   let { leave = (url) => window.location.replace(url), fetchImpl = (...args) => fetch(...args) } =
     $props();
@@ -63,6 +67,12 @@
 
   const signOut = () =>
     run(async () => {
+      // First, or the push service could still show here what it keeps for this browser.
+      // A session page subscribes again after the next sign-in, or if signing out fails.
+      await Promise.race([
+        unregisterPushSubscription({ fetchImpl }),
+        new Promise((resolve) => setTimeout(resolve, UNSUBSCRIBE_MS)),
+      ]);
       if (await ask('/auth/signout', 'POST')) leave('/signin');
     });
 
