@@ -1025,6 +1025,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'I-expand o i-collapse ang output ng tool',
   'shortcuts.settingsHint':
     'Pumili ng shortcut, pagkatapos ay pindutin ang mga bagong key sa keyboard. Kinakansela ito ng Escape.',
+  'shortcuts.loadFailed':
+    'Hindi ma-load ang iyong mga shortcut, kaya hindi mababago ang mga ito ngayon.',
   'shortcuts.pressKeys': 'Pindutin ang mga key…',
   'shortcuts.change': '{action}: {keys}. Baguhin ang shortcut',
   'shortcuts.reset': '{action}: i-reset sa {keys}',

@@ -274,8 +274,8 @@ export function ariaShortcut(actionId) {
     .join('+');
 }
 
-// Copy, paste, undo, save and the like, and ⌘1 to ⌘9 in the session search.
-const RESERVED_COMMAND_KEYS = /^[acsvxyz1-9]$/;
+// Copy, paste, undo, save, find, reload, zoom and the like, and ⌘1 to ⌘9 in the session search.
+const RESERVED_COMMAND_KEYS = /^[acfrsvxyz0-9=+-]$/;
 // `g g` scrolls to the top, and E edits a queued message.
 const RESERVED_SINGLE_KEYS = ['g', 'e', 'shift+e'];
 

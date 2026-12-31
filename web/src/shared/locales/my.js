@@ -1025,6 +1025,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'တူးလ် ရလဒ် ဖြန့် သို့မဟုတ် ခေါက်',
   'shortcuts.settingsHint':
     'ဖြတ်လမ်းခလုတ်တစ်ခုကို ရွေးပြီး ကီးဘုတ်ပေါ်တွင် ခလုတ်အသစ်များကို နှိပ်ပါ။ Escape နှိပ်လျှင် ပယ်ဖျက်သည်။',
+  'shortcuts.loadFailed':
+    'သင့်ဖြတ်လမ်းများကို ဖွင့်ယူ၍ မရပါ၊ ထို့ကြောင့် ယခု ပြောင်းလဲ၍ မရနိုင်ပါ။',
   'shortcuts.pressKeys': 'ခလုတ်များ နှိပ်ပါ…',
   'shortcuts.change': '{action}: {keys}။ ဖြတ်လမ်းခလုတ် ပြောင်း',
   'shortcuts.reset': '{action}: {keys} သို့ ပြန်သတ်မှတ်',

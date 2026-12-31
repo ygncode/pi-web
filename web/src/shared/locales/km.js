@@ -999,6 +999,7 @@ export default {
   'shortcuts.toggleToolOutputs': 'ពង្រីក ឬបង្រួមលទ្ធផលឧបករណ៍',
   'shortcuts.settingsHint':
     'ជ្រើសរើសផ្លូវកាត់មួយ រួចចុចគ្រាប់ចុចថ្មីនៅលើក្ដារចុច។ Escape ដើម្បីបោះបង់។',
+  'shortcuts.loadFailed': 'មិនអាចផ្ទុកផ្លូវកាត់របស់អ្នកបានទេ ដូច្នេះមិនអាចប្ដូរវានៅពេលនេះបានទេ។',
   'shortcuts.pressKeys': 'ចុចគ្រាប់ចុច…',
   'shortcuts.change': '{action}៖ {keys}។ ប្ដូរផ្លូវកាត់',
   'shortcuts.reset': '{action}៖ កំណត់ឡើងវិញទៅ {keys}',

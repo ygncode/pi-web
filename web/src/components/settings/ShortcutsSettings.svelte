@@ -17,7 +17,8 @@
   } from '../../shared/keybindings.js';
   import { shortcuts } from '../../shared/shortcut-overrides.svelte.js';
 
-  let { onSave = () => {} } = $props();
+  // `load`: 'loading', 'done' or 'failed'. Only when it is done are the shortcuts known.
+  let { load, onRetry = () => {}, onSave = () => {} } = $props();
 
   const GROUPS = [
     { title: 'shortcuts.catGeneral', categories: ['general', 'palette'] },
@@ -106,6 +107,14 @@
 <section class="settings-section settings-shortcuts">
   <div class="settings-section-title">{t('shortcuts.title')}</div>
   <p class="settings-shortcuts-intro">{t('shortcuts.settingsHint')}</p>
+  {#if load === 'failed'}
+    <div class="settings-shortcuts-failed">
+      <p class="settings-shortcut-problem" role="alert">{t('shortcuts.loadFailed')}</p>
+      <button type="button" class="settings-link" data-shortcuts-retry onclick={onRetry}
+        >{t('machines.retry')}</button
+      >
+    </div>
+  {/if}
   {#each groups as group (group.title)}
     <div class="settings-shortcuts-group">
       <h3>
@@ -126,6 +135,7 @@
               <button
                 type="button"
                 class="settings-shortcut-reset"
+                disabled={load !== 'done'}
                 aria-label={t('shortcuts.reset', {
                   action: t(label),
                   keys: comboLabel(defaultCombo(id)),
@@ -137,6 +147,7 @@
             <button
               type="button"
               class="settings-shortcut-keys"
+              disabled={load !== 'done'}
               class:recording={recording === id}
               aria-label={recording === id
                 ? t('shortcuts.pressKeys')
@@ -158,8 +169,12 @@
   <div class="settings-shortcuts-footer">
     <p>{t('shortcuts.browserKeys', { example: comboLabel('mod+t') })}</p>
     {#if hasChanges}
-      <button type="button" class="settings-link" data-shortcuts-reset-all onclick={resetAll}
-        >{t('shortcuts.resetAll')}</button
+      <button
+        type="button"
+        class="settings-link"
+        data-shortcuts-reset-all
+        disabled={load !== 'done'}
+        onclick={resetAll}>{t('shortcuts.resetAll')}</button
       >
     {/if}
   </div>

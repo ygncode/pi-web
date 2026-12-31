@@ -374,14 +374,30 @@
   padding: 0;
   color: var(--muted);
 }
-.settings-shortcut-keys:hover,
-.settings-shortcut-reset:hover {
+.settings-shortcut-keys:hover:enabled,
+.settings-shortcut-reset:hover:enabled {
   background: var(--hover);
   color: var(--text);
 }
 .settings-shortcut-keys.recording {
   border-color: var(--accent);
   outline: 1px solid var(--accent);
+}
+.settings-shortcuts button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  /* An answer that comes at once does not make the buttons flash. */
+  transition: opacity 0.15s 0.3s;
+}
+.settings-shortcuts-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 18px 0;
+}
+.settings-shortcuts-failed p {
+  margin: 0;
 }
 .settings-shortcuts-footer {
   display: flex;

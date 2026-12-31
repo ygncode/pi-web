@@ -991,6 +991,7 @@ export default {
   'shortcuts.toggleTools': 'ສະແດງ ຫຼື ເຊື່ອງການເອີ້ນໃຊ້ເຄື່ອງມື',
   'shortcuts.toggleToolOutputs': 'ຂະຫຍາຍ ຫຼື ຫຍໍ້ຜົນລັບຂອງເຄື່ອງມື',
   'shortcuts.settingsHint': 'ເລືອກທາງລັດ, ຈາກນັ້ນກົດປຸ່ມໃໝ່ເທິງແປ້ນພິມ. ກົດ Escape ເພື່ອຍົກເລີກ.',
+  'shortcuts.loadFailed': 'ບໍ່ສາມາດໂຫຼດທາງລັດຂອງທ່ານໄດ້, ດັ່ງນັ້ນຈຶ່ງບໍ່ສາມາດປ່ຽນແປງໄດ້ໃນຕອນນີ້.',
   'shortcuts.pressKeys': 'ກົດປຸ່ມ…',
   'shortcuts.change': '{action}: {keys}. ປ່ຽນທາງລັດ',
   'shortcuts.reset': '{action}: ຣີເຊັດເປັນ {keys}',

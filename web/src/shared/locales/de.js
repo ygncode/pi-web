@@ -1030,6 +1030,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'Tool-Ausgabe aus- oder einklappen',
   'shortcuts.settingsHint':
     'Wählen Sie ein Tastenkürzel und drücken Sie dann die neuen Tasten auf einer Tastatur. Esc bricht ab.',
+  'shortcuts.loadFailed':
+    'Deine Kürzel konnten nicht geladen werden und lassen sich daher momentan nicht ändern.',
   'shortcuts.pressKeys': 'Tasten drücken…',
   'shortcuts.change': '{action}: {keys}. Tastenkürzel ändern',
   'shortcuts.reset': '{action}: auf {keys} zurücksetzen',

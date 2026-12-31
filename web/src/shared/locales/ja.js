@@ -1015,6 +1015,7 @@ export default {
   'shortcuts.toggleToolOutputs': 'ツール出力を展開/折りたたむ',
   'shortcuts.settingsHint':
     'ショートカットを選択し、キーボードで新しいキーを押してください。Escape でキャンセルします。',
+  'shortcuts.loadFailed': 'ショートカットを読み込めなかったため、現在は変更できません。',
   'shortcuts.pressKeys': 'キーを押してください…',
   'shortcuts.change': '{action}: {keys}。ショートカットを変更',
   'shortcuts.reset': '{action}: {keys} にリセット',

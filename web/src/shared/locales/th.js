@@ -988,6 +988,7 @@ export default {
   'shortcuts.toggleTools': 'แสดงหรือซ่อนการเรียกใช้เครื่องมือ',
   'shortcuts.toggleToolOutputs': 'ขยายหรือยุบเอาต์พุตของเครื่องมือ',
   'shortcuts.settingsHint': 'เลือกทางลัด แล้วกดปุ่มใหม่บนแป้นพิมพ์ กด Escape เพื่อยกเลิก',
+  'shortcuts.loadFailed': 'ไม่สามารถโหลดทางลัดของคุณได้ จึงยังเปลี่ยนแปลงไม่ได้ในขณะนี้',
   'shortcuts.pressKeys': 'กดปุ่ม…',
   'shortcuts.change': '{action}: {keys} เปลี่ยนปุ่มลัด',
   'shortcuts.reset': '{action}: รีเซ็ตเป็น {keys}',

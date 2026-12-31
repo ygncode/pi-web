@@ -1034,6 +1034,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'Développer ou réduire la sortie des outils',
   'shortcuts.settingsHint':
     "Choisissez un raccourci, puis appuyez sur les nouvelles touches d'un clavier. Échap annule.",
+  'shortcuts.loadFailed':
+    'Vos raccourcis n’ont pas pu être chargés, ils ne peuvent donc pas être modifiés pour le moment.',
   'shortcuts.pressKeys': 'Appuyez sur des touches…',
   'shortcuts.change': '{action} : {keys}. Modifier le raccourci',
   'shortcuts.reset': '{action} : rétablir {keys}',

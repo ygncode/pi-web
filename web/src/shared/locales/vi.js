@@ -1006,6 +1006,7 @@ export default {
   'shortcuts.toggleToolOutputs': 'Mở rộng hoặc thu gọn đầu ra công cụ',
   'shortcuts.settingsHint':
     'Chọn một phím tắt, sau đó nhấn các phím mới trên bàn phím. Nhấn Escape để hủy.',
+  'shortcuts.loadFailed': 'Không thể tải phím tắt của bạn nên hiện không thể thay đổi chúng.',
   'shortcuts.pressKeys': 'Nhấn phím…',
   'shortcuts.change': '{action}: {keys}. Đổi phím tắt',
   'shortcuts.reset': '{action}: đặt lại về {keys}',

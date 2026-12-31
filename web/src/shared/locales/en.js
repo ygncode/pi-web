@@ -995,6 +995,7 @@ export default {
   'shortcuts.toggleToolOutputs': 'Expand or collapse tool output',
   'shortcuts.settingsHint':
     'Choose a shortcut, then press the new keys on a keyboard. Escape cancels.',
+  'shortcuts.loadFailed': 'Your shortcuts could not be loaded, so they cannot be changed now.',
   'shortcuts.pressKeys': 'Press keys…',
   'shortcuts.change': '{action}: {keys}. Change shortcut',
   'shortcuts.reset': '{action}: reset to {keys}',

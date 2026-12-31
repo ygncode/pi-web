@@ -1021,6 +1021,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'Expandir o contraer la salida de herramientas',
   'shortcuts.settingsHint':
     'Elige un atajo y luego pulsa las nuevas teclas en un teclado. Escape cancela.',
+  'shortcuts.loadFailed':
+    'No se pudieron cargar tus atajos, así que no se pueden cambiar en este momento.',
   'shortcuts.pressKeys': 'Pulsa las teclas…',
   'shortcuts.change': '{action}: {keys}. Cambiar atajo',
   'shortcuts.reset': '{action}: restablecer a {keys}',

@@ -952,6 +952,7 @@ export default {
   'shortcuts.toggleTools': '显示或隐藏工具调用',
   'shortcuts.toggleToolOutputs': '展开或折叠工具输出',
   'shortcuts.settingsHint': '选择一个快捷键，然后在键盘上按下新的按键。按 Esc 取消。',
+  'shortcuts.loadFailed': '无法加载您的快捷键，因此现在无法更改。',
   'shortcuts.pressKeys': '请按键…',
   'shortcuts.change': '{action}：{keys}。更改快捷键',
   'shortcuts.reset': '{action}：重置为 {keys}',

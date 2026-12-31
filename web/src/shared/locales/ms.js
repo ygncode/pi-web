@@ -1015,6 +1015,8 @@ export default {
   'shortcuts.toggleToolOutputs': 'Kembangkan atau runtuhkan output alat',
   'shortcuts.settingsHint':
     'Pilih pintasan, kemudian tekan kekunci baharu pada papan kekunci. Escape membatalkan.',
+  'shortcuts.loadFailed':
+    'Pintasan anda tidak dapat dimuatkan, jadi ia tidak boleh diubah sekarang.',
   'shortcuts.pressKeys': 'Tekan kekunci…',
   'shortcuts.change': '{action}: {keys}. Tukar pintasan',
   'shortcuts.reset': '{action}: tetapkan semula kepada {keys}',

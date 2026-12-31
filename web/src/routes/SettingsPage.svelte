@@ -28,6 +28,7 @@
   } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
+  import { SHORTCUTS_KEY } from '../shared/keybindings.js';
   import { navigate } from '../shared/navigation.js';
   import { pageUrl, routePath } from '../shared/machine.js';
   import { viewMachine } from '../shared/view-machine.svelte.js';
@@ -49,6 +50,9 @@
     ...readRouteCache(cacheKey),
     ...readStoredSettings({ machineId: ownId }),
   });
+  // One setting holds all shortcuts, so changing one before the others are known would
+  // delete them.
+  let shortcutsLoad = $state('loading');
   let savedVisible = $state(false);
   let savedTimer = null;
 
@@ -173,6 +177,13 @@
     }, 1200);
   }
 
+  async function loadFromServer() {
+    shortcutsLoad = 'loading';
+    const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
+    settings = { ...settings, ...loaded };
+    shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';
+  }
+
   function saveSetting(key, value) {
     settings = { ...settings, [key]: value };
     persistSetting(key, value, { storage: localStorage, machineId: ownId });
@@ -209,11 +220,7 @@
     // The Machines section loads the list itself.
     if (activeSection !== 'machines') refreshMachines();
 
-    loadSettings({ windowImpl: window, machineId: ownId })
-      .then((loaded) => {
-        settings = { ...settings, ...loaded };
-      })
-      .catch(() => {});
+    loadFromServer();
     const settingsEvents = createAppEvents({
       event: 'settings',
       machineId: ownId,
@@ -299,7 +306,7 @@
     {:else if activeSection === 'sessionDisplay'}
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'shortcuts'}
-      <ShortcutsSettings onSave={saveSetting} />
+      <ShortcutsSettings load={shortcutsLoad} onRetry={loadFromServer} onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
       <ArtifactSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'previews'}
