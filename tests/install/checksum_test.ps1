@@ -77,6 +77,31 @@ try {
   Test-Case 'release without a checksum' refused 'new program' $null $null
   Test-Case 'checksum not reachable' refused 'new program' $null 'offline'
   Write-Host 'PASS: checksums'
+
+  # "Done" is only for a pi-web of this version that answers.
+  function Get-ServiceAgentDir { return $work }
+  $script:said = ''
+  function Info($text) { $script:said += "$text`n" }
+  function Warn($text) { $script:said += "$text`n" }
+  New-Item -ItemType Directory -Path (Join-Path $work 'pi-web') | Out-Null
+  $server = [Net.HttpListener]::new()
+  $port = Get-Random -Minimum 20000 -Maximum 40000
+  $server.Prefixes.Add("http://127.0.0.1:$port/")
+  $server.Start()
+  $job = [PowerShell]::Create().AddScript({ param($server)
+      while ($server.IsListening) { $context = $server.GetContext(); $context.Response.StatusCode = 401; $context.Response.Close() } }).AddArgument($server)
+  $null = $job.BeginInvoke()
+  function Test-Ready($name, $want, $version, $onPort) {
+    $script:said = ''
+    @{ host = '127.0.0.1'; port = "$onPort"; version = $version } | ConvertTo-Json | Set-Content (Join-Path $work 'pi-web\pi-web-state.json')
+    Write-Result 'v1.2.3' 1
+    if (($script:said -match 'Done!') -ne $want) { throw "[$name] said: $($script:said)" }
+    Write-Host "ok: ready: $name"
+  }
+  Test-Ready 'it asks for a token' $true 'v1.2.3' $port
+  Test-Ready 'only the old version answers' $false 'v1.2.2' $port
+  $server.Stop()
+  Test-Ready 'it does not answer' $false 'v1.2.3' $port
 } finally {
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

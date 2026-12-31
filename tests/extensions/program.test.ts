@@ -110,6 +110,43 @@ describe('installProgram', () => {
   });
 });
 
+describe('/pi-web install', () => {
+  it.each([
+    ['answers', 401, 'Open it with /web'],
+    ['does not answer', 0, 'does not answer. Try /pi-web start'],
+  ])('says so when pi-web %s afterwards', async (_name, status, message) => {
+    // The version of the package that this extension is in is not known here, so the
+    // program gap is given.
+    vi.resetModules();
+    vi.doMock('../../.pi/extensions/lib/program.ts', async (original) => ({
+      ...(await original<object>()),
+      findProgramGap: async () => ({ wanted: '0.0.1-beta.49', installed: '' }),
+      installProgram: async () => {},
+    }));
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      if (!status) throw new TypeError('refused');
+      return new Response('', { status });
+    }));
+    mkdirSync(join(root, 'pi-web'));
+    writeFileSync(join(root, 'pi-web', 'pi-web-state.json'), JSON.stringify({ pid: process.pid, host: '127.0.0.1', port: '4321' }));
+    const commands: Record<string, any> = {};
+    const notify = vi.fn();
+    try {
+      (await import('../../.pi/extensions/pi-web.ts')).default({
+        exec: fakePi().exec,
+        on: vi.fn(),
+        registerFlag: vi.fn(),
+        registerCommand: (name: string, command: any) => (commands[name] = command),
+      } as any);
+      await commands['pi-web'].handler('install', { mode: 'tui', hasUI: true, ui: { notify } });
+    } finally {
+      vi.doUnmock('../../.pi/extensions/lib/program.ts');
+      vi.resetModules();
+    }
+    expect(notify.mock.calls.at(-1)![0]).toContain(message);
+  });
+});
+
 describe('/pi-web update', () => {
   async function update(options: Parameters<typeof fakePi>[0]) {
     const pi = fakePi(options);

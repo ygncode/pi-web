@@ -1337,7 +1337,12 @@ export default function (pi: ExtensionAPI) {
         ctx.ui.notify(`Installing pi-web ${gap.wanted}...`, "info");
         try {
           await installProgram(pi);
-          ctx.ui.notify(`pi-web ${gap.wanted} is installed. Open it with /web.`, "info");
+          const detected = await detectHostPort(pi);
+          if (detected && (await healthCheck(detected.host, detected.port))) {
+            ctx.ui.notify(`pi-web ${gap.wanted} is installed. Open it with /web.`, "info");
+          } else {
+            ctx.ui.notify(`pi-web ${gap.wanted} is installed, but it does not answer. Try /pi-web start.`, "warning");
+          }
         } catch (err) {
           ctx.ui.notify(`Failed to install pi-web: ${err}`, "error");
         }

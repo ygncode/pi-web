@@ -292,6 +292,43 @@ function Start-PiWeb {
   Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $LauncherVbs + '"')
 }
 
+# Whether the version that was just installed answers. Asking for a token is an answer.
+function Test-PiWebAnswers($tag) {
+  try {
+    # pi-web writes this file once it has its port.
+    $file = Join-Path (Get-ServiceAgentDir) 'pi-web\pi-web-state.json'
+    $state = Get-Content -LiteralPath $file -Raw -ErrorAction Stop | ConvertFrom-Json
+  } catch { return $false }
+  # Versions before beta.57 do not write theirs.
+  if (-not $state.port -or ($state.version -and $state.version -ne $tag)) { return $false }
+  $address = if ($state.host -and $state.host -notin '0.0.0.0', '::') { $state.host } else { '127.0.0.1' }
+  if ($address -like '*:*') { $address = "[$address]" }
+  try {
+    $request = [Net.WebRequest]::Create("http://${address}:$($state.port)/")
+    $request.Proxy = $null
+    $request.Timeout = 3000
+    $request.GetResponse().Close()
+    return $true
+  } catch {
+    $problem = $_.Exception
+    while ($problem -and $problem -isnot [Net.WebException]) { $problem = $problem.InnerException }
+    return [bool]($problem -and $problem.Response)
+  }
+}
+
+# Asking Tailscale can take pi-web 12 seconds before it has its port.
+function Write-Result($tag, $seconds = 30) {
+  Info 'Waiting for pi-web to answer...'
+  for ($waited = 0; -not (Test-PiWebAnswers $tag); $waited++) {
+    if ($waited -ge $seconds) {
+      Warn "pi-web $tag is installed, but it does not answer yet. To see why, run it here: & '$Binary'"
+      return
+    }
+    Start-Sleep -Seconds 1
+  }
+  Info "Done! pi-web $tag is ready."
+}
+
 function Main {
   Write-Host ''
   Info 'pi-web installer (Windows)'
@@ -353,7 +390,7 @@ function Main {
   Info 'pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve.'
   Start-PiWeb
 
-  Info "Done! pi-web $tag is ready."
+  Write-Result $tag
   Write-Host ''
 }
 
