@@ -1,5 +1,6 @@
 <script>
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { icon, Pencil, Plus, Trash2 } from '../../shared/icons.js';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -103,7 +104,9 @@
 <div class="settings-row settings-row-stacked" data-user-themes>
   <div class="settings-row-label">
     <span class="name">{t('settings.userThemes')}</span>
-    <span class="hint">{t('settings.userThemesHint')}</span>
+    <span class="hint"
+      >{t(isServiceMode() ? 'service.userThemesHint' : 'settings.userThemesHint')}</span
+    >
     {#if dir}<span class="hint settings-mcp-path">{dir}</span>{/if}
   </div>
   {#if error}

@@ -403,7 +403,7 @@ export default {
     'File ini tidak dapat dibuka. Mungkin file telah dipindahkan atau dihapus.',
   'projectFiles.deleted': 'File ini telah dihapus. Tinjau diff untuk melihat apa yang dihapus.',
   'projectFiles.large': 'File yang lebih besar dari 1 MiB tidak dapat dipratinjau.',
-  'projectFiles.binary': 'File ini bukan teks UTF-8 dan tidak dapat dipratinjau.',
+  'projectFiles.binary': 'Hanya file teks yang dapat ditampilkan di sini.',
   'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
   'projectFiles.modified': 'Diubah',
   'projectFiles.conflict': 'Konflik',
@@ -700,6 +700,7 @@ export default {
   'composer.pathCopied': 'Path disalin',
   'composer.stopNoAnswer':
     'Belum ada jawaban untuk permintaan Berhenti. Jawaban mungkin masih akan tiba. Menutup tab pi-web lain dapat membantu.',
+  'composer.machineOffline': 'Tidak terkirim: {name} sedang offline. Teks Anda masih ada di sini.',
   'composer.draftWasBeingSent':
     'Koneksi terputus saat mengirim pesan ini. Pastikan pesan belum sampai sebelum Anda mengirimnya lagi.',
   'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
@@ -1276,6 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} ditambahkan',
   'workspace.machineRemoved': '{name} dihapus',
   'workspace.updateAsked': 'Pembaruan {name} diminta',
+  'workspace.autoUpdateOn': 'Pengaktifan pembaruan otomatis {name} diminta',
+  'workspace.autoUpdateOff': 'Penonaktifan pembaruan otomatis {name} diminta',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 
@@ -1527,6 +1530,14 @@ export default {
     'Tidak dimulai: pi-web di sana tidak dapat menyimpan catatan pembaruan. Disknya mungkin penuh, atau foldernya tidak dapat ditulisi. Periksa di sana, lalu coba lagi.',
   'service.updateRefused.other':
     'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
+  'service.themeHint': 'Berlaku di setiap browser tempat Anda masuk.',
+  'service.userThemesHint':
+    'Tambahkan tema warna Anda sendiri, yang ditulis dalam CSS. Tema tersebut tersimpan di akun Anda.',
+  'service.signedOut':
+    'Tidak terkirim: Anda telah keluar di sini. Teks Anda masih ada di sini. Muat ulang halaman untuk masuk.',
+  'service.offlineMessage':
+    'Pastikan mesin itu menyala, terhubung ke internet, dan menjalankan pi-web.',
+  'service.unknownMessage': 'Mungkin sudah dihapus dari akun Anda.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
@@ -1577,6 +1588,7 @@ export default {
   'machines.unknownMessage': 'Mesin ini mungkin telah dihapus dari pi-web ini.',
   'machines.retry': 'Coba lagi',
   'machines.backToThis': 'Kembali ke mesin ini',
+  'machines.openOther': 'Buka {name}',
   'machines.openSettings': 'Buka pengaturan mesin',
   'machines.updates': 'Pembaruan',
   'machines.updatesHint': 'Pasang pi-web terbaru di mesin Anda dari sini.',
@@ -1644,8 +1656,56 @@ export default {
   'machines.updateResult.interrupted':
     'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
+  'machines.updateResult.other_release':
+    'Tidak diperbarui: npm di mesin tersebut menawarkan rilis yang berbeda dari yang diharapkan.',
   'machines.updateLost':
     'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Perbarui otomatis',
+  'autoUpdate.titleOn': 'Perbarui pi-web di {name} secara otomatis',
+  'autoUpdate.hint':
+    'Antara pukul {from} dan {until} malam hari, jika komputer ini menyala dan tidak ada yang berjalan di dalamnya selama {minutes} menit. Rilis baru ditunda {hours} jam terlebih dahulu.',
+  'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
+  'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
+  'autoUpdate.offFromHere': 'Dinonaktifkan di komputer ini pada {when}.',
+  'autoUpdate.offFromWebsite': 'Dinonaktifkan dari situs web pada {when}.',
+  'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Tidak tersedia di Windows, karena di sana pi-web tidak dapat kembali ke versi sebelumnya jika versi baru gagal dijalankan.',
+  'autoUpdate.problem.noService':
+    'Tidak tersedia, karena pi-web dijalankan secara manual di komputer ini: tidak ada yang akan menjalankannya lagi setelah pembaruan. Jalankan /pi-web install di pi untuk menyiapkannya sebagai layanan.',
+  'autoUpdate.problem.pinned':
+    'Tidak tersedia, karena pengaturan pi menahan pi-web pada satu versi. Jalankan /pi-web update di pi pada komputer ini satu kali untuk mengubahnya.',
+  'autoUpdate.problem.npmCommand':
+    'Tidak tersedia, karena pi menggunakan pengelola paket selain npm di komputer ini.',
+  'autoUpdate.problem.installedElsewhere':
+    'Tidak tersedia, karena pi-web berada di foldernya sendiri di komputer ini. Perbarui dengan cara yang sama seperti saat dipasang.',
+  'autoUpdate.problem.devBuild': 'Tidak tersedia untuk build pengembangan.',
+  'autoUpdate.problem.other':
+    'Tidak tersedia di komputer ini. Jalankan /pi-web update di pi untuk melihat alasannya.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web telah memperbarui dirinya ke {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web di {name} telah memperbarui dirinya ke {version}',
+  'autoUpdate.failedOn': 'pi-web di {name} tidak dapat memperbarui dirinya ke {version}',
+  'autoUpdate.doneWhen': 'Dipasang pada {when}, saat tidak ada yang berjalan.',
+  'autoUpdate.whatIsNew': 'Yang baru',
+  'autoUpdate.failed': 'pi-web tidak dapat memperbarui dirinya ke {version}',
+  'autoUpdate.tooSlow': 'Pengunduhan memakan waktu lebih dari 5 menit dan dihentikan.',
+  'autoUpdate.blocked':
+    'Pembaruan sebelumnya belum selesai, atau meninggalkan file yang perlu diperiksa seseorang. Mulai ulang pi-web, lalu perbarui secara manual.',
+  'autoUpdate.neverQuiet':
+    'Pada 3 malam, ada sesuatu yang mulai berjalan di komputer sebelum pembaruan siap.',
+  'autoUpdate.otherRelease':
+    'npm di komputer ini menawarkan rilis lain, misalnya karena pengaturan di .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} tetap berjalan. Rilis yang sama dicoba paling banyak pada 3 malam.',
+  'autoUpdate.notTriedAgain':
+    'Rilis ini tidak akan dicoba lagi secara otomatis. Rilis berikutnya akan dicoba.',
+  'autoUpdate.ok': 'Oke',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

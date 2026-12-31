@@ -404,7 +404,7 @@ export default {
     'このファイルを開けませんでした。移動または削除された可能性があります。',
   'projectFiles.deleted': 'このファイルは削除されました。削除された内容は差分で確認できます。',
   'projectFiles.large': '1 MiB を超えるファイルはプレビューできません。',
-  'projectFiles.binary': 'このファイルは UTF-8 テキストではないため、プレビューできません。',
+  'projectFiles.binary': 'ここに表示できるのはテキストファイルのみです。',
   'projectFiles.sensitive':
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
   'projectFiles.modified': '変更済み',
@@ -703,6 +703,8 @@ export default {
   'composer.pathCopied': 'パスをコピーしました',
   'composer.stopNoAnswer':
     '停止への応答がまだありません。これから届く可能性があります。他の pi-web タブを閉じると改善することがあります。',
+  'composer.machineOffline':
+    '送信されませんでした: {name} はオフラインです。入力したテキストはそのまま残っています。',
   'composer.draftWasBeingSent':
     'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
@@ -1279,6 +1281,8 @@ export default {
   'workspace.machineAdded': '{name} が追加されました',
   'workspace.machineRemoved': '{name} が削除されました',
   'workspace.updateAsked': '{name} の更新がリクエストされました',
+  'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
+  'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 
@@ -1534,6 +1538,14 @@ export default {
     '開始しませんでした。そのマシンの pi-web がアップデートの記録を保存できませんでした。ディスクがいっぱいか、フォルダーに書き込めない可能性があります。そのマシンを確認してから、もう一度お試しください。',
   'service.updateRefused.other':
     'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
+  'service.themeHint': 'サインインしているすべてのブラウザーに適用されます。',
+  'service.userThemesHint':
+    'CSS で記述した独自のカラーテーマを追加できます。テーマはあなたのアカウントに保存されます。',
+  'service.signedOut':
+    '送信されませんでした: ここではサインアウトしています。入力したテキストはそのまま残っています。サインインするにはページを再読み込みしてください。',
+  'service.offlineMessage':
+    '電源が入っていて、インターネットに接続され、pi-web が実行中であることを確認してください。',
+  'service.unknownMessage': 'アカウントから削除された可能性があります。',
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
@@ -1584,6 +1596,7 @@ export default {
   'machines.unknownMessage': 'この pi-web から削除された可能性があります。',
   'machines.retry': '再試行',
   'machines.backToThis': 'このマシンに戻る',
+  'machines.openOther': '{name} を開く',
   'machines.openSettings': 'マシン設定を開く',
   'machines.updates': 'アップデート',
   'machines.updatesHint': 'ここから各マシンに最新の pi-web をインストールできます。',
@@ -1653,8 +1666,56 @@ export default {
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
+  'machines.updateResult.other_release':
+    '更新されませんでした: そのマシンの npm が提供しているリリースは、想定されたものと異なります。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': '自動的に更新',
+  'autoUpdate.titleOn': '{name} の pi-web を自動的に更新',
+  'autoUpdate.hint':
+    '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
+  'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
+  'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
+  'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
+  'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
+  'autoUpdate.saveFailed': '変更できませんでした: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Windows では利用できません。新しいバージョンが起動しない場合に、pi-web を元のバージョンに戻せないためです。',
+  'autoUpdate.problem.noService':
+    '利用できません。このコンピューターでは pi-web が手動で起動されており、更新後に再起動する仕組みがないためです。サービスとして設定するには、pi で /pi-web install を実行してください。',
+  'autoUpdate.problem.pinned':
+    '利用できません。pi の設定で pi-web のバージョンが固定されているためです。変更するには、このコンピューターの pi で /pi-web update を一度実行してください。',
+  'autoUpdate.problem.npmCommand':
+    '利用できません。このコンピューターでは、pi が npm 以外のパッケージマネージャーを使用しているためです。',
+  'autoUpdate.problem.installedElsewhere':
+    '利用できません。このコンピューターでは、pi-web が独自のフォルダーに置かれているためです。インストールしたときと同じ方法で更新してください。',
+  'autoUpdate.problem.devBuild': '開発ビルドでは利用できません。',
+  'autoUpdate.problem.other':
+    'このコンピューターでは利用できません。理由を確認するには、pi で /pi-web update を実行してください。',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web が {version} に自動更新されました',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} の pi-web が {version} に自動更新されました',
+  'autoUpdate.failedOn': '{name} の pi-web を {version} に自動更新できませんでした',
+  'autoUpdate.doneWhen': '何も実行されていない間に、{when} にインストールされました。',
+  'autoUpdate.whatIsNew': '新機能',
+  'autoUpdate.failed': 'pi-web を {version} に自動更新できませんでした',
+  'autoUpdate.tooSlow': 'ダウンロードに 5 分以上かかったため、中止されました。',
+  'autoUpdate.blocked':
+    '以前の更新が完了していないか、確認が必要なファイルが残っています。pi-web を再起動してから、手動で更新してください。',
+  'autoUpdate.neverQuiet':
+    '3 晩にわたり、更新の準備が整う前にこのコンピューターで何かの実行が始まりました。',
+  'autoUpdate.otherRelease':
+    'このコンピューターの npm は別のリリースを提供しています。たとえば、.npmrc の設定が原因の場合があります。',
+  'autoUpdate.triedAgain':
+    '{current} は引き続き動作します。同じリリースの更新は、最大 3 晩まで試行されます。',
+  'autoUpdate.notTriedAgain':
+    'このリリースへの自動更新は再試行されません。次のリリースでは自動更新が試行されます。',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

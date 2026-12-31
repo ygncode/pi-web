@@ -1,8 +1,8 @@
 <script>
   // One per-machine section for one machine. The page remounts it for another
   // machine or section, so nothing typed or loaded can carry over.
-  // `settings` and `onSave` are the page's own; another machine's settings are
-  // loaded and saved here, away from the page's cache.
+  // `ownValues` are those of the page's own machine. They belong to the page, so that a
+  // save goes on when the section is left. Another machine's settings are loaded here.
   import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { refreshMachines } from '../../shared/machines-store.svelte.js';
@@ -19,7 +19,7 @@
   import SessionTitleSettings from './SessionTitleSettings.svelte';
   import DiffReviewSettings from './DiffReviewSettings.svelte';
 
-  let { section, machine, settings, onSave, onSaved } = $props();
+  let { section, machine, ownValues, onSaving, onSaved } = $props();
 
   const { id, current } = untrack(() => machine);
   const name = $derived(machine.name);
@@ -33,21 +33,32 @@
   // A machine without a usable model stays editable: a default may fix that.
   const unavailable = $derived(['offline', 'unauthorized', 'outdated'].includes(machine.status));
 
-  const other = createConfirmedValues((key, value) => saveMachineSetting(key, value, id), {
-    onSaved: savedHere,
+  const values = current
+    ? untrack(() => ownValues)
+    : createConfirmedValues((key, value) => saveMachineSetting(key, value, id), {
+        machineName: () => name,
+        onSaved: savedHere,
+      });
+  $effect(() => {
+    onSaving(values.saving);
+    return () => onSaving(false);
   });
   let loaded = $state(untrack(() => current || !usesSettings));
   let loadError = $state('');
   let checking = $state(false);
+  const showsForm = $derived(usesSettings && !unavailable && !loadError && loaded);
+  $effect(() => (showsForm ? values.watch() : undefined));
 
-  const form = $derived(
-    current ? { settings, onSave } : { settings: other.values, storage: null, onSave: other.save },
-  );
+  const form = $derived({
+    settings: values.values,
+    storage: current ? undefined : null,
+    onSave: values.save,
+  });
 
   async function load() {
     loadError = '';
     try {
-      other.load(await fetchMachineSettings(id));
+      values.load(await fetchMachineSettings(id));
       loaded = true;
     } catch (err) {
       loadError = machineLoadError(name, err);
@@ -94,9 +105,9 @@
 {:else if !loaded}
   <p class="settings-machine-loading" role="status">{t('machines.checking')}</p>
 {:else}
-  {#if other.error}
+  {#if values.error}
     <p class="settings-mcp-status is-error" data-settings-machine-save-error role="alert">
-      {t('settings.machineSaveFailed', { name, error: other.error })}
+      {t('settings.machineSaveFailed', { name, error: values.error })}
     </p>
   {/if}
   {#if section === 'defaultModel'}

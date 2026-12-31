@@ -1,7 +1,7 @@
 <script>
   // On the piremotecontrol website: how much of the month's live time is used, from 80 %
   // on, and that the machines are paused there. Each step is said once a month, the pause
-  // with every page that is opened.
+  // again after each reload.
   import { t } from '../../shared/i18n.js';
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { loadJSON, saveJSON } from '../../shared/storage.js';
@@ -16,15 +16,14 @@
     paused: ['service.liveTimePausedTitle', 'service.liveTimePaused'],
   };
 
-  let read = $state(loadJSON(READ_KEY, ''));
-
   const liveTime = $derived(machinesStore.liveTime);
   const state = $derived(liveTime?.state ?? (machinesStore.isOverLimit ? 'over' : ''));
   const step = $derived(`${state} ${new Date().toISOString().slice(0, 7)}`);
   // The other notices have the same place.
   const isShown = $derived(
     state in texts &&
-      read !== step &&
+      machinesStore.liveTimeRead !== step &&
+      loadJSON(READ_KEY, '') !== step &&
       !machinesStore.namesNotice &&
       machinesStore.displayNotice !== true &&
       untoldTerminals(machinesStore.machines).length === 0,
@@ -41,7 +40,7 @@
   });
 
   function confirm() {
-    read = step;
+    machinesStore.liveTimeRead = step;
     if (state !== 'paused') saveJSON(READ_KEY, step);
   }
 </script>

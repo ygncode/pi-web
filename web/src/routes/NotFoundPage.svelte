@@ -2,13 +2,13 @@
   import { pageUrl } from '../shared/machine.js';
   import { onMount } from 'svelte';
   import { viewMachine } from '../shared/view-machine.svelte.js';
-  import { claimTitle } from '../shared/document-title.js';
+  import { claimTitle, withAppName } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
 
   const homeUrl = pageUrl('/', viewMachine());
 
   onMount(() => {
-    const pageTitle = claimTitle(`${t('notFound.heading')} — Pi Web`);
+    const pageTitle = claimTitle(withAppName(t('notFound.heading')));
     return pageTitle.release;
   });
 </script>

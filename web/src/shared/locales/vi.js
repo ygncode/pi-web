@@ -401,7 +401,7 @@ export default {
   'projectFiles.previewError': 'Không thể mở tệp này. Tệp có thể đã bị di chuyển hoặc bị xóa.',
   'projectFiles.deleted': 'Tệp này đã bị xóa. Xem lại diff để biết nội dung đã bị xóa.',
   'projectFiles.large': 'Không thể xem trước tệp lớn hơn 1 MiB.',
-  'projectFiles.binary': 'Tệp này không phải văn bản UTF-8 nên không thể xem trước.',
+  'projectFiles.binary': 'Chỉ có thể hiển thị tệp văn bản tại đây.',
   'projectFiles.sensitive':
     'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
   'projectFiles.modified': 'Đã sửa đổi',
@@ -695,6 +695,7 @@ export default {
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.stopNoAnswer':
     'Chưa có phản hồi cho lệnh Dừng. Phản hồi vẫn có thể đến sau. Đóng các tab pi-web khác có thể giúp ích.',
+  'composer.machineOffline': 'Chưa gửi: {name} đang ngoại tuyến. Văn bản của bạn vẫn còn ở đây.',
   'composer.draftWasBeingSent':
     'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
@@ -1264,6 +1265,8 @@ export default {
   'workspace.machineAdded': 'Đã thêm {name}',
   'workspace.machineRemoved': 'Đã xóa {name}',
   'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
+  'workspace.autoUpdateOn': 'Đã yêu cầu bật tự động cập nhật cho {name}',
+  'workspace.autoUpdateOff': 'Đã yêu cầu tắt tự động cập nhật cho {name}',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 
@@ -1514,6 +1517,14 @@ export default {
     'Chưa bắt đầu: pi-web trên máy đó không thể lưu bản ghi về lần cập nhật. Ổ đĩa của máy có thể đã đầy, hoặc không thể ghi vào thư mục của pi-web. Hãy kiểm tra trên máy đó, rồi thử lại.',
   'service.updateRefused.other':
     'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
+  'service.themeHint': 'Áp dụng trên mọi trình duyệt mà bạn đã đăng nhập.',
+  'service.userThemesHint':
+    'Thêm các chủ đề màu của riêng bạn, viết bằng CSS. Chúng thuộc về tài khoản của bạn.',
+  'service.signedOut':
+    'Chưa gửi: bạn đã bị đăng xuất tại đây. Văn bản của bạn vẫn còn ở đây. Hãy tải lại trang để đăng nhập.',
+  'service.offlineMessage':
+    'Hãy kiểm tra xem máy đã bật, có kết nối internet và đang chạy pi-web hay chưa.',
+  'service.unknownMessage': 'Có thể máy này đã bị xóa khỏi tài khoản của bạn.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
@@ -1564,6 +1575,7 @@ export default {
   'machines.unknownMessage': 'Máy có thể đã bị gỡ khỏi pi-web này.',
   'machines.retry': 'Thử lại',
   'machines.backToThis': 'Quay lại máy này',
+  'machines.openOther': 'Mở {name}',
   'machines.openSettings': 'Mở cài đặt máy',
   'machines.updates': 'Cập nhật',
   'machines.updatesHint': 'Cài đặt pi-web mới nhất trên các máy của bạn ngay từ đây.',
@@ -1631,8 +1643,56 @@ export default {
   'machines.updateResult.interrupted':
     'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
+  'machines.updateResult.other_release':
+    'Chưa cập nhật: npm trên máy đó cung cấp một bản phát hành khác với dự kiến.',
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Tự động cập nhật',
+  'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
+  'autoUpdate.hint':
+    'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
+  'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
+  'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
+  'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
+  'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
+  'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Không khả dụng trên Windows, vì pi-web không thể quay lại phiên bản cũ ở đó khi phiên bản mới không khởi động được.',
+  'autoUpdate.problem.noService':
+    'Không khả dụng, vì pi-web được khởi động thủ công trên máy tính này: sẽ không có gì khởi động lại nó sau khi cập nhật. Chạy /pi-web install trong pi để thiết lập nó thành dịch vụ.',
+  'autoUpdate.problem.pinned':
+    'Không khả dụng, vì cài đặt của pi giữ pi-web ở một phiên bản cố định. Chạy /pi-web update trong pi trên máy tính này một lần để thay đổi điều đó.',
+  'autoUpdate.problem.npmCommand':
+    'Không khả dụng, vì pi dùng trình quản lý gói khác npm trên máy tính này.',
+  'autoUpdate.problem.installedElsewhere':
+    'Không khả dụng, vì pi-web nằm trong một thư mục riêng trên máy tính này. Hãy cập nhật theo đúng cách đã cài đặt nó.',
+  'autoUpdate.problem.devBuild': 'Không khả dụng cho bản dựng phát triển.',
+  'autoUpdate.problem.other':
+    'Không khả dụng trên máy tính này. Chạy /pi-web update trong pi để xem lý do.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web đã tự cập nhật lên {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web trên {name} đã tự cập nhật lên {version}',
+  'autoUpdate.failedOn': 'pi-web trên {name} không thể tự cập nhật lên {version}',
+  'autoUpdate.doneWhen': 'Đã cài đặt vào {when}, khi không có gì đang chạy.',
+  'autoUpdate.whatIsNew': 'Có gì mới',
+  'autoUpdate.failed': 'pi-web không thể tự cập nhật lên {version}',
+  'autoUpdate.tooSlow': 'Quá trình tải xuống mất hơn 5 phút và đã bị dừng.',
+  'autoUpdate.blocked':
+    'Một lần cập nhật trước chưa hoàn tất, hoặc đã để lại các tệp cần có người kiểm tra. Hãy khởi động lại pi-web, rồi cập nhật thủ công.',
+  'autoUpdate.neverQuiet':
+    'Trong 3 đêm, đã có tác vụ bắt đầu chạy trên máy tính trước khi bản cập nhật sẵn sàng.',
+  'autoUpdate.otherRelease':
+    'npm trên máy tính này cung cấp một bản phát hành khác, chẳng hạn do một thiết lập trong .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} vẫn tiếp tục chạy. Cùng một bản phát hành được thử tối đa trong 3 đêm.',
+  'autoUpdate.notTriedAgain':
+    'Bản phát hành này sẽ không được tự động thử lại. Bản tiếp theo thì có.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

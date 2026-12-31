@@ -210,6 +210,17 @@ describe('createFollowScrollController', () => {
       expect(controller.shouldFollow()).toBe(true);
     });
 
+    it('nor does one just before it that left the page at its end', () => {
+      const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();
+      // The queue panel went away: more room for the chat, and less to scroll.
+      windowImpl.innerHeight = 1130;
+      windowImpl.scrollY = 870;
+      controller.withoutOwnMove(() => (windowImpl.scrollY = 842));
+      Object.defineProperty(documentImpl.body, 'scrollHeight', { value: 2400 });
+      fire('scroll');
+      expect(controller.shouldFollow()).toBe(true);
+    });
+
     it('a scroll by the user just before or after it still counts', () => {
       for (const when of ['before', 'after']) {
         const { documentImpl, windowImpl, fire, controller } = sentAtTheEnd();

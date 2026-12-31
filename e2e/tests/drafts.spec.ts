@@ -871,15 +871,23 @@ test.describe("in one browser", () => {
     const answer = await page.request.get(`${baseURL}/api/chat/queue?id=${id}`);
     return (await answer.json()).items.map((item: { message: string }) => item.message);
   };
-  /** Stop reaches the server; its answer never reaches the page. */
-  const loseStopAnswer = (page: Page) =>
-    page.route(
+  /**
+   * Stop reaches the server; its answer never reaches the page. Returns a function that
+   * waits until the server has answered.
+   */
+  const loseStopAnswer = async (page: Page) => {
+    let markAnswered = () => {};
+    const isAnswered = new Promise<void>((resolve) => (markAnswered = resolve));
+    await page.route(
       (address) => address.pathname === "/api/chat/cancel",
       async (route) => {
         await route.fetch();
+        markAnswered();
         await route.abort("connectionreset");
       },
     );
+    return () => isAnswered;
+  };
 
   for (const reloads of [false, true]) {
     test(`a lost answer to Stop does not lose the message${reloads ? ", also with a reload" : ""}`, async ({
@@ -898,9 +906,13 @@ test.describe("in one browser", () => {
       const answered = page.waitForResponse((response) => isChat(response.request()));
       await draft(page).press("ControlOrMeta+Enter");
       await answered;
-      await loseStopAnswer(page);
+      const serverHasStopped = await loseStopAnswer(page);
       await pressStop(page);
-      if (reloads) await page.reload();
+      if (reloads) {
+        // Sooner, the reload could cut Stop off before it reaches the server.
+        await serverHasStopped();
+        await page.reload();
+      }
       const item = page.locator(".pi-queue-item").filter({ hasText: "still precious" });
       await expect(item).toContainText("Stopped");
       await expect(draft(page)).toHaveValue("");

@@ -392,7 +392,7 @@ export default {
   'projectFiles.previewError': '无法打开此文件。它可能已被移动或删除。',
   'projectFiles.deleted': '此文件已被删除。请审查差异以查看删除的内容。',
   'projectFiles.large': '无法预览超过 1 MiB 的文件。',
-  'projectFiles.binary': '此文件不是 UTF-8 文本，无法预览。',
+  'projectFiles.binary': '此处只能显示文本文件。',
   'projectFiles.sensitive': '此文件可能包含凭据，因此不显示其内容。',
   'projectFiles.modified': '已修改',
   'projectFiles.conflict': '冲突',
@@ -664,6 +664,7 @@ export default {
   'composer.pathCopied': '已复制路径',
   'composer.stopNoAnswer':
     '停止请求尚未得到响应，可能稍后才会送达。关闭其他 pi-web 标签页可能会有帮助。',
+  'composer.machineOffline': '未发送：{name} 已离线。您的文本仍保留在此处。',
   'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
@@ -1191,6 +1192,8 @@ export default {
   'workspace.machineAdded': '已添加 {name}',
   'workspace.machineRemoved': '已移除 {name}',
   'workspace.updateAsked': '已请求更新 {name}',
+  'workspace.autoUpdateOn': '已请求开启 {name} 的自动更新',
+  'workspace.autoUpdateOff': '已请求关闭 {name} 的自动更新',
   'workspace.lineReplaced':
     '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
 
@@ -1425,6 +1428,11 @@ export default {
   'service.updateRefused.notSaved':
     '未启动：该机器上的 pi-web 无法保存此次更新的记录。可能是磁盘已满，或其文件夹无法写入。请在该机器上检查，然后重试。',
   'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
+  'service.themeHint': '适用于您已登录的所有浏览器。',
+  'service.userThemesHint': '添加您自己的颜色主题,使用 CSS 编写。这些主题属于您的账户。',
+  'service.signedOut': '未发送:您在此处已退出登录。您的文本仍保留在这里。请重新加载页面以登录。',
+  'service.offlineMessage': '请检查它是否已开机、已连接到互联网并正在运行 pi-web。',
+  'service.unknownMessage': '它可能已从您的账户中移除。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
@@ -1473,6 +1481,7 @@ export default {
   'machines.unknownMessage': '它可能已从此 pi-web 中移除。',
   'machines.retry': '重试',
   'machines.backToThis': '返回本机',
+  'machines.openOther': '打开 {name}',
   'machines.openSettings': '打开机器设置',
   'machines.updates': '更新',
   'machines.updatesHint': '在这里为你的机器安装最新版 pi-web。',
@@ -1535,7 +1544,49 @@ export default {
   'machines.updateResult.interrupted':
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
+  'machines.updateResult.other_release': '未更新：那台机器上的 npm 提供的版本与预期不符。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': '自动更新',
+  'autoUpdate.titleOn': '自动更新 {name} 上的 pi-web',
+  'autoUpdate.hint':
+    '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
+  'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
+  'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
+  'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',
+  'autoUpdate.offFromWebsite': '已于 {when} 通过网站关闭。',
+  'autoUpdate.saveFailed': '未更改：{error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    '在 Windows 上不可用，因为新版本无法启动时，pi-web 无法在该系统上回退到旧版本。',
+  'autoUpdate.problem.noService':
+    '不可用，因为这台电脑上的 pi-web 是手动启动的：更新后没有程序会重新启动它。请在 pi 中运行 /pi-web install，将其设置为服务。',
+  'autoUpdate.problem.pinned':
+    '不可用，因为 pi 的设置将 pi-web 固定在某个版本。请在这台电脑上的 pi 中运行一次 /pi-web update 来更改此设置。',
+  'autoUpdate.problem.npmCommand': '不可用，因为这台电脑上的 pi 使用的是 npm 以外的包管理器。',
+  'autoUpdate.problem.installedElsewhere':
+    '不可用，因为这台电脑上的 pi-web 位于单独的文件夹中。请按照当初的安装方式进行更新。',
+  'autoUpdate.problem.devBuild': '开发构建版本不支持此功能。',
+  'autoUpdate.problem.other': '在这台电脑上不可用。请在 pi 中运行 /pi-web update 查看原因。',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web 已自动更新到 {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} 上的 pi-web 已自动更新到 {version}',
+  'autoUpdate.failedOn': '{name} 上的 pi-web 未能自动更新到 {version}',
+  'autoUpdate.doneWhen': '已于 {when} 安装，当时没有任何任务在运行。',
+  'autoUpdate.whatIsNew': '新增内容',
+  'autoUpdate.failed': 'pi-web 未能自动更新到 {version}',
+  'autoUpdate.tooSlow': '下载时间超过 5 分钟，已停止。',
+  'autoUpdate.blocked':
+    '之前的更新尚未完成，或留下了需要人工检查的文件。请重启 pi-web，然后手动更新。',
+  'autoUpdate.neverQuiet': '连续尝试的 3 个夜晚中，更新准备就绪之前，这台电脑上都有任务开始运行。',
+  'autoUpdate.otherRelease':
+    '这台电脑上的 npm 提供的是另一个版本，原因可能是 .npmrc 中的某项设置。',
+  'autoUpdate.triedAgain': '{current} 将继续运行。同一版本最多会在 3 个夜晚尝试更新。',
+  'autoUpdate.notTriedAgain': '不会再自动尝试更新到此版本，但会尝试下一个版本。',
+  'autoUpdate.ok': '确定',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

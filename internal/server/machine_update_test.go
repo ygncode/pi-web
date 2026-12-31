@@ -167,6 +167,10 @@ func (s runningSender) Snapshot() []workers.WorkerSnapshot {
 	return out
 }
 
+func newUpdaterOf(version string) *updater.Checker {
+	return updater.New(version, func() string { return provenance.PiWeb })
+}
+
 type updateHub struct {
 	*Server
 	mux  *http.ServeMux
@@ -179,7 +183,7 @@ func newUpdateHub(t *testing.T, change func(*Deps), remotes map[string]string) *
 	dir := t.TempDir()
 	deps := Deps{
 		AgentDir: dir, SessionsDir: dir, Auth: auth.New(hubToken), Cache: sessions.NewCache(),
-		Updater:      updater.New(oldRelease, func() string { return provenance.PiWeb }),
+		Updater:      newUpdaterOf(oldRelease),
 		TailscaleDNS: func(context.Context) (string, error) { return "mini.tail1.ts.net", nil },
 		RunInstall:   func(context.Context) error { t.Error("the hub was updated"); return nil },
 		RunRestart:   func() error { t.Error("the hub was restarted"); return nil },
@@ -426,7 +430,7 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 				d.RunInstall = func(context.Context) error { t.Error("installed without a watcher"); return nil }
 				d.CanRestart = func() (bool, error) { return true, nil }
 				d.CanInstallWatched = func() bool { return true }
-				d.InstallWatched = func(_ context.Context, agreed func(string) error) error { return tc.install(agreed) }
+				d.InstallWatched = func(_ context.Context, _ string, agreed func(string) error) error { return tc.install(agreed) }
 				if tc.change != nil {
 					tc.change(d)
 				}
@@ -446,7 +450,7 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 			d.CanRestart = func() (bool, error) { return true, nil }
 			d.CanInstallWatched = func() bool { return true }
 			d.ChatSender = runningSender{&fakeSender{}, func() []string { mu.Lock(); defer mu.Unlock(); return running }}
-			d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
+			d.InstallWatched = func(_ context.Context, _ string, agreed func(string) error) error {
 				mu.Lock()
 				running = []string{"new.jsonl"}
 				mu.Unlock()
@@ -466,7 +470,7 @@ func TestAWatchedUpdateNamesWhatWasInstalled(t *testing.T) {
 	hub := newUpdateHub(t, func(d *Deps) {
 		d.CanRestart = func() (bool, error) { return true, nil }
 		d.CanInstallWatched = func() bool { return true }
-		d.InstallWatched = func(_ context.Context, agreed func(string) error) error {
+		d.InstallWatched = func(_ context.Context, _ string, agreed func(string) error) error {
 			err := agreed("v9.9.9") // npm has a newer one than the check found
 			if broken {
 				err = fmt.Errorf("a session started; %w: the files are in a folder", ErrGoingBackFailed)
@@ -499,7 +503,7 @@ func TestAnUpdateThatWentBackSaysSo(t *testing.T) {
 	hub := newUpdateHub(t, func(d *Deps) {
 		d.CanRestart = func() (bool, error) { return true, nil }
 		d.CanInstallWatched = func() bool { return true }
-		d.InstallWatched = func(ctx context.Context, agreed func(string) error) error {
+		d.InstallWatched = func(ctx context.Context, _ string, agreed func(string) error) error {
 			if err := agreed(newRelease); err != nil {
 				return err
 			}

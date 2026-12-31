@@ -11,6 +11,7 @@
   } from '../../shared/machines-store.svelte.js';
   import { listTerminals } from '../../session/terminal/terminal-api.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
+  import AutoUpdateNotice from '../machines/AutoUpdateNotice.svelte';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
     cleanVersion,
@@ -386,6 +387,8 @@
     {/if}
   </div>
 {/snippet}
+
+<AutoUpdateNotice update={info?.autoUpdate} />
 
 {#if mobile}
   <FullScreenSheet

@@ -684,7 +684,7 @@
   bodyClass="schedule-editor"
   onClose={() => (editingId = '')}
 >
-  {#if several}
+  {#if several || mustChoose}
     <label class="field">
       <span>{t('machines.choose')}</span>
       <select

@@ -323,7 +323,7 @@ test.describe("two machines", () => {
     await expect(unavailable(page, "machine_offline")).toHaveCount(0);
   });
 
-  test("an outage in the middle of a session keeps the draft", async ({ page }) => {
+  test("an outage in the middle of a session keeps the chat and the draft", async ({ page }) => {
     await addRemote(machines);
     await openRemoteSession(page);
     const draft = page.locator("#pi-chat-message");
@@ -331,7 +331,14 @@ test.describe("two machines", () => {
     const port = Number(new URL(machines.remote.baseURL).port);
     await stopServerAndWait(machines.remote);
     await expect(unavailable(page, "machine_offline")).toBeVisible({ timeout: 15_000 });
-    await expect(draft).toBeHidden();
+    // The chat stays readable, and nothing is sent.
+    await expect(page.locator("#messages")).toContainText("Written on the remote");
+    // The notice does not cover the end of the chat.
+    await expect(page.locator("#messages").getByText("Written on the remote").last()).toBeInViewport({ ratio: 1 });
+    await page.locator("#pi-chat-send").click();
+    await expect(page.getByText(/^Not sent: .* is offline/)).toBeVisible();
+    await expect(draft).toHaveValue("not sent yet");
+    await draft.focus();
 
     machines.remote = await launchServer(machines.remote.agentDir, port, {
       token: REMOTE_TOKEN,
@@ -345,6 +352,28 @@ test.describe("two machines", () => {
       timeout: 20_000,
     });
   });
+
+  for (const leave of ["Escape", "a click into the chat"]) {
+    test(`after an outage the box does not take the focus back after ${leave}`, async ({ page }) => {
+      await addRemote(machines);
+      await openRemoteSession(page);
+      const draft = page.locator("#pi-chat-message");
+      await draft.focus();
+      const port = Number(new URL(machines.remote.baseURL).port);
+      await stopServerAndWait(machines.remote);
+      await expect(unavailable(page, "machine_offline")).toBeVisible({ timeout: 15_000 });
+      if (leave === "Escape") await page.keyboard.press("Escape");
+      else await page.locator("#messages").click({ position: { x: 5, y: 5 } });
+      machines.remote = await launchServer(machines.remote.agentDir, port, {
+        token: REMOTE_TOKEN,
+        env: REMOTE_ENV,
+      });
+      await expect(unavailable(page, "machine_offline")).toHaveCount(0, { timeout: 20_000 });
+      await page.waitForTimeout(300);
+      await page.keyboard.press("j");
+      await expect(draft).toHaveValue("");
+    });
+  }
 
   test("after an outage the focus stays where the user has put it", async ({ page }) => {
     await addRemote(machines);

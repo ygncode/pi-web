@@ -404,7 +404,7 @@ export default {
   'projectFiles.deleted':
     'Fail ini telah dipadamkan. Semak diff untuk melihat apa yang telah dibuang.',
   'projectFiles.large': 'Fail melebihi 1 MiB tidak boleh dipratonton.',
-  'projectFiles.binary': 'Fail ini bukan teks UTF-8 dan tidak boleh dipratonton.',
+  'projectFiles.binary': 'Hanya fail teks boleh ditunjukkan di sini.',
   'projectFiles.sensitive':
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
   'projectFiles.modified': 'Diubah suai',
@@ -700,6 +700,7 @@ export default {
   'composer.pathCopied': 'Laluan disalin',
   'composer.stopNoAnswer':
     'Belum ada jawapan kepada Henti. Jawapan mungkin masih akan tiba. Menutup tab pi-web yang lain boleh membantu.',
+  'composer.machineOffline': 'Tidak dihantar: {name} di luar talian. Teks anda masih ada di sini.',
   'composer.draftWasBeingSent':
     'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
@@ -1276,6 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} telah ditambah',
   'workspace.machineRemoved': '{name} telah dialih keluar',
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
+  'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
+  'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
@@ -1530,6 +1533,14 @@ export default {
     'Tidak dimulakan: pi-web di sana tidak dapat menyimpan rekod kemas kini itu. Cakeranya mungkin penuh, atau foldernya tidak boleh ditulis. Semak di sana, kemudian cuba lagi.',
   'service.updateRefused.other':
     'Ia tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut.',
+  'service.themeHint': 'Digunakan dalam setiap pelayar tempat anda log masuk.',
+  'service.userThemesHint':
+    'Tambah tema warna anda sendiri, ditulis dalam CSS. Tema ini milik akaun anda.',
+  'service.signedOut':
+    'Tidak dihantar: anda telah log keluar di sini. Teks anda masih ada di sini. Muat semula halaman untuk log masuk.',
+  'service.offlineMessage':
+    'Pastikan ia dihidupkan, bersambung ke internet dan menjalankan pi-web.',
+  'service.unknownMessage': 'Ia mungkin telah dibuang daripada akaun anda.',
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
@@ -1580,6 +1591,7 @@ export default {
   'machines.unknownMessage': 'Ia mungkin telah dialih keluar daripada pi-web ini.',
   'machines.retry': 'Cuba lagi',
   'machines.backToThis': 'Kembali ke mesin ini',
+  'machines.openOther': 'Buka {name}',
   'machines.openSettings': 'Buka tetapan mesin',
   'machines.updates': 'Kemas kini',
   'machines.updatesHint': 'Pasang pi-web terkini pada mesin anda dari sini.',
@@ -1650,8 +1662,56 @@ export default {
   'machines.updateResult.interrupted':
     'Kemas kini terganggu kerana pi-web ini berhenti. Semak kemas kini untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',
+  'machines.updateResult.other_release':
+    'Tidak dikemas kini: npm pada mesin tersebut menawarkan keluaran yang berbeza daripada yang dijangkakan.',
   'machines.updateLost':
     'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Kemas kini secara automatik',
+  'autoUpdate.titleOn': 'Kemas kini pi-web pada {name} secara automatik',
+  'autoUpdate.hint':
+    'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
+  'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
+  'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
+  'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',
+  'autoUpdate.offFromWebsite': 'Dimatikan dari laman web pada {when}.',
+  'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Tidak tersedia pada Windows, kerana pi-web tidak dapat kembali ke versi sebelumnya di sana apabila versi baharu tidak dapat dimulakan.',
+  'autoUpdate.problem.noService':
+    'Tidak tersedia, kerana pi-web dimulakan secara manual pada komputer ini: tiada apa-apa yang akan memulakannya semula selepas kemas kini. Jalankan /pi-web install dalam pi untuk menyediakannya sebagai perkhidmatan.',
+  'autoUpdate.problem.pinned':
+    'Tidak tersedia, kerana tetapan pi mengekalkan pi-web pada satu versi. Jalankan /pi-web update dalam pi pada komputer ini sekali untuk mengubahnya.',
+  'autoUpdate.problem.npmCommand':
+    'Tidak tersedia, kerana pi menggunakan pengurus pakej selain npm pada komputer ini.',
+  'autoUpdate.problem.installedElsewhere':
+    'Tidak tersedia, kerana pi-web berada dalam foldernya sendiri pada komputer ini. Kemas kini mengikut cara ia dipasang.',
+  'autoUpdate.problem.devBuild': 'Tidak tersedia untuk binaan pembangunan.',
+  'autoUpdate.problem.other':
+    'Tidak tersedia pada komputer ini. Jalankan /pi-web update dalam pi untuk melihat sebabnya.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web telah mengemas kini dirinya kepada {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web pada {name} telah mengemas kini dirinya kepada {version}',
+  'autoUpdate.failedOn': 'pi-web pada {name} tidak dapat mengemas kini dirinya kepada {version}',
+  'autoUpdate.doneWhen': 'Dipasang pada {when}, semasa tiada apa-apa sedang berjalan.',
+  'autoUpdate.whatIsNew': 'Apa yang baharu',
+  'autoUpdate.failed': 'pi-web tidak dapat mengemas kini dirinya kepada {version}',
+  'autoUpdate.tooSlow': 'Muat turun mengambil masa lebih daripada 5 minit dan telah dihentikan.',
+  'autoUpdate.blocked':
+    'Kemas kini terdahulu belum selesai, atau meninggalkan fail yang perlu diperiksa oleh seseorang. Mulakan semula pi-web, kemudian kemas kini secara manual.',
+  'autoUpdate.neverQuiet':
+    'Selama 3 malam, ada sesuatu yang mula berjalan pada komputer sebelum kemas kini sedia.',
+  'autoUpdate.otherRelease':
+    'npm pada komputer ini menawarkan keluaran lain, contohnya kerana tetapan dalam .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} terus berjalan. Keluaran yang sama dicuba selama 3 malam paling banyak.',
+  'autoUpdate.notTriedAgain':
+    'Keluaran ini tidak akan dicuba lagi secara automatik. Keluaran seterusnya akan dicuba.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

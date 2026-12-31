@@ -1649,6 +1649,19 @@ def cmd_server_update(client, args):
     emit(client.request("POST", "/api/update", {}, timeout=330))
 
 
+def cmd_server_auto_update(client, args):
+    path = "/api/auto-update"
+    try:
+        if args.switch:
+            emit(client.request("POST", path, {"on": args.switch == "on"}))
+        else:
+            emit(client.request("GET", path))
+    except CtlError as err:
+        if err.http_status == 404:
+            raise CtlError("this pi-web is too old to update itself; update it first") from err
+        raise
+
+
 def cmd_server_restart(client, args):
     _require_yes(args, "restarting pi-web (it stops every pi-web run, including this session's)")
     emit(client.request("POST", "/api/restart", {}))
@@ -2209,6 +2222,11 @@ def build_parser():
                 metavar="ID,ID",
                 help="With --machine: ids of the open terminals the user agreed to end",
             )
+    p = command(
+        server, "auto-update", cmd_server_auto_update,
+        "Whether pi-web updates itself at night, and how that went last", target=False,
+    )
+    p.add_argument("switch", nargs="?", choices=("on", "off"), help="Switch it on or off; without it only show")
     command(server, "update-status", cmd_server_update_status, "How the last update of machines went", target=False)
 
     theme = sub.add_parser("theme", help="List, add, edit, remove and switch color themes")

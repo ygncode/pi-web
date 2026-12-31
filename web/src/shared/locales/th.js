@@ -396,7 +396,7 @@ export default {
   'projectFiles.previewError': 'ไม่สามารถเปิดไฟล์นี้ได้ ไฟล์อาจถูกย้ายหรือลบไปแล้ว',
   'projectFiles.deleted': 'ไฟล์นี้ถูกลบแล้ว ตรวจสอบ diff เพื่อดูว่ามีอะไรถูกลบออกไป',
   'projectFiles.large': 'ไม่สามารถแสดงตัวอย่างไฟล์ที่มีขนาดเกิน 1 MiB ได้',
-  'projectFiles.binary': 'ไฟล์นี้ไม่ใช่ข้อความ UTF-8 จึงไม่สามารถแสดงตัวอย่างได้',
+  'projectFiles.binary': 'แสดงได้เฉพาะไฟล์ข้อความเท่านั้นที่นี่',
   'projectFiles.sensitive': 'ไฟล์นี้อาจมีข้อมูลรับรอง จึงไม่แสดงเนื้อหา',
   'projectFiles.modified': 'แก้ไขแล้ว',
   'projectFiles.conflict': 'ข้อขัดแย้ง',
@@ -683,6 +683,7 @@ export default {
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
   'composer.stopNoAnswer':
     'ยังไม่มีการตอบรับคำสั่งหยุด อาจยังมาถึงในภายหลัง การปิดแท็บ pi-web อื่นๆ อาจช่วยได้',
+  'composer.machineOffline': 'ยังไม่ได้ส่ง: {name} ออฟไลน์อยู่ ข้อความของคุณยังอยู่ที่นี่',
   'composer.draftWasBeingSent':
     'การเชื่อมต่อขาดหายขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไปไม่ถึงก่อนส่งอีกครั้ง',
   'composer.draftImagesLost': 'รูปภาพที่ไม่สามารถเก็บไว้ได้: {count} โปรดแนบอีกครั้ง',
@@ -1245,6 +1246,8 @@ export default {
   'workspace.machineAdded': 'เพิ่ม {name} แล้ว',
   'workspace.machineRemoved': 'นำ {name} ออกแล้ว',
   'workspace.updateAsked': 'มีการขออัปเดต {name}',
+  'workspace.autoUpdateOn': 'มีการขอเปิดการอัปเดตอัตโนมัติของ {name}',
+  'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
@@ -1486,6 +1489,12 @@ export default {
   'service.updateRefused.notSaved':
     'ยังไม่ได้เริ่ม: pi-web บนเครื่องนั้นบันทึกข้อมูลการอัปเดตไม่ได้ ดิสก์อาจเต็ม หรือเขียนลงในโฟลเดอร์ของ pi-web ไม่ได้ ให้ตรวจสอบที่เครื่องนั้น แล้วลองอีกครั้ง',
   'service.updateRefused.other': 'อัปเดตจากที่นี่ไม่ได้ ให้รัน /pi-web update ใน pi บนเครื่องนั้น',
+  'service.themeHint': 'มีผลในทุกเบราว์เซอร์ที่คุณลงชื่อเข้าใช้อยู่',
+  'service.userThemesHint': 'เพิ่มธีมสีของคุณเองที่เขียนด้วย CSS ธีมเหล่านี้เป็นของบัญชีคุณ',
+  'service.signedOut':
+    'ยังไม่ได้ส่ง: คุณออกจากระบบแล้วที่นี่ ข้อความของคุณยังอยู่ที่นี่ โหลดหน้านี้ใหม่เพื่อลงชื่อเข้าใช้',
+  'service.offlineMessage': 'ตรวจสอบว่าเครื่องเปิดอยู่ เชื่อมต่ออินเทอร์เน็ต และกำลังรัน pi-web',
+  'service.unknownMessage': 'เครื่องนี้อาจถูกลบออกจากบัญชีของคุณแล้ว',
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':
     'เครื่องจะถูกตัดการเชื่อมต่อทันที และเทอร์มินัลที่เปิดจากเว็บไซต์นี้จะสิ้นสุดลง ส่วน pi-web เซสชัน กำหนดเวลา และงานที่กำลังรันของคุณจะยังอยู่บน {name} และทำงานต่อที่นั่น หากต้องการใช้เครื่องนี้ที่นี่อีกครั้ง ให้เพิ่มเครื่องใหม่',
@@ -1534,6 +1543,7 @@ export default {
   'machines.unknownMessage': 'เครื่องนี้อาจถูกนำออกจาก pi-web นี้แล้ว',
   'machines.retry': 'ลองอีกครั้ง',
   'machines.backToThis': 'กลับไปที่เครื่องนี้',
+  'machines.openOther': 'เปิด {name}',
   'machines.openSettings': 'เปิดการตั้งค่าเครื่อง',
   'machines.updates': 'การอัปเดต',
   'machines.updatesHint': 'ติดตั้ง pi-web เวอร์ชันล่าสุดบนเครื่องของคุณได้จากที่นี่',
@@ -1599,7 +1609,52 @@ export default {
   'machines.updateResult.interrupted':
     'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
+  'machines.updateResult.other_release':
+    'ไม่ได้อัปเดต: npm บนเครื่องนั้นเสนอรุ่นที่ต่างจากที่คาดไว้',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'อัปเดตอัตโนมัติ',
+  'autoUpdate.titleOn': 'อัปเดต pi-web บน {name} โดยอัตโนมัติ',
+  'autoUpdate.hint':
+    'ช่วงกลางคืนระหว่าง {from} ถึง {until} หากคอมพิวเตอร์เครื่องนี้เปิดอยู่และไม่มีงานใดทำงานมาแล้ว {minutes} นาที รุ่นใหม่จะรอ {hours} ชั่วโมงก่อนติดตั้ง',
+  'autoUpdate.onFromHere': 'เปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
+  'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.offFromHere': 'ปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
+  'autoUpdate.offFromWebsite': 'ปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.saveFailed': 'ไม่ได้เปลี่ยนแปลง: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'ใช้ไม่ได้บน Windows เพราะ pi-web ย้อนกลับไปเวอร์ชันเดิมบนระบบนี้ไม่ได้เมื่อเวอร์ชันใหม่เริ่มทำงานไม่ได้',
+  'autoUpdate.problem.noService':
+    'ใช้ไม่ได้ เพราะ pi-web บนคอมพิวเตอร์เครื่องนี้ถูกเริ่มด้วยตนเอง จึงไม่มีอะไรเริ่มให้อีกครั้งหลังอัปเดต เรียกใช้ /pi-web install ใน pi เพื่อตั้งค่าเป็นเซอร์วิส',
+  'autoUpdate.problem.pinned':
+    'ใช้ไม่ได้ เพราะการตั้งค่าของ pi ตรึง pi-web ไว้ที่เวอร์ชันเดียว เรียกใช้ /pi-web update ใน pi บนคอมพิวเตอร์เครื่องนี้หนึ่งครั้งเพื่อเปลี่ยน',
+  'autoUpdate.problem.npmCommand':
+    'ใช้ไม่ได้ เพราะ pi บนคอมพิวเตอร์เครื่องนี้ใช้ตัวจัดการแพ็กเกจอื่นที่ไม่ใช่ npm',
+  'autoUpdate.problem.installedElsewhere':
+    'ใช้ไม่ได้ เพราะ pi-web บนคอมพิวเตอร์เครื่องนี้อยู่ในโฟลเดอร์ของตัวเอง ให้อัปเดตด้วยวิธีเดียวกับที่ติดตั้ง',
+  'autoUpdate.problem.devBuild': 'ใช้ไม่ได้กับบิลด์สำหรับการพัฒนา',
+  'autoUpdate.problem.other':
+    'ใช้ไม่ได้บนคอมพิวเตอร์เครื่องนี้ เรียกใช้ /pi-web update ใน pi เพื่อดูสาเหตุ',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web อัปเดตตัวเองเป็น {version} แล้ว',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web บน {name} อัปเดตตัวเองเป็น {version} แล้ว',
+  'autoUpdate.failedOn': 'pi-web บน {name} อัปเดตตัวเองเป็น {version} ไม่ได้',
+  'autoUpdate.doneWhen': 'ติดตั้งเมื่อ {when} ขณะที่ไม่มีงานใดทำงานอยู่',
+  'autoUpdate.whatIsNew': 'มีอะไรใหม่',
+  'autoUpdate.failed': 'pi-web อัปเดตตัวเองเป็น {version} ไม่สำเร็จ',
+  'autoUpdate.tooSlow': 'การดาวน์โหลดใช้เวลานานกว่า 5 นาทีจึงถูกหยุด',
+  'autoUpdate.blocked':
+    'การอัปเดตก่อนหน้ายังไม่เสร็จ หรือทิ้งไฟล์ที่ต้องมีคนตรวจสอบไว้ รีสตาร์ต pi-web แล้วอัปเดตด้วยตนเอง',
+  'autoUpdate.neverQuiet': 'ตลอด 3 คืน มีงานเริ่มทำงานบนคอมพิวเตอร์ก่อนที่การอัปเดตจะพร้อม',
+  'autoUpdate.otherRelease':
+    'npm บนคอมพิวเตอร์เครื่องนี้เสนอรุ่นอื่น เช่น เนื่องจากการตั้งค่าใน .npmrc',
+  'autoUpdate.triedAgain': '{current} ยังคงทำงานต่อไป ระบบจะลองติดตั้งรุ่นเดิมไม่เกิน 3 คืน',
+  'autoUpdate.notTriedAgain': 'ระบบจะไม่ลองติดตั้งรุ่นนี้อีกโดยอัตโนมัติ แต่จะลองรุ่นถัดไป',
+  'autoUpdate.ok': 'ตกลง',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

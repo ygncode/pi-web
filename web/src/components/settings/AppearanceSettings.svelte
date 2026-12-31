@@ -1,5 +1,6 @@
 <script>
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { onMount } from 'svelte';
   import UserThemesSettings from './UserThemesSettings.svelte';
   import { switchToTheme, paintThemeBackground } from '../../shared/theme.js';
@@ -140,7 +141,7 @@
   <div class="settings-row">
     <div class="settings-row-label">
       <span class="name">{t('settings.theme')}</span><span class="hint"
-        >{t('settings.themeHint')}</span
+        >{t(isServiceMode() ? 'service.themeHint' : 'settings.themeHint')}</span
       >
     </div>
     <div class="settings-control">

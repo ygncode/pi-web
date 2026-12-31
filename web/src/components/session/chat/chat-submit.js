@@ -1,5 +1,6 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { isServiceMode } from '../../../shared/line-events.js';
 import { addDraftToComposer } from './draft-store.js';
 import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
@@ -8,6 +9,9 @@ import { createWaitingStop } from './waiting-stop.js';
 import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
+
+// Of the website, from another browser. The page itself goes on showing the chat.
+const isSignedOut = ({ status }) => status === 401 && isServiceMode();
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -23,6 +27,8 @@ export function setupChatSubmission({
   updateSendEnabled = () => {},
   isRunning = () => false,
   isExternalRun = () => false,
+  isOffline = () => false,
+  machineName = () => '',
   isCompacting = () => false,
   isCommandRunning = () => false,
   isMessageDraft = () => false,
@@ -127,6 +133,12 @@ export function setupChatSubmission({
     });
   }
 
+  function isRefusedOffline() {
+    if (!isOffline()) return false;
+    notify(t('composer.machineOffline', { name: machineName() }));
+    return true;
+  }
+
   // Every send from this page goes through here: the composer, "send now" on
   // a queued row, and question answers.
   // `onNoAnswer` is called when nobody can tell whether it reached the server.
@@ -139,6 +151,7 @@ export function setupChatSubmission({
       setStatus('message or image required', 'error');
       return false;
     }
+    if (isRefusedOffline()) return false;
     // "/compact [instructions]" compacts. It is never sent as a message: pi
     // would hand the text to the model. No pending bubble either.
     const compactCommand = parseCompactCommand(message);
@@ -193,6 +206,7 @@ export function setupChatSubmission({
         void refreshWorkerStatus();
         return false;
       }
+      if (isSignedOut(response)) notify(t('service.signedOut'));
       if (!response.ok) throw new Error(data.error || 'chat request failed');
       if (disposed) return true;
       if (data.status === 'reloaded') {
@@ -280,8 +294,11 @@ export function setupChatSubmission({
         compacting: 'command.blockedCompacting',
         external: 'command.blockedExternal',
       };
-      const reason =
-        response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
+      const reason = isSignedOut(response)
+        ? 'service.signedOut'
+        : response.status === 404 && !data.error
+          ? 'command.needsUpdate'
+          : reasons[data.reason];
       notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
       return 'refused';
     }
@@ -298,6 +315,7 @@ export function setupChatSubmission({
   // A command runs at once, also beside a response, as in pi's terminal. Only here:
   // a queued message or an answer that starts with "!" stays a message.
   async function submitDraft({ steer = false, asMessage = false } = {}) {
+    if (isRefusedOffline()) return;
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();

@@ -110,7 +110,7 @@ is `ready`, `pi_not_ready` or `offline`, and which one is asking; and
 - The regular server replaces `local-cli-key` beside its state file at startup, under the state lock. The file is accessible only to the user who runs pi-web (0600 on Unix; a private ACL on Windows). The CLI sends it in a header, with no proxy or redirect. It is never part of browser auth.
 - pi-web asks only then, never by itself. It follows no redirect, and neither the key nor words of the website get into an answer or error.
 - **pi can read the key in `remote.json`**, so what the website gives out for it, not this path, decides what pi can learn.
-- The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it. The notice floats over the page; in Settings → Machines it is part of the list, and on a phone it is below the menu of Settings, because it would cover the buttons there.
+- The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it. The notices of the website (`WebsiteNotices.svelte`) are shown one at a time. They float above the message box; in Settings they are part of the page, before the section and on a phone below the menu, because they would cover the buttons there.
 - An older website answers 404. The list then has an `error` instead.
 - `remote disconnect` deletes only the copy of the key on this computer. A copy somebody took works until the machine is removed on the website.
 
@@ -155,7 +155,8 @@ then send `/api/self-update`, which nobody else can use, and which is not one of
 - **The form never changes.** An old website has to be able to update a new pi-web, and the other way round. Something new gets `update: 2` beside it.
 - On the website, `service-updates.svelte.js` asks each machine once when Settings → Machines opens, and every 3 seconds only while an update goes on. "Update all" is done by the page: the next machine only when the one before is back.
 - The website passes the number of `hello` on as `update` in `GET /api/machines`, 0 for a machine that did not say it. Without that field the page shows nothing about updates, so an older website stays as it was.
-- There is no switch for this. The website says it before the first update (`updates-told` in the browser), `connect` before it connects.
+- [The switch for automatic updates](auto-update.md#apiauto-update) has a path and a number of its own, `/api/auto-update` and `autoUpdate: 1`.
+- There is no switch for the updates that the website starts. It says so before the first update (`updates-told` in the browser), `connect` before it connects.
 
 **What a taken-over website can do with it:** start an update to the newest published release when it likes, end sessions and terminals with it, also those of this computer, and show wrong versions. It cannot choose a release, go back to an old one, or name a source. Chat gives it more than that already.
 

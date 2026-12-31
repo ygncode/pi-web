@@ -407,7 +407,7 @@ export default {
   'projectFiles.deleted':
     'Ce fichier a été supprimé. Examinez le diff pour voir ce qui a été retiré.',
   'projectFiles.large': 'Les fichiers de plus de 1 Mio ne peuvent pas être prévisualisés.',
-  'projectFiles.binary': 'Ce fichier n’est pas du texte UTF-8 et ne peut pas être prévisualisé.',
+  'projectFiles.binary': 'Seuls les fichiers texte peuvent être affichés ici.',
   'projectFiles.sensitive':
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
   'projectFiles.modified': 'Modifié',
@@ -712,6 +712,7 @@ export default {
   'composer.pathCopied': 'Chemin copié',
   'composer.stopNoAnswer':
     "Pas encore de réponse à la demande d'arrêt. Elle peut encore arriver. Fermer d'autres onglets pi-web peut aider.",
+  'composer.machineOffline': 'Non envoyé : {name} est hors ligne. Votre texte est toujours ici.',
   'composer.draftWasBeingSent':
     "La connexion a été perdue pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
   'composer.draftImagesLost':
@@ -1301,6 +1302,9 @@ export default {
   'workspace.machineAdded': '{name} a été ajoutée',
   'workspace.machineRemoved': '{name} a été supprimée',
   'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
+  'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
+  'workspace.autoUpdateOff':
+    'La désactivation des mises à jour automatiques de {name} a été demandée',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 
@@ -1554,6 +1558,14 @@ export default {
     "Non démarrée : pi-web n'a pas pu enregistrer là-bas la trace de la mise à jour. Le disque est peut-être plein, ou son dossier n'est pas accessible en écriture. Vérifiez là-bas, puis réessayez.",
   'service.updateRefused.other':
     'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
+  'service.themeHint': 'S’applique dans tous les navigateurs où vous êtes connecté.',
+  'service.userThemesHint':
+    'Ajoutez vos propres thèmes de couleurs, écrits en CSS. Ils sont liés à votre compte.',
+  'service.signedOut':
+    'Non envoyé : vous êtes déconnecté ici. Votre texte est toujours là. Rechargez la page pour vous connecter.',
+  'service.offlineMessage':
+    "Vérifiez que la machine est allumée, connectée à Internet et que pi-web y est en cours d'exécution.",
+  'service.unknownMessage': 'Elle a peut-être été supprimée de votre compte.',
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
@@ -1604,6 +1616,7 @@ export default {
   'machines.unknownMessage': 'Elle a peut-être été retirée de ce pi-web.',
   'machines.retry': 'Réessayer',
   'machines.backToThis': 'Revenir à cette machine',
+  'machines.openOther': 'Ouvrir {name}',
   'machines.openSettings': 'Ouvrir les paramètres des machines',
   'machines.updates': 'Mises à jour',
   'machines.updatesHint': 'Installez ici la dernière version de pi-web sur vos machines.',
@@ -1674,8 +1687,56 @@ export default {
   'machines.updateResult.interrupted':
     'La mise à jour a été interrompue parce que ce pi-web s’est arrêté. Recherchez les mises à jour pour voir la version installée là-bas.',
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
+  'machines.updateResult.other_release':
+    'Pas de mise à jour : npm sur cette machine propose une autre version que celle attendue.',
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Mettre à jour automatiquement',
+  'autoUpdate.titleOn': 'Mettre à jour pi-web automatiquement sur {name}',
+  'autoUpdate.hint':
+    'La nuit entre {from} et {until}, si cet ordinateur est allumé et que rien ne s’y est exécuté depuis {minutes} minutes. Une nouvelle version attend d’abord {hours} heures.',
+  'autoUpdate.onFromHere': 'Activé sur cet ordinateur le {when}.',
+  'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
+  'autoUpdate.offFromHere': 'Désactivé sur cet ordinateur le {when}.',
+  'autoUpdate.offFromWebsite': 'Désactivé depuis le site web le {when}.',
+  'autoUpdate.saveFailed': 'Non modifié : {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Non disponible sous Windows, car pi-web ne peut pas y revenir en arrière lorsqu’une nouvelle version ne démarre pas.',
+  'autoUpdate.problem.noService':
+    'Non disponible, car pi-web a été lancé manuellement sur cet ordinateur : rien ne le relancerait après une mise à jour. Exécutez /pi-web install dans pi pour le configurer comme service.',
+  'autoUpdate.problem.pinned':
+    'Non disponible, car les paramètres de pi maintiennent pi-web à une version fixe. Exécutez une fois /pi-web update dans pi sur cet ordinateur pour changer cela.',
+  'autoUpdate.problem.npmCommand':
+    'Non disponible, car pi utilise un autre gestionnaire de paquets que npm sur cet ordinateur.',
+  'autoUpdate.problem.installedElsewhere':
+    'Non disponible, car pi-web se trouve dans son propre dossier sur cet ordinateur. Mettez-le à jour de la même façon qu’il a été installé.',
+  'autoUpdate.problem.devBuild': 'Non disponible pour une version de développement.',
+  'autoUpdate.problem.other':
+    'Non disponible sur cet ordinateur. Exécutez /pi-web update dans pi pour savoir pourquoi.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web s’est mis à jour vers la version {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web sur {name} s’est mis à jour vers la version {version}',
+  'autoUpdate.failedOn': 'pi-web sur {name} n’a pas pu se mettre à jour vers la version {version}',
+  'autoUpdate.doneWhen': 'Installé le {when}, pendant que rien ne s’exécutait.',
+  'autoUpdate.whatIsNew': 'Nouveautés',
+  'autoUpdate.failed': 'pi-web n’a pas pu se mettre à jour vers la version {version}',
+  'autoUpdate.tooSlow': 'Le téléchargement a duré plus de 5 minutes et a été arrêté.',
+  'autoUpdate.blocked':
+    'Une mise à jour précédente n’est pas terminée ou a laissé des fichiers que quelqu’un doit examiner. Redémarrez pi-web, puis mettez-le à jour manuellement.',
+  'autoUpdate.neverQuiet':
+    'Pendant 3 nuits, quelque chose a commencé à s’exécuter sur l’ordinateur avant que la mise à jour ne soit prête.',
+  'autoUpdate.otherRelease':
+    'npm propose une autre version sur cet ordinateur, par exemple à cause d’un paramètre dans .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} continue de fonctionner. La même version est essayée pendant 3 nuits au maximum.',
+  'autoUpdate.notTriedAgain':
+    'Cette version ne sera pas réessayée automatiquement. La prochaine le sera.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

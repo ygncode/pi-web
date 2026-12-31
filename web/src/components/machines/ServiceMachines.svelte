@@ -14,7 +14,8 @@
   import { cleanVersion } from '../../shared/version.js';
   import { markTerminalsTold, PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
-  import MachineNamesNotice from './MachineNamesNotice.svelte';
+  import { knowsAutoUpdate } from './auto-update.js';
+  import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import {
     knowsUpdates,
     markUpdatesTold,
@@ -267,8 +268,6 @@
     {/if}
   </div>
 
-  <MachineNamesNotice inPage {fetchImpl} />
-
   {#if known.length && !told}
     <div class="settings-row settings-row-stacked" data-updates-notice>
       <div class="settings-row-label">
@@ -406,6 +405,13 @@
         >
       </div>
     </div>
+    {#if knowsAutoUpdate(machine)}
+      <!-- A fault in what one computer answers stays with that computer. -->
+      <svelte:boundary>
+        <AutoUpdateSetting machineId={machine.id} name={machine.name} {onSaved} />
+        {#snippet failed()}{/snippet}
+      </svelte:boundary>
+    {/if}
   {:else}
     {#if machinesStore.loaded && !adding}
       <div class="settings-row" data-machines-empty>

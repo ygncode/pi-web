@@ -406,7 +406,7 @@ export default {
     'ဤဖိုင်ကို ဖွင့်၍မရပါ။ ရွှေ့ထားခြင်း သို့မဟုတ် ဖယ်ရှားထားခြင်း ဖြစ်နိုင်သည်။',
   'projectFiles.deleted': 'ဤဖိုင်ကို ဖျက်ထားသည်။ ဖယ်ရှားထားသည်များကို ကြည့်ရန် diff ကို စစ်ဆေးပါ။',
   'projectFiles.large': '1 MiB ထက်ကြီးသော ဖိုင်များကို အစမ်းကြည့်၍ မရပါ။',
-  'projectFiles.binary': 'ဤဖိုင်သည် UTF-8 စာသား မဟုတ်သဖြင့် အစမ်းကြည့်၍ မရပါ။',
+  'projectFiles.binary': 'ဤနေရာတွင် စာသားဖိုင်များကိုသာ ပြနိုင်သည်။',
   'projectFiles.sensitive':
     'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
   'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
@@ -710,6 +710,8 @@ export default {
   'composer.pathCopied': 'လမ်းကြောင်း ကူးယူပြီး',
   'composer.stopNoAnswer':
     'ရပ်ရန် တောင်းဆိုမှုကို တုံ့ပြန်မှု မရသေးပါ။ နောက်မှ ရောက်လာနိုင်ပါသေးသည်။ အခြား pi-web တက်ဘ်များကို ပိတ်ခြင်းက အထောက်အကူဖြစ်နိုင်သည်။',
+  'composer.machineOffline':
+    'မပို့ရသေးပါ- {name} သည် အော့ဖ်လိုင်းဖြစ်နေသည်။ သင့်စာသားသည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။',
   'composer.draftWasBeingSent':
     'ဤစာကို ပို့နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ထပ်မပို့မီ ဤစာ ရောက်မသွားကြောင်း စစ်ဆေးပါ။',
   'composer.draftImagesLost': 'သိမ်းထား၍မရခဲ့သော ပုံများ: {count}။ ၎င်းတို့ကို ထပ်မံပူးတွဲပါ။',
@@ -1292,6 +1294,8 @@ export default {
   'workspace.machineAdded': '{name} ကို ထည့်သွင်းခဲ့သည်',
   'workspace.machineRemoved': '{name} ကို ဖယ်ရှားခဲ့သည်',
   'workspace.updateAsked': '{name} ကို အပ်ဒိတ်လုပ်ရန် တောင်းဆိုခဲ့သည်',
+  'workspace.autoUpdateOn': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ဖွင့်ရန် တောင်းဆိုခဲ့သည်',
+  'workspace.autoUpdateOff': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်ရန် တောင်းဆိုခဲ့သည်',
   'workspace.lineReplaced':
     '{name} သည် ယခင်ချိတ်ဆက်မှု ပွင့်နေဆဲတွင် ထပ်မံချိတ်ဆက်ခဲ့သည်။ ကွန်ရက်ပြတ်တောက်ပြီးနောက် ဤသို့ဖြစ်ခြင်းမှာ ပုံမှန်ဖြစ်သည်။ ထပ်ခါထပ်ခါ ဖြစ်နေပါက ၎င်း၏ကီးကို အခြားကွန်ပျူတာတစ်လုံးတွင် အသုံးပြုနေခြင်း ဖြစ်နိုင်သည်- {name} ကို ဖယ်ရှားပြီး ပြန်လည်ထည့်သွင်းပါ။',
 
@@ -1548,6 +1552,14 @@ export default {
     'မစတင်ခဲ့ပါ- ထိုစက်ရှိ pi-web သည် အပ်ဒိတ်မှတ်တမ်းကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ၎င်း၏ disk ပြည့်နေခြင်း သို့မဟုတ် ၎င်း၏ folder တွင် ရေးသား၍မရခြင်း ဖြစ်နိုင်သည်။ ထိုစက်တွင် စစ်ဆေးပြီးမှ ထပ်စမ်းကြည့်ပါ။',
   'service.updateRefused.other':
     'ဤနေရာမှ အပ်ဒိတ်လုပ်၍ မရပါ။ ထိုစက်ရှိ pi တွင် /pi-web update ကို run ပါ။',
+  'service.themeHint': 'သင် အကောင့်ဝင်ထားသော ဘရောက်ဇာတိုင်းတွင် အသုံးပြုမည်။',
+  'service.userThemesHint':
+    'CSS ဖြင့် ရေးထားသော သင့်ကိုယ်ပိုင် အရောင်အပြင်အဆင်များကို ထည့်ပါ။ ၎င်းတို့သည် သင့်အကောင့်နှင့်သာ သက်ဆိုင်သည်။',
+  'service.signedOut':
+    'မပို့ရသေးပါ- သင်သည် ဤနေရာတွင် အကောင့်မှ ထွက်ထားသည်။ သင့်စာသားသည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။ အကောင့်ဝင်ရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+  'service.offlineMessage':
+    '၎င်းကို ဖွင့်ထားခြင်း၊ အင်တာနက်ချိတ်ဆက်ထားခြင်းနှင့် pi-web လုပ်ဆောင်နေခြင်း ရှိမရှိ စစ်ဆေးပါ။',
+  'service.unknownMessage': '၎င်းကို သင့်အကောင့်မှ ဖယ်ရှားထားခြင်း ဖြစ်နိုင်သည်။',
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',
   'service.confirmRemoveMessage':
     '၎င်းကို ချက်ချင်း ချိတ်ဆက်မှု ဖြတ်တောက်မည်ဖြစ်ပြီး ဤဝဘ်ဆိုက်မှ ဖွင့်ထားသော terminal များ ပြီးဆုံးသွားပါမည်။ pi-web၊ သင့် session များ၊ အချိန်ဇယားများနှင့် လုပ်ဆောင်နေဆဲ အလုပ်များသည် {name} ပေါ်တွင် ကျန်ရှိပြီး ထိုစက်တွင် ဆက်လက် လုပ်ဆောင်နေပါမည်။ ဤနေရာတွင် ပြန်လည် အသုံးပြုလိုပါက ၎င်းကို ထပ်ထည့်ပါ။',
@@ -1598,6 +1610,7 @@ export default {
   'machines.unknownMessage': 'ဤ pi-web မှ ဖယ်ရှားထားခြင်း ဖြစ်နိုင်ပါသည်။',
   'machines.retry': 'ထပ်စမ်းကြည့်ရန်',
   'machines.backToThis': 'ဤစက်သို့ ပြန်သွားရန်',
+  'machines.openOther': '{name} ကို ဖွင့်ရန်',
   'machines.openSettings': 'စက်ဆက်တင်များကို ဖွင့်ရန်',
   'machines.updates': 'အပ်ဒိတ်များ',
   'machines.updatesHint': 'သင့်စက်များတွင် နောက်ဆုံးထွက် pi-web ကို ဤနေရာမှ ထည့်သွင်းပါ။',
@@ -1667,8 +1680,57 @@ export default {
   'machines.updateResult.interrupted':
     'ဤ pi-web ရပ်သွားသောကြောင့် အပ်ဒိတ် ပြတ်တောက်သွားသည်။ ထိုနေရာရှိ ဗားရှင်းကို ကြည့်ရန် အပ်ဒိတ်များ စစ်ဆေးပါ။',
   'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
+  'machines.updateResult.other_release':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ထိုစက်ရှိ npm က မျှော်လင့်ထားသည်နှင့် မတူသော release ကို ပေးနေသည်။',
   'machines.updateLost':
     'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'အလိုအလျောက် အပ်ဒိတ်လုပ်ရန်',
+  'autoUpdate.titleOn': '{name} ပေါ်ရှိ pi-web ကို အလိုအလျောက် အပ်ဒိတ်လုပ်ရန်',
+  'autoUpdate.hint':
+    'ည {from} နှင့် {until} ကြား၊ ဤကွန်ပျူတာ ဖွင့်ထားပြီး ၎င်းပေါ်တွင် {minutes} မိနစ်ကြာ ဘာမျှ မလုပ်ဆောင်ခဲ့လျှင် အပ်ဒိတ်လုပ်ပါမည်။ ဗားရှင်းအသစ်ကို {hours} နာရီ အရင်စောင့်ပါသည်။',
+  'autoUpdate.onFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ဖွင့်ခဲ့သည်။',
+  'autoUpdate.onFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ဖွင့်ခဲ့သည်။',
+  'autoUpdate.offFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ပိတ်ခဲ့သည်။',
+  'autoUpdate.offFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ပိတ်ခဲ့သည်။',
+  'autoUpdate.saveFailed': 'မပြောင်းလဲပါ- {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Windows တွင် မရနိုင်ပါ။ ဗားရှင်းအသစ် မစတင်နိုင်သည့်အခါ pi-web သည် ထိုတွင် ယခင်ဗားရှင်းသို့ ပြန်မသွားနိုင်သောကြောင့် ဖြစ်သည်။',
+  'autoUpdate.problem.noService':
+    'မရနိုင်ပါ။ ဤကွန်ပျူတာတွင် pi-web ကို ကိုယ်တိုင် စတင်ထားသောကြောင့် အပ်ဒိတ်လုပ်ပြီးနောက် ၎င်းကို ပြန်စတင်ပေးမည့်အရာ မရှိပါ။ ဝန်ဆောင်မှု (service) အဖြစ် သတ်မှတ်ရန် pi တွင် /pi-web install ကို run ပါ။',
+  'autoUpdate.problem.pinned':
+    'မရနိုင်ပါ။ pi ၏ ဆက်တင်များက pi-web ကို ဗားရှင်းတစ်ခုတည်းတွင် ပုံသေထားသောကြောင့် ဖြစ်သည်။ ၎င်းကို ပြောင်းရန် ဤကွန်ပျူတာရှိ pi တွင် /pi-web update ကို တစ်ကြိမ် run ပါ။',
+  'autoUpdate.problem.npmCommand':
+    'မရနိုင်ပါ။ ဤကွန်ပျူတာတွင် pi သည် npm မဟုတ်သော အခြား package manager ကို သုံးနေသောကြောင့် ဖြစ်သည်။',
+  'autoUpdate.problem.installedElsewhere':
+    'မရနိုင်ပါ။ ဤကွန်ပျူတာတွင် pi-web သည် သီးခြားဖိုင်တွဲတစ်ခုထဲတွင် ရှိနေသောကြောင့် ဖြစ်သည်။ ထည့်သွင်းခဲ့သည့် နည်းလမ်းအတိုင်း အပ်ဒိတ်လုပ်ပါ။',
+  'autoUpdate.problem.devBuild': 'Development build အတွက် မရနိုင်ပါ။',
+  'autoUpdate.problem.other':
+    'ဤကွန်ပျူတာတွင် မရနိုင်ပါ။ အကြောင်းရင်းကို ကြည့်ရန် pi တွင် /pi-web update ကို run ပါ။',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်လုပ်ပြီးပါပြီ',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} ပေါ်ရှိ pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်လုပ်ခဲ့သည်',
+  'autoUpdate.failedOn':
+    '{name} ပေါ်ရှိ pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်မလုပ်နိုင်ခဲ့ပါ',
+  'autoUpdate.doneWhen': 'ဘာမျှ လုပ်ဆောင်မနေချိန် {when} တွင် ထည့်သွင်းခဲ့သည်။',
+  'autoUpdate.whatIsNew': 'ဘာတွေ အသစ်ပါသလဲ',
+  'autoUpdate.failed': 'pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်မလုပ်နိုင်ခဲ့ပါ',
+  'autoUpdate.tooSlow': 'ဒေါင်းလုဒ်သည် 5 မိနစ်ထက် ပိုကြာသောကြောင့် ရပ်တန့်ခဲ့သည်။',
+  'autoUpdate.blocked':
+    'ယခင်အပ်ဒိတ်တစ်ခု မပြီးသေးပါ သို့မဟုတ် တစ်စုံတစ်ယောက် စစ်ဆေးရန် လိုအပ်သော ဖိုင်များ ကျန်ခဲ့ပါသည်။ pi-web ကို ပြန်စတင်ပြီးနောက် ကိုယ်တိုင် အပ်ဒိတ်လုပ်ပါ။',
+  'autoUpdate.neverQuiet':
+    '3 ညတွင် အပ်ဒိတ် အဆင်သင့်မဖြစ်မီ ကွန်ပျူတာပေါ်၌ တစ်စုံတစ်ရာ စတင်လုပ်ဆောင်ခဲ့ပါသည်။',
+  'autoUpdate.otherRelease':
+    'ဤကွန်ပျူတာရှိ npm က အခြားဗားရှင်းတစ်ခုကို ပေးနေပါသည်။ ဥပမာ .npmrc ထဲရှိ ဆက်တင်တစ်ခုကြောင့် ဖြစ်နိုင်ပါသည်။',
+  'autoUpdate.triedAgain':
+    '{current} သည် ဆက်လက် လုပ်ဆောင်နေပါသည်။ ဤဗားရှင်းကိုပင် အများဆုံး 3 ည အထိ ကြိုးစားပါမည်။',
+  'autoUpdate.notTriedAgain':
+    'ဤဗားရှင်းကို အလိုအလျောက် ထပ်မကြိုးစားတော့ပါ။ နောက်ဗားရှင်းကိုမူ ကြိုးစားပါမည်။',
+  'autoUpdate.ok': 'အိုကေ',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

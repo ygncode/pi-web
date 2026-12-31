@@ -5,9 +5,18 @@
 // leave the previous one's name in the tab.
 const claims = [];
 
+// The name under the icon of the installed app: another one on the website.
+function appName() {
+  return document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content || 'Pi Web';
+}
+
+export function withAppName(title) {
+  return `${title} — ${appName()}`;
+}
+
 function showTitle() {
   const top = claims.findLast((claim) => claim.covers) || claims.at(-1);
-  if (top) document.title = top.title || 'Pi Web';
+  if (top) document.title = top.title || appName();
 }
 
 export function claimTitle(title = '', { covers = false } = {}) {

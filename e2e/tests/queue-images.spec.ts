@@ -47,6 +47,9 @@ test.describe("queue with images (stubbed pi)", () => {
     await page.locator("#pi-chat-send").click();
     const row = page.locator(".pi-queue-item");
     await expect(row).toHaveCount(1, { timeout: 15000 });
+    // The keys of the queue are of no use on a phone.
+    const hasMouse = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+    await expect(page.locator(".pi-queue-shortcuts")).toBeVisible({ visible: hasMouse });
     // The composer hands the images to the queue; nothing lingers locally.
     await expect(page.locator(".pi-chat-attachment")).toHaveCount(0);
     await page.getByRole("button", { name: /^Pause$/ }).click();

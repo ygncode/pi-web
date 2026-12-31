@@ -129,9 +129,14 @@ export function createFollowScrollController({
    * At the end of the page Safari then moves it up a little, and if the reply lands
    * before that is told, it looks like the user scrolling up. Only the move that
    * `change` made is taken out, so a scroll by the user at the same time still counts.
+   *
+   * A move just before it that left the page at its very end was not the user leaving it
+   * either: the queue panel above the message box went away, for example.
    */
   function withoutOwnMove(change) {
     const before = getScrollPosition();
+    if (isAtBottom({ ...scrollImpls, threshold: 2 }))
+      lastScrollTop = Math.min(lastScrollTop, before);
     const result = change();
     lastScrollTop += getScrollPosition() - before;
     return result;

@@ -427,6 +427,19 @@ asks the script. The release registry is a local server. The checks of a downloa
 (`internal/app/checked_update.go`) are not part of it: `npmCommand` is set there, which
 leaves them out. Not part of `make check` or CI.
 
+## Automatic update check (real update)
+
+`e2e/auto-update/run.sh` lets the program of this checkout update itself to npm's newest
+release, in a container with a systemd of its own (rootless `podman`): off, too young a
+release, a new version that does not start, and the update. npm, the signature check, the
+service and the watcher are real; only the waits are shorter. Run it when
+`auto_update.go`, `watch.go` or `checked_update.go` change:
+
+```bash
+make build && e2e/auto-update/run.sh v0.0.1-beta.60   # the name it gets: a release before the newest
+e2e/auto-update/run.sh v0.0.1-beta.61 pi-remote              # the same with the other package
+```
+
 ## Terminal handoff check (real pi + tmux)
 
 `e2e/terminal-handoff/run.mjs` is a standalone end-to-end check for
@@ -479,10 +492,7 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
    reports into one HTML report with traces, the `playwright-report` artifact
    (`trace: on-first-retry`), and its summary page lists every failed and flaky
    test. CI retries a failed test once, so look there for tests that only passed
-   on the second try. For a few days from 2026-12-30 the WebKit projects keep the trace of
-   the failed first try instead (`webkitTrace` in `playwright.config.ts`).
-   A failed WebKit test also has the attachment `webkit-notes` (`e2e/lib/webkit-notes.ts`):
-   page loads, crashes, and whether the page still ran scripts and drew.
+   on the second try.
 
 A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
 browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary

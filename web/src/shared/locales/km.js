@@ -398,7 +398,7 @@ export default {
   'projectFiles.previewError': 'មិនអាចបើកឯកសារនេះបានទេ។ វាអាចត្រូវបានផ្លាស់ទី ឬលុបចេញ។',
   'projectFiles.deleted': 'ឯកសារនេះត្រូវបានលុប។ សូមពិនិត្យ diff ដើម្បីមើលអ្វីដែលត្រូវបានដកចេញ។',
   'projectFiles.large': 'មិនអាចមើលឯកសារដែលធំជាង 1 MiB ជាមុនបានទេ។',
-  'projectFiles.binary': 'ឯកសារនេះមិនមែនជាអត្ថបទ UTF-8 ទេ ហើយមិនអាចមើលជាមុនបានឡើយ។',
+  'projectFiles.binary': 'អាចបង្ហាញតែឯកសារអត្ថបទប៉ុណ្ណោះនៅទីនេះ។',
   'projectFiles.sensitive':
     'ឯកសារនេះអាចមានព័ត៌មានសម្ងាត់សម្រាប់ចូលប្រើ ដូច្នេះខ្លឹមសាររបស់វាមិនត្រូវបានបង្ហាញទេ។',
   'projectFiles.modified': 'បានកែប្រែ',
@@ -689,6 +689,7 @@ export default {
   'composer.pathCopied': 'បានចម្លងផ្លូវ',
   'composer.stopNoAnswer':
     'មិនទាន់មានការឆ្លើយតបចំពោះការបញ្ឈប់នៅឡើយទេ។ វាអាចនឹងមកដល់នៅពេលក្រោយ។ ការបិទផ្ទាំង pi-web ផ្សេងទៀតអាចជួយបាន។',
+  'composer.machineOffline': 'មិនបានផ្ញើទេ៖ {name} នៅក្រៅបណ្ដាញ។ អត្ថបទរបស់អ្នកនៅទីនេះដដែល។',
   'composer.draftWasBeingSent':
     'ការតភ្ជាប់បានដាច់ ខណៈពេលកំពុងផ្ញើសារនេះ។ សូមពិនិត្យមើលថាសារមិនបានទៅដល់ទេ មុនពេលអ្នកផ្ញើវាម្ដងទៀត។',
   'composer.draftImagesLost': 'រូបភាពដែលមិនអាចរក្សាទុកបាន៖ {count}។ សូមភ្ជាប់វាម្ដងទៀត។',
@@ -1259,6 +1260,8 @@ export default {
   'workspace.machineAdded': 'បានបន្ថែម {name}',
   'workspace.machineRemoved': 'បានដក {name} ចេញ',
   'workspace.updateAsked': 'បានស្នើសុំការធ្វើបច្ចុប្បន្នភាព {name}',
+  'workspace.autoUpdateOn': 'បានស្នើសុំឱ្យបើកការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
+  'workspace.autoUpdateOff': 'បានស្នើសុំឱ្យបិទការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 
@@ -1509,6 +1512,13 @@ export default {
     'មិនបានចាប់ផ្តើមទេ៖ pi-web នៅទីនោះមិនអាចរក្សាទុកកំណត់ត្រានៃការធ្វើបច្ចុប្បន្នភាពបានទេ។ ថាសរបស់វាអាចពេញ ឬមិនអាចសរសេរចូលថតរបស់វាបាន។ សូមពិនិត្យមើលនៅទីនោះ រួចព្យាយាមម្តងទៀត។',
   'service.updateRefused.other':
     'វាមិនអាចធ្វើបច្ចុប្បន្នភាពពីទីនេះបានទេ។ សូមដំណើរការ /pi-web update ក្នុង pi នៅលើម៉ាស៊ីននោះ។',
+  'service.themeHint': 'អនុវត្តនៅគ្រប់កម្មវិធីរុករកដែលអ្នកបានចូលគណនី។',
+  'service.userThemesHint':
+    'បន្ថែមរចនាប័ទ្មពណ៌ផ្ទាល់ខ្លួនរបស់អ្នក ដែលសរសេរជា CSS។ វាជារបស់គណនីអ្នក។',
+  'service.signedOut':
+    'មិនបានផ្ញើទេ៖ អ្នកបានចេញពីគណនីនៅទីនេះ។ អត្ថបទរបស់អ្នកនៅទីនេះដដែល។ សូមផ្ទុកទំព័រឡើងវិញដើម្បីចូលគណនី។',
+  'service.offlineMessage': 'សូមពិនិត្យថាវាបើក ភ្ជាប់អ៊ីនធឺណិត និងកំពុងដំណើរការ pi-web។',
+  'service.unknownMessage': 'វាប្រហែលជាត្រូវបានដកចេញពីគណនីរបស់អ្នក។',
   'service.confirmRemove': 'ដក {name} ចេញឬ?',
   'service.confirmRemoveMessage':
     'វានឹងត្រូវផ្តាច់ភ្លាមៗ ហើយទែមីណាល់ដែលបើកពីគេហទំព័រនេះនឹងបញ្ចប់។ pi-web សេសិន កាលវិភាគ និងការងារដែលកំពុងដំណើរការរបស់អ្នក នៅតែមាននៅលើ {name} ហើយបន្តដំណើរការនៅទីនោះ។ ដើម្បីប្រើវានៅទីនេះម្តងទៀត សូមបន្ថែមវាឡើងវិញ។',
@@ -1558,6 +1568,7 @@ export default {
   'machines.unknownMessage': 'វាប្រហែលជាត្រូវបានដកចេញពី pi-web នេះហើយ។',
   'machines.retry': 'ព្យាយាមម្តងទៀត',
   'machines.backToThis': 'ត្រឡប់ទៅម៉ាស៊ីននេះ',
+  'machines.openOther': 'បើក {name}',
   'machines.openSettings': 'បើកការកំណត់ម៉ាស៊ីន',
   'machines.updates': 'ការអាប់ដេត',
   'machines.updatesHint': 'ដំឡើង pi-web ជំនាន់ចុងក្រោយនៅលើម៉ាស៊ីនរបស់អ្នកពីទីនេះ។',
@@ -1625,8 +1636,56 @@ export default {
   'machines.updateResult.interrupted':
     'ការអាប់ដេតត្រូវបានរំខាន ដោយសារ pi-web នេះបានឈប់ដំណើរការ។ ពិនិត្យរកការអាប់ដេត ដើម្បីមើលជំនាន់ដែលនៅទីនោះ។',
   'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
+  'machines.updateResult.other_release':
+    'មិនបានធ្វើបច្ចុប្បន្នភាពទេ៖ npm នៅលើម៉ាស៊ីននោះផ្តល់កំណែចេញផ្សាយផ្សេងពីអ្វីដែលបានរំពឹងទុក។',
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ',
+  'autoUpdate.titleOn': 'ធ្វើបច្ចុប្បន្នភាព pi-web លើ {name} ដោយស្វ័យប្រវត្តិ',
+  'autoUpdate.hint':
+    'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
+  'autoUpdate.onFromHere': 'បានបើកនៅលើកុំព្យូទ័រនេះនៅ {when}។',
+  'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.offFromHere': 'បានបិទនៅលើកុំព្យូទ័រនេះនៅ {when}។',
+  'autoUpdate.offFromWebsite': 'បានបិទពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'មិនអាចប្រើបានលើ Windows ទេ ព្រោះនៅទីនោះ pi-web មិនអាចត្រឡប់ទៅកំណែមុនវិញបានទេ នៅពេលកំណែថ្មីមិនចាប់ផ្តើម។',
+  'autoUpdate.problem.noService':
+    'មិនអាចប្រើបានទេ ព្រោះ pi-web ត្រូវបានចាប់ផ្តើមដោយដៃលើកុំព្យូទ័រនេះ៖ គ្មានអ្វីនឹងចាប់ផ្តើមវាឡើងវិញក្រោយពេលធ្វើបច្ចុប្បន្នភាពទេ។ សូមដំណើរការ /pi-web install ក្នុង pi ដើម្បីរៀបចំវាជាសេវាកម្ម។',
+  'autoUpdate.problem.pinned':
+    'មិនអាចប្រើបានទេ ព្រោះការកំណត់របស់ pi រក្សា pi-web ឱ្យនៅកំណែតែមួយ។ សូមដំណើរការ /pi-web update ក្នុង pi លើកុំព្យូទ័រនេះម្តង ដើម្បីផ្លាស់ប្តូរវា។',
+  'autoUpdate.problem.npmCommand':
+    'មិនអាចប្រើបានទេ ព្រោះ pi ប្រើកម្មវិធីគ្រប់គ្រងកញ្ចប់ផ្សេងក្រៅពី npm លើកុំព្យូទ័រនេះ។',
+  'autoUpdate.problem.installedElsewhere':
+    'មិនអាចប្រើបានទេ ព្រោះ pi-web ស្ថិតក្នុងថតដាច់ដោយឡែករបស់វាលើកុំព្យូទ័រនេះ។ សូមធ្វើបច្ចុប្បន្នភាពវាតាមវិធីដែលវាត្រូវបានដំឡើង។',
+  'autoUpdate.problem.devBuild': 'មិនអាចប្រើបានសម្រាប់កំណែអភិវឌ្ឍន៍ទេ។',
+  'autoUpdate.problem.other':
+    'មិនអាចប្រើបានលើកុំព្យូទ័រនេះទេ។ សូមដំណើរការ /pi-web update ក្នុង pi ដើម្បីមើលមូលហេតុ។',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web បានធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web លើ {name} បានធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងទៅ {version}',
+  'autoUpdate.failedOn': 'pi-web លើ {name} មិនអាចធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងទៅ {version} បានទេ',
+  'autoUpdate.doneWhen': 'បានដំឡើងនៅ {when} ខណៈពេលគ្មានអ្វីកំពុងដំណើរការ។',
+  'autoUpdate.whatIsNew': 'មានអ្វីថ្មី',
+  'autoUpdate.failed': 'pi-web មិនអាចធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version} បានទេ',
+  'autoUpdate.tooSlow': 'ការទាញយកចំណាយពេលលើសពី 5 នាទី ហើយត្រូវបានបញ្ឈប់។',
+  'autoUpdate.blocked':
+    'ការធ្វើបច្ចុប្បន្នភាពមុនមិនទាន់ចប់ ឬបានបន្សល់ទុកឯកសារដែលត្រូវការឱ្យនរណាម្នាក់ពិនិត្យមើល។ សូមចាប់ផ្តើម pi-web ឡើងវិញ រួចធ្វើបច្ចុប្បន្នភាពវាដោយដៃ។',
+  'autoUpdate.neverQuiet':
+    'ក្នុងរយៈពេល 3 យប់ មានអ្វីមួយបានចាប់ផ្តើមដំណើរការលើកុំព្យូទ័រ មុនពេលបច្ចុប្បន្នភាពរួចរាល់។',
+  'autoUpdate.otherRelease':
+    'npm លើកុំព្យូទ័រនេះផ្តល់កំណែចេញផ្សេង ឧទាហរណ៍ ដោយសារការកំណត់ក្នុង .npmrc។',
+  'autoUpdate.triedAgain':
+    '{current} បន្តដំណើរការ។ កំណែចេញដដែលនេះត្រូវបានសាកល្បងយ៉ាងច្រើនបំផុត 3 យប់។',
+  'autoUpdate.notTriedAgain':
+    'កំណែចេញនេះនឹងមិនត្រូវបានសាកល្បងម្តងទៀតដោយស្វ័យប្រវត្តិទេ។ កំណែបន្ទាប់នឹងត្រូវបានសាកល្បង។',
+  'autoUpdate.ok': 'យល់ព្រម',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

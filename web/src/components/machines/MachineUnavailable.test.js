@@ -27,6 +27,46 @@ describe('MachineUnavailable', () => {
     expect(q('.btn-primary')).toBe(q(primary));
   });
 
+  describe('on the website', () => {
+    beforeEach(() =>
+      document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">'),
+    );
+    afterEach(() => document.head.querySelector('meta[name="pi-web-service"]').remove());
+    const show = (code) => {
+      render(MachineUnavailable, { code, onRetry: () => {} });
+      return q('[data-machine-unavailable]').textContent;
+    };
+
+    it('does not speak of Tailscale, nor of a machine of its own', () => {
+      setMachines([pirc], null);
+      const text = show('machine_offline');
+      expect(text).toContain('connected to the internet and running pi-web');
+      expect(text).not.toMatch(/Tailscale|this machine/);
+      expect(q('[data-machine-back]')).toBeNull();
+    });
+
+    it('does not offer one either before the list has loaded', () => {
+      resetMachines();
+      window.history.replaceState({}, '', '/m/pirc/');
+      show('machine_offline');
+      expect(q('[data-machine-back]')).toBeNull();
+    });
+
+    it('leads to another computer that is ready', () => {
+      const away = { ...pirc, id: 'away', name: 'Away', status: 'offline' };
+      setMachines([pirc, away, { ...pirc, id: 'studio', name: 'Studio' }], null);
+      show('machine_offline');
+      expect(q('[data-machine-back]').textContent).toBe('Open Studio');
+      expect(q('[data-machine-back]').getAttribute('href')).toBe('/m/studio/?newest');
+    });
+
+    it('leads to the settings from an unknown computer when there is no other', () => {
+      setMachines([], null);
+      expect(show('machine_unknown')).toContain('removed from your account');
+      expect(q('.btn-primary')).toBe(q('[data-machine-settings]'));
+    });
+  });
+
   it('shows that it is checking, without a second check at once', async () => {
     let finish;
     const onRetry = vi.fn(() => new Promise((resolve) => (finish = resolve)));

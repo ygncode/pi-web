@@ -406,7 +406,7 @@ export default {
   'projectFiles.deleted':
     'Na-delete ang file na ito. Suriin ang diff para makita kung ano ang inalis.',
   'projectFiles.large': 'Hindi maaaring i-preview ang mga file na lampas sa 1 MiB.',
-  'projectFiles.binary': 'Hindi UTF-8 text ang file na ito at hindi ito maaaring i-preview.',
+  'projectFiles.binary': 'Mga text file lang ang maaaring ipakita rito.',
   'projectFiles.sensitive':
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
   'projectFiles.modified': 'Binago',
@@ -706,6 +706,7 @@ export default {
   'composer.pathCopied': 'Nakopya ang path',
   'composer.stopNoAnswer':
     'Wala pang tugon sa Stop. Maaari pa rin itong dumating. Maaaring makatulong ang pagsasara ng ibang tab ng pi-web.',
+  'composer.machineOffline': 'Hindi naipadala: offline ang {name}. Narito pa rin ang teksto mo.',
   'composer.draftWasBeingSent':
     'Naputol ang koneksyon habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
@@ -1293,6 +1294,8 @@ export default {
   'workspace.machineAdded': 'Idinagdag ang {name}',
   'workspace.machineRemoved': 'Inalis ang {name}',
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
+  'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
+  'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 
@@ -1545,6 +1548,14 @@ export default {
     'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+  'service.themeHint': 'Nalalapat sa bawat browser kung saan ka naka-sign in.',
+  'service.userThemesHint':
+    'Magdagdag ng sarili mong mga color theme, na nakasulat sa CSS. Nakatali ang mga ito sa iyong account.',
+  'service.signedOut':
+    'Hindi naipadala: naka-sign out ka rito. Narito pa rin ang iyong text. I-reload ang page para mag-sign in.',
+  'service.offlineMessage':
+    'Tiyaking nakabukas ito, nakakonekta sa internet at pinapatakbo ang pi-web.',
+  'service.unknownMessage': 'Maaaring inalis na ito sa iyong account.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
@@ -1595,6 +1606,7 @@ export default {
   'machines.unknownMessage': 'Maaaring inalis na ito sa pi-web na ito.',
   'machines.retry': 'Subukan ulit',
   'machines.backToThis': 'Bumalik sa machine na ito',
+  'machines.openOther': 'Buksan ang {name}',
   'machines.openSettings': 'Buksan ang mga setting ng machine',
   'machines.updates': 'Mga update',
   'machines.updatesHint': 'I-install mula rito ang pinakabagong pi-web sa mga machine mo.',
@@ -1663,8 +1675,57 @@ export default {
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
+  'machines.updateResult.other_release':
+    'Hindi na-update: ibang release ang iniaalok ng npm sa machine na iyon kaysa sa inaasahan.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Awtomatikong mag-update',
+  'autoUpdate.titleOn': 'Awtomatikong i-update ang pi-web sa {name}',
+  'autoUpdate.hint':
+    'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
+  'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
+  'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
+  'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
+  'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
+  'autoUpdate.saveFailed': 'Hindi nabago: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Hindi available sa Windows, dahil hindi makakabalik ang pi-web sa dating bersyon doon kapag hindi nagsimula ang bagong bersyon.',
+  'autoUpdate.problem.noService':
+    'Hindi available, dahil mano-manong sinimulan ang pi-web sa computer na ito: walang magsisimula rito ulit pagkatapos ng update. Patakbuhin ang /pi-web install sa pi para i-set up ito bilang serbisyo.',
+  'autoUpdate.problem.pinned':
+    'Hindi available, dahil pinapanatili ng mga setting ng pi ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa computer na ito para baguhin iyon.',
+  'autoUpdate.problem.npmCommand':
+    'Hindi available, dahil ibang package manager at hindi npm ang ginagamit ng pi sa computer na ito.',
+  'autoUpdate.problem.installedElsewhere':
+    'Hindi available, dahil nasa sarili nitong folder ang pi-web sa computer na ito. I-update ito sa paraang ginamit sa pag-install nito.',
+  'autoUpdate.problem.devBuild': 'Hindi available para sa development build.',
+  'autoUpdate.problem.other':
+    'Hindi available sa computer na ito. Patakbuhin ang /pi-web update sa pi para makita kung bakit.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'Nag-update ang pi-web sa {version} nang kusa',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'Nag-update nang kusa ang pi-web sa {name} sa bersyong {version}',
+  'autoUpdate.failedOn':
+    'Hindi nakapag-update nang kusa ang pi-web sa {name} sa bersyong {version}',
+  'autoUpdate.doneWhen': 'Na-install noong {when}, habang walang tumatakbo.',
+  'autoUpdate.whatIsNew': 'Ano ang bago',
+  'autoUpdate.failed': 'Hindi na-update ng pi-web ang sarili nito sa {version}',
+  'autoUpdate.tooSlow': 'Tumagal nang mahigit 5 minuto ang pag-download kaya itinigil ito.',
+  'autoUpdate.blocked':
+    'Hindi pa tapos ang isang naunang update, o nag-iwan ito ng mga file na kailangang tingnan ng isang tao. I-restart ang pi-web, pagkatapos ay i-update ito nang mano-mano.',
+  'autoUpdate.neverQuiet':
+    'Sa 3 gabi, may nagsimulang tumakbo sa computer bago naging handa ang update.',
+  'autoUpdate.otherRelease':
+    'Ibang release ang iniaalok ng npm sa computer na ito, halimbawa dahil sa isang setting sa .npmrc.',
+  'autoUpdate.triedAgain':
+    'Patuloy na tumatakbo ang {current}. Hanggang 3 gabi lang sinusubukan ang parehong release.',
+  'autoUpdate.notTriedAgain':
+    'Hindi na awtomatikong susubukan ulit ang release na ito. Ang susunod ay susubukan.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

@@ -6,6 +6,7 @@
 package updater
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -40,6 +41,10 @@ type Info struct {
 	Changelog    string `json:"changelog"`
 	ChangelogURL string `json:"changelogUrl"`
 	CheckedAt    string `json:"checkedAt"`
+	// ReleasedAt is when npm got Latest, zero when it does not say. Withdrawn is
+	// whether it was deprecated there since. Both are for automatic updates only.
+	ReleasedAt time.Time `json:"-"`
+	Withdrawn  bool      `json:"-"`
 }
 
 // devVersionRe matches `git describe` development builds: a tag followed by a
@@ -57,7 +62,7 @@ type Checker struct {
 	client      *http.Client
 
 	mu           sync.RWMutex
-	latest       string
+	latest       release
 	changelog    string
 	changelogURL string
 	checkedAt    time.Time
@@ -98,7 +103,9 @@ func (c *Checker) Info() Info {
 func (c *Checker) snapshotLocked() Info {
 	info := Info{
 		Current:      c.current,
-		Latest:       c.latest,
+		Latest:       c.latest.version,
+		ReleasedAt:   c.latest.at,
+		Withdrawn:    c.latest.withdrawn,
 		Package:      c.packageName(),
 		IsDev:        c.isDev(),
 		Changelog:    c.changelog,
@@ -107,8 +114,8 @@ func (c *Checker) snapshotLocked() Info {
 	if !c.checkedAt.IsZero() {
 		info.CheckedAt = c.checkedAt.UTC().Format(time.RFC3339)
 	}
-	if !c.isDev() && c.latest != "" {
-		info.HasUpdate = compareSemver(c.latest, c.current) > 0
+	if !c.isDev() && c.latest.version != "" {
+		info.HasUpdate = compareSemver(c.latest.version, c.current) > 0
 	}
 	return info
 }
@@ -125,14 +132,14 @@ func (c *Checker) Check(ctx context.Context) (Info, error) {
 		return info, nil
 	}
 
-	latest, err := c.fetchLatestVersion(ctx)
+	latest, err := c.fetchLatest(ctx)
 	if err != nil {
 		return c.Info(), err
 	}
 
 	var changelog, changelogURL string
-	if compareSemver(latest, c.current) > 0 {
-		changelog, changelogURL = c.fetchChangelog(ctx, latest)
+	if compareSemver(latest.version, c.current) > 0 {
+		changelog, changelogURL = c.fetchChangelog(ctx, latest.version)
 	}
 
 	c.mu.Lock()
@@ -169,27 +176,38 @@ func (c *Checker) Start(ctx context.Context) {
 	}
 }
 
-// fetchLatestVersion reads the published version for the install channel from
+type release struct {
+	version   string
+	at        time.Time
+	withdrawn bool
+}
+
+// fetchLatest reads the published version for the install channel from
 // the npm registry packument (dist-tags), falling back to "latest".
-func (c *Checker) fetchLatestVersion(ctx context.Context) (string, error) {
+func (c *Checker) fetchLatest(ctx context.Context) (release, error) {
 	name := c.packageName()
 	body, err := c.get(ctx, c.npmURL+name, "")
 	if err != nil {
-		return "", err
+		return release{}, err
 	}
 	var doc struct {
 		DistTags map[string]string `json:"dist-tags"`
+		Time     map[string]string `json:"time"`
+		Versions map[string]struct {
+			// A text. npm takes the note away again by making it empty.
+			Deprecated any `json:"deprecated"`
+		} `json:"versions"`
 	}
 	if err := json.Unmarshal(body, &doc); err != nil {
-		return "", fmt.Errorf("parse npm packument: %w", err)
+		return release{}, fmt.Errorf("parse npm packument: %w", err)
 	}
-	if v := doc.DistTags[npmChannel]; v != "" {
-		return v, nil
+	version := cmp.Or(doc.DistTags[npmChannel], doc.DistTags["latest"])
+	if version == "" {
+		return release{}, fmt.Errorf("no published version found for %s", name)
 	}
-	if v := doc.DistTags["latest"]; v != "" {
-		return v, nil
-	}
-	return "", fmt.Errorf("no published version found for %s", name)
+	at, _ := time.Parse(time.RFC3339, doc.Time[version])
+	deprecated := doc.Versions[version].Deprecated
+	return release{version: version, at: at, withdrawn: deprecated != nil && deprecated != "" && deprecated != false}, nil
 }
 
 // fetchChangelog tries the version-specific GitHub release first, then the

@@ -407,7 +407,7 @@ export default {
   'projectFiles.deleted':
     'Diese Datei wurde gelöscht. Prüfe den Diff, um zu sehen, was entfernt wurde.',
   'projectFiles.large': 'Für Dateien über 1 MiB ist keine Vorschau möglich.',
-  'projectFiles.binary': 'Diese Datei ist kein UTF-8-Text, daher ist keine Vorschau möglich.',
+  'projectFiles.binary': 'Hier können nur Textdateien angezeigt werden.',
   'projectFiles.sensitive':
     'Diese Datei enthält möglicherweise Zugangsdaten, daher wird ihr Inhalt nicht angezeigt.',
   'projectFiles.modified': 'Geändert',
@@ -712,6 +712,7 @@ export default {
   'composer.pathCopied': 'Pfad kopiert',
   'composer.stopNoAnswer':
     'Noch keine Antwort auf „Stopp“. Sie kann noch eintreffen. Das Schließen anderer pi-web-Tabs kann helfen.',
+  'composer.machineOffline': 'Nicht gesendet: {name} ist offline. Ihr Text ist noch hier.',
   'composer.draftWasBeingSent':
     'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
@@ -1298,6 +1299,8 @@ export default {
   'workspace.machineAdded': '{name} wurde hinzugefügt',
   'workspace.machineRemoved': '{name} wurde entfernt',
   'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
+  'workspace.autoUpdateOn': 'Das Einschalten automatischer Updates von {name} wurde angefordert',
+  'workspace.autoUpdateOff': 'Das Ausschalten automatischer Updates von {name} wurde angefordert',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 
@@ -1551,6 +1554,14 @@ export default {
     'Nicht gestartet: pi-web konnte dort den Eintrag über das Update nicht speichern. Möglicherweise ist die Festplatte voll, oder in den Ordner von pi-web kann nicht geschrieben werden. Sieh dort nach und versuche es dann erneut.',
   'service.updateRefused.other':
     'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
+  'service.themeHint': 'Gilt in jedem Browser, in dem du angemeldet bist.',
+  'service.userThemesHint':
+    'Füge eigene, in CSS geschriebene Farbthemen hinzu. Sie gehören zu deinem Konto.',
+  'service.signedOut':
+    'Nicht gesendet: Du bist hier abgemeldet. Dein Text ist noch da. Lade die Seite neu, um dich anzumelden.',
+  'service.offlineMessage':
+    'Prüfen Sie, ob das Gerät eingeschaltet und mit dem Internet verbunden ist und pi-web darauf läuft.',
+  'service.unknownMessage': 'Möglicherweise wurde das Gerät aus Ihrem Konto entfernt.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
     'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
@@ -1601,6 +1612,7 @@ export default {
   'machines.unknownMessage': 'Möglicherweise wurde er aus diesem pi-web entfernt.',
   'machines.retry': 'Erneut versuchen',
   'machines.backToThis': 'Zurück zu diesem Rechner',
+  'machines.openOther': '{name} öffnen',
   'machines.openSettings': 'Rechnereinstellungen öffnen',
   'machines.updates': 'Updates',
   'machines.updatesHint':
@@ -1672,8 +1684,56 @@ export default {
     'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
   'machines.updateResult.not_started':
     'Nicht aktualisiert, weil ein vorheriger Rechner fehlgeschlagen ist.',
+  'machines.updateResult.other_release':
+    'Nicht aktualisiert: npm auf dem betreffenden Rechner bietet eine andere Version an als erwartet.',
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Automatisch aktualisieren',
+  'autoUpdate.titleOn': 'pi-web auf {name} automatisch aktualisieren',
+  'autoUpdate.hint':
+    'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
+  'autoUpdate.onFromHere': 'An diesem Computer eingeschaltet am {when}.',
+  'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
+  'autoUpdate.offFromHere': 'An diesem Computer ausgeschaltet am {when}.',
+  'autoUpdate.offFromWebsite': 'Über die Website ausgeschaltet am {when}.',
+  'autoUpdate.saveFailed': 'Nicht geändert: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Unter Windows nicht verfügbar, weil pi-web dort nicht zur vorherigen Version zurückkehren kann, wenn eine neue Version nicht startet.',
+  'autoUpdate.problem.noService':
+    'Nicht verfügbar, weil pi-web auf diesem Computer von Hand gestartet wurde: Nach einem Update würde es nicht wieder gestartet. Führe /pi-web install in pi aus, um es als Dienst einzurichten.',
+  'autoUpdate.problem.pinned':
+    'Nicht verfügbar, weil die Einstellungen von pi pi-web auf eine Version festlegen. Führe auf diesem Computer einmal /pi-web update in pi aus, um das zu ändern.',
+  'autoUpdate.problem.npmCommand':
+    'Nicht verfügbar, weil pi auf diesem Computer einen anderen Paketmanager als npm verwendet.',
+  'autoUpdate.problem.installedElsewhere':
+    'Nicht verfügbar, weil pi-web auf diesem Computer in einem eigenen Ordner liegt. Aktualisiere es auf dem Weg, auf dem es installiert wurde.',
+  'autoUpdate.problem.devBuild': 'Für einen Entwicklungs-Build nicht verfügbar.',
+  'autoUpdate.problem.other':
+    'Auf diesem Computer nicht verfügbar. Führe /pi-web update in pi aus, um den Grund zu sehen.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web hat sich auf {version} aktualisiert',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web auf {name} hat sich auf {version} aktualisiert',
+  'autoUpdate.failedOn': 'pi-web auf {name} konnte sich nicht auf {version} aktualisieren',
+  'autoUpdate.doneWhen': 'Installiert am {when}, während nichts lief.',
+  'autoUpdate.whatIsNew': 'Was ist neu',
+  'autoUpdate.failed': 'pi-web konnte sich nicht auf {version} aktualisieren',
+  'autoUpdate.tooSlow': 'Der Download dauerte länger als 5 Minuten und wurde abgebrochen.',
+  'autoUpdate.blocked':
+    'Ein früheres Update ist nicht abgeschlossen oder hat Dateien hinterlassen, die sich jemand ansehen muss. Starte pi-web neu und aktualisiere es dann von Hand.',
+  'autoUpdate.neverQuiet':
+    'In 3 Nächten wurde auf dem Computer etwas gestartet, bevor das Update bereit war.',
+  'autoUpdate.otherRelease':
+    'npm bietet auf diesem Computer eine andere Version an, zum Beispiel wegen einer Einstellung in .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} läuft weiter. Dieselbe Version wird in höchstens 3 Nächten versucht.',
+  'autoUpdate.notTriedAgain':
+    'Diese Version wird nicht noch einmal automatisch versucht, die nächste schon.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

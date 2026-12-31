@@ -395,7 +395,7 @@ export default {
   'projectFiles.previewError': 'ບໍ່ສາມາດເປີດໄຟລ໌ນີ້ໄດ້. ມັນອາດຖືກຍ້າຍ ຫຼື ຖືກລຶບອອກແລ້ວ.',
   'projectFiles.deleted': 'ໄຟລ໌ນີ້ຖືກລຶບແລ້ວ. ກວດເບິ່ງ diff ເພື່ອເບິ່ງສິ່ງທີ່ຖືກລຶບອອກ.',
   'projectFiles.large': 'ບໍ່ສາມາດສະແດງຕົວຢ່າງໄຟລ໌ທີ່ໃຫຍ່ກວ່າ 1 MiB ໄດ້.',
-  'projectFiles.binary': 'ໄຟລ໌ນີ້ບໍ່ແມ່ນຂໍ້ຄວາມ UTF-8 ແລະ ບໍ່ສາມາດສະແດງຕົວຢ່າງໄດ້.',
+  'projectFiles.binary': 'ສາມາດສະແດງໄດ້ສະເພາະໄຟລ໌ຂໍ້ຄວາມຢູ່ບ່ອນນີ້.',
   'projectFiles.sensitive': 'ໄຟລ໌ນີ້ອາດມີຂໍ້ມູນຢືນຢັນຕົວຕົນ, ສະນັ້ນຈຶ່ງບໍ່ສະແດງເນື້ອຫາຂອງມັນ.',
   'projectFiles.modified': 'ແກ້ໄຂແລ້ວ',
   'projectFiles.conflict': 'ຂໍ້ຂັດແຍ່ງ',
@@ -682,6 +682,7 @@ export default {
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
   'composer.stopNoAnswer':
     'ຍັງບໍ່ມີການຕອບຮັບຄຳສັ່ງຢຸດ. ມັນອາດຈະຍັງມາຮອດ. ການປິດແຖບ pi-web ອື່ນໆອາດຊ່ວຍໄດ້.',
+  'composer.machineOffline': 'ບໍ່ໄດ້ສົ່ງ: {name} ອອບລາຍຢູ່. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້.',
   'composer.draftWasBeingSent':
     'ການເຊື່ອມຕໍ່ຂາດໄປໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງໄປບໍ່ຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
   'composer.draftImagesLost':
@@ -1248,6 +1249,8 @@ export default {
   'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
   'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
   'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
+  'workspace.autoUpdateOn': 'ມີການຮ້ອງຂໍໃຫ້ເປີດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
+  'workspace.autoUpdateOff': 'ມີການຮ້ອງຂໍໃຫ້ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 
@@ -1493,6 +1496,12 @@ export default {
     'ບໍ່ໄດ້ເລີ່ມ: pi-web ໃນເຄື່ອງນັ້ນບໍ່ສາມາດບັນທຶກຂໍ້ມູນຂອງການອັບເດດໄດ້. ດິສກ໌ຂອງມັນອາດຈະເຕັມ, ຫຼື ບໍ່ສາມາດຂຽນໃສ່ໂຟນເດີຂອງມັນໄດ້. ໃຫ້ກວດເບິ່ງໃນເຄື່ອງນັ້ນ, ແລ້ວລອງໃໝ່ອີກຄັ້ງ.',
   'service.updateRefused.other':
     'ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ສັ່ງ /pi-web update ໃນ pi ຂອງເຄື່ອງນັ້ນ.',
+  'service.themeHint': 'ນຳໃຊ້ກັບທຸກບຣາວເຊີທີ່ທ່ານເຂົ້າສູ່ລະບົບຢູ່.',
+  'service.userThemesHint': 'ເພີ່ມຊຸດຮູບແບບສີຂອງທ່ານເອງ ທີ່ຂຽນດ້ວຍ CSS. ພວກມັນເປັນຂອງບັນຊີທ່ານ.',
+  'service.signedOut':
+    'ບໍ່ໄດ້ສົ່ງ: ທ່ານອອກຈາກລະບົບຢູ່ບ່ອນນີ້ແລ້ວ. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້. ໂຫຼດໜ້ານີ້ຄືນໃໝ່ເພື່ອເຂົ້າສູ່ລະບົບ.',
+  'service.offlineMessage': 'ກວດເບິ່ງວ່າມັນເປີດຢູ່, ເຊື່ອມຕໍ່ອິນເຕີເນັດ ແລະ ກຳລັງແລ່ນ pi-web.',
+  'service.unknownMessage': 'ມັນອາດຖືກລຶບອອກຈາກບັນຊີຂອງທ່ານແລ້ວ.',
   'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',
   'service.confirmRemoveMessage':
     'ເຄື່ອງຈະຖືກຕັດການເຊື່ອມຕໍ່ທັນທີ ແລະ ເທີມິນັນທີ່ເປີດຈາກເວັບໄຊນີ້ຈະສິ້ນສຸດລົງ. pi-web, ເຊດຊັນ, ກຳນົດເວລາ ແລະ ວຽກທີ່ກຳລັງເຮັດຢູ່ຂອງທ່ານ ຍັງຄົງຢູ່ໃນ {name} ແລະ ດຳເນີນຕໍ່ໄປຢູ່ທີ່ນັ້ນ. ເພື່ອໃຊ້ເຄື່ອງນີ້ຢູ່ນີ້ອີກ, ໃຫ້ເພີ່ມມັນຄືນໃໝ່.',
@@ -1542,6 +1551,7 @@ export default {
   'machines.unknownMessage': 'ມັນອາດຖືກເອົາອອກຈາກ pi-web ນີ້ແລ້ວ.',
   'machines.retry': 'ລອງໃໝ່',
   'machines.backToThis': 'ກັບໄປເຄື່ອງນີ້',
+  'machines.openOther': 'ເປີດ {name}',
   'machines.openSettings': 'ເປີດການຕັ້ງຄ່າເຄື່ອງ',
   'machines.updates': 'ການອັບເດດ',
   'machines.updatesHint': 'ຕິດຕັ້ງ pi-web ລຸ້ນຫຼ້າສຸດໃນເຄື່ອງຂອງທ່ານຈາກບ່ອນນີ້.',
@@ -1607,7 +1617,51 @@ export default {
   'machines.updateResult.interrupted':
     'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
+  'machines.updateResult.other_release':
+    'ບໍ່ໄດ້ອັບເດດ: npm ໃນເຄື່ອງນັ້ນສະເໜີລຸ້ນອື່ນທີ່ບໍ່ກົງກັບທີ່ຄາດໄວ້.',
   'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'ອັບເດດອັດຕະໂນມັດ',
+  'autoUpdate.titleOn': 'ອັບເດດ pi-web ໃນ {name} ອັດຕະໂນມັດ',
+  'autoUpdate.hint':
+    'ລະຫວ່າງ {from} ຫາ {until} ໃນຕອນກາງຄືນ, ຖ້າຄອມພິວເຕີນີ້ເປີດຢູ່ ແລະ ບໍ່ມີຫຍັງເຮັດວຽກຢູ່ໃນເຄື່ອງເປັນເວລາ {minutes} ນາທີ. ລຸ້ນໃໝ່ຈະລໍຖ້າ {hours} ຊົ່ວໂມງກ່ອນ.',
+  'autoUpdate.onFromHere': 'ເປີດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.onFromWebsite': 'ເປີດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.offFromHere': 'ປິດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.offFromWebsite': 'ປິດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.saveFailed': 'ບໍ່ໄດ້ປ່ຽນ: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'ໃຊ້ບໍ່ໄດ້ໃນ Windows ເພາະ pi-web ບໍ່ສາມາດກັບໄປໃຊ້ລຸ້ນເກົ່າໄດ້ເມື່ອລຸ້ນໃໝ່ບໍ່ເລີ່ມເຮັດວຽກ.',
+  'autoUpdate.problem.noService':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi-web ຖືກເປີດດ້ວຍມືໃນຄອມພິວເຕີນີ້: ຈະບໍ່ມີຫຍັງເປີດມັນຄືນຫຼັງການອັບເດດ. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web install ໃນ pi ເພື່ອຕັ້ງຄ່າໃຫ້ເປັນບໍລິການ.',
+  'autoUpdate.problem.pinned':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະການຕັ້ງຄ່າຂອງ pi ກຳນົດໃຫ້ pi-web ຢູ່ລຸ້ນດຽວ. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web update ໃນ pi ໃນຄອມພິວເຕີນີ້ໜຶ່ງຄັ້ງເພື່ອປ່ຽນ.',
+  'autoUpdate.problem.npmCommand':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi ໃຊ້ຕົວຈັດການແພັກເກດອື່ນທີ່ບໍ່ແມ່ນ npm ໃນຄອມພິວເຕີນີ້.',
+  'autoUpdate.problem.installedElsewhere':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi-web ຢູ່ໃນໂຟນເດີແຍກຂອງມັນເອງໃນຄອມພິວເຕີນີ້. ໃຫ້ອັບເດດດ້ວຍວິທີດຽວກັບທີ່ຕິດຕັ້ງ.',
+  'autoUpdate.problem.devBuild': 'ໃຊ້ບໍ່ໄດ້ກັບລຸ້ນສຳລັບການພັດທະນາ.',
+  'autoUpdate.problem.other':
+    'ໃຊ້ບໍ່ໄດ້ໃນຄອມພິວເຕີນີ້. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web update ໃນ pi ເພື່ອເບິ່ງສາເຫດ.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web ອັບເດດຕົວເອງເປັນ {version} ແລ້ວ',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web ໃນ {name} ໄດ້ອັບເດດຕົວເອງເປັນ {version} ແລ້ວ',
+  'autoUpdate.failedOn': 'pi-web ໃນ {name} ບໍ່ສາມາດອັບເດດຕົວເອງເປັນ {version} ໄດ້',
+  'autoUpdate.doneWhen': 'ຕິດຕັ້ງເມື່ອ {when} ໃນຂະນະທີ່ບໍ່ມີຫຍັງເຮັດວຽກຢູ່.',
+  'autoUpdate.whatIsNew': 'ມີຫຍັງໃໝ່',
+  'autoUpdate.failed': 'pi-web ບໍ່ສາມາດອັບເດດຕົວເອງເປັນ {version} ໄດ້',
+  'autoUpdate.tooSlow': 'ການດາວໂຫຼດໃຊ້ເວລາເກີນ 5 ນາທີ ແລະ ຖືກຢຸດແລ້ວ.',
+  'autoUpdate.blocked':
+    'ການອັບເດດກ່ອນໜ້ານີ້ຍັງບໍ່ສຳເລັດ ຫຼື ປະໄຟລ໌ໄວ້ທີ່ຕ້ອງມີຄົນກວດເບິ່ງ. ໃຫ້ຣີສະຕາດ pi-web ແລ້ວອັບເດດດ້ວຍມື.',
+  'autoUpdate.neverQuiet': 'ໃນ 3 ຄືນ, ມີບາງຢ່າງເລີ່ມເຮັດວຽກໃນຄອມພິວເຕີກ່ອນທີ່ການອັບເດດຈະພ້ອມ.',
+  'autoUpdate.otherRelease': 'npm ໃນຄອມພິວເຕີນີ້ສະເໜີລຸ້ນອື່ນ, ຕົວຢ່າງ ຍ້ອນການຕັ້ງຄ່າໃນ .npmrc.',
+  'autoUpdate.triedAgain': '{current} ຍັງເຮັດວຽກຕໍ່ໄປ. ລຸ້ນດຽວກັນຈະຖືກລອງບໍ່ເກີນ 3 ຄືນ.',
+  'autoUpdate.notTriedAgain': 'ລຸ້ນນີ້ຈະບໍ່ຖືກລອງອັດຕະໂນມັດອີກ. ລຸ້ນຕໍ່ໄປຈະຖືກລອງ.',
+  'autoUpdate.ok': 'ຕົກລົງ',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
