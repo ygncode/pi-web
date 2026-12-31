@@ -38,7 +38,9 @@ type autoUpdateBox struct {
 	running  []string
 	jobs     int
 	problem  string
-	installs []string // the versions that were asked for
+	installs []string      // the versions that were asked for
+	before   time.Time     // what they need has to be older than this
+	npmClock time.Duration // ahead of the clock here
 	// install is what the app does after the server agreed.
 	install    func(ctx context.Context) error
 	onInstall  func()
@@ -59,18 +61,18 @@ func newAutoUpdateBox(t *testing.T) *autoUpdateBox {
 		d.CanInstallWatched = func() bool { return true }
 		d.WatchedUpdateProblem = func() string { box.mu.Lock(); defer box.mu.Unlock(); return box.problem }
 		d.ChatSender = autoSender{&fakeSender{}, box}
-		d.InstallWatched = func(ctx context.Context, only string, agreed func(string) error) error {
+		d.InstallWatched = func(ctx context.Context, only SettledRelease, agreed func(string) error) error {
 			box.mu.Lock()
-			box.installs = append(box.installs, only)
+			box.installs, box.before = append(box.installs, only.Version), only.Before
 			offered, hook, install := cmp.Or(box.offered, box.latest), box.onInstall, box.install
 			box.mu.Unlock()
-			if offered != only {
+			if offered != only.Version {
 				return ErrOtherRelease
 			}
 			if hook != nil {
 				hook()
 			}
-			if err := agreed(only); err != nil {
+			if err := agreed(only.Version); err != nil {
 				return err
 			}
 			return install(ctx)
@@ -107,7 +109,7 @@ func (b *autoUpdateBox) RoundTrip(r *http.Request) (*http.Response, error) {
 		body = fmt.Sprintf(`{"dist-tags":{"beta":%q},"time":{%q:%q},"versions":{%q:{"deprecated":%q}}}`,
 			b.latest, b.latest, b.released.UTC().Format("2006-01-02T15:04:05.000Z"), b.latest, b.note)
 	}
-	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+	return &http.Response{StatusCode: 200, Header: http.Header{"Date": {b.at.Add(b.npmClock).UTC().Format(http.TimeFormat)}}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
 }
 
 func (b *autoUpdateBox) set(change func()) {
@@ -188,6 +190,9 @@ func TestAutoUpdateIsOffUntilSomebodySwitchesItOn(t *testing.T) {
 	if got := box.asked(); len(got) != 1 || got[0] != newRelease {
 		t.Errorf("asked for %v", got)
 	}
+	if !box.before.Equal(quietNight.Add(-12 * time.Hour)) {
+		t.Errorf("what it needs may be from %v", box.before)
+	}
 }
 
 func TestAutoUpdateFileThatIsDamagedMeansOff(t *testing.T) {
@@ -214,15 +219,21 @@ func TestAutoUpdateWaitsForTheRightMoment(t *testing.T) {
 		change func(t *testing.T, box *autoUpdateBox)
 		want   bool
 	}{
-		"at 02:00":                     {clock(2, 0), true},
-		"at 04:44":                     {clock(4, 44), true},
-		"at 01:59":                     {clock(1, 59), false},
-		"at 04:45":                     {clock(4, 45), false},
-		"in the afternoon":             {clock(15, 0), false},
-		"a release of 11 hours":        {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-11*time.Hour - 59*time.Minute) }, false},
-		"a release of 12 hours":        {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-12 * time.Hour) }, true},
-		"a release from tomorrow":      {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(24 * time.Hour) }, false},
-		"a release without a time":     {func(_ *testing.T, box *autoUpdateBox) { box.released = time.Time{} }, false},
+		"at 02:00":                 {clock(2, 0), true},
+		"at 04:44":                 {clock(4, 44), true},
+		"at 01:59":                 {clock(1, 59), false},
+		"at 04:45":                 {clock(4, 45), false},
+		"in the afternoon":         {clock(15, 0), false},
+		"a release of 11 hours":    {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-11*time.Hour - 59*time.Minute) }, false},
+		"a release of 12 hours":    {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-12 * time.Hour) }, true},
+		"a release from tomorrow":  {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(24 * time.Hour) }, false},
+		"a release without a time": {func(_ *testing.T, box *autoUpdateBox) { box.released = time.Time{} }, false},
+		"a clock here that is a day ahead": {func(_ *testing.T, box *autoUpdateBox) {
+			box.npmClock, box.released = -24*time.Hour, box.at.Add(-25*time.Hour)
+		}, false},
+		"a clock here that is a day behind": {func(_ *testing.T, box *autoUpdateBox) {
+			box.npmClock, box.released = 24*time.Hour, box.at.Add(11*time.Hour)
+		}, true},
 		"a withdrawn release":          {func(_ *testing.T, box *autoUpdateBox) { box.note = "broken, do not use" }, false},
 		"the tag back to this version": {func(_ *testing.T, box *autoUpdateBox) { box.latest = oldRelease }, false},
 		"the tag back to an older one": {func(_ *testing.T, box *autoUpdateBox) { box.latest = "0.0.1-beta.1" }, false},
@@ -353,7 +364,7 @@ func TestAutoUpdateInstallsOnlyTheReleaseItLookedAt(t *testing.T) {
 	box.switchOn(t)
 	box.set(func() { box.at = quietNight })
 	// npm gets a newer one between the look and the download.
-	box.updateByItself(t.Context(), "0.0.1-beta.98")
+	box.updateByItself(t.Context(), SettledRelease{Version: "0.0.1-beta.98"})
 	if got := box.asked(); len(got) != 0 {
 		t.Errorf("it asked for %v", got)
 	}
@@ -440,6 +451,17 @@ func TestAutoUpdateLooksAtNpmAgainAfterTheDownload(t *testing.T) {
 				t.Errorf("installs %v, restarting %v, notice %v", box.asked(), box.isRestarting(), box.notice(t))
 			}
 		})
+	}
+}
+
+func TestAutoUpdateNeverTakesTheWayWithoutTheChecks(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.switchOn(t)
+	box.canInstallWatched = func() bool { return false }
+	box.look(t) // RunInstall of the box fails the test
+	run := box.machineUpdate.snapshot()
+	if run == nil || !run.Automatic || run.Machines[0].Result != resultUnsupported || run.Machines[0].Installed || len(box.asked()) != 0 {
+		t.Errorf("%+v", run)
 	}
 }
 

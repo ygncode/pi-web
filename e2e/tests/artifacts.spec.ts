@@ -208,7 +208,6 @@ async function runHtmlPreview(page: import("@playwright/test").Page, id: string)
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
   await openArtifactsTab(page);
   await page.locator(".artifact-list-item", { hasText: "page.html" }).click();
-  await page.locator('.artifact-action[data-action="toggle-preview"]').click();
   return page.frameLocator("iframe.artifact-preview");
 }
 
@@ -280,6 +279,7 @@ test.describe("artifacts panel", () => {
     await expect(page.locator(".artifact-source")).toContainText("package widget");
 
     await page.locator(".artifact-list-item .artifact-badge").click();
+    await page.locator('.artifact-action[data-action="toggle-preview"]').click();
     await expect(page.locator(".artifact-source")).toContainText('class="hero"');
   });
 
@@ -294,13 +294,11 @@ test.describe("artifacts panel", () => {
     await openArtifactsTab(page);
 
     // The previewable artifact is the html block (it carries the badge).
-    await page.locator(".artifact-list-item .artifact-badge").click();
+    // It is the first in the list, but runs only once the user picks it.
     const runBtn = page.locator('.artifact-action[data-action="toggle-preview"]');
     await expect(runBtn).toHaveText("Run preview");
-    // Click-to-run: nothing executes until the user opts in.
     await expect(page.locator("iframe.artifact-preview")).toHaveCount(0);
-
-    await runBtn.click();
+    await page.locator(".artifact-list-item .artifact-badge").click();
 
     const frame = page.locator("iframe.artifact-preview");
     await expect(frame).toBeVisible();
@@ -381,9 +379,7 @@ test.describe("artifacts panel", () => {
 
     await page.locator(".artifact-list-item", { hasText: "notes.md" }).click();
     const previewBtn = page.locator('.artifact-action[data-action="toggle-preview"]');
-    await expect(previewBtn).toHaveText("Preview");
-
-    await previewBtn.click();
+    await expect(previewBtn).toHaveText("Show source");
 
     // Rendered markdown, no iframe.
     await expect(page.locator(".artifact-markdown h1")).toHaveText("Heading");

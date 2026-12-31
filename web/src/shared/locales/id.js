@@ -1070,6 +1070,23 @@ export default {
   'btw.emptyHasSession': 'Belum ada pesan — sapa dulu.',
   'btw.emptyNoSession': 'Ketik pesan untuk memulai obrolan btw, atau tekan "baru".',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Perbesar {name}',
+  'files.picture': 'Gambar {number}',
+  'files.viewer': 'Gambar yang diperbesar',
+  'files.position': '{number} dari {count}',
+  'files.previous': 'Gambar sebelumnya',
+  'files.next': 'Gambar berikutnya',
+  'files.webPage': 'Halaman web',
+  'files.document': 'Dokumen',
+  'files.showMore': 'Tampilkan {count} lagi',
+  'files.loading': 'Memuat…',
+  'files.missing': '{name} sudah tidak ada lagi',
+  'files.large': '{name} terlalu besar untuk ditampilkan di sini',
+  'files.sensitive': '{name} tidak ditampilkan karena mungkin berisi data login',
+  'files.failed': '{name} tidak dapat ditampilkan di browser ini',
+  'files.unavailable': '{name} tidak dapat ditampilkan saat ini',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Salin',
   'artifact.copySource': 'Salin sumber',
@@ -1077,6 +1094,10 @@ export default {
   'artifact.preview': 'Pratinjau',
   'artifact.runPreview': 'Jalankan pratinjau',
   'artifact.showSource': 'Tampilkan sumber',
+  'artifact.reload': 'Muat ulang file',
+  'artifact.pageEnded':
+    'Halaman ini ditutup setelah beberapa waktu dan tidak dapat lagi memuat file-filenya.',
+  'artifact.openAgain': 'Buka lagi',
   'artifact.emptyHidden':
     '{count} {noun} disembunyikan oleh filter Anda — sesuaikan di <a href="/settings">Pengaturan</a>.',
   'artifact.emptyNone': 'Belum ada artefak di sesi ini.',
@@ -1099,13 +1120,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>Artefak</strong> adalah file yang ditulis agen dan blok kode besar yang dibagikannya, ditarik keluar dari percakapan agar Anda dapat menemukan, membaca, menyalin, atau mengunduhnya di satu tempat.',
+    '<strong>Artefak</strong> adalah file yang ditulis atau disebutkan oleh agen serta blok kode lebih besar yang dibagikannya, diambil dari percakapan agar Anda dapat menemukan, membaca, menyalin, atau mengunduhnya di satu tempat.',
   'artifactHelp.viewing':
-    '<strong>Melihat.</strong> Pilih salah satu dari daftar untuk melihat sumbernya. File HTML, SVG, dan Markdown juga memiliki tombol <em>Pratinjau</em> — HTML/SVG berjalan di sandbox aman, Markdown ditampilkan sebagai teks berformat.',
+    '<strong>Melihat.</strong> Pilih salah satu dari daftar, atau tekan file di chat. File HTML, SVG, dan Markdown terbuka sebagai pratinjau, dan Anda dapat beralih ke sumbernya. Halaman web berjalan dengan file-file di sebelahnya, terpisah dari pi-web.',
   'artifactHelp.annotating':
     '<strong>Anotasi.</strong> Pilih teks di sumber artefak untuk meninggalkan catatan. Catatan Anda terkumpul di tab <em>Anotasi</em>, tempat Anda dapat kembali ke catatan tersebut atau mengirimnya ke agen.',
   'artifactHelp.upToDate':
-    '<strong>Tetap terkini.</strong> File yang <em>ditulis</em> atau <em>diedit</em> agen diperbarui otomatis, dan penggantian nama atau penghapusan sederhana (<code>mv</code>, <code>git mv</code>, <code>rm</code>) juga dilacak. Namun perubahan melalui perintah shell lain — seperti <code>sed</code> atau pengalihan keluaran — tidak dapat diikuti dari percakapan, jadi sesekali artefak mungkin menampilkan versi lama. Jika ragu, periksa file di disk.',
+    '<strong>Selalu terbaru.</strong> File yang <em>ditulis</em> atau <em>diedit</em> agen diperbarui secara otomatis, dan penggantian nama atau penghapusan sederhana (<code>mv</code>, <code>git mv</code>, <code>rm</code>) juga dilacak. File HTML, SVG, dan Markdown dibaca dari disk, sehingga menampilkan isi yang ada di sana saat ini. Untuk file lain, Anda melihat apa yang tercatat dalam percakapan: perubahan oleh perintah shell lain — seperti <code>sed</code> atau pengalihan output — tidak terlihat di sana.',
   'artifactHelp.note':
     'Artefak hanya bagian dari tampilan langsung dan tidak disertakan dalam snapshot yang diekspor.',
 

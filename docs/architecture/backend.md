@@ -397,6 +397,8 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
 | `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
+| `/api/shown-files`, `/api/shown-file`, `/api/page-file` | GET | `handleShownFileInfo`, `handleShownFile`, `handlePageFile` | Files that a session names, anywhere on the computer. See [chat-files.md](../sequence-flows/chat-files.md#server) |
+| `/api/page-preview`, `/page/<key>/…` | POST, GET | `handleOpenPagePreview`, `handlePagePreview` | An HTML file as a page in an origin of its own. `/page/` is without auth: the key is the permission. See [chat-files.md](../sequence-flows/chat-files.md#html-pages) |
 | `/api/archive` | GET/POST | `handleApiArchive` / `handleUpdateArchive` | List archived sessions grouped by project; `{action: archive\|unarchive\|delete, id \| project, archived}` moves session files between `<agentDir>/sessions` and `<agentDir>/archives` (same project-dir layout) or deletes them permanently. Running sessions are refused (409); an existing destination is never overwritten. A project action tries every session and answers `{ok, count, failed: [{id, error}]}`; it is an error only when nothing changed. Delete also drops the session's chat queue, annotations, review comments and btw row; archive keeps them |
 | `/api/terminals`, `/api/terminals/socket` | GET/POST/DELETE | `handleTerminals`, `handleTerminalSocket` | Shells in the browser; 403 while turned off. See [terminal.md](terminal.md) |
 | `/api/sounds` | GET | `handleApiSounds` | List available notification sounds |
@@ -545,7 +547,8 @@ without a token. It is the only place that decides this, and
 - What only a page uses can ask for more with `auth.FromOwnPage`, as the
   [terminal](terminal.md#security) does.
 - Without `Wrap`: icons, manifest, service worker, `/static/`, `/sounds/`, the themes
-  and `/artifact-preview`. They hold nothing private and change nothing. Previews of
+  and `/artifact-preview`. They hold nothing private and change nothing. `/page/` is without
+  it too, because its pages have no cookie: the key in the address is the permission. Previews of
   apps listen on ports of their own and have their own check (`internal/preview/proxy.go`).
 
 **Names (DNS rebinding).** A website can point its own name at this computer, and then

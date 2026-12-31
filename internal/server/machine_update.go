@@ -99,6 +99,8 @@ type machineUpdateStatus struct {
 	KeepJobs bool `json:"keepJobs,omitempty"`
 	// Only is the one release that may be installed. Empty: the newest.
 	Only string `json:"only,omitempty"`
+	// Before belongs to Only, see SettledRelease.
+	Before time.Time `json:"before,omitzero"`
 }
 
 // machineUpdateState holds the current or last run.
@@ -720,7 +722,7 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 	s.updateMu.Lock()
 	defer s.updateMu.Unlock()
 	refused := ""
-	err := s.installWatched(ctx, status.Only, func(version string) error {
+	err := s.installWatched(ctx, SettledRelease{status.Only, status.Before}, func(version string) error {
 		// npm can have a newer one by now than the check found.
 		status.To = version
 		if (run.Website || run.Automatic) && s.wasRefusedSince(version, time.Time{}) {

@@ -34,6 +34,7 @@
   import { ExtensionStatusStore } from './chat/extension-status-store.svelte.js';
   import { CompactionState } from './chat/compaction-state.svelte.js';
   import { createQueueApi } from './chat/queue-api.js';
+  import { listWithoutKept } from './chat/stopped-copies.js';
 
   let {
     sessionId = '',
@@ -73,7 +74,15 @@
         })
       : null,
   );
-  const queueStore = new QueueStore({ api: queueApi });
+  const queueStore = untrack(
+    () =>
+      new QueueStore({
+        api: queueApi && {
+          ...queueApi,
+          list: () => listWithoutKept({ machineId, sessionId }, sessionId, queueApi),
+        },
+      }),
+  );
   const extensionStatusStore = new ExtensionStatusStore({
     sessionId: untrack(() => sessionId),
     machineId,

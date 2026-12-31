@@ -1085,6 +1085,24 @@ export default {
   'btw.emptyHasSession': 'Wala pang mensahe — kumusta muna.',
   'btw.emptyNoSession': 'Mag-type ng mensahe para magsimula ng btw chat, o pindutin ang "bago".',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Palakihin ang {name}',
+  'files.picture': 'Larawan {number}',
+  'files.viewer': 'Pinalaking larawan',
+  'files.position': '{number} ng {count}',
+  'files.previous': 'Nakaraang larawan',
+  'files.next': 'Susunod na larawan',
+  'files.webPage': 'Pahina sa web',
+  'files.document': 'Dokumento',
+  'files.showMore': 'Magpakita ng {count} pa',
+  'files.loading': 'Naglo-load…',
+  'files.missing': 'Wala na roon ang {name}',
+  'files.large': 'Masyadong malaki ang {name} para ipakita rito',
+  'files.sensitive':
+    'Hindi ipinapakita ang {name} dahil maaaring naglalaman ito ng data sa pag-sign in',
+  'files.failed': 'Hindi maipapakita ang {name} sa browser na ito',
+  'files.unavailable': 'Hindi maipapakita ang {name} ngayon',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Kopyahin',
   'artifact.copySource': 'Kopyahin ang source',
@@ -1092,6 +1110,10 @@ export default {
   'artifact.preview': 'Preview',
   'artifact.runPreview': 'Patakbuhin ang preview',
   'artifact.showSource': 'Ipakita ang source',
+  'artifact.reload': 'I-load muli ang file',
+  'artifact.pageEnded':
+    'Isinara ang page na ito pagkalipas ng ilang panahon at hindi na nito mai-load ang mga file nito.',
+  'artifact.openAgain': 'Buksan muli',
   'artifact.emptyHidden':
     '{count} {noun} ang itinago ng iyong filter — ayusin sa <a href="/settings">Settings</a>.',
   'artifact.emptyNone': 'Wala pang artifact sa session na ito.',
@@ -1114,13 +1136,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    'Ang <strong>mga artifact</strong> ay ang mga file na isinulat ng agent at ang mas malalaking code block na ibinahagi nito, kinuha mula sa usapan para mahanap, mabasa, makopya, o ma-download mo ang mga ito sa isang lugar.',
+    'Ang mga <strong>artifact</strong> ay ang mga file na isinulat o binanggit ng agent at ang mas malalaking code block na ibinahagi nito, na kinuha mula sa usapan para mahanap, mabasa, makopya, o ma-download mo ang mga ito sa iisang lugar.',
   'artifactHelp.viewing':
-    '<strong>Pagtingin.</strong> Pumili ng isa mula sa listahan para makita ang source nito. Ang mga HTML, SVG, at Markdown na file ay may toggle ding <em>Preview</em> — tumatakbo ang HTML/SVG sa secure na sandbox, at ang Markdown ay nire-render bilang naka-format na teksto.',
+    '<strong>Pagtingin.</strong> Pumili ng isa mula sa listahan, o pindutin ang isang file sa chat. Bumubukas bilang preview ang mga HTML, SVG, at Markdown file, at maaari kang lumipat sa source. Tumatakbo ang isang web page kasama ang mga file na katabi nito, nang nakahiwalay sa pi-web.',
   'artifactHelp.annotating':
     '<strong>Pag-annotate.</strong> Pumili ng teksto sa source ng isang artifact para mag-iwan ng tala. Naiipon ang iyong mga tala sa tab na <em>Annotations</em>, kung saan maaari kang bumalik sa kanila o ipadala ang mga ito sa agent.',
   'artifactHelp.upToDate':
-    '<strong>Pananatiling napapanahon.</strong> Ang mga file na <em>isinusulat</em> o <em>ine-edit</em> ng agent ay awtomatikong nag-a-update, at sinusubaybayan din ang simpleng pagpapalit ng pangalan o pagtanggal (<code>mv</code>, <code>git mv</code>, <code>rm</code>). Pero ang mga pagbabagong ginawa sa ibang shell command — tulad ng <code>sed</code> o output redirect — ay hindi masusubaybayan mula sa usapan, kaya minsan ay maaaring magpakita ang artifact ng mas lumang bersyon. Kapag may pag-aalinlangan, tingnan ang file sa disk.',
+    '<strong>Pananatiling napapanahon.</strong> Awtomatikong nag-a-update ang mga file na <em>isinusulat</em> o <em>ine-edit</em> ng agent, at sinusubaybayan din ang mga simpleng pag-rename o pag-delete (<code>mv</code>, <code>git mv</code>, <code>rm</code>). Binabasa mula sa disk ang mga HTML, SVG, at Markdown file, kaya ipinapakita ng mga ito kung ano ang naroon ngayon. Sa ibang mga file, ang nakikita mo ay ang sinasabi ng usapan: wala roon ang mga pagbabagong gawa ng ibang shell command — tulad ng <code>sed</code> o mga output redirect.',
   'artifactHelp.note':
     'Ang mga artifact ay bahagi lamang ng live view at hindi kasama sa mga na-export na snapshot.',
 

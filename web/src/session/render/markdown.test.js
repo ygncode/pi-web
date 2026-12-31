@@ -48,6 +48,28 @@ describe('session markdown', () => {
     }
   });
 
+  it('loads no picture by itself: one from the web is a link, a file is put in later', () => {
+    const instance = new Marked();
+    configureSessionMarkdown({ marked: instance, hljs: null, escapeHtml });
+    const host = document.createElement('div');
+    host.innerHTML = safeMarkedParse(
+      '![pixel](https://spy.example/a.png?u=1) ![](//spy.example/b.png) ' +
+        '![](/\\spy.example/c.png) ![shot](out/a%20b.png) ![page](r.html)',
+      { marked: instance },
+    );
+    expect(host.querySelector('img')).toBeNull();
+    expect([...host.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      'pixel (spy.example)',
+      expect.stringContaining('(spy.example)'),
+      expect.stringContaining('(spy.example)'),
+      'page',
+    ]);
+    const embedded = [...host.querySelectorAll('.embedded-file')];
+    expect(embedded.map(({ dataset }) => [dataset.file, dataset.label])).toEqual([
+      ['out/a b.png', 'shot'],
+    ]);
+  });
+
   it('keeps ordinary links', () => {
     const instance = new Marked();
     configureSessionMarkdown({ marked: instance, hljs: null, escapeHtml });

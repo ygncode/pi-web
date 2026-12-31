@@ -1091,6 +1091,23 @@ export default {
   'btw.emptyNoSession':
     'Schreibe eine Nachricht, um einen btw-Chat zu starten, oder tippe auf „neu“.',
 
+  // ── Files in the chat ──
+  'files.enlarge': '{name} vergrößern',
+  'files.picture': 'Bild {number}',
+  'files.viewer': 'Vergrößertes Bild',
+  'files.position': '{number} von {count}',
+  'files.previous': 'Vorheriges Bild',
+  'files.next': 'Nächstes Bild',
+  'files.webPage': 'Webseite',
+  'files.document': 'Dokument',
+  'files.showMore': '{count} weitere anzeigen',
+  'files.loading': 'Wird geladen…',
+  'files.missing': '{name} ist nicht mehr vorhanden',
+  'files.large': '{name} ist zu groß, um hier angezeigt zu werden',
+  'files.sensitive': '{name} wird nicht angezeigt, da möglicherweise Anmeldedaten enthalten sind',
+  'files.failed': '{name} kann in diesem Browser nicht angezeigt werden',
+  'files.unavailable': '{name} kann gerade nicht angezeigt werden',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Kopieren',
   'artifact.copySource': 'Quelltext kopieren',
@@ -1098,6 +1115,10 @@ export default {
   'artifact.preview': 'Vorschau',
   'artifact.runPreview': 'Vorschau ausführen',
   'artifact.showSource': 'Quelltext anzeigen',
+  'artifact.reload': 'Datei erneut laden',
+  'artifact.pageEnded':
+    'Diese Seite wurde nach einiger Zeit geschlossen und kann ihre Dateien nicht mehr laden.',
+  'artifact.openAgain': 'Erneut öffnen',
   'artifact.emptyHidden':
     '{count} {noun} durch deinen Filter ausgeblendet — in <a href="/settings">Einstellungen</a> anpassen.',
   'artifact.emptyNone': 'Noch keine Artefakte in dieser Sitzung.',
@@ -1121,13 +1142,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>Artefakte</strong> sind die vom Agenten geschriebenen Dateien und die größeren Codeblöcke, die er geteilt hat — aus dem Gespräch herausgezogen, damit du sie an einem Ort finden, lesen, kopieren oder herunterladen kannst.',
+    '<strong>Artefakte</strong> sind die Dateien, die der Agent geschrieben oder erwähnt hat, und die größeren Codeblöcke, die er geteilt hat – aus der Unterhaltung herausgezogen, damit du sie an einem Ort finden, lesen, kopieren oder herunterladen kannst.',
   'artifactHelp.viewing':
-    '<strong>Ansehen.</strong> Wähle eines aus der Liste, um seinen Quelltext zu sehen. HTML-, SVG- und Markdown-Dateien haben zudem einen <em>Vorschau</em>-Schalter — HTML/SVG laufen in einer sicheren Sandbox, Markdown wird als formatierter Text dargestellt.',
+    '<strong>Ansehen.</strong> Wähle eines aus der Liste oder klicke im Chat auf eine Datei. HTML-, SVG- und Markdown-Dateien werden als Vorschau geöffnet, und du kannst zum Quelltext wechseln. Eine Webseite läuft mit den Dateien, die neben ihr liegen, getrennt von pi-web.',
   'artifactHelp.annotating':
     '<strong>Annotieren.</strong> Markiere Text im Quelltext eines Artefakts, um eine Notiz zu hinterlassen. Deine Notizen sammeln sich im Tab <em>Annotationen</em>, von wo aus du zu ihnen zurückspringen oder sie an den Agenten senden kannst.',
   'artifactHelp.upToDate':
-    '<strong>Aktuell bleiben.</strong> Dateien, die der Agent <em>schreibt</em> oder <em>bearbeitet</em>, werden automatisch aktualisiert, und einfache Umbenennungen oder Löschungen (<code>mv</code>, <code>git mv</code>, <code>rm</code>) werden ebenfalls verfolgt. Aber Änderungen über andere Shell-Befehle — wie <code>sed</code> oder Ausgabe-Umleitungen — lassen sich aus dem Gespräch nicht nachverfolgen, sodass ein Artefakt gelegentlich eine ältere Version zeigen kann. Im Zweifel prüfe die Datei auf der Festplatte.',
+    '<strong>Aktuell bleiben.</strong> Dateien, die der Agent <em>schreibt</em> oder <em>bearbeitet</em>, werden automatisch aktualisiert, und einfache Umbenennungen oder Löschungen (<code>mv</code>, <code>git mv</code>, <code>rm</code>) werden ebenfalls erfasst. HTML-, SVG- und Markdown-Dateien werden von der Festplatte gelesen und zeigen daher den aktuellen Stand. Bei anderen Dateien siehst du, was aus der Unterhaltung hervorgeht: Änderungen durch andere Shell-Befehle – wie <code>sed</code> oder Ausgabeumleitungen – fehlen dort.',
   'artifactHelp.note':
     'Artefakte sind nur Teil der Live-Ansicht und werden nicht in exportierte Snapshots aufgenommen.',
 

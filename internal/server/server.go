@@ -66,7 +66,7 @@ type Deps struct {
 	// version comes back when the new one does not answer. agreed is asked right
 	// before the restart. It returns nil only when this process is about to end. With
 	// only it installs this version, or ErrOtherRelease.
-	InstallWatched func(ctx context.Context, only string, agreed func(version string) error) error
+	InstallWatched func(ctx context.Context, only SettledRelease, agreed func(version string) error) error
 	// CanInstallWatched is false where that does not work.
 	CanInstallWatched func() bool
 	// WatchedUpdateProblem is why the website can start no update here, or empty.
@@ -135,7 +135,7 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
-	installWatched        func(ctx context.Context, only string, agreed func(version string) error) error
+	installWatched        func(ctx context.Context, only SettledRelease, agreed func(version string) error) error
 	canInstallWatched     func() bool
 	watchedUpdateProblem  func() string
 	runRestart            func() error
@@ -150,6 +150,7 @@ type Server struct {
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
+	pagePreviews          pagePreviews
 	localCLIKey           string
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
@@ -524,6 +525,9 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/files", s.auth.Wrap(s.handleApiFiles))
 	mux.HandleFunc("/api/project-files", s.auth.Wrap(s.handleProjectFiles))
 	mux.HandleFunc("/api/project-file-actions", s.auth.Wrap(s.handleProjectFileActions))
+	mux.HandleFunc("/api/shown-files", s.auth.Wrap(s.handleShownFileInfo))
+	mux.HandleFunc("/api/shown-file", s.auth.Wrap(s.handleShownFile))
+	mux.HandleFunc("/api/page-file", s.auth.Wrap(s.handlePageFile))
 	mux.HandleFunc("/api/git/info", s.auth.Wrap(s.handleGitInfo))
 	mux.HandleFunc("/api/git/rename-branch", s.auth.Wrap(s.handleGitRenameBranch))
 	mux.HandleFunc("/api/git/diff", s.auth.Wrap(s.handleGitDiff))
@@ -577,6 +581,9 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/custom-themes.css", s.handleCustomThemes)
 	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
 	mux.HandleFunc("/artifact-preview", s.handleArtifactPreview)
+	mux.HandleFunc("/api/page-preview", s.auth.Wrap(s.handleOpenPagePreview))
+	// Without auth: the key in the address is the permission.
+	mux.HandleFunc("/page/", s.handlePagePreview)
 	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
 	mux.HandleFunc("/api/workspace", s.getPostHandler(s.handleGetWorkspace, s.handleSaveWorkspace))
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))

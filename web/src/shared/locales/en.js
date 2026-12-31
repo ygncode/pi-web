@@ -1051,6 +1051,23 @@ export default {
   'btw.emptyHasSession': 'No messages yet — say hello.',
   'btw.emptyNoSession': 'Type a message to start a btw chat, or hit “new”.',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Enlarge {name}',
+  'files.picture': 'Picture {number}',
+  'files.viewer': 'Enlarged picture',
+  'files.position': '{number} of {count}',
+  'files.previous': 'Previous picture',
+  'files.next': 'Next picture',
+  'files.webPage': 'Web page',
+  'files.document': 'Document',
+  'files.showMore': 'Show {count} more',
+  'files.loading': 'Loading…',
+  'files.missing': '{name} is no longer there',
+  'files.large': '{name} is too large to show here',
+  'files.sensitive': '{name} is not shown because it may contain sign-in data',
+  'files.failed': '{name} cannot be shown in this browser',
+  'files.unavailable': '{name} cannot be shown now',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Copy',
   'artifact.copySource': 'Copy source',
@@ -1058,6 +1075,9 @@ export default {
   'artifact.preview': 'Preview',
   'artifact.runPreview': 'Run preview',
   'artifact.showSource': 'Show source',
+  'artifact.reload': 'Load the file again',
+  'artifact.pageEnded': 'This page was closed after a while and can no longer load its files.',
+  'artifact.openAgain': 'Open again',
   'artifact.emptyHidden':
     '{count} {noun} hidden by your filter — adjust in <a href="/settings">Settings</a>.',
   'artifact.emptyNone': 'No artifacts in this session yet.',
@@ -1080,13 +1100,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>Artifacts</strong> are the files the agent wrote and the larger code blocks it shared, pulled out of the conversation so you can find, read, copy, or download them in one place.',
+    '<strong>Artifacts</strong> are the files the agent wrote or mentioned and the larger code blocks it shared, pulled out of the conversation so you can find, read, copy, or download them in one place.',
   'artifactHelp.viewing':
-    '<strong>Viewing.</strong> Pick one from the list to see its source. HTML, SVG, and Markdown files also have a <em>Preview</em> toggle — HTML/SVG run in a secure sandbox, Markdown renders as formatted text.',
+    '<strong>Viewing.</strong> Pick one from the list, or press a file in the chat. HTML, SVG, and Markdown files open as a preview, and you can switch to the source. A web page runs with the files beside it, separated from pi-web.',
   'artifactHelp.annotating':
     "<strong>Annotating.</strong> Select text in an artifact's source to leave a note. Your notes collect in the <em>Annotations</em> tab, where you can jump back to them or send them to the agent.",
   'artifactHelp.upToDate':
-    "<strong>Staying up to date.</strong> Files the agent <em>writes</em> or <em>edits</em> update automatically, and simple renames or deletes (<code>mv</code>, <code>git mv</code>, <code>rm</code>) are tracked too. But changes made through other shell commands — like <code>sed</code> or output redirects — can't be followed from the conversation, so once in a while an artifact may show an older version. When in doubt, check the file on disk.",
+    '<strong>Staying up to date.</strong> Files the agent <em>writes</em> or <em>edits</em> update automatically, and simple renames or deletes (<code>mv</code>, <code>git mv</code>, <code>rm</code>) are tracked too. HTML, SVG, and Markdown files are read from the disk, so they show what is there now. Of other files you see what the conversation tells: changes by other shell commands — like <code>sed</code> or output redirects — are missing there.',
   'artifactHelp.note':
     "Artifacts are part of the live view only and aren't included in exported snapshots.",
 

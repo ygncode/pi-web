@@ -200,6 +200,18 @@ remove_website_key() {
   done
 }
 
+# The switch for automatic updates goes with the pi-web that it was for: one that is
+# installed here later starts with it off. That of another pi-web stays.
+remove_auto_update_switch() {
+  local dir switch
+  for dir in "$(service_agent_dir)" "${PI_CODING_AGENT_DIR:-}" "${HOME}/.pi/agent"; do
+    switch="${dir}/pi-web/auto-update.json"
+    if [[ -z "$dir" ]] || [[ ! -e "$switch" && ! -L "$switch" ]] || ! key_is_ours "$dir"; then continue; fi
+    rm -f "$switch"
+    info "Removed the switch for automatic updates: ${switch}"
+  done
+}
+
 # ── Remove binary ──────────────────────────────────────────────────
 remove_binary() {
   if [[ -f "$BINARY" ]]; then
@@ -292,6 +304,7 @@ main() {
   stop_service
   # Before the binary: if this fails, the uninstall can be run again.
   remove_website_key
+  remove_auto_update_switch
   remove_binary
   remove_version_file
   remove_state

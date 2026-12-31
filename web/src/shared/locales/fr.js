@@ -1093,6 +1093,23 @@ export default {
   'btw.emptyHasSession': 'Pas encore de messages — dites bonjour.',
   'btw.emptyNoSession': 'Écrivez un message pour démarrer un chat btw, ou appuyez sur « nouveau ».',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Agrandir {name}',
+  'files.picture': 'Image {number}',
+  'files.viewer': 'Image agrandie',
+  'files.position': '{number} sur {count}',
+  'files.previous': 'Image précédente',
+  'files.next': 'Image suivante',
+  'files.webPage': 'Page web',
+  'files.document': 'Document',
+  'files.showMore': 'Afficher {count} de plus',
+  'files.loading': 'Chargement…',
+  'files.missing': '{name} n’est plus là',
+  'files.large': '{name} est trop volumineux pour être affiché ici',
+  'files.sensitive': '{name} n’est pas affiché, car il peut contenir des données de connexion',
+  'files.failed': '{name} ne peut pas être affiché dans ce navigateur',
+  'files.unavailable': '{name} ne peut pas être affiché pour le moment',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Copier',
   'artifact.copySource': 'Copier la source',
@@ -1100,6 +1117,10 @@ export default {
   'artifact.preview': 'Aperçu',
   'artifact.runPreview': 'Lancer l’aperçu',
   'artifact.showSource': 'Afficher la source',
+  'artifact.reload': 'Recharger le fichier',
+  'artifact.pageEnded':
+    'Cette page a été fermée après un certain temps et ne peut plus charger ses fichiers.',
+  'artifact.openAgain': 'Rouvrir',
   'artifact.emptyHidden':
     '{count} {noun} masqué(s) par votre filtre — ajustez-le dans <a href="/settings">Paramètres</a>.',
   'artifact.emptyNone': 'Aucun artefact dans cette session pour le moment.',
@@ -1122,13 +1143,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    'Les <strong>artefacts</strong> sont les fichiers écrits par l’agent et les blocs de code plus volumineux qu’il a partagés, extraits de la conversation pour que vous puissiez les trouver, les lire, les copier ou les télécharger au même endroit.',
+    'Les <strong>artefacts</strong> sont les fichiers que l’agent a écrits ou mentionnés et les blocs de code plus volumineux qu’il a partagés, extraits de la conversation pour que vous puissiez les trouver, les lire, les copier ou les télécharger au même endroit.',
   'artifactHelp.viewing':
-    '<strong>Consultation.</strong> Choisissez-en un dans la liste pour voir sa source. Les fichiers HTML, SVG et Markdown ont aussi un bouton <em>Aperçu</em> — HTML/SVG s’exécutent dans un bac à sable sécurisé, Markdown s’affiche en texte mis en forme.',
+    '<strong>Affichage.</strong> Choisissez-en un dans la liste, ou appuyez sur un fichier dans la discussion. Les fichiers HTML, SVG et Markdown s’ouvrent sous forme d’aperçu, et vous pouvez passer à la source. Une page web s’exécute avec les fichiers qui l’accompagnent, isolée de pi-web.',
   'artifactHelp.annotating':
     '<strong>Annotation.</strong> Sélectionnez du texte dans la source d’un artefact pour laisser une note. Vos notes se regroupent dans l’onglet <em>Annotations</em>, où vous pouvez y revenir ou les envoyer à l’agent.',
   'artifactHelp.upToDate':
-    '<strong>Rester à jour.</strong> Les fichiers que l’agent <em>écrit</em> ou <em>modifie</em> se mettent à jour automatiquement, et les renommages ou suppressions simples (<code>mv</code>, <code>git mv</code>, <code>rm</code>) sont aussi suivis. Mais les changements faits via d’autres commandes shell — comme <code>sed</code> ou les redirections de sortie — ne peuvent pas être suivis depuis la conversation, donc de temps en temps un artefact peut afficher une version plus ancienne. En cas de doute, vérifiez le fichier sur le disque.',
+    '<strong>Mise à jour.</strong> Les fichiers que l’agent <em>écrit</em> ou <em>modifie</em> se mettent à jour automatiquement, et les renommages ou suppressions simples (<code>mv</code>, <code>git mv</code>, <code>rm</code>) sont également suivis. Les fichiers HTML, SVG et Markdown sont lus depuis le disque : ils montrent donc ce qui s’y trouve actuellement. Pour les autres fichiers, vous voyez ce qu’indique la conversation : les modifications effectuées par d’autres commandes shell — comme <code>sed</code> ou les redirections de sortie — n’y figurent pas.',
   'artifactHelp.note':
     'Les artefacts font partie de la vue en direct uniquement et ne sont pas inclus dans les instantanés exportés.',
 

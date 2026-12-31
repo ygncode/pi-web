@@ -1073,6 +1073,23 @@ export default {
   'btw.emptyHasSession': 'まだメッセージがありません — あいさつしましょう。',
   'btw.emptyNoSession': 'メッセージを入力して btw チャットを開始するか、「新規」を押してください。',
 
+  // ── Files in the chat ──
+  'files.enlarge': '{name} を拡大',
+  'files.picture': '画像 {number}',
+  'files.viewer': '拡大画像',
+  'files.position': '{number} / {count}',
+  'files.previous': '前の画像',
+  'files.next': '次の画像',
+  'files.webPage': 'ウェブページ',
+  'files.document': 'ドキュメント',
+  'files.showMore': 'さらに {count} 件を表示',
+  'files.loading': '読み込み中…',
+  'files.missing': '{name} はもう存在しません',
+  'files.large': '{name} は大きすぎるため、ここに表示できません',
+  'files.sensitive': '{name} はサインイン情報を含む可能性があるため表示されません',
+  'files.failed': '{name} はこのブラウザでは表示できません',
+  'files.unavailable': '{name} は現在表示できません',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'コピー',
   'artifact.copySource': 'ソースをコピー',
@@ -1080,6 +1097,10 @@ export default {
   'artifact.preview': 'プレビュー',
   'artifact.runPreview': 'プレビューを実行',
   'artifact.showSource': 'ソースを表示',
+  'artifact.reload': 'ファイルを再読み込み',
+  'artifact.pageEnded':
+    'このページはしばらく時間が経過したため閉じられ、ファイルを読み込めなくなりました。',
+  'artifact.openAgain': 'もう一度開く',
   'artifact.emptyHidden':
     '{count} 件の{noun}がフィルターで非表示です — <a href="/settings">設定</a>で調整できます。',
   'artifact.emptyNone': 'このセッションにはまだアーティファクトがありません。',
@@ -1102,13 +1123,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>アーティファクト</strong>は、エージェントが書いたファイルや共有した大きめのコードブロックを、会話から取り出して一か所で見つけ・読み・コピー・ダウンロードできるようにしたものです。',
+    '<strong>アーティファクト</strong>は、エージェントが書き込んだファイルや言及したファイル、共有した大きめのコードブロックを会話から抜き出したものです。1 か所で検索、閲覧、コピー、ダウンロードできます。',
   'artifactHelp.viewing':
-    '<strong>表示。</strong>リストから1つ選ぶとそのソースが表示されます。HTML・SVG・Markdown ファイルには<em>プレビュー</em>切り替えもあります — HTML/SVG は安全なサンドボックスで実行され、Markdown は整形されたテキストとして表示されます。',
+    '<strong>表示。</strong>一覧から選ぶか、チャット内のファイルを押してください。HTML、SVG、Markdown ファイルはプレビューで開き、ソースに切り替えられます。ウェブページは、同じ場所にあるファイルを使って、pi-web から分離された状態で動作します。',
   'artifactHelp.annotating':
     '<strong>注釈。</strong>アーティファクトのソース内のテキストを選択するとメモを残せます。メモは<em>注釈</em>タブに集まり、そこから戻ったりエージェントに送ったりできます。',
   'artifactHelp.upToDate':
-    '<strong>最新の状態を保つ。</strong>エージェントが<em>書き込む</em>または<em>編集する</em>ファイルは自動的に更新され、単純な名前変更や削除（<code>mv</code>、<code>git mv</code>、<code>rm</code>）も追跡されます。ただし <code>sed</code> や出力リダイレクトなど、ほかのシェルコマンドによる変更は会話から追えないため、ときどきアーティファクトが古いバージョンを表示することがあります。疑わしい場合はディスク上のファイルを確認してください。',
+    '<strong>最新の状態を保つ。</strong>エージェントが<em>書き込み</em>または<em>編集</em>したファイルは自動的に更新され、単純な名前変更や削除（<code>mv</code>、<code>git mv</code>、<code>rm</code>）も追跡されます。HTML、SVG、Markdown ファイルはディスクから読み込まれるため、現在の内容が表示されます。その他のファイルは会話からわかる内容が表示されます。<code>sed</code> や出力リダイレクトなど、他のシェルコマンドによる変更は反映されません。',
   'artifactHelp.note':
     'アーティファクトはライブビューのみの機能で、エクスポートしたスナップショットには含まれません。',
 

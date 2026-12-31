@@ -1079,6 +1079,23 @@ export default {
   'btw.emptyHasSession': 'Aún no hay mensajes — saluda.',
   'btw.emptyNoSession': 'Escribe un mensaje para iniciar un chat btw, o pulsa «nuevo».',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Ampliar {name}',
+  'files.picture': 'Imagen {number}',
+  'files.viewer': 'Imagen ampliada',
+  'files.position': '{number} de {count}',
+  'files.previous': 'Imagen anterior',
+  'files.next': 'Imagen siguiente',
+  'files.webPage': 'Página web',
+  'files.document': 'Documento',
+  'files.showMore': 'Mostrar {count} más',
+  'files.loading': 'Cargando…',
+  'files.missing': '{name} ya no está ahí',
+  'files.large': '{name} es demasiado grande para mostrarse aquí',
+  'files.sensitive': '{name} no se muestra porque puede contener datos de inicio de sesión',
+  'files.failed': '{name} no se puede mostrar en este navegador',
+  'files.unavailable': '{name} no se puede mostrar ahora',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Copiar',
   'artifact.copySource': 'Copiar código',
@@ -1086,6 +1103,9 @@ export default {
   'artifact.preview': 'Vista previa',
   'artifact.runPreview': 'Ejecutar vista previa',
   'artifact.showSource': 'Mostrar código',
+  'artifact.reload': 'Volver a cargar el archivo',
+  'artifact.pageEnded': 'Esta página se cerró tras un tiempo y ya no puede cargar sus archivos.',
+  'artifact.openAgain': 'Abrir de nuevo',
   'artifact.emptyHidden':
     '{count} {noun} ocultos por tu filtro — ajústalo en <a href="/settings">Configuración</a>.',
   'artifact.emptyNone': 'Aún no hay artefactos en esta sesión.',
@@ -1108,13 +1128,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    'Los <strong>artefactos</strong> son los archivos que el agente escribió y los bloques de código más grandes que compartió, extraídos de la conversación para que puedas encontrarlos, leerlos, copiarlos o descargarlos en un solo lugar.',
+    'Los <strong>artefactos</strong> son los archivos que el agente escribió o mencionó y los bloques de código más grandes que compartió, extraídos de la conversación para que puedas encontrarlos, leerlos, copiarlos o descargarlos en un solo lugar.',
   'artifactHelp.viewing':
-    '<strong>Visualización.</strong> Elige uno de la lista para ver su código fuente. Los archivos HTML, SVG y Markdown también tienen un interruptor de <em>Vista previa</em> — HTML/SVG se ejecutan en un entorno seguro, Markdown se muestra como texto con formato.',
+    '<strong>Visualización.</strong> Elige uno de la lista o pulsa un archivo en el chat. Los archivos HTML, SVG y Markdown se abren como vista previa, y puedes cambiar al código. Una página web se ejecuta con los archivos que tiene al lado, separada de pi-web.',
   'artifactHelp.annotating':
     '<strong>Anotación.</strong> Selecciona texto en el código de un artefacto para dejar una nota. Tus notas se reúnen en la pestaña <em>Anotaciones</em>, donde puedes volver a ellas o enviarlas al agente.',
   'artifactHelp.upToDate':
-    '<strong>Mantenerse al día.</strong> Los archivos que el agente <em>escribe</em> o <em>edita</em> se actualizan automáticamente, y los renombrados o borrados simples (<code>mv</code>, <code>git mv</code>, <code>rm</code>) también se rastrean. Pero los cambios hechos mediante otros comandos de shell — como <code>sed</code> o redirecciones de salida — no se pueden seguir desde la conversación, así que de vez en cuando un artefacto puede mostrar una versión anterior. En caso de duda, revisa el archivo en disco.',
+    '<strong>Siempre al día.</strong> Los archivos que el agente <em>escribe</em> o <em>edita</em> se actualizan automáticamente, y también se siguen los cambios de nombre o eliminaciones simples (<code>mv</code>, <code>git mv</code>, <code>rm</code>). Los archivos HTML, SVG y Markdown se leen del disco, así que muestran lo que hay ahora. De los demás archivos ves lo que cuenta la conversación: ahí faltan los cambios hechos por otros comandos de shell, como <code>sed</code> o las redirecciones de salida.',
   'artifactHelp.note':
     'Los artefactos forman parte solo de la vista en vivo y no se incluyen en las instantáneas exportadas.',
 

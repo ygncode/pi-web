@@ -8,11 +8,13 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/files"
 	"pi-web/internal/render"
 )
 
@@ -49,6 +51,7 @@ var forwardedPaths = map[string]bool{
 	"/api/mcp-servers":              true,
 	"/api/models":                   true,
 	"/api/new-session":              true,
+	"/api/page-file":                true,
 	"/api/project-files":            true,
 	"/api/project-file-actions":     true,
 	"/api/projects":                 true,
@@ -66,6 +69,8 @@ var forwardedPaths = map[string]bool{
 	"/api/set-model":                true,
 	"/api/set-thinking-level":       true,
 	"/api/settings":                 true,
+	"/api/shown-file":               true,
+	"/api/shown-files":              true,
 	"/api/system-usage":             true,
 	"/api/worker-status":            true,
 }
@@ -88,6 +93,18 @@ var allowedResponseTypes = map[string]bool{
 	"text/event-stream":    true,
 	"text/plain":           true,
 }
+
+// SendsFiles reports whether path sends files as they are: more types, and in pieces.
+func SendsFiles(path string) bool {
+	return path == "/api/shown-file" || path == "/api/page-file"
+}
+
+var (
+	fileResponseHeaders = []string{"Accept-Ranges", "Content-Range"}
+	// Pictures, video and sound. HTML and SVG are not among them.
+	fileResponseTypes = append(files.MediaTypes(), "application/octet-stream")
+	singleRange       = regexp.MustCompile(`^bytes=\d*-\d*$`)
+)
 
 // HubHeader says that a request comes through a hub. No browser or program can add it
 // on the way: a hub passes on only the headers above.
@@ -188,7 +205,7 @@ func NewProxy(lookup Lookup) http.Handler {
 				pr.Out.Header.Set(HubHeader, "1")
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
-			ModifyResponse: checkResponse,
+			ModifyResponse: func(res *http.Response) error { return checkResponse(path, res) },
 			ErrorHandler: func(w http.ResponseWriter, req *http.Request, err error) {
 				if req.Context().Err() != nil {
 					return
@@ -223,6 +240,8 @@ func methodForwarded(path, method string) bool {
 	switch path {
 	case "/events":
 		return method == http.MethodGet
+	case "/api/shown-files", "/api/shown-file", "/api/page-file":
+		return method == http.MethodGet || method == http.MethodHead
 	case "/api/project-files":
 		return method == http.MethodGet || method == http.MethodPut
 	case "/api/project-file-actions":
@@ -237,7 +256,7 @@ func methodForwarded(path, method string) bool {
 
 // checkResponse decides whether a machine's response may reach the browser,
 // and strips it to the headers the hub passes on.
-func checkResponse(res *http.Response) error {
+func checkResponse(path string, res *http.Response) error {
 	switch {
 	case res.StatusCode == http.StatusUnauthorized:
 		return errTokenRejected
@@ -252,7 +271,7 @@ func checkResponse(res *http.Response) error {
 		contentType = "application/octet-stream"
 	} else {
 		mediaType, _, err := mime.ParseMediaType(contentType)
-		if err != nil || !allowedResponseTypes[mediaType] {
+		if err != nil || !allowedResponseTypes[mediaType] && !(SendsFiles(path) && slices.Contains(fileResponseTypes, mediaType)) {
 			return errors.New("unexpected remote content type")
 		}
 		contentType = mediaType
@@ -260,7 +279,11 @@ func checkResponse(res *http.Response) error {
 			contentType += "; charset=utf-8"
 		}
 	}
-	res.Header = pickHeaders(res.Header, forwardedResponseHeaders)
+	names := forwardedResponseHeaders
+	if SendsFiles(path) {
+		names = slices.Concat(names, fileResponseHeaders)
+	}
+	res.Header = pickHeaders(res.Header, names)
 	res.Header.Set("Content-Type", contentType)
 	res.Header.Set("X-Content-Type-Options", "nosniff")
 	res.Header.Set("Cache-Control", "no-store")
@@ -315,6 +338,10 @@ type Contract struct {
 	ForwardedRequestHeaders  []string `json:"forwardedRequestHeaders"`
 	ForwardedResponseHeaders []string `json:"forwardedResponseHeaders"`
 	AllowedResponseTypes     []string `json:"allowedResponseTypes"`
+	// Only for FilePaths, which are read-only and also take one Range.
+	FilePaths           []string `json:"filePaths"`
+	FileResponseHeaders []string `json:"fileResponseHeaders"`
+	FileResponseTypes   []string `json:"fileResponseTypes"`
 }
 
 // ProxyContract returns the lists the proxy applies, sorted.
@@ -322,34 +349,43 @@ func ProxyContract() Contract {
 	contract := Contract{
 		ForwardedRequestHeaders:  append([]string(nil), forwardedRequestHeaders...),
 		ForwardedResponseHeaders: append([]string(nil), forwardedResponseHeaders...),
+		FileResponseHeaders:      slices.Clone(fileResponseHeaders),
+		FileResponseTypes:        slices.Clone(fileResponseTypes),
 	}
 	for path := range forwardedPaths {
 		contract.ForwardedPaths = append(contract.ForwardedPaths, path)
+		if SendsFiles(path) {
+			contract.FilePaths = append(contract.FilePaths, path)
+		}
 	}
 	for mediaType := range allowedResponseTypes {
 		contract.AllowedResponseTypes = append(contract.AllowedResponseTypes, mediaType)
 	}
 	slices.Sort(contract.ForwardedPaths)
+	slices.Sort(contract.FilePaths)
 	slices.Sort(contract.AllowedResponseTypes)
 	return contract
 }
 
-// FilterResponse applies the proxy's response rules to a status and its headers:
+// FilterResponse applies the proxy's response rules for path to a status and its headers:
 // the error to report instead, or the headers that may reach the browser.
-func FilterResponse(status int, header http.Header) (http.Header, error) {
+func FilterResponse(path string, status int, header http.Header) (http.Header, error) {
 	res := &http.Response{StatusCode: status, Header: header}
-	if err := checkResponse(res); err != nil {
+	if err := checkResponse(path, res); err != nil {
 		return nil, err
 	}
 	return res.Header, nil
 }
 
 // PickRequestHeaders keeps only the request headers a hub passes on. Saving a file
-// also needs the revision that was read.
+// also needs the revision that was read, and a video is read in pieces.
 func PickRequestHeaders(path, method string, from http.Header) http.Header {
 	picked := pickHeaders(from, forwardedRequestHeaders)
 	if match := from.Get("If-Match"); match != "" && path == "/api/project-files" && method == http.MethodPut {
 		picked.Set("If-Match", match)
+	}
+	if asked := from.Get("Range"); SendsFiles(path) && singleRange.MatchString(asked) {
+		picked.Set("Range", asked)
 	}
 	return picked
 }

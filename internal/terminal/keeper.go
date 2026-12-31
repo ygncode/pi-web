@@ -326,7 +326,7 @@ func (k *Keeper) serve(conn net.Conn) {
 			_ = answer(keeperAnswer{}, err)
 			return
 		}
-		k.show(held, conn)
+		k.show(held, conn, request.Op == "attach")
 	default:
 		_ = answer(keeperAnswer{}, errors.New("unknown request"))
 	}
@@ -417,17 +417,23 @@ func (h *heldShell) run() {
 }
 
 // show passes on what the shell writes until the shell or the connection ends.
-func (k *Keeper) show(held *heldShell, conn net.Conn) {
+func (k *Keeper) show(held *heldShell, conn net.Conn, isAttached bool) {
 	held.mu.Lock()
 	if held.conn != nil {
 		held.conn.Close()
 	}
 	held.conn = conn
+	if isAttached {
+		// Whoever takes it knows it. The word of the pi-web before may never be read.
+		held.isKnown = true
+	}
 	backlog := append(held.history.prelude(), held.history.data...)
 	position := held.history.end()
 	held.mu.Unlock()
 
+	received := make(chan struct{})
 	go func() {
+		defer close(received)
 		held.receive(conn, k.clock)
 		conn.Close()
 		held.mu.Lock()
@@ -448,7 +454,7 @@ func (k *Keeper) show(held *heldShell, conn net.Conn) {
 		}
 	}()
 	if writeJSONFrame(conn, frameAnswer, keeperAnswer{Backlog: len(backlog)}) != nil || writeOutput(conn, backlog) != nil {
-		conn.Close()
+		<-received // pi-web is gone, but what it said last can still wait here
 		return
 	}
 	for {
@@ -473,7 +479,7 @@ func (k *Keeper) show(held *heldShell, conn net.Conn) {
 		isLast, code := held.exited, held.code
 		held.mu.Unlock()
 		if writeOutput(conn, output) != nil {
-			conn.Close()
+			<-received
 			return
 		}
 		if isLast {
