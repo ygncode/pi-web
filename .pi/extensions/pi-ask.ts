@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { isReplacedByPiWeb } from "./lib/program.ts";
+import { registerOnce } from "./lib/program.ts";
 
 // pi-ask ships pi-web's own `ask_user_question` tool so the browser question
 // card works without the user installing a third-party extension.
@@ -150,13 +150,19 @@ export default function (pi: ExtensionAPI) {
   // Only pi-web's RPC worker can route answers back through the browser. In
   // interactive/print/JSON modes this tool would have no way to be answered, so
   // we don't register it and leave that mode to a real interactive provider.
-  if (!isRpcMode() || isReplacedByPiWeb()) return;
+  if (!isRpcMode()) return;
+  registerOnce(pi, registerAsk, () => pi.getAllTools().some(({ name }) => name === ASK_TOOL));
+}
+
+const ASK_TOOL = "pi_web_ask_user_question";
+
+function registerAsk(pi: ExtensionAPI) {
 
   // Named with the pi-web prefix (like pi_web_set_tab_title) so it never
   // collides with a separately-installed `ask_user_question` provider such as
   // ghoseb/pi-askuserquestion — a name clash makes pi refuse to load both.
   pi.registerTool({
-    name: "pi_web_ask_user_question",
+    name: ASK_TOOL,
     label: "Ask User Question",
     description:
       "Ask the user one or more structured multiple-choice questions when you " +
