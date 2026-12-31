@@ -22,6 +22,7 @@
   import { serializeReloads } from '../../session/live/live-events.js';
   import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
   import {
+    copiesOnDevice,
     hasUnansweredSends,
     holdBackSends,
     noteArrivedSends,
@@ -35,6 +36,7 @@
   import { createDoubleTapCheck } from './chat/double-tap.js';
   import { createWaitingStop } from './chat/waiting-stop.js';
   import { createQueueApi } from './chat/queue-api.js';
+  import { copyName, listWithoutKept, oneWindowAtATime } from './chat/stopped-copies.js';
   import { stoppedSteersDraft } from './chat/steer-queue.js';
   import { isRefusal, wasDelivered } from './chat/message-delivery.js';
   import { btwContentText, createBtwMarkdownRenderer, renderBtwEntryParts } from './btw-render.js';
@@ -264,33 +266,50 @@
   // is safe on this device.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping only, never rendered
   const collected = new Set();
+  async function collect(id, stopped) {
+    const queueApi = createQueueApi({ sessionId: id, machineId, fetchImpl: window.fetch });
+    const nameOf = (item) => copyName(id, item);
+    // Two windows must not both put it into their box. No request in here: it could wait
+    // for a connection that the other window has.
+    const saved = await oneWindowAtATime(draftOwner(), async () => {
+      const kept = await copiesOnDevice(draftOwner());
+      // Without a position there is no copy on the server.
+      const taken = stopped.filter(
+        (item) => !item.position || !(collected.has(nameOf(item)) || kept.has(nameOf(item))),
+      );
+      if (!taken.length) return [];
+      const copies = taken.filter(({ position }) => position);
+      for (const item of copies) collected.add(nameOf(item));
+      // All at once: each one that returns goes in front of the text in the box.
+      const { text } = stoppedSteersDraft(taken.map(({ message }) => ({ message })));
+      const isSaved = await returnDraft(draftOwner(), { text }, { copies: copies.map(nameOf) });
+      if (taken.some((item) => item.unsure)) draftNotices = [t('command.mayHaveRun')];
+      return isSaved ? copies : [];
+    });
+    for (const { position } of saved) await queueApi.remove(position).catch(() => {});
+  }
   const collectStopped = serializeReloads(async () => {
     if (!sessionId || disposed) return;
-    const queueApi = createQueueApi({ sessionId, machineId, fetchImpl: window.fetch });
     const id = sessionId;
-    const { items = [] } = (await queueApi.list().catch(() => null)) || {};
-    const keyOf = ({ position }) => `${id} ${position}`;
-    const taken = items.filter((item) => item.stopped && !collected.has(keyOf(item)));
-    if (!taken.length) return;
-    for (const item of taken) collected.add(keyOf(item));
-    // All at once: each one that returns goes in front of the text in the box.
-    const { text } = stoppedSteersDraft(taken.map(({ message }) => ({ message })));
-    const isSaved = await returnDraft(draftOwner(), { text });
-    if (taken.some((item) => item.unsure)) draftNotices = [t('command.mayHaveRun')];
-    if (!isSaved) return;
-    for (const { position } of taken) await queueApi.remove(position).catch(() => {});
+    const queueApi = createQueueApi({ sessionId: id, machineId, fetchImpl: window.fetch });
+    const list = await listWithoutKept(draftOwner(), id, queueApi).catch(() => null);
+    const stopped = (list?.items || []).filter((item) => item.stopped);
+    if (stopped.length) await collect(id, stopped);
   });
 
   function cancel() {
     const unanswered = holdBackSends(draftOwner());
     if (!sessionId) return;
     const ids = unanswered.map((id) => `&unanswered=${encodeURIComponent(id)}`).join('');
-    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1${ids}`;
+    const id = sessionId;
+    const url = `/api/chat/cancel?id=${encodeURIComponent(id)}&takeSteers=1${ids}`;
     waitingStop
       .send((signal) => doFetch(url, { method: 'POST', signal }))
-      .then(() => {
+      .then(async (response) => {
         lastSentAt = 0;
         if (!hasUnansweredSends(draftOwner())) setRunning(false);
+        const { steers } = await response.json().catch(() => ({}));
+        if (steers?.length) await collect(id, steers);
       })
       .catch(() => {})
       .finally(collectStopped);

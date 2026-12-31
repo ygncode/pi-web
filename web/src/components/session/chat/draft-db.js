@@ -32,7 +32,8 @@ export function rescueUnfinishedWrites() {
     for (const [id, { draft, images }] of unfinished) {
       if (describe === describeWithBytes && !images?.length) continue;
       try {
-        const rescued = JSON.stringify({ draft, images: images?.map(describe) });
+        const kept = images?.length ? withoutCopies(draft) : draft;
+        const rescued = JSON.stringify({ draft: kept, images: images?.map(describe) });
         localStorage.setItem(RESCUE_PREFIX + id, rescued);
       } catch {
         // Blocked or full. What was there before stays.
@@ -40,6 +41,9 @@ export function rescueUnfinishedWrites() {
     }
   }
 }
+
+// Its images may get lost, so the copies on the server must stay.
+const withoutCopies = (draft) => draft && { ...draft, copies: [] };
 
 const describeImage = ({ name, type, lastModified, bytes }) => ({
   name,
@@ -230,6 +234,21 @@ export async function listDraftKeys(machineId, sessionId) {
   return (found || []).sort((a, b) => b.savedAt - a.savedAt).map(({ key }) => key);
 }
 
+/** The `copies` of all drafts of a session, in one step: a draft can move to another key. */
+export async function readCopies(machineId, sessionId) {
+  const found = await transactOrReconnect('readonly', (drafts, images, done) => {
+    const copies = [];
+    done(copies);
+    const range = IDBKeyRange.bound([machineId, sessionId], [machineId, sessionId, []], true, true);
+    drafts.openCursor(range).onsuccess = ({ target: { result: cursor } }) => {
+      if (!cursor) return;
+      copies.push(...(cursor.value.copies || []));
+      cursor.continue();
+    };
+  }).catch(() => undefined);
+  return found || [];
+}
+
 /** `{ draft, images }`, or undefined when it is gone. */
 export function readDraft(key) {
   return transactOrReconnect('readonly', (drafts, images, done) => {
@@ -238,6 +257,21 @@ export function readDraft(key) {
       images.get(key).onsuccess = ({ target }) => done({ draft, images: target.result || [] });
     };
   }).catch(() => undefined);
+}
+
+// For a write that is repeated after a newer one of the same draft was made. The newer one
+// must not be undone, but it may still fail, and the text may be under no other key: this
+// write can delete the one it came from. So the newer text is put here too. Only when it
+// is this write's turn is it known whether the newer one is done.
+function keepNewer(id, change, withImages, drafts, images) {
+  drafts.getKey(change.key).onsuccess = () => {
+    const newer = unfinished.get(id);
+    if (!newer) return;
+    // One that deletes the draft may move its text to another key, and is still to come.
+    const kept = newer.draft ? newer : change;
+    drafts.put(withoutCopies(kept.draft), change.key);
+    if (withImages && kept.images?.length) images.put(kept.images, change.key);
+  };
 }
 
 /**
@@ -255,20 +289,30 @@ export async function writeDrafts(changes) {
     unfinished.set(id, newest);
     return { id, newest };
   });
+  let isRetry = false;
   const write = (withImages) => (drafts, images, done, transaction) => {
-    for (const change of changes) {
+    const isAgain = isRetry;
+    isRetry = true;
+    let isComplete = true;
+    for (const [index, change] of changes.entries()) {
+      const { id, newest } = underWay[index];
+      if (isAgain && unfinished.get(id) !== newest) {
+        isComplete = false;
+        if (change.draft) keepNewer(id, change, withImages, drafts, images);
+        continue;
+      }
       if (!change.draft) {
         drafts.delete(change.key);
         images.delete(change.key);
         continue;
       }
-      drafts.put(change.draft, change.key);
+      drafts.put(withImages ? change.draft : withoutCopies(change.draft), change.key);
       if (!change.images) continue;
       if (withImages && change.images.length) images.put(change.images, change.key);
       else images.delete(change.key);
     }
-    done(true);
-    transaction.commit?.();
+    done(isComplete);
+    if (isComplete) transaction.commit?.();
   };
   let isStored = false;
   try {

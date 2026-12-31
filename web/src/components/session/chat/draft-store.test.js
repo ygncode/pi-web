@@ -3,7 +3,12 @@ import { createComposerSendState } from './composer-send-state.js';
 
 // The device: outlives a window, as IndexedDB does. The real one is covered by
 // e2e/tests/drafts.spec.ts.
-const device = vi.hoisted(() => ({ drafts: new Map(), images: new Map(), busy: null }));
+const device = vi.hoisted(() => ({
+  drafts: new Map(),
+  images: new Map(),
+  busy: null,
+  isFull: false,
+}));
 vi.mock('./draft-db.js', () => {
   const keys = () => [...device.drafts.keys()].map((key) => JSON.parse(key));
   return {
@@ -11,12 +16,25 @@ vi.mock('./draft-db.js', () => {
       keys()
         .filter(([machine, session]) => machine === machineId && session === sessionId)
         .reverse(),
+    readCopies: async (machineId, sessionId) =>
+      keys()
+        .filter(([machine, session]) => machine === machineId && session === sessionId)
+        .flatMap((key) => device.drafts.get(JSON.stringify(key)).copies || []),
     readDraft: async (key) => {
       const draft = device.drafts.get(JSON.stringify(key));
       return draft && { draft, images: device.images.get(JSON.stringify(key)) || [] };
     },
     writeDrafts: async (changes) => {
       if (device.busy) await device.busy;
+      // Then the real one keeps the text alone, without the names of copies.
+      const isRefused = device.isFull && changes.some(({ images }) => images?.length);
+      if (isRefused) {
+        changes = changes.map(({ key, draft }) => ({
+          key,
+          draft: draft && { ...draft, copies: [] },
+          images: [],
+        }));
+      }
       for (const { key, draft, images } of changes) {
         const id = JSON.stringify(key);
         if (draft) device.drafts.set(id, draft);
@@ -24,6 +42,7 @@ vi.mock('./draft-db.js', () => {
         if (images) device.images.set(id, images);
         if (!draft) device.images.delete(id);
       }
+      return !isRefused;
     },
     rescueUnfinishedWrites: () => {},
     deleteDrafts: async (matches) => {
@@ -742,5 +761,113 @@ describe('text that starts with "!"', () => {
     await settle();
     expect(textarea.value).toBe('!git push');
     expect(seen).toMatchObject(want);
+  });
+});
+
+describe('copies on the server', () => {
+  const copies = ['["one",3,"stopped"]'];
+
+  it('are named in the same step as their text, also by the next window', async () => {
+    const store = await openWindow();
+    openComposer(store);
+    expect(await store.returnDraft(owner, { text: 'stopped' }, { copies })).toBe(true);
+    expect([...device.drafts.values()]).toMatchObject([{ text: 'stopped', copies }]);
+    await store.kill();
+    const next = await openWindow();
+    const composer = openComposer(next);
+    await settle();
+    expect(composer.text).toBe('stopped');
+    expect(next.ownCopies(owner)).toEqual(copies);
+    expect(await next.copiesOnDevice(owner)).toEqual(new Set(copies));
+  });
+
+  it('stay named when the text is gone from the box, until they are forgotten', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    await store.returnDraft(owner, { text: 'stopped' }, { copies });
+    composer.type('');
+    await settle();
+    expect([...device.drafts.values()]).toMatchObject([{ text: '', copies }]);
+    store.forgetCopies(owner, copies);
+    await settle();
+    expect(device.drafts.size).toBe(0);
+  });
+
+  it('are not named when an image cannot be stored', async () => {
+    const store = await openWindow();
+    openComposer(store);
+    const tooLarge = file('large.png');
+    Object.defineProperty(tooLarge, 'size', { value: 33 * 1024 * 1024 });
+    const draft = { text: 'stopped', files: [tooLarge] };
+    expect(await store.returnDraft(owner, draft, { copies })).toBe(false);
+    expect(await store.copiesOnDevice(owner)).toEqual(new Set());
+    expect(store.ownCopies(owner)).toEqual([]);
+  });
+
+  describe('of a message with an image, on a full device', () => {
+    const imageDraft = () => ({ text: 'stopped', files: [file('a.png')] });
+    const stored = () =>
+      [...device.drafts].map(([id, { text, copies: named }]) => ({
+        text,
+        named,
+        images: (device.images.get(id) || []).length,
+      }));
+    beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
+    afterEach(() => Object.assign(device, { isFull: false, busy: null }));
+    const typeAndSave = async (composer, text) => {
+      composer.type(text);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await settle();
+    };
+
+    it('are not named by the next window, which cannot store the image', async () => {
+      const store = await openWindow();
+      openComposer(store);
+      expect(await store.returnDraft(owner, imageDraft(), { copies })).toBe(true);
+      expect(stored()).toEqual([{ text: 'stopped', named: copies, images: 1 }]);
+      await store.kill();
+      device.isFull = true;
+      const composer = openComposer(await openWindow());
+      await settle();
+      await typeAndSave(composer, 'stopped and more');
+      expect(stored()).toEqual([{ text: 'stopped and more', named: [], images: 0 }]);
+
+      // Not tried on every save.
+      device.isFull = false;
+      await typeAndSave(composer, 'stopped and more text');
+      expect(stored()).toEqual([{ text: 'stopped and more text', named: [], images: 0 }]);
+      vi.setSystemTime(Date.now() + 10_000);
+      await typeAndSave(composer, 'stopped and all of it');
+      expect(stored()).toEqual([{ text: 'stopped and all of it', named: copies, images: 1 }]);
+    });
+
+    it('are not named by a save made while the one that fails is under way', async () => {
+      const store = await openWindow();
+      const composer = openComposer(store);
+      device.isFull = true;
+      let finishWriting;
+      device.busy = new Promise((resolve) => (finishWriting = resolve));
+      const returned = store.returnDraft(owner, imageDraft(), { copies });
+      await settle();
+      await typeAndSave(composer, 'stopped and more');
+      finishWriting();
+      expect(await returned).toBe(false);
+      await settle();
+      expect(stored()).toEqual([{ text: 'stopped and more', named: [], images: 0 }]);
+      expect(store.ownCopies(owner)).toEqual([]);
+    });
+
+    it('are named with the image by a save made while the first is under way', async () => {
+      const store = await openWindow();
+      const composer = openComposer(store);
+      let finishWriting;
+      device.busy = new Promise((resolve) => (finishWriting = resolve));
+      const returned = store.returnDraft(owner, imageDraft(), { copies });
+      await settle();
+      await typeAndSave(composer, 'stopped and more');
+      finishWriting();
+      expect(await returned).toBe(true);
+      expect(stored()).toEqual([{ text: 'stopped and more', named: copies, images: 1 }]);
+    });
   });
 });
