@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -109,7 +110,7 @@ func TestShownFilesOfAnotherMachine(t *testing.T) {
 		t.Fatalf("%d %q %v", res.StatusCode, body, res.Header)
 	}
 
-	address := openPage(t, hub, `{"machine":"pirc","id":"s.jsonl","path":"`+page+`"}`)
+	address := openPage(t, hub, "pirc", page)
 	res, body = getPage(t, hub, address)
 	if body != `<script src="./app.js"></script>` || res.Header.Get("Content-Type") != "text/html; charset=utf-8" {
 		t.Fatalf("%d %q %v", res.StatusCode, body, res.Header)
@@ -119,9 +120,18 @@ func TestShownFilesOfAnotherMachine(t *testing.T) {
 	}
 }
 
-func openPage(t *testing.T, srv *httptest.Server, body string) string {
+func askForPage(t *testing.T, srv *httptest.Server, machine, session, path string) (*http.Response, string) {
 	t.Helper()
-	res, answer := do(t, browserRequest(t, t.Context(), http.MethodPost, srv.URL+"/api/page-preview", strings.NewReader(body)))
+	body, err := json.Marshal(map[string]string{"machine": machine, "id": session, "path": path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return do(t, browserRequest(t, t.Context(), http.MethodPost, srv.URL+"/api/page-preview", bytes.NewReader(body)))
+}
+
+func openPage(t *testing.T, srv *httptest.Server, machine, path string) string {
+	t.Helper()
+	res, answer := askForPage(t, srv, machine, "s.jsonl", path)
 	var opened struct{ URL string }
 	if err := json.Unmarshal([]byte(answer), &opened); err != nil || res.StatusCode != http.StatusOK || !strings.HasPrefix(opened.URL, "/page/") {
 		t.Fatalf("%d %s", res.StatusCode, answer)
@@ -169,7 +179,7 @@ func TestPagePreview(t *testing.T) {
 	write("site/.env", "SECRET")
 	write("outside.json", "SECRET")
 
-	address := openPage(t, srv, `{"id":"s.jsonl","path":"`+filepath.Join(folder, "site", "my report.html")+`"}`)
+	address := openPage(t, srv, "", filepath.Join(folder, "site", "my report.html"))
 	base := address[:strings.LastIndex(address, "/")+1]
 	res, body := getPage(t, srv, address)
 	if want := `<link href="./css/a.css"><script src="//cdn.example/x.js"></script><a href="./">`; body != want {
@@ -202,9 +212,9 @@ func TestPagePreview(t *testing.T) {
 			t.Errorf("%s: %d", unknown, res.StatusCode)
 		}
 	}
-	for _, body := range []string{`{"id":"s.jsonl","path":"/gone.html"}`, `{"id":"s.jsonl","path":"` + filepath.Join(folder, "outside.json") + `"}`, `{"id":"none.jsonl","path":"/a.html"}`} {
-		if res, _ := do(t, browserRequest(t, t.Context(), http.MethodPost, srv.URL+"/api/page-preview", strings.NewReader(body))); res.StatusCode != http.StatusNotFound {
-			t.Errorf("%s: %d", body, res.StatusCode)
+	page := filepath.Join(folder, "site", "my report.html")
+	for _, asked := range [][2]string{{"s.jsonl", filepath.Join(folder, "gone.html")}, {"s.jsonl", filepath.Join(folder, "outside.json")}, {"none.jsonl", page}} {
+		if res, _ := askForPage(t, srv, "", asked[0], asked[1]); res.StatusCode != http.StatusNotFound {
+			t.Errorf("%v: %d", asked, res.StatusCode)
 		}
-	}
-}
+	}}
