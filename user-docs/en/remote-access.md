@@ -104,7 +104,7 @@ Turning off website terminals does not stop someone with access to your account 
 
 ### Update pi-web from the website
 
-**The website gets this button shortly after beta.58.** As long as you see neither a notice nor a button for updates in **Settings → Machines** there, update pi-web on the computer itself.
+**Please do not use this button yet.** Update pi-web [on the computer itself](#the-first-update-by-hand) until this note is gone.
 
 **Whoever is signed in to your account can start an update of every connected computer,** also of one you connected earlier. There is no setting that turns this off. If you do not want it, [disconnect the computer](#disconnect-a-computer).
 
