@@ -1284,6 +1284,15 @@ export default {
   'twoStep.download': 'Tải xuống',
   'twoStep.saved': 'Tôi đã lưu',
   'twoStep.fileTitle': 'Mã khôi phục của {email} cho Pi Remote Control',
+  'twoStep.lostCodes':
+    'Đăng nhập hai bước đang bật. Nếu bạn không có mã khôi phục từ lần này, hãy lấy mã mới ngay bây giờ. Hãy giữ lại mục trong ứng dụng của bạn: không có mục đó và không có mã khôi phục, bạn không thể đăng nhập.',
+  'twoStep.lostNewApp':
+    'Không nhận được phản hồi, nên tài khoản của bạn có thể đã dùng ứng dụng mới. Hãy giữ lại mục trong cả hai ứng dụng và lấy mã khôi phục mới ngay bây giờ.',
+  'twoStep.lostNewCodes':
+    'Không nhận được các mã mới, và các mã cũ của bạn có thể không còn dùng được. Hãy lấy mã mới ngay bây giờ.',
+  'twoStep.unknown': 'Không rõ đăng nhập hai bước có đang bật hay không',
+  'twoStep.unknownHint':
+    'Trang web không phản hồi. Đừng xóa mục trong ứng dụng xác thực của bạn trước khi bạn kiểm tra lại.',
   'twoStep.wrongCode':
     'Mã đó không đúng. Nếu vẫn không được, hãy đặt giờ trên điện thoại của bạn thành tự động.',
   'twoStep.wrongEmailCode': 'Mã đó không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.',

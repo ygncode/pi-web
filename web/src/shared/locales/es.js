@@ -1301,6 +1301,15 @@ export default {
   'twoStep.download': 'Descargar',
   'twoStep.saved': 'Los he guardado',
   'twoStep.fileTitle': 'Códigos de recuperación de {email} para Pi Remote Control',
+  'twoStep.lostCodes':
+    'El inicio de sesión en dos pasos está activado. Si no tienes códigos de recuperación de esta vez, obtén otros nuevos ahora. Conserva la entrada en tu app: sin ella y sin un código de recuperación no podrás iniciar sesión.',
+  'twoStep.lostNewApp':
+    'La respuesta no llegó, así que es posible que tu cuenta ya use la app nueva. Conserva las entradas en ambas apps y obtén códigos de recuperación nuevos ahora.',
+  'twoStep.lostNewCodes':
+    'Los códigos nuevos no llegaron y es posible que los anteriores ya no funcionen. Obtén códigos nuevos ahora.',
+  'twoStep.unknown': 'No se sabe si el inicio de sesión en dos pasos está activado',
+  'twoStep.unknownHint':
+    'El sitio web no responde. No elimines la entrada de tu app de autenticación antes de haberlo comprobado de nuevo.',
   'twoStep.wrongCode':
     'Ese código no es correcto. Si sigue fallando, configura la hora de tu teléfono en automático.',
   'twoStep.wrongEmailCode': 'Ese código no es correcto o ha caducado. Pide uno nuevo.',

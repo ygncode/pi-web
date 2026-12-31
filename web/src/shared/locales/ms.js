@@ -1296,6 +1296,15 @@ export default {
   'twoStep.download': 'Muat turun',
   'twoStep.saved': 'Saya sudah menyimpannya',
   'twoStep.fileTitle': 'Kod pemulihan {email} untuk Pi Remote Control',
+  'twoStep.lostCodes':
+    'Log masuk dua langkah dihidupkan. Jika anda tiada kod pemulihan daripada kali ini, dapatkan kod baharu sekarang. Simpan entri dalam aplikasi anda: tanpa entri itu dan tanpa kod pemulihan, anda tidak dapat log masuk.',
+  'twoStep.lostNewApp':
+    'Jawapan tidak diterima, jadi akaun anda mungkin sudah menggunakan aplikasi baharu. Simpan entri dalam kedua-dua aplikasi, dan dapatkan kod pemulihan baharu sekarang.',
+  'twoStep.lostNewCodes':
+    'Kod baharu tidak diterima, dan kod lama anda mungkin tidak berfungsi lagi. Dapatkan kod baharu sekarang.',
+  'twoStep.unknown': 'Tidak diketahui sama ada log masuk dua langkah dihidupkan',
+  'twoStep.unknownHint':
+    'Laman web tidak memberikan jawapan. Jangan padamkan entri dalam aplikasi pengesah anda sebelum anda menyemak semula.',
   'twoStep.wrongCode':
     'Kod itu tidak betul. Jika masih gagal, tetapkan masa telefon anda kepada automatik.',
   'twoStep.wrongEmailCode': 'Kod itu tidak betul atau sudah tamat tempoh. Minta kod baharu.',

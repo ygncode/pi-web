@@ -1269,6 +1269,15 @@ export default {
   'twoStep.download': 'Download',
   'twoStep.saved': 'I saved them',
   'twoStep.fileTitle': 'Recovery codes of {email} for Pi Remote Control',
+  'twoStep.lostCodes':
+    'Two-step sign-in is on. If you have no recovery codes from this time, get new ones now. Keep the entry in your app: without it and without a recovery code you cannot sign in.',
+  'twoStep.lostNewApp':
+    'The answer did not arrive, so your account may use the new app already. Keep the entries in both apps, and get new recovery codes now.',
+  'twoStep.lostNewCodes':
+    'The new codes did not arrive, and your old ones may not work any more. Get new codes now.',
+  'twoStep.unknown': 'It is not known whether two-step sign-in is on',
+  'twoStep.unknownHint':
+    'The website does not answer. Do not delete the entry in your authenticator app before you have looked again.',
   'twoStep.wrongCode':
     'That code is not right. If it keeps failing, set the time of your phone to automatic.',
   'twoStep.wrongEmailCode': 'That code is not right, or it expired. Ask for a new one.',

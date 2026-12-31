@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { confirmRequest, settleConfirm } from '../../shared/confirm-dialog.svelte.js';
 import { jsonResponse } from '../machines/machines.test-helpers.js';
@@ -190,4 +190,114 @@ it('leaves when too many wrong codes signed this browser out', async () => {
   await click('[data-two-step-app]');
   await type('000000');
   await waitFor(() => expect(props.leave).toHaveBeenCalledWith('/signin'));
+});
+
+// A website that keeps its state, and an answer that gets lost on the way back.
+describe('when an answer is lost', () => {
+  const lose = {
+    'the connection': () => Promise.reject(new TypeError('Failed to fetch')),
+    'half of it': () => new Response('{"recoveryCodes": ["aaaaa-', { status: 200 }),
+    'the list of codes': () => jsonResponse({ ended: 1 }),
+    'to a server error': () => jsonResponse({ error: 'internal error' }, 500),
+  };
+  const text = () => q('[data-two-step]').textContent;
+
+  for (const [how, lost] of Object.entries(lose)) {
+    it(`${how}: turning on says that it is on, and offers new codes`, async () => {
+      answers[`POST ${BASE}/confirm`] = () => {
+        status = { ...status, on: true, recoveryLeft: 10, proof: 'second' };
+        return lost();
+      };
+      answers[`POST ${BASE}/recovery-codes`] = () => jsonResponse({ recoveryCodes: codes });
+      await open();
+      await click('[data-two-step-start]');
+      await type('123456');
+      await waitFor(() => expect(q('[data-two-step-on]')).not.toBeNull());
+      expect(q('[data-two-step-codes]')).toBeNull();
+      expect(alert()).toMatch(/Two-step sign-in is on.*Keep the entry in your app/);
+      expect(props.onSignedOutOthers).toHaveBeenCalledTimes(1);
+      await click('[data-two-step-new-codes]');
+      await accept();
+      await waitFor(() => expect(document.querySelectorAll('li')).toHaveLength(10));
+      expect(alert()).toBe('');
+    });
+
+    it(`${how}: new recovery codes says that the old ones may be dead`, async () => {
+      status = { ...status, on: true, recoveryLeft: 4, proof: 'second' };
+      answers[`POST ${BASE}/recovery-codes`] = () => {
+        status = { ...status, recoveryLeft: 10 };
+        return lost();
+      };
+      await open();
+      await click('[data-two-step-new-codes]');
+      await accept();
+      await waitFor(() => expect(alert()).toMatch(/old ones may not work/));
+      expect(text()).toContain('Recovery codes left: 10');
+      expect(q('[data-two-step-codes]')).toBeNull();
+    });
+  }
+
+  it('turning off says that it is off, and that it is on when it is', async () => {
+    status = { ...status, on: true, recoveryLeft: 4, proof: 'second' };
+    answers[`DELETE ${BASE}`] = () => Promise.reject(new TypeError('Failed to fetch'));
+    await open();
+    await click('[data-two-step-off]');
+    await accept();
+    await waitFor(() => expect(alert()).toMatch(/did not work/));
+    expect(q('[data-two-step-on]')).not.toBeNull();
+    answers[`DELETE ${BASE}`] = () => {
+      status = { ...status, on: false };
+      return Promise.reject(new TypeError('Failed to fetch'));
+    };
+    await click('[data-two-step-off]');
+    await accept();
+    await waitFor(() => expect(q('[data-two-step-off-state]')).not.toBeNull());
+    expect(q('[role="status"]').textContent).toMatch(/is off/);
+    expect(alert()).toBe('');
+  });
+
+  it('another app: both entries must stay', async () => {
+    status = { ...status, on: true, recoveryLeft: 4, proof: 'second' };
+    answers[`POST ${BASE}/confirm`] = lose['the connection'];
+    await open();
+    await click('[data-two-step-app]');
+    await type('123456');
+    await waitFor(() => expect(alert()).toMatch(/entries in both apps/));
+  });
+
+  it('an expired setup that did turn it on says so', async () => {
+    answers[`POST ${BASE}/confirm`] = () => {
+      status = { ...status, on: true, recoveryLeft: 10, proof: 'second' };
+      return jsonResponse({ code: 'setup_expired' }, 400);
+    };
+    await open();
+    await click('[data-two-step-start]');
+    await type('123456');
+    await waitFor(() => expect(alert()).toMatch(/Two-step sign-in is on/));
+  });
+
+  it('never says Off while it is not known, and looks again', async () => {
+    let offline = false;
+    const online = props.fetchImpl;
+    props.fetchImpl = vi.fn((...args) => (offline ? lose['the connection']() : online(...args)));
+    answers[`POST ${BASE}/confirm`] = () => {
+      status = { ...status, on: true, recoveryLeft: 10, proof: 'second' };
+      offline = true;
+      return lose['the connection']();
+    };
+    await open();
+    await click('[data-two-step-start]');
+    await type('123456');
+    await waitFor(() => expect(q('[data-two-step-unknown]')).not.toBeNull());
+    expect(text()).toMatch(/Do not delete the entry/);
+    expect([q('[data-two-step-off-state]'), q('[data-two-step-start]')]).toEqual([null, null]);
+    await waitFor(() => expect(q('[data-two-step-look]').disabled).toBe(false));
+    await click('[data-two-step-look]');
+    await waitFor(() => expect(alert()).toMatch(/did not work/));
+    expect(q('[data-two-step-unknown]')).not.toBeNull();
+    offline = false;
+    await waitFor(() => expect(q('[data-two-step-look]').disabled).toBe(false));
+    await click('[data-two-step-look]');
+    await waitFor(() => expect(q('[data-two-step-on]')).not.toBeNull());
+  });
 });

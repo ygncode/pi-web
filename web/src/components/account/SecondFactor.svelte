@@ -59,7 +59,10 @@
       leave('/signin');
       return null;
     }
-    return { ...(await res.json().catch(() => ({}))), ok: res.ok };
+    const said = await res.json().catch(() => null);
+    // Cut off on the way: what it said is not known.
+    if (res.ok && !said) throw new Error('unreadable answer');
+    return { ...said, ok: res.ok };
   }
 
   async function load() {
@@ -68,6 +71,14 @@
     info = answer?.ok && (answer.available || answer.on) ? answer : null;
   }
   onMount(load);
+
+  async function lookAgain() {
+    const answer = await ask(BASE);
+    if (!answer) return;
+    if (!answer.ok) throw new Error('no status');
+    info = answer;
+    if (info.on) error = t('twoStep.lostCodes');
+  }
 
   async function run(action) {
     if (busy) return;
@@ -99,18 +110,58 @@
     emailSent = Boolean(answer?.ok);
   }
 
-  /** Does it, and first asks for a code when the last proof is too old. */
-  async function change(path, method, then) {
-    const answer = await ask(path, method);
+  /**
+   * After a change without a usable answer: it may be done or not. Asks what is so now,
+   * and never guesses: whoever reads "Off" deletes the entry in the app, and is locked
+   * out when it is on.
+   */
+  async function findOut(what) {
+    const wasOn = info.on;
+    show('');
+    try {
+      const answer = await ask(BASE);
+      if (!answer) return;
+      if (!answer.ok) throw new Error('no status');
+      info = answer;
+    } catch {
+      info = { ...info, isUnknown: true };
+      return;
+    }
+    if (what === 'off' && !info.on) done = t('twoStep.isOff');
+    else if (what === 'confirm' && info.on) {
+      error = wasOn ? t('twoStep.lostNewApp') : t('twoStep.lostCodes');
+      onSignedOutOthers?.();
+    } else if (what === 'codes' && info.on) error = t('twoStep.lostNewCodes');
+    else error = t('account.failed');
+  }
+
+  const hasCodes = (answer) =>
+    Array.isArray(answer.recoveryCodes) && answer.recoveryCodes.length > 0;
+
+  /**
+   * Does it, and first asks for a code when the last proof is too old. `what` names a
+   * change that must not be guessed about when its answer is lost.
+   */
+  async function change(path, method, then, what) {
+    let answer;
+    try {
+      answer = await ask(path, method);
+      if (what === 'codes' && answer?.ok && !hasCodes(answer)) throw new Error('no codes');
+    } catch (err) {
+      if (!what) throw err;
+      await findOut(what);
+      return;
+    }
     if (!answer) return;
     if (answer.code === 'prove') {
       info = { ...info, proof: answer.proof };
-      afterProof = () => change(path, method, then);
+      afterProof = () => change(path, method, then, what);
       show('prove');
       if (answer.proof === 'email') await sendEmailCode();
       return;
     }
     if (answer.ok) then(answer);
+    else if (what && !MESSAGES[answer.code]) await findOut(what);
     else error = t(MESSAGES[answer.code] ?? 'account.failed');
   }
 
@@ -148,11 +199,26 @@
   const confirmSetup = (event) => {
     event.preventDefault();
     return run(async () => {
-      const answer = await ask(`${BASE}/confirm`, 'POST', { code });
+      let answer;
+      try {
+        answer = await ask(`${BASE}/confirm`, 'POST', { code });
+        if (answer?.ok && !hasCodes(answer)) throw new Error('no codes');
+      } catch {
+        await findOut('confirm');
+        return;
+      }
       if (!answer) return;
+      if (answer.code === 'setup_expired') {
+        // Also said when an earlier try did turn it on.
+        const wasOn = info.on;
+        await findOut('expired');
+        if (info.isUnknown) return;
+        error = info.on && !wasOn ? t('twoStep.lostCodes') : t('twoStep.setupExpired');
+        return;
+      }
       if (!answer.ok) {
-        if (answer.code === 'setup_expired') show('');
-        error = t(MESSAGES[answer.code] ?? 'account.failed');
+        if (MESSAGES[answer.code]) error = t(MESSAGES[answer.code]);
+        else await findOut('confirm');
         return;
       }
       showRecoveryCodes(answer);
@@ -167,7 +233,7 @@
       confirmLabel: t('twoStep.newCodes'),
     });
     if (!confirmed) return;
-    await run(() => change(`${BASE}/recovery-codes`, 'POST', showRecoveryCodes));
+    await run(() => change(`${BASE}/recovery-codes`, 'POST', showRecoveryCodes, 'codes'));
   }
 
   async function turnOff() {
@@ -179,11 +245,16 @@
     });
     if (!confirmed) return;
     await run(() =>
-      change(BASE, 'DELETE', () => {
-        show('');
-        info = { ...info, on: false, proof: 'email' };
-        done = t('twoStep.isOff');
-      }),
+      change(
+        BASE,
+        'DELETE',
+        () => {
+          show('');
+          info = { ...info, on: false, proof: 'email' };
+          done = t('twoStep.isOff');
+        },
+        'off',
+      ),
     );
   }
 
@@ -333,6 +404,22 @@
           {@render copyButton(recoveryCodes.join('\n'))}
           <button type="button" class="btn-primary" data-two-step-saved onclick={() => show('')}
             >{t('twoStep.saved')}</button
+          >
+        </div>
+      </div>
+    {:else if info.isUnknown}
+      <div class="settings-row" data-two-step-unknown>
+        <div class="settings-row-label">
+          <span class="name">{t('twoStep.unknown')}</span>
+          <span class="two-step-warning">{t('twoStep.unknownHint')}</span>
+        </div>
+        <div class="settings-control">
+          <button
+            type="button"
+            class="settings-link"
+            data-two-step-look
+            disabled={busy}
+            onclick={() => run(lookAgain)}>{t('account.retry')}</button
           >
         </div>
       </div>

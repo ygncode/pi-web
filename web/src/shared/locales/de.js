@@ -1313,6 +1313,15 @@ export default {
   'twoStep.download': 'Herunterladen',
   'twoStep.saved': 'Ich habe sie gespeichert',
   'twoStep.fileTitle': 'Wiederherstellungscodes von {email} für Pi Remote Control',
+  'twoStep.lostCodes':
+    'Die Zwei-Schritt-Anmeldung ist eingeschaltet. Wenn du von diesem Mal keine Wiederherstellungscodes hast, hol dir jetzt neue. Behalte den Eintrag in deiner App: Ohne ihn und ohne Wiederherstellungscode kannst du dich nicht anmelden.',
+  'twoStep.lostNewApp':
+    'Die Antwort ist nicht angekommen, daher verwendet dein Konto möglicherweise schon die neue App. Behalte die Einträge in beiden Apps und hol dir jetzt neue Wiederherstellungscodes.',
+  'twoStep.lostNewCodes':
+    'Die neuen Codes sind nicht angekommen, und deine alten funktionieren möglicherweise nicht mehr. Hol dir jetzt neue Codes.',
+  'twoStep.unknown': 'Es ist nicht bekannt, ob die Zwei-Schritt-Anmeldung eingeschaltet ist',
+  'twoStep.unknownHint':
+    'Die Website antwortet nicht. Lösche den Eintrag in deiner Authenticator-App nicht, bevor du noch einmal nachgesehen hast.',
   'twoStep.wrongCode':
     'Dieser Code ist nicht richtig. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
   'twoStep.wrongEmailCode':

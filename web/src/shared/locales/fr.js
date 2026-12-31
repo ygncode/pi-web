@@ -1319,6 +1319,15 @@ export default {
   'twoStep.download': 'Télécharger',
   'twoStep.saved': 'Je les ai enregistrés',
   'twoStep.fileTitle': 'Codes de récupération de {email} pour Pi Remote Control',
+  'twoStep.lostCodes':
+    'La connexion en deux étapes est activée. Si vous n’avez pas reçu de codes de récupération cette fois-ci, obtenez-en de nouveaux maintenant. Conservez l’entrée dans votre application : sans elle et sans code de récupération, vous ne pourrez pas vous connecter.',
+  'twoStep.lostNewApp':
+    'La réponse n’est pas arrivée ; votre compte utilise donc peut-être déjà la nouvelle application. Conservez les entrées dans les deux applications et obtenez de nouveaux codes de récupération maintenant.',
+  'twoStep.lostNewCodes':
+    'Les nouveaux codes ne sont pas arrivés, et les anciens ne fonctionnent peut-être plus. Obtenez de nouveaux codes maintenant.',
+  'twoStep.unknown': 'Impossible de savoir si la connexion en deux étapes est activée',
+  'twoStep.unknownHint':
+    'Le site web ne répond pas. Ne supprimez pas l’entrée de votre application d’authentification avant d’avoir vérifié à nouveau.',
   'twoStep.wrongCode':
     'Ce code est incorrect. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
   'twoStep.wrongEmailCode': 'Ce code est incorrect ou a expiré. Demandez-en un nouveau.',

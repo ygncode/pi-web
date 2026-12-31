@@ -1211,6 +1211,13 @@ export default {
   'twoStep.download': '下载',
   'twoStep.saved': '我已保存',
   'twoStep.fileTitle': '{email} 的 Pi Remote Control 恢复码',
+  'twoStep.lostCodes':
+    '两步登录已开启。如果你没有本次设置的恢复码,请立即获取新的恢复码。请保留应用中的条目:如果既没有该条目,也没有恢复码,你将无法登录。',
+  'twoStep.lostNewApp':
+    '未收到响应,因此你的账户可能已在使用新应用。请保留两个应用中的条目,并立即获取新的恢复码。',
+  'twoStep.lostNewCodes': '未收到新的恢复码,而旧的恢复码可能已失效。请立即获取新的恢复码。',
+  'twoStep.unknown': '无法确定两步登录是否已开启',
+  'twoStep.unknownHint': '网站没有响应。在再次查看之前,请勿删除身份验证器应用中的条目。',
   'twoStep.wrongCode': '验证码不正确。如果一直失败,请将手机时间设为自动。',
   'twoStep.wrongEmailCode': '验证码不正确或已过期。请重新获取。',
   'twoStep.usedCode': '该验证码已被使用。请等待下一个验证码。',
