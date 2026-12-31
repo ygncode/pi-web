@@ -223,22 +223,25 @@ func TestALateLineOfTheOldPiWebDoesNotReachPi(t *testing.T) {
 func TestNoLineComesTwiceAtATakeover(t *testing.T) {
 	p := &heldPi{record: record{dir: t.TempDir(), all: new(atomic.Int64)}, Pi: Pi{SessionPath: filepath.Join(t.TempDir(), "s.jsonl")}}
 	p.changed = sync.NewCond(&p.mu)
-	stop, stopped := make(chan struct{}), make(chan struct{})
-	go func() {
-		defer close(stopped)
-		for {
-			select {
-			case <-stop:
-				return
-			default:
-				p.wrote("line")
+	// Several, so that one always waits for its turn: it gets it wherever the lock is let go.
+	stop := make(chan struct{})
+	var writers sync.WaitGroup
+	for range 8 {
+		writers.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+					p.wrote("line")
+				}
 			}
-		}
-	}()
-	defer func() { close(stop); <-stopped }()
+		})
+	}
+	defer func() { close(stop); writers.Wait() }()
 	over := make(chan struct{})
 	close(over) // the pi-web before has sent everything
-	for round := range 5000 {
+	for round := range 200 {
 		mine := &connection{over: over}
 		handover, _ := p.take(mine)
 		var first []byte
