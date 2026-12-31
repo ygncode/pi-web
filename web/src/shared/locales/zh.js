@@ -1121,6 +1121,7 @@ export default {
   'signIn.over.withdraw': '不要删除',
   'signIn.over.withdrawing': '正在取消…',
   'signIn.over.back': '返回',
+  'signIn.over.unknown': '网站没有响应，因此无法确定你的账户是否会被删除。请重试。',
   'signIn.over.error.start_over_wait': '不久前，有已登录的用户选择了保留此账户。请一周后再试。',
   'signIn.second.error.wrong_code':
     '验证码不正确或已被使用。如果一直失败，请将手机时间设置为自动。',

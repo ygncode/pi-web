@@ -1202,6 +1202,8 @@ export default {
   'signIn.over.withdraw': 'No eliminar',
   'signIn.over.withdrawing': 'Deteniendo…',
   'signIn.over.back': 'Volver',
+  'signIn.over.unknown':
+    'El sitio web no respondió, así que no se sabe si tu cuenta se eliminará. Inténtalo de nuevo.',
   'signIn.over.error.start_over_wait':
     'Alguien con la sesión iniciada decidió conservar esta cuenta hace poco. Inténtalo de nuevo en una semana.',
   'signIn.second.error.wrong_code':

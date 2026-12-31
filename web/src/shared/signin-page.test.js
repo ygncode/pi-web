@@ -1,7 +1,7 @@
 // The sign-in page is written by Go (internal/ui/embedded/signin*.{html,js}) and has
 // its own English, so that it works without JavaScript. Its two scripts run here with
 // the texts as the build gives them.
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitFor } from '@testing-library/svelte';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,13 @@ let sent;
 let left;
 let asked; // What GET /auth/start-over answers; undefined: the website does not have it.
 
-function open({ step = 'email', languages = ['en-US'], texts = { en, de }, scripts = true } = {}) {
+function open({
+  step = 'email',
+  languages = ['en-US'],
+  texts = { en, de },
+  scripts = true,
+  fetchImpl,
+} = {}) {
   document.documentElement.lang = 'en';
   document.body.innerHTML = source
     .replace(/[\s\S]*<body>|<\/body>[\s\S]*/g, '')
@@ -34,12 +40,13 @@ function open({ step = 'email', languages = ['en-US'], texts = { en, de }, scrip
   q('#token').form.remove(); // Go writes it only into pi-web's own page.
   q('#texts').textContent = JSON.stringify(texts);
   new Function('fetch', 'location', read('signin.js') + read('signin-website.js'))(
-    async (url, { body } = {}) => {
-      if (!body) return new Response(JSON.stringify(asked ?? {}), { status: asked ? 200 : 404 });
-      sent.push([url, JSON.parse(body)]);
-      const [status, answer] = answers.shift();
-      return new Response(JSON.stringify(answer), { status });
-    },
+    fetchImpl ??
+      (async (url, { body } = {}) => {
+        if (!body) return new Response(JSON.stringify(asked ?? {}), { status: asked ? 200 : 404 });
+        sent.push([url, JSON.parse(body)]);
+        const [status, answer] = answers.shift();
+        return new Response(JSON.stringify(answer), { status });
+      }),
     { replace: (url) => (left = url) },
   );
 }
@@ -236,4 +243,80 @@ it('says at the second step that a deletion is asked, and offers no way to stop 
   q('#lost-both').click();
   expect(q('#over-withdraw').hidden).toBe(true);
   expect(q('#over-submit').hidden).toBe(false);
+});
+
+// A website that keeps its state. `broken` says what happens to the next answers of a request.
+describe('starting over, when an answer is lost', () => {
+  const state = () => ({
+    step: shown()[0].id,
+    line: q('#second-deletion').textContent,
+    error: q('#over-error').textContent,
+    asked: !q('#over-asked').hidden,
+  });
+  let isAsked;
+  async function openSecond(broken) {
+    isAsked = false;
+    const answer = async (url, { method = 'GET' } = {}) => {
+      const what = `${method} ${url.replace('/auth/start-over', '')}`;
+      if (what === 'POST ') isAsked = true;
+      if (what === 'POST /withdraw') isAsked = false;
+      const how = broken[what]?.shift();
+      if (how === 'lost') throw new TypeError('Failed to fetch');
+      if (how === 'cut') return new Response('{"ok":true,"dele', { status: 200 });
+      if (how === 'down') return new Response('{}', { status: 503 });
+      const deletion = isAsked ? { at: inAWeek, firm: true, mine: true, others: false } : null;
+      return new Response(JSON.stringify({ ok: true, deletion }));
+    };
+    open({ step: 'second', fetchImpl: answer });
+    await waitFor(() => expect(q('#lost-both').hidden).toBe(false));
+    q('#lost-both').click();
+    q('#over-step').dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+  }
+  const withdraw = async () => {
+    q('#over-withdraw').click();
+    await settle();
+  };
+  const day = 'Your account will be deleted on January 7, 2027';
+  const unknown = en['signIn.over.unknown'];
+
+  it.each(['lost', 'cut', 'down'])(
+    'asked, the answer is %s: it says that it is asked',
+    async (how) => {
+      await openSecond({ 'POST ': [how] });
+      expect(state()).toEqual({ step: 'over-step', line: day, error: '', asked: true });
+      q('#over-back').click();
+      expect(state()).toMatchObject({ step: 'second-step', line: day });
+    },
+  );
+
+  it('asked, and nothing answers any more: it says that it is not known, also after Back', async () => {
+    await openSecond({ 'POST ': ['lost'], 'GET ': [undefined, 'down'] });
+    expect(state()).toMatchObject({ error: unknown, asked: false });
+    q('#over-back').click();
+    expect(state()).toMatchObject({ step: 'second-step', line: unknown });
+    // Asking again is the same request.
+    q('#lost-both').click();
+    q('#over-step').dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+    expect(state()).toEqual({ step: 'over-step', line: day, error: '', asked: true });
+  });
+
+  it.each(['lost', 'cut', 'down'])('withdrawn, the answer is %s: nothing is asked', async (how) => {
+    await openSecond({ 'POST /withdraw': [how] });
+    await withdraw();
+    expect(state()).toEqual({ step: 'second-step', line: '', error: '', asked: false });
+  });
+
+  it('withdrawn, then the state cannot be read: the old day is gone', async () => {
+    await openSecond({ 'GET ': [undefined, 'down'] });
+    await withdraw();
+    expect(state()).toEqual({ step: 'second-step', line: '', error: '', asked: false });
+  });
+
+  it('withdrawn, and nothing answers any more: not known, never the old day', async () => {
+    await openSecond({ 'POST /withdraw': ['lost'], 'GET ': [undefined, 'down'] });
+    await withdraw();
+    expect(state()).toMatchObject({ line: unknown, error: unknown });
+  });
 });

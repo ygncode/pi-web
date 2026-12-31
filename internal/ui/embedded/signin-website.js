@@ -34,17 +34,31 @@ function showDeletion(deletion) {
   byId('over-withdraw').hidden = !mine;
 }
 
-async function showSecond() {
-  show('second', 'second-code');
+/** Shows what is asked for the account now. False when the website did not say. */
+async function lookAtDeletion() {
   try {
     var res = await fetch('/auth/start-over');
-    // An older website does not have it: then nothing is offered.
-    if (!res.ok) return;
+    if (!res.ok) return false;
     showDeletion((await res.json()).deletion);
-    byId('lost-both').hidden = false;
+    return true;
   } catch {
-    // Signing in works without it.
+    return false;
   }
+}
+
+async function showSecond() {
+  show('second', 'second-code');
+  // An older website does not have it: then nothing is offered.
+  if (await lookAtDeletion()) byId('lost-both').hidden = false;
+}
+
+/** Whoever does not know that a deletion runs, or was stopped, must not read a guess. */
+function sayUnknown() {
+  var text =
+    textOf('signIn.over.unknown') ||
+    'The website did not answer, so it is not known whether your account will be deleted. Try again.';
+  byId('second-deletion').textContent = text;
+  byId('over-error').textContent = text;
 }
 
 function startAgain() {
@@ -135,13 +149,25 @@ onSubmit('second', async function (button) {
 
 onSubmit('over', async function (button) {
   var answer = await post(button, 'signIn.over.asking', 'over', '/auth/start-over', {});
-  if (!answer) return;
-  showDeletion(answer.deletion);
+  if (byId('over-step').hidden) return; // It expired, and the page started again.
+  if (answer && answer.deletion) showDeletion(answer.deletion);
+  // Refused, or the answer was lost: it may be asked all the same.
+  else if (!(await lookAtDeletion())) return sayUnknown();
+  if (byId('over-withdraw').hidden) {
+    var error = byId('over-error');
+    error.textContent = error.textContent || textOf('signIn.email.failed');
+    return;
+  }
+  byId('over-error').textContent = '';
   byId('over-withdraw').focus();
 });
 byId('over-withdraw').addEventListener('click', async function (event) {
   var path = '/auth/start-over/withdraw';
-  if (!(await post(event.currentTarget, 'signIn.over.withdrawing', 'over', path, {}))) return;
+  var answer = await post(event.currentTarget, 'signIn.over.withdrawing', 'over', path, {});
+  if (answer && answer.ok) showDeletion(null);
+  else if (!(await lookAtDeletion())) return sayUnknown();
+  if (!byId('over-withdraw').hidden) return; // Still asked, and the reason is on the page.
+  byId('over-error').textContent = '';
   await showSecond();
 });
 byId('lost-both').addEventListener('click', function () {

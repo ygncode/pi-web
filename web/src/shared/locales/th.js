@@ -1167,6 +1167,8 @@ export default {
   'signIn.over.withdraw': 'ไม่ต้องลบ',
   'signIn.over.withdrawing': 'กำลังหยุด…',
   'signIn.over.back': 'กลับ',
+  'signIn.over.unknown':
+    'เว็บไซต์ไม่ตอบสนอง จึงไม่ทราบว่าบัญชีของคุณจะถูกลบหรือไม่ โปรดลองอีกครั้ง',
   'signIn.over.error.start_over_wait':
     'เมื่อไม่นานมานี้ มีผู้ที่ลงชื่อเข้าใช้อยู่เลือกเก็บบัญชีนี้ไว้ โปรดลองอีกครั้งในอีกหนึ่งสัปดาห์',
   'signIn.second.error.wrong_code':

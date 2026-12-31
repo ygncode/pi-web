@@ -1210,6 +1210,8 @@ export default {
   'signIn.over.withdraw': 'မဖျက်ပါနှင့်',
   'signIn.over.withdrawing': 'ရပ်တန့်နေသည်…',
   'signIn.over.back': 'နောက်သို့',
+  'signIn.over.unknown':
+    'ဝဘ်ဆိုက်က အကြောင်းမပြန်သောကြောင့် သင့်အကောင့်ကို ဖျက်မည် မဖျက်မည်ကို မသိရပါ။ ထပ်စမ်းကြည့်ပါ။',
   'signIn.over.error.start_over_wait':
     'လက်မှတ်ထိုးဝင်ထားသူတစ်ဦးက မကြာသေးမီက ဤအကောင့်ကို ဆက်ထားရန် ရွေးခဲ့ပါသည်။ တစ်ပတ်အကြာတွင် ထပ်စမ်းကြည့်ပါ။',
   'signIn.second.error.wrong_code':

@@ -1209,6 +1209,8 @@ export default {
   'signIn.over.withdraw': 'Huwag burahin',
   'signIn.over.withdrawing': 'Pinipigilan…',
   'signIn.over.back': 'Bumalik',
+  'signIn.over.unknown':
+    'Hindi sumagot ang website, kaya hindi alam kung made-delete ang iyong account. Subukan muli.',
   'signIn.over.error.start_over_wait':
     'May naka-sign in na nagpanatili sa account na ito kamakailan lang. Subukan muli pagkalipas ng isang linggo.',
   'signIn.second.error.wrong_code':

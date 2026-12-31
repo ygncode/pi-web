@@ -1178,6 +1178,8 @@ export default {
   'signIn.over.withdraw': 'កុំលុប',
   'signIn.over.withdrawing': 'កំពុងបញ្ឈប់…',
   'signIn.over.back': 'ថយក្រោយ',
+  'signIn.over.unknown':
+    'គេហទំព័រមិនបានឆ្លើយតបទេ ដូច្នេះមិនដឹងថាគណនីរបស់អ្នកនឹងត្រូវលុបឬអត់ទេ។ សូមព្យាយាមម្ដងទៀត។',
   'signIn.over.error.start_over_wait':
     'អ្នកដែលបានចូលគណនីម្នាក់បានរក្សាគណនីនេះទុកកាលពីមុននេះបន្តិច។ សូមព្យាយាមម្ដងទៀតក្នុងមួយសប្ដាហ៍ទៀត។',
   'signIn.second.error.wrong_code':

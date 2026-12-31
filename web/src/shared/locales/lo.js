@@ -1169,6 +1169,7 @@ export default {
   'signIn.over.withdraw': 'ບໍ່ຕ້ອງລຶບ',
   'signIn.over.withdrawing': 'ກຳລັງຢຸດ…',
   'signIn.over.back': 'ກັບຄືນ',
+  'signIn.over.unknown': 'ເວັບໄຊບໍ່ຕອບກັບ, ຈຶ່ງບໍ່ຮູ້ວ່າບັນຊີຂອງທ່ານຈະຖືກລຶບຫຼືບໍ່. ກະລຸນາລອງໃໝ່.',
   'signIn.over.error.start_over_wait':
     'ມີຄົນທີ່ເຂົ້າສູ່ລະບົບຢູ່ໄດ້ເລືອກເກັບບັນຊີນີ້ໄວ້ເມື່ອບໍ່ດົນມານີ້. ກະລຸນາລອງໃໝ່ໃນອີກໜຶ່ງອາທິດ.',
   'signIn.second.error.wrong_code':

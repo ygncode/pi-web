@@ -1195,6 +1195,8 @@ export default {
   'signIn.over.withdraw': 'Jangan padam',
   'signIn.over.withdrawing': 'Menghentikan…',
   'signIn.over.back': 'Kembali',
+  'signIn.over.unknown':
+    'Laman web tidak memberikan respons, jadi tidak diketahui sama ada akaun anda akan dipadamkan. Cuba lagi.',
   'signIn.over.error.start_over_wait':
     'Seseorang yang telah log masuk memilih untuk mengekalkan akaun ini baru-baru ini. Cuba lagi dalam seminggu.',
   'signIn.second.error.wrong_code':

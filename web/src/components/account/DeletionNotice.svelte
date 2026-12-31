@@ -38,6 +38,14 @@
       // It opens again with the next page.
     }
   }
+  let height = $state(0);
+  $effect(() => {
+    if (!deletion) return;
+    const root = document.documentElement;
+    root.style.setProperty('--deletion-space', `${height + 8}px`);
+    return () => root.style.removeProperty('--deletion-space');
+  });
+
   let busy = $state(false);
   let failed = $state(false);
 
@@ -58,7 +66,12 @@
 </script>
 
 {#if deletion}
-  <section class="deletion-notice" aria-labelledby="deletion-title" data-deletion>
+  <section
+    class="deletion-notice"
+    aria-labelledby="deletion-title"
+    data-deletion
+    bind:offsetHeight={height}
+  >
     <div class="deletion-notice-line">
       <strong id="deletion-title">{title}</strong>
       <button

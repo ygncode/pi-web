@@ -1197,6 +1197,8 @@ export default {
   'signIn.over.withdraw': '削除しない',
   'signIn.over.withdrawing': '取り消し中…',
   'signIn.over.back': '戻る',
+  'signIn.over.unknown':
+    'ウェブサイトから応答がなかったため、アカウントが削除されるかどうかは不明です。もう一度お試しください。',
   'signIn.over.error.start_over_wait':
     'サインイン中の誰かが、少し前にこのアカウントを残すことを選びました。1 週間後にもう一度お試しください。',
   'signIn.second.error.wrong_code':

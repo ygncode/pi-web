@@ -1172,6 +1172,8 @@ export default {
   'signIn.over.withdraw': 'Do not delete',
   'signIn.over.withdrawing': 'Stopping…',
   'signIn.over.back': 'Back',
+  'signIn.over.unknown':
+    'The website did not answer, so it is not known whether your account will be deleted. Try again.',
   'signIn.over.error.start_over_wait':
     'Somebody signed in kept this account a short time ago. Try again in a week.',
   'signIn.second.error.wrong_code':

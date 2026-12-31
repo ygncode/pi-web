@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { machinesStore } from '../../shared/machines-store.svelte.js';
 import { jsonResponse, resetMachines } from '../machines/machines.test-helpers.js';
@@ -11,6 +11,13 @@ function open(deletion, fetchImpl = vi.fn(async () => jsonResponse({ ok: true })
   render(DeletionNotice, { fetchImpl });
   return fetchImpl;
 }
+beforeEach(() => {
+  // jsdom has none, and measures nothing.
+  const none = { observe() {}, unobserve() {}, disconnect() {} };
+  vi.stubGlobal('ResizeObserver', function ResizeObserver() {
+    return none;
+  });
+});
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -21,9 +28,12 @@ afterEach(() => {
 it('is there only while a deletion is asked, and gets smaller but does not close', async () => {
   open(null);
   expect(q('[data-deletion]')).toBeNull();
+  const space = () => document.documentElement.style.getPropertyValue('--deletion-space');
+  expect(space()).toBe('');
   machinesStore.deletion = { at, firm: true, mine: false };
   await waitFor(() => expect(q('[data-deletion]').textContent).toContain('2027'));
   expect(q('[data-deletion]').textContent).toMatch(/Change the password of your mailbox/);
+  expect(space()).toMatch(/px$/);
   await fireEvent.click(q('[data-deletion-toggle]'));
   expect(q('[data-deletion]').textContent).toContain('2027');
   expect(q('[data-deletion]').textContent).not.toMatch(/mailbox/);

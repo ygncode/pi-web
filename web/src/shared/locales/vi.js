@@ -1184,6 +1184,8 @@ export default {
   'signIn.over.withdraw': 'Không xóa',
   'signIn.over.withdrawing': 'Đang dừng…',
   'signIn.over.back': 'Quay lại',
+  'signIn.over.unknown':
+    'Trang web không phản hồi nên không rõ tài khoản của bạn có bị xóa hay không. Hãy thử lại.',
   'signIn.over.error.start_over_wait':
     'Một người đã đăng nhập vừa chọn giữ lại tài khoản này cách đây không lâu. Hãy thử lại sau một tuần.',
   'signIn.second.error.wrong_code':

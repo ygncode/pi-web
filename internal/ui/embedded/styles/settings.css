@@ -1,5 +1,5 @@
 .settings-page {
-  padding: calc(52px + env(safe-area-inset-top)) 0 0 240px;
+  padding: calc(52px + env(safe-area-inset-top) + var(--deletion-space, 0px)) 0 0 240px;
   /* Base the page on the interface font size so it reflects the setting and
      previews changes live (child text sizes are em-relative to this). */
   font-size: var(--font-size-ui);
@@ -68,7 +68,7 @@
 
 @media (max-width: 760px) {
   .settings-page {
-    padding: calc(52px + env(safe-area-inset-top)) 0 0;
+    padding: calc(52px + env(safe-area-inset-top) + var(--deletion-space, 0px)) 0 0;
   }
   .settings-sidebar {
     position: static;
@@ -965,12 +965,14 @@ form.settings-row.settings-preview-add {
     }
 }
 
-/* The account will be deleted: small on every page, never closed. */
+/* The account will be deleted: small on every page, never closed. Under the header, its
+   menus and the drawers. DeletionNotice.svelte puts its height into --deletion-space, and
+   the pages leave that free, so that it covers nothing they begin with. */
 .deletion-notice {
     position: fixed;
-    top: calc(60px + env(safe-area-inset-top));
+    top: calc(60px + env(safe-area-inset-top) + var(--viewport-offset-top, 0px));
     left: 50%;
-    z-index: 1001;
+    z-index: 97;
     box-sizing: border-box;
     display: grid;
     gap: 10px;
@@ -1016,6 +1018,9 @@ form.settings-row.settings-preview-add {
     color: var(--danger, #e06c75);
 }
 @media (max-width: 900px), (pointer: coarse) {
+    .deletion-notice {
+        max-height: 50dvh;
+    }
     .deletion-notice button {
         min-height: 44px;
     }

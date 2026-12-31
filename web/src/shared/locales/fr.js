@@ -1218,6 +1218,8 @@ export default {
   'signIn.over.withdraw': 'Ne pas supprimer',
   'signIn.over.withdrawing': 'Annulation…',
   'signIn.over.back': 'Retour',
+  'signIn.over.unknown':
+    'Le site web n’a pas répondu : impossible de savoir si votre compte sera supprimé. Réessayez.',
   'signIn.over.error.start_over_wait':
     'Une personne connectée a choisi de conserver ce compte il y a peu. Réessayez dans une semaine.',
   'signIn.second.error.wrong_code':

@@ -1196,6 +1196,8 @@ export default {
   'signIn.over.withdraw': 'Jangan hapus',
   'signIn.over.withdrawing': 'Menghentikan…',
   'signIn.over.back': 'Kembali',
+  'signIn.over.unknown':
+    'Situs web tidak merespons, jadi tidak diketahui apakah akun Anda akan dihapus. Coba lagi.',
   'signIn.over.error.start_over_wait':
     'Seseorang yang sudah masuk memilih mempertahankan akun ini belum lama ini. Coba lagi dalam seminggu.',
   'signIn.second.error.wrong_code':

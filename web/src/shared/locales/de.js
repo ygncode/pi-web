@@ -1214,6 +1214,8 @@ export default {
   'signIn.over.withdraw': 'Nicht löschen',
   'signIn.over.withdrawing': 'Wird gestoppt…',
   'signIn.over.back': 'Zurück',
+  'signIn.over.unknown':
+    'Die Website hat nicht geantwortet, daher ist nicht bekannt, ob dein Konto gelöscht wird. Versuche es erneut.',
   'signIn.over.error.start_over_wait':
     'Jemand, der angemeldet war, hat dieses Konto vor Kurzem behalten. Versuche es in einer Woche erneut.',
   'signIn.second.error.wrong_code':
