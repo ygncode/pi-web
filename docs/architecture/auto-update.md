@@ -38,7 +38,7 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 | | |
 |---|---|
-| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last` |
+| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last`, and `unread`: whether its notice is still to be shown |
 | `POST {on}` | Switches it. On is refused with 409 and `code` where there is a `problem`; off always works |
 | `POST {read}` | The notice about the update with this `at` was closed |
 

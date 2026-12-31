@@ -398,7 +398,7 @@ func TestAutoUpdateFailureIsToldOnce(t *testing.T) {
 	if notice["result"] != resultInstallFailed || notice["to"] != newRelease || !strings.Contains(notice["error"].(string), "secret") {
 		t.Fatalf("%v", notice)
 	}
-	if _, status := box.request(t, true, http.MethodGet, ""); status.Last == nil || status.Last.Result != resultInstallFailed || status.Last.Error != "" {
+	if _, status := box.request(t, true, http.MethodGet, ""); status.Last == nil || status.Last.Result != resultInstallFailed || status.Last.Error != "" || !status.Unread {
 		t.Errorf("the website gets %+v", status.Last)
 	}
 	if box.request(t, false, http.MethodPost, `{"read":"2020-01-01T00:00:00Z"}`); box.notice(t) == nil {
