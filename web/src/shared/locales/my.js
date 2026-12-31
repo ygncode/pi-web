@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'ဆက်ရှင်သစ်ပင် ဘေးဘားတန်း အရွယ်ပြောင်း',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'မက်ဆေ့ဂျ် ကူးယူ',
+  'session.fromSession': '“{name}” ဆက်ရှင်မှ ပို့ထားသည်',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1148,6 +1149,8 @@ export default {
   'signIn.email.send': 'ကုဒ် ပို့ရန်',
   'signIn.email.sending': 'ပို့နေသည်…',
   'signIn.email.newHere': 'အသစ်လား။ ဤအဆင့်များဖြင့် သင့်အကောင့်ကိုပါ ဖန်တီးပေးပါမည်။',
+  'signIn.email.byInvitation':
+    'လောလောဆယ်တွင် အကောင့်အသစ်များကို ဖိတ်ကြားချက်ဖြင့်သာ ဖွင့်နိုင်ပါသည်။',
   'signIn.email.note':
     'သင့်ဆက်ရှင်များသည် သင့်ကွန်ပျူတာများတွင်သာ ရှိနေပါသည်။ သင်မြင်ရသည့်အရာများသည် ဤဆိုက်ကို ဖြတ်သန်းသွားပြီး ဆိုက်က ဖတ်နိုင်သော်လည်း သိမ်းဆည်းမထားပါ။',
   'signIn.email.privacy': 'ကိုယ်ရေးလုံခြုံမှု အသေးစိတ်',

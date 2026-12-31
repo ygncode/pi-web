@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'Redimensionner la barre de l’arbre de session',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copier le message',
+  'session.fromSession': 'Envoyé par la session « {name} »',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1157,6 +1158,7 @@ export default {
   'signIn.email.send': 'Envoyer le code',
   'signIn.email.sending': 'Envoi…',
   'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
+  'signIn.email.byInvitation': 'Pour l’instant, les nouveaux comptes se font sur invitation.',
   'signIn.email.note':
     'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
   'signIn.email.privacy': 'Détails sur la confidentialité',

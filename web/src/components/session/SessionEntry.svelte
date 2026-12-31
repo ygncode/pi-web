@@ -7,6 +7,7 @@
   import { icon, Copy, GitFork, Link2, Tag } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
+  import { splitSender } from '../../session/render/session-sender.js';
   import { formatTimestamp } from '../../session/render/entry-format.js';
   import { isQuestionTool } from '../../session/activity/activity-rows.js';
   import ToolCall from './ToolCall.svelte';
@@ -33,6 +34,7 @@
           .map((b) => b.text)
           .join('\n');
   });
+  const fromSession = $derived(splitSender(userText));
   const userImages = $derived(
     Array.isArray(msg?.content) ? msg.content.filter((b) => b.type === 'image') : [],
   );
@@ -63,8 +65,11 @@
 {#snippet timestamp()}{#if ts}<div class="message-timestamp">{ts}</div>{/if}{/snippet}
 
 {#if msg && msg.role === 'user'}
-  <div class="user-message" id={`entry-${entry.id}`}>
+  <div class="user-message" class:from-session={fromSession.sender} id={`entry-${entry.id}`}>
     {@render actions(entry.id)}{@render timestamp()}
+    {#if fromSession.sender}<div class="message-sender">
+        {t('session.fromSession', { name: fromSession.sender })}
+      </div>{/if}
     {#if userImages.length > 0}<div class="message-images">
         {#each userImages as img, imgIndex (imgIndex)}<img
             src={`data:${img.mimeType || 'image/png'};base64,${img.data}`}
@@ -72,7 +77,9 @@
             alt=""
           />{/each}
       </div>{/if}
-    {#if userText.trim()}<div class="markdown-content">{@html md(userText)}</div>{/if}
+    {#if fromSession.text.trim()}<div class="markdown-content">
+        {@html md(fromSession.text)}
+      </div>{/if}
   </div>
 {:else if msg && msg.role === 'assistant'}
   <div

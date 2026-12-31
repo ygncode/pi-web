@@ -1,3 +1,4 @@
+import { splitSender } from './session-sender.js';
 export function shortenPath(p) {
   if (typeof p !== 'string') return '';
   if (p.startsWith('/Users/')) {
@@ -84,8 +85,12 @@ export function getTreeNodeDisplayHtml(
     case 'message': {
       const msg = entry.message;
       if (msg.role === 'user') {
-        const content = truncate(normalize(getContent(msg.content)));
-        return labelHtml + `<span class="tree-role-user">user:</span> ${escapeHtmlImpl(content)}`;
+        const { sender, text } = splitSender(getContent(msg.content));
+        const content = truncate(normalize(text));
+        return (
+          labelHtml +
+          `<span class="tree-role-user">${sender ? 'session' : 'user'}:</span> ${escapeHtmlImpl(content)}`
+        );
       }
       if (msg.role === 'assistant') {
         const textContent = truncate(normalize(getContent(msg.content)));

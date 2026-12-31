@@ -86,16 +86,11 @@ developmentMode := os.Getenv("PI_WEB_DEV") == "1"
 
 ### 2. Agent & Sessions Directory
 
-```go
-agentDir := piAgentDir()  // respects PI_CODING_AGENT_DIR, falls back to ~/.pi/agent
-sessionsDir := filepath.Join(agentDir, "sessions")
-if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
-    fmt.Fprintf(os.Stderr, "sessions directory not found: %s\n", sessionsDir)
-    os.Exit(1)
-}
-```
+`agentdir.Path()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. The sessions are in `sessions` below it.
 
-`piAgentDir()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. Exits early if the sessions directory doesn't exist (the user hasn't run `pi` yet).
+pi makes that folder only with the first message, so on a new computer it can be missing. `prepareSessionsDir` (`internal/app/sessions_dir.go`) then makes it, with the rights that pi uses: `~/.pi/agent` for the user only, `sessions` by the umask. The file watcher sees the sessions that appear there later, without a restart.
+
+**pi-web still ends, with a message that names the path,** when `PI_CODING_AGENT_DIR` names a folder that does not exist (making it would hide a typing error), when the user has no home folder, or when the folder cannot be made. This check comes before anything is written to the agent folder.
 
 ### 3. Host Selection
 

@@ -984,7 +984,53 @@ def _message_text(args):
     return args.message or ""
 
 
-def _chat_form(args):
+def sender_mark(client):
+    """The line that says which session sent a message. "" outside of one."""
+    path = (client.env.get("PI_SESSION_FILE") or "").strip()
+    if not path:
+        return ""
+    sid = os.path.basename(path)
+    here = copy.copy(client)
+    here.machine = None
+    try:
+        name = here.request("GET", _query("/api/session", id=sid, **{"from": 0, "count": 0})).get("name") or ""
+    except CtlError:
+        name = ""
+    # A name is written by pi or the user: it must not end the line or the quotation marks.
+    name = "".join(c for c in name if c.isprintable() and c not in '"[]').strip()[:80].strip()
+    uuid = re.sub(r"[^\w-]", "", sid.removesuffix(".jsonl").rsplit("_", 1)[-1])
+    return f'[Sent by the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid})]'
+
+
+def mark_sender(client, sid, message):
+    """Put sender_mark() before the message. What is a command is decided as the server
+    (internal/chat) and pi do, or text for the model would go without the line."""
+    mark = sender_mark(client)
+    if not mark:
+        return message
+    text = message.strip()
+    if not text.startswith("/"):
+        return f"{mark}\n\n{text}".strip()
+    if text == "/reload" or re.match(r"/compact([ \t\n\v\f\r\x85\xa0]|$)", text):  # Python's \s has more than the server
+        return message
+    known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
+    if not known.get("workerReady"):
+        raise CtlError("pi did not say which commands it has, so nothing was sent; try again, or write it without a command")
+    sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
+    name, _, arguments = text[1:].partition(" ")  # pi ends these names only at a space
+    if sources.get(name) == "extension":
+        return message  # Runs a program; its arguments must stay as they are.
+    if sources.get(name) == "skill":
+        # pi puts the arguments after the skill's text.
+        return f"/{name} {arguments.strip()}\n\n{mark}" if arguments.strip() else f"/{name} {mark}"
+    if sources.get((re.match(r"\S*", text[1:]) or [""])[0]) == "prompt":
+        # The line would become an argument of the template, or be dropped with them.
+        raise CtlError(f"not sent: /{name.split()[0]} is a prompt template, and pi would drop the line that says "
+                       "which session sent it. Send the text of the template instead")
+    return f"{mark}\n\n{text}"
+
+
+def _chat_form(client, sid, args):
     message = _message_text(args)
     files = []
     for path in args.image or []:
@@ -996,7 +1042,7 @@ def _chat_form(args):
         files.append(("images", os.path.basename(path), mime, data))
     if not message.strip() and not files:
         raise CtlError("a message or an image is required (--message, --message-file or --image)")
-    return message, files
+    return mark_sender(client, sid, message), files
 
 
 def _session_total(client, session_id):
@@ -1102,7 +1148,10 @@ def cmd_session_new(client, args):
         level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
         out["thinkingLevel"] = level.get("thinkingLevel")
     if args.message or args.message_file or args.image:
-        message, files = _chat_form(args)
+        try:
+            message, files = _chat_form(client, sid, args)
+        except CtlError as err:
+            raise CtlError(f"the session {sid} was created, but its message was not sent: {err}") from err
         data, content_type = encode_multipart({"message": message}, files)
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
@@ -1116,7 +1165,7 @@ def cmd_session_rename(client, args):
 
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
-    message, files = _chat_form(args)
+    message, files = _chat_form(client, sid, args)
     is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")

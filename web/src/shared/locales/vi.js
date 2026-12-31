@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'Thay đổi kích thước thanh cây phiên',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Sao chép tin nhắn',
+  'session.fromSession': 'Được gửi bởi phiên “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1125,6 +1126,7 @@ export default {
   'signIn.email.send': 'Gửi mã',
   'signIn.email.sending': 'Đang gửi…',
   'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
+  'signIn.email.byInvitation': 'Hiện tại, chỉ có thể tạo tài khoản mới khi được mời.',
   'signIn.email.note':
     'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
   'signIn.email.privacy': 'Chi tiết về quyền riêng tư',

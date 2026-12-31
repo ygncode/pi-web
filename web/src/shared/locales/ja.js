@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'セッションツリーのサイドバーをリサイズ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'メッセージをコピー',
+  'session.fromSession': 'セッション「{name}」からの送信',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1136,6 +1137,7 @@ export default {
   'signIn.email.send': 'コードを送信',
   'signIn.email.sending': '送信中…',
   'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
+  'signIn.email.byInvitation': '現在、新規アカウントの作成は招待制です。',
   'signIn.email.note':
     'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
   'signIn.email.privacy': 'プライバシーの詳細',

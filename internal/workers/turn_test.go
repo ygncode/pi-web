@@ -87,7 +87,7 @@ func TestPiGetsThingsInTheOrderTheyArrived(t *testing.T) {
 		if got := worker.got(); !slices.Equal(got, texts) {
 			t.Errorf("pi got %q, want %q", got, texts)
 		}
-		m.StopBash("a")
+		m.StopBash("a", "")
 		waitFor(t, "the line is empty", func() bool { m.mu.Lock(); defer m.mu.Unlock(); return len(m.line) == 0 })
 	}
 }

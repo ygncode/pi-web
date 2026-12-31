@@ -200,6 +200,7 @@ export default {
   'session.resizeTree': 'Ubah ukuran bilah pohon sesi',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Salin pesan',
+  'session.fromSession': 'Dikirim oleh sesi “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1136,6 +1137,7 @@ export default {
   'signIn.email.send': 'Kirim kode',
   'signIn.email.sending': 'Mengirim…',
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.byInvitation': 'Untuk saat ini, akun baru hanya melalui undangan.',
   'signIn.email.note':
     'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
   'signIn.email.privacy': 'Detail privasi',

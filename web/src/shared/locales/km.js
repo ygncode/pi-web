@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ប្ដូរទំហំរបារមែកធាងវគ្គ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ចម្លងសារ',
+  'session.fromSession': 'ផ្ញើដោយវគ្គ “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1119,6 +1120,7 @@ export default {
   'signIn.email.send': 'ផ្ញើលេខកូដ',
   'signIn.email.sending': 'កំពុងផ្ញើ…',
   'signIn.email.newHere': 'ទើបប្រើលើកដំបូងមែនទេ? ជំហានទាំងនេះក៏បង្កើតគណនីរបស់អ្នកផងដែរ។',
+  'signIn.email.byInvitation': 'បច្ចុប្បន្ននេះ គណនីថ្មីអាចបង្កើតបានតែតាមរយៈការអញ្ជើញប៉ុណ្ណោះ។',
   'signIn.email.note':
     'សម័យរបស់អ្នកនៅតែស្ថិតក្នុងកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ដែលអាចអានវាបាន ប៉ុន្តែមិនរក្សាទុកវាទេ។',
   'signIn.email.privacy': 'ព័ត៌មានលម្អិតអំពីឯកជនភាព',

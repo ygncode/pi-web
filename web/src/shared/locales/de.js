@@ -200,6 +200,7 @@ export default {
   'session.resizeTree': 'Sitzungsbaum-Seitenleiste anpassen',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Nachricht kopieren',
+  'session.fromSession': 'Gesendet von der Sitzung „{name}“',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1154,6 +1155,7 @@ export default {
   'signIn.email.send': 'Code senden',
   'signIn.email.sending': 'Wird gesendet…',
   'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
+  'signIn.email.byInvitation': 'Neue Konten gibt es vorerst nur auf Einladung.',
   'signIn.email.note':
     'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
   'signIn.email.privacy': 'Details zum Datenschutz',

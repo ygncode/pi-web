@@ -26,6 +26,10 @@ var signInTmpl = template.Must(template.New("signin").Parse(signInTmplStr))
 // ServiceStepPlaceholder is the step the website starts with: "email" or "second".
 const ServiceStepPlaceholder = "__PRC_STEP__"
 
+// ServiceRegistrationPlaceholder is "open" while anyone may make an account there,
+// else "closed".
+const ServiceRegistrationPlaceholder = "__PRC_REGISTRATION__"
+
 const tokenTexts = "signIn.token."
 
 // signInTexts are the texts of the page by language, from the frontend build.
@@ -38,14 +42,15 @@ func SetSignInTexts(data []byte) error {
 }
 
 type signInPage struct {
-	Website bool
-	Failed  bool
-	Step    string
-	Nonce   string
-	Head    template.HTML
-	Style   template.CSS
-	Texts   map[string]map[string]string
-	Script  template.JS
+	Website      bool
+	Failed       bool
+	Step         string
+	Registration string
+	Nonce        string
+	Head         template.HTML
+	Style        template.CSS
+	Texts        map[string]map[string]string
+	Script       template.JS
 }
 
 func (p signInPage) render(w io.Writer) error {
@@ -94,14 +99,15 @@ func RenderTokenPage(w io.Writer, cookieTheme string, failed bool, nonce string)
 }
 
 // RenderServiceSignIn writes the sign-in page of the piremotecontrol website, with
-// placeholders for the nonce and the first step. Nobody is signed in there yet, so
+// placeholders for the nonce, the first step and registration. Nobody is signed in there yet, so
 // it knows no account: the built-in theme last used in this browser, if it needs no
 // file, else light or dark as the device. Never a theme of the user's own.
 func RenderServiceSignIn(w io.Writer) error {
 	return signInPage{
-		Website: true,
-		Step:    ServiceStepPlaceholder,
-		Nonce:   ServiceNoncePlaceholder,
+		Website:      true,
+		Step:         ServiceStepPlaceholder,
+		Registration: ServiceRegistrationPlaceholder,
+		Nonce:        ServiceNoncePlaceholder,
 		Head: template.HTML(`<meta name="theme-color" content="` + ThemeBackground("light") + `">` + "\n" +
 			signInThemeCSS(ServiceNoncePlaceholder) +
 			`<script nonce="` + ServiceNoncePlaceholder + `">` + websiteThemeJS + `</script>`),

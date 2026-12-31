@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ປ່ຽນຂະໜາດແຖບແຜນຜັງເຊດຊັນ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ຄັດລອກຂໍ້ຄວາມ',
+  'session.fromSession': 'ສົ່ງໂດຍເຊດຊັນ “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -1111,6 +1112,7 @@ export default {
   'signIn.email.send': 'ສົ່ງລະຫັດ',
   'signIn.email.sending': 'ກຳລັງສົ່ງ…',
   'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
+  'signIn.email.byInvitation': 'ຕອນນີ້ການສ້າງບັນຊີໃໝ່ຕ້ອງໄດ້ຮັບຄຳເຊີນເທົ່ານັ້ນ.',
   'signIn.email.note':
     'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
   'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',

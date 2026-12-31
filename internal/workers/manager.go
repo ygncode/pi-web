@@ -686,7 +686,7 @@ func (m *Manager) Abort(ctx context.Context, sessionID string) error {
 
 func (m *Manager) abort(ctx context.Context, sessionID string, bashOnly bool) error {
 	if bashOnly {
-		m.StopBash(sessionID)
+		m.StopBash(sessionID, "")
 		return nil
 	}
 	m.mu.Lock()
@@ -817,15 +817,19 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 	}
 	started := time.Now().UnixMilli()
 	m.compacting[sessionID] = Compaction{State: CompactionRunning, Reason: CompactionReasonManual, StartedAt: started}
+	stopped, stop := context.WithCancel(context.Background())
+	m.cancelCompaction[sessionID] = stop
 	delete(m.leftJob, sessionID)
 	m.mu.Unlock()
 
 	return func(ctx context.Context) Compaction {
+		defer stop()
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel()
-		m.mu.Lock()
-		m.cancelCompaction[sessionID] = cancel
-		m.mu.Unlock()
+		if stopped.Err() != nil {
+			cancel()
+		}
+		defer context.AfterFunc(stopped, cancel)()
 		outcome := m.compact(ctx, sessionID, sessionPath, customInstructions)
 		outcome.Reason = CompactionReasonManual
 		if outcome.StartedAt == 0 {
