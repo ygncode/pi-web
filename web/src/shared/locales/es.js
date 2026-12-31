@@ -1285,6 +1285,8 @@ export default {
   'workspace.machineAdded': 'Se añadió {name}',
   'workspace.machineRemoved': 'Se eliminó {name}',
   'workspace.updateAsked': 'Se solicitó una actualización de {name}',
+  'workspace.autoUpdateOn': 'Se activaron las actualizaciones automáticas de {name}',
+  'workspace.autoUpdateOff': 'Se desactivaron las actualizaciones automáticas de {name}',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 
@@ -1662,7 +1664,7 @@ export default {
   'autoUpdate.titleOn': 'Actualizar pi-web en {name} automáticamente',
   'autoUpdate.hint':
     'Entre las {from} y las {until} de la noche, si este equipo está encendido y no se ha ejecutado nada en él durante {minutes} minutos. Una versión nueva espera antes {hours} horas.',
-  'autoUpdate.onFromHere': 'Activado aquí el {when}.',
+  'autoUpdate.onFromHere': 'Activado en este equipo el {when}.',
   'autoUpdate.onFromWebsite': 'Activado desde el sitio web el {when}.',
   'autoUpdate.saveFailed': 'No se ha cambiado: {error}',
   // Why a computer cannot do it.
@@ -1681,6 +1683,9 @@ export default {
     'No disponible en este equipo. Ejecuta /pi-web update en pi para ver el motivo.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web se ha actualizado a {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web en {name} se ha actualizado automáticamente a {version}',
+  'autoUpdate.failedOn': 'pi-web en {name} no se ha podido actualizar automáticamente a {version}',
   'autoUpdate.doneWhen': 'Instalada el {when}, mientras no se ejecutaba nada.',
   'autoUpdate.whatIsNew': 'Novedades',
   'autoUpdate.failed': 'pi-web no ha podido actualizarse a {version}',

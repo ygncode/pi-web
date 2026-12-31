@@ -24,6 +24,10 @@ export const loadAutoUpdate = (machineId) => request(machineId, { cache: 'no-sto
 export const switchAutoUpdate = (machineId, on) => post(machineId, { on });
 export const markAutoUpdateRead = (machineId, at) => post(machineId, { read: at });
 
+/** The website says of a connected machine which form of the request it knows. */
+export const knowsAutoUpdate = (machine) =>
+  machine.status !== 'offline' && machine.autoUpdate === 1;
+
 const PROBLEMS = {
   platform: 'autoUpdate.problem.windows',
   no_service: 'autoUpdate.problem.noService',
@@ -48,20 +52,24 @@ export const formatWhen = (at) =>
 // These end with the version from before running, and are tried again.
 const TRIED_AGAIN = new Set(['install_failed', 'too_slow']);
 
-/** What became of an automatic update: { title, lines, failed }. */
-export function describeAutoUpdate({ result, from, to, version, at }) {
+/**
+ * What became of an automatic update: { title, lines, failed }. `name` is the computer,
+ * where the title has to say which one.
+ */
+export function describeAutoUpdate({ result, from, to, version, at }, name = '') {
   if (result === 'updated') {
-    const values = { version: cleanVersion(version || to), when: formatWhen(at) };
-    return { title: t('autoUpdate.done', values), lines: [t('autoUpdate.doneWhen', values)] };
+    const values = { name, version: cleanVersion(version || to), when: formatWhen(at) };
+    const title = t(name ? 'autoUpdate.doneOn' : 'autoUpdate.done', values);
+    return { title, lines: [t('autoUpdate.doneWhen', values)] };
   }
   const key =
     { too_slow: 'autoUpdate.tooSlow', blocked: 'autoUpdate.blocked' }[result] ||
     `machines.updateResult.${result}`;
-  const values = { version: cleanVersion(to), current: cleanVersion(version || from) };
+  const values = { name, version: cleanVersion(to), current: cleanVersion(version || from) };
   const text = t(key, values);
   return {
     failed: true,
-    title: t('autoUpdate.failed', values),
+    title: t(name ? 'autoUpdate.failedOn' : 'autoUpdate.failed', values),
     lines: [
       // A result that this page does not know yet.
       text === key ? t('machines.updateResult.install_failed') : text,

@@ -14,6 +14,8 @@
   import { cleanVersion } from '../../shared/version.js';
   import { markTerminalsTold, PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
+  import { knowsAutoUpdate } from './auto-update.js';
+  import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import MachineNamesNotice from './MachineNamesNotice.svelte';
   import {
     knowsUpdates,
@@ -406,6 +408,9 @@
         >
       </div>
     </div>
+    {#if knowsAutoUpdate(machine)}
+      <AutoUpdateSetting machineId={machine.id} name={machine.name} {onSaved} />
+    {/if}
   {:else}
     {#if machinesStore.loaded && !adding}
       <div class="settings-row" data-machines-empty>

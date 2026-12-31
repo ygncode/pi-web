@@ -1299,6 +1299,8 @@ export default {
   'workspace.machineAdded': '{name} wurde hinzugefügt',
   'workspace.machineRemoved': '{name} wurde entfernt',
   'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
+  'workspace.autoUpdateOn': 'Automatische Updates von {name} wurden eingeschaltet',
+  'workspace.autoUpdateOff': 'Automatische Updates von {name} wurden ausgeschaltet',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 
@@ -1686,7 +1688,7 @@ export default {
   'autoUpdate.titleOn': 'pi-web auf {name} automatisch aktualisieren',
   'autoUpdate.hint':
     'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
-  'autoUpdate.onFromHere': 'Hier eingeschaltet am {when}.',
+  'autoUpdate.onFromHere': 'An diesem Computer eingeschaltet am {when}.',
   'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
   'autoUpdate.saveFailed': 'Nicht geändert: {error}',
   // Why a computer cannot do it.
@@ -1705,6 +1707,9 @@ export default {
     'Auf diesem Computer nicht verfügbar. Führe /pi-web update in pi aus, um den Grund zu sehen.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web hat sich auf {version} aktualisiert',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web auf {name} hat sich auf {version} aktualisiert',
+  'autoUpdate.failedOn': 'pi-web auf {name} konnte sich nicht auf {version} aktualisieren',
   'autoUpdate.doneWhen': 'Installiert am {when}, während nichts lief.',
   'autoUpdate.whatIsNew': 'Was ist neu',
   'autoUpdate.failed': 'pi-web konnte sich nicht auf {version} aktualisieren',

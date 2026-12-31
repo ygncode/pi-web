@@ -1277,6 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} telah ditambah',
   'workspace.machineRemoved': '{name} telah dialih keluar',
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
+  'workspace.autoUpdateOn': 'Kemas kini automatik untuk {name} telah dihidupkan',
+  'workspace.autoUpdateOff': 'Kemas kini automatik untuk {name} telah dimatikan',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
@@ -1664,7 +1666,7 @@ export default {
   'autoUpdate.titleOn': 'Kemas kini pi-web pada {name} secara automatik',
   'autoUpdate.hint':
     'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
-  'autoUpdate.onFromHere': 'Dihidupkan di sini pada {when}.',
+  'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
   // Why a computer cannot do it.
@@ -1683,6 +1685,9 @@ export default {
     'Tidak tersedia pada komputer ini. Jalankan /pi-web update dalam pi untuk melihat sebabnya.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web telah mengemas kini dirinya kepada {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web pada {name} telah mengemas kini dirinya kepada {version}',
+  'autoUpdate.failedOn': 'pi-web pada {name} tidak dapat mengemas kini dirinya kepada {version}',
   'autoUpdate.doneWhen': 'Dipasang pada {when}, semasa tiada apa-apa sedang berjalan.',
   'autoUpdate.whatIsNew': 'Apa yang baharu',
   'autoUpdate.failed': 'pi-web tidak dapat mengemas kini dirinya kepada {version}',

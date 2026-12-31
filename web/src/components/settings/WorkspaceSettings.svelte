@@ -18,6 +18,8 @@
     'machine-added': 'workspace.machineAdded',
     'machine-removed': 'workspace.machineRemoved',
     'update-asked': 'workspace.updateAsked',
+    'auto-update-on': 'workspace.autoUpdateOn',
+    'auto-update-off': 'workspace.autoUpdateOff',
     'line-replaced': 'workspace.lineReplaced',
   };
 

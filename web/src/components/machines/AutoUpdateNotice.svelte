@@ -6,10 +6,13 @@
   import { describeAutoUpdate, markAutoUpdateRead } from './auto-update.js';
 
   // `update` is what the pi-web `machineId` says about its last automatic update.
-  let { update = null, machineId = '' } = $props();
+  // `name` is that computer, for a page that is not its own.
+  let { update = null, machineId = '', name = '' } = $props();
 
   let closedAt = $state('');
-  const about = $derived(update && update.at !== closedAt ? describeAutoUpdate(update) : null);
+  const about = $derived(
+    update && update.at !== closedAt ? describeAutoUpdate(update, name) : null,
+  );
 
   function close() {
     closedAt = update.at;

@@ -1260,6 +1260,8 @@ export default {
   'workspace.machineAdded': 'បានបន្ថែម {name}',
   'workspace.machineRemoved': 'បានដក {name} ចេញ',
   'workspace.updateAsked': 'បានស្នើសុំការធ្វើបច្ចុប្បន្នភាព {name}',
+  'workspace.autoUpdateOn': 'បានបើកការធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិរបស់ {name}',
+  'workspace.autoUpdateOff': 'បានបិទការធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិរបស់ {name}',
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 
@@ -1638,7 +1640,7 @@ export default {
   'autoUpdate.titleOn': 'ធ្វើបច្ចុប្បន្នភាព pi-web លើ {name} ដោយស្វ័យប្រវត្តិ',
   'autoUpdate.hint':
     'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
-  'autoUpdate.onFromHere': 'បានបើកពីទីនេះនៅ {when}។',
+  'autoUpdate.onFromHere': 'បានបើកពីកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
   'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
   // Why a computer cannot do it.
@@ -1657,6 +1659,9 @@ export default {
     'មិនអាចប្រើបានលើកុំព្យូទ័រនេះទេ។ សូមដំណើរការ /pi-web update ក្នុង pi ដើម្បីមើលមូលហេតុ។',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web បានធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web លើ {name} បានធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងទៅ {version}',
+  'autoUpdate.failedOn': 'pi-web លើ {name} មិនអាចធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងទៅ {version} បានទេ',
   'autoUpdate.doneWhen': 'បានដំឡើងនៅ {when} ខណៈពេលគ្មានអ្វីកំពុងដំណើរការ។',
   'autoUpdate.whatIsNew': 'មានអ្វីថ្មី',
   'autoUpdate.failed': 'pi-web មិនអាចធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version} បានទេ',

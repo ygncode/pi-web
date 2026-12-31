@@ -46,4 +46,6 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 **A hub cannot use it** (not in `forwardedPaths`). `pi-web-ctl server auto-update` does, for this computer.
 
-**The website can**, through its line. The computer says `autoUpdate: 1` in `hello`, beside `update: 1`; an older website ignores that. The answer over the line has no output of npm. **The computer cannot tell who clicked on the website:** a taken-over one could switch it on. That gives it less than `/api/self-update`, which starts an update at once. The page here shows that it was switched on from the website, and when.
+**The website can**, through its line. The computer says `autoUpdate: 1` in `hello`, beside `update: 1`; an older website ignores that. The answer over the line has no output of npm. **The computer cannot tell who clicked on the website:** a taken-over one could switch it on. That gives it less than `/api/self-update`, which starts an update at once. The website passes `autoUpdate` of `hello` on in `GET /api/machines`; without it, or with another number than 1, its page shows no switch. It records each change for the account before it passes it on. Its page asks the computer it shows for `unread` once, and again when that computer comes back (`ServiceAutoUpdateNotice.svelte`); the other computers tell in Settings → Machines.
+
+The page here shows that it was switched on from the website, and when.

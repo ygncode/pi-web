@@ -1265,6 +1265,8 @@ export default {
   'workspace.machineAdded': 'Đã thêm {name}',
   'workspace.machineRemoved': 'Đã xóa {name}',
   'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
+  'workspace.autoUpdateOn': 'Đã bật tự động cập nhật cho {name}',
+  'workspace.autoUpdateOff': 'Đã tắt tự động cập nhật cho {name}',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 
@@ -1645,7 +1647,7 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
-  'autoUpdate.onFromHere': 'Đã bật tại đây vào {when}.',
+  'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
   // Why a computer cannot do it.
@@ -1664,6 +1666,9 @@ export default {
     'Không khả dụng trên máy tính này. Chạy /pi-web update trong pi để xem lý do.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web đã tự cập nhật lên {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web trên {name} đã tự cập nhật lên {version}',
+  'autoUpdate.failedOn': 'pi-web trên {name} không thể tự cập nhật lên {version}',
   'autoUpdate.doneWhen': 'Đã cài đặt vào {when}, khi không có gì đang chạy.',
   'autoUpdate.whatIsNew': 'Có gì mới',
   'autoUpdate.failed': 'pi-web không thể tự cập nhật lên {version}',

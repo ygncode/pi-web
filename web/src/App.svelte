@@ -12,6 +12,7 @@
   import DeletionNotice from './components/account/DeletionNotice.svelte';
   import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
   import LiveTimeNotice from './components/machines/LiveTimeNotice.svelte';
+  import ServiceAutoUpdateNotice from './components/machines/ServiceAutoUpdateNotice.svelte';
   import TerminalNotice from './components/machines/TerminalNotice.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
@@ -413,6 +414,7 @@
 <ConfirmDialog />
 <AddMachineSheet />
 {#if isServiceMode()}
+  <ServiceAutoUpdateNotice />
   <TerminalNotice />
   <MachineNamesNotice />
   <LiveTimeNotice />

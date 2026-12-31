@@ -1277,6 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} ditambahkan',
   'workspace.machineRemoved': '{name} dihapus',
   'workspace.updateAsked': 'Pembaruan {name} diminta',
+  'workspace.autoUpdateOn': 'Pembaruan otomatis {name} diaktifkan',
+  'workspace.autoUpdateOff': 'Pembaruan otomatis {name} dinonaktifkan',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 
@@ -1658,7 +1660,7 @@ export default {
   'autoUpdate.titleOn': 'Perbarui pi-web di {name} secara otomatis',
   'autoUpdate.hint':
     'Antara pukul {from} dan {until} malam hari, jika komputer ini menyala dan tidak ada yang berjalan di dalamnya selama {minutes} menit. Rilis baru ditunda {hours} jam terlebih dahulu.',
-  'autoUpdate.onFromHere': 'Diaktifkan di sini pada {when}.',
+  'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
   // Why a computer cannot do it.
@@ -1677,6 +1679,9 @@ export default {
     'Tidak tersedia di komputer ini. Jalankan /pi-web update di pi untuk melihat alasannya.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web telah memperbarui dirinya ke {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web di {name} telah memperbarui dirinya ke {version}',
+  'autoUpdate.failedOn': 'pi-web di {name} tidak dapat memperbarui dirinya ke {version}',
   'autoUpdate.doneWhen': 'Dipasang pada {when}, saat tidak ada yang berjalan.',
   'autoUpdate.whatIsNew': 'Yang baru',
   'autoUpdate.failed': 'pi-web tidak dapat memperbarui dirinya ke {version}',

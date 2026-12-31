@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import AutoUpdateNotice from './AutoUpdateNotice.svelte';
 import AutoUpdateSetting from './AutoUpdateSetting.svelte';
-import { jsonResponse } from './machines.test-helpers.js';
+import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
+import ServiceMachines from './ServiceMachines.svelte';
+import { jsonResponse, resetMachines, setMachines } from './machines.test-helpers.js';
+import { setPageMachine } from '../../shared/view-machine.svelte.js';
 
 const q = (selector) => document.querySelector(selector);
 const at = '2027-01-05T19:10:00Z';
@@ -126,5 +129,85 @@ describe('the notice after an automatic update', () => {
   it('shows nothing without an update to tell about', () => {
     render(AutoUpdateNotice, {});
     expect(q('[data-auto-update-notice]')).toBeNull();
+  });
+});
+
+describe('on the website', () => {
+  const studio = { id: 'studio', name: 'studio', status: 'ready', autoUpdate: 1 };
+  const last = { at, from: 'v0.0.1-beta.62', to: '0.0.1-beta.63', result: 'updated' };
+  const asked = () => fetch.mock.calls.filter(([url]) => String(url).endsWith('/api/auto-update'));
+
+  beforeEach(() => setPageMachine('studio'));
+  afterEach(() => {
+    setPageMachine(null);
+    resetMachines();
+    localStorage.clear();
+  });
+
+  function showPage(status, machines = [studio]) {
+    const requests = answer(status);
+    setMachines(machines);
+    render(ServiceAutoUpdateNotice);
+    return requests;
+  }
+
+  it('tells about the computer of the page by name, and tells that computer it was read', async () => {
+    const requests = showPage({ ...off, last, unread: true });
+    await waitFor(() => expect(q('h2')?.textContent).toContain('on studio updated itself'));
+    await fireEvent.click(q('[data-auto-update-close]'));
+    expect(q('[data-auto-update-notice]')).toBeNull();
+    expect(requests).toEqual([{ url: '/m/studio/api/auto-update', body: { read: at } }]);
+  });
+
+  it('says nothing that was read, and asks once', async () => {
+    showPage({ ...off, last, unread: false });
+    await waitFor(() => expect(asked()).toHaveLength(1));
+    setMachines([{ ...studio }]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(asked()).toHaveLength(1);
+    expect(q('[data-auto-update-notice]')).toBeNull();
+  });
+
+  it('asks again when the computer comes back', async () => {
+    showPage({ ...off, last, unread: false });
+    await waitFor(() => expect(asked()).toHaveLength(1));
+    setMachines([{ ...studio, status: 'offline' }]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    setMachines([studio]);
+    await waitFor(() => expect(asked()).toHaveLength(2));
+  });
+
+  it.each([
+    ['of a pi-web from before', { ...studio, autoUpdate: 0 }],
+    ['through a website from before', { ...studio, autoUpdate: undefined }],
+    ['of a later form', { ...studio, autoUpdate: 2 }],
+    ['while it is offline', { ...studio, status: 'offline' }],
+  ])('neither asks nor shows a switch %s', async (_, machine) => {
+    showPage({ ...off, last, unread: true }, [machine]);
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      if (url === '/api/machines') return jsonResponse({ self: null, machines: [machine] });
+      throw new Error(`unexpected request ${url}`);
+    });
+    render(ServiceMachines, {});
+    await waitFor(() => expect(q('[data-machine-row="studio"]')).not.toBeNull());
+    expect(asked()).toEqual([]);
+    expect(q('[data-auto-update]')).toBeNull();
+  });
+
+  it('switches each computer by itself', async () => {
+    const machines = [studio, { ...studio, id: 'mini', name: 'mini' }];
+    const requests = answer(off);
+    const reply = fetch.getMockImplementation();
+    fetch.mockImplementation((url, init) =>
+      url === '/api/machines' ? jsonResponse({ self: null, machines }) : reply(url, init),
+    );
+    render(ServiceMachines, {});
+    await waitFor(() => expect(q('[data-auto-update="mini"]')).not.toBeNull());
+    await fireEvent.click(q('[data-auto-update="mini"] [data-auto-update-switch]'));
+    await waitFor(() =>
+      expect(q('[data-auto-update="mini"] [data-auto-update-switch]').checked).toBe(true),
+    );
+    expect(requests).toEqual([{ url: '/m/mini/api/auto-update', body: { on: true } }]);
+    expect(q('[data-auto-update="studio"] [data-auto-update-switch]').checked).toBe(false);
   });
 });

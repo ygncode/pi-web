@@ -1192,6 +1192,8 @@ export default {
   'workspace.machineAdded': '已添加 {name}',
   'workspace.machineRemoved': '已移除 {name}',
   'workspace.updateAsked': '已请求更新 {name}',
+  'workspace.autoUpdateOn': '已开启 {name} 的自动更新',
+  'workspace.autoUpdateOff': '已关闭 {name} 的自动更新',
   'workspace.lineReplaced':
     '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
 
@@ -1547,7 +1549,7 @@ export default {
   'autoUpdate.titleOn': '自动更新 {name} 上的 pi-web',
   'autoUpdate.hint':
     '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
-  'autoUpdate.onFromHere': '已于 {when} 在此处开启。',
+  'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
   'autoUpdate.saveFailed': '未更改：{error}',
   // Why a computer cannot do it.
@@ -1564,6 +1566,9 @@ export default {
   'autoUpdate.problem.other': '在这台电脑上不可用。请在 pi 中运行 /pi-web update 查看原因。',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web 已自动更新到 {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} 上的 pi-web 已自动更新到 {version}',
+  'autoUpdate.failedOn': '{name} 上的 pi-web 未能自动更新到 {version}',
   'autoUpdate.doneWhen': '已于 {when} 安装，当时没有任何任务在运行。',
   'autoUpdate.whatIsNew': '新增内容',
   'autoUpdate.failed': 'pi-web 未能自动更新到 {version}',
