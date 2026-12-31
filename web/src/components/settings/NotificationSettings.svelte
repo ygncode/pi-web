@@ -44,8 +44,14 @@
     return isBlocked ? 'settings.notifyBlocked' : 'settings.notifyReadyHint';
   });
 
+  // The user can change it in the browser's own settings while this page is open.
+  function readPermission() {
+    permission = window.Notification?.permission;
+  }
+
   // One setting for all devices, so it is saved only for what the user got.
   async function handleNotifyToggle(box) {
+    readPermission();
     if (!box.checked) {
       // Turned on from another device: a tap here would only take them from the others.
       const isConfirmed =
@@ -83,6 +89,9 @@
     onSaved();
   }
 </script>
+
+<svelte:window onfocus={readPermission} />
+<svelte:document onvisibilitychange={readPermission} />
 
 <section class="settings-section">
   <div class="settings-section-title">{t('settings.notifications')}</div>

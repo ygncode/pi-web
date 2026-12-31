@@ -84,6 +84,45 @@ describe('NotificationSettings', () => {
       },
     );
 
+    it('checks current permission before turning off for all devices', async () => {
+      const notification = { permission: 'granted' };
+      vi.stubGlobal('Notification', notification);
+      const { onSave, box } = show('true');
+      notification.permission = 'denied';
+      box.click();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(onSave).not.toHaveBeenCalled();
+      expect(confirmRequest.current).not.toBeNull();
+      settleConfirm(false);
+    });
+
+    it('does not ask when the permission was given meanwhile', async () => {
+      const notification = { permission: 'denied' };
+      vi.stubGlobal('Notification', notification);
+      const { onSave, box } = show('true');
+      notification.permission = 'granted';
+      box.click();
+      await vi.waitFor(() => expect(onSave).toHaveBeenCalledExactlyOnceWith(KEY, 'false'));
+      expect(confirmRequest.current).toBeNull();
+    });
+
+    it.each([
+      ['visibilitychange', document],
+      ['focus', window],
+    ])('shows what the browser allows now after %s', async (event, target) => {
+      const notification = { permission: 'denied' };
+      vi.stubGlobal('Notification', notification);
+      const { box } = show('false');
+      expect(box.disabled).toBe(true);
+      notification.permission = 'granted';
+      target.dispatchEvent(new Event(event));
+      await vi.waitFor(() => expect(box.disabled).toBe(false));
+      expect(screen.queryByText(/This browser blocks notifications/)).toBeNull();
+      notification.permission = 'denied';
+      target.dispatchEvent(new Event(event));
+      await vi.waitFor(() => expect(box.disabled).toBe(true));
+    });
+
     it('says that the browser blocks them, and cannot be turned on there', () => {
       vi.stubGlobal('Notification', { permission: 'denied' });
       const { box } = show('false');
