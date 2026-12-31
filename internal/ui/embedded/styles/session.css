@@ -9429,6 +9429,10 @@
       min-width: min(480px, calc(100vw - var(--sidebar-width) - 2 * var(--sidebar-resizer-width) - 320px));
       max-width: none;
     }
+    /* Without the list there is always room for it. */
+    @media (min-width: 901px) {
+      body.sidebar-collapsed.right-sidebar-wide .right-sidebar { min-width: 480px; }
+    }
     body.right-sidebar-expanded.right-sidebar-wide .right-sidebar {
       width: 100vw !important;
       max-width: none !important;

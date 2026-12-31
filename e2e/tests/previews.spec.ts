@@ -307,6 +307,8 @@ test.describe("previews of running apps", () => {
       [1200, true],
       [1092, true],
       [1080, false],
+      [920, false],
+      [901, false],
     ] as const) {
       await page.setViewportSize({ width: window, height: 800 });
       await expect(list).toBeVisible({ visible: listShown });
