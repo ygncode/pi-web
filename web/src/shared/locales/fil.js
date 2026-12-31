@@ -706,6 +706,7 @@ export default {
   'composer.pathCopied': 'Nakopya ang path',
   'composer.stopNoAnswer':
     'Wala pang tugon sa Stop. Maaari pa rin itong dumating. Maaaring makatulong ang pagsasara ng ibang tab ng pi-web.',
+  'composer.machineOffline': 'Hindi naipadala: offline ang {name}. Narito pa rin ang teksto mo.',
   'composer.draftWasBeingSent':
     'Naputol ang koneksyon habang ipinapadala ang mensaheng ito. Tiyaking hindi ito nakarating bago mo ito ipadala muli.',
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
@@ -1542,6 +1543,9 @@ export default {
     'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+  'service.offlineMessage':
+    'Tiyaking nakabukas ito, nakakonekta sa internet at pinapatakbo ang pi-web.',
+  'service.unknownMessage': 'Maaaring inalis na ito sa iyong account.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
@@ -1591,7 +1595,10 @@ export default {
   'machines.unknownTitle': 'Hindi nahanap ang machine',
   'machines.unknownMessage': 'Maaaring inalis na ito sa pi-web na ito.',
   'machines.retry': 'Subukan ulit',
+  'machines.offlineChat':
+    'Maaari kang magpatuloy sa pagbabasa at pagsusulat; gagana ang pagpapadala kapag online na ulit ito.',
   'machines.backToThis': 'Bumalik sa machine na ito',
+  'machines.openOther': 'Buksan ang {name}',
   'machines.openSettings': 'Buksan ang mga setting ng machine',
   'machines.updates': 'Mga update',
   'machines.updatesHint': 'I-install mula rito ang pinakabagong pi-web sa mga machine mo.',

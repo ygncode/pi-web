@@ -284,3 +284,34 @@ it('does not bring up a session that was still loading when the user went on to 
   await wait(HOLD_MS / 2);
   expect(messages()).toBe('');
 });
+
+it('keeps a loaded chat readable while its machine is offline', async () => {
+  const notice = () => document.querySelector('[data-machine-unavailable]');
+  const isHidden = () => document.getElementById('app').classList.contains('machine-unavailable');
+  const props = { machineId: 'pirc', sessionId: 'a' };
+  const { rerender } = render(SessionLayout, { props });
+  await shows('a');
+  await rerender({ ...props, unavailable: 'machine_offline' });
+  expect(messages()).toContain('hello a');
+  expect(isHidden()).toBe(false);
+  expect(notice().closest('#pi-chat-composer')).not.toBeNull();
+
+  // Of another session of that machine there is nothing to read.
+  missing.add('b');
+  await rerender({ machineId: 'pirc', sessionId: 'b', unavailable: 'machine_offline' });
+  await wait(HOLD_MS + 50);
+  expect(isHidden()).toBe(true);
+  expect(notice().matches('main')).toBe(true);
+});
+
+it.each(['machine_unauthorized', 'machine_unknown'])(
+  'does not go on showing the chat of a machine with %s',
+  async (unavailable) => {
+    const props = { machineId: 'pirc', sessionId: 'a' };
+    const { rerender } = render(SessionLayout, { props });
+    await shows('a');
+    await rerender({ ...props, unavailable });
+    expect(document.getElementById('app').classList).toContain('machine-unavailable');
+    expect(document.querySelector('main[data-machine-unavailable]')).not.toBeNull();
+  },
+);

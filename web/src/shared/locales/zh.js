@@ -664,6 +664,7 @@ export default {
   'composer.pathCopied': '已复制路径',
   'composer.stopNoAnswer':
     '停止请求尚未得到响应，可能稍后才会送达。关闭其他 pi-web 标签页可能会有帮助。',
+  'composer.machineOffline': '未发送：{name} 已离线。您的文本仍保留在此处。',
   'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
@@ -1423,6 +1424,8 @@ export default {
   'service.updateRefused.notSaved':
     '未启动：该机器上的 pi-web 无法保存此次更新的记录。可能是磁盘已满，或其文件夹无法写入。请在该机器上检查，然后重试。',
   'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
+  'service.offlineMessage': '请检查它是否已开机、已连接到互联网并正在运行 pi-web。',
+  'service.unknownMessage': '它可能已从您的账户中移除。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
@@ -1470,7 +1473,9 @@ export default {
   'machines.unknownTitle': '未找到机器',
   'machines.unknownMessage': '它可能已从此 pi-web 中移除。',
   'machines.retry': '重试',
+  'machines.offlineChat': '您可以继续阅读和撰写；待其恢复在线后即可发送。',
   'machines.backToThis': '返回本机',
+  'machines.openOther': '打开 {name}',
   'machines.openSettings': '打开机器设置',
   'machines.updates': '更新',
   'machines.updatesHint': '在这里为你的机器安装最新版 pi-web。',

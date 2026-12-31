@@ -712,6 +712,7 @@ export default {
   'composer.pathCopied': 'Pfad kopiert',
   'composer.stopNoAnswer':
     'Noch keine Antwort auf „Stopp“. Sie kann noch eintreffen. Das Schließen anderer pi-web-Tabs kann helfen.',
+  'composer.machineOffline': 'Nicht gesendet: {name} ist offline. Ihr Text ist noch hier.',
   'composer.draftWasBeingSent':
     'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
@@ -1548,6 +1549,9 @@ export default {
     'Nicht gestartet: pi-web konnte dort den Eintrag über das Update nicht speichern. Möglicherweise ist die Festplatte voll, oder in den Ordner von pi-web kann nicht geschrieben werden. Sieh dort nach und versuche es dann erneut.',
   'service.updateRefused.other':
     'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
+  'service.offlineMessage':
+    'Prüfen Sie, ob das Gerät eingeschaltet und mit dem Internet verbunden ist und pi-web darauf läuft.',
+  'service.unknownMessage': 'Möglicherweise wurde das Gerät aus Ihrem Konto entfernt.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
     'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
@@ -1597,7 +1601,10 @@ export default {
   'machines.unknownTitle': 'Rechner nicht gefunden',
   'machines.unknownMessage': 'Möglicherweise wurde er aus diesem pi-web entfernt.',
   'machines.retry': 'Erneut versuchen',
+  'machines.offlineChat':
+    'Sie können weiterhin lesen und schreiben; das Senden funktioniert, sobald das Gerät wieder online ist.',
   'machines.backToThis': 'Zurück zu diesem Rechner',
+  'machines.openOther': '{name} öffnen',
   'machines.openSettings': 'Rechnereinstellungen öffnen',
   'machines.updates': 'Updates',
   'machines.updatesHint':

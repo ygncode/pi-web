@@ -322,7 +322,9 @@ prefetches that session; on another machine only once the pointer rests or press
 
 While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
 sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
-its draft survives, and the chat box or the terminal gets the focus back. The Settings and Schedules pages are hidden in the same way. The page
+its draft survives, and the chat box or the terminal gets the focus back. A chat that has
+loaded stays readable while its machine is offline: the notice is then above the message
+box (`compact`), and what is sent stays in the box with a message why. The Settings and Schedules pages are hidden in the same way. The page
 asks again every 5 seconds. When the merged stream reports the machine online during a
 check, it asks again: the first answer may be from before, so it can neither bring the
 notice back nor take it away.
@@ -332,7 +334,8 @@ every tab, in Projects beside the settings gear. Its menu opens upwards and is p
 that row, so it never reaches past the sidebar. The header has
 none, so the sidebar also appears when a session failed to load or takes over a second. Without a sidebar
 there are other ways to another machine: the back link of Settings and Schedules, and
-"Back to this machine" in `MachineUnavailable`.
+"Back to this machine" in `MachineUnavailable`. The website has no machine of its own, so
+there it is "Open" with the name of another one that is ready, if there is one.
 
 ⌘K lists the machines one can move to, so neither the page's own machine nor "All
 machines". The first nine have a key, `⌘1` to `⌘9` (`Ctrl` elsewhere), and `⌘⇧K` opens Add

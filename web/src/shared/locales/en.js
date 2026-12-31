@@ -688,6 +688,7 @@ export default {
   'composer.pathCopied': 'Path copied',
   'composer.stopNoAnswer':
     'No answer to Stop yet. It may still arrive. Closing other pi-web tabs can help.',
+  'composer.machineOffline': 'Not sent: {name} is offline. Your text is still here.',
   'composer.draftWasBeingSent':
     'The connection was lost while sending this message. Check that it did not arrive before you send it again.',
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
@@ -1490,6 +1491,8 @@ export default {
     'Not started: pi-web there could not save the record of the update. Its disk may be full, or its folder cannot be written. Look there, then try again.',
   'service.updateRefused.other':
     'It cannot be updated from here. Run /pi-web update in pi on that machine.',
+  'service.offlineMessage': 'Check that it is on, connected to the internet and running pi-web.',
+  'service.unknownMessage': 'It may have been removed from your account.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
@@ -1538,7 +1541,9 @@ export default {
   'machines.unknownTitle': 'Machine not found',
   'machines.unknownMessage': 'It may have been removed from this pi-web.',
   'machines.retry': 'Try again',
+  'machines.offlineChat': 'You can go on reading and writing; sending works once it is back.',
   'machines.backToThis': 'Back to this machine',
+  'machines.openOther': 'Open {name}',
   'machines.openSettings': 'Open machine settings',
   'machines.updates': 'Updates',
   'machines.updatesHint': 'Install the latest pi-web on your machines from here.',

@@ -18,6 +18,7 @@
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
   import ChatSelectorPopups from './chat/ChatSelectorPopups.svelte';
@@ -39,6 +40,9 @@
     chatDisabledReason = '',
     cwd = '',
     modelLabel = '',
+    // The machine went away while this chat was open.
+    offline = false,
+    onRetry = () => {},
   } = $props();
 
   const machineId = viewMachine();
@@ -48,6 +52,9 @@
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
   const toolbar = new ChatToolbarState();
+  $effect.pre(() => {
+    toolbar.isOffline = offline;
+  });
   // Reactive queue panel state — shared with chat-composer-runtime so its
   // steer/queue glue mutates the same items <QueuePanel> renders. The queued
   // items live on the server (chat_queue table); we hydrate on mount and
@@ -145,6 +152,7 @@
     hidden
     disabled={!chatAvailable}
   />
+  {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
   <QueuePanel store={queueStore} />
   <ExtensionStatusBar store={extensionStatusStore} />
   {#if toolbar.startError}

@@ -460,8 +460,8 @@
     .session-loading--error p { margin-top: 4px; }
     .session-loading--error a { color: var(--accent); }
 
-    /* The page's machine cannot be used: the notice takes the place of the
-       session, which stays mounted so that an unsent draft survives. */
+    /* The page's machine cannot be used: the notice takes the place of a session
+       that is not readable here. It stays mounted, so that an unsent draft survives. */
     #app.machine-unavailable > .content-container,
     #app.machine-unavailable > #right-sidebar,
     #app.machine-unavailable > #right-sidebar-resizer {
@@ -6003,6 +6003,11 @@
     .pi-chat-draft-notice p + p {
       margin-top: 4px;
     }
+
+    /* MachineUnavailable.svelte */
+    .pi-chat-offline { align-items: flex-start; }
+    .pi-chat-offline > div { flex: 1; min-width: 0; }
+    .pi-chat-offline > button { flex-shrink: 0; font: inherit; }
 
     .pi-chat-draft-notice-icon {
       display: flex;

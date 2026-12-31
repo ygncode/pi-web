@@ -323,7 +323,7 @@ test.describe("two machines", () => {
     await expect(unavailable(page, "machine_offline")).toHaveCount(0);
   });
 
-  test("an outage in the middle of a session keeps the draft", async ({ page }) => {
+  test("an outage in the middle of a session keeps the chat and the draft", async ({ page }) => {
     await addRemote(machines);
     await openRemoteSession(page);
     const draft = page.locator("#pi-chat-message");
@@ -331,7 +331,13 @@ test.describe("two machines", () => {
     const port = Number(new URL(machines.remote.baseURL).port);
     await stopServerAndWait(machines.remote);
     await expect(unavailable(page, "machine_offline")).toBeVisible({ timeout: 15_000 });
-    await expect(draft).toBeHidden();
+    // The chat stays readable, and nothing is sent.
+    await expect(page.locator("#messages")).toContainText("Written on the remote");
+    await expect(page.locator("#messages")).toBeInViewport();
+    await page.locator("#pi-chat-send").click();
+    await expect(page.getByText(/^Not sent: .* is offline/)).toBeVisible();
+    await expect(draft).toHaveValue("not sent yet");
+    await draft.focus();
 
     machines.remote = await launchServer(machines.remote.agentDir, port, {
       token: REMOTE_TOKEN,

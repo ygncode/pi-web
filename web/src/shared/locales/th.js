@@ -683,6 +683,7 @@ export default {
   'composer.pathCopied': 'คัดลอกพาธแล้ว',
   'composer.stopNoAnswer':
     'ยังไม่มีการตอบรับคำสั่งหยุด อาจยังมาถึงในภายหลัง การปิดแท็บ pi-web อื่นๆ อาจช่วยได้',
+  'composer.machineOffline': 'ยังไม่ได้ส่ง: {name} ออฟไลน์อยู่ ข้อความของคุณยังอยู่ที่นี่',
   'composer.draftWasBeingSent':
     'การเชื่อมต่อขาดหายขณะกำลังส่งข้อความนี้ โปรดตรวจสอบว่าข้อความยังไปไม่ถึงก่อนส่งอีกครั้ง',
   'composer.draftImagesLost': 'รูปภาพที่ไม่สามารถเก็บไว้ได้: {count} โปรดแนบอีกครั้ง',
@@ -1484,6 +1485,8 @@ export default {
   'service.updateRefused.notSaved':
     'ยังไม่ได้เริ่ม: pi-web บนเครื่องนั้นบันทึกข้อมูลการอัปเดตไม่ได้ ดิสก์อาจเต็ม หรือเขียนลงในโฟลเดอร์ของ pi-web ไม่ได้ ให้ตรวจสอบที่เครื่องนั้น แล้วลองอีกครั้ง',
   'service.updateRefused.other': 'อัปเดตจากที่นี่ไม่ได้ ให้รัน /pi-web update ใน pi บนเครื่องนั้น',
+  'service.offlineMessage': 'ตรวจสอบว่าเครื่องเปิดอยู่ เชื่อมต่ออินเทอร์เน็ต และกำลังรัน pi-web',
+  'service.unknownMessage': 'เครื่องนี้อาจถูกลบออกจากบัญชีของคุณแล้ว',
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':
     'เครื่องจะถูกตัดการเชื่อมต่อทันที และเทอร์มินัลที่เปิดจากเว็บไซต์นี้จะสิ้นสุดลง ส่วน pi-web เซสชัน กำหนดเวลา และงานที่กำลังรันของคุณจะยังอยู่บน {name} และทำงานต่อที่นั่น หากต้องการใช้เครื่องนี้ที่นี่อีกครั้ง ให้เพิ่มเครื่องใหม่',
@@ -1531,7 +1534,9 @@ export default {
   'machines.unknownTitle': 'ไม่พบเครื่อง',
   'machines.unknownMessage': 'เครื่องนี้อาจถูกนำออกจาก pi-web นี้แล้ว',
   'machines.retry': 'ลองอีกครั้ง',
+  'machines.offlineChat': 'คุณยังอ่านและเขียนต่อได้ การส่งจะใช้งานได้เมื่อเครื่องกลับมาออนไลน์',
   'machines.backToThis': 'กลับไปที่เครื่องนี้',
+  'machines.openOther': 'เปิด {name}',
   'machines.openSettings': 'เปิดการตั้งค่าเครื่อง',
   'machines.updates': 'การอัปเดต',
   'machines.updatesHint': 'ติดตั้ง pi-web เวอร์ชันล่าสุดบนเครื่องของคุณได้จากที่นี่',

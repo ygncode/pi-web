@@ -67,6 +67,8 @@
     modelLabel = '',
     // Owned by the persistent <SessionLayout> (one status SSE per route visit).
     runningSessionIds = null,
+    offline = false,
+    onRetry = () => {},
     dataEl = $bindable(null),
   } = $props();
 
@@ -269,7 +271,15 @@
     </div>
     <LiveCommandList {commands} {sessionId} />
   </main>
-  <ChatComposer {sessionId} {chatAvailable} {chatDisabledReason} {cwd} {modelLabel} />
+  <ChatComposer
+    {sessionId}
+    {chatAvailable}
+    {chatDisabledReason}
+    {cwd}
+    {modelLabel}
+    {offline}
+    {onRetry}
+  />
   {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} {machineId} />{/if}
 </div>
 <RightSidebar

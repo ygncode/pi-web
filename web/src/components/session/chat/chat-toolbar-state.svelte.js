@@ -31,6 +31,8 @@ export class ChatToolbarState {
   thinkingLevel = $state('');
   knownModelLabel = $state('');
   knownThinkingLevel = $state('');
+  // The machine cannot be reached: nothing is sent, and the text stays in the box.
+  isOffline = $state(false);
   // Running outside pi-web (e.g. a terminal pi): shown, but not cancellable here.
   externalRun = $state(false);
   // The server said that its own worker runs the session. Not true for a message

@@ -695,6 +695,7 @@ export default {
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.stopNoAnswer':
     'Chưa có phản hồi cho lệnh Dừng. Phản hồi vẫn có thể đến sau. Đóng các tab pi-web khác có thể giúp ích.',
+  'composer.machineOffline': 'Chưa gửi: {name} đang ngoại tuyến. Văn bản của bạn vẫn còn ở đây.',
   'composer.draftWasBeingSent':
     'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
@@ -1512,6 +1513,9 @@ export default {
     'Chưa bắt đầu: pi-web trên máy đó không thể lưu bản ghi về lần cập nhật. Ổ đĩa của máy có thể đã đầy, hoặc không thể ghi vào thư mục của pi-web. Hãy kiểm tra trên máy đó, rồi thử lại.',
   'service.updateRefused.other':
     'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
+  'service.offlineMessage':
+    'Hãy kiểm tra xem máy đã bật, có kết nối internet và đang chạy pi-web hay chưa.',
+  'service.unknownMessage': 'Có thể máy này đã bị xóa khỏi tài khoản của bạn.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
@@ -1561,7 +1565,10 @@ export default {
   'machines.unknownTitle': 'Không tìm thấy máy',
   'machines.unknownMessage': 'Máy có thể đã bị gỡ khỏi pi-web này.',
   'machines.retry': 'Thử lại',
+  'machines.offlineChat':
+    'Bạn vẫn có thể tiếp tục đọc và viết; việc gửi sẽ hoạt động khi máy trực tuyến trở lại.',
   'machines.backToThis': 'Quay lại máy này',
+  'machines.openOther': 'Mở {name}',
   'machines.openSettings': 'Mở cài đặt máy',
   'machines.updates': 'Cập nhật',
   'machines.updatesHint': 'Cài đặt pi-web mới nhất trên các máy của bạn ngay từ đây.',
