@@ -208,7 +208,7 @@ func TestPiWebEndsForAWrongAgentFolder(t *testing.T) {
 	_, out, ended := startMain(t, home, "PI_CODING_AGENT_DIR="+wrong)
 	select {
 	case err := <-ended:
-		if err == nil || !strings.Contains(out.String(), wrong) {
+		if err == nil || !strings.Contains(out.String(), wrong) || !strings.Contains(out.String(), "start pi once with it") {
 			t.Fatalf("%v: %s", err, out)
 		}
 	case <-time.After(20 * time.Second):

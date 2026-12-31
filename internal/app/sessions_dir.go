@@ -17,7 +17,7 @@ func prepareSessionsDir(agentDir, setting string) (string, error) {
 	if setting != "" {
 		if info, err := os.Stat(agentDir); err != nil || !info.IsDir() {
 			return "", fmt.Errorf("PI_CODING_AGENT_DIR is %s, which is not a folder that pi-web can use. "+
-				"Correct the setting, or make the folder", setting)
+				"If the setting is right, start pi once with it, or make the folder. Otherwise correct the setting", setting)
 		}
 	} else {
 		home := filepath.Dir(filepath.Dir(agentDir))
