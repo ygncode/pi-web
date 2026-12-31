@@ -16,6 +16,7 @@ import {
   rescueUnfinishedWrites,
   writeDrafts,
 } from './draft-db.js';
+import { newClientId } from '../../../shared/client-id.js';
 
 // A killed app gets no last event, so this is how much typing it can lose.
 const SAVE_DELAY_MS = 300;
@@ -73,6 +74,7 @@ function recordOf(owner) {
       saving: null,
       earlierSends: null,
       waitingSends: new Set(),
+      unansweredSends: new Set(),
       isStored: false,
       storedFiles: [],
       sends: new Set(),
@@ -361,8 +363,14 @@ export function startSend(owner, draft, sent) {
  *
  * holdBackSends() ends the wait: this then throws an error with `isHeldBack`, and the
  * request is never made. Not so with `staysOnStop`.
+ *
+ * `request` gets an id for the server, by which a Stop can name it.
  */
-export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
+export async function sendInTurn(
+  owner,
+  request,
+  { staysOnStop = false, id = newClientId('send') } = {},
+) {
   const record = recordOf(owner);
   const { earlierSends } = record;
   let finish;
@@ -382,9 +390,11 @@ export async function sendInTurn(owner, request, { staysOnStop = false } = {}) {
   try {
     await Promise.race([waitForTurn(), heldBack]);
     record.waitingSends.delete(holdBack);
-    return await request();
+    if (!staysOnStop) record.unansweredSends.add(id);
+    return await request(id);
   } finally {
     record.waitingSends.delete(holdBack);
+    record.unansweredSends.delete(id);
     finish();
   }
 }
@@ -398,9 +408,31 @@ async function atMost(ms, promise) {
   clearTimeout(timer);
 }
 
-/** For Stop: what has not left yet does not leave. */
+/**
+ * For Stop: what has not left yet does not leave. Returns the ids of those that have left
+ * and have no answer: Stop can reach the server before them, which then refuses them.
+ */
 export function holdBackSends(owner) {
-  for (const holdBack of recordOf(owner).waitingSends) holdBack();
+  const { waitingSends, unansweredSends } = recordOf(owner);
+  for (const holdBack of waitingSends) holdBack();
+  return [...unansweredSends];
+}
+
+/** For the status request, which says which of them have arrived. */
+export const unansweredSends = (owner) => [...recordOf(owner).unansweredSends];
+
+/**
+ * The answer of a message can get lost, or take minutes to fail. Without `arrived` the
+ * server is an older one and cannot say.
+ */
+export function noteArrivedSends(owner, asked, arrived = asked) {
+  for (const id of arrived) recordOf(owner).unansweredSends.delete(id);
+}
+
+/** While true, a server that says "idle" may only not have the message yet. */
+export function hasUnansweredSends(owner) {
+  const { waitingSends, unansweredSends } = recordOf(owner);
+  return waitingSends.size + unansweredSends.size > 0;
 }
 
 /** For deleted sessions, with their btw chats. */

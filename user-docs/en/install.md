@@ -128,7 +128,7 @@ An update restarts pi-web. That stops the runs pi-web started and ends the open 
 
 If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
 
-**Version** always updates the pi-web you opened, also while you look at a session on another machine. With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines)
+**Version** always updates the pi-web you opened, also while you look at a session on another machine. With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines) Computers you connected to the piremotecontrol website can also be [updated from there](remote-access.md#update-pi-web-from-the-website).
 
 ## Start at login
 

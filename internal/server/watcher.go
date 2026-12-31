@@ -97,7 +97,8 @@ type fileStamp struct {
 
 // noteOwnWrite marks the session file's current modtime and size as pi-web's
 // own append (rename, label, auto-title), so it is not mistaken for another
-// process running the session. Call it right after the write.
+// process running the session. Call it right after the write. The one before is kept
+// too: until the watcher has seen the new write, fileMod still has that one.
 func (s *Server) noteOwnWrite(sessID, path string) {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -105,9 +106,9 @@ func (s *Server) noteOwnWrite(sessID, path string) {
 	}
 	s.fileModMu.Lock()
 	if s.ownWrite == nil {
-		s.ownWrite = make(map[string]fileStamp)
+		s.ownWrite = make(map[string][2]fileStamp)
 	}
-	s.ownWrite[sessID] = fileStamp{mod: info.ModTime(), size: info.Size()}
+	s.ownWrite[sessID] = [2]fileStamp{{mod: info.ModTime(), size: info.Size()}, s.ownWrite[sessID][0]}
 	s.fileModMu.Unlock()
 }
 

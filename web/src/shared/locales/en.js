@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
   'session.newSession': 'Start a new session',
-  'session.shortcuts': 'Show keyboard shortcuts',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',
@@ -202,6 +201,7 @@ export default {
   'session.resizeTree': 'Resize session sidebar',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copy message',
+  'session.fromSession': 'Sent by the session “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -443,8 +443,9 @@ export default {
   'projectFiles.nameRefused': 'This name or path is not allowed in Files.',
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
-  'projectFiles.actionFailed':
-    'Could not confirm the file action. Refresh Files before trying again.',
+  'projectFiles.actionUnconfirmed':
+    'No clear answer came back, so it is not known whether that was done.',
+  'projectFiles.actionUnconfirmedList': 'The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -456,6 +457,12 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.replaced':
+    'An older pi-web page or pi-web-ctl overwrote text in these notes. The text was kept.',
+  'scratchpad.replacedFailed': 'It could not be loaded. Try again.',
+  'scratchpad.showReplaced': 'Show the text',
+  'scratchpad.conflict':
+    'These notes were changed here and elsewhere at the same time. Both texts are there, between marks. Keep what you want and remove the marks.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -605,6 +612,8 @@ export default {
   'composer.compactingStatus': 'compacting',
   'composer.scheduleStartError': 'This scheduled run did not start: {error}',
   'composer.sendError': 'pi did not take the last message: {error}',
+  'composer.jobLeft':
+    'pi was closed after 2 hours without work, while a background job was still running. The job may go on, but it can no longer wake pi. Send a message to start pi again.',
   'composer.compactStarted': 'Compacting context…',
   'composer.compactDone': 'Context compacted',
   'composer.compactDoneWithSizes': 'Context compacted: {before} → ~{after} tokens',
@@ -682,6 +691,9 @@ export default {
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
+  'settings.notSaved': 'This was not saved. Only this browser uses it for now.',
+  'settings.tooManyChanges':
+    'This was not saved: too many changes today. Only this browser uses it for now. Try again tomorrow.',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
   'settings.theme': 'Theme',
@@ -1058,6 +1070,7 @@ export default {
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
   'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.jobsMayEnd': 'Background jobs that may end: {count}.',
   'version.terminalsUnknown':
     'Could not check for open terminals. Any that are open will be ended.',
   'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
@@ -1099,6 +1112,120 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Sign in',
+  'signIn.token.lead': 'To see the token, type {command} in pi on the computer that runs pi-web.',
+  'signIn.token.label': 'Access token',
+  'signIn.token.wrong': 'Invalid access token.',
+  'signIn.token.submit': 'Continue',
+  'signIn.email.title': 'Sign in',
+  'signIn.email.lead':
+    'Use pi on your computers from any browser. Sign in with an email code, no password needed.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Send code',
+  'signIn.email.sending': 'Sending…',
+  'signIn.email.newHere': 'New here? These steps also create your account.',
+  'signIn.email.byInvitation': 'New accounts are by invitation for now.',
+  'signIn.email.note':
+    'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
+  'signIn.email.privacy': 'Privacy details',
+  'signIn.email.failed': 'That did not work. Try again.',
+  'signIn.email.offline': 'Could not connect. Try again.',
+  'signIn.email.error.invalid_email': 'Enter a valid email address.',
+  'signIn.email.error.too_many': 'Too many tries. Wait a minute.',
+  'signIn.code.title': 'Check your email',
+  'signIn.code.lead': 'If a code can be sent, it will go to {email}.',
+  'signIn.code.label': 'Code from the email',
+  'signIn.code.hint': 'Use it in this browser within 10 minutes.',
+  'signIn.code.submit': 'Sign in',
+  'signIn.code.checking': 'Signing in…',
+  'signIn.code.resend': 'Send code again',
+  'signIn.code.resent': 'If a new code can be sent, it will arrive shortly.',
+  'signIn.code.otherAddress': 'Use another address',
+  'signIn.code.error.wrong_code': 'That code is not right, or it expired. Ask for a new one.',
+  'signIn.code.error.too_many': 'Too many tries. Wait a minute.',
+  'signIn.code.error.blocked': 'This account cannot sign in.',
+  'signIn.code.error.sign_up_closed': 'Sign-up is not open yet.',
+  'signIn.code.error.too_many_accounts':
+    'Too many new accounts from this network today. Try again tomorrow.',
+  'signIn.code.error.sign_up_failed': 'This sign-up could not be finished. Try again later.',
+  'signIn.second.title': 'One more code',
+  'signIn.second.lead':
+    'Your account has two-step sign-in. Enter the 6 digits your authenticator app shows now.',
+  'signIn.second.label': 'Code from the app, or a recovery code',
+  'signIn.second.hint': 'No phone at hand? Each recovery code works once.',
+  'signIn.second.submit': 'Sign in',
+  'signIn.second.restart': 'Start again',
+  'signIn.second.error.wrong_code':
+    'That code is not right, or it was used already. If it keeps failing, set your phone’s time to automatic.',
+  'signIn.second.error.used_code': 'That code was used already. Wait for the next one.',
+  'signIn.second.error.second_expired': 'This sign-in expired. Start again with a new email code.',
+  'signIn.second.error.app_limit':
+    'Too many wrong app codes today. Use a recovery code, or try again tomorrow.',
+  'signIn.second.error.app_unavailable':
+    'App codes cannot be checked at the moment. Use a recovery code.',
+
+  // ── Workspace ──
+  'workspace.title': 'Workspace',
+  'workspace.name': 'Name',
+  'workspace.nameHint':
+    'Your machines and your own themes belong to this workspace. A name is shown at the top of the machine menu.',
+  'workspace.personal': 'Personal',
+  'workspace.loadFailed': 'Could not load the workspace: {error}',
+  'workspace.saveFailed': 'The name was not saved: {error}',
+  'workspace.of': '{used} of {max}',
+  'workspace.liveTime': 'Live time this month',
+  'workspace.liveTimeHint':
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. The hours start again on {date}.',
+  'workspace.hours': '{used} of {max} hours',
+  'workspace.record': 'Record',
+  'workspace.recordHint':
+    'What happened to your machines here in the last 90 days, at most the newest 100 entries.',
+  'workspace.recordEmpty': 'Nothing yet.',
+  'workspace.recordFailed': 'Could not load the record: {error}',
+  'workspace.machineAdded': '{name} was added',
+  'workspace.machineRemoved': '{name} was removed',
+  'workspace.updateAsked': 'An update of {name} was asked for',
+  'workspace.lineReplaced':
+    '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Sign out',
+  'account.devices': 'Signed-in devices',
+  'account.thisDevice': 'This device',
+  'account.lastUsed': 'Last used {date}',
+  'account.signedIn': 'Signed in {date}',
+  'account.signOutDevice': 'Sign out {device}',
+  'account.signOutOthers': 'Sign out all other devices',
+  'account.signedOut': 'Signed out.',
+  'account.signedOutPartly':
+    'Signed out. A page still open there can take about 10 minutes to stop.',
+  'account.failed': 'That did not work. Try again.',
+  'account.loadFailed': 'This could not be loaded.',
+  'account.retry': 'Try again',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'This pi-web',
+  'thisPiWeb.name': 'Name',
+  'thisPiWeb.token': 'An access token is set',
+  'thisPiWeb.tokenHint':
+    'Whoever has it can run commands on this computer with your rights. To see it, type this in pi:',
+  'thisPiWeb.noToken': 'No access token is set',
+  'thisPiWeb.noTokenHint':
+    'pi-web works only on this computer until you set one. Your other devices cannot open it.',
+  'thisPiWeb.setToken': 'How to use it on other devices',
+  'thisPiWeb.website': 'Set up for {website}',
+  'thisPiWeb.websiteUnusable': 'The key for the website cannot be used',
+  'thisPiWeb.websiteHint':
+    'Whoever can use the account there can run commands on this computer. To end this, run this in a terminal here:',
+  'thisPiWeb.websiteUnusableHint': 'To see why, run this in a terminal here:',
+  'thisPiWeb.noWebsite': 'Not set up for a website',
+  'thisPiWeb.noWebsiteHint':
+    'With app.piremotecontrol.com you can use this computer from any browser, without Tailscale.',
+  'thisPiWeb.howToConnect': 'How to connect it',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':
@@ -1123,13 +1250,56 @@ export default {
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
+  'service.filesTitle': 'Files can be changed from this website',
+  'service.files':
+    'You can edit, create, rename and delete files in the folder of a session here. That happens on your computer, and deleting is permanent. To keep this website’s Files tab from changing files on a computer, open pi-web on that computer and turn off “Allow editing in Files” in Settings → Other machine options.',
+  'service.filesEditElsewhere':
+    'This website cannot change it: open pi-web on that computer itself, then Settings → Other machine options.',
+  'service.on': 'On',
+  'service.off': 'Off',
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesAndDisplayTitle': 'What pi on your connected computers can do here',
+  'service.displayTitle': 'pi on your connected computers can change how this website looks',
+  'service.display':
+    'So that you can ask pi for “use the dark theme”, pi on each connected computer may read and change your theme, language and fonts here and what the chat shows, and make themes of its own. It cannot see or change themes and fonts you added yourself. Each change is shown here, with Undo. Before you confirm this, nothing can be read or changed.',
+  'service.displayOff':
+    'This is on for every computer. You can turn it off for each one, also before you confirm: {place}.',
+  'service.displayAllowed': 'pi on {name} may change how this website looks',
+  'service.displayAllowedHint':
+    'Theme, language, fonts and what the chat shows. A computer that you remove and add again starts with this on.',
+  'service.displayAdd':
+    'pi there may also change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in this list afterwards.',
+  'service.changesTitle': 'pi changed how this website looks',
+  'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
+  'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',
+  'service.changeThemeChanged': 'pi on {machines} changed the colors of its theme “{theme}”.',
+  'service.changeThemeRemoved': 'pi on {machines} removed its theme “{theme}”.',
+  'service.changeDefault': 'the default',
+  'service.changeOn': 'on',
+  'service.changeOff': 'off',
+  'service.changeUndo': 'Undo',
+  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeNoUndo': 'This cannot be undone now.',
+  'service.changeFailed': 'That did not work. Look at the list and try again.',
+  'service.changesShowAll': 'Show all ({count})',
+  'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
-  'service.limitReached':
-    'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimeNearTitle': 'Most of this month’s live time is used',
+  'service.liveTimeNear':
+    '{used} of {hours} hours. After that, answers show when they are finished, not word by word. The hours start again on {date}.',
+  'service.liveTimeOverTitle': 'This month’s live time is used up',
+  'service.liveTimeOver':
+    'Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimePausingTitle': 'Your machines will be paused here soon',
+  'service.liveTimePausing':
+    '{used} hours of live time are used. At {pause} hours, this website cannot reach your machines until {date}. pi, sessions, schedules and pi-web itself go on running there.',
+  'service.liveTimePausedTitle': 'Your machines are paused here until {date}',
+  'service.liveTimePaused':
+    'They used far more live time than the {hours} hours a month, so this website cannot reach them until then. pi, sessions, schedules and pi-web itself go on running there. You can still sign in, change settings and remove a machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
   'service.updatesTitle': 'This website can update pi-web on your computers',
@@ -1139,7 +1309,8 @@ export default {
   'service.updatesAdding':
     'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
   'service.updateByHand':
-    'This version cannot be updated from here. Run /pi-web update in pi on that machine. If pi there does not know that command, run this in a terminal there first: pi install npm:@ygncode/pi-web@beta',
+    'This version cannot be updated from here. Update it in that machine’s own terminal or over ssh, not in a terminal of pi-web or of this website.',
+  'service.updateByHandGuide': 'How to update it there',
   'service.updateWhenFinished': 'Update when they are finished',
   'service.updateStopNow': 'Stop them and update now',
   'service.updateRunning': 'A restart would end what still runs there.',
@@ -1149,6 +1320,7 @@ export default {
   'service.updateSessions': 'Responses running in: {names}',
   'service.unnamedSession': 'unnamed session',
   'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateJobs': 'Background jobs: {count}',
   'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
   'service.updateCancelWait': 'Do not update',
   'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
@@ -1158,11 +1330,13 @@ export default {
   'service.updateRefused.noService':
     'No service runs pi-web there, so nothing would start it again. Update it on that machine.',
   'service.updateRefused.installedElsewhere':
-    'pi-web there was not installed by pi or by this website, so neither this page nor /pi-web update can change it. Update it on that machine the way it was installed, for example by running the install script again.',
+    'pi-web there is in a folder that this page cannot update. Update it on that machine the way it was set up, not in a terminal of pi-web or of this website.',
   'service.updateRefused.didNotStart':
     '{version} did not start there before. Update it on that machine, or wait for the next release.',
   'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
   'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.notSaved':
+    'Not started: pi-web there could not save the record of the update. Its disk may be full, or its folder cannot be written. Look there, then try again.',
   'service.updateRefused.other':
     'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',
@@ -1228,8 +1402,10 @@ export default {
   'machines.confirmUpdateAll': 'Update pi-web on these machines?',
   'machines.confirmOrder': 'In this order: {names}. If one fails, the rest are not updated.',
   'machines.confirmRestart': 'pi-web restarts after the update.',
+  'machines.confirmBackground': 'Programs that pi started in the background may end too.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
   'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
+  'machines.confirmJobs': 'Background jobs that may end on {name}: {count}.',
   'machines.confirmNoService':
     'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
   'machines.confirmServiceUnknown':

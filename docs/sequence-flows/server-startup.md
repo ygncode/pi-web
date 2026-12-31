@@ -86,16 +86,11 @@ developmentMode := os.Getenv("PI_WEB_DEV") == "1"
 
 ### 2. Agent & Sessions Directory
 
-```go
-agentDir := piAgentDir()  // respects PI_CODING_AGENT_DIR, falls back to ~/.pi/agent
-sessionsDir := filepath.Join(agentDir, "sessions")
-if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
-    fmt.Fprintf(os.Stderr, "sessions directory not found: %s\n", sessionsDir)
-    os.Exit(1)
-}
-```
+`agentdir.Path()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. The sessions are in `sessions` below it.
 
-`piAgentDir()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. Exits early if the sessions directory doesn't exist (the user hasn't run `pi` yet).
+pi makes that folder only with the first message, so on a new computer it can be missing. `prepareSessionsDir` (`internal/app/sessions_dir.go`) then makes it, with the rights that pi uses: `~/.pi/agent` for the user only, `sessions` by the umask. The file watcher sees the sessions that appear there later, without a restart.
+
+**pi-web still ends, with a message that names the path,** when `PI_CODING_AGENT_DIR` names a folder that does not exist (making it would hide a typing error), when the user has no home folder, or when the folder cannot be made. This check comes before anything is written to the agent folder.
 
 ### 3. Host Selection
 
@@ -248,6 +243,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 **Two packages have the same extension, skill and installer:** `@ygncode/pi-web`, and `@ygncode/pi-remote` for a computer that is used through the piremotecontrol website. `/pi-web update` and `/pi-web uninstall` use the one the extension was loaded from (`packageSource`, `packageRemoveArgs`). **pi does not start when two extensions have the same tool,** so the extension of pi-remote registers nothing while pi loads. Once all extensions are there, it looks for the command `/pi-web` and the question tool. If pi-web has them, it only shows a notice with the command that removes pi-remote (`registerOnce`). That covers every way in which pi can load a pi-web, also from a project or this repository. It is pi-remote that waits because older pi-webs do not know it. **It has no `--no-pi-web-live`,** because pi wants flags earlier; `PI_WEB_TERMINAL_LIVE=0` and the setting do the same. Its installer leaves the program alone beside pi-web, and `/pi-web uninstall` removes both packages. An entry for pi-remote in `.pi/settings.json` here, like the one for pi-web, would make pi install it for everybody who works on pi-web.
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
+
+**The installers say "Done" only when the new pi-web answers.** They wait up to 30 seconds for `pi-web-state.json` with the new version and for an answer on its port; a request for a token counts. Otherwise they say that it is installed but does not answer, and show its last lines on Linux or name the log. That is no error for npm, which would take the package away again. An update from inside pi-web does not wait: it restarts afterwards.
 
 **Two services can run pi-web:** `pi-web.service` or `com.pi-web`, from its own installer, and `pi-remote-control.service` or `com.piremotecontrol.pi-web`, which the setup command of the [piremotecontrol website](../architecture/remote-control.md) makes when there is no pi-web yet. pi-web restarts the one whose main process it is (`serviceOf` in `internal/app/service_status.go`), and `/pi-web start`, `stop` and `restart` use the one that runs this agent folder's pi-web, else the one there is (`piWebService` in the extension). `install.sh` keeps the website's service if it starts the same program, and makes no second one (`choose_service`). A service that runs another pi-web is left alone.
 

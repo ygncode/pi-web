@@ -669,7 +669,7 @@ form.settings-row.settings-preview-add {
     color: var(--text);
 }
 
-/* The busy-time limit of the piremotecontrol website was reached. */
+/* showNotice in line-events.js: the page is open in too many places. */
 .service-limit-notice {
     position: fixed;
     left: 50%;
@@ -685,7 +685,83 @@ form.settings-row.settings-preview-add {
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
     z-index: 1000;
 }
-/* TerminalNotice.svelte and MachineNamesNotice.svelte, on the website. */
+.service-display {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 6px;
+}
+/* DisplayChanges.svelte. Its colors, font and size are fixed, and it is above all
+   else: whatever pi changed, Undo must stay readable and in reach. */
+.display-changes {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 2147483001;
+    box-sizing: border-box;
+    width: min(420px, calc(100vw - 32px));
+    max-height: 60dvh;
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid #5b6472;
+    border-radius: 8px;
+    background: #1d2229;
+    color: #f4f6f8;
+    font: 14px/1.5 system-ui, sans-serif;
+    text-align: start;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 900px) {
+    /* Not over the message box. */
+    .display-changes {
+        top: 64px;
+        bottom: auto;
+    }
+}
+.display-changes h2 {
+    margin: 0 0 8px;
+    color: inherit;
+    font: 600 14px/1.4 system-ui, sans-serif;
+}
+.display-changes ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.display-changes li + li {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #3a424e;
+}
+.display-changes p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.display-changes .display-change-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.display-changes button {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #8a94a3;
+    border-radius: 6px;
+    background: #1d2229;
+    color: #f4f6f8;
+    font: 14px/1.4 system-ui, sans-serif;
+    cursor: pointer;
+}
+.display-changes button.display-change-undo {
+    border-color: #f4f6f8;
+    background: #f4f6f8;
+    color: #1d2229;
+}
+.display-changes button:disabled {
+    opacity: 0.6;
+}
+/* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
     position: fixed;
     right: 16px;
@@ -726,4 +802,47 @@ form.settings-row.settings-preview-add {
 }
 .terminal-new button {
     justify-self: end;
+}
+.workspace-value {
+  flex-shrink: 0;
+}
+.workspace-entry {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* Account on the website, and This pi-web. */
+.settings-account .settings-row-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.settings-account .settings-row-label .hint {
+    color: var(--text-quiet);
+}
+.settings-account .settings-control {
+    flex: none;
+}
+.settings-account .settings-link {
+    justify-content: center;
+}
+.settings-account p {
+    margin: 0;
+}
+.settings-account-error {
+    color: var(--danger, #e06c75);
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .settings-account .settings-link {
+        min-height: 44px;
+    }
+}
+@media (max-width: 560px) {
+    .settings-account .settings-row:not(.settings-row-stacked) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .settings-account .settings-row:not(.settings-row-stacked) .settings-row-label {
+        flex: 1 1 12rem;
+    }
 }

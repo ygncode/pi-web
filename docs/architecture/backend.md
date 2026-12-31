@@ -32,7 +32,7 @@ pi-web/
 │   │   ├── app_script.go       # SPA Vite module URL path + script tag
 │   │   ├── session_page.go     # Session page data prep (bootstrap base64 + CSS)
 │   │   ├── live_page.go        # Shared live document head + theme/font providers
-│   │   ├── auth_page.go        # Auth/token entry page
+│   │   ├── signin_page.go      # Sign-in page: pi-web's token, and the website's steps
 │   │   ├── pwa.go              # PWA routes: manifest, sw.js, icons, css, cat.webm
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
@@ -133,6 +133,7 @@ pi-web/
 │   │   ├── session_index.go    # /api/session-index snapshot + `session-index` SSE changes
 │   │   ├── sse_format.go       # SSE event framing helper
 │   │   ├── watcher.go          # fsnotify + polling file watcher
+│   │   ├── workspace.go        # /api/workspace: the name of this pi-web's workspace
 │   │   ├── status.go           # Running-status computation logic
 │   │   ├── status_sweeper.go   # Periodic status revalidation
 │   │   └── status_watcher.go   # fsnotify on session-status/ dir
@@ -211,7 +212,8 @@ and serves the shared data, but does not run scheduling, queue draining,
 auto-titling, or push-delivery side effects.
 
 On `New`, the server opens (and migrates) a SQLite database at
-`~/.pi/agent/pi-web.sqlite` with twelve tables: `scratchpads` (per project path),
+`~/.pi/agent/pi-web.sqlite` with, among others, these tables (all are in `initDB`): `scratchpads` (per project path),
+`scratchpads_replaced` (texts that a save without a version replaced),
 `settings` (server-backed user settings key/value), `project_prefs` (which
 projects are enabled), `app_settings` (the project-filter master switch, default
 off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
@@ -343,7 +345,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
-| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
+| `/api/chat/cancel` | POST | `handleCancelChat` | Refuse the messages named by `unanswered=<sendId>` if they arrive later (`409 {stopped: true}` from `/api/chat`, see `stopped_sends.go`), and abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
 | `/api/compact` | POST | `handleCompact` | Start a manual context compaction (optional `{customInstructions}`): `202` once accepted, `409 {reason: running\|compacting\|external}` when the session is busy. See [compaction.md](../sequence-flows/compaction.md) |
 | `/api/bash` | POST | `handleBash` | Run a shell command (`{command, excludeFromContext}`): `202` once accepted, `409 {reason: bash\|compacting\|external}`. See [user-commands.md](../sequence-flows/user-commands.md) |
 | `/api/bash/stop` | POST | `handleStopBash` | Stop that command, not the response |
@@ -352,7 +354,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `arrived` names those of the messages in `send=<sendId>` that the server has got, for a page whose answer was lost; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |
@@ -374,7 +376,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
 | `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
-| `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
+| `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite). A save with an old `version` is refused with 409, see [data-flow.md](data-flow.md#data-flow-scratchpad-notes) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
 | `/api/default-model` | GET/POST | `handleGetDefaultModel` / `handleSaveDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |
@@ -400,7 +402,9 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/custom-themes.css` | GET | `handleCustomThemes` | User custom theme CSS |
 | `/artifact-preview` | GET | `handleArtifactPreview` | The locked-down frame for HTML and SVG previews, without auth and without content. See [artifacts.md](../sequence-flows/artifacts.md) |
 | `/themes/<name>.css` | GET | `handleUserThemeCSS` | One user theme's stylesheet from `<agentDir>/pi-web/themes/`, or a seasonal built-in theme's (`christmas-2026`, `2027-new-year`) from the binary, with an `ETag` (no auth: the login gate links it) |
+| `/api/workspace` | GET/POST | `handleGetWorkspace` / `handleSaveWorkspace` | The name of this pi-web's workspace. See [machines.md](machines.md#backend) |
 | `/api/themes` | GET/POST | `handleGetThemes` / `handleUpdateThemes` | List user themes (`{themes, builtin, active, dir}`), or one theme's CSS with `?name=`; `{action: save\|remove, name, css, create}` writes or deletes `<name>.css`. Broadcasts a `themes` SSE event; removing the active theme resets `pi-web-theme` to `dark` |
+| `/api/this-pi-web` | GET | `handleThisPiWeb` | For Settings → This pi-web: `{name, token, website}`. `token` says whether one is set. `website` is null without a `remote.json`, else its `host` (empty when the key cannot be used) and the commands `status` and `disconnect`. Never the token or the key, and not whether the line is up. Not served headless, to a hub or over the line |
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |
 | `/api/push/unsubscribe` | POST | `handleUnsubscribe` | Remove a web-push subscription |
@@ -413,7 +417,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/update` | POST | `handleUpdate` | Install the latest pi-web. 409 while an update of machines runs |
 | `/api/restart` | POST | `handleRestart` | Restart the service onto the new binary. Without a service pi-web exits and stays off. 409 while an update of machines runs |
 
-The Files editor switch (`pi-web:v1:files:edit`) applies on the session's machine, defaults on, and is checked before a save. With it off, or [from the website](remote-control.md#what-the-website-may-do), a preview has no edit revision, and saves and file actions return 403. Saves never create a missing file or write through a symlink; `.git`, known credential names, non-text files, and files over 1 MiB are not editable. LF and uniform CRLF are supported. The server serializes its own saves, checks the revision against the disk again after staging the replacement, and returns 412 for a changed file. It syncs a temporary sibling and atomically renames it over the original, without truncating the original in place. A save keeps permissions, owner, group and extended attributes, or fails without replacing the file; access lists on macOS are not kept. Files with more than one hard link, or of another owner, remain read-only; on Windows, the replacement must match the original security descriptor. The revision check cannot lock out other processes; one can still race the final check and rename, and a Pi tool that read the old version before a save might later write over the newer version.
+The Files editor switch (`pi-web:v1:files:edit`) applies on the session's machine, defaults on, and is checked before a save. With it off, or from [a website that does not pass on what a save needs](remote-control.md#what-the-website-may-do), a preview has no edit revision, and saves and file actions return 403. Saves never create a missing file or write through a symlink; `.git`, known credential names, non-text files, and files over 1 MiB are not editable. LF and uniform CRLF are supported. The server serializes its own saves, checks the revision against the disk again after staging the replacement, and returns 412 for a changed file. It syncs a temporary sibling and atomically renames it over the original, without truncating the original in place. A save keeps permissions, owner, group and extended attributes, or fails without replacing the file; access lists on macOS are not kept. Files with more than one hard link, or of another owner, remain read-only; on Windows, the replacement must match the original security descriptor. The revision check cannot lock out other processes; one can still race the final check and rename, and a Pi tool that read the old version before a save might later write over the newer version.
 
 File actions in Files check the revision again right before the change, but do not lock other programs out. On Linux and macOS another program can still replace the entry between that check and the rename or delete, and a file written in that instant is then deleted. Deleting is permanent and takes only a file or an empty folder.
 

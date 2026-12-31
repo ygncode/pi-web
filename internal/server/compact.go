@@ -168,12 +168,21 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		CustomInstructions string `json:"customInstructions"`
+		ID                 string `json:"id"`
 	}
 	// The body is optional: a plain POST compacts without instructions.
 	if r.ContentLength != 0 && !decodeJSONBody(w, r, &body) {
 		return
 	}
-	if err := s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions)); err != nil {
+	defer s.stoppedSends.noteArrived(body.ID)
+	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
+		err = s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
+	})
+	if isStopped {
+		writeStoppedSend(w)
+		return
+	}
+	if err != nil {
 		writeCompactRefused(w, err)
 		return
 	}
@@ -205,7 +214,7 @@ func (s *Server) queueBehindCompaction(sessionID string, chatReq chat.Request) e
 	if s.chatQueue == nil {
 		return errors.New("chat queue unavailable")
 	}
-	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images); err != nil {
+	if _, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images, chatReq.Source); err != nil {
 		return err
 	}
 	s.notifyQueueChanged(sessionID)

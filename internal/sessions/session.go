@@ -326,7 +326,7 @@ func (p *parsedSummary) add(line []byte) {
 			s.ModelProvider = msg.Provider
 		}
 		if p.firstUserText == "" && msg.Role == "user" {
-			p.firstUserText = extractRawText(msg.Content)
+			p.firstUserText = withoutSenderMark(extractRawText(msg.Content))
 		}
 	case "model_change":
 		if raw.Timestamp != "" {

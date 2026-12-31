@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
@@ -86,17 +87,17 @@ func Main(version string) {
 	developmentMode := os.Getenv(developmentEnvVar) == "1"
 
 	agentDir := agentdir.Path()
+	// Before anything else is written there: that would make a wrong folder.
+	sessionsDir, err := prepareSessionsDir(agentDir, os.Getenv("PI_CODING_AGENT_DIR"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "pi-web cannot start: %v\n", err)
+		os.Exit(1)
+	}
 	if !*headless {
 		if err := seedSoundsDir(agentDir); err != nil {
 			fmt.Fprintf(os.Stderr, "failed to seed sounds directory: %v\n", err)
 		}
 	}
-	sessionsDir := filepath.Join(agentDir, "sessions")
-	if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
-		fmt.Fprintf(os.Stderr, "sessions directory not found: %s\n", sessionsDir)
-		os.Exit(1)
-	}
-
 	bindHost := chooseBindHost(*hostOverride)
 	tokenRequired := token == "" && !isLoopbackHost(bindHost) && !*insecure
 	if tokenRequired {
@@ -383,6 +384,13 @@ func registerWebAssets(mux *http.ServeMux, srv *server.Server, middleware *auth.
 
 	ui.RegisterPWAHandlers(mux, preview.SignedInBy(middleware))
 	dfs := web.DistFS()
+	texts, err := fs.ReadFile(dfs, frontend.SignInTexts)
+	if err == nil {
+		err = ui.SetSignInTexts(texts)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "WARNING: the sign-in page is only in English: %v\n", err)
+	}
 	if scripts, err := frontend.LoadScripts(dfs, frontend.AppEntry); err == nil {
 		for _, script := range scripts {
 			if script.Entry == frontend.AppEntry {

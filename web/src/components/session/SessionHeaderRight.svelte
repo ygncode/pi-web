@@ -28,12 +28,6 @@
     >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label">{t('session.new')}</span
     ></button
   >
-  <button
-    {disabled}
-    id="shortcuts-help-btn"
-    class="session-header-shortcuts-help"
-    title={`${t('session.shortcuts')} (⌘/)`}>⌘/</button
-  >
   {#if terminalAvailable(machineId)}
     <button
       {disabled}

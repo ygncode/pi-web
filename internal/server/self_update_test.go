@@ -12,11 +12,13 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/updater"
+	"pi-web/internal/workers"
 )
 
 // selfUpdateBox is a pi-web whose updates are watched, with a stand-in for the app.
@@ -76,7 +78,7 @@ func (b *selfUpdateBox) ask(t *testing.T, method, body string) (int, map[string]
 	t.Helper()
 	r := httptest.NewRequest(method, "/api/self-update", strings.NewReader(body))
 	w := httptest.NewRecorder()
-	b.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context())))
+	b.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 	var answer map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
 		t.Fatalf("%s: %d %q", method, w.Code, w.Body)
@@ -120,7 +122,7 @@ func TestSelfUpdateTakesNoVersionAddressOrCommand(t *testing.T) {
 	}
 	r := httptest.NewRequest(http.MethodPost, "/api/self-update?version=1", strings.NewReader(`{"when":"now"}`))
 	w := httptest.NewRecorder()
-	box.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context())))
+	box.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("with a query: %d", w.Code)
 	}
@@ -263,6 +265,36 @@ func TestSelfUpdateNeverFallsBackToAnUncheckedInstall(t *testing.T) {
 	}
 }
 
+func TestSelfUpdateThatCannotBeSavedIsNotCounted(t *testing.T) {
+	box := newSelfUpdateBox(t, nil)
+	good := box.machineUpdate.path
+	// No folder can be made below a file, on any system and for any user.
+	box.machineUpdate.path = filepath.Join(filepath.Dir(good), "machines.json", "machine-update.json")
+	for range websiteStartsPerHour + 1 {
+		if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusConflict || answer["code"] != refusedNotSaved {
+			t.Errorf("%d %v", code, answer)
+		}
+	}
+	box.ask(t, http.MethodPost, `{"when":"idle"}`)
+	deadline := time.Now().Add(10 * time.Second)
+	for state, result := box.job(t); state != updateDone || result != refusedNotSaved; state, result = box.job(t) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the wait: %s %s", state, result)
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	if box.installed() != 0 {
+		t.Errorf("%d installs without a record", box.installed())
+	}
+	box.machineUpdate.path = good
+	for i := range websiteStartsPerHour {
+		if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
+			t.Errorf("start %d: %d %v", i, code, answer)
+		}
+		box.finish(t)
+	}
+}
+
 func TestSelfUpdateIsLimited(t *testing.T) {
 	box := newSelfUpdateBox(t, nil)
 	for i := range websiteStartsPerHour {
@@ -285,8 +317,8 @@ func TestSelfUpdateIsLimited(t *testing.T) {
 		box.websiteUpdates.starts[i] = time.Now().Add(-time.Hour)
 	}
 	box.websiteUpdates.mu.Unlock()
-	if code, _ := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
-		t.Errorf("an hour later: %d", code)
+	if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
+		t.Errorf("an hour later: %d %v", code, answer)
 	}
 	box.finish(t)
 }
@@ -329,6 +361,51 @@ func TestSelfUpdateWaitsUntilNothingRuns(t *testing.T) {
 	eventually(t, "the update", func() bool { state, result := box.job(t); return state == updateDone && result == resultInstallFailed })
 	if box.installed() != 1 {
 		t.Errorf("%d installs", box.installed())
+	}
+}
+
+// jobSender has an idle session with background jobs.
+type jobSender struct {
+	*fakeSender
+	jobs *atomic.Int32
+}
+
+func (s jobSender) Snapshot() []workers.WorkerSnapshot {
+	return []workers.WorkerSnapshot{{SessionID: "idle.jsonl", State: workers.WorkerStateIdle, BackgroundJobs: int(s.jobs.Load())}}
+}
+
+func TestSelfUpdateWaitsForBackgroundJobsOnlyWhenAskedTo(t *testing.T) {
+	var jobs atomic.Int32
+	jobs.Store(2)
+	box := newSelfUpdateBox(t, func(d *Deps) { d.ChatSender = jobSender{&fakeSender{}, &jobs} })
+	if _, answer := box.ask(t, http.MethodGet, ""); answer["backgroundJobs"] != 2.0 {
+		t.Errorf("answer %v", answer)
+	}
+	// One that starts during the update counts too.
+	box.onInstall = func() {
+		if box.installed() == 1 {
+			jobs.Store(1)
+		}
+	}
+	box.ask(t, http.MethodPost, `{"when":"idle"}`)
+	time.Sleep(50 * time.Millisecond)
+	if state, _ := box.job(t); state != updateWaiting || box.installed() != 0 {
+		t.Fatalf("state %s after %d installs", state, box.installed())
+	}
+	jobs.Store(0)
+	eventually(t, "the first try", func() bool { return box.installed() == 1 && !box.machineUpdate.active() })
+	time.Sleep(50 * time.Millisecond)
+	if state, _ := box.job(t); state != updateWaiting || box.installed() != 1 {
+		t.Fatalf("state %s after %d installs", state, box.installed())
+	}
+	box.ask(t, http.MethodPost, `{"when":"now"}`)
+	eventually(t, "the update now", func() bool { state, _ := box.job(t); return state == updateDone })
+	if box.installed() != 2 {
+		t.Errorf("%d installs", box.installed())
+	}
+	jobs.Store(0)
+	if _, answer := box.ask(t, http.MethodGet, ""); answer["backgroundJobs"] != nil {
+		t.Errorf("without a job: %v", answer["backgroundJobs"])
 	}
 }
 
@@ -385,7 +462,7 @@ func TestWaitsAskedForAtOnceCanAllBeEnded(t *testing.T) {
 		for range 6 {
 			all.Go(func() {
 				r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"idle"}`))
-				box.mux.ServeHTTP(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context())))
+				box.mux.ServeHTTP(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 			})
 		}
 		all.Wait()
@@ -404,7 +481,7 @@ func TestARequestOfALineThatIsGoneStartsNothing(t *testing.T) {
 	for _, when := range []string{whenNow, whenFinished} {
 		box := newSelfUpdateBox(t, nil)
 		box.ask(t, http.MethodGet, "")
-		line, disconnect := context.WithCancel(auth.WithRemoteLine(t.Context()))
+		line, disconnect := context.WithCancel(auth.WithRemoteLine(t.Context(), "website:test"))
 		disconnect()
 		box.EndWebsiteUpdateWait()
 		r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"`+when+`"}`))

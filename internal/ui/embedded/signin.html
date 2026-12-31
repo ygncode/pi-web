@@ -1,0 +1,81 @@
+{{/* One page to sign in, for pi-web's token and for the piremotecontrol website.
+Its English is written here, so that the token form needs neither JavaScript nor
+the texts; signin.js puts in another language. signin-page.test.js compares it
+with en.js. data-slot marks what stands for a {placeholder} of the text. */ -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Website}}Sign in · Pi Remote Control{{else}}Sign in · pi-web{{end}}</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+{{.Head}}
+<style nonce="{{.Nonce}}">{{.Style}}</style>
+</head>
+<body>
+<main{{if .Website}} data-step="{{.Step}}" data-registration="{{.Registration}}"{{end}}>
+<div class="card">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i></span>{{if .Website}}Pi Remote Control{{else}}pi-web{{end}}</div>
+{{- if .Website}}
+  <noscript><p class="error">This page needs JavaScript.</p></noscript>
+  <form id="email-step" method="post">
+    <h1 data-t="signIn.email.title">Sign in</h1>
+    <p class="lead" data-t="signIn.email.lead">Use pi on your computers from any browser. Sign in with an email code, no password needed.</p>
+    <label for="email" data-t="signIn.email.label">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error" required>
+    <p class="error" id="email-error" role="alert"></p>
+    <button type="submit" class="primary" data-t="signIn.email.send">Send code</button>
+  </form>
+  <form id="code-step" method="post" hidden>
+    <h1 data-t="signIn.code.title">Check your email</h1>
+    <p class="lead" data-t="signIn.code.lead">If a code can be sent, it will go to <strong id="recipient" data-slot="email"></strong>.</p>
+    <label for="code" data-t="signIn.code.label">Code from the email</label>
+    <input id="code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" aria-describedby="code-hint code-error" required>
+    <p class="hint" id="code-hint" data-t="signIn.code.hint">Use it in this browser within 10 minutes.</p>
+    <p class="error" id="code-error" role="alert"></p>
+    <button type="submit" class="primary" data-t="signIn.code.submit">Sign in</button>
+    <div class="actions">
+      <button type="button" class="link" id="resend" data-t="signIn.code.resend">Send code again</button>
+      <button type="button" class="link" id="again" data-t="signIn.code.otherAddress">Use another address</button>
+    </div>
+    <p class="hint" id="resend-status" role="status"></p>
+  </form>
+  <form id="second-step" method="post" hidden>
+    <h1 data-t="signIn.second.title">One more code</h1>
+    <p class="lead" data-t="signIn.second.lead">Your account has two-step sign-in. Enter the 6 digits your authenticator app shows now.</p>
+    <label for="second-code" data-t="signIn.second.label">Code from the app, or a recovery code</label>
+    <input id="second-code" name="code" class="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="14" aria-describedby="second-hint second-error" required>
+    <p class="hint" id="second-hint" data-t="signIn.second.hint">No phone at hand? Each recovery code works once.</p>
+    <p class="error" id="second-error" role="alert"></p>
+    <button type="submit" class="primary" data-t="signIn.second.submit">Sign in</button>
+    <div class="actions">
+      <button type="button" class="link" id="restart" data-t="signIn.second.restart">Start again</button>
+    </div>
+  </form>
+{{- else}}
+  <form method="post">
+    <h1 data-t="signIn.token.title">Sign in</h1>
+    <p class="lead" data-t="signIn.token.lead">To see the token, type <code data-slot="command">/pi-web token</code> in pi on the computer that runs pi-web.</p>
+    <label for="token" data-t="signIn.token.label">Access token</label>
+    <input id="token" name="token" type="password" autocomplete="off" aria-describedby="token-error" required autofocus>
+    {{- if .Failed}}
+    <p class="error" id="token-error" role="alert" data-t="signIn.token.wrong">Invalid access token.</p>
+    {{- end}}
+    <button type="submit" class="primary" data-t="signIn.token.submit">Continue</button>
+  </form>
+{{- end}}
+</div>
+{{- if .Website}}
+<footer>
+  <p id="new-here">
+    <span class="when-open" data-t="signIn.email.newHere">New here? These steps also create your account.</span>
+    <span class="when-closed" data-t="signIn.email.byInvitation">New accounts are by invitation for now.</span>
+  </p>
+  <p><span data-t="signIn.email.note">Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.</span> <a href="/privacy" data-t="signIn.email.privacy">Privacy details</a></p>
+</footer>
+{{- end}}
+</main>
+<script nonce="{{.Nonce}}" type="application/json" id="texts">{{.Texts}}</script>
+<script nonce="{{.Nonce}}">{{.Script}}</script>
+</body>
+</html>

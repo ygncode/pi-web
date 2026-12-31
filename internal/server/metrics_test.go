@@ -104,6 +104,7 @@ func TestMetricsFlagsZombie(t *testing.T) {
 	sender := &snapshotSender{snaps: []workers.WorkerSnapshot{
 		{SessionID: "stale.jsonl", PID: 1, State: workers.WorkerStateIdle, IdleForS: workers.DefaultIdleTTL.Seconds() + 60},
 		{SessionID: "fresh.jsonl", PID: 2, State: workers.WorkerStateIdle, IdleForS: 5},
+		{SessionID: "job.jsonl", PID: 3, State: workers.WorkerStateIdle, IdleForS: workers.DefaultIdleTTL.Seconds() + 60, BackgroundJobs: 2},
 	}}
 	sampler := stubSampler{byPID: map[int]processSample{1: {}, 2: {}}}
 	s := newMetricsServer(sender, sampler)
@@ -119,6 +120,12 @@ func TestMetricsFlagsZombie(t *testing.T) {
 	}
 	if byID["fresh.jsonl"].Zombie {
 		t.Error("freshly idle worker should not be flagged zombie")
+	}
+	if got := byID["job.jsonl"].BackgroundJobs; got != 2 {
+		t.Errorf("%d background jobs", got)
+	}
+	if byID["job.jsonl"].Zombie {
+		t.Error("worker that waits for a background job should not be flagged zombie")
 	}
 }
 

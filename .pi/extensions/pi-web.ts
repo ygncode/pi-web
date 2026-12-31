@@ -1334,14 +1334,19 @@ function registerPiWeb(pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web and stops the sessions it is running.",
+            "This restarts pi-web and stops the sessions it is running. Programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }
         ctx.ui.notify(`Installing pi-web ${gap.wanted}...`, "info");
         try {
           await installProgram(pi);
-          ctx.ui.notify(`pi-web ${gap.wanted} is installed. Open it with /web.`, "info");
+          const detected = await detectHostPort(pi);
+          if (detected && (await healthCheck(detected.host, detected.port))) {
+            ctx.ui.notify(`pi-web ${gap.wanted} is installed. Open it with /web.`, "info");
+          } else {
+            ctx.ui.notify(`pi-web ${gap.wanted} is installed, but it does not answer. Try /pi-web start.`, "warning");
+          }
         } catch (err) {
           ctx.ui.notify(`Failed to install pi-web: ${err}`, "error");
         }

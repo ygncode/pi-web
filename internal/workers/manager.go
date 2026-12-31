@@ -48,6 +48,9 @@ type WorkerStatus struct {
 	LastBashID string `json:"lastBashId,omitempty"`
 	// SendError is why pi did not take the last message, until the next one.
 	SendError string `json:"sendError,omitempty"`
+	// JobLeft: pi was closed while a background job of it still ran. Until the next
+	// message, command or compaction.
+	JobLeft bool `json:"jobLeft,omitempty"`
 }
 
 // ExtensionStatus is one ctx.ui.setStatus entry, with terminal escapes removed.
@@ -83,6 +86,9 @@ type WorkerSnapshot struct {
 	Model     string  `json:"model,omitempty"`
 	UptimeS   float64 `json:"uptime_s"`
 	IdleForS  float64 `json:"idle_for_s"`
+	// BackgroundJobs are those that are to wake pi. Without an extension that names them
+	// it is 0.
+	BackgroundJobs int `json:"background_jobs,omitempty"`
 }
 
 // inspector is the optional interface a worker implements to expose
@@ -134,6 +140,11 @@ type Manager struct {
 	// failedSend is why the last message of a session did not reach pi.
 	failedSend map[string]string
 
+	// leftJob holds the sessions whose pi was closed while a background job still ran.
+	leftJob map[string]bool
+	// hadJob are the workers with a background job when the reaper last looked.
+	hadJob map[ChatWorker]bool
+
 	// stopStart stops a StartRun whose prompt has not reached pi yet.
 	stopStart map[string]context.CancelFunc
 
@@ -169,6 +180,11 @@ type createCall struct {
 // The metrics dashboard uses it as the threshold for flagging "zombie" workers.
 const DefaultIdleTTL = 10 * time.Minute
 
+// backgroundJobLimit is the same for a worker with a background job that is to wake pi
+// when it ends. A pi takes some hundred megabytes, so a job that never ends must not
+// hold it for days.
+const backgroundJobLimit = 2 * time.Hour
+
 func NewManager(factory Factory) *Manager {
 	return NewManagerWithTTL(factory, DefaultIdleTTL)
 }
@@ -191,6 +207,7 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		bash:             make(map[string]bashReservation),
 		failedBash:       make(map[string]BashCommand),
 		failedSend:       make(map[string]string),
+		leftJob:          make(map[string]bool),
 		lastBashID:       make(map[string]string),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
@@ -225,6 +242,9 @@ func (m *Manager) reapLoop() {
 func (m *Manager) reapOnce(now time.Time) {
 	m.mu.Lock()
 	var dead []ChatWorker
+	var leaving []jobRunner
+	hadJob := m.hadJob
+	m.hadJob = make(map[ChatWorker]bool)
 	for id, w := range m.workers {
 		reaper, ok := w.(idleReportable)
 		if !ok {
@@ -233,8 +253,21 @@ func (m *Manager) reapOnce(now time.Time) {
 		if w.Status().State != WorkerStateIdle {
 			continue
 		}
-		if reaper.IdleSince(now) <= m.idleTTL {
+		runner, hasJob := w.(jobRunner)
+		hasJob = hasJob && runner.BackgroundJobs() > 0
+		if hasJob {
+			m.hadJob[w] = true
+		}
+		limit := m.idleTTL
+		if hasJob || hadJob[w] { // one that just ended may be about to wake pi
+			limit = max(limit, backgroundJobLimit)
+		}
+		if reaper.IdleSince(now) <= limit {
 			continue
+		}
+		if hasJob {
+			m.leftJob[id] = true
+			leaving = append(leaving, runner)
 		}
 		dead = append(dead, w)
 		delete(m.workers, id)
@@ -242,6 +275,9 @@ func (m *Manager) reapOnce(now time.Time) {
 	m.mu.Unlock()
 	for _, w := range dead {
 		_ = w.Close()
+	}
+	for _, runner := range leaving {
+		runner.AnnounceIdle()
 	}
 }
 
@@ -351,6 +387,7 @@ func (m *Manager) reserveSend(sessionID string, message *chat.Request, stop cont
 	m.pendingSends[sessionID]++
 	delete(m.failedBash, sessionID)
 	delete(m.failedSend, sessionID)
+	delete(m.leftJob, sessionID)
 	var done chan struct{}
 	responding := false
 	if worker := m.workers[sessionID]; worker != nil {
@@ -507,6 +544,9 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 			}
 			snap.IdleForS = ins.IdleSince(now).Seconds()
 		}
+		if runner, ok := w.(jobRunner); ok {
+			snap.BackgroundJobs = runner.BackgroundJobs()
+		}
 		out = append(out, snap)
 	}
 	for id := range m.pendingSends {
@@ -564,6 +604,7 @@ func (m *Manager) Status(sessionID string) WorkerStatus {
 	last, remembered := m.lastCompaction[sessionID]
 	lastCompacted, compactedBefore := m.lastCompacted[sessionID]
 	status.SendError = m.failedSend[sessionID]
+	status.JobLeft = m.leftJob[sessionID]
 	m.mu.Unlock()
 	if status.LastCompacted == nil && compactedBefore {
 		status.LastCompacted = &lastCompacted
@@ -645,7 +686,7 @@ func (m *Manager) Abort(ctx context.Context, sessionID string) error {
 
 func (m *Manager) abort(ctx context.Context, sessionID string, bashOnly bool) error {
 	if bashOnly {
-		m.StopBash(sessionID)
+		m.StopBash(sessionID, "")
 		return nil
 	}
 	m.mu.Lock()
@@ -677,6 +718,7 @@ const (
 	CopyUsed                       // an extension has used it, so it is in no session
 	CopySettled                    // pi is idle and has nothing waiting
 	CopyLost                       // pi has ended or refused it
+	CopyUnsure                     // nobody knows whether pi has it, see rebuild in internal/rpc
 )
 
 // SteerKeeper keeps messages that a stop took back from pi. They are not in the session
@@ -775,14 +817,19 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 	}
 	started := time.Now().UnixMilli()
 	m.compacting[sessionID] = Compaction{State: CompactionRunning, Reason: CompactionReasonManual, StartedAt: started}
+	stopped, stop := context.WithCancel(context.Background())
+	m.cancelCompaction[sessionID] = stop
+	delete(m.leftJob, sessionID)
 	m.mu.Unlock()
 
 	return func(ctx context.Context) Compaction {
+		defer stop()
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel()
-		m.mu.Lock()
-		m.cancelCompaction[sessionID] = cancel
-		m.mu.Unlock()
+		if stopped.Err() != nil {
+			cancel()
+		}
+		defer context.AfterFunc(stopped, cancel)()
 		outcome := m.compact(ctx, sessionID, sessionPath, customInstructions)
 		outcome.Reason = CompactionReasonManual
 		if outcome.StartedAt == 0 {
@@ -845,6 +892,7 @@ func (m *Manager) CloseWorker(sessionID string) error {
 	delete(m.lastCompacted, sessionID)
 	delete(m.failedBash, sessionID)
 	delete(m.lastBashID, sessionID)
+	delete(m.leftJob, sessionID)
 	m.mu.Unlock()
 	if worker == nil {
 		return nil
@@ -987,6 +1035,13 @@ func (m *Manager) workerFor(sessionID, sessionPath string) (ChatWorker, error) {
 		m.mu.Unlock()
 		return worker, err
 	}
+}
+
+// jobRunner is a worker that can tell how many background jobs run that are to wake pi.
+type jobRunner interface {
+	BackgroundJobs() int
+	// AnnounceIdle makes open pages ask for the session's status again.
+	AnnounceIdle()
 }
 
 type idleReportable interface {

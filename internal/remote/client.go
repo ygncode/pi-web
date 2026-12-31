@@ -296,7 +296,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	}
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
-	line.terminal, line.owners = terminalAllowed, c.owners
+	line.terminal, line.owners, line.enrollment = terminalAllowed, c.owners, config.Enrollment()
 	defer line.close()
 
 	info := c.machine.MachineInfo(ctx)
@@ -360,13 +360,17 @@ var errConfigChanged = errors.New("remote.json changed")
 // Locks: a topic's lock may be held while taking mu or textMu, never the other
 // way round, and nothing waits or calls out while it holds mu.
 type line struct {
+	passesFiles bool // of ready; set before the first request
+
 	ctx      context.Context
 	cancel   context.CancelCauseFunc
 	conn     *websocket.Conn
 	machine  Machine
 	handler  http.Handler
 	enrolled func() bool // whether remote.json is still the one of this line
-	logf     func(string, ...any)
+	// enrollment is that of the key this line was opened with.
+	enrollment string
+	logf       func(string, ...any)
 
 	mu       sync.Mutex
 	wake     chan struct{}
@@ -643,6 +647,7 @@ func (l *line) readReady(ctx context.Context, onReady func()) (frame, error) {
 			if f.V != ProtocolVersion {
 				return frame{}, l.protocolError("version")
 			}
+			l.passesFiles = f.Files
 			onReady()
 			for _, rest := range frames[i+1:] {
 				if err := l.handle(rest); err != nil {
@@ -847,7 +852,7 @@ func (l *line) startRequest(f frame) error {
 	for name, value := range f.Headers {
 		header.Set(name, value)
 	}
-	header = machines.PickRequestHeaders(header)
+	header = machines.PickRequestHeaders(path, method, header)
 
 	go func() {
 		defer cancel()

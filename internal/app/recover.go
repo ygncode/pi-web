@@ -116,15 +116,15 @@ func settleUpdate(dir string) error {
 	case record.Phase == phaseFinal, record.Phase == phaseCommitted && !isWatched && record.isComplete(dir):
 		err = record.finish(dir)
 	case record.Phase == phaseCommitted && !isWatched:
-		err = keep(dir, fmt.Errorf("something else changed pi-web since the update to %s. The version from before is kept in %s", record.To, dir))
+		err = keep(dir, fmt.Errorf("%w: something else changed pi-web since the update to %s. The version from before is kept in %s", server.ErrUpdateBlocked, record.To, dir))
 	case isWatched || record.From != record.To:
 		// The running pi-web can belong to either version.
 		err = fmt.Errorf("%w: the update to %s is not finished; restart pi-web first. Its files are in %s", server.ErrUpdateBlocked, record.To, dir)
 	default:
 		claim.Close()
 		// Always an error, of what was interrupted. The folder tells whether that is over.
-		if _, _, err := recoverExchange(dir, record.To, 0); fileExists(dir) {
-			return err
+		if _, _, err := recoverExchange(dir, record.To, 0); err != nil && fileExists(dir) {
+			return fmt.Errorf("%w: %w", server.ErrUpdateBlocked, err)
 		}
 		return nil
 	}

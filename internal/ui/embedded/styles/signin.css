@@ -1,0 +1,42 @@
+/* The sign-in page, on top of theme.css. */
+* { box-sizing: border-box; }
+body {
+  --field: color-mix(in srgb, var(--text) 52%, var(--surface));
+  --error: color-mix(in srgb, var(--danger) 50%, var(--text));
+  margin: 0;
+  background: var(--body-bg);
+  color: var(--text);
+  font: 1rem/1.5 var(--font-interface);
+}
+[data-theme='light'] body { --error: var(--danger); }
+main { width: min(100%, 28rem); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: clamp(1.5rem, 6vh, 4rem) 1.25rem; display: grid; align-content: center; }
+.card { background: var(--surface); border: 1px solid var(--dim); border-radius: 10px; padding: clamp(1.25rem, 5vw, 2rem); box-shadow: 0 2px 6px rgba(0, 0, 0, .05); }
+.brand { display: flex; align-items: center; gap: .625rem; margin: 0 0 1.5rem; font-size: .875rem; font-weight: 650; }
+.mark { display: grid; grid-template-columns: repeat(4, 4px); grid-auto-rows: 4px; flex: none; color: var(--accent); }
+.mark i { background: currentColor; }
+.mark i.o { background: transparent; }
+h1 { margin: 0 0 .5rem; font-size: 1.5rem; font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }
+p { margin: 0; overflow-wrap: anywhere; }
+.lead { margin: 0 0 1.25rem; color: var(--text-soft); }
+code { font: 600 .875em var(--font-code); color: var(--text); }
+label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 600; }
+input { width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--field); border-radius: 6px; background: var(--body-bg); color: var(--text); font: inherit; }
+input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+input.code { font: 600 1.25rem/1.25 var(--font-code); letter-spacing: .16em; }
+button { min-height: 44px; padding: .5rem .875rem; border: 1px solid transparent; border-radius: 6px; background: var(--accent); color: var(--body-bg); font: 600 .875rem/1.35 var(--font-interface); cursor: pointer; }
+button.primary { width: 100%; margin-top: .75rem; }
+button:not(:disabled):hover { filter: brightness(.94); }
+button:disabled { opacity: .75; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; column-gap: .75rem; margin-top: .375rem; }
+button.link { padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: .2em; }
+.hint, footer { color: var(--text-soft); font-size: .875rem; }
+.hint:not(:empty), .error:not(:empty) { margin: .5rem 0 0; }
+.error { color: var(--error); font-size: .875rem; }
+footer { margin-top: 1rem; padding: 0 .25rem; text-align: center; }
+footer p + p { margin-top: .375rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+[hidden] { display: none !important; }
+/* Whether anyone may make an account on the website. Anything but "open" is closed. */
+main[data-registration='open'] .when-closed,
+main:not([data-registration='open']) .when-open { display: none; }

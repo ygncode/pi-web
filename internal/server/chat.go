@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"pi-web/internal/chat"
@@ -29,7 +30,7 @@ type ChatSender interface {
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
-	StopBash(sessionID string)
+	StopBash(sessionID, commandID string)
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
@@ -64,43 +65,49 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeChatRequestError(w, err)
 		return
 	}
+	chatReq.Source = s.messageSource(r)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
+	sendID := r.FormValue("sendId")
+	// Once it is in line: from then on the status says what becomes of it.
+	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
-	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
+	isAnswered := false
+	if s.stoppedSends.unlessStopped(sendID, func() { isAnswered = s.compactOrQueueInsteadOfChat(w, sessionID, sessionPath, chatReq) }) {
+		writeStoppedSend(w)
 		return
 	}
-	if s.runsOutsidePiWeb(sessionID) {
-		s.queueBehindExternalRun(w, sessionID, chatReq)
-		return
-	}
-	if manualCompactionRunning(s.chatSender.Status(sessionID)) {
-		if err := s.queueBehindCompaction(sessionID, chatReq); err != nil {
-			s.writeQueueAddError(w, err)
-			return
-		}
-		writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
+	if isAnswered {
 		return
 	}
 	if chat.IsReloadCommand(chatReq.Message) {
 		s.reloadInsteadOfChat(w, r, sessionID, sessionPath, chatReq)
 		return
 	}
-	chatReq, err = s.addCopy(sessionID, sessionPath, chatReq)
+	var send func(context.Context, func(error)) error
+	var startErr error
+	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
+		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
+			// Before the answer: the browser sends the next one after it.
+			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+		}
+	})
+	if isStopped {
+		writeStoppedSend(w)
+		return
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "message for %s could not be saved: %v\n", sessionID, err)
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
 	}
-	// Before the answer: the browser sends the next one after it.
-	send, err := s.chatSender.StartSend(sessionID, sessionPath, chatReq)
-	if err != nil {
+	if startErr != nil {
 		send = func(_ context.Context, unsent func(error)) error {
-			unsent(err)
-			return err
+			unsent(startErr)
+			return startErr
 		}
 	}
 	keep := func(err error) {
@@ -127,6 +134,25 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
+}
+
+func (s *Server) compactOrQueueInsteadOfChat(w http.ResponseWriter, sessionID, sessionPath string, chatReq chat.Request) (isAnswered bool) {
+	if s.compactInsteadOfChat(w, sessionID, sessionPath, chatReq) {
+		return true
+	}
+	if s.runsOutsidePiWeb(sessionID) {
+		s.queueBehindExternalRun(w, sessionID, chatReq)
+		return true
+	}
+	if !manualCompactionRunning(s.chatSender.Status(sessionID)) {
+		return false
+	}
+	if err := s.queueBehindCompaction(sessionID, chatReq); err != nil {
+		s.writeQueueAddError(w, err)
+		return true
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued", "compacting": true})
+	return true
 }
 
 // reloadInsteadOfChat answers once the session runs with the new settings.
@@ -234,6 +260,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
+	}
+	unanswered := r.URL.Query()["unanswered"]
+	s.stoppedSends.add(unanswered)
+	// A command among them that has started already. A message has no command's id.
+	for _, id := range unanswered {
+		if id != "" {
+			s.chatSender.StopBash(resolved.Session.ID, id)
+		}
 	}
 	// A run pi-web does not own cannot be aborted from here. Report that
 	// instead of claiming success, and leave the other process's status file.
@@ -385,6 +419,9 @@ type workerStatusResponse struct {
 	External bool `json:"external,omitempty"`
 	// StartError is why the scheduled run this session was created for never started.
 	StartError string `json:"startError,omitempty"`
+	// Arrived are those of the messages in `send` that the server has got, nil when
+	// the page named none.
+	Arrived []string `json:"arrived,omitzero"`
 }
 
 // runsOutsidePiWeb reports a run pi-web does not own, typically a terminal
@@ -407,7 +444,7 @@ func (s *Server) queueBehindExternalRun(w http.ResponseWriter, sessionID string,
 		return
 	}
 	// Images wait in the queue with the message and go out with it.
-	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images)
+	_, err := s.chatQueue.Add(sessionID, chatReq.Message, chatReq.Message, chatReq.Images, chatReq.Source)
 	if errors.Is(err, chatqueue.ErrQueuedImagesTooLarge) {
 		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": err.Error(), "external": true})
 		return
@@ -435,7 +472,11 @@ func (s *Server) piWebRunsSession(sessionID string) bool {
 func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("id")
 
-	status := workerStatusResponse{WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle}}
+	status := workerStatusResponse{
+		WorkerStatus: workers.WorkerStatus{State: workers.WorkerStateIdle},
+		// Before the state, so that "idle" is from after it arrived.
+		Arrived: s.stoppedSends.arrivedOf(r.URL.Query()["send"]),
+	}
 	// Read once: a run that ends in between would be both running and over.
 	var workerStatus workers.WorkerStatus
 	if s.chatSender != nil {
@@ -468,6 +509,7 @@ func (s *Server) handleWorkerStatus(w http.ResponseWriter, r *http.Request) {
 	status.Bash = workerStatus.Bash
 	status.LastBashID = workerStatus.LastBashID
 	status.SendError = workerStatus.SendError
+	status.JobLeft = workerStatus.JobLeft
 	status.BashOnly = workerStatus.BashOnly && !status.External
 	writeJSON(w, 0, status)
 }
@@ -542,11 +584,14 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	s.fileModMu.RLock()
 	mod, ok := s.fileMod[sessionID]
 	size := s.fileSize[sessionID]
-	own, ownWrite := s.ownWrite[sessionID]
+	own := s.ownWrite[sessionID]
 	s.fileModMu.RUnlock()
+	if !ok || mod.IsZero() {
+		return false
+	}
 	// A later write in the same modtime tick changes the size, so it still
 	// counts as activity even when the modtime matches pi-web's own write.
-	if !ok || mod.IsZero() || (ownWrite && mod.Equal(own.mod) && size == own.size) {
+	if slices.ContainsFunc(own[:], func(stamp fileStamp) bool { return mod.Equal(stamp.mod) && size == stamp.size }) {
 		return false
 	}
 	return s.now().Sub(mod) <= recentSessionActivityWindow

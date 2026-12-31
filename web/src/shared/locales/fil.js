@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'I-toggle ang session tree',
   'session.new': 'Bago',
   'session.newSession': 'Magsimula ng bagong session',
-  'session.shortcuts': 'Ipakita ang mga keyboard shortcut',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
@@ -202,6 +201,7 @@ export default {
   'session.resizeTree': 'I-resize ang sidebar ng session tree',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Kopyahin ang mensahe',
+  'session.fromSession': 'Ipinadala ng session na “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -453,8 +453,9 @@ export default {
   'projectFiles.actionUnsupported':
     'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
   'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
-  'projectFiles.actionFailed':
-    'Hindi makumpirma ang pagkilos sa file. I-refresh ang Mga File bago subukan ulit.',
+  'projectFiles.actionUnconfirmed':
+    'Walang malinaw na sagot na natanggap, kaya hindi alam kung nagawa iyon.',
+  'projectFiles.actionUnconfirmedList': 'Ipinapakita ng listahan kung ano ang naroon ngayon.',
   'projectFiles.finishEntryDraft':
     'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
   'projectFiles.action-create-file': 'Nagawa ang {path}',
@@ -466,6 +467,12 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.replaced':
+    'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
+  'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
+  'scratchpad.showReplaced': 'Ipakita ang teksto',
+  'scratchpad.conflict':
+    'Sabay na binago ang mga talang ito dito at sa ibang lugar. Nariyan ang parehong teksto, sa pagitan ng mga marka. Panatilihin ang gusto mo at alisin ang mga marka.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -618,6 +625,8 @@ export default {
   'composer.compactingStatus': 'ini-compact',
   'composer.scheduleStartError': 'Hindi nagsimula ang naka-iskedyul na takbong ito: {error}',
   'composer.sendError': 'Hindi tinanggap ng pi ang huling mensahe: {error}',
+  'composer.jobLeft':
+    'Isinara ang pi pagkatapos ng 2 oras na walang gawain, habang tumatakbo pa ang isang background job. Maaaring magpatuloy ang job, pero hindi na nito magigising ang pi. Magpadala ng mensahe para simulan muli ang pi.',
   'composer.compactStarted': 'Ini-compact ang konteksto…',
   'composer.compactDone': 'Na-compact na ang konteksto',
   'composer.compactDoneWithSizes': 'Na-compact na ang konteksto: {before} → ~{after} token',
@@ -700,6 +709,9 @@ export default {
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
 
   // ── Settings ──
+  'settings.notSaved': 'Hindi ito na-save. Ang browser na ito lang ang gumagamit nito sa ngayon.',
+  'settings.tooManyChanges':
+    'Hindi ito na-save: masyadong maraming pagbabago ngayong araw. Ang browser na ito lang ang gumagamit nito sa ngayon. Subukan ulit bukas.',
   'settings.title': 'Mga Setting',
   'settings.appearance': 'Hitsura',
   'settings.theme': 'Tema',
@@ -1088,6 +1100,7 @@ export default {
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
   'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.jobsMayEnd': 'Mga background job na maaaring mahinto: {count}.',
   'version.terminalsUnknown':
     'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
   'version.terminalOpened':
@@ -1133,6 +1146,124 @@ export default {
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Mag-sign in',
+  'signIn.token.lead':
+    'Para makita ang token, i-type ang {command} sa pi sa computer na nagpapatakbo ng pi-web.',
+  'signIn.token.label': 'Token sa pag-access',
+  'signIn.token.wrong': 'Hindi valid ang access token.',
+  'signIn.token.submit': 'Magpatuloy',
+  'signIn.email.title': 'Mag-sign in',
+  'signIn.email.lead':
+    'Gamitin ang pi sa iyong mga computer mula sa anumang browser. Mag-sign in gamit ang code sa email, hindi kailangan ng password.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Ipadala ang code',
+  'signIn.email.sending': 'Ipinapadala…',
+  'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.byInvitation':
+    'Sa pamamagitan ng imbitasyon lang muna ang mga bagong account sa ngayon.',
+  'signIn.email.note':
+    'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
+  'signIn.email.privacy': 'Mga detalye sa privacy',
+  'signIn.email.failed': 'Hindi iyon gumana. Subukan muli.',
+  'signIn.email.offline': 'Hindi makakonekta. Subukan muli.',
+  'signIn.email.error.invalid_email': 'Maglagay ng valid na email address.',
+  'signIn.email.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.title': 'Tingnan ang iyong email',
+  'signIn.code.lead': 'Kung may maipapadalang code, mapupunta ito sa {email}.',
+  'signIn.code.label': 'Code mula sa email',
+  'signIn.code.hint': 'Gamitin ito sa browser na ito sa loob ng 10 minuto.',
+  'signIn.code.submit': 'Mag-sign in',
+  'signIn.code.checking': 'Nagsa-sign in…',
+  'signIn.code.resend': 'Ipadala muli ang code',
+  'signIn.code.resent': 'Kung may maipapadalang bagong code, darating ito sa ilang sandali.',
+  'signIn.code.otherAddress': 'Gumamit ng ibang address',
+  'signIn.code.error.wrong_code': 'Mali ang code na iyon, o nag-expire na ito. Humingi ng bago.',
+  'signIn.code.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.error.blocked': 'Hindi makakapag-sign in ang account na ito.',
+  'signIn.code.error.sign_up_closed': 'Hindi pa bukas ang pag-sign up.',
+  'signIn.code.error.too_many_accounts':
+    'Masyadong maraming bagong account mula sa network na ito ngayong araw. Subukan muli bukas.',
+  'signIn.code.error.sign_up_failed': 'Hindi natapos ang pag-sign up na ito. Subukan muli mamaya.',
+  'signIn.second.title': 'Isa pang code',
+  'signIn.second.lead':
+    'May two-step sign-in ang iyong account. Ilagay ang 6 na digit na ipinapakita ngayon ng iyong authenticator app.',
+  'signIn.second.label': 'Code mula sa app, o recovery code',
+  'signIn.second.hint':
+    'Wala sa iyo ang telepono mo? Isang beses lang magagamit ang bawat recovery code.',
+  'signIn.second.submit': 'Mag-sign in',
+  'signIn.second.restart': 'Magsimula muli',
+  'signIn.second.error.wrong_code':
+    'Mali ang code na iyon, o nagamit na ito. Kung patuloy itong hindi gumagana, itakda sa awtomatiko ang oras ng iyong telepono.',
+  'signIn.second.error.used_code': 'Nagamit na ang code na iyon. Hintayin ang susunod.',
+  'signIn.second.error.second_expired':
+    'Nag-expire na ang pag-sign in na ito. Magsimula muli gamit ang bagong code sa email.',
+  'signIn.second.error.app_limit':
+    'Masyadong maraming maling code mula sa app ngayong araw. Gumamit ng recovery code, o subukan muli bukas.',
+  'signIn.second.error.app_unavailable':
+    'Hindi masuri ang mga code mula sa app sa ngayon. Gumamit ng recovery code.',
+
+  // ── Workspace ──
+  'workspace.title': 'Lugar ng Trabaho',
+  'workspace.name': 'Pangalan',
+  'workspace.nameHint':
+    'Kabilang sa workspace na ito ang iyong mga machine at ang sarili mong mga tema. Ipinapakita ang pangalan sa itaas ng menu ng machine.',
+  'workspace.personal': 'Pansarili',
+  'workspace.loadFailed': 'Hindi ma-load ang workspace: {error}',
+  'workspace.saveFailed': 'Hindi na-save ang pangalan: {error}',
+  'workspace.of': '{used} sa {max}',
+  'workspace.liveTime': 'Live na oras ngayong buwan',
+  'workspace.liveTimeHint':
+    'Ang oras na naging abala ang website na ito sa iyong mga machine. Kapag naubos na ito, lalabas ang mga sagot kapag tapos na, hindi salita por salita. Magsisimula itong muli sa {date}.',
+  'workspace.hours': '{used} sa {max} oras',
+  'workspace.record': 'Talaan',
+  'workspace.recordHint':
+    'Ang nangyari sa iyong mga machine dito sa nakaraang 90 araw, hanggang sa pinakabagong 100 entry.',
+  'workspace.recordEmpty': 'Wala pa.',
+  'workspace.recordFailed': 'Hindi ma-load ang talaan: {error}',
+  'workspace.machineAdded': 'Idinagdag ang {name}',
+  'workspace.machineRemoved': 'Inalis ang {name}',
+  'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
+  'workspace.lineReplaced':
+    'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Account',
+  'account.email': 'Email',
+  'account.signOut': 'Mag-sign out',
+  'account.devices': 'Mga naka-sign in na device',
+  'account.thisDevice': 'Ang device na ito',
+  'account.lastUsed': 'Huling ginamit noong {date}',
+  'account.signedIn': 'Nag-sign in noong {date}',
+  'account.signOutDevice': 'I-sign out ang {device}',
+  'account.signOutOthers': 'I-sign out ang lahat ng iba pang device',
+  'account.signedOut': 'Na-sign out na.',
+  'account.signedOutPartly':
+    'Na-sign out na. Maaaring abutin nang mga 10 minuto bago huminto ang page na bukas pa roon.',
+  'account.failed': 'Hindi iyon gumana. Subukan muli.',
+  'account.loadFailed': 'Hindi ito ma-load.',
+  'account.retry': 'Subukan muli',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Ang pi-web na ito',
+  'thisPiWeb.name': 'Pangalan',
+  'thisPiWeb.token': 'May nakatakdang access token',
+  'thisPiWeb.tokenHint':
+    'Sinumang mayroon nito ay makakapagpatakbo ng mga command sa computer na ito gamit ang iyong mga pahintulot. Para makita ito, i-type ito sa pi:',
+  'thisPiWeb.noToken': 'Walang nakatakdang access token',
+  'thisPiWeb.noTokenHint':
+    "Gumagana lang ang pi-web sa computer na ito hangga't hindi ka nagtatakda nito. Hindi ito mabubuksan ng iba mo pang device.",
+  'thisPiWeb.setToken': 'Paano ito gamitin sa ibang device',
+  'thisPiWeb.website': 'Naka-set up para sa {website}',
+  'thisPiWeb.websiteUnusable': 'Hindi magamit ang key para sa website',
+  'thisPiWeb.websiteHint':
+    'Sinumang makakagamit ng account doon ay makakapagpatakbo ng mga command sa computer na ito. Para ihinto ito, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.websiteUnusableHint': 'Para makita kung bakit, patakbuhin ito sa isang terminal dito:',
+  'thisPiWeb.noWebsite': 'Hindi naka-set up para sa isang website',
+  'thisPiWeb.noWebsiteHint':
+    'Sa app.piremotecontrol.com, magagamit mo ang computer na ito mula sa anumang browser, nang walang Tailscale.',
+  'thisPiWeb.howToConnect': 'Paano ito ikonekta',
+
   // ── Machines ──
   'machines.title': 'Mga Machine',
   'service.intro':
@@ -1157,13 +1288,60 @@ export default {
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
+  'service.filesTitle': 'Maaaring baguhin ang mga file mula sa website na ito',
+  'service.files':
+    'Maaari kang mag-edit, gumawa, mag-rename at mag-delete ng mga file sa folder ng isang session dito. Nangyayari iyon sa iyong computer, at permanente ang pag-delete. Para hindi mabago ng tab na Mga File ng website na ito ang mga file sa isang computer, buksan ang pi-web sa computer na iyon at i-off ang “Payagan ang pag-edit sa Mga File” sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.filesEditElsewhere':
+    'Hindi ito mababago ng website na ito: buksan ang pi-web sa mismong computer na iyon, pagkatapos ay pumunta sa Mga Setting → Mga opsyon ng ibang machine.',
+  'service.on': 'Naka-on',
+  'service.off': 'Naka-off',
   'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
   'service.names':
     'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
+  'service.namesAndDisplayTitle': 'Ano ang magagawa rito ng pi sa mga nakakonekta mong computer',
+  'service.displayTitle':
+    'Maaaring baguhin ng pi sa mga nakakonekta mong computer ang hitsura ng website na ito',
+  'service.display':
+    'Para mahiling mo sa pi na “gamitin ang dark theme”, maaaring basahin at baguhin ng pi sa bawat nakakonektang computer ang theme, wika at mga font mo rito at kung ano ang ipinapakita ng chat, at gumawa ng sarili nitong mga theme. Hindi nito makikita o mababago ang mga theme at font na ikaw mismo ang nagdagdag. Ipinapakita rito ang bawat pagbabago, na may I-undo. Hangga’t hindi mo ito kinukumpirma, walang mababasa o mababago.',
+  'service.displayOff':
+    'Naka-on ito para sa bawat computer. Maaari mo itong i-off para sa bawat isa, kahit bago ka magkumpirma: {place}.',
+  'service.displayAllowed': 'Maaaring baguhin ng pi sa {name} ang hitsura ng website na ito',
+  'service.displayAllowedHint':
+    'Theme, wika, mga font at kung ano ang ipinapakita ng chat. Kapag inalis mo ang isang computer at idinagdag ulit, naka-on ito sa simula.',
+  'service.displayAdd':
+    'Maaari ring baguhin ng pi roon ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idinaragdag mo, pati sa inalis mo na dati. Maaari mo itong i-off sa listahang ito pagkatapos.',
+  'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
+  'service.changeSetting':
+    'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
+  'service.changeThemeAdded': 'Idinagdag ng pi sa {machines} ang theme na “{theme}”.',
+  'service.changeThemeChanged':
+    'Binago ng pi sa {machines} ang mga kulay ng theme nitong “{theme}”.',
+  'service.changeThemeRemoved': 'Inalis ng pi sa {machines} ang theme nitong “{theme}”.',
+  'service.changeDefault': 'ang default',
+  'service.changeOn': 'naka-on',
+  'service.changeOff': 'naka-off',
+  'service.changeUndo': 'I-undo',
+  'service.changeKeep': 'Panatilihin ito at tapusin ang I-undo',
+  'service.changeNoUndo': 'Hindi na ito maa-undo ngayon.',
+  'service.changeFailed': 'Hindi iyon gumana. Tingnan ang listahan at subukan ulit.',
+  'service.changesShowAll': 'Ipakita lahat ({count})',
+  'service.changesMore':
+    'May {count} pa. Lalabas ang mga iyon kapag isinara mo ang ilan sa mga ito.',
   'service.namesConfirm': 'Nauunawaan ko',
   'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
-  'service.limitReached':
-    'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.liveTimeNearTitle': 'Nagamit na ang karamihan sa live time ngayong buwan',
+  'service.liveTimeNear':
+    '{used} sa {hours} oras. Pagkatapos nito, ipapakita ang mga sagot kapag tapos na, hindi salita por salita. Magsisimula ulit ang mga oras sa {date}.',
+  'service.liveTimeOverTitle': 'Ubos na ang live time ngayong buwan',
+  'service.liveTimeOver':
+    'Ipinapakita na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.liveTimePausingTitle': 'Malapit nang i-pause dito ang iyong mga machine',
+  'service.liveTimePausing':
+    '{used} oras ng live time ang nagamit na. Pagdating sa {pause} oras, hindi maaabot ng website na ito ang iyong mga machine hanggang {date}. Patuloy na tatakbo roon ang pi, mga session, mga schedule at ang pi-web mismo.',
+  'service.liveTimePausedTitle': 'Naka-pause dito ang iyong mga machine hanggang {date}',
+  'service.liveTimePaused':
+    'Gumamit ang mga ito ng live time na lampas na lampas sa {hours} oras bawat buwan, kaya hindi maaabot ng website na ito ang mga ito hanggang sa petsang iyon. Patuloy na tatakbo roon ang pi, mga session, mga schedule at ang pi-web mismo. Maaari ka pa ring mag-sign in, magbago ng mga setting at mag-alis ng machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
   'service.updatesTitle': 'Maaaring i-update ng website na ito ang pi-web sa mga computer mo',
@@ -1173,7 +1351,8 @@ export default {
   'service.updatesAdding':
     'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
   'service.updateByHand':
-    'Hindi maa-update ang bersyong ito mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon. Kung hindi kilala ng pi roon ang command na iyon, patakbuhin muna ito sa isang terminal doon: pi install npm:@ygncode/pi-web@beta',
+    'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
+  'service.updateByHandGuide': 'Paano ito i-update doon',
   'service.updateWhenFinished': 'Mag-update kapag tapos na ang mga ito',
   'service.updateStopNow': 'Ihinto ang mga ito at mag-update na ngayon',
   'service.updateRunning': 'Tatapusin ng pag-restart ang mga tumatakbo pa roon.',
@@ -1183,6 +1362,7 @@ export default {
   'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
   'service.unnamedSession': 'session na walang pangalan',
   'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateJobs': 'Mga background job: {count}',
   'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
   'service.updateCancelWait': 'Huwag i-update',
   'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
@@ -1193,11 +1373,13 @@ export default {
   'service.updateRefused.noService':
     'Walang service na nagpapatakbo ng pi-web doon, kaya walang magsisimula nito ulit. I-update ito sa machine na iyon.',
   'service.updateRefused.installedElsewhere':
-    'Hindi pi o ang website na ito ang nag-install ng pi-web doon, kaya hindi ito mababago ng page na ito o ng /pi-web update. I-update ito sa machine na iyon sa paraan kung paano ito na-install, halimbawa sa pamamagitan ng muling pagpapatakbo ng install script.',
+    'Ang pi-web doon ay nasa folder na hindi maa-update ng page na ito. I-update ito sa machine na iyon sa paraan kung paano ito na-set up, hindi sa terminal ng pi-web o ng website na ito.',
   'service.updateRefused.didNotStart':
     'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
   'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
   'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.notSaved':
+    'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',
@@ -1265,8 +1447,11 @@ export default {
   'machines.confirmOrder':
     'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
   'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
+  'machines.confirmBackground':
+    'Maaaring magsara rin ang mga program na sinimulan ng pi sa background.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
   'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
+  'machines.confirmJobs': 'Mga background job na maaaring mahinto sa {name}: {count}.',
   'machines.confirmNoService':
     'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
   'machines.confirmServiceUnknown':

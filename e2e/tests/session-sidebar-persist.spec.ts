@@ -74,7 +74,7 @@ test.describe("persistent session sidebar", () => {
     });
     // A short viewport so the projects list overflows and can be scrolled.
     const viewport = page.viewportSize()!;
-    await page.setViewportSize({ width: viewport.width, height: 420 });
+    await page.setViewportSize({ width: viewport.width, height: 340 });
     await page.goto(sessionHref(idA));
     await expect(page.locator("#messages")).toContainText("Reply for alpha");
     test.skip(await isMobileLayout(page), "desktop sidebar; mobile drawer covered below");
@@ -87,7 +87,8 @@ test.describe("persistent session sidebar", () => {
     const otherProject = list.locator(".sidebar-project-heading", { hasText: "demo-project" });
     await otherProject.click();
     await expect(otherProject).toHaveAttribute("aria-expanded", "true");
-    await list.evaluate((el) => (el.scrollTop = 40));
+    // Only so far that row B stays in view: else the click below scrolls the list.
+    await list.evaluate((el) => (el.scrollTop = 20));
     const scrollTop = await list.evaluate((el) => el.scrollTop);
     expect(scrollTop).toBeGreaterThan(0);
 

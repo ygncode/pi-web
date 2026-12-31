@@ -95,6 +95,7 @@ describe('what an update stops', () => {
   const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true, canRestart: true };
   let running; // session ids, or null when the count cannot be read
   let terminals; // the same, or 'off'
+  let jobs; // background jobs of an idle session
   let writes;
   let onInstall;
   let version;
@@ -104,7 +105,8 @@ describe('what an update stops', () => {
     if (url === '/api/metrics') {
       if (!running) return jsonResponse({ error: 'made up' }, false, 500);
       const workers = running.map((id) => ({ session_id: id, state: 'running' }));
-      return jsonResponse({ workers: [...workers, { session_id: 'quiet', state: 'idle' }] });
+      const quiet = { session_id: 'quiet', state: 'idle', ...(jobs && { background_jobs: jobs }) };
+      return jsonResponse({ workers: [...workers, quiet] });
     }
     if (url === '/api/terminals') {
       if (terminals === 'off') return jsonResponse({ code: 'off' }, false, 403);
@@ -118,6 +120,7 @@ describe('what an update stops', () => {
 
   beforeEach(() => {
     running = [];
+    jobs = 0;
     terminals = 'off';
     writes = [];
     onInstall = () => {};
@@ -135,7 +138,10 @@ describe('what an update stops', () => {
 
   const updateButton = () => screen.getByRole('button', { name: 'Update & Restart' });
   const restartButton = () => screen.getByRole('button', { name: 'Restart' });
-  const notice = () => document.querySelector('.version-update-notice').textContent.trim();
+  const BACKGROUND = 'Programs that pi started in the background may end too.';
+  // What it says besides the sentence that is always there.
+  const notice = () =>
+    document.querySelector('.version-update-notice').textContent.replace(BACKGROUND, '').trim();
 
   async function openWindow() {
     render(VersionController, { props: { fetchImpl } });
@@ -146,16 +152,25 @@ describe('what an update stops', () => {
     await waitFor(() => expect(updateButton()).toBeEnabled());
   }
 
-  it('says nothing with one machine and nothing running', async () => {
+  it('says only that background programs may end with one machine and nothing running', async () => {
     await openWindow();
     expect(notice()).toBe('');
+    expect(updateButton()).toHaveAccessibleDescription(BACKGROUND);
   });
 
   it('counts the running sessions, without a name when there is one machine', async () => {
     running = ['a', 'b'];
     await openWindow();
     expect(notice()).toBe('Running sessions that will be stopped: 2.');
-    expect(updateButton()).toHaveAccessibleDescription(notice());
+    expect(updateButton()).toHaveAccessibleDescription(expect.stringContaining(notice()));
+  });
+
+  it('counts the background jobs, and updates all the same', async () => {
+    jobs = 2;
+    await openWindow();
+    expect(notice()).toBe('Background jobs that may end: 2.');
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
   });
 
   it('names this pi-web when there are several machines', async () => {
@@ -274,7 +289,7 @@ describe('what an update stops', () => {
     terminals = ['t1', 't2', 't3'];
     await openWindow();
     expect(notice()).toBe('Open terminals that will be ended: 3.');
-    expect(updateButton()).toHaveAccessibleDescription(notice());
+    expect(updateButton()).toHaveAccessibleDescription(expect.stringContaining(notice()));
 
     running = ['a'];
     await fireEvent.click(screen.getByRole('button', { name: 'Later' }));

@@ -19,7 +19,7 @@ var headlessPages = []string{
 	"/api/themes", "/sounds/done.mp3", "/api/sounds", "/metrics", "/api/debug/pprof/", "/api/debug/pprof/heap",
 	"/api/debug/pprof/cmdline", "/api/push/vapid", "/manifest.webmanifest", "/sw.js", "/icon.svg",
 	"/static/assets/app.js", "/api/unknown", "/artifact-preview",
-	"/api/terminals", "/api/terminals/socket",
+	"/api/terminals", "/api/terminals/socket", "/api/workspace",
 }
 
 func modeMux(t *testing.T, headless bool) (http.Handler, string) {

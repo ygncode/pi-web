@@ -1,3 +1,4 @@
+import { UPDATE_BY_HAND_URL } from '../../shared/links.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import ConfirmDialog from '../shared/ConfirmDialog.svelte';
@@ -104,8 +105,9 @@ describe('before the first update', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(requests).toEqual([{ id: 'a', method: 'GET' }]);
     expect(q('[data-machine-update-by-hand]', 'old').textContent).toMatch(
-      /\/pi-web update.*does not know that command.*pi install npm:@ygncode\/pi-web@beta/,
+      /own terminal or over ssh, not in a terminal of pi-web or of this website/,
     );
+    expect(q('[data-machine-update-by-hand] a', 'old').href).toBe(UPDATE_BY_HAND_URL);
     expect(q('[data-machine-update-by-hand]', 'off')).toBeNull();
     expect(q('[data-machine-update-by-hand]', 'website-before')).toBeNull();
   });
@@ -119,6 +121,7 @@ describe('before the first update', () => {
     await isLoaded('b');
     expect(q('[data-machine-update-refused]', 'a').textContent).toContain('keep pi-web at one');
     expect(q('[data-machine-update-refused]', 'b').textContent).toContain('cannot be updated');
+    expect(q('[data-machine-update-refused] a')).toBeNull();
     expect(q('[data-machine-update]')).toBeNull();
   });
 
@@ -127,8 +130,9 @@ describe('before the first update', () => {
     open();
     await isLoaded('a');
     expect(q('[data-machine-update-refused]', 'a').textContent).toMatch(
-      /neither this page nor \/pi-web update.*the way it was installed/,
+      /the way it was set up, not in a terminal of pi-web/,
     );
+    expect(q('[data-machine-update-refused] a', 'a').href).toBe(UPDATE_BY_HAND_URL);
   });
 });
 
@@ -139,6 +143,7 @@ describe('one machine', () => {
     await fireEvent.click(q('[data-machine-update]', 'a'));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog.querySelector('input[type=radio]')).toBeNull();
+    expect(dialog.textContent).toContain('Programs that pi started in the background may end too.');
     statuses.a = status({ job: job('installing') });
     await confirm();
     await waitFor(() =>
@@ -187,6 +192,22 @@ describe('one machine', () => {
     expect(requests.at(-1).method).toBe('DELETE');
   });
 
+  it('offers to wait for background jobs, and says that it does', async () => {
+    statuses.a = status({ backgroundJobs: 2 });
+    open();
+    await isLoaded('a');
+    await fireEvent.click(q('[data-machine-update]', 'a'));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog.textContent).toContain('Background jobs: 2');
+    expect(dialog.querySelector('input:checked').value).toBe('idle');
+    statuses.a = status({ backgroundJobs: 1, job: job('waiting', { to: undefined }) });
+    await confirm();
+    await waitFor(() =>
+      expect(q('[data-machine-update-result]', 'a').textContent).toContain('Background jobs: 1'),
+    );
+    expect(posts()[0].body).toEqual({ when: 'idle', stopSessions: [], endTerminals: [] });
+  });
+
   it('stops only what the dialog named', async () => {
     open();
     await isLoaded('a');
@@ -225,6 +246,7 @@ describe('one machine', () => {
     ['rolled_back', 'did not start, so the version from before is back'],
     ['not_idle', 'something ran there for 24 hours'],
     ['blocked', 'an earlier update there is not finished'],
+    ['not_saved', 'could not save the record'],
     ['a_new_code', 'cannot be updated from here'],
   ])('says how it ended: %s', async (result, text) => {
     statuses.a = status({ job: done(result) });

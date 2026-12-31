@@ -19,7 +19,7 @@ func TestOnlyTheMarkInTheContextPassesWithoutAToken(t *testing.T) {
 	if got := status(plain); got != http.StatusUnauthorized {
 		t.Fatalf("without the mark: %d", got)
 	}
-	if got := status(plain.WithContext(WithRemoteLine(plain.Context()))); got != http.StatusNoContent {
+	if got := status(plain.WithContext(WithRemoteLine(plain.Context(), "website:test"))); got != http.StatusNoContent {
 		t.Fatalf("with the mark: %d", got)
 	}
 }

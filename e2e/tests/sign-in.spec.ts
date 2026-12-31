@@ -48,7 +48,7 @@ test.describe("signing in", () => {
         await page.goto(`${sessionURL}&token=${TOKEN}`);
       } else if (way === "form") {
         await page.goto(sessionURL);
-        await page.getByLabel("Access Token").fill(TOKEN);
+        await page.getByLabel("Access token").fill(TOKEN);
         await page.getByRole("button", { name: "Continue" }).click();
       } else {
         await page
@@ -80,6 +80,33 @@ test.describe("signing in", () => {
     });
   }
 
+  for (const javaScriptEnabled of [true, false]) {
+    test(`a wrong token is refused, then the right one opens the page, ${javaScriptEnabled ? "with" : "without"} JavaScript`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled, locale: "de-DE" });
+      const page = await context.newPage();
+      const problems: string[] = [];
+      page.on("console", (message) => {
+        if (/Content.Security.Policy/i.test(message.text())) problems.push(message.text());
+      });
+      const sessionURL = `${server.baseURL}/session?id=${SESSION}`;
+      await page.goto(sessionURL);
+      await page.locator("#token").fill("wrong");
+      await page.locator("button").click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      if (!javaScriptEnabled) await expect(page.getByLabel("Access token")).toBeVisible();
+      else await expect(page.locator("html")).toHaveAttribute("lang", "de");
+      expect(page.url()).toBe(`${sessionURL}&error=1`);
+      await page.locator("#token").fill(TOKEN);
+      await page.locator("button").click();
+      await expect(page.locator("#spa-root")).toBeAttached();
+      expect(page.url()).toBe(sessionURL);
+      expect(problems).toEqual([]);
+      await context.close();
+    });
+  }
+
   test("lasts through a restart, and ends when the token changes", async ({ page, browser }) => {
     const otherBrowser = await browser.newContext();
     const otherPage = await otherBrowser.newPage();
@@ -100,7 +127,7 @@ test.describe("signing in", () => {
     await restart("e2e-another-token");
     for (const signedOut of [page, otherPage]) {
       await signedOut.goto(url);
-      await expect(signedOut.getByLabel("Access Token")).toBeVisible();
+      await expect(signedOut.getByLabel("Access token")).toBeVisible();
     }
     await otherBrowser.close();
   });

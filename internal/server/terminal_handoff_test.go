@@ -150,7 +150,7 @@ func TestDrainerWaitsForTerminalRun(t *testing.T) {
 	s, d, id := newDrainerServer(t, fake)
 	s.agentDir = t.TempDir()
 	statusFile := writeRunningStatusFile(t, s.agentDir, id)
-	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal", nil); err != nil {
+	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal", nil, ""); err != nil {
 		t.Fatal(err)
 	}
 
@@ -222,6 +222,35 @@ func TestOwnWritesDoNotLookLikeAnExternalRun(t *testing.T) {
 				// The watcher then records the same modtime.
 				info, _ := os.Stat(path)
 				s.recordModTime("session.jsonl", info.ModTime(), info.Size())
+			},
+		},
+		{
+			name: "auto-title that the watcher has not seen yet",
+			write: func(t *testing.T, s *Server, path string) {
+				// As after a fork or clone, whose file is pi-web's own write too.
+				s.noteOwnWrite("session.jsonl", path)
+				if err := sessions.AutoTitleSession(path, "Auto Title", time.Now); err != nil {
+					t.Fatal(err)
+				}
+				later := time.Now().Add(time.Second)
+				if err := os.Chtimes(path, later, later); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
+			},
+		},
+		{
+			name: "the same in one modtime tick",
+			write: func(t *testing.T, s *Server, path string) {
+				s.noteOwnWrite("session.jsonl", path)
+				info, _ := os.Stat(path)
+				if err := sessions.AutoTitleSession(path, "Auto Title", time.Now); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
 			},
 		},
 		{

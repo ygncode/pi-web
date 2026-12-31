@@ -1,8 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { STATE_FILE, TMP_DIR, type ServerState } from "./lib/paths";
+import { createRunFolder, removeFoldersOfEndedRuns } from "./lib/run-folder";
 import { startServer } from "./lib/server";
 
 export default async function globalSetup() {
+  removeFoldersOfEndedRuns();
+  createRunFolder();
   mkdirSync(TMP_DIR, { recursive: true });
   const { baseURL, agentDir, sessionsDir, child } = await startServer();
 

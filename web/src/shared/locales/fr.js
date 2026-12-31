@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'Basculer l’arbre de session',
   'session.new': 'Nouveau',
   'session.newSession': 'Démarrer une nouvelle session',
-  'session.shortcuts': 'Afficher les raccourcis clavier',
   'session.toggleScratchpad': 'Basculer le bloc-notes',
   'session.actions': 'Actions de session',
   'session.activityView': 'Activité',
@@ -202,6 +201,7 @@ export default {
   'session.resizeTree': 'Redimensionner la barre de l’arbre de session',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copier le message',
+  'session.fromSession': 'Envoyé par la session « {name} »',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -456,8 +456,9 @@ export default {
   'projectFiles.actionUnsupported':
     'Ce système de fichiers ne prend pas en charge cette action de manière sûre.',
   'projectFiles.actionsOff': 'La modification dans Fichiers est désactivée sur cette machine.',
-  'projectFiles.actionFailed':
-    'Impossible de confirmer l’action sur le fichier. Actualisez Fichiers avant de réessayer.',
+  'projectFiles.actionUnconfirmed':
+    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée.',
+  'projectFiles.actionUnconfirmedList': 'La liste montre ce qui s’y trouve maintenant.',
   'projectFiles.finishEntryDraft':
     'Enregistrez ou abandonnez vos brouillons ici avant de renommer ou de supprimer cet élément.',
   'projectFiles.action-create-file': '{path} créé',
@@ -469,6 +470,12 @@ export default {
   'sidebar.hidePanel': 'Masquer le panneau',
   'sidebar.scratchpadPlaceholder': 'Écrivez des notes de projet, un bloc-notes, des tâches...',
   'sidebar.resizeScratchpad': 'Redimensionner la barre du bloc-notes',
+  'scratchpad.replaced':
+    'Une ancienne page pi-web ou pi-web-ctl a écrasé du texte dans ces notes. Le texte a été conservé.',
+  'scratchpad.replacedFailed': 'Impossible de le charger. Réessayez.',
+  'scratchpad.showReplaced': 'Afficher le texte',
+  'scratchpad.conflict':
+    'Ces notes ont été modifiées ici et ailleurs en même temps. Les deux textes sont présents, entre des marques. Gardez ce que vous voulez et supprimez les marques.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -621,6 +628,8 @@ export default {
   'composer.compactingStatus': 'compaction en cours',
   'composer.scheduleStartError': "Cette exécution planifiée n'a pas démarré : {error}",
   'composer.sendError': "pi n'a pas pris en compte le dernier message : {error}",
+  'composer.jobLeft':
+    "pi a été fermé après 2 heures sans activité, alors qu'une tâche en arrière-plan était encore en cours. La tâche peut se poursuivre, mais elle ne peut plus réveiller pi. Envoyez un message pour redémarrer pi.",
   'composer.compactStarted': 'Compaction du contexte…',
   'composer.compactDone': 'Contexte compacté',
   'composer.compactDoneWithSizes': 'Contexte compacté : {before} → ~{after} jetons',
@@ -707,6 +716,9 @@ export default {
     "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
   // ── Settings ──
+  'settings.notSaved': 'Ceci n’a pas été enregistré. Seul ce navigateur l’utilise pour l’instant.',
+  'settings.tooManyChanges':
+    'Ceci n’a pas été enregistré : trop de modifications aujourd’hui. Seul ce navigateur l’utilise pour l’instant. Réessayez demain.',
   'settings.title': 'Paramètres',
   'settings.appearance': 'Apparence',
   'settings.theme': 'Thème',
@@ -1097,6 +1109,7 @@ export default {
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
   'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.jobsMayEnd': 'Tâches en arrière-plan susceptibles d’être arrêtées : {count}.',
   'version.terminalsUnknown':
     'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
   'version.terminalOpened':
@@ -1141,6 +1154,124 @@ export default {
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Se connecter',
+  'signIn.token.lead':
+    'Pour voir le jeton, saisissez {command} dans pi sur l’ordinateur qui exécute pi-web.',
+  'signIn.token.label': 'Jeton d’accès',
+  'signIn.token.wrong': 'Jeton d’accès non valide.',
+  'signIn.token.submit': 'Continuer',
+  'signIn.email.title': 'Se connecter',
+  'signIn.email.lead':
+    'Utilisez pi sur vos ordinateurs depuis n’importe quel navigateur. Connectez-vous avec un code reçu par e-mail, sans mot de passe.',
+  'signIn.email.label': 'E-mail',
+  'signIn.email.send': 'Envoyer le code',
+  'signIn.email.sending': 'Envoi…',
+  'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
+  'signIn.email.byInvitation': 'Pour l’instant, les nouveaux comptes se font sur invitation.',
+  'signIn.email.note':
+    'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
+  'signIn.email.privacy': 'Détails sur la confidentialité',
+  'signIn.email.failed': 'Cela n’a pas fonctionné. Réessayez.',
+  'signIn.email.offline': 'Connexion impossible. Réessayez.',
+  'signIn.email.error.invalid_email': 'Saisissez une adresse e-mail valide.',
+  'signIn.email.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.title': 'Consultez vos e-mails',
+  'signIn.code.lead': 'Si un code peut être envoyé, il le sera à {email}.',
+  'signIn.code.label': 'Code reçu par e-mail',
+  'signIn.code.hint': 'Utilisez-le dans ce navigateur dans les 10 minutes.',
+  'signIn.code.submit': 'Se connecter',
+  'signIn.code.checking': 'Connexion…',
+  'signIn.code.resend': 'Renvoyer un code',
+  'signIn.code.resent': 'Si un nouveau code peut être envoyé, il arrivera sous peu.',
+  'signIn.code.otherAddress': 'Utiliser une autre adresse',
+  'signIn.code.error.wrong_code': 'Ce code est incorrect ou a expiré. Demandez-en un nouveau.',
+  'signIn.code.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.error.blocked': 'Ce compte ne peut pas se connecter.',
+  'signIn.code.error.sign_up_closed': 'Les inscriptions ne sont pas encore ouvertes.',
+  'signIn.code.error.too_many_accounts':
+    'Trop de nouveaux comptes depuis ce réseau aujourd’hui. Réessayez demain.',
+  'signIn.code.error.sign_up_failed':
+    'Cette inscription n’a pas pu être finalisée. Réessayez plus tard.',
+  'signIn.second.title': 'Encore un code',
+  'signIn.second.lead':
+    'Votre compte utilise la connexion en deux étapes. Saisissez les 6 chiffres affichés en ce moment par votre application d’authentification.',
+  'signIn.second.label': 'Code de l’application ou code de récupération',
+  'signIn.second.hint':
+    'Pas de téléphone sous la main ? Chaque code de récupération fonctionne une seule fois.',
+  'signIn.second.submit': 'Se connecter',
+  'signIn.second.restart': 'Recommencer',
+  'signIn.second.error.wrong_code':
+    'Ce code est incorrect ou a déjà été utilisé. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
+  'signIn.second.error.used_code': 'Ce code a déjà été utilisé. Attendez le suivant.',
+  'signIn.second.error.second_expired':
+    'Cette connexion a expiré. Recommencez avec un nouveau code reçu par e-mail.',
+  'signIn.second.error.app_limit':
+    'Trop de codes d’application incorrects aujourd’hui. Utilisez un code de récupération ou réessayez demain.',
+  'signIn.second.error.app_unavailable':
+    'Les codes d’application ne peuvent pas être vérifiés pour le moment. Utilisez un code de récupération.',
+
+  // ── Workspace ──
+  'workspace.title': 'Espace de travail',
+  'workspace.name': 'Nom',
+  'workspace.nameHint':
+    'Vos machines et vos propres thèmes appartiennent à cet espace de travail. Son nom s’affiche en haut du menu des machines.',
+  'workspace.personal': 'Personnel',
+  'workspace.loadFailed': 'Impossible de charger l’espace de travail : {error}',
+  'workspace.saveFailed': 'Le nom n’a pas été enregistré : {error}',
+  'workspace.of': '{used} sur {max}',
+  'workspace.liveTime': 'Temps en direct ce mois-ci',
+  'workspace.liveTimeHint':
+    'Le temps pendant lequel ce site web a été occupé avec vos machines. Une fois ce temps épuisé, les réponses s’affichent lorsqu’elles sont terminées, et non mot à mot. Le compteur repart à zéro le {date}.',
+  'workspace.hours': '{used} sur {max} heures',
+  'workspace.record': 'Historique',
+  'workspace.recordHint':
+    'Ce qui est arrivé à vos machines ici au cours des 90 derniers jours, avec au maximum les 100 entrées les plus récentes.',
+  'workspace.recordEmpty': 'Rien pour l’instant.',
+  'workspace.recordFailed': 'Impossible de charger l’historique : {error}',
+  'workspace.machineAdded': '{name} a été ajoutée',
+  'workspace.machineRemoved': '{name} a été supprimée',
+  'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
+  'workspace.lineReplaced':
+    '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Compte',
+  'account.email': 'E-mail',
+  'account.signOut': 'Se déconnecter',
+  'account.devices': 'Appareils connectés',
+  'account.thisDevice': 'Cet appareil',
+  'account.lastUsed': 'Dernière utilisation : {date}',
+  'account.signedIn': 'Connecté le {date}',
+  'account.signOutDevice': 'Déconnecter {device}',
+  'account.signOutOthers': 'Déconnecter tous les autres appareils',
+  'account.signedOut': 'Déconnecté.',
+  'account.signedOutPartly':
+    "Déconnecté. Une page encore ouverte sur cet appareil peut mettre environ 10 minutes à s'arrêter.",
+  'account.failed': "Cela n'a pas fonctionné. Réessayez.",
+  'account.loadFailed': 'Le chargement a échoué.',
+  'account.retry': 'Réessayer',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'Ce pi-web',
+  'thisPiWeb.name': 'Nom',
+  'thisPiWeb.token': "Un jeton d'accès est défini",
+  'thisPiWeb.tokenHint':
+    'Toute personne qui le possède peut exécuter des commandes sur cet ordinateur avec vos droits. Pour le voir, saisissez ceci dans pi :',
+  'thisPiWeb.noToken': "Aucun jeton d'accès n'est défini",
+  'thisPiWeb.noTokenHint':
+    "pi-web ne fonctionne que sur cet ordinateur tant que vous n'en avez pas défini un. Vos autres appareils ne peuvent pas l'ouvrir.",
+  'thisPiWeb.setToken': "Comment l'utiliser sur d'autres appareils",
+  'thisPiWeb.website': 'Configuré pour {website}',
+  'thisPiWeb.websiteUnusable': 'La clé pour le site web ne peut pas être utilisée',
+  'thisPiWeb.websiteHint':
+    'Toute personne qui peut utiliser le compte sur ce site peut exécuter des commandes sur cet ordinateur. Pour y mettre fin, exécutez ceci dans un terminal ici :',
+  'thisPiWeb.websiteUnusableHint': 'Pour savoir pourquoi, exécutez ceci dans un terminal ici :',
+  'thisPiWeb.noWebsite': 'Non configuré pour un site web',
+  'thisPiWeb.noWebsiteHint':
+    "Avec app.piremotecontrol.com, vous pouvez utiliser cet ordinateur depuis n'importe quel navigateur, sans Tailscale.",
+  'thisPiWeb.howToConnect': 'Comment le connecter',
+
   // ── Machines ──
   'machines.title': 'Machines',
   'service.intro':
@@ -1165,13 +1296,59 @@ export default {
   'service.terminalNewTitle': 'Ce site web peut ouvrir un terminal sur {names}',
   'service.terminalNew':
     "Il s'agit d'un vrai shell avec les droits de votre utilisateur là-bas. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Si vous ne voulez pas de cela, exécutez la commande ci-dessous là-bas. Si pi-web n'est pas dans ce dossier, son journal là-bas affiche la commande complète.",
+  'service.filesTitle': 'Les fichiers peuvent être modifiés depuis ce site web',
+  'service.files':
+    'Vous pouvez modifier, créer, renommer et supprimer ici des fichiers dans le dossier d’une session. Cela se passe sur votre ordinateur, et la suppression est définitive. Pour empêcher l’onglet Fichiers de ce site web de modifier des fichiers sur un ordinateur, ouvrez pi-web sur cet ordinateur et désactivez « Autoriser la modification dans Fichiers » dans Paramètres → Autres options de la machine.',
+  'service.filesEditElsewhere':
+    'Ce site web ne peut pas changer ce réglage : ouvrez pi-web sur cet ordinateur même, puis Paramètres → Autres options de la machine.',
+  'service.on': 'Activé',
+  'service.off': 'Désactivé',
   'service.namesTitle': 'Vos ordinateurs connectés peuvent voir les noms des autres',
   'service.names':
     "Pour que pi puisse répondre à « quelles machines ai-je ? », chaque ordinateur connecté peut demander à ce site web les noms de vos ordinateurs et s'ils sont en ligne. Il n'obtient rien d'autre à leur sujet et ne peut pas les utiliser. Tant que vous n'avez pas confirmé ceci, aucun nom n'est communiqué. Si vous ne voulez pas de cela pour un ordinateur, retirez d'abord cet ordinateur.",
+  'service.namesAndDisplayTitle': 'Ce que pi sur vos ordinateurs connectés peut faire ici',
+  'service.displayTitle':
+    "pi sur vos ordinateurs connectés peut modifier l'apparence de ce site web",
+  'service.display':
+    "Pour que vous puissiez demander à pi « utilise le thème sombre », pi sur chaque ordinateur connecté peut lire et modifier ici votre thème, votre langue, vos polices et ce que le chat affiche, et créer ses propres thèmes. Il ne peut ni voir ni modifier les thèmes et les polices que vous avez ajoutés vous-même. Chaque modification est affichée ici, avec Annuler. Tant que vous n'avez pas confirmé ceci, rien ne peut être lu ni modifié.",
+  'service.displayOff':
+    "Ceci est activé pour tous les ordinateurs. Vous pouvez le désactiver pour chacun d'eux, même avant de confirmer : {place}.",
+  'service.displayAllowed': "pi sur {name} peut modifier l'apparence de ce site web",
+  'service.displayAllowedHint':
+    "Thème, langue, polices et ce que le chat affiche. Si vous retirez un ordinateur puis l'ajoutez de nouveau, ceci y est activé au départ.",
+  'service.displayAdd':
+    "pi sur cette machine peut aussi modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez ensuite le désactiver dans cette liste.",
+  'service.changesTitle': "pi a modifié l'apparence de ce site web",
+  'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
+  'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',
+  'service.changeThemeChanged':
+    'pi sur {machines} a modifié les couleurs de son thème « {theme} ».',
+  'service.changeThemeRemoved': 'pi sur {machines} a supprimé son thème « {theme} ».',
+  'service.changeDefault': 'valeur par défaut',
+  'service.changeOn': 'activé',
+  'service.changeOff': 'désactivé',
+  'service.changeUndo': 'Annuler',
+  'service.changeKeep': 'Conserver et ne plus pouvoir annuler',
+  'service.changeNoUndo': 'Ceci ne peut plus être annulé.',
+  'service.changeFailed': "Cela n'a pas fonctionné. Consultez la liste et réessayez.",
+  'service.changesShowAll': 'Tout afficher ({count})',
+  'service.changesMore':
+    'Il y en a {count} de plus. Elles apparaissent lorsque vous fermez certaines de celles-ci.',
   'service.namesConfirm': "J'ai compris",
   'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
-  'service.limitReached':
-    "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
+  'service.liveTimeNearTitle': 'La majeure partie du temps en direct de ce mois est utilisée',
+  'service.liveTimeNear':
+    '{used} heures sur {hours}. Au-delà, les réponses s’affichent une fois terminées, et non mot à mot. Le compteur d’heures repart à zéro le {date}.',
+  'service.liveTimeOverTitle': 'Le temps en direct de ce mois est épuisé',
+  'service.liveTimeOver':
+    'Les réponses s’affichent désormais une fois terminées, et non mot à mot. L’envoi, la lecture et l’arrêt continuent de fonctionner.',
+  'service.liveTimePausingTitle': 'Vos machines seront bientôt mises en pause ici',
+  'service.liveTimePausing':
+    '{used} heures de temps en direct sont utilisées. À {pause} heures, ce site web ne pourra plus joindre vos machines jusqu’au {date}. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner.',
+  'service.liveTimePausedTitle': 'Vos machines sont en pause ici jusqu’au {date}',
+  'service.liveTimePaused':
+    'Elles ont utilisé bien plus de temps en direct que les {hours} heures par mois ; ce site web ne peut donc pas les joindre d’ici là. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner. Vous pouvez toujours vous connecter, modifier les paramètres et supprimer une machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
   'service.updatesTitle': 'Ce site web peut mettre à jour pi-web sur vos ordinateurs',
@@ -1181,7 +1358,8 @@ export default {
   'service.updatesAdding':
     "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a produite. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts.",
   'service.updateByHand':
-    "Cette version ne peut pas être mise à jour depuis ici. Exécutez /pi-web update dans pi sur cette machine. Si pi n'y connaît pas cette commande, exécutez d'abord ceci dans un terminal là-bas : pi install npm:@ygncode/pi-web@beta",
+    "Cette version ne peut pas être mise à jour d'ici. Mettez-la à jour dans le propre terminal de cette machine ou via ssh, pas dans un terminal de pi-web ou de ce site web.",
+  'service.updateByHandGuide': 'Comment la mettre à jour là-bas',
   'service.updateWhenFinished': 'Mettre à jour quand tout est terminé',
   'service.updateStopNow': 'Tout arrêter et mettre à jour maintenant',
   'service.updateRunning': 'Un redémarrage interromprait ce qui y est encore en cours.',
@@ -1191,6 +1369,7 @@ export default {
   'service.updateSessions': 'Réponses en cours dans : {names}',
   'service.unnamedSession': 'session sans nom',
   'service.updateTerminals': 'Terminaux ouverts : {count}',
+  'service.updateJobs': 'Tâches en arrière-plan : {count}',
   'service.updateWaits':
     "La mise à jour se fera quand plus rien n'y sera en cours, dans les 24 heures.",
   'service.updateCancelWait': 'Ne pas mettre à jour',
@@ -1202,11 +1381,13 @@ export default {
   'service.updateRefused.noService':
     "Aucun service n'exécute pi-web là-bas, donc rien ne le redémarrerait. Mettez-le à jour sur cette machine.",
   'service.updateRefused.installedElsewhere':
-    "Sur cette machine, pi-web n'a été installé ni par pi ni par ce site web : ni cette page ni /pi-web update ne peuvent donc le modifier. Mettez-le à jour sur cette machine de la même façon qu'il a été installé, par exemple en exécutant à nouveau le script d'installation.",
+    "Là-bas, pi-web se trouve dans un dossier que cette page ne peut pas mettre à jour. Mettez-le à jour sur cette machine de la même manière qu'il a été installé, pas dans un terminal de pi-web ou de ce site web.",
   'service.updateRefused.didNotStart':
     "{version} n'a pas démarré là-bas précédemment. Mettez pi-web à jour sur cette machine, ou attendez la prochaine version.",
   'service.updateRefused.tooOften': 'Trop de tentatives. Attendez une heure.',
   'service.updateRefused.busy': 'pi-web est déjà en cours de mise à jour ou de redémarrage là-bas.',
+  'service.updateRefused.notSaved':
+    "Non démarrée : pi-web n'a pas pu enregistrer là-bas la trace de la mise à jour. Le disque est peut-être plein, ou son dossier n'est pas accessible en écriture. Vérifiez là-bas, puis réessayez.",
   'service.updateRefused.other':
     'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
   'service.confirmRemove': 'Retirer {name} ?',
@@ -1274,8 +1455,12 @@ export default {
   'machines.confirmOrder':
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
+  'machines.confirmBackground':
+    'Les programmes que pi a lancés en arrière-plan peuvent aussi s’arrêter.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
   'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
+  'machines.confirmJobs':
+    'Tâches en arrière-plan susceptibles d’être arrêtées sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':

@@ -152,7 +152,10 @@ describe('CompactionState', () => {
 
     expect(await state.request('keep the plan')).toBe(true);
 
-    expect(compactSession).toHaveBeenCalledWith('s1', { customInstructions: 'keep the plan' });
+    expect(compactSession).toHaveBeenCalledWith('s1', {
+      customInstructions: 'keep the plan',
+      id: '',
+    });
     expect(state.isCompacting).toBe(true);
     expect(state.blockedReason).toBe('compacting');
     expect(state.announcement).toBe('Compacting context…');

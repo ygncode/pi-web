@@ -79,7 +79,7 @@ SHIM
 
   local env_vars=(
     "HOME=$workdir"
-    "PI_WEB_INSTALL_DIR=$bindir"
+    "PI_WEB_INSTALL_DIR=$bindir" PI_WEB_READY_WAIT=0
     "PATH=$shimdir:/usr/bin:/bin"
   )
   [[ "$mode" == "inplace" ]] && env_vars+=("PI_WEB_INPLACE_UPDATE=1")
@@ -141,7 +141,7 @@ SHIM
     "$workdir/loaded" "$workdir/loaded" > "$shimdir/launchctl"
   chmod +x "$shimdir"/*
 
-  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 \
     || fail "[macos] install.sh exited non-zero:"$'\n'"$(cat "$workdir/out.log")"
@@ -198,7 +198,7 @@ SHIM
   touch "$workdir/loaded"
 
   local status=0
-  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || status=$?
 
@@ -245,7 +245,7 @@ run_failed_download_case() {
   printf '#!/bin/sh\necho v0.0.0\n' > "$workdir/bin/pi-web"
   chmod +x "$workdir/shim"/* "$workdir/bin/pi-web"
 
-  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$workdir/shim:/usr/bin:/bin" \
+  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$workdir/shim:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
     fail "[download] a failed download reported success:"$'\n'"$(cat "$workdir/out.log")"
@@ -287,7 +287,7 @@ SHIM
   /bin/chmod +x "$shimdir"/* "$workdir/bin/pi-web"
   [[ "$failing" != sudo ]] || /bin/chmod 555 "$workdir/bin"
 
-  local env_vars=("HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin"
+  local env_vars=("HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin"
     "npm_package_name=@ygncode/pi-web" "npm_package_version=1.2.3")
   [[ "$mode" != inplace ]] || env_vars+=("PI_WEB_INPLACE_UPDATE=1")
   if env -i "${env_vars[@]}" bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
@@ -328,7 +328,7 @@ SHIM
   # A file where the folder of the env file belongs.
   [[ "$failing" != "env file" ]] || touch "$workdir/.config"
 
-  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+  if env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1; then
     fail "[$name] reported success:"$'\n'"$(cat "$workdir/out.log")"
@@ -380,7 +380,7 @@ run_umask_case() {
   chmod +x "$shimdir"/*
   [[ "$mode" != sudo* ]] || chmod 555 "$workdir/bin"
 
-  (umask 077 && env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+  (umask 077 && env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1) || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
   chmod 755 "$workdir/bin"
@@ -454,7 +454,7 @@ SHIM
   esac
   cp "$units/$website" "$workdir/before"
 
-  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" "PATH=$shimdir:/usr/bin:/bin" \
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=0 "PATH=$shimdir:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
   [[ "$("$workdir/bin/pi-web")" == v1.2.3 ]] || fail "[$name] the program was not replaced"
@@ -474,6 +474,45 @@ SHIM
   rm -rf "$workdir"
 }
 
+# "Done" is only for a pi-web of this version that answers.
+run_ready_case() {
+  local name="ready: $1" want="$2" version="$3" answers_after="$4" systemd="${5:-works}"
+  local workdir shimdir
+  workdir="$(mktemp -d)"
+  shimdir="$workdir/shim"
+  mkdir -p "$shimdir" "$workdir/bin" "$workdir/.pi/agent/pi-web"
+  # The answer of pi-web is the only request without a download.
+  { echo '#!/usr/bin/env bash'
+    echo "if [[ \"\$*\" == *http://127.0.0.1:4321/* ]]; then"
+    echo "  echo x >> '$workdir/asked'; [[ \$(wc -l < '$workdir/asked') -gt $answers_after ]]; exit; fi"
+    program_download_shim | tail -n +2; } > "$shimdir/curl"
+  printf '#!/bin/sh\n[ "$1" = -m ] && echo x86_64 || echo Linux\n' > "$shimdir/uname"
+  printf '#!/bin/sh\nexit 0\n' | tee "$shimdir/pkill" > "$shimdir/sleep"
+  printf '#!/bin/sh\necho "pi-web cannot start: made up"\n' > "$shimdir/journalctl"
+  printf '#!/bin/sh\n[ "$2" != show-environment ] || [ "%s" = works ]\n' "$systemd" > "$shimdir/systemctl"
+  chmod +x "$shimdir"/*
+  [[ -z "$version" ]] || printf '{"host":"127.0.0.1","pid":1,"port":"4321","version":"%s"}' "$version" > "$workdir/.pi/agent/pi-web/pi-web-state.json"
+
+  env -i "HOME=$workdir" "PI_WEB_INSTALL_DIR=$workdir/bin" PI_WEB_READY_WAIT=5 "PATH=$shimdir:/usr/bin:/bin" \
+    npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
+    bash "$INSTALL_SH" </dev/null > "$workdir/out.log" 2>&1 || fail "[$name] install.sh failed:"$'\n'"$(cat "$workdir/out.log")"
+  if [[ "$want" == ready ]]; then
+    grep -q 'Done! pi-web v1.2.3 is ready' "$workdir/out.log" || fail "[$name] does not say so:"$'\n'"$(cat "$workdir/out.log")"
+  else
+    ! grep -q 'Done!' "$workdir/out.log" || fail "[$name] says that it is ready"
+    grep -q "$want" "$workdir/out.log" || fail "[$name] does not say what is missing:"$'\n'"$(cat "$workdir/out.log")"
+  fi
+
+  echo "ok: $name"
+  rm -rf "$workdir"
+}
+
+run_ready_case "it answers" ready v1.2.3 0
+run_ready_case "it answers late" ready v1.2.3 3
+run_ready_case "it has its port, but never answers" "cannot start: made up" v1.2.3 99
+run_ready_case "it never starts" "does not answer yet" "" 0
+run_ready_case "only the old version answers" "does not answer yet" v1.2.2 0
+run_ready_case "nothing starts it" "Start it with: .*/bin/pi-web" "" 0 none
 run_failed_download_case
 for os in Linux Darwin; do
   run_website_service_case "$os" alone

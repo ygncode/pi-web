@@ -96,11 +96,62 @@ describe('CommandMenu', () => {
     expect(menuBtn.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it.each([
+    ['desktop', false, '#command-menu-popover'],
+    ['phone', true, '#mobile-command-panel'],
+  ])('shows and hides the %s menu when it is pressed again quickly', async (_, matches, menu) => {
+    window.matchMedia = vi.fn(() => ({ matches }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const frames = [];
+    vi.stubGlobal('requestAnimationFrame', (callback) => frames.push(callback));
+    try {
+      render(CommandMenu, { props: { sessionId: 's' } });
+      await tick();
+      const press = () => fireEvent.click(document.getElementById('command-menu-btn'));
+      const element = document.querySelector(menu);
+
+      // Opened again just before the closed menu is taken away.
+      await press();
+      frames.shift()();
+      await press();
+      await press();
+      vi.advanceTimersByTime(1000);
+      frames.shift()();
+      expect(element.style.display).toBe('');
+      expect(element.classList.contains('open')).toBe(true);
+
+      // Closed before the first frame of the open menu.
+      await press();
+      vi.advanceTimersByTime(1000);
+      await press();
+      await press();
+      frames.shift()();
+      vi.advanceTimersByTime(1000);
+      expect(element.classList.contains('open')).toBe(false);
+      expect(element.style.display).toBe('none');
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('names the outline entry after the tab, without the shortcut of the sidebar', () => {
     render(CommandMenu, { props: { sessionId: 's' } });
     const item = document.querySelector('#command-menu-popover [data-action="outline"]');
     expect(item.textContent.trim()).toBe('Outline');
     expect(item.querySelector('kbd')).toBeNull();
+  });
+
+  it('opens the keyboard shortcuts from the desktop menu only', async () => {
+    render(CommandMenu, { props: { sessionId: 's' } });
+    await tick();
+    expect(document.querySelector('#mobile-command-panel [data-action="shortcuts"]')).toBeNull();
+    const item = document.querySelector('#command-menu-popover [data-action="shortcuts"]');
+    expect(item.textContent).toBe('Keyboard shortcuts⌘/');
+
+    await fireEvent.click(item);
+    expect(sessionModals.shortcuts).toBe(true);
+    expect(document.activeElement.id).toBe('command-menu-btn');
   });
 
   it('opens model usage via the modal store + the session-list palette runtime', async () => {

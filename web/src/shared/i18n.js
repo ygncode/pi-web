@@ -127,7 +127,13 @@ export function mountedLanguage() {
 /** Translate a key. Falls back: active locale → English → the key itself. */
 export function t(key, params) {
   ensureInit();
-  const dict = registry[active]?.strings || en;
+  return tIn(active, key, params);
+}
+
+/** t() in another language, for what must be readable right after the language changed. */
+export function tIn(locale, key, params) {
+  ensureInit();
+  const dict = registry[locale]?.strings || en;
   let str = key in dict ? dict[key] : key in en ? en[key] : key;
   if (params && typeof str === 'string') {
     str = str.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m));

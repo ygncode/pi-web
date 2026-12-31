@@ -64,7 +64,11 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 	}
 
 	res, err := w.runBash(ctx, run)
+	return w.finishBash(run, res, err)
+}
 
+func (w *piRPCWorker) finishBash(run *bashRun, res response, err error) workers.BashCommand {
+	w.touch()
 	w.mu.Lock()
 	run.FinishedAt = unixMillis()
 	switch {
@@ -91,13 +95,12 @@ func (w *piRPCWorker) Bash(ctx context.Context, command workers.BashCommand) wor
 		}
 	}
 	outcome := run.BashCommand
-	idle = !w.respondingLocked()
+	idle := !w.respondingLocked()
 	w.mu.Unlock()
 	if idle && err == nil {
 		// The entry is this worker's own write.
 		w.markSynced()
 	}
-	w.touch()
 	w.emitBash()
 	return outcome
 }
@@ -109,6 +112,10 @@ func (w *piRPCWorker) runBash(ctx context.Context, run *bashRun) (response, erro
 		w.removePending(id)
 		return response{}, err
 	}
+	return w.awaitBash(ctx, id, ch)
+}
+
+func (w *piRPCWorker) awaitBash(ctx context.Context, id string, ch chan response) (response, error) {
 	select {
 	case res := <-ch:
 		return bashResponse(res)
@@ -134,6 +141,7 @@ func (w *piRPCWorker) sendBash(ctx context.Context, run *bashRun, id string, ch 
 	}
 	err := workers.HandOver(ctx, func() error {
 		w.mu.Lock()
+		w.runSource = "" // the command is no part of the run, but pi starts it too
 		run.id = id
 		w.pending[id] = ch
 		w.mu.Unlock()

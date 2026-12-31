@@ -154,7 +154,6 @@ export default {
   'session.toggleTree': 'Alihkan pohon sesi',
   'session.new': 'Baru',
   'session.newSession': 'Mulai sesi baru',
-  'session.shortcuts': 'Tampilkan pintasan keyboard',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktivitas',
@@ -201,6 +200,7 @@ export default {
   'session.resizeTree': 'Ubah ukuran bilah pohon sesi',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Salin pesan',
+  'session.fromSession': 'Dikirim oleh sesi “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -449,8 +449,9 @@ export default {
   'projectFiles.actionUnsupported':
     'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
   'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
-  'projectFiles.actionFailed':
-    'Tidak dapat memastikan tindakan file. Segarkan File sebelum mencoba lagi.',
+  'projectFiles.actionUnconfirmed':
+    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan.',
+  'projectFiles.actionUnconfirmedList': 'Daftar ini menampilkan apa yang ada saat ini.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
   'projectFiles.action-create-file': '{path} dibuat',
@@ -462,6 +463,12 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis catatan proyek, papan coret, tugas...',
   'sidebar.resizeScratchpad': 'Ubah ukuran bilah papan coret',
+  'scratchpad.replaced':
+    'Halaman pi-web versi lama atau pi-web-ctl menimpa teks di catatan ini. Teks tersebut tetap disimpan.',
+  'scratchpad.replacedFailed': 'Teks tidak dapat dimuat. Coba lagi.',
+  'scratchpad.showReplaced': 'Tampilkan teks',
+  'scratchpad.conflict':
+    'Catatan ini diubah di sini dan di tempat lain pada saat yang sama. Kedua teks ada di sana, di antara tanda. Simpan yang Anda inginkan dan hapus tandanya.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -612,6 +619,8 @@ export default {
   'composer.compactingStatus': 'memadatkan',
   'composer.scheduleStartError': 'Jadwal ini gagal dijalankan: {error}',
   'composer.sendError': 'pi tidak menerima pesan terakhir: {error}',
+  'composer.jobLeft':
+    'pi ditutup setelah 2 jam tanpa aktivitas, saat pekerjaan latar belakang masih berjalan. Pekerjaan itu mungkin tetap berlanjut, tetapi tidak dapat lagi membangunkan pi. Kirim pesan untuk memulai pi lagi.',
   'composer.compactStarted': 'Memadatkan konteks…',
   'composer.compactDone': 'Konteks dipadatkan',
   'composer.compactDoneWithSizes': 'Konteks dipadatkan: {before} → ~{after} token',
@@ -694,6 +703,9 @@ export default {
   'composer.draftImagesLost': 'Gambar yang tidak dapat disimpan: {count}. Lampirkan lagi.',
 
   // ── Settings ──
+  'settings.notSaved': 'Ini tidak tersimpan. Untuk saat ini hanya browser ini yang menggunakannya.',
+  'settings.tooManyChanges':
+    'Ini tidak tersimpan: terlalu banyak perubahan hari ini. Untuk saat ini hanya browser ini yang menggunakannya. Coba lagi besok.',
   'settings.title': 'Pengaturan',
   'settings.appearance': 'Tampilan',
   'settings.theme': 'Tema',
@@ -1077,6 +1089,7 @@ export default {
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
   'version.terminalsEnded': 'Terminal terbuka yang akan diakhiri: {count}.',
+  'version.jobsMayEnd': 'Pekerjaan latar belakang yang mungkin berakhir: {count}.',
   'version.terminalsUnknown':
     'Tidak dapat memeriksa terminal yang terbuka. Terminal apa pun yang terbuka akan diakhiri.',
   'version.terminalOpened':
@@ -1120,6 +1133,124 @@ export default {
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Masuk',
+  'signIn.token.lead':
+    'Untuk melihat token, ketik {command} di pi pada komputer yang menjalankan pi-web.',
+  'signIn.token.label': 'Token akses',
+  'signIn.token.wrong': 'Token akses tidak valid.',
+  'signIn.token.submit': 'Lanjutkan',
+  'signIn.email.title': 'Masuk',
+  'signIn.email.lead':
+    'Gunakan pi di komputer Anda dari browser apa pun. Masuk dengan kode email, tanpa kata sandi.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Kirim kode',
+  'signIn.email.sending': 'Mengirim…',
+  'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.byInvitation': 'Untuk saat ini, akun baru hanya melalui undangan.',
+  'signIn.email.note':
+    'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
+  'signIn.email.privacy': 'Detail privasi',
+  'signIn.email.failed': 'Tidak berhasil. Coba lagi.',
+  'signIn.email.offline': 'Tidak dapat terhubung. Coba lagi.',
+  'signIn.email.error.invalid_email': 'Masukkan alamat email yang valid.',
+  'signIn.email.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.title': 'Periksa email Anda',
+  'signIn.code.lead': 'Jika kode dapat dikirim, kode akan dikirim ke {email}.',
+  'signIn.code.label': 'Kode dari email',
+  'signIn.code.hint': 'Gunakan di browser ini dalam 10 menit.',
+  'signIn.code.submit': 'Masuk',
+  'signIn.code.checking': 'Sedang masuk…',
+  'signIn.code.resend': 'Kirim ulang kode',
+  'signIn.code.resent': 'Jika kode baru dapat dikirim, kode akan segera tiba.',
+  'signIn.code.otherAddress': 'Gunakan alamat lain',
+  'signIn.code.error.wrong_code': 'Kode salah atau sudah kedaluwarsa. Minta kode baru.',
+  'signIn.code.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.error.blocked': 'Akun ini tidak dapat masuk.',
+  'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
+  'signIn.code.error.too_many_accounts':
+    'Terlalu banyak akun baru dari jaringan ini hari ini. Coba lagi besok.',
+  'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Coba lagi nanti.',
+  'signIn.second.title': 'Satu kode lagi',
+  'signIn.second.lead':
+    'Akun Anda menggunakan proses masuk dua langkah. Masukkan 6 digit yang sekarang ditampilkan aplikasi autentikator Anda.',
+  'signIn.second.label': 'Kode dari aplikasi, atau kode pemulihan',
+  'signIn.second.hint':
+    'Tidak ada ponsel di dekat Anda? Setiap kode pemulihan dapat digunakan satu kali.',
+  'signIn.second.submit': 'Masuk',
+  'signIn.second.restart': 'Mulai lagi',
+  'signIn.second.error.wrong_code':
+    'Kode salah atau sudah digunakan. Jika terus gagal, atur waktu ponsel Anda ke otomatis.',
+  'signIn.second.error.used_code': 'Kode tersebut sudah digunakan. Tunggu kode berikutnya.',
+  'signIn.second.error.second_expired':
+    'Proses masuk ini sudah kedaluwarsa. Mulai lagi dengan kode email baru.',
+  'signIn.second.error.app_limit':
+    'Terlalu banyak kode aplikasi yang salah hari ini. Gunakan kode pemulihan, atau coba lagi besok.',
+  'signIn.second.error.app_unavailable':
+    'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
+
+  // ── Workspace ──
+  'workspace.title': 'Ruang kerja',
+  'workspace.name': 'Nama',
+  'workspace.nameHint':
+    'Mesin dan tema buatan Anda sendiri termasuk dalam ruang kerja ini. Nama ditampilkan di bagian atas menu mesin.',
+  'workspace.personal': 'Pribadi',
+  'workspace.loadFailed': 'Tidak dapat memuat ruang kerja: {error}',
+  'workspace.saveFailed': 'Nama tidak tersimpan: {error}',
+  'workspace.of': '{used} dari {max}',
+  'workspace.liveTime': 'Waktu langsung bulan ini',
+  'workspace.liveTimeHint':
+    'Lamanya situs web ini sibuk dengan mesin Anda. Jika sudah habis, jawaban ditampilkan setelah selesai, bukan kata demi kata. Waktu dihitung ulang dari awal pada {date}.',
+  'workspace.hours': '{used} dari {max} jam',
+  'workspace.record': 'Catatan',
+  'workspace.recordHint':
+    'Apa yang terjadi pada mesin Anda di sini dalam 90 hari terakhir, paling banyak 100 entri terbaru.',
+  'workspace.recordEmpty': 'Belum ada apa-apa.',
+  'workspace.recordFailed': 'Tidak dapat memuat catatan: {error}',
+  'workspace.machineAdded': '{name} ditambahkan',
+  'workspace.machineRemoved': '{name} dihapus',
+  'workspace.updateAsked': 'Pembaruan {name} diminta',
+  'workspace.lineReplaced':
+    '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'Akun',
+  'account.email': 'Email',
+  'account.signOut': 'Keluar',
+  'account.devices': 'Perangkat yang masuk',
+  'account.thisDevice': 'Perangkat ini',
+  'account.lastUsed': 'Terakhir digunakan {date}',
+  'account.signedIn': 'Masuk {date}',
+  'account.signOutDevice': 'Keluarkan {device}',
+  'account.signOutOthers': 'Keluar dari semua perangkat lain',
+  'account.signedOut': 'Berhasil keluar.',
+  'account.signedOutPartly':
+    'Berhasil keluar. Halaman yang masih terbuka di sana mungkin perlu sekitar 10 menit untuk berhenti.',
+  'account.failed': 'Tidak berhasil. Coba lagi.',
+  'account.loadFailed': 'Bagian ini tidak dapat dimuat.',
+  'account.retry': 'Coba lagi',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ini',
+  'thisPiWeb.name': 'Nama',
+  'thisPiWeb.token': 'Token akses sudah diatur',
+  'thisPiWeb.tokenHint':
+    'Siapa pun yang memilikinya dapat menjalankan perintah di komputer ini dengan hak akses Anda. Untuk melihatnya, ketik ini di pi:',
+  'thisPiWeb.noToken': 'Token akses belum diatur',
+  'thisPiWeb.noTokenHint':
+    'pi-web hanya berfungsi di komputer ini sampai Anda mengatur token akses. Perangkat Anda yang lain tidak dapat membukanya.',
+  'thisPiWeb.setToken': 'Cara menggunakannya di perangkat lain',
+  'thisPiWeb.website': 'Sudah disiapkan untuk {website}',
+  'thisPiWeb.websiteUnusable': 'Kunci untuk situs web tidak dapat digunakan',
+  'thisPiWeb.websiteHint':
+    'Siapa pun yang dapat menggunakan akun di sana dapat menjalankan perintah di komputer ini. Untuk mengakhirinya, jalankan ini di terminal di komputer ini:',
+  'thisPiWeb.websiteUnusableHint':
+    'Untuk melihat penyebabnya, jalankan ini di terminal di komputer ini:',
+  'thisPiWeb.noWebsite': 'Belum disiapkan untuk situs web',
+  'thisPiWeb.noWebsiteHint':
+    'Dengan app.piremotecontrol.com, Anda dapat menggunakan komputer ini dari browser mana pun, tanpa Tailscale.',
+  'thisPiWeb.howToConnect': 'Cara menghubungkannya',
+
   // ── Machines ──
   'machines.title': 'Mesin',
   'service.intro':
@@ -1145,13 +1276,59 @@ export default {
   'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
   'service.terminalNew':
     'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
+  'service.filesTitle': 'File dapat diubah dari situs web ini',
+  'service.files':
+    'Di sini Anda dapat mengedit, membuat, mengganti nama, dan menghapus file di folder sebuah sesi. Itu terjadi di komputer Anda, dan penghapusan bersifat permanen. Agar tab File di situs web ini tidak dapat mengubah file di sebuah komputer, buka pi-web di komputer tersebut dan nonaktifkan “Izinkan pengeditan di File” di Pengaturan → Opsi mesin lainnya.',
+  'service.filesEditElsewhere':
+    'Situs web ini tidak dapat mengubahnya: buka pi-web di komputer itu sendiri, lalu Pengaturan → Opsi mesin lainnya.',
+  'service.on': 'Aktif',
+  'service.off': 'Nonaktif',
   'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
   'service.names':
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
+  'service.namesAndDisplayTitle':
+    'Apa yang dapat dilakukan pi di komputer Anda yang terhubung di sini',
+  'service.displayTitle':
+    'pi di komputer Anda yang terhubung dapat mengubah tampilan situs web ini',
+  'service.display':
+    'Agar Anda dapat meminta pi untuk “gunakan tema gelap”, pi di setiap komputer yang terhubung dapat membaca dan mengubah tema, bahasa, dan font Anda di sini serta apa yang ditampilkan di chat, dan membuat temanya sendiri. pi tidak dapat melihat atau mengubah tema dan font yang Anda tambahkan sendiri. Setiap perubahan ditampilkan di sini, dengan Urungkan. Sebelum Anda mengonfirmasi ini, tidak ada yang dapat dibaca atau diubah.',
+  'service.displayOff':
+    'Ini aktif untuk setiap komputer. Anda dapat mematikannya untuk masing-masing komputer, juga sebelum Anda mengonfirmasi: {place}.',
+  'service.displayAllowed': 'pi di {name} boleh mengubah tampilan situs web ini',
+  'service.displayAllowedHint':
+    'Tema, bahasa, font, dan apa yang ditampilkan di chat. Komputer yang Anda hapus lalu tambahkan kembali akan dimulai dengan opsi ini aktif.',
+  'service.displayAdd':
+    'pi di sana juga boleh mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, termasuk yang pernah Anda hapus sebelumnya. Anda dapat mematikannya di daftar ini setelahnya.',
+  'service.changesTitle': 'pi mengubah tampilan situs web ini',
+  'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
+  'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',
+  'service.changeThemeChanged': 'pi di {machines} mengubah warna temanya “{theme}”.',
+  'service.changeThemeRemoved': 'pi di {machines} menghapus temanya “{theme}”.',
+  'service.changeDefault': 'bawaan',
+  'service.changeOn': 'aktif',
+  'service.changeOff': 'nonaktif',
+  'service.changeUndo': 'Urungkan',
+  'service.changeKeep': 'Pertahankan dan akhiri Urungkan',
+  'service.changeNoUndo': 'Ini tidak dapat diurungkan sekarang.',
+  'service.changeFailed': 'Itu tidak berhasil. Lihat daftarnya dan coba lagi.',
+  'service.changesShowAll': 'Tampilkan semua ({count})',
+  'service.changesMore':
+    'Ada {count} lagi. Perubahan tersebut akan muncul saat Anda menutup beberapa di antara ini.',
   'service.namesConfirm': 'Saya mengerti',
   'service.namesFailed': 'Gagal disimpan. Coba lagi.',
-  'service.limitReached':
-    'Akun ini telah menghabiskan waktu sibuknya untuk bulan ini. Jawaban kini ditampilkan setelah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
+  'service.liveTimeNearTitle': 'Sebagian besar waktu langsung bulan ini sudah terpakai',
+  'service.liveTimeNear':
+    '{used} dari {hours} jam. Setelah itu, jawaban ditampilkan saat sudah selesai, bukan kata demi kata. Jatah jam dimulai lagi pada {date}.',
+  'service.liveTimeOverTitle': 'Waktu langsung bulan ini sudah habis',
+  'service.liveTimeOver':
+    'Jawaban kini ditampilkan saat sudah selesai, bukan kata demi kata. Mengirim, membaca, dan menghentikan tetap berfungsi.',
+  'service.liveTimePausingTitle': 'Mesin Anda akan segera dijeda di sini',
+  'service.liveTimePausing':
+    '{used} jam waktu langsung sudah terpakai. Pada {pause} jam, situs web ini tidak dapat menjangkau mesin Anda hingga {date}. pi, sesi, jadwal, dan pi-web sendiri tetap berjalan di sana.',
+  'service.liveTimePausedTitle': 'Mesin Anda dijeda di sini hingga {date}',
+  'service.liveTimePaused':
+    'Mesin Anda memakai waktu langsung jauh lebih banyak daripada {hours} jam per bulan, sehingga situs web ini tidak dapat menjangkaunya hingga saat itu. pi, sesi, jadwal, dan pi-web sendiri tetap berjalan di sana. Anda masih dapat masuk, mengubah pengaturan, dan menghapus mesin.',
+  'service.liveTimeOk': 'Oke',
   'service.pagesFull':
     'Mesin ini terbuka di terlalu banyak tab atau perangkat. Halaman ini berhenti diperbarui; muat ulang untuk menggunakannya di sini.',
   'service.updatesTitle': 'Situs web ini dapat memperbarui pi-web di komputer Anda',
@@ -1161,7 +1338,8 @@ export default {
   'service.updatesAdding':
     'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
   'service.updateByHand':
-    'Versi ini tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut. Jika pi di sana tidak mengenal perintah itu, jalankan ini terlebih dahulu di terminal di sana: pi install npm:@ygncode/pi-web@beta',
+    'Versi ini tidak dapat diperbarui dari sini. Perbarui di terminal mesin itu sendiri atau melalui ssh, bukan di terminal pi-web atau terminal situs web ini.',
+  'service.updateByHandGuide': 'Cara memperbaruinya di sana',
   'service.updateWhenFinished': 'Perbarui setelah semuanya selesai',
   'service.updateStopNow': 'Hentikan semuanya dan perbarui sekarang',
   'service.updateRunning': 'Memulai ulang akan mengakhiri apa yang masih berjalan di sana.',
@@ -1171,6 +1349,7 @@ export default {
   'service.updateSessions': 'Respons yang sedang berjalan di: {names}',
   'service.unnamedSession': 'sesi tanpa nama',
   'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateJobs': 'Pekerjaan latar belakang: {count}',
   'service.updateWaits':
     'Diperbarui setelah tidak ada lagi yang berjalan di sana, dalam waktu 24 jam.',
   'service.updateCancelWait': 'Jangan perbarui',
@@ -1182,11 +1361,13 @@ export default {
   'service.updateRefused.noService':
     'Tidak ada layanan yang menjalankan pi-web di sana, jadi tidak ada yang akan memulainya kembali. Perbarui di mesin tersebut.',
   'service.updateRefused.installedElsewhere':
-    'pi-web di sana tidak dipasang oleh pi atau oleh situs web ini, sehingga halaman ini maupun /pi-web update tidak dapat mengubahnya. Perbarui di mesin tersebut dengan cara yang sama seperti saat dipasang, misalnya dengan menjalankan skrip pemasangan lagi.',
+    'pi-web di sana berada di folder yang tidak dapat diperbarui oleh halaman ini. Perbarui di mesin tersebut dengan cara yang sama seperti saat disiapkan, bukan di terminal pi-web atau terminal situs web ini.',
   'service.updateRefused.didNotStart':
     '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
   'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',
   'service.updateRefused.busy': 'pi-web sudah sedang diperbarui atau dimulai ulang di sana.',
+  'service.updateRefused.notSaved':
+    'Tidak dimulai: pi-web di sana tidak dapat menyimpan catatan pembaruan. Disknya mungkin penuh, atau foldernya tidak dapat ditulisi. Periksa di sana, lalu coba lagi.',
   'service.updateRefused.other':
     'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
   'service.confirmRemove': 'Hapus {name}?',
@@ -1254,8 +1435,11 @@ export default {
   'machines.confirmOrder':
     'Dengan urutan ini: {names}. Jika salah satu gagal, sisanya tidak diperbarui.',
   'machines.confirmRestart': 'pi-web dimulai ulang setelah pembaruan.',
+  'machines.confirmBackground':
+    'Program yang dijalankan pi di latar belakang mungkin juga akan berhenti.',
   'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan diakhiri di {name}: {count}.',
+  'machines.confirmJobs': 'Pekerjaan latar belakang yang mungkin berakhir di {name}: {count}.',
   'machines.confirmNoService':
     'Tidak ada layanan yang menjalankan pi-web di {names}. Pembaruan dipasang, tetapi Anda harus memulai ulang pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':

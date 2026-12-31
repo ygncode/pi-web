@@ -131,7 +131,22 @@ export async function startServer(
 ): Promise<StartedServer> {
   const { agentDir, sessionsDir } = seedAgentDir(name, { withFixtures });
   prepare?.(sessionsDir);
-  return launchServer(agentDir, await reservePort(), options);
+  const server = await launchServer(agentDir, await reservePort(), options);
+  await switchCatOff(server, options.token);
+  return server;
+}
+
+/** From 23:00 to 07:00 the cat covers the page and takes the clicks, also in tests. */
+async function switchCatOff({ baseURL }: StartedServer, token?: string): Promise<void> {
+  const saved = await fetch(`${baseURL}/api/settings`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: JSON.stringify({ settings: { "pi-web:v1:cat:enabled": "false" } }),
+  });
+  if (!saved.ok) throw new Error(`could not switch the cat off: HTTP ${saved.status}`);
 }
 
 /** Start pi-web on an existing agent dir and port, e.g. to bring a stopped one back. */
