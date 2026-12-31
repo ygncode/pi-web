@@ -138,6 +138,22 @@
     );
     return () => (isWanted = false);
   });
+  // The address ends soon after the last renewal, so that nobody else can use it later.
+  const RENEW_MS = 5 * 60 * 1000;
+  const openAddress = $derived(page?.url || '');
+  $effect(() => {
+    if (!pagePath || !openAddress) return undefined;
+    const renew = () => {
+      postJSON('/api/page-preview', { machine: machineId, renew: openAddress }).catch(() => {});
+    };
+    const onVisible = () => document.visibilityState === 'visible' && renew();
+    const timer = setInterval(renew, RENEW_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  });
   const pageAddress = $derived(pagePath && (page?.path === pagePath ? page.url : null));
 
   const effectiveHighlight = $derived(

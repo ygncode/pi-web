@@ -52,7 +52,7 @@ go to the next one, around the ends. The focus stays inside, and goes back to th
 | `GET /api/page-file?id=&page=&file=` | An HTML page, or a file from its folder. For the page's address, see below |
 
 - **Nothing runs in pi-web's origin.** Pictures, video and sound have their own type, HTML, SVG and Markdown are `text/plain`, all with `nosniff` and a `sandbox` policy. An SVG becomes a `data:` picture in the page, which cannot run scripts.
-- Only regular files open, checked before and after. On Windows, paths to other computers are refused: looking at one signs in there.
+- Only regular files open, checked before and after. On Windows only `C:\folder\file` does: there are many ways to write a path to another computer, and looking at one signs in there.
 - One `Range` at a time, with at most 8 MB in each answer. The browser asks for the next part, so a paused video keeps no connection.
 
 ## HTML pages
@@ -66,8 +66,10 @@ Artifacts tab ── POST /api/page-preview {machine, id, path} ──> {url: /p
 ```
 
 - **It has an origin of its own**, by the frame's `sandbox` and by the policy of `/page/`, also in a tab. No `allow-same-origin` and no `allow-top-navigation`: it cannot reach pi-web's page, cookies, storage or API.
-- Its requests therefore carry no cookie. The key in the address stands for the user who opened it: 128 random bits, for 12 hours, only in memory, the newest 200.
-- **The key reaches the folder of the page and what is below**, not what is above. Names that start with a dot and files with sign-in data stay closed, and no link leads out. Scripts choose these names, and the page may send what it reads to the web.
+- Its requests therefore carry no cookie. The key in the address stands for the user who opened it: 128 random bits, only in memory, the newest 200. It ends after 15 minutes; the Artifacts tab renews it while the page is open.
+- **No other website can show it or read it** (`frame-ancestors 'self'`, and `Access-Control-Allow-Origin: null`). To the browser a page in its own origin is another website too, and Chrome does not tell the server which it was. So a page with an `<iframe>` of a file beside it shows that frame empty.
+- **The key reaches the folder of the page and what is below**, not what is above (`internal/files/page.go`). Scripts choose the names, and the page may send what it reads to the web. So no link leads out, only the types in `PageTypes` open, and names that start with a dot, keys and files with sign-in data stay closed.
+- **Among the data of other programs a page gets its parts, but no data**: css, scripts, pictures, video, sound and fonts load; json, text, csv and other pages do not. That holds in a home folder and above, below a name that starts with a dot, and in `Library`, `AppData` and `snap` of the home folder. Browsers and other tools keep keys there under names no list can hold.
 - Addresses such as `/assets/app.js`, which built sites have, are made relative to the folder. Only those in the HTML; a script that builds one gets nothing.
 - `localStorage` and cookies do not exist in such an origin. Pages that need them show an error.
 - When the page is gone, or the server is older, its text runs in the [locked frame](./artifacts.md#preview-source--preview-and-its-security-model) of code blocks, without the files beside it.
@@ -82,8 +84,8 @@ know these paths; the chat then stays as it was.
 
 The piremotecontrol website applies the same rules from `contract.json` (`filePaths`,
 `fileResponseHeaders`, `fileResponseTypes`, `pagePolicy`, `pageTypes`) and has its own
-`/api/page-preview` and `/page/`. Its key is sealed, ends with the session that opened the
-page, and works only inside a frame, so that nobody can publish pages there.
+`/api/page-preview` and `/page/`. Its key is sealed and lasts an hour at most. It works only
+while the browser that opened the page has the website open at that machine.
 
 ---
 

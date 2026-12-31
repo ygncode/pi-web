@@ -3,7 +3,6 @@ package server
 import (
 	"crypto/rand"
 	"encoding/json"
-	"maps"
 	"net/http"
 	"net/url"
 	"path"
@@ -17,20 +16,20 @@ import (
 
 const (
 	pagePreviewPath = "/page/"
-	pagePreviewTime = 12 * time.Hour
+	// The Artifacts tab renews it while the page is open, see renew.
+	pagePreviewTime = 15 * time.Minute
 	maxPagePreviews = 200
 )
 
 // pagePreviewPolicy gives a page an origin of its own, in the frame and in a tab: its
-// scripts run and load what they want, but have no part in pi-web.
-const pagePreviewPolicy = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+// scripts run and load what they want, but have no part in pi-web. No other website can
+// show it. A page in its own origin counts as another one, so it cannot frame a second.
+const pagePreviewPolicy = "frame-ancestors 'self'; sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
 
 // PagePreview returns the policy of such pages and the types of their files by
 // extension, for the piremotecontrol website, which serves them the same way.
 func PagePreview() (policy string, types map[string]string) {
-	types = files.MediaTypesByExtension()
-	maps.Copy(types, pageTypes)
-	return pagePreviewPolicy, types
+	return pagePreviewPolicy, files.PageTypes()
 }
 
 // pagePreview is an HTML file whose folder can be read with the key in its address.
@@ -42,6 +41,19 @@ type pagePreview struct {
 type pagePreviews struct {
 	mu   sync.Mutex
 	list []pagePreview // the oldest first
+}
+
+// renew gives an open preview more time. False when it has ended.
+func (p *pagePreviews) renew(key string, now time.Time) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i, preview := range p.list {
+		if preview.key == key && now.Before(preview.ends) {
+			p.list[i].ends = now.Add(pagePreviewTime)
+			return true
+		}
+	}
+	return false
 }
 
 func (p *pagePreviews) add(preview pagePreview) string {
@@ -76,10 +88,19 @@ func (s *Server) handleOpenPagePreview(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	var body struct{ Machine, ID, Path string }
+	var body struct{ Machine, ID, Path, Renew string }
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&body); err != nil ||
 		body.Machine != "" && !machines.ValidID(body.Machine) {
 		writeJSONError(w, http.StatusBadRequest, "invalid page")
+		return
+	}
+	if body.Renew != "" {
+		key, _, _ := strings.Cut(strings.TrimPrefix(body.Renew, pagePreviewPath), "/")
+		if !s.pagePreviews.renew(key, time.Now()) {
+			writeJSONError(w, http.StatusNotFound, "page unavailable")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"url": body.Renew})
 		return
 	}
 	preview := pagePreview{machine: body.Machine, session: body.ID, page: body.Path, ends: time.Now().Add(pagePreviewTime)}
@@ -106,9 +127,10 @@ func (s *Server) handlePagePreview(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "This preview is closed. Open it again in pi-web.", http.StatusNotFound)
 		return
 	}
-	// Fonts, modules and fetch() of an origin of its own need this. No cookie is read here.
-	header.Set("Access-Control-Allow-Origin", "*")
-	s.servePageFile(&pageWriter{ResponseWriter: w, mediaType: pageType(rel)}, r, preview, r.Method, rel)
+	// Fonts, modules and fetch() of an origin of its own need this. Other websites have a
+	// name for their origin, so their scripts cannot read an answer.
+	header.Set("Access-Control-Allow-Origin", "null")
+	s.servePageFile(&pageWriter{ResponseWriter: w, mediaType: files.PageType(rel)}, r, preview, r.Method, rel)
 }
 
 // servePageFile asks the machine of the session for a file, as its page would.

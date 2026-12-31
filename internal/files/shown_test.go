@@ -104,43 +104,16 @@ func TestDescribeShown(t *testing.T) {
 	}
 }
 
-func TestOpenPageFile(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
-	folder := t.TempDir()
-	site := filepath.Join(folder, "site")
-	page := writeShown(t, filepath.Join(site, "index.html"), "page")
-	writeShown(t, filepath.Join(site, "js", "app.js"), "app")
-	writeShown(t, filepath.Join(site, ".git", "config"), "SECRET")
-	writeShown(t, filepath.Join(site, ".bash_history"), "SECRET")
-	writeShown(t, filepath.Join(site, "secrets", "a.json"), "SECRET")
-	outside := writeShown(t, filepath.Join(folder, "outside.json"), "SECRET")
-	for link, target := range map[string]string{
-		"out.json": outside, "history.txt": filepath.Join(site, ".bash_history"), "up": folder,
+// The chat looks at any name in an answer, so none may lead to another computer.
+func TestOnWindowsDrive(t *testing.T) {
+	for name, want := range map[string]bool{
+		`C:\shots\a.png`: true, `d:\a.png`: true,
+		`\\host\share\a.png`: false, `\??\UNC\host\share\a.png`: false, `\\?\UNC\host\share\a.png`: false,
+		`\\.\UNC\host\share\a.png`: false, `\\?\C:\a.png`: false, `\a.png`: false, `C:a.png`: false, `C:\\host\share\a.png`: false,
+		`//host/share/a.png`: false, `C:/a.png`: false, `C:\:a.png`: false, ``: false,
 	} {
-		if err := os.Symlink(target, filepath.Join(site, link)); err != nil {
-			t.Skipf("symlink unavailable: %v", err)
+		if got := onWindowsDrive(name); got != want {
+			t.Errorf("%s: %v", name, got)
 		}
-	}
-	for rel, want := range map[string]string{
-		"": "page", "index.html": "page", "js/app.js": "app", "js/../js/app.js": "app",
-		"../outside.json": "", "js/../../outside.json": "", outside: "", "out.json": "", "up/outside.json": "",
-		".git/config": "", ".bash_history": "", "history.txt": "", "secrets/a.json": "", "js": "", "gone.js": "",
-	} {
-		t.Run(rel, func(t *testing.T) {
-			file, _, err := OpenPageFile("", page, rel)
-			if err != nil {
-				if want != "" {
-					t.Fatal(err)
-				}
-				return
-			}
-			defer file.Close()
-			if got, _ := io.ReadAll(file); string(got) != want || want == "" {
-				t.Fatalf("got %q, want %q", got, want)
-			}
-		})
-	}
-	if _, _, err := OpenPageFile("", filepath.Join(site, "js", "app.js"), "app.js"); !errors.Is(err, ErrNotShown) {
-		t.Fatalf("a script is no page: %v", err)
 	}
 }

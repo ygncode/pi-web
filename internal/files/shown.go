@@ -10,8 +10,8 @@ import (
 	"io/fs"
 	"maps"
 	"os"
-	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -117,12 +117,18 @@ func shownPath(cwd, name string) (string, error) {
 		name = filepath.Join(cwd, name)
 	}
 	name = filepath.Clean(name)
-	// Windows signs in to the computer that such a path names, only to look.
-	if runtime.GOOS == "windows" && strings.HasPrefix(name, `\\`) {
+	if runtime.GOOS == "windows" && !onWindowsDrive(name) {
 		return "", fs.ErrNotExist
 	}
 	return name, nil
 }
+
+// onWindowsDrive takes only C:\folder\file. There are many ways to write a path to another
+// computer, such as \\host\share and \??\UNC\host\share, and Windows signs in to it only to
+// look. The chat looks at any name in an answer.
+func onWindowsDrive(name string) bool { return windowsDrive.MatchString(name) }
+
+var windowsDrive = regexp.MustCompile(`^[A-Za-z]:\\[^\\/:]`)
 
 // OpenShown opens a picture, video, sound, HTML, SVG or Markdown file anywhere on this
 // computer. pi can read all of them already. Files with sign-in data stay closed.
@@ -230,67 +236,4 @@ func DescribeShown(cwd, name string) ShownInfo {
 		}
 	}
 	return described
-}
-
-// OpenPageFile opens what an HTML page loads from its own folder and below. An empty
-// rel is the page itself. The page's scripts choose rel, so names that start with a dot
-// and files with sign-in data stay closed, and no link leads out of the folder.
-func OpenPageFile(cwd, page, rel string) (*os.File, os.FileInfo, error) {
-	full, err := shownPath(cwd, page)
-	if err != nil {
-		return nil, nil, err
-	}
-	if shownTypes[strings.ToLower(filepath.Ext(full))].kind != "html" {
-		return nil, nil, ErrNotShown
-	}
-	if rel == "" {
-		shown, err := OpenShown(cwd, page)
-		return shown.File, shown.Info, err
-	}
-	name, err := filepath.Localize(path.Clean(rel))
-	if err != nil {
-		return nil, nil, fs.ErrNotExist
-	}
-	for _, part := range strings.Split(filepath.ToSlash(name), "/") {
-		if strings.HasPrefix(part, ".") {
-			return nil, nil, ErrSensitive
-		}
-	}
-	folder := filepath.Dir(full)
-	root, err := os.OpenRoot(folder)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer root.Close()
-	file, info, err := openRegular(name, root.Stat, func() (*os.File, error) {
-		return root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
-	})
-	if err != nil {
-		return nil, nil, err
-	}
-	asset := filepath.Join(folder, name)
-	resolved, err := filepath.EvalSymlinks(asset)
-	if err == nil && (SensitivePath(filepath.ToSlash(asset)) || SensitivePath(filepath.ToSlash(resolved)) ||
-		hidesBelow(folder, resolved) || ownfiles.Private(resolved, info)) {
-		err = ErrSensitive
-	}
-	if err != nil {
-		file.Close()
-		return nil, nil, err
-	}
-	return file, info, nil
-}
-
-// hidesBelow reports whether a link in folder leads to something with a dot name in it.
-func hidesBelow(folder, resolved string) bool {
-	if real, err := filepath.EvalSymlinks(folder); err == nil {
-		folder = real
-	}
-	rel, err := filepath.Rel(folder, resolved)
-	if err != nil {
-		return true
-	}
-	return slices.ContainsFunc(strings.Split(filepath.ToSlash(rel), "/"), func(part string) bool {
-		return strings.HasPrefix(part, ".")
-	})
 }

@@ -119,6 +119,31 @@ test("a page pi made runs with the files beside it, in an origin of its own", as
   await expect(frame.locator("li")).toHaveText(["module", "data", "no parent", "no cookie", "no api"]);
   await expect(frame.locator("h1")).toHaveCSS("color", "rgb(1, 2, 3)");
   await expect.poll(() => frame.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
+
+  // Another website that learned the address cannot show the page or read it.
+  const address = new URL((await page.locator("iframe.artifact-preview").getAttribute("src"))!, page.url()).href;
+  const website = createServer((_, response) =>
+    response.writeHead(200, { "content-type": "text/html" }).end(
+      `<iframe src="${address}"></iframe><p></p><script>
+        fetch(${JSON.stringify(address)}).then((r) => r.text()).then(() => 'read', () => 'refused').then((t) => (document.querySelector('p').textContent = t));
+      </script>`,
+    ),
+  ).listen(0, "127.0.0.1");
+  await new Promise((resolve) => website.once("listening", resolve));
+  const other = await page.context().newPage();
+  const loaded: string[] = [];
+  other.on("request", (request) => loaded.push(request.url()));
+  try {
+    await other.goto(`http://127.0.0.1:${(website.address() as AddressInfo).port}/`);
+    await expect(other.locator("p")).toHaveText("refused");
+    // A page that shows loads its script. Time for that, if it could.
+    await other.waitForTimeout(500);
+    expect(loaded.filter((url) => url.includes("part.js"))).toEqual([]);
+  } finally {
+    await other.close();
+    website.close();
+  }
+
   await page.locator('[data-action="toggle-preview"]').click();
   await expect(page.locator(".artifact-source")).toContainText("<h1>Report</h1>");
 

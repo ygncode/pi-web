@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/files"
 )
@@ -186,7 +187,7 @@ func TestPagePreview(t *testing.T) {
 		t.Fatalf("%d %q", res.StatusCode, body)
 	}
 	policy := res.Header.Get("Content-Security-Policy")
-	if !strings.HasPrefix(policy, "sandbox allow-scripts ") || strings.Contains(policy, "allow-same-origin") || strings.Contains(policy, "allow-top-navigation") {
+	if !strings.HasPrefix(policy, "frame-ancestors 'self'; sandbox allow-scripts ") || strings.Contains(policy, "allow-same-origin") || strings.Contains(policy, "allow-top-navigation") {
 		t.Fatalf("policy = %q", policy)
 	}
 	for name, want := range map[string]struct {
@@ -203,9 +204,26 @@ func TestPagePreview(t *testing.T) {
 		if res.StatusCode != want.status || strings.Contains(body, "SECRET") || want.body != "" && body != want.body {
 			t.Errorf("%s: %d %q %v", name, res.StatusCode, body, res.Header)
 		}
-		if want.status == 200 && (res.Header.Get("Content-Type") != want.mediaType || res.Header.Get("Access-Control-Allow-Origin") != "*") {
+		if want.status == 200 && (res.Header.Get("Content-Type") != want.mediaType || res.Header.Get("Access-Control-Allow-Origin") != "null") {
 			t.Errorf("%s: %v", name, res.Header)
 		}
+	}
+	// Without the Artifacts tab, which renews it, the preview ends soon.
+	key := strings.Split(address, "/")[2]
+	renew := func() int {
+		res, _ := do(t, browserRequest(t, t.Context(), http.MethodPost, srv.URL+"/api/page-preview", strings.NewReader(`{"renew":"`+address+`"}`)))
+		return res.StatusCode
+	}
+	now := time.Now()
+	if renew() != http.StatusOK || !s.pagePreviews.renew(key, now.Add(14*time.Minute)) || !s.pagePreviews.renew(key, now.Add(28*time.Minute)) {
+		t.Error("an open preview ended")
+	}
+	if _, open := s.pagePreviews.find(key, now.Add(44*time.Minute)); open {
+		t.Error("a preview nobody renewed is still open")
+	}
+	s.pagePreviews.list[0].ends = now
+	if res, _ := getPage(t, srv, address); renew() != http.StatusNotFound || res.StatusCode != http.StatusNotFound {
+		t.Errorf("an ended preview came back: %d", res.StatusCode)
 	}
 	for _, unknown := range []string{"/page/", "/page/x/a.html", base} {
 		if res, _ := getPage(t, srv, unknown); res.StatusCode != http.StatusNotFound {

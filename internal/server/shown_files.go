@@ -8,7 +8,6 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -125,7 +124,7 @@ func writeShownFileError(w http.ResponseWriter, err error) bool {
 	switch {
 	case err == nil:
 		return false
-	case errors.Is(err, files.ErrNotShown):
+	case errors.Is(err, files.ErrNotShown), errors.Is(err, files.ErrPageType):
 		writeJSONError(w, http.StatusUnsupportedMediaType, "this kind of file is not shown")
 	case errors.Is(err, files.ErrSensitive):
 		writeJSONError(w, http.StatusForbidden, "files with sign-in data are not shown")
@@ -174,26 +173,4 @@ func limitRange(value string, size int64) string {
 		end = start + maxRangeBytes - 1
 	}
 	return fmt.Sprintf("bytes=%d-%d", start, end)
-}
-
-// pageTypes are the types of what an HTML page loads. Anything else is a download.
-var pageTypes = map[string]string{
-	".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8",
-	".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
-	".json": "application/json", ".map": "application/json", ".geojson": "application/json",
-	".wasm": "application/wasm", ".xml": "application/xml", ".svg": "image/svg+xml", ".pdf": "application/pdf",
-	".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".tsv": "text/tab-separated-values; charset=utf-8", ".vtt": "text/vtt; charset=utf-8",
-	".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf",
-	".webmanifest": "application/manifest+json",
-}
-
-func pageType(name string) string {
-	ext := strings.ToLower(filepath.Ext(name))
-	if known := pageTypes[ext]; known != "" {
-		return known
-	}
-	if known := files.MediaType(ext); known != "" {
-		return known
-	}
-	return "application/octet-stream"
 }
