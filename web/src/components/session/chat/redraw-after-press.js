@@ -18,12 +18,16 @@ export function createRedrawAfterPress(list, { documentImpl = document } = {}) {
     waiting = null;
     draw?.();
   }
-  const onPress = () => {
+  const onPress = ({ button, ctrlKey }) => {
+    // These open the system's menu, and the page may never hear of their release.
+    if (button !== 0 || ctrlKey) return;
     clearTimeout(timer);
     isPressed = true;
   };
   const onRelease = () => {
-    if (isPressed) timer = setTimeout(end, CLICK_WAIT_MS);
+    if (!isPressed) return;
+    clearTimeout(timer);
+    timer = setTimeout(end, CLICK_WAIT_MS);
   };
   // Listeners of the list itself come first, so the choice is made by then.
   const onEnd = () => {
@@ -33,6 +37,9 @@ export function createRedrawAfterPress(list, { documentImpl = document } = {}) {
   list.addEventListener('click', onEnd);
   documentImpl.addEventListener('pointerup', onRelease);
   documentImpl.addEventListener('pointercancel', onEnd);
+  // No release may follow: a long press opened a menu, or another window came to the front.
+  documentImpl.addEventListener('contextmenu', onEnd);
+  documentImpl.defaultView?.addEventListener('blur', onEnd);
 
   return {
     redraw(draw) {
@@ -44,6 +51,8 @@ export function createRedrawAfterPress(list, { documentImpl = document } = {}) {
       waiting = null;
       documentImpl.removeEventListener('pointerup', onRelease);
       documentImpl.removeEventListener('pointercancel', onEnd);
+      documentImpl.removeEventListener('contextmenu', onEnd);
+      documentImpl.defaultView?.removeEventListener('blur', onEnd);
     },
   };
 }

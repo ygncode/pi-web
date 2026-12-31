@@ -3,7 +3,9 @@ import { createRedrawAfterPress } from './redraw-after-press.js';
 
 describe('createRedrawAfterPress', () => {
   let list, redrawAfterPress, draw;
-  const fire = (target, type) => target.dispatchEvent(new Event(type, { bubbles: true }));
+  // jsdom has no PointerEvent.
+  const fire = (target, type, init) =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }));
   beforeEach(() => {
     vi.useFakeTimers();
     list = document.createElement('div');
@@ -48,6 +50,37 @@ describe('createRedrawAfterPress', () => {
     fire(list, 'pointerdown');
     redrawAfterPress.redraw(draw);
     fire(document, 'pointercancel');
+    expect(draw).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['another button', { button: 2 }],
+    ['ctrl, the menu on a Mac', { ctrlKey: true }],
+  ])('does not wait for a press with %s', (_, init) => {
+    fire(list, 'pointerdown', init);
+    redrawAfterPress.redraw(draw);
+    expect(draw).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['a menu opens', () => fire(list, 'contextmenu')],
+    ['the window loses the focus', () => window.dispatchEvent(new Event('blur'))],
+  ])('draws when %s during a press', (_, happen) => {
+    fire(list, 'pointerdown');
+    redrawAfterPress.redraw(draw);
+    happen();
+    expect(draw).toHaveBeenCalledOnce();
+  });
+
+  it('does not end a new press with the timer of an older release', () => {
+    fire(list, 'pointerdown');
+    fire(document, 'pointerup');
+    fire(document, 'pointerup'); // a second finger
+    fire(list, 'pointerdown');
+    redrawAfterPress.redraw(draw);
+    vi.runAllTimers();
+    expect(draw).not.toHaveBeenCalled();
+    fire(list, 'click');
     expect(draw).toHaveBeenCalledOnce();
   });
 
