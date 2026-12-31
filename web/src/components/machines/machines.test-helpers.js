@@ -28,6 +28,7 @@ export function resetMachines() {
     namesNotice: false,
     liveTime: null,
     isOverLimit: false,
+    liveTimeRead: '',
     displayNotice: null,
     deletion: null,
     loaded: false,

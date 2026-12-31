@@ -1,13 +1,13 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import AboutSettings from '../components/settings/AboutSettings.svelte';
   import AccountSettings from '../components/settings/AccountSettings.svelte';
   import AppearanceSettings from '../components/settings/AppearanceSettings.svelte';
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
+  import WebsiteNotices from '../components/machines/WebsiteNotices.svelte';
   import MachineNeeded from '../components/machines/MachineNeeded.svelte';
-  import MachineNamesNotice from '../components/machines/MachineNamesNotice.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
   import ServiceMachines from '../components/machines/ServiceMachines.svelte';
   import { isServiceMode } from '../shared/line-events.js';
@@ -27,6 +27,7 @@
     lacksMachine,
     machineEntries,
     machineStartUrl,
+    viewedMachineName,
   } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
@@ -35,10 +36,15 @@
   import { pageUrl, routePath } from '../shared/machine.js';
   import { viewMachine } from '../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
-  import { loadSettings, persistSetting } from '../settings/settings-support.js';
+  import { createConfirmedValues } from '../settings/confirmed-values.svelte.js';
+  import {
+    loadSettings,
+    persistSetting,
+    saveMachineSetting,
+  } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
-  import { readStoredSettings } from '../shared/settings-store.js';
+  import { applySettingsFromServer, readStoredSettings } from '../shared/settings-store.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
   // The router builds this page again for another machine.
@@ -57,6 +63,7 @@
   let shortcutsLoad = $state('loading');
   let savedVisible = $state(false);
   let savedTimer = null;
+  let saving = $state(false);
 
   const sharedSections = [
     { id: 'appearance', labelKey: 'settings.appearance' },
@@ -193,7 +200,25 @@
     shortcutsLoad = 'loading';
     const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
     settings = { ...settings, ...loaded };
+    ownValues.load(settings);
     shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';
+  }
+
+  // What the page's own machine owns.
+  const ownValues = createConfirmedValues((key, value) => saveMachineSetting(key, value, ownId), {
+    machineName: () => viewedMachineName(ownId),
+    onSaved: flashSaved,
+    onConfirmed(key, value) {
+      settings = { ...settings, [key]: value };
+      applySettingsFromServer({ [key]: value }, { storage: localStorage, machineId: ownId });
+    },
+  });
+  ownValues.load(untrack(() => settings));
+
+  function showSaving(isSaving) {
+    saving = isSaving;
+    // An earlier "Saved" must not come back after a failure.
+    if (isSaving) savedVisible = false;
   }
 
   function saveSetting(key, value) {
@@ -243,7 +268,9 @@
           documentImpl: document,
           windowImpl: window,
         });
-        if (next) settings = { ...settings, ...next };
+        if (!next) return;
+        settings = { ...settings, ...next };
+        ownValues.load(settings);
       },
     });
     try {
@@ -304,8 +331,8 @@
       {/each}
     {/each}
   </nav>
-  {#if isServiceMode() && isMobile && !mobileShowingPane}
-    <MachineNamesNotice inPage />
+  {#if isServiceMode()}
+    <div class="website-notices"><WebsiteNotices /></div>
   {/if}
 
   <div class="settings-pane">
@@ -358,8 +385,8 @@
           <MachineSection
             section={activeSection}
             {machine}
-            {settings}
-            onSave={saveSetting}
+            {ownValues}
+            onSaving={showSaving}
             onSaved={flashSaved}
           />
         {/key}
@@ -371,7 +398,13 @@
     {/if}
   </div>
 
-  <div class="settings-saved-hint" class:visible={savedVisible} data-settings-saved>
-    {t('common.saved')}
-  </div>
+  {#if saving}
+    <div class="settings-saved-hint visible" role="status" data-settings-saving>
+      {t('schedules.saving')}
+    </div>
+  {:else}
+    <div class="settings-saved-hint" class:visible={savedVisible} data-settings-saved>
+      {t('common.saved')}
+    </div>
+  {/if}
 </div>
