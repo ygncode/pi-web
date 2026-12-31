@@ -1127,7 +1127,7 @@ export default {
   'signIn.email.newHere': 'New here? These steps also create your account.',
   'signIn.email.byInvitation': 'New accounts are by invitation for now.',
   'signIn.email.note':
-    'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
+    'Your sessions stay on your computers. What you see passes through this site, but we do not store any session.',
   'signIn.email.privacy': 'Privacy details',
   'signIn.email.failed': 'That did not work. Try again.',
   'signIn.email.offline': 'Could not connect. Try again.',

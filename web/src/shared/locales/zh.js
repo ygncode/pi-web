@@ -1078,7 +1078,7 @@ export default {
   'signIn.email.newHere': '第一次使用？按同样的步骤操作即可创建账户。',
   'signIn.email.byInvitation': '目前仅限受邀用户创建新账户。',
   'signIn.email.note':
-    '你的会话保留在你自己的电脑上。你看到的内容会经过本网站，本网站有能力读取这些内容，但不会存储。',
+    '你的会话始终保留在你的电脑上。你看到的内容会经由本网站传输，但我们不会存储任何会话。',
   'signIn.email.privacy': '隐私详情',
   'signIn.email.failed': '操作未成功，请重试。',
   'signIn.email.offline': '无法连接，请重试。',

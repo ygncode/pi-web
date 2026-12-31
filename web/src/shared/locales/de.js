@@ -1167,7 +1167,7 @@ export default {
   'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
   'signIn.email.byInvitation': 'Neue Konten gibt es vorerst nur auf Einladung.',
   'signIn.email.note':
-    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
+    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, wird über diese Website übertragen, aber wir speichern keine Sitzungen.',
   'signIn.email.privacy': 'Details zum Datenschutz',
   'signIn.email.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
   'signIn.email.offline': 'Verbindung fehlgeschlagen. Versuche es erneut.',
