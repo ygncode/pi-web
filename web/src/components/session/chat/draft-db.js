@@ -259,6 +259,21 @@ export function readDraft(key) {
   }).catch(() => undefined);
 }
 
+// For a write that is repeated after a newer one of the same draft was made. The newer one
+// must not be undone, but it may still fail, and the text may be under no other key: this
+// write can delete the one it came from. So the newer text is put here too. Only when it
+// is this write's turn is it known whether the newer one is done.
+function keepNewer(id, change, withImages, drafts, images) {
+  drafts.getKey(change.key).onsuccess = () => {
+    const newer = unfinished.get(id);
+    if (!newer) return;
+    // One that deletes the draft may move its text to another key, and is still to come.
+    const kept = newer.draft ? newer : change;
+    drafts.put(withoutCopies(kept.draft), change.key);
+    if (withImages && kept.images?.length) images.put(kept.images, change.key);
+  };
+}
+
 /**
  * Applies all `changes` or none. `{ key, draft, images }` saves, without `images`
  * it leaves the stored ones alone, and `{ key }` deletes. Starts at once when the
@@ -280,9 +295,10 @@ export async function writeDrafts(changes) {
     isRetry = true;
     let isComplete = true;
     for (const [index, change] of changes.entries()) {
-      // A newer write of this draft was made meanwhile, and must not be undone.
-      if (isAgain && unfinished.get(underWay[index].id) !== underWay[index].newest) {
+      const { id, newest } = underWay[index];
+      if (isAgain && unfinished.get(id) !== newest) {
         isComplete = false;
+        if (change.draft) keepNewer(id, change, withImages, drafts, images);
         continue;
       }
       if (!change.draft) {
@@ -296,7 +312,7 @@ export async function writeDrafts(changes) {
       else images.delete(change.key);
     }
     done(isComplete);
-    transaction.commit?.();
+    if (isComplete) transaction.commit?.();
   };
   let isStored = false;
   try {
