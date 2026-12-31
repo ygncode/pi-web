@@ -719,6 +719,7 @@ describe('commands', () => {
     status = 202,
     running = false,
     isMessageDraft = false,
+    isOffline = false,
     getWorkerStatus,
     runBash = vi.fn(() => Promise.resolve(new Response(JSON.stringify(response), { status }))),
   }) {
@@ -742,6 +743,8 @@ describe('commands', () => {
       sessionId: 's1',
       isRunning: () => running,
       isMessageDraft: () => isMessageDraft,
+      isOffline: () => isOffline,
+      machineName: () => 'studio',
       queueDraft,
       returnDraft,
       notify,
@@ -750,6 +753,21 @@ describe('commands', () => {
     });
     return { submission, textarea, runBash, sendChat, queueDraft, returnDraft, notify, started };
   }
+
+  it.each([
+    ['a message', { typed: 'hello' }],
+    ['a message during a run', { typed: 'hello', running: true }],
+    ['a command', { typed: '!ls' }],
+  ])('keeps %s in the box while the machine is offline', async (_, options) => {
+    const s = setup({ ...options, isOffline: true });
+    await s.submission.submitDraft();
+    expect(s.textarea.value).toBe(options.typed);
+    expect(s.notify).toHaveBeenCalledWith('Not sent: studio is offline. Your text is still here.');
+    for (const request of [s.sendChat, s.runBash, s.queueDraft])
+      expect(request).not.toHaveBeenCalled();
+    expect(await s.submission.sendChatMessage('an answer', [])).toBe(false);
+    expect(s.sendChat).not.toHaveBeenCalled();
+  });
 
   it.each([false, true])(
     'runs at once and is never queued (response running: %s)',

@@ -27,6 +27,8 @@ export function setupChatSubmission({
   updateSendEnabled = () => {},
   isRunning = () => false,
   isExternalRun = () => false,
+  isOffline = () => false,
+  machineName = () => '',
   isCompacting = () => false,
   isCommandRunning = () => false,
   isMessageDraft = () => false,
@@ -131,6 +133,12 @@ export function setupChatSubmission({
     });
   }
 
+  function isRefusedOffline() {
+    if (!isOffline()) return false;
+    notify(t('composer.machineOffline', { name: machineName() }));
+    return true;
+  }
+
   // Every send from this page goes through here: the composer, "send now" on
   // a queued row, and question answers.
   // `onNoAnswer` is called when nobody can tell whether it reached the server.
@@ -143,6 +151,7 @@ export function setupChatSubmission({
       setStatus('message or image required', 'error');
       return false;
     }
+    if (isRefusedOffline()) return false;
     // "/compact [instructions]" compacts. It is never sent as a message: pi
     // would hand the text to the model. No pending bubble either.
     const compactCommand = parseCompactCommand(message);
@@ -306,6 +315,7 @@ export function setupChatSubmission({
   // A command runs at once, also beside a response, as in pi's terminal. Only here:
   // a queued message or an answer that starts with "!" stays a message.
   async function submitDraft({ steer = false, asMessage = false } = {}) {
+    if (isRefusedOffline()) return;
     const typed = textarea.value.trim();
     const filesToSend = attachments.files().slice();
     const textAttachmentsToSend = attachments.textAttachments().slice();

@@ -255,7 +255,7 @@ func terminalCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout
 		return 1
 	}
 	if err := allowTerminal(ConfigPath(found[0]), words[0] == "on"); err != nil {
-		fmt.Fprintf(stderr, "Nothing was changed: %v\n", err)
+		fmt.Fprintf(stderr, "Could not turn the website terminal %s: %v\n", words[0], err)
 		return 1
 	}
 	if words[0] == "on" {

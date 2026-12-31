@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -44,26 +45,47 @@ func terminalOffPath(configPath string) string {
 	return filepath.Join(filepath.Dir(configPath), "remote-terminal-off")
 }
 
+func terminalRevisionPath(configPath string) string {
+	return filepath.Join(filepath.Dir(configPath), "remote-terminal-revision")
+}
+
 // TerminalAllowed is true unless the user turned the terminal off, or that
 // cannot be told.
 func TerminalAllowed(configPath string) bool {
-	_, err := os.Lstat(terminalOffPath(configPath))
-	return errors.Is(err, os.ErrNotExist)
+	allowed, _ := terminalPreference(configPath)
+	return allowed
 }
 
-// allowTerminal saves the choice of the user.
+func terminalPreference(configPath string) (allowed bool, revision string) {
+	if _, err := os.Lstat(terminalOffPath(configPath)); !errors.Is(err, os.ErrNotExist) {
+		return false, ""
+	}
+	data, err := os.ReadFile(terminalRevisionPath(configPath))
+	if errors.Is(err, os.ErrNotExist) {
+		return true, "" // No off/on cycle since support for revisions was added.
+	}
+	if err != nil {
+		return false, ""
+	}
+	sum := sha256.Sum256(data)
+	return true, hex.EncodeToString(sum[:])
+}
+
+// allowTerminal saves the choice of the user. Re-enabling moves the off marker
+// rather than deleting it: a restart still knows which shells were revoked.
 func allowTerminal(configPath string, allowed bool) error {
 	path := terminalOffPath(configPath)
 	if allowed {
-		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		revision := terminalRevisionPath(configPath)
+		if err := os.Rename(path, revision); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
+		}
+		if !TerminalAllowed(configPath) {
+			return fmt.Errorf("the terminal is still off; check %s and %s", path, revision)
 		}
 		return nil
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	return os.WriteFile(path, []byte("Terminals through the website are off. To allow them: pi-web remote terminal on\n"), 0o600)
+	return replacePrivateFile(path, []byte("Terminals through the website are off. To allow them: pi-web remote terminal on\nRevision: "+rand.Text()+"\n"))
 }
 
 // LoadConfig reads remote.json. A missing file is os.ErrNotExist. As ssh does
@@ -100,14 +122,18 @@ func SaveConfig(path string, config Config) error {
 	if err := config.check(); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
 	data, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".remote-*.json")
+	return replacePrivateFile(path, append(data, '\n'))
+}
+
+func replacePrivateFile(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".remote-*")
 	if err != nil {
 		return err
 	}
@@ -116,7 +142,7 @@ func SaveConfig(path string, config Config) error {
 		tmp.Close()
 		return err
 	}
-	if _, err := tmp.Write(append(data, '\n')); err != nil {
+	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
 		return err
 	}
@@ -198,17 +224,17 @@ func (c Config) lineURL() string {
 // and files saved shortly after each other can have the same time.
 // It also changes with the choice about terminals.
 func configStamp(path string) string {
-	stamp, _ := readStamp(path)
+	stamp, _, _ := readStamp(path)
 	return stamp
 }
 
-// readStamp also returns the choice about terminals that is part of the stamp.
-func readStamp(path string) (stamp string, terminalAllowed bool) {
-	terminalAllowed = TerminalAllowed(path)
+// readStamp also returns the terminal preference that is part of the stamp.
+func readStamp(path string) (stamp string, terminalAllowed bool, terminalRevision string) {
+	terminalAllowed, terminalRevision = terminalPreference(path)
 	info, err := os.Stat(path)
 	if err != nil {
-		return "", terminalAllowed
+		return "", terminalAllowed, terminalRevision
 	}
 	content, err := os.ReadFile(path)
-	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), terminalAllowed), terminalAllowed
+	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), terminalAllowed, terminalRevision), terminalAllowed, terminalRevision
 }

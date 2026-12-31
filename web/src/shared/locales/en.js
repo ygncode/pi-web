@@ -688,6 +688,7 @@ export default {
   'composer.pathCopied': 'Path copied',
   'composer.stopNoAnswer':
     'No answer to Stop yet. It may still arrive. Closing other pi-web tabs can help.',
+  'composer.machineOffline': 'Not sent: {name} is offline. Your text is still here.',
   'composer.draftWasBeingSent':
     'The connection was lost while sending this message. Check that it did not arrive before you send it again.',
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
@@ -1497,6 +1498,8 @@ export default {
     'Add your own color themes, written in CSS. They belong to your account.',
   'service.signedOut':
     'Not sent: you are signed out here. Your text is still here. Reload the page to sign in.',
+  'service.offlineMessage': 'Check that it is on, connected to the internet and running pi-web.',
+  'service.unknownMessage': 'It may have been removed from your account.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
@@ -1546,6 +1549,7 @@ export default {
   'machines.unknownMessage': 'It may have been removed from this pi-web.',
   'machines.retry': 'Try again',
   'machines.backToThis': 'Back to this machine',
+  'machines.openOther': 'Open {name}',
   'machines.openSettings': 'Open machine settings',
   'machines.updates': 'Updates',
   'machines.updatesHint': 'Install the latest pi-web on your machines from here.',

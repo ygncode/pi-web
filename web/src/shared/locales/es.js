@@ -704,6 +704,7 @@ export default {
   'composer.pathCopied': 'Ruta copiada',
   'composer.stopNoAnswer':
     'Aún no hay respuesta a Detener. Todavía puede llegar. Cerrar otras pestañas de pi-web puede ayudar.',
+  'composer.machineOffline': 'No enviado: {name} está sin conexión. Tu texto sigue aquí.',
   'composer.draftWasBeingSent':
     'Se perdió la conexión al enviar este mensaje. Comprueba que no haya llegado antes de volver a enviarlo.',
   'composer.draftImagesLost':
@@ -1539,6 +1540,9 @@ export default {
     'Añade tus propios temas de color, escritos en CSS. Pertenecen a tu cuenta.',
   'service.signedOut':
     'No enviado: tu sesión no está iniciada aquí. Tu texto sigue aquí. Recarga la página para iniciar sesión.',
+  'service.offlineMessage':
+    'Comprueba que esté encendida, conectada a internet y ejecutando pi-web.',
+  'service.unknownMessage': 'Es posible que se haya eliminado de tu cuenta.',
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
     'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
@@ -1589,6 +1593,7 @@ export default {
   'machines.unknownMessage': 'Es posible que se haya quitado de este pi-web.',
   'machines.retry': 'Reintentar',
   'machines.backToThis': 'Volver a esta máquina',
+  'machines.openOther': 'Abrir {name}',
   'machines.openSettings': 'Abrir ajustes de máquinas',
   'machines.updates': 'Actualizaciones',
   'machines.updatesHint': 'Instala desde aquí la última versión de pi-web en tus máquinas.',

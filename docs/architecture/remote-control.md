@@ -195,8 +195,12 @@ either of them.
 
 **The choice is a file of its own,** `remote-terminal-off` beside `remote.json`. It exists while
 the terminal is off, and holds after a restart, an update, a disconnect and connecting again.
-When it cannot be told whether it is there, the terminal is off. The running pi-web notices it
-as it notices a new key, and connects again.
+When the switch files cannot be read, the terminal stays off and `pi-web remote terminal on`
+reports an error. Turning it on moves the marker to `remote-terminal-revision` instead of
+deleting it. The keeper uses its revision
+along with the enrollment, so a shell revoked by off cannot return, even if both commands
+ran while pi-web was down. The running pi-web notices a change as it notices a new key,
+and connects again.
 
 **Off prevents accidents. It is no protection from somebody who has the account or controls
 the website:** chat runs commands as the same user, and one of them can turn it on again. Who
@@ -215,6 +219,7 @@ The commands that pi-web prints have its own path (`ownCommand`): its folder is 
 - Output goes only to a view. A view whose page confirmed nothing for 45 seconds ends. The shell stays.
 - All views together send 20 messages a second, with bursts. The rest waits in the terminal and leaves together.
 - The website's shells end when their browser signs out (`signed-out`) or its sign-in runs out, when the terminal is turned off, when this computer is disconnected or connected anew, also while there is no line, when its account is blocked, and after 10 minutes without a line. Those of this computer stay.
+- **A restart of pi-web** does not end them where [a keeper](terminal.md#terminals-of-the-website) holds them and the website says in `ready.terminals` which of the browsers that `hello.terminals` named are still signed in to this computer's account.
 
 ## The frontend in service mode
 

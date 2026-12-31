@@ -700,6 +700,7 @@ export default {
   'composer.pathCopied': 'Laluan disalin',
   'composer.stopNoAnswer':
     'Belum ada jawapan kepada Henti. Jawapan mungkin masih akan tiba. Menutup tab pi-web yang lain boleh membantu.',
+  'composer.machineOffline': 'Tidak dihantar: {name} di luar talian. Teks anda masih ada di sini.',
   'composer.draftWasBeingSent':
     'Sambungan terputus semasa menghantar mesej ini. Pastikan mesej ini belum sampai sebelum anda menghantarnya semula.',
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
@@ -1535,6 +1536,9 @@ export default {
     'Tambah tema warna anda sendiri, ditulis dalam CSS. Tema ini milik akaun anda.',
   'service.signedOut':
     'Tidak dihantar: anda telah log keluar di sini. Teks anda masih ada di sini. Muat semula halaman untuk log masuk.',
+  'service.offlineMessage':
+    'Pastikan ia dihidupkan, bersambung ke internet dan menjalankan pi-web.',
+  'service.unknownMessage': 'Ia mungkin telah dibuang daripada akaun anda.',
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
@@ -1585,6 +1589,7 @@ export default {
   'machines.unknownMessage': 'Ia mungkin telah dialih keluar daripada pi-web ini.',
   'machines.retry': 'Cuba lagi',
   'machines.backToThis': 'Kembali ke mesin ini',
+  'machines.openOther': 'Buka {name}',
   'machines.openSettings': 'Buka tetapan mesin',
   'machines.updates': 'Kemas kini',
   'machines.updatesHint': 'Pasang pi-web terkini pada mesin anda dari sini.',

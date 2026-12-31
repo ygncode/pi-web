@@ -2,42 +2,54 @@ package server
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"net/http"
 	"net/url"
+	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/terminal"
 )
 
+const terminalOffRevisionKey = "terminal.offRevision"
+
 // syncTerminalSetting is also called before each request, because another
 // process (the development server) can change the setting in the same database.
 func (s *Server) syncTerminalSetting() {
-	if s.terminals == nil {
+	if s.terminals == nil || s.db == nil {
 		return
 	}
 	var value string
-	err := s.db.QueryRow("SELECT value FROM settings WHERE key = ?", settingTerminalEnabled).Scan(&value)
-	if errors.Is(err, sql.ErrNoRows) {
-		value = settingDefaults[settingTerminalEnabled]
-	} else if err != nil {
+	var offRevision int64
+	err := s.db.QueryRow(`SELECT COALESCE((SELECT value FROM settings WHERE key = ?), ?),
+		COALESCE((SELECT value FROM settings WHERE key = ?), '0')`,
+		settingTerminalEnabled, settingDefaults[settingTerminalEnabled], terminalOffRevisionKey).Scan(&value, &offRevision)
+	if err != nil {
 		// Unlike getSetting, never assume the default: it is on, and somebody may
 		// have turned it off. The terminal stays as it was, which is off at first.
 		return
 	}
-	s.terminals.SetOn(value == "true")
+	s.terminals.SetOn(value == "true", offRevision)
 }
 
-// openTerminals is never nil: that would mean unknown, see machines.Process.
-func (s *Server) openTerminals() []string {
-	ids := []string{}
-	if s.terminals != nil {
-		for _, info := range s.terminals.List("") {
-			ids = append(ids, info.ID)
-		}
+// terminalsEndingWithPiWeb are those that a restart ends, see terminal.Keeper. It is never
+// nil: that would mean unknown, see machines.Process.
+func (s *Server) terminalsEndingWithPiWeb() []string {
+	if s.terminals == nil {
+		return []string{}
 	}
-	return ids
+	return s.terminals.EndingWithPiWeb()
+}
+
+// UseTerminalKeeper is for the one regular pi-web of this agent folder, before it serves.
+func (s *Server) UseTerminalKeeper(keeper *terminal.KeeperClient) error {
+	if s.terminals == nil {
+		return nil
+	}
+	s.terminals.UseKeeper(keeper)
+	// Somebody can have turned them off while no pi-web ran.
+	s.syncTerminalSetting()
+	return s.terminals.TakeBack()
 }
 
 func (s *Server) notifyTerminalsChanged() {
@@ -114,7 +126,7 @@ func (s *Server) handleTerminals(w http.ResponseWriter, r *http.Request) {
 		if resolveOrWriteError(w, err) {
 			return
 		}
-		info, err := s.terminals.Start(owner, cwd, body.Cols, body.Rows)
+		info, err := s.terminals.Start(r.Context(), owner, cwd, body.Cols, body.Rows)
 		if err != nil {
 			writeTerminalError(w, err)
 			return
@@ -172,6 +184,32 @@ func (s *Server) WebsiteTerminalOwners() []string {
 		return nil
 	}
 	return s.terminals.Owners()
+}
+
+// WebsiteConnects, ConfirmWebsite, WebsiteAnswered and NoteWebsiteSignIn are for the
+// website's terminals that survive a restart, see terminal/kept_website.go.
+func (s *Server) WebsiteConnects(enrollment string) {
+	if s.terminals != nil {
+		s.terminals.WebsiteConnects(enrollment)
+	}
+}
+
+func (s *Server) ConfirmWebsite(owners []string, hasAnswer bool) {
+	if s.terminals != nil {
+		s.terminals.ConfirmWebsite(owners, hasAnswer)
+	}
+}
+
+func (s *Server) WebsiteAnswered() {
+	if s.terminals != nil {
+		s.terminals.WebsiteAnswered()
+	}
+}
+
+func (s *Server) NoteWebsiteSignIn(owner string, until time.Time) {
+	if s.terminals != nil {
+		s.terminals.NoteWebsiteSignIn(owner, until)
+	}
 }
 
 // ServeWebsiteTerminal shows a terminal over the line until ctx ends.

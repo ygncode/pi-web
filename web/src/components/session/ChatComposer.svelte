@@ -9,7 +9,8 @@
 </script>
 
 <script>
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
+  import { isAtBottom, scrollToBottom } from '../../session/live/live-scroll.js';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
@@ -18,6 +19,7 @@
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
   import ChatSelectorPopups from './chat/ChatSelectorPopups.svelte';
@@ -39,6 +41,9 @@
     chatDisabledReason = '',
     cwd = '',
     modelLabel = '',
+    // The machine went away while this chat was open.
+    offline = false,
+    onRetry = () => {},
   } = $props();
 
   const machineId = viewMachine();
@@ -48,6 +53,12 @@
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
   const toolbar = new ChatToolbarState();
+  $effect.pre(() => {
+    toolbar.isOffline = offline;
+    // The notice must not cover the end of the chat.
+    if (!offline || !isAtBottom()) return;
+    void tick().then(() => scrollToBottom(false));
+  });
   // Reactive queue panel state — shared with chat-composer-runtime so its
   // steer/queue glue mutates the same items <QueuePanel> renders. The queued
   // items live on the server (chat_queue table); we hydrate on mount and
@@ -145,6 +156,7 @@
     hidden
     disabled={!chatAvailable}
   />
+  {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
   <QueuePanel store={queueStore} />
   <ExtensionStatusBar store={extensionStatusStore} />
   {#if toolbar.startError}

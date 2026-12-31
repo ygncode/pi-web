@@ -712,6 +712,7 @@ export default {
   'composer.pathCopied': 'Pfad kopiert',
   'composer.stopNoAnswer':
     'Noch keine Antwort auf „Stopp“. Sie kann noch eintreffen. Das Schließen anderer pi-web-Tabs kann helfen.',
+  'composer.machineOffline': 'Nicht gesendet: {name} ist offline. Ihr Text ist noch hier.',
   'composer.draftWasBeingSent':
     'Die Verbindung wurde beim Senden dieser Nachricht unterbrochen. Prüfen Sie, dass sie nicht angekommen ist, bevor Sie sie erneut senden.',
   'composer.draftImagesLost':
@@ -1556,6 +1557,9 @@ export default {
     'Füge eigene, in CSS geschriebene Farbthemen hinzu. Sie gehören zu deinem Konto.',
   'service.signedOut':
     'Nicht gesendet: Du bist hier abgemeldet. Dein Text ist noch da. Lade die Seite neu, um dich anzumelden.',
+  'service.offlineMessage':
+    'Prüfen Sie, ob das Gerät eingeschaltet und mit dem Internet verbunden ist und pi-web darauf läuft.',
+  'service.unknownMessage': 'Möglicherweise wurde das Gerät aus Ihrem Konto entfernt.',
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
     'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
@@ -1606,6 +1610,7 @@ export default {
   'machines.unknownMessage': 'Möglicherweise wurde er aus diesem pi-web entfernt.',
   'machines.retry': 'Erneut versuchen',
   'machines.backToThis': 'Zurück zu diesem Rechner',
+  'machines.openOther': '{name} öffnen',
   'machines.openSettings': 'Rechnereinstellungen öffnen',
   'machines.updates': 'Updates',
   'machines.updatesHint':

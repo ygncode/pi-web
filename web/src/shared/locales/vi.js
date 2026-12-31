@@ -695,6 +695,7 @@ export default {
   'composer.pathCopied': 'Đã sao chép đường dẫn',
   'composer.stopNoAnswer':
     'Chưa có phản hồi cho lệnh Dừng. Phản hồi vẫn có thể đến sau. Đóng các tab pi-web khác có thể giúp ích.',
+  'composer.machineOffline': 'Chưa gửi: {name} đang ngoại tuyến. Văn bản của bạn vẫn còn ở đây.',
   'composer.draftWasBeingSent':
     'Mất kết nối trong khi gửi tin nhắn này. Hãy kiểm tra chắc chắn rằng tin nhắn chưa đến nơi trước khi gửi lại.',
   'composer.draftImagesLost': 'Số hình ảnh không thể giữ lại: {count}. Hãy đính kèm lại.',
@@ -1519,6 +1520,9 @@ export default {
     'Thêm các chủ đề màu của riêng bạn, viết bằng CSS. Chúng thuộc về tài khoản của bạn.',
   'service.signedOut':
     'Chưa gửi: bạn đã bị đăng xuất tại đây. Văn bản của bạn vẫn còn ở đây. Hãy tải lại trang để đăng nhập.',
+  'service.offlineMessage':
+    'Hãy kiểm tra xem máy đã bật, có kết nối internet và đang chạy pi-web hay chưa.',
+  'service.unknownMessage': 'Có thể máy này đã bị xóa khỏi tài khoản của bạn.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
@@ -1569,6 +1573,7 @@ export default {
   'machines.unknownMessage': 'Máy có thể đã bị gỡ khỏi pi-web này.',
   'machines.retry': 'Thử lại',
   'machines.backToThis': 'Quay lại máy này',
+  'machines.openOther': 'Mở {name}',
   'machines.openSettings': 'Mở cài đặt máy',
   'machines.updates': 'Cập nhật',
   'machines.updatesHint': 'Cài đặt pi-web mới nhất trên các máy của bạn ngay từ đây.',

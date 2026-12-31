@@ -664,6 +664,7 @@ export default {
   'composer.pathCopied': '已复制路径',
   'composer.stopNoAnswer':
     '停止请求尚未得到响应，可能稍后才会送达。关闭其他 pi-web 标签页可能会有帮助。',
+  'composer.machineOffline': '未发送：{name} 已离线。您的文本仍保留在此处。',
   'composer.draftWasBeingSent': '发送此消息时连接已断开。再次发送前，请先确认该消息尚未送达。',
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
@@ -1428,6 +1429,8 @@ export default {
   'service.themeHint': '适用于您已登录的所有浏览器。',
   'service.userThemesHint': '添加您自己的颜色主题,使用 CSS 编写。这些主题属于您的账户。',
   'service.signedOut': '未发送:您在此处已退出登录。您的文本仍保留在这里。请重新加载页面以登录。',
+  'service.offlineMessage': '请检查它是否已开机、已连接到互联网并正在运行 pi-web。',
+  'service.unknownMessage': '它可能已从您的账户中移除。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
@@ -1476,6 +1479,7 @@ export default {
   'machines.unknownMessage': '它可能已从此 pi-web 中移除。',
   'machines.retry': '重试',
   'machines.backToThis': '返回本机',
+  'machines.openOther': '打开 {name}',
   'machines.openSettings': '打开机器设置',
   'machines.updates': '更新',
   'machines.updatesHint': '在这里为你的机器安装最新版 pi-web。',

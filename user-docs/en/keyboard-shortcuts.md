@@ -1,6 +1,19 @@
 # Keyboard shortcuts
 
-`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. In a session on a wide screen, they are also in the session menu (**⋯**) under **Keyboard shortcuts**. This page has all of them. They cannot be changed yet; that is [planned](roadmap.md).
+`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. In a session on a wide screen, they are also in the session menu (**⋯**) under **Keyboard shortcuts**. This page has all of them, with the keys they have at first.
+
+## Change a shortcut
+
+1. Open **Settings → Keyboard shortcuts**.
+2. Choose a shortcut and press the new keys on a keyboard. `Escape` cancels.
+
+The new keys work at once, in every browser that uses this pi-web. The button beside a changed shortcut brings its first keys back. **Reset all shortcuts** does that for all of them.
+
+- Most shortcuts need `Ctrl` or `⌘`, because they also work while you type. Scrolling, showing and hiding, and the Diff window take a single key.
+- If the keys are already in use, pi-web names the action that has them. To swap two shortcuts, give one of them other keys first.
+- You cannot use `Alt`, arrow or function keys, or keys such as those for copy, paste, undo, save, find, reload and zoom.
+- `g g`, `Enter`, `Escape` and the keys for [queued messages](#queued-messages) cannot be changed.
+- Some browsers keep keys such as `Ctrl+T` for themselves. If a shortcut does nothing, choose other keys.
 
 ## Page scrolling (vim-style)
 

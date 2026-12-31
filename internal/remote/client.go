@@ -51,6 +51,12 @@ type Machine interface {
 	EndWebsiteUpdateWait()
 	// WebsiteTerminalOwners lists the browsers that have terminals here.
 	WebsiteTerminalOwners() []string
+	// WebsiteConnects, ConfirmWebsite, WebsiteAnswered and NoteWebsiteSignIn are for the
+	// website's terminals that survive a restart, see terminal/kept_website.go.
+	WebsiteConnects(enrollment string)
+	ConfirmWebsite(owners []string, hasAnswer bool)
+	WebsiteAnswered()
+	NoteWebsiteSignIn(owner string, until time.Time)
 	// ServeWebsiteTerminal shows a terminal over conn until it or ctx ends.
 	ServeWebsiteTerminal(ctx context.Context, owner string, query url.Values, conn terminal.Conn) error
 }
@@ -117,13 +123,17 @@ func (c *Client) Run(ctx context.Context) {
 		}
 	})
 	defer grace.Stop()
-	last := ""
+	last, isStart := "", true
 	for ctx.Err() == nil {
-		stamp, terminalAllowed := readStamp(c.configPath)
-		if stamp != last {
+		stamp, terminalAllowed, terminalRevision := readStamp(c.configPath)
+		if stamp != last || isStart {
 			// Turned off, disconnected, or another website or account, also while
-			// there was no line: the shells of before must not go over to it.
-			c.machine.AllowWebsiteTerminals(false)
+			// there was no line: the shells of before must not go over to it. At the
+			// start WebsiteConnects looks whose they are.
+			if !isStart || !terminalAllowed {
+				c.machine.AllowWebsiteTerminals(false)
+			}
+			isStart = false
 			c.machine.EndWebsiteUpdateWait()
 			last = stamp
 		}
@@ -136,6 +146,11 @@ func (c *Client) Run(ctx context.Context) {
 			c.waitForConfig(ctx, stamp, 0)
 			continue
 		}
+		shellEnrollment := config.Enrollment()
+		if terminalRevision != "" {
+			shellEnrollment += ":" + terminalRevision
+		}
+		c.machine.WebsiteConnects(shellEnrollment)
 		started := time.Now()
 		result := c.connectOnce(ctx, config, stamp, terminalAllowed)
 		if ctx.Err() != nil {
@@ -192,10 +207,15 @@ func (c *Client) Run(ctx context.Context) {
 	}
 }
 
-func (c *Client) lineReady(terminal bool) {
+// lineReady: ready has whose terminals may go on, of those that hello named.
+func (c *Client) lineReady(ready frame, named []string, terminal bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.connected = true
+	if terminal {
+		signedIn := slices.DeleteFunc(slices.Clone(ready.Terminals), func(who string) bool { return !slices.Contains(named, who) })
+		c.machine.ConfirmWebsite(signedIn, ready.Terminals != nil)
+	}
 	c.machine.AllowWebsiteTerminals(terminal)
 }
 
@@ -306,16 +326,17 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	}
 	piReady := info.PiReady
 	terminalOn := terminalAllowed && c.machine.TerminalsOn()
+	named := c.machine.WebsiteTerminalOwners()
 	line.queue(frame{
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
-		Terminal: boolPtr(terminalOn), Terminals: c.machine.WebsiteTerminalOwners(),
+		Terminal: boolPtr(terminalOn), Terminals: named,
 		Update: selfUpdateVersion,
 	})
 	go line.writeLoop()
 
 	readyCtx, readyCancel := context.WithTimeout(ctx, readyTimeout)
-	ready, err := line.readReady(readyCtx, func() { c.lineReady(terminalAllowed) })
+	ready, err := line.readReady(readyCtx, func(ready frame) { c.lineReady(ready, named, terminalAllowed) })
 	readyCancel()
 	if err != nil {
 		return line.result(err)
@@ -627,7 +648,7 @@ func (l *line) nextMessage() (message []byte, binary, more bool, sent chan struc
 }
 
 // readReady calls onReady before it handles what came with ready.
-func (l *line) readReady(ctx context.Context, onReady func()) (frame, error) {
+func (l *line) readReady(ctx context.Context, onReady func(frame)) (frame, error) {
 	for {
 		typ, message, err := l.conn.Read(ctx)
 		if err != nil {
@@ -648,7 +669,7 @@ func (l *line) readReady(ctx context.Context, onReady func()) (frame, error) {
 				return frame{}, l.protocolError("version")
 			}
 			l.passesFiles = f.Files
-			onReady()
+			onReady(f)
 			for _, rest := range frames[i+1:] {
 				if err := l.handle(rest); err != nil {
 					return frame{}, err
@@ -811,6 +832,7 @@ func (l *line) pingLoop() {
 			l.cancel(err)
 			return
 		}
+		l.machine.WebsiteAnswered()
 	}
 }
 

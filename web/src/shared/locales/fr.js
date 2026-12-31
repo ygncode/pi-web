@@ -712,6 +712,7 @@ export default {
   'composer.pathCopied': 'Chemin copié',
   'composer.stopNoAnswer':
     "Pas encore de réponse à la demande d'arrêt. Elle peut encore arriver. Fermer d'autres onglets pi-web peut aider.",
+  'composer.machineOffline': 'Non envoyé : {name} est hors ligne. Votre texte est toujours ici.',
   'composer.draftWasBeingSent':
     "La connexion a été perdue pendant l'envoi de ce message. Vérifiez qu'il n'est pas arrivé avant de l'envoyer à nouveau.",
   'composer.draftImagesLost':
@@ -1559,6 +1560,9 @@ export default {
     'Ajoutez vos propres thèmes de couleurs, écrits en CSS. Ils sont liés à votre compte.',
   'service.signedOut':
     'Non envoyé : vous êtes déconnecté ici. Votre texte est toujours là. Rechargez la page pour vous connecter.',
+  'service.offlineMessage':
+    "Vérifiez que la machine est allumée, connectée à Internet et que pi-web y est en cours d'exécution.",
+  'service.unknownMessage': 'Elle a peut-être été supprimée de votre compte.',
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
@@ -1609,6 +1613,7 @@ export default {
   'machines.unknownMessage': 'Elle a peut-être été retirée de ce pi-web.',
   'machines.retry': 'Réessayer',
   'machines.backToThis': 'Revenir à cette machine',
+  'machines.openOther': 'Ouvrir {name}',
   'machines.openSettings': 'Ouvrir les paramètres des machines',
   'machines.updates': 'Mises à jour',
   'machines.updatesHint': 'Installez ici la dernière version de pi-web sur vos machines.',

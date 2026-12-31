@@ -12,6 +12,7 @@
   // Fixed for this form's lifetime; the page remounts it for another machine.
   const target = untrack(() => ({ machineId }));
   const saved = createConfirmedValues((field, value) => saveDefaultModel(field, value, target), {
+    machineName: () => machineName,
     onSaved: () => onSaved(),
   });
 
@@ -19,6 +20,8 @@
   let loadError = $state('');
   let modelsError = $state('');
   let modelGroups = $state([]);
+
+  $effect(() => (loadError ? undefined : saved.watch()));
 
   const level = $derived(saved.values.thinkingLevel || '');
   const levels = $derived([...new Set([...THINKING_LEVELS, 'max', level])].filter(Boolean));

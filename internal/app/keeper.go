@@ -1,0 +1,192 @@
+package app
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"time"
+
+	"pi-web/internal/agentdir"
+	"pi-web/internal/server"
+	"pi-web/internal/terminal"
+)
+
+// `pi-web keep SOCKET AGENT-FOLDER` is a keeper, see internal/terminal/keeper.go. systemd
+// ends every process of a service with it, so the keeper is a unit of its own. The folder
+// is there for whoever has to find it: /pi-web stop and uninstall.sh.
+
+const (
+	keepCommand      = "keep"
+	keeperUnitPrefix = "pi-web-keeper-"
+	keeperStartLimit = 5 * time.Second
+	// maxSocketPath is what the systems allow, 104 on macOS.
+	maxSocketPath = 100
+)
+
+// keeperSocket is in the folder that the system makes for this user's running programs.
+// Whoever reaches the socket has a shell, so it must not be in the agent folder: people
+// share that with containers, and a shared folder brings its sockets along, also a
+// read-only one. There is no other place to fall back to.
+func keeperSocket(agentDir string) (string, error) {
+	runtimeDir := os.Getenv("XDG_RUNTIME_DIR")
+	if !filepath.IsAbs(runtimeDir) {
+		return "", errors.New("this system has no folder for a user's running programs (XDG_RUNTIME_DIR)")
+	}
+	if err := isPrivateFolder(runtimeDir); err != nil {
+		return "", err
+	}
+	for folder, inside := range map[string]string{agentDir: runtimeDir, runtimeDir: agentDir} {
+		if rel, err := filepath.Rel(folder, inside); err == nil && !strings.HasPrefix(rel, "..") {
+			return "", fmt.Errorf("%s and %s are not apart", agentDir, runtimeDir)
+		}
+	}
+	folder := filepath.Join(runtimeDir, "pi-web-keeper")
+	if err := os.Mkdir(folder, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+		return "", err
+	}
+	if err := isPrivateFolder(folder); err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256([]byte(agentDir))
+	socket := filepath.Join(folder, fmt.Sprintf("%x-%d.sock", sum[:8], terminal.KeeperProtocol))
+	if len(socket) > maxSocketPath {
+		return "", fmt.Errorf("the path %s is too long for a socket", socket)
+	}
+	return socket, nil
+}
+
+// keepTerminals lets terminals survive a restart where a service runs pi-web. A problem
+// here never keeps pi-web from starting: terminals then end with it, as without a keeper.
+func keepTerminals(srv *server.Server, agentDir string) error {
+	if runtime.GOOS != "linux" {
+		return nil
+	}
+	if isService, err := runsAsService(); err != nil || !isService {
+		return err
+	}
+	socket, err := keeperSocket(agentDir)
+	if err != nil {
+		return err
+	}
+	return srv.UseTerminalKeeper(&terminal.KeeperClient{
+		Socket: socket,
+		Launch: func() error { return launchKeeper(startedFrom, socket, agentDir) },
+	})
+}
+
+// launchKeeper runs program under a name of its own: the installer ends every process
+// that has the path of pi-web in its command.
+func launchKeeper(program, socket, agentDir string) error {
+	own := filepath.Join(agentdir.WebDir(agentDir), "pi-web-keeper-"+rand.Text())
+	if err := os.Link(program, own); err != nil {
+		if err := copyProgram(program, own); err != nil {
+			return err
+		}
+	}
+	defer os.Remove(own) // the keeper has it open by then
+	ctx, cancel := context.WithTimeout(context.Background(), keeperStartLimit)
+	defer cancel()
+	unit := keeperUnitPrefix + strings.ToLower(rand.Text()[:8])
+	cmd := exec.CommandContext(ctx, "systemd-run", "--user", "--collect", "--quiet", "--unit="+unit,
+		"--description=Terminals of pi-web that go on while it restarts", "--property=Type=exec",
+		// One program that takes all memory must not end the other terminals.
+		"--property=OOMPolicy=continue", own, keepCommand, socket, agentDir)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("systemd-run: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return waitUntil(ctx, keeperStartLimit, func() bool {
+		conn, err := net.Dial("unix", socket)
+		if err == nil {
+			conn.Close()
+		}
+		return err == nil
+	})
+}
+
+func copyProgram(from, to string) error {
+	source, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer source.Close()
+	target, err := os.OpenFile(to, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o700)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(target, source)
+	return errors.Join(err, target.Close())
+}
+
+func runKeeper(args []string) int {
+	if len(args) != 2 || !filepath.IsAbs(args[0]) || filepath.Ext(args[0]) != ".sock" {
+		fmt.Fprintln(os.Stderr, "keep is for pi-web itself")
+		return 2
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	listener, release, err := listenAlone(args[0])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	defer release()
+	terminal.NewKeeper(func() bool { return hasOthersInUnit("/proc/self/cgroup", "/sys/fs/cgroup") }).Serve(ctx, listener)
+	return 0
+}
+
+// hasOthersInUnit is whether the systemd unit of this process has other ones, such as a
+// job that a shell started with nohup. They end with the unit. If it cannot be told, they
+// may be there.
+func hasOthersInUnit(cgroupFile, root string) bool {
+	own, err := os.ReadFile(cgroupFile)
+	if err != nil {
+		return true
+	}
+	for line := range strings.Lines(string(own)) {
+		if path, isUnified := strings.CutPrefix(strings.TrimSpace(line), "0::"); isUnified {
+			processes, err := os.ReadFile(filepath.Join(root, path, "cgroup.procs"))
+			return err != nil || len(strings.Fields(string(processes))) > 1
+		}
+	}
+	return true
+}
+
+// listenAlone takes the socket if no other keeper has it. One that just ends may hold it
+// for a moment. The lock tells, because the file stays after a crash.
+func listenAlone(socket string) (listener net.Listener, release func(), err error) {
+	lock, err := os.OpenFile(socket+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, nil, err
+	}
+	for deadline := time.Now().Add(keeperStartLimit / 2); lockStateFile(lock) != nil; time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			lock.Close()
+			return nil, nil, fmt.Errorf("another keeper has %s", socket)
+		}
+	}
+	if err := os.Remove(socket); err != nil && !errors.Is(err, os.ErrNotExist) {
+		lock.Close()
+		return nil, nil, err
+	}
+	listener, err = net.Listen("unix", socket)
+	if err == nil {
+		err = os.Chmod(socket, 0o600)
+	}
+	if err != nil {
+		lock.Close()
+		return nil, nil, err
+	}
+	return listener, func() { lock.Close() }, nil
+}

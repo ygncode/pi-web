@@ -1258,7 +1258,7 @@ test.describe("switching machine in place", () => {
       await stopServerAndWait(machines.remote);
       const notice = unavailable(page, "machine_offline");
       await expect(notice).toBeVisible({ timeout: 30_000 });
-      await expect(draft(page)).toBeHidden();
+      await expect(draft(page)).toBeInViewport();
       await expectUsableShell(page);
       await expect(notice).toBeVisible();
       machines.remote = await launchServer(machines.remote.agentDir, port, {

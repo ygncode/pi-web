@@ -703,6 +703,8 @@ export default {
   'composer.pathCopied': 'パスをコピーしました',
   'composer.stopNoAnswer':
     '停止への応答がまだありません。これから届く可能性があります。他の pi-web タブを閉じると改善することがあります。',
+  'composer.machineOffline':
+    '送信されませんでした: {name} はオフラインです。入力したテキストはそのまま残っています。',
   'composer.draftWasBeingSent':
     'このメッセージの送信中に接続が切断されました。再送信する前に、メッセージが届いていないことを確認してください。',
   'composer.draftImagesLost': '保持できなかった画像: {count}。もう一度添付してください。',
@@ -1539,6 +1541,9 @@ export default {
     'CSS で記述した独自のカラーテーマを追加できます。テーマはあなたのアカウントに保存されます。',
   'service.signedOut':
     '送信されませんでした: ここではサインアウトしています。入力したテキストはそのまま残っています。サインインするにはページを再読み込みしてください。',
+  'service.offlineMessage':
+    '電源が入っていて、インターネットに接続され、pi-web が実行中であることを確認してください。',
+  'service.unknownMessage': 'アカウントから削除された可能性があります。',
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
@@ -1589,6 +1594,7 @@ export default {
   'machines.unknownMessage': 'この pi-web から削除された可能性があります。',
   'machines.retry': '再試行',
   'machines.backToThis': 'このマシンに戻る',
+  'machines.openOther': '{name} を開く',
   'machines.openSettings': 'マシン設定を開く',
   'machines.updates': 'アップデート',
   'machines.updatesHint': 'ここから各マシンに最新の pi-web をインストールできます。',

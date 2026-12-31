@@ -682,6 +682,7 @@ export default {
   'composer.pathCopied': 'ສຳເນົາ path ແລ້ວ',
   'composer.stopNoAnswer':
     'ຍັງບໍ່ມີການຕອບຮັບຄຳສັ່ງຢຸດ. ມັນອາດຈະຍັງມາຮອດ. ການປິດແຖບ pi-web ອື່ນໆອາດຊ່ວຍໄດ້.',
+  'composer.machineOffline': 'ບໍ່ໄດ້ສົ່ງ: {name} ອອບລາຍຢູ່. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້.',
   'composer.draftWasBeingSent':
     'ການເຊື່ອມຕໍ່ຂາດໄປໃນຂະນະທີ່ກຳລັງສົ່ງຂໍ້ຄວາມນີ້. ກະລຸນາກວດເບິ່ງວ່າຂໍ້ຄວາມຍັງໄປບໍ່ຮອດ ກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
   'composer.draftImagesLost':
@@ -1497,6 +1498,8 @@ export default {
   'service.userThemesHint': 'ເພີ່ມຊຸດຮູບແບບສີຂອງທ່ານເອງ ທີ່ຂຽນດ້ວຍ CSS. ພວກມັນເປັນຂອງບັນຊີທ່ານ.',
   'service.signedOut':
     'ບໍ່ໄດ້ສົ່ງ: ທ່ານອອກຈາກລະບົບຢູ່ບ່ອນນີ້ແລ້ວ. ຂໍ້ຄວາມຂອງທ່ານຍັງຢູ່ບ່ອນນີ້. ໂຫຼດໜ້ານີ້ຄືນໃໝ່ເພື່ອເຂົ້າສູ່ລະບົບ.',
+  'service.offlineMessage': 'ກວດເບິ່ງວ່າມັນເປີດຢູ່, ເຊື່ອມຕໍ່ອິນເຕີເນັດ ແລະ ກຳລັງແລ່ນ pi-web.',
+  'service.unknownMessage': 'ມັນອາດຖືກລຶບອອກຈາກບັນຊີຂອງທ່ານແລ້ວ.',
   'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',
   'service.confirmRemoveMessage':
     'ເຄື່ອງຈະຖືກຕັດການເຊື່ອມຕໍ່ທັນທີ ແລະ ເທີມິນັນທີ່ເປີດຈາກເວັບໄຊນີ້ຈະສິ້ນສຸດລົງ. pi-web, ເຊດຊັນ, ກຳນົດເວລາ ແລະ ວຽກທີ່ກຳລັງເຮັດຢູ່ຂອງທ່ານ ຍັງຄົງຢູ່ໃນ {name} ແລະ ດຳເນີນຕໍ່ໄປຢູ່ທີ່ນັ້ນ. ເພື່ອໃຊ້ເຄື່ອງນີ້ຢູ່ນີ້ອີກ, ໃຫ້ເພີ່ມມັນຄືນໃໝ່.',
@@ -1546,6 +1549,7 @@ export default {
   'machines.unknownMessage': 'ມັນອາດຖືກເອົາອອກຈາກ pi-web ນີ້ແລ້ວ.',
   'machines.retry': 'ລອງໃໝ່',
   'machines.backToThis': 'ກັບໄປເຄື່ອງນີ້',
+  'machines.openOther': 'ເປີດ {name}',
   'machines.openSettings': 'ເປີດການຕັ້ງຄ່າເຄື່ອງ',
   'machines.updates': 'ການອັບເດດ',
   'machines.updatesHint': 'ຕິດຕັ້ງ pi-web ລຸ້ນຫຼ້າສຸດໃນເຄື່ອງຂອງທ່ານຈາກບ່ອນນີ້.',
