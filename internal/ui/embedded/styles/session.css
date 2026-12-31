@@ -2969,13 +2969,15 @@
       box-shadow: 0 0 22px rgba(0, 0, 0, 0.13);
     }
 
-    /* Main content — scrolls independently within #app's fixed height */
+    /* Main content — scrolls independently within #app's fixed height. It leaves room for
+       the small notice about a deletion; padding cannot shrink, so for the open one it
+       would push the message box out of a small screen. */
     #content {
       flex: 1;
       min-width: 0;
       min-height: 0;
       overflow-y: auto;
-      padding: calc(52px + 8px + var(--deletion-space, 0px)) calc(var(--line-height) * 2) var(--line-height);
+      padding: calc(52px + 8px + min(var(--deletion-space, 0px), 96px)) calc(var(--line-height) * 2) var(--line-height);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -5125,7 +5127,7 @@
 
       #content {
         min-height: 0;
-        padding: calc(52px + env(safe-area-inset-top) + 8px + var(--deletion-space, 0px)) 16px var(--line-height);
+        padding: calc(52px + env(safe-area-inset-top) + 8px + min(var(--deletion-space, 0px), 96px)) 16px var(--line-height);
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
       }

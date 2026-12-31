@@ -65,3 +65,17 @@ test("a session begins below it", async ({
   const first = (await page.locator("#messages").boundingBox())!;
   expect(first.y).toBeGreaterThanOrEqual(notice.y + notice.height);
 });
+
+test("open on the smallest screen it does not push the message box out", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "deletion"), entries);
+  await openWithDeletion(page, `/session?id=${encodeURIComponent(id)}`);
+  await page.locator("[data-deletion-toggle]").click();
+  await expect(page.locator("[data-deletion] p").first()).toBeVisible();
+  await expect(page.locator("#pi-chat-message")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#pi-btw-button")).toBeInViewport({ ratio: 1 });
+});
