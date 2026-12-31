@@ -1032,6 +1032,8 @@ export default {
   'artifact.runPreview': '运行预览',
   'artifact.showSource': '显示源代码',
   'artifact.reload': '重新加载文件',
+  'artifact.pageEnded': '此页面在一段时间后已关闭，无法再加载其文件。',
+  'artifact.openAgain': '重新打开',
   'artifact.emptyHidden':
     '你的筛选器隐藏了 {count} 个{noun} — 可在<a href="/settings">设置</a>中调整。',
   'artifact.emptyNone': '此会话还没有产物。',

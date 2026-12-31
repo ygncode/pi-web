@@ -1116,6 +1116,9 @@ export default {
   'artifact.runPreview': 'Vorschau ausführen',
   'artifact.showSource': 'Quelltext anzeigen',
   'artifact.reload': 'Datei erneut laden',
+  'artifact.pageEnded':
+    'Diese Seite wurde nach einiger Zeit geschlossen und kann ihre Dateien nicht mehr laden.',
+  'artifact.openAgain': 'Erneut öffnen',
   'artifact.emptyHidden':
     '{count} {noun} durch deinen Filter ausgeblendet — in <a href="/settings">Einstellungen</a> anpassen.',
   'artifact.emptyNone': 'Noch keine Artefakte in dieser Sitzung.',

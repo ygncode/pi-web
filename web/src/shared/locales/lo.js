@@ -1073,6 +1073,8 @@ export default {
   'artifact.runPreview': 'ແລ່ນຕົວຢ່າງ',
   'artifact.showSource': 'ສະແດງ source',
   'artifact.reload': 'ໂຫຼດໄຟລ໌ອີກຄັ້ງ',
+  'artifact.pageEnded': 'ໜ້ານີ້ຖືກປິດຫຼັງຈາກຜ່ານໄປໄລຍະໜຶ່ງ ແລະ ບໍ່ສາມາດໂຫຼດໄຟລ໌ຂອງມັນໄດ້ອີກ.',
+  'artifact.openAgain': 'ເປີດອີກຄັ້ງ',
   'artifact.emptyHidden':
     '{count} {noun} ຖືກເຊື່ອງໂດຍຕົວກອງຂອງທ່ານ — ປັບໃນ <a href="/settings">ການຕັ້ງຄ່າ</a>.',
   'artifact.emptyNone': 'ຍັງບໍ່ມີອາທິແຟັກໃນ session ນີ້.',

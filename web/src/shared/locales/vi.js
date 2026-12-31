@@ -1087,6 +1087,9 @@ export default {
   'artifact.runPreview': 'Chạy xem trước',
   'artifact.showSource': 'Hiện nguồn',
   'artifact.reload': 'Tải lại tệp',
+  'artifact.pageEnded':
+    'Trang này đã bị đóng sau một thời gian và không thể tải các tệp của nó nữa.',
+  'artifact.openAgain': 'Mở lại',
   'artifact.emptyHidden':
     '{count} {noun} bị ẩn bởi bộ lọc của bạn — điều chỉnh trong <a href="/settings">Cài đặt</a>.',
   'artifact.emptyNone': 'Chưa có tạo phẩm nào trong phiên này.',

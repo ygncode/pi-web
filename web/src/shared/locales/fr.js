@@ -1118,6 +1118,9 @@ export default {
   'artifact.runPreview': 'Lancer l’aperçu',
   'artifact.showSource': 'Afficher la source',
   'artifact.reload': 'Recharger le fichier',
+  'artifact.pageEnded':
+    'Cette page a été fermée après un certain temps et ne peut plus charger ses fichiers.',
+  'artifact.openAgain': 'Rouvrir',
   'artifact.emptyHidden':
     '{count} {noun} masqué(s) par votre filtre — ajustez-le dans <a href="/settings">Paramètres</a>.',
   'artifact.emptyNone': 'Aucun artefact dans cette session pour le moment.',

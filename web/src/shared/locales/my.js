@@ -1109,6 +1109,9 @@ export default {
   'artifact.runPreview': 'အစမ်းကြည့် လုပ်ဆောင်',
   'artifact.showSource': 'source ပြ',
   'artifact.reload': 'ဖိုင်ကို ပြန်ဖွင့်',
+  'artifact.pageEnded':
+    'ဤစာမျက်နှာကို အချိန်အတန်ကြာပြီးနောက် ပိတ်လိုက်ပြီဖြစ်၍ ၎င်း၏ ဖိုင်များကို ဖွင့်၍ မရတော့ပါ။',
+  'artifact.openAgain': 'ထပ်ဖွင့်',
   'artifact.emptyHidden':
     'သင့် filter ကြောင့် {count} {noun} ဖျောက်ထားသည် — <a href="/settings">ဆက်တင်များ</a> တွင် ချိန်ညှိပါ။',
   'artifact.emptyNone': 'ဤ session တွင် အာတိဖက် မရှိသေးပါ။',

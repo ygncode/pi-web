@@ -141,10 +141,22 @@
   // The address ends soon after the last renewal, so that nobody else can use it later.
   const RENEW_MS = 5 * 60 * 1000;
   const openAddress = $derived(page?.url || '');
+  let endedAddress = $state('');
   $effect(() => {
     if (!pagePath || !openAddress) return undefined;
-    const renew = () => {
-      postJSON('/api/page-preview', { machine: machineId, renew: openAddress }).catch(() => {});
+    const address = openAddress;
+    const renew = async () => {
+      try {
+        const response = await fetch('/api/page-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ machine: machineId, renew: address }),
+        });
+        // Only this says that it ended. The page stays, with what the user did in it.
+        if (response.status === 404) endedAddress = address;
+      } catch {
+        // No connection now; the next try tells.
+      }
     };
     const onVisible = () => document.visibilityState === 'visible' && renew();
     const timer = setInterval(renew, RENEW_MS);
@@ -460,6 +472,14 @@
             <div class="artifact-empty" role="status">{t('files.loading')}</div>
           {:else if pageAddress}
             <div class="artifact-view-body">
+              {#if endedAddress === pageAddress}
+                <div class="artifact-ended" role="status">
+                  <span>{t('artifact.pageEnded')}</span>
+                  <button type="button" class="artifact-action" onclick={() => (reloads += 1)}
+                    >{t('artifact.openAgain')}</button
+                  >
+                </div>
+              {/if}
               {#key pageAddress}
                 <!-- It has an origin of its own: no allow-same-origin here. -->
                 <iframe

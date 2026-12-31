@@ -1104,6 +1104,8 @@ export default {
   'artifact.runPreview': 'Ejecutar vista previa',
   'artifact.showSource': 'Mostrar código',
   'artifact.reload': 'Volver a cargar el archivo',
+  'artifact.pageEnded': 'Esta página se cerró tras un tiempo y ya no puede cargar sus archivos.',
+  'artifact.openAgain': 'Abrir de nuevo',
   'artifact.emptyHidden':
     '{count} {noun} ocultos por tu filtro — ajústalo en <a href="/settings">Configuración</a>.',
   'artifact.emptyNone': 'Aún no hay artefactos en esta sesión.',

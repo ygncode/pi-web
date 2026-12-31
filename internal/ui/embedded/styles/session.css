@@ -1518,6 +1518,18 @@
       background: #fff;
     }
 
+    .artifact-ended {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .artifact-ended .artifact-action { flex: none; }
+
     .artifact-markdown {
       flex: 1;
       min-height: 0;
