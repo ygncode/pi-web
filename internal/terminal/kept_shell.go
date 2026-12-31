@@ -94,6 +94,32 @@ func (c *KeeperClient) stay() (gone <-chan struct{}, leave func(), err error) {
 	return ended, func() { conn.Close() }, nil
 }
 
+// startWebsite is start for a shell of the website. A keeper from before those would never
+// end it, so that one is not asked.
+func (c *KeeperClient) startWebsite(kept Kept, env []string) (*keptShell, error) {
+	ask := func() (keeperAnswer, error) {
+		conn, answer, err := c.ask(keeperRequest{Op: "list"})
+		if err == nil {
+			conn.Close()
+		}
+		return answer, err
+	}
+	answer, err := ask()
+	if isNotThere(err) {
+		if err := c.Launch(); err != nil {
+			return nil, fmt.Errorf("the keeper did not start: %w", err)
+		}
+		answer, err = ask()
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !answer.Website {
+		return nil, errors.New("the keeper that runs is from before terminals of the website")
+	}
+	return c.start(kept, env)
+}
+
 func (c *KeeperClient) start(kept Kept, env []string) (*keptShell, error) {
 	request := keeperRequest{Op: "start", Kept: kept, Env: env}
 	conn, _, err := c.ask(request)
@@ -188,6 +214,15 @@ func (s *keptShell) Write(p []byte) (int, error) {
 		rest = rest[len(piece):]
 	}
 	return len(p), nil
+}
+
+// extend tells how long a shell of the website may still run.
+func (s *keptShell) extend(left KeptLeft) error {
+	payload, err := json.Marshal(left)
+	if err != nil {
+		return err
+	}
+	return s.send(frameLeft, payload)
 }
 
 func (s *keptShell) Resize(cols, rows int) error {

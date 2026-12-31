@@ -52,7 +52,9 @@ type frame struct {
 	APIVersion int    `json:"apiVersion,omitempty"`
 	Push       bool   `json:"push,omitempty"`
 	// Terminal: whether the website may open terminals here, also in state.
-	// Terminals: who has some running, so that the website can say who signed out.
+	// Terminals in hello: who has some running, so that the website can say who signed
+	// out. In ready: who of them is still signed in to the account of this computer. An
+	// older website leaves it out there, which is not the same as nobody.
 	Terminal *bool `json:"terminal,omitempty"`
 	// Files, in ready: the website passes on the If-Match of a file that is saved.
 	Files     bool     `json:"files,omitempty"`

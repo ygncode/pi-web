@@ -47,6 +47,8 @@ const (
 	// frameKnown: pi-web knows of the shell that it asked for. One that it does not know
 	// of would run on without anybody seeing it.
 	frameKnown = 'k'
+	// frameLeft has a KeptLeft, for a shell of the website.
+	frameLeft = 'l'
 )
 
 type keeperRequest struct {
@@ -58,20 +60,42 @@ type keeperRequest struct {
 	IDs  []string // for end
 }
 
-// keptOwn is a terminal of this computer's own pages, the only kind so far. A pi-web that
-// does not know the kind of a shell ends it: it could be somebody else's.
-const keptOwn = "own"
+// The kinds of a kept shell: of this computer's own pages, or started through the
+// piremotecontrol website. A pi-web that does not know the kind of a shell ends it: it
+// could be somebody else's.
+const (
+	keptOwn     = "own"
+	keptWebsite = "website"
+)
 
 // Kept is a shell and what pi-web needs to show it again.
 type Kept struct {
 	Info
 	Kind       string
 	Cols, Rows int
+	Website    *KeptWebsite `json:",omitempty"`
 }
+
+// KeptWebsite says for whom a shell of the website is. Info.Owner does not travel.
+type KeptWebsite struct {
+	// Enrollment names the connection of this computer, see remote.Config.Enrollment. It
+	// has no key in it.
+	Enrollment string
+	Owner      string
+	KeptLeft
+}
+
+// KeptLeft is how long the shell may still run, never a time of day: from now without
+// another word of the website, and until the sign-in of its browser ends. 0 leaves it as
+// it is.
+type KeptLeft struct{ LineLeft, SignInLeft time.Duration }
 
 type keeperAnswer struct {
 	Error string
 	Kept  []Kept // for list
+	// Website: this keeper ends the shells of the website in time. One from before that
+	// does not know the word.
+	Website bool
 	// Backlog is how many bytes of output come first that are not new.
 	Backlog int
 }
@@ -122,6 +146,7 @@ type Keeper struct {
 	hasJobs func() bool
 
 	aloneLimit, emptyLimit, firstWord time.Duration
+	clock                             keeperClock
 }
 
 type heldShell struct {
@@ -140,12 +165,30 @@ type heldShell struct {
 	unseen  time.Time // since when there is none
 	isKnown bool      // see frameKnown
 	ending  bool
+	// line and signIn are for a shell of the website. isPast stays once one has passed.
+	line, signIn deadline
+	isPast       bool
+}
+
+// isPastLocked: an end that has come is final, whatever the clocks say later.
+func (h *heldShell) isPastLocked(clock keeperClock) bool {
+	h.isPast = h.isPast || h.Website != nil && (clock.hasPassed(h.line) || clock.hasPassed(h.signIn))
+	return h.isPast
+}
+
+func (h *heldShell) extendLocked(clock keeperClock, left KeptLeft) {
+	if left.LineLeft > 0 {
+		h.line = clock.in(min(left.LineLeft, keeperAlone))
+	}
+	if left.SignInLeft > 0 {
+		h.signIn = clock.in(left.SignInLeft)
+	}
 }
 
 // NewKeeper needs to know whether something else runs in its unit, which ends with it.
 func NewKeeper(hasJobs func() bool) *Keeper {
 	return &Keeper{shells: map[string]*heldShell{}, alone: time.Now(), empty: time.Now(), hasJobs: hasJobs,
-		aloneLimit: keeperAlone, emptyLimit: keeperEmpty, firstWord: keeperFirstWord}
+		aloneLimit: keeperAlone, emptyLimit: keeperEmpty, firstWord: keeperFirstWord, clock: realClock}
 }
 
 // Serve returns when ctx ends, or when nobody needs the keeper any more. All shells have
@@ -193,7 +236,7 @@ func (k *Keeper) isOver() bool {
 	defer k.mu.Unlock()
 	for _, held := range k.shells {
 		held.mu.Lock()
-		isLeft := held.conn == nil && time.Since(held.unseen) > k.aloneLimit
+		isLeft := held.conn == nil && time.Since(held.unseen) > k.aloneLimit || held.isPastLocked(k.clock)
 		held.mu.Unlock()
 		if isLeft {
 			k.endLocked(held)
@@ -243,7 +286,7 @@ func (k *Keeper) serve(conn net.Conn) {
 	}
 	switch request.Op {
 	case "list":
-		_ = answer(keeperAnswer{Kept: k.list()}, nil)
+		_ = answer(keeperAnswer{Kept: k.list(), Website: true}, nil)
 	case "stay":
 		defer k.hasPiWeb()()
 		if answer(keeperAnswer{}, nil) == nil {
@@ -277,7 +320,9 @@ func (k *Keeper) list() []Kept {
 	kept := []Kept{}
 	for _, held := range k.shells {
 		held.mu.Lock()
-		kept = append(kept, held.Kept)
+		if !held.isPastLocked(k.clock) {
+			kept = append(kept, held.Kept)
+		}
 		held.mu.Unlock()
 	}
 	return kept
@@ -291,11 +336,20 @@ func (k *Keeper) held(request keeperRequest) (*heldShell, error) {
 	case request.Op == "attach" && known == nil:
 		return nil, ErrUnknown
 	case request.Op == "attach":
+		known.mu.Lock()
+		defer known.mu.Unlock()
+		if known.isPastLocked(k.clock) {
+			return nil, ErrUnknown
+		}
 		return known, nil
 	case k.closed:
 		return nil, errors.New("the keeper ends")
 	case known != nil || request.ID == "" || request.Kind == "":
 		return nil, errors.New("the terminal needs a new id and a kind")
+	case (request.Kind == keptWebsite) != (request.Website != nil) ||
+		request.Website != nil && (request.Website.Enrollment == "" || request.Website.Owner == "" ||
+			request.Website.LineLeft <= 0 || request.Website.SignInLeft <= 0):
+		return nil, errors.New("a terminal of the website needs to say for whom and how long")
 	case len(k.shells) >= Limit:
 		return nil, ErrLimit
 	}
@@ -305,6 +359,9 @@ func (k *Keeper) held(request keeperRequest) (*heldShell, error) {
 	}
 	held := &heldShell{Kept: request.Kept, shell: sh, input: make(chan []byte, inputQueue), done: make(chan struct{}), unseen: time.Now()}
 	held.changed = sync.NewCond(&held.mu)
+	if held.Website != nil {
+		held.extendLocked(k.clock, held.Website.KeptLeft)
+	}
 	k.shells[request.ID] = held
 	k.running.Go(func() {
 		held.run()
@@ -352,7 +409,7 @@ func (k *Keeper) show(held *heldShell, conn net.Conn) {
 	held.mu.Unlock()
 
 	go func() {
-		held.receive(conn)
+		held.receive(conn, k.clock)
 		conn.Close()
 		held.mu.Lock()
 		if held.conn == conn {
@@ -380,8 +437,10 @@ func (k *Keeper) show(held *heldShell, conn net.Conn) {
 		for held.conn == conn && !held.exited && position == held.history.end() {
 			held.changed.Wait()
 		}
-		if held.conn != conn {
+		if held.conn != conn || held.isPastLocked(k.clock) && !held.exited {
+			// After sleep it can be past before anybody noticed. isOver ends it then.
 			held.mu.Unlock()
+			conn.Close()
 			return
 		}
 		var output []byte
@@ -417,13 +476,29 @@ func writeOutput(conn net.Conn, output []byte) error {
 	return nil
 }
 
-func (h *heldShell) receive(conn net.Conn) {
+func (h *heldShell) receive(conn net.Conn, clock keeperClock) {
 	for {
 		kind, payload, err := readFrame(conn, maxFrame)
 		if err != nil {
 			return
 		}
+		h.mu.Lock()
+		isPast := h.isPastLocked(clock)
+		h.mu.Unlock()
+		if isPast {
+			return
+		}
 		switch kind {
+		case frameLeft:
+			var left KeptLeft
+			if json.Unmarshal(payload, &left) != nil {
+				return
+			}
+			h.mu.Lock()
+			if !h.isPastLocked(clock) {
+				h.extendLocked(clock, left)
+			}
+			h.mu.Unlock()
 		case frameInput:
 			select {
 			case h.input <- payload:

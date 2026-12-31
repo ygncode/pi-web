@@ -474,7 +474,7 @@ func TestAnUnseenShellEndsAlsoWhileAnotherIsShown(t *testing.T) {
 
 func TestPiWebEndsAKindThatItDoesNotKnow(t *testing.T) {
 	keeper, _ := startKeeper(t, nil)
-	for _, kind := range []string{"website", "own2"} {
+	for _, kind := range []string{"later", "own2"} {
 		sh, err := keeper.start(Kept{Info: Info{ID: kind, Dir: t.TempDir()}, Kind: kind}, os.Environ())
 		if err != nil {
 			t.Fatal(err)

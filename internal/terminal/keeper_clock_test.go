@@ -1,0 +1,275 @@
+//go:build !windows
+
+package terminal
+
+import (
+	"net"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// fakeClock stands still unless a test moves it.
+type fakeClock struct {
+	mu   sync.Mutex
+	boot time.Duration
+	wall time.Time
+}
+
+func (c *fakeClock) pass(boot, wall time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.boot, c.wall = c.boot+boot, c.wall.Add(wall)
+}
+
+func startKeeperAt(t *testing.T) (*KeeperClient, *fakeClock) {
+	c := &fakeClock{boot: time.Hour, wall: time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)}
+	keeper, _ := startKeeper(t, func(k *Keeper) {
+		k.clock = keeperClock{
+			boot: func() time.Duration { c.mu.Lock(); defer c.mu.Unlock(); return c.boot },
+			wall: func() time.Time { c.mu.Lock(); defer c.mu.Unlock(); return c.wall },
+		}
+	})
+	return keeper, c
+}
+
+func startForWebsite(t *testing.T, keeper *KeeperClient, id string, left KeptLeft) *keptShell {
+	t.Helper()
+	sh, err := keeper.startWebsite(Kept{Info: Info{ID: id, Dir: t.TempDir()}, Kind: keptWebsite,
+		Website: &KeptWebsite{Enrollment: "here", Owner: "one", KeptLeft: left}}, os.Environ())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sh
+}
+
+func TestAShellOfTheWebsiteEndsInTime(t *testing.T) {
+	const minute = time.Minute
+	left := KeptLeft{LineLeft: 10 * minute, SignInLeft: 30 * minute}
+	for name, tc := range map[string]struct {
+		happens func(c *fakeClock, sh *keptShell)
+		goesOn  bool
+	}{
+		"9 minutes":                  {func(c *fakeClock, _ *keptShell) { c.pass(9*minute, 9*minute) }, true},
+		"10 minutes without a line":  {func(c *fakeClock, _ *keptShell) { c.pass(10*minute, 10*minute) }, false},
+		"asleep for 3 hours":         {func(c *fakeClock, _ *keptShell) { c.pass(3*time.Hour, 3*time.Hour) }, false},
+		"the wall clock set back":    {func(c *fakeClock, _ *keptShell) { c.pass(10*minute, -5*time.Hour) }, false},
+		"the wall clock set forward": {func(c *fakeClock, _ *keptShell) { c.pass(0, 5*time.Hour) }, false},
+		"the website answered": {func(c *fakeClock, sh *keptShell) {
+			for range 2 {
+				c.pass(9*minute, 9*minute)
+				_ = sh.extend(KeptLeft{LineLeft: 10 * minute})
+				time.Sleep(100 * time.Millisecond)
+			}
+		}, true},
+		"the sign-in ended meanwhile": {func(c *fakeClock, sh *keptShell) {
+			for range 4 {
+				c.pass(9*minute, 9*minute)
+				_ = sh.extend(KeptLeft{LineLeft: 10 * minute})
+				time.Sleep(100 * time.Millisecond)
+			}
+		}, false},
+		"the sign-in was renewed": {func(c *fakeClock, sh *keptShell) {
+			for range 4 {
+				c.pass(9*minute, 9*minute)
+				_ = sh.extend(KeptLeft{LineLeft: 10 * minute, SignInLeft: 30 * minute})
+				time.Sleep(100 * time.Millisecond)
+			}
+		}, true},
+		"nobody can ask for more than 10 minutes": {func(c *fakeClock, sh *keptShell) {
+			_ = sh.extend(KeptLeft{LineLeft: 5 * time.Hour})
+			time.Sleep(100 * time.Millisecond)
+			c.pass(11*minute, 11*minute)
+		}, false},
+		"woken, and pi-web believes in its line": {func(c *fakeClock, sh *keptShell) {
+			c.pass(3*time.Hour, 3*time.Hour)
+			_ = sh.extend(KeptLeft{LineLeft: 10 * minute, SignInLeft: time.Hour})
+		}, false},
+		"past, and then the clock is set back": {func(c *fakeClock, sh *keptShell) {
+			c.pass(0, time.Hour)
+			_, _ = sh.client.list() // the keeper looks at its clock
+			c.pass(0, -time.Hour)
+		}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			keeper, clock := startKeeperAt(t)
+			sh := startForWebsite(t, keeper, "x", left)
+			defer sh.Close()
+			kept, _ := keeper.list()
+			_, _ = sh.Write([]byte("echo $$ > pid\r"))
+			pid := 0
+			waitFor(t, "process id", func() bool {
+				data, _ := os.ReadFile(filepath.Join(kept[0].Dir, "pid"))
+				pid, _ = strconv.Atoi(strings.TrimSpace(string(data)))
+				return pid > 0
+			})
+			tc.happens(clock, sh)
+			if !tc.goesOn {
+				waitFor(t, "end", holds(t, keeper, 0))
+				if _, _, err := keeper.attach("x"); err == nil {
+					t.Error("still given out")
+				}
+				waitFor(t, "end of the process", gone(pid)) // the list alone only hides it
+				return
+			}
+			time.Sleep(1500 * time.Millisecond) // longer than the keeper's own look
+			if !holds(t, keeper, 1)() {
+				t.Error("ended too early")
+			}
+		})
+	}
+}
+
+// Right after waking, before the keeper has looked by itself.
+func TestNothingGoesInOrOutAfterTheEnd(t *testing.T) {
+	keeper, clock := startKeeperAt(t)
+	sh := startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour})
+	dir := t.TempDir()
+	if _, err := sh.Write([]byte("while :; do echo out; sleep 0.02; done & cd " + dir + "\r")); err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]byte, 4096)
+	for got := ""; !strings.Contains(got, "out\r\nout"); {
+		n, err := sh.Read(buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got += string(buf[:n])
+	}
+	clock.pass(time.Hour, time.Hour)
+	_, _ = sh.Write([]byte("touch typed\r"))
+	rest := 0
+	for {
+		n, err := sh.Read(buf)
+		if err != nil {
+			break
+		}
+		rest += n
+	}
+	if rest > 2000 { // what was under way
+		t.Errorf("%d more bytes", rest)
+	}
+	waitFor(t, "end", holds(t, keeper, 0))
+	if _, err := os.Stat(dir + "/typed"); err == nil {
+		t.Error("typed after the end")
+	}
+}
+
+// The shell writes nothing here, so only the input can notice the clock.
+func TestNothingIsTypedIntoAShellAfterItsEnd(t *testing.T) {
+	keeper, clock := startKeeperAt(t)
+	sh := startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour})
+	dir := t.TempDir()
+	typed := func(name string) bool { _, err := os.Stat(filepath.Join(dir, name)); return err == nil }
+	_, _ = sh.Write([]byte("cd " + dir + "; stty -echo; PS1=; touch before\r"))
+	waitFor(t, "the first command", func() bool { return typed("before") })
+	time.Sleep(200 * time.Millisecond)
+	clock.pass(time.Hour, time.Hour)
+	_, _ = sh.Write([]byte("touch after\r"))
+	time.Sleep(300 * time.Millisecond)
+	if typed("after") {
+		t.Error("typed after the end")
+	}
+}
+
+func TestAKeeperRefusesAShellOfNobodyKnowsWhom(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	good := KeptWebsite{Enrollment: "here", Owner: "one", KeptLeft: KeptLeft{LineLeft: time.Minute, SignInLeft: time.Minute}}
+	for name, change := range map[string]func(w *KeptWebsite){
+		"no owner": func(w *KeptWebsite) { w.Owner = "" }, "no connection": func(w *KeptWebsite) { w.Enrollment = "" },
+		"no end of the line": func(w *KeptWebsite) { w.LineLeft = 0 }, "a sign-in that is over": func(w *KeptWebsite) { w.SignInLeft = -1 },
+	} {
+		bad := good
+		change(&bad)
+		if _, err := keeper.start(Kept{Info: Info{ID: name, Dir: t.TempDir()}, Kind: keptWebsite, Website: &bad}, os.Environ()); err == nil {
+			t.Errorf("took one with %s", name)
+		}
+	}
+	if _, err := keeper.start(Kept{Info: Info{ID: "own", Dir: t.TempDir()}, Kind: keptOwn, Website: &good}, os.Environ()); err == nil {
+		t.Error("took one of the website as this computer's own")
+	}
+}
+
+// As the first pi-web with a keeper would have it: it ends such a shell only after 10
+// minutes, and never with the sign-in.
+func TestAnOlderKeeperGetsNoShellOfTheWebsite(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	older := &KeeperClient{Socket: startOlderKeeper(t, keeper.Socket), Launch: keeper.Launch}
+	_, err := older.startWebsite(Kept{Info: Info{ID: "x", Dir: t.TempDir()}, Kind: keptWebsite,
+		Website: &KeptWebsite{Enrollment: "here", Owner: "one", KeptLeft: KeptLeft{LineLeft: time.Minute, SignInLeft: time.Minute}}}, os.Environ())
+	if err == nil || !strings.Contains(err.Error(), "from before") || !holds(t, keeper, 0)() {
+		t.Errorf("err = %v", err)
+	}
+}
+
+// startOlderKeeper answers as one that does not know the word "Website".
+func startOlderKeeper(t *testing.T, socket string) string {
+	t.Helper()
+	listener, err := net.Listen("unix", socket+"o")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			_, _, _ = readFrame(conn, maxRequest)
+			_ = writeFrame(conn, frameAnswer, []byte(`{"Error":"","Kept":[],"Backlog":0}`))
+			conn.Close()
+		}
+	}()
+	return socket + "o"
+}
+
+func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
+	for name, happens := range map[string]func(m *Manager){
+		"signed out":                 func(m *Manager) { m.EndOwned("one", true) },
+		"the terminal is turned off": func(m *Manager) { m.SetOn(false) },
+		"the website is turned off":  func(m *Manager) { m.AllowWebsite(false) },
+		"another connection by now":  func(m *Manager) { m.WebsiteConnects("elsewhere") },
+		"nothing, and it is shown":   func(*Manager) {},
+		"pi-web stops, and it waits": func(m *Manager) { m.Close() },
+	} {
+		t.Run(name, func(t *testing.T) {
+			keeper, _ := startKeeper(t, nil)
+			startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour}).Close()
+			r, slow := startRelay(t, keeper)
+			slow.timeout = 5 * time.Second
+			m := piWeb(t, slow)
+			m.WebsiteConnects("here")
+			if owners := m.Owners(); len(owners) != 1 {
+				t.Fatalf("waiting for %v", owners)
+			}
+			r.hold(true)
+			done := make(chan struct{})
+			go func() { defer close(done); m.ConfirmWebsite([]string{"one"}, true) }()
+			time.Sleep(200 * time.Millisecond)
+			go happens(m)
+			time.Sleep(200 * time.Millisecond)
+			r.hold(false)
+			waitFor(t, "the end of the look", closed(done))
+			switch list := m.List(""); {
+			case strings.HasPrefix(name, "nothing"):
+				if len(list) != 1 || !holds(t, keeper, 1)() {
+					t.Errorf("shows %v", list)
+				}
+			case strings.HasPrefix(name, "pi-web stops"):
+				if len(list) != 0 || !holds(t, keeper, 1)() {
+					t.Errorf("shows %v", list)
+				}
+			default:
+				waitFor(t, "end", holds(t, keeper, 0))
+				if list := m.List(""); len(list) != 0 {
+					t.Errorf("shows %v", list)
+				}
+			}
+		})
+	}
+}

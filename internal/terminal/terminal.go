@@ -88,6 +88,7 @@ type Manager struct {
 	// signedOut are owners that may start nothing any more. A request of theirs
 	// can still be on its way when the sign-out arrives.
 	signedOut map[string]bool
+	kept      keptForWebsite
 }
 
 // NewManager calls onChange, without a lock held, when the list changes.
@@ -119,12 +120,18 @@ func (m *Manager) SetOn(on bool) {
 func (m *Manager) AllowWebsite(allowed bool) {
 	m.mu.Lock()
 	m.website = allowed
+	keeper := m.keeper
 	var ending []*Terminal
 	if !allowed {
 		ending = m.takeLocked(func(t *Terminal) bool { return t.Owner != "" })
+		m.kept.isDecided = true
+		m.noneReturnsLocked()
 	}
 	m.mu.Unlock()
 	m.endAll(ending)
+	if keeper != nil && !allowed {
+		keeper.look()
+	}
 }
 
 // EndOwned ends the terminals of an owner. One that signed out starts no more.
@@ -136,20 +143,32 @@ func (m *Manager) EndOwned(owner string, signedOut bool) {
 	if signedOut {
 		m.signedOut[owner] = true
 	}
+	delete(m.kept.signIns, owner)
 	ending := m.takeLocked(func(t *Terminal) bool { return t.Owner == owner })
+	m.dropWaitingLocked(func(kept Kept) bool { return kept.Website.Owner == owner })
+	keeper := m.keeper
 	m.mu.Unlock()
 	m.endAll(ending)
+	if keeper != nil {
+		keeper.look()
+	}
 }
 
-// Owners lists who has terminals started through the website.
+// Owners lists who has terminals started through the website, also those that wait.
 func (m *Manager) Owners() []string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var owners []string
-	for _, t := range m.terminals {
-		if t.Owner != "" && !slices.Contains(owners, t.Owner) {
-			owners = append(owners, t.Owner)
+	add := func(owner string) {
+		if owner != "" && !slices.Contains(owners, owner) {
+			owners = append(owners, owner)
 		}
+	}
+	for _, t := range m.terminals {
+		add(t.Owner)
+	}
+	for _, kept := range m.kept.waiting {
+		add(kept.Website.Owner)
 	}
 	return owners
 }
@@ -193,7 +212,10 @@ func (m *Manager) onForLocked(owner string) bool {
 // visible: this computer's own page sees every terminal, the website only those
 // started through it. One of this computer may have more rights by now, such as
 // after sudo.
-func visible(t *Terminal, owner string) bool { return owner == "" || t.Owner != "" }
+// One that came back after a restart of pi-web is shown only to its own browser there.
+func visible(t *Terminal, owner string) bool {
+	return owner == "" || t.Owner == owner || t.Owner != "" && !t.hasReturned
+}
 
 func (t *Terminal) isKept() bool {
 	_, isKept := t.shell.(*keptShell)
@@ -206,7 +228,8 @@ func (m *Manager) EndingWithPiWeb() []string {
 	defer m.mu.Unlock()
 	ids := []string{}
 	for id, t := range m.terminals {
-		if !t.isKept() {
+		// Without a word of the website nobody gets its terminals back.
+		if !t.isKept() || t.Owner != "" && !m.kept.confirms {
 			ids = append(ids, id)
 		}
 	}
@@ -291,6 +314,9 @@ func (m *Manager) reserve(owner, dir string) (Info, error) {
 	for _, t := range m.terminals {
 		others = append(others, t.Info)
 	}
+	for _, kept := range m.kept.waiting {
+		others = append(others, kept.ownedInfo())
+	}
 	if len(others) >= Limit {
 		return Info{}, ErrLimit
 	}
@@ -323,8 +349,13 @@ func (m *Manager) startShell(info Info, cols, rows int) (shell, error) {
 	m.mu.Lock()
 	keeper := m.keeper
 	m.mu.Unlock()
-	if keeper != nil && info.Owner == "" {
-		sh, err := keeper.client.start(Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows}, env)
+	website, isKept := m.websiteToKeep(info.Owner)
+	if keeper != nil && isKept {
+		kept, start := Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows}, keeper.client.start
+		if website != nil {
+			kept.Kind, kept.Website, start = keptWebsite, website, keeper.client.startWebsite
+		}
+		sh, err := start(kept, env)
 		keeper.look()
 		if err == nil {
 			return sh, nil
@@ -444,7 +475,8 @@ type Terminal struct {
 	cols, rows int
 	viewers    map[*viewer]bool
 	// active is the viewer whose size the terminal has: the one that typed last.
-	active *viewer
+	active      *viewer
+	hasReturned bool // after a restart of pi-web
 	// stopped: ended from outside, by a page, the setting or pi-web itself.
 	stopped bool
 	exited  bool

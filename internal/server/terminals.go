@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/terminal"
@@ -181,6 +182,32 @@ func (s *Server) WebsiteTerminalOwners() []string {
 		return nil
 	}
 	return s.terminals.Owners()
+}
+
+// WebsiteConnects, ConfirmWebsite, WebsiteAnswered and NoteWebsiteSignIn are for the
+// website's terminals that survive a restart, see terminal/kept_website.go.
+func (s *Server) WebsiteConnects(enrollment string) {
+	if s.terminals != nil {
+		s.terminals.WebsiteConnects(enrollment)
+	}
+}
+
+func (s *Server) ConfirmWebsite(owners []string, hasAnswer bool) {
+	if s.terminals != nil {
+		s.terminals.ConfirmWebsite(owners, hasAnswer)
+	}
+}
+
+func (s *Server) WebsiteAnswered() {
+	if s.terminals != nil {
+		s.terminals.WebsiteAnswered()
+	}
+}
+
+func (s *Server) NoteWebsiteSignIn(owner string, until time.Time) {
+	if s.terminals != nil {
+		s.terminals.NoteWebsiteSignIn(owner, until)
+	}
 }
 
 // ServeWebsiteTerminal shows a terminal over the line until ctx ends.
