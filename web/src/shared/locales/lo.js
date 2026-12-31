@@ -1145,6 +1145,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'ຍັງບໍ່ທັນເປີດໃຫ້ລົງທະບຽນ.',
   'signIn.code.error.too_many_accounts':
     'ມື້ນີ້ມີບັນຊີໃໝ່ຈາກເຄືອຂ່າຍນີ້ຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.code.error.no_more_accounts':
+    'ລະຫັດຂອງທ່ານຖືກຕ້ອງ, ແຕ່ມື້ນີ້ບໍ່ສາມາດສ້າງບັນຊີໃໝ່ເພີ່ມໄດ້ອີກແລ້ວ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
   'signIn.code.error.sign_up_failed': 'ບໍ່ສາມາດລົງທະບຽນໃຫ້ສຳເລັດໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.',
   'signIn.second.title': 'ຕ້ອງໃຊ້ອີກໜຶ່ງລະຫັດ',
   'signIn.second.lead':

@@ -1171,6 +1171,8 @@ export default {
   'signIn.code.error.sign_up_closed': '新規登録はまだ受け付けていません。',
   'signIn.code.error.too_many_accounts':
     '本日、このネットワークから作成された新規アカウントが多すぎます。明日もう一度お試しください。',
+  'signIn.code.error.no_more_accounts':
+    'コードは正しいですが、本日はこれ以上新規アカウントを作成できません。明日もう一度お試しください。',
   'signIn.code.error.sign_up_failed': '登録を完了できませんでした。後でもう一度お試しください。',
   'signIn.second.title': 'もう 1 つコードが必要です',
   'signIn.second.lead':

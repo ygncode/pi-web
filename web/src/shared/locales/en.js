@@ -1148,6 +1148,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Sign-up is not open yet.',
   'signIn.code.error.too_many_accounts':
     'Too many new accounts from this network today. Try again tomorrow.',
+  'signIn.code.error.no_more_accounts':
+    'Your code was right, but no more new accounts can be made today. Try again tomorrow.',
   'signIn.code.error.sign_up_failed': 'This sign-up could not be finished. Try again later.',
   'signIn.second.title': 'One more code',
   'signIn.second.lead':

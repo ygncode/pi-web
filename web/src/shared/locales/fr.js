@@ -1191,6 +1191,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Les inscriptions ne sont pas encore ouvertes.',
   'signIn.code.error.too_many_accounts':
     'Trop de nouveaux comptes depuis ce réseau aujourd’hui. Réessayez demain.',
+  'signIn.code.error.no_more_accounts':
+    'Votre code était correct, mais aucun nouveau compte ne peut plus être créé aujourd’hui. Réessayez demain.',
   'signIn.code.error.sign_up_failed':
     'Cette inscription n’a pas pu être finalisée. Réessayez plus tard.',
   'signIn.second.title': 'Encore un code',

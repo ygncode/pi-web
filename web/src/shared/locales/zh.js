@@ -1098,6 +1098,8 @@ export default {
   'signIn.code.error.blocked': '此账户无法登录。',
   'signIn.code.error.sign_up_closed': '注册尚未开放。',
   'signIn.code.error.too_many_accounts': '今天来自此网络的新账户过多，请明天再试。',
+  'signIn.code.error.no_more_accounts':
+    '验证码正确，但今天可创建的新账户数量已达上限，请明天再试。',
   'signIn.code.error.sign_up_failed': '无法完成此次注册，请稍后重试。',
   'signIn.second.title': '还需要一个验证码',
   'signIn.second.lead': '你的账户已启用两步登录。请输入身份验证器应用当前显示的 6 位数字。',

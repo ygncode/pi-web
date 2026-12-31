@@ -1159,6 +1159,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Chưa mở đăng ký.',
   'signIn.code.error.too_many_accounts':
     'Hôm nay có quá nhiều tài khoản mới từ mạng này. Hãy thử lại vào ngày mai.',
+  'signIn.code.error.no_more_accounts':
+    'Mã của bạn đúng, nhưng hôm nay không thể tạo thêm tài khoản mới. Hãy thử lại vào ngày mai.',
   'signIn.code.error.sign_up_failed': 'Không thể hoàn tất đăng ký này. Hãy thử lại sau.',
   'signIn.second.title': 'Thêm một mã nữa',
   'signIn.second.lead':
