@@ -39,6 +39,7 @@ A message has a copy on disk until pi has written it, see [chat.md](../sequence-
 - **While the keeper does not answer, no session gets a new pi** (`takeOverPis` in `internal/app/pis.go`), for a minute at most.
 - **One pi for one session:** a start ends an older pi of the session first.
 - **The old connection ends for good** when the next pi-web gets the lines: nothing that the old one sent reaches pi afterwards, and what pi writes at that moment comes once.
+- **A pi that ends while it is taken over** gives all its lines and its exit to whoever is taking it, or says that lines are missing. Only one that is ended on purpose loses its lines at once.
 - **A pi that does not read holds nobody up:** letting go waits a second for a line that is under way. The keeper drops half a line, and the next pi-web sees that it is missing.
 - **10 minutes** without a pi-web, and pis end, also with a job.
 

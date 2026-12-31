@@ -62,6 +62,7 @@ type heldPi struct {
 	session *os.File
 	conn    *connection // of the pi-web that has it
 	unseen  time.Time   // since when there is none
+	users   int         // connections that take or have the pi, see Keeper.use
 	exit    *Exit
 	// isEnding: it was killed. Nobody waits for a pi-web any more.
 	isEnding bool
@@ -174,7 +175,7 @@ func (k *Keeper) serve(conn net.Conn) {
 		_ = send(conn, answer{})
 	case "start", "attach":
 		defer k.hasPiWeb()()
-		pi, err := k.held(asked.ID), ErrUnknown
+		pi, err := k.use(asked.ID), ErrUnknown
 		if asked.Op == "start" {
 			pi, err = k.start(asked.Start)
 		}
@@ -182,6 +183,7 @@ func (k *Keeper) serve(conn net.Conn) {
 			refuse(err)
 			return
 		}
+		defer k.release(pi)
 		k.show(pi, conn, decoder)
 	default:
 		refuse(errors.New("unknown request"))
@@ -202,6 +204,44 @@ func (k *Keeper) held(id string) *heldPi {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	return k.pis[id]
+}
+
+// use is held for a connection: until release the lines stay, also when pi ends meanwhile.
+func (k *Keeper) use(id string) *heldPi {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	pi := k.pis[id]
+	if pi != nil {
+		pi.mu.Lock()
+		defer pi.mu.Unlock()
+		pi.users++
+	}
+	return pi
+}
+
+func (k *Keeper) release(pi *heldPi) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.emptied = time.Now()
+	pi.mu.Lock()
+	defer pi.mu.Unlock()
+	pi.users--
+	pi.clearLocked()
+}
+
+// clearLocked deletes the lines of a pi that has ended, once nobody takes it any more. One
+// that was ended on purpose loses them at once, because its session may be deleted now.
+func (p *heldPi) clearLocked() {
+	switch {
+	case p.exit == nil:
+	case p.users == 0:
+		p.record.clear()
+		if p.session != nil {
+			p.session.Close()
+		}
+	case p.isEnding:
+		p.record.lose()
+	}
 }
 
 // end returns once the pi, and with it its lines, is gone.
@@ -289,6 +329,7 @@ func (k *Keeper) start(asked Start) (*heldPi, error) {
 		return giveUp(err)
 	}
 	pi.PID = pi.cmd.Process.Pid
+	pi.users = 1 // whoever started it
 	k.pis[pi.ID] = pi
 	k.running.Go(func() { k.follow(pi, stdout) })
 	return pi, nil
@@ -335,24 +376,25 @@ func (k *Keeper) follow(pi *heldPi, stdout *os.File) {
 			break
 		}
 	}
-	err := <-gone
+	k.ended(pi, <-gone)
+	pi.lock.Close()
+	close(pi.ended)
+}
+
+// ended is one step: whoever asks for this pi gets all of it, with its exit, or nothing.
+func (k *Keeper) ended(pi *heldPi, err error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	delete(k.pis, pi.ID)
+	k.emptied = time.Now()
 	pi.mu.Lock()
+	defer pi.mu.Unlock()
 	pi.exit = &Exit{Stderr: pi.stderr.String()}
 	if err != nil {
 		pi.exit.Error = err.Error()
 	}
-	pi.record.clear()
-	if pi.session != nil {
-		pi.session.Close()
-	}
+	pi.clearLocked()
 	pi.changed.Broadcast()
-	pi.mu.Unlock()
-	pi.lock.Close()
-	k.mu.Lock()
-	delete(k.pis, pi.ID)
-	k.emptied = time.Now()
-	k.mu.Unlock()
-	close(pi.ended)
 }
 
 // wrote takes a line from pi. A pi-web that reads slowly holds pi up, as a pipe would.
@@ -450,7 +492,16 @@ func (k *Keeper) show(p *heldPi, conn net.Conn, decoder *json.Decoder) {
 	// Whatever fails here, receive goes on: what this pi-web has sent must reach pi.
 	err := send(conn, answer{Pi: p.Pi, Handover: handover})
 	if err == nil && lines != nil {
-		_, err = io.Copy(conn, lines)
+		if _, copyErr := io.Copy(conn, lines); copyErr != nil {
+			// The lines are gone, or pi-web is. It must not wait for the rest.
+			p.mu.Lock()
+			exit := p.exit
+			p.mu.Unlock()
+			if exit != nil {
+				_ = send(conn, fromKeeper{Exit: exit})
+			}
+			return
+		}
 	}
 	for err == nil {
 		p.mu.Lock()

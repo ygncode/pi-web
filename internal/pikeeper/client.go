@@ -174,7 +174,8 @@ func (c *Client) Attach(id string) (*Process, Handover, []Line, error) {
 			return nil, Handover{}, nil, err
 		}
 		if line == nil {
-			break // it ends meanwhile; Next says so again
+			answered.AreLost = true // it was ended meanwhile; Next says so again
+			break
 		}
 		lines = append(lines, *line)
 	}

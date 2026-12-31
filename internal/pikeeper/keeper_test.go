@@ -308,7 +308,7 @@ func TestTwoStartsAtOnceGiveOnePi(t *testing.T) {
 func TestOnlyWholeLinesReachPi(t *testing.T) {
 	p := newPlace(t, nil)
 	process := p.start("cat")
-	picture := strings.Repeat("x", 20<<20)
+	picture := strings.Repeat("x", 2<<20) // a frame of the terminals has 64 KiB
 	p.say(process, picture)
 	if line, _, err := process.Next(); err != nil || line == nil || line.Text != picture {
 		t.Fatalf("a picture did not come through: %v", err)
@@ -526,6 +526,124 @@ func TestEndReturnsWhenThePiIsGone(t *testing.T) {
 	}
 }
 
+// firstWrite runs a function right before the answer goes out.
+type firstWrite struct {
+	net.Conn
+	once sync.Once
+	do   func()
+}
+
+func (c *firstWrite) Write(p []byte) (int, error) { c.once.Do(c.do); return c.Conn.Write(p) }
+
+// pi ends while a pi-web takes it: that one gets all lines and the exit, or is told that
+// lines are missing. Else a message that pi has used would come back as "never had it".
+func TestAPiThatEndsWhileItIsTaken(t *testing.T) {
+	for _, tc := range []struct {
+		name                string
+		beforeIt, onPurpose bool
+		lines               int
+	}{
+		{"right before", true, false, 1},
+		{"during the handover", false, false, 1},
+		{"right before, on purpose", true, true, 0},
+		{"during the handover, on purpose", false, true, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			session := filepath.Join(t.TempDir(), "s.jsonl")
+			if err := os.WriteFile(session, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			k := NewKeeper(t.TempDir(), func() bool { return true })
+			p := &heldPi{record: record{dir: t.TempDir(), all: &k.recorded}, Pi: Pi{ID: "x", SessionPath: session}}
+			p.changed = sync.NewCond(&p.mu)
+			k.pis["x"] = p
+			p.wrote("last words")
+			end := func() {
+				p.mu.Lock()
+				p.isEnding = tc.onPurpose
+				p.mu.Unlock()
+				k.ended(p, errors.New("exit status 3"))
+			}
+			if k.use("x") != p {
+				t.Fatal("not there")
+			}
+			if tc.beforeIt {
+				end()
+				end = func() {}
+			}
+			here, there := net.Pipe()
+			defer here.Close()
+			shown := make(chan struct{})
+			go func() {
+				defer close(shown)
+				k.show(p, &firstWrite{Conn: there, do: end}, json.NewDecoder(there))
+				there.Close()
+				k.release(p)
+			}()
+			_ = here.SetReadDeadline(time.Now().Add(5 * time.Second))
+			decoder := json.NewDecoder(here)
+			var told answer
+			if err := decoder.Decode(&told); err != nil {
+				t.Fatal(err)
+			}
+			process, lines := &Process{decoder: decoder}, 0
+			for {
+				line, exit, err := process.Next()
+				if err != nil {
+					t.Fatalf("no exit: %v", err)
+				}
+				if exit != nil {
+					if exit.Error != "exit status 3" {
+						t.Errorf("%+v", exit)
+					}
+					break
+				}
+				if lines++; line.Text != "last words" {
+					t.Errorf("%+v", line)
+				}
+			}
+			// None at all needs a word: either that they are lost, or how many there were.
+			if lines != tc.lines || lines == 0 && !told.AreLost && told.Lines == 0 {
+				t.Errorf("%d lines, told %+v", lines, told.Handover)
+			}
+			<-shown
+			if p.record.file != nil || k.recorded.Load() != 0 {
+				t.Errorf("%d bytes are left", k.recorded.Load())
+			}
+			if k.use("x") != nil {
+				t.Error("still given out")
+			}
+		})
+	}
+}
+
+func TestFewerLinesThanPromisedAreLost(t *testing.T) {
+	socket := filepath.Join(t.TempDir(), "k")
+	listener, err := net.Listen("unix", socket)
+	if err != nil {
+		t.Skip(err) // the path is too long here
+	}
+	defer listener.Close()
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		_, _ = conn.Read(make([]byte, 1024))
+		_ = send(conn, answer{Handover: Handover{First: 1, Last: 2, Lines: 2}})
+		_ = send(conn, fromKeeper{Line: &Line{Number: 1, Text: "one"}})
+		_ = send(conn, fromKeeper{Exit: &Exit{Error: "killed"}})
+	}()
+	process, handover, lines, err := (&Client{Socket: socket}).Attach("x")
+	if err != nil || len(lines) != 1 || !handover.AreLost {
+		t.Fatalf("%v, %+v, %v", lines, handover, err)
+	}
+	if _, exit, err := process.Next(); err != nil || exit == nil || exit.Error != "killed" {
+		t.Errorf("%+v, %v", exit, err)
+	}
+}
+
 func TestAProgramThatPiLeavesBehindHoldsNothingUp(t *testing.T) {
 	p := newPlace(t, nil)
 	process := p.start(`sleep 30 & echo $!; exit 0`)
@@ -557,6 +675,12 @@ func TestOneSessionHasOnePi(t *testing.T) {
 }
 
 func TestHowAPiEnded(t *testing.T) {
+	for range 30 {
+		howAPiEnded(t)
+	}
+}
+
+func howAPiEnded(t *testing.T) {
 	p := newPlace(t, nil)
 	process := p.start(`echo last words; echo "no such model" >&2; exit 3`)
 	p.expect(process, "last words")
