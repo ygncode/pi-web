@@ -144,11 +144,23 @@ type Server struct {
 	websiteUpdates        websiteUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
-	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
+	mcpConfigMu           sync.Mutex                  // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
 	localCLIKey           string
+	// Session id → whether the user asked to stop its run, or another session did. Until
+	// the end is in the inbox or something else begins to run.
+	stopAsked sync.Map
+	runs      map[string]sessionRun // session id → the run that goes on
+	runsMu    sync.Mutex
+	// Session id → the number of the end that the inbox has.
+	notedEnds     map[string]int64
+	inboxMu       sync.Mutex
+	lastEndNumber atomic.Int64
+	ending        chan struct{} // closed when pi-web is told to end
+	endingOnce    sync.Once
+	stopNewsWait  time.Duration
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
@@ -231,6 +243,8 @@ func New(deps Deps) (*Server, error) {
 		runEnds:               newRunEnds(now),
 		machinePushChange:     make(chan struct{}, 1),
 		stopCh:                make(chan struct{}),
+		ending:                make(chan struct{}),
+		stopNewsWait:          defaultStopNewsWait,
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
 		streamCtx:             streamCtx,
@@ -315,7 +329,11 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
-	s.wg.Add(2)
+	s.wg.Add(3)
+	go func() {
+		defer s.wg.Done()
+		s.noteCutOffRuns(s.stopCh)
+	}()
 	go func() {
 		defer s.wg.Done()
 		others, err := s.chatQueue.OtherOwners()
@@ -382,6 +400,10 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"app_settings table", appSettingsSchema},
 		{"btw_sessions table", btwSessionsSchema},
 		{"auto_titles table", autoTitlesSchema},
+		{"inbox table", inboxSchema},
+		{"inbox_runs table", inboxRunsSchema},
+		{"inbox_owner_ends table", inboxOwnerEndsSchema},
+		{"inbox_cut_off table", inboxCutOffSchema},
 		{"annotations table", annotationsSchema},
 		{"annotations index", annotationsIndex},
 		{"schedules table", schedules.SchedulesTableDDL},
@@ -525,6 +547,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
 	mux.HandleFunc("/api/chat/queue/take", s.auth.Wrap(s.handleChatQueueTake))
+	mux.HandleFunc("/api/inbox", s.getPostHandler(s.handleGetInbox, s.handleReadInbox))
 	mux.HandleFunc("/api/annotations", s.auth.Wrap(s.handleAnnotations))
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))

@@ -18,10 +18,12 @@ func (s *Server) sweepStatusOnce() {
 func (s *Server) runStatusSweeper(stop <-chan struct{}, interval time.Duration) {
 	t := time.NewTicker(interval)
 	defer t.Stop()
+	var idleRuns map[string]sessionRun
 	for {
 		select {
 		case <-t.C:
 			s.sweepStatusOnce()
+			idleRuns = s.sweepRuns(idleRuns)
 		case <-stop:
 			return
 		}

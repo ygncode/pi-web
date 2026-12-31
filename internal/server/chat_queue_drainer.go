@@ -226,6 +226,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			} else {
 				var send func(context.Context, func(error)) error
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
+					d.server.noteRun(sessionID)
 					err = send(ctx, func(err error) {
 						// Or shutting down. Those are restored below, at their old place.
 						outOfTime = ctx.Err() != nil
@@ -252,6 +253,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				fmt.Fprintf(os.Stderr,
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
+				d.server.noteSendFailed(taskCtx, sessionID, err)
 			}
 			sent = err == nil
 		})

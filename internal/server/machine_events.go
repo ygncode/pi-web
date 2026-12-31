@@ -27,6 +27,7 @@ var machineEvents = map[string]bool{
 	"status-snapshot": true,
 	"status-delta":    true,
 	"session-index":   true,
+	inboxEvent:        true,
 }
 
 // machineEvent is the payload of the `machine-event` SSE event. Machine is

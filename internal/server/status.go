@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"pi-web/internal/workers"
 )
@@ -101,6 +102,7 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 		return
 	}
 	if now {
+		s.stopAsked.Delete(sessionID) // it was for something before
 		s.lastKnown[sessionID] = struct{}{}
 	} else {
 		delete(s.lastKnown, sessionID)
@@ -134,21 +136,37 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	if s.disableBackgroundJobs {
 		return
 	}
+	run, isKnown := s.takeRun(sessionID)
+	if !isKnown {
+		run = sessionRun{beganAt: time.Now().UnixMilli(), outside: true} // told by noteSendFailed
+	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
-		s.startTask(func(context.Context) {
-			neverStarted := s.scheduleStartError(sessionID) != ""
+		s.startTask(func(ctx context.Context) {
+			end := s.endOfRun(sessionID, run)
+			if s.isCutOff(ctx, end) {
+				return
+			}
+			startError := s.scheduleStartError(sessionID)
+			neverStarted := startError != ""
+			s.noteInInbox(end, name, startError)
+			s.removeRunRow(run)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
 		return
 	}
-	s.startTask(func(context.Context) {
-		// Writing the file of a new session counts as running for a moment.
-		if s.cache != nil {
-			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
-				return
-			}
+	s.startTask(func(ctx context.Context) {
+		end := s.endOfRun(sessionID, run)
+		if s.isCutOff(ctx, end) {
+			return
 		}
+		// Writing the file of a new session counts as running for a moment.
+		if end.entries != nil && !hasMessage(end.entries) {
+			s.removeRunRow(run)
+			return
+		}
+		s.noteInInbox(end, "", "")
+		s.removeRunRow(run)
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})

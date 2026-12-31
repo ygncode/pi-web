@@ -118,10 +118,13 @@ func (s *Server) handleRestart(w http.ResponseWriter, r *http.Request) {
 	if f, ok := w.(http.Flusher); ok {
 		f.Flush()
 	}
+	byUser := s.fromUserPage(r)
 	// Give the response a moment to reach the client before we tear down.
 	go func() {
 		time.Sleep(300 * time.Millisecond)
+		s.noteRestartAsked(byUser)
 		if err := s.runRestart(); err != nil {
+			s.restartNotDone()
 			fmt.Fprintf(os.Stderr, "restart failed: %v\n", err)
 			s.machineUpdate.restartFailed()
 		}
