@@ -1,3 +1,4 @@
+import { createRedrawAfterPress } from './redraw-after-press.js';
 import {
   detectCurrentModel,
   findModel,
@@ -98,7 +99,10 @@ export function setupModelSelector({
   const api = {
     open: openPopup,
     close: closePopup,
-    dispose: () => documentImpl.removeEventListener('click', onDocumentClick),
+    dispose: () => {
+      redrawAfterPress?.dispose();
+      documentImpl.removeEventListener('click', onDocumentClick);
+    },
   };
 
   // Attach click handlers immediately so the button is responsive
@@ -156,6 +160,9 @@ export function setupModelSelector({
     }
   });
 
+  // After the listener above, which makes the choice.
+  const redrawAfterPress = popupList && createRedrawAfterPress(popupList, { documentImpl });
+
   function updateToggleFromStatus(provider, modelId) {
     if (!provider || !modelId) return;
     const model = findModel(allModels, provider, modelId);
@@ -185,9 +192,11 @@ export function setupModelSelector({
           return;
         }
         allModels = data.models;
-        if (popup && popup.style.display !== 'none') {
-          renderPopupList(popupSearch ? popupSearch.value : '');
-        }
+        redrawAfterPress?.redraw(() => {
+          if (popup && popup.style.display !== 'none') {
+            renderPopupList(popupSearch ? popupSearch.value : '');
+          }
+        });
         setWorkerModelUpdate(updateToggleFromStatus);
         const detected = detectCurrentModel(entries);
         if (detected.modelId) {
