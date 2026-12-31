@@ -94,6 +94,44 @@ describe('createFollowScrollController', () => {
     expect(controller.shouldFollow()).toBe(false);
   });
 
+  it.each([
+    ['clamped to the old end', 0, 0, true],
+    ['clamped before the app scroll was reported', 18, 0, true],
+    ['scrolled farther up', 0, 40, false],
+    ['scrolled farther up before the app scroll was reported', 18, 40, false],
+  ])(
+    'distinguishes a larger viewport from the reader leaving it: %s',
+    (_, preview, extra, follows) => {
+      const { documentImpl, fire, controller } = setup();
+      const content = documentImpl.getElementById('content');
+      let height = 2000;
+      let viewport = 1000;
+      Object.defineProperties(content, {
+        scrollHeight: { get: () => height },
+        clientHeight: { get: () => viewport },
+      });
+      content.scrollTo = vi.fn(({ top }) => (content.scrollTop = Math.min(top, height - viewport)));
+      content.scrollTop = 1000;
+      fire('scroll');
+      controller.extendPreviewFollow();
+      if (preview) {
+        height += preview;
+        controller.scrollAfterLayout(false);
+        expect(content.scrollTop).toBe(1000 + preview);
+        content.scrollTo.mockClear();
+      }
+
+      viewport += 130;
+      content.scrollTop -= 130 + extra;
+      height += 400;
+      fire('scroll');
+
+      expect(controller.isFollowing()).toBe(follows);
+      expect(controller.shouldFollow()).toBe(follows);
+      expect(content.scrollTo).toHaveBeenCalledTimes(follows ? 1 : 0);
+    },
+  );
+
   it('clicking the follow button re-follows and removes the button', () => {
     const { documentImpl, windowImpl, fire, controller } = setup();
     fire('scroll');

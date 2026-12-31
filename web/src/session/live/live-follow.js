@@ -9,6 +9,7 @@ import {
 
 // How long the page has to stand still for a glide to be over.
 const GLIDE_STOPPED_MS = 100;
+const END_TOLERANCE_PX = 2;
 
 // Owns the follow-scroll decision state for the live session viewer: whether we
 // auto-stick to the bottom as new entries stream in, the floating "scroll to
@@ -46,6 +47,8 @@ export function createFollowScrollController({
   let timesLeftBottom = 0;
   let disposed = false;
   const contentEl = documentImpl.getElementById('content');
+  let lastViewportHeight = 0;
+  let lastContentHeight = 0;
   const cleanups = [];
   const on = (host, type, handler, opts) => {
     host.addEventListener(type, handler, opts);
@@ -122,7 +125,15 @@ export function createFollowScrollController({
     }
     return scrolled;
   }
-  lastScrollTop = getScrollPosition();
+  function rememberScroll(
+    top = getScrollPosition(),
+    viewportHeight = contentEl?.clientHeight ?? 0,
+  ) {
+    lastScrollTop = top;
+    lastViewportHeight = viewportHeight;
+    lastContentHeight = contentEl?.scrollHeight ?? 0;
+  }
+  rememberScroll();
 
   /**
    * Runs `change`, which can take something off the page, such as the line "Working…".
@@ -135,7 +146,7 @@ export function createFollowScrollController({
    */
   function withoutOwnMove(change) {
     const before = getScrollPosition();
-    if (isAtBottom({ ...scrollImpls, threshold: 2 }))
+    if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX }))
       lastScrollTop = Math.min(lastScrollTop, before);
     const result = change();
     lastScrollTop += getScrollPosition() - before;
@@ -166,13 +177,24 @@ export function createFollowScrollController({
 
   function onScroll() {
     const currentScroll = getScrollPosition();
-    const scrolledUp = currentScroll < lastScrollTop;
+    const viewportHeight = contentEl?.clientHeight ?? 0;
+    // If the composer shrinks, the viewport grows and the browser can clamp to
+    // the old transcript's end. New content may already be below that position.
+    const clamped =
+      viewportHeight > lastViewportHeight &&
+      currentScroll < lastScrollTop &&
+      Math.abs(currentScroll - Math.max(0, lastContentHeight - viewportHeight)) < END_TOLERANCE_PX;
+    const scrolledUp = currentScroll < lastScrollTop && !clamped;
     const scrolledDown = currentScroll > lastScrollTop;
-    lastScrollTop = currentScroll;
+    rememberScroll(currentScroll, viewportHeight);
     const atBottom = isAtBottom(scrollImpls);
     if (isHeld() && atBottom) {
       if (!userActed || !scrolledDown || endsAtOlderMessage()) return;
       held = false;
+    }
+    if (clamped && following && !held && !atBottom) {
+      scrollAfterLayout(false);
+      return;
     }
     if (atBottom || scrolledUp) isGoingToEnd = false;
     following = atBottom || isGoingToEnd;
@@ -203,7 +225,11 @@ export function createFollowScrollController({
       if (disposed || timesLeftBottom !== timesLeftBefore) return;
       scrollElementAboveComposer(target, !!smooth, scrollImpls);
       if (smooth) startGlide();
-      else isGoingToEnd = false;
+      else {
+        isGoingToEnd = false;
+        // The viewport can resize before the browser reports this scroll.
+        if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX })) rememberScroll();
+      }
     };
     requestAnimationFrameImpl(() => {
       scroll();
