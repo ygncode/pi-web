@@ -94,7 +94,7 @@ On Windows, nobody has tried this yet.
 
 In the **Files** tab of a session you can edit and save text files, create files and folders, rename them, and delete one file or one empty folder. **This happens on your computer. Deleting asks first and is permanent.** The website tells you so once in each browser before it offers any of this.
 
-This needs beta.NN or newer on that computer. With an older pi-web the website shows the files, but no **Edit** or **Manage**, and does not say why.
+This needs beta.59 or newer on that computer. With an older pi-web the website shows the files, but no **Edit** or **Manage**, and does not say why.
 
 **To turn it off for a computer,** open pi-web on that computer itself, not the website. Turn off **Allow editing in Files** in **Settings → Other machine options**. That also turns off changes in the Files tab there. The website shows whether it is on, but cannot change it.
 
@@ -102,7 +102,7 @@ This needs beta.NN or newer on that computer. With an older pi-web the website s
 
 - Files that usually hold keys, such as `.env`, the `.git` folder, and the sign-in files of pi and pi-web cannot be opened or changed in Files.
 - If the file changed on the computer meanwhile, you are asked before your text replaces it.
-- If the connection breaks while you save, the page says that the save could not be confirmed. Your text stays as a draft in that browser tab. After a rename or delete without an answer, the page shows the folder as it is now.
+- If the connection breaks while you save, the page says that the save could not be confirmed. Your text stays as a draft in that browser tab. If no answer comes after you create, rename or delete something, the page shows the folder as it is now, once the connection is back.
 
 ### Open a terminal through the website
 
