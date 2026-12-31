@@ -231,6 +231,7 @@ describe('one machine', () => {
     ['not_idle', 'something ran there for 24 hours'],
     ['blocked', 'an earlier update there is not finished'],
     ['not_saved', 'could not save the record'],
+    ['too_slow', 'took longer than 5 minutes'],
     ['a_new_code', 'cannot be updated from here'],
   ])('says how it ended: %s', async (result, text) => {
     statuses.a = status({ job: done(result) });

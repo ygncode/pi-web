@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -113,7 +114,8 @@ func runInstall(ctx context.Context) error {
 
 // installProgram is the update without the checks of installChecked, for where
 // canCheckUpdates is false.
-func installProgram(ctx context.Context, program string) error {
+func installProgram(ctx context.Context, program string) (err error) {
+	defer func() { err = nameTimeLimit(ctx, err) }()
 	if err := settleUpdates(""); err != nil {
 		return err
 	}
@@ -147,6 +149,16 @@ func installProgram(ctx context.Context, program string) error {
 		return fmt.Errorf("the pi package is %s, but the program %s is still %q", want, program, got)
 	}
 	return nil
+}
+
+// nameTimeLimit replaces what a program says that was ended at pi-web's own time limit,
+// such as "signal: killed". That goes to the log.
+func nameTimeLimit(ctx context.Context, err error) error {
+	if err == nil || !errors.Is(context.Cause(ctx), server.ErrUpdateTooSlow) {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "update: stopped at the time limit: %v\n", err)
+	return server.ErrUpdateTooSlow
 }
 
 var terminalColors = regexp.MustCompile(`\x1b\[[0-9;]*m`)

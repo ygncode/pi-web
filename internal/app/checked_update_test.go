@@ -15,8 +15,10 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"pi-web/internal/provenance"
+	"pi-web/internal/server"
 )
 
 // fakeNpm plans and installs package 1.2.3 with one dependency inside its folder,
@@ -212,6 +214,51 @@ func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
 				err := installChecked(t.Context(), box.program)
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
 					t.Fatalf("err = %v, want %q", err, tc.wantErr)
+				}
+				box.isAsBefore(t, before)
+			})
+		}
+	}
+}
+
+func TestAnUpdateNamesOnlyItsOwnTimeLimit(t *testing.T) {
+	hang := "#!/bin/sh\ntouch \"$LOG.runs\"\nsleep 60\n"
+	for name, tc := range map[string]struct {
+		npm   string
+		limit func(context.Context, updateBox) (context.Context, context.CancelFunc)
+		want  bool
+	}{
+		"its limit": {hang, func(ctx context.Context, _ updateBox) (context.Context, context.CancelFunc) {
+			return context.WithTimeoutCause(ctx, 300*time.Millisecond, server.ErrUpdateTooSlow)
+		}, true},
+		"something else ends npm": {"#!/bin/sh\nkill -9 $$\n", func(ctx context.Context, _ updateBox) (context.Context, context.CancelFunc) {
+			return server.WithDownloadLimit(ctx)
+		}, false},
+		"pi-web stops": {hang, func(ctx context.Context, box updateBox) (context.Context, context.CancelFunc) {
+			stopping, stop := context.WithCancel(ctx)
+			go func() {
+				for !fileExists(box.log+".runs") && ctx.Err() == nil {
+					time.Sleep(5 * time.Millisecond)
+				}
+				stop()
+			}()
+			return server.WithDownloadLimit(stopping)
+		}, false},
+	} {
+		for way, install := range map[string]func(context.Context, string) error{"checked": installChecked, "through pi": installProgram} {
+			t.Run(name+" "+way, func(t *testing.T) {
+				box := newUpdateBox(t, "npm:@ygncode/pi-web@beta")
+				for _, tool := range []string{"npm", "pi"} {
+					if err := os.WriteFile(filepath.Join(filepath.Dir(box.home), "path", tool), []byte(tc.npm), 0o755); err != nil {
+						t.Fatal(err)
+					}
+				}
+				before := box.state(t)
+				ctx, cancel := tc.limit(t.Context(), box)
+				defer cancel()
+				err := install(ctx, box.program)
+				if err == nil || errors.Is(err, server.ErrUpdateTooSlow) != tc.want || tc.want == strings.Contains(err.Error(), "killed") {
+					t.Errorf("got %v", err)
 				}
 				box.isAsBefore(t, before)
 			})
