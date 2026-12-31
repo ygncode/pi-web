@@ -382,6 +382,7 @@ place of an older change of the same page, so it never undoes what another page,
 `pi-web-ctl` saved meanwhile. An older pi-web refuses it.
 
 - Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
+- On the piremotecontrol website, `/settings` and `/schedules` without a machine in the address belong to no machine, and nothing machine-owned may be asked of or saved on the website itself. Settings takes the only machine, or shows none until the user has chosen one; that choice never moves by itself when machines are added or removed. Without any machine, `MachineNeeded.svelte` leads to adding one. Schedules lists the machines, and its editor asks for one when there are several.
 - `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.
 - With one machine there is no chooser, group heading or machine label.
 - API helpers for these sections take `machineId`.

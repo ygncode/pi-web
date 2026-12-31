@@ -6,6 +6,7 @@
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
+  import MachineNeeded from '../components/machines/MachineNeeded.svelte';
   import MachineNamesNotice from '../components/machines/MachineNamesNotice.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
   import ServiceMachines from '../components/machines/ServiceMachines.svelte';
@@ -23,6 +24,7 @@
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
+    lacksMachine,
     machineEntries,
     machineStartUrl,
   } from '../components/machines/machine-entries.js';
@@ -90,13 +92,16 @@
   const sectionIds = new Set(sections.map((s) => s.id));
 
   let activeSection = $state('appearance');
-  // The machine the per-machine sections show. '' is the hub.
+  // The machine the per-machine sections show. '' is the hub, and on the website
+  // that none is chosen yet.
   let machineId = $state(new URLSearchParams(window.location.search).get('machine') ?? ownId);
   const machines = $derived(machineEntries());
-  // Undefined while the list that may hold the chosen machine is loading.
+  const isWebsiteItself = isServiceMode() && !ownId;
+  // Undefined while the list that may hold the chosen machine is loading, and on the
+  // website until the user has chosen one: the website has no such settings.
   const machine = $derived(
     machines.find(({ id }) => id === machineId) ||
-      (machinesStore.loaded || machinesStore.error
+      (!isWebsiteItself && (machinesStore.loaded || machinesStore.error)
         ? machines.find(({ current }) => current) || {
             id: ownId,
             name: ownId,
@@ -105,6 +110,13 @@
           }
         : undefined),
   );
+  // Kept once taken: a machine that is added or removed later never changes what is edited.
+  $effect(() => {
+    const showsMachine = machineSections.some(({ id }) => id === activeSection);
+    if (isWebsiteItself && showsMachine && !machineId && machines.length === 1) {
+      machineId = machines[0].id;
+    }
+  });
   let isMobile = $state(false);
   let mobileShowingPane = $state(false);
   let cameFromApp = $state(false);
@@ -334,9 +346,11 @@
     {:else if activeSection === 'about'}
       <AboutSettings />
     {:else if activeSection === 'schedules'}
-      <SchedulesPanel />
+      <SchedulesPanel onAddMachine={() => selectSection('machines')} />
+    {:else if lacksMachine()}
+      <MachineNeeded onAdd={() => selectSection('machines')} />
     {:else}
-      {#if hasSeveralMachines()}
+      {#if hasSeveralMachines() || (isWebsiteItself && !machine)}
         <MachineChooser {machines} value={machine?.id ?? machineId} onChange={selectMachine} />
       {/if}
       {#if machine}
@@ -350,7 +364,9 @@
           />
         {/key}
       {:else}
-        <p class="settings-machine-loading" role="status">{t('machines.checking')}</p>
+        <p class="settings-machine-loading" role="status">
+          {t(isWebsiteItself ? 'service.chooseMachine' : 'machines.checking')}
+        </p>
       {/if}
     {/if}
   </div>

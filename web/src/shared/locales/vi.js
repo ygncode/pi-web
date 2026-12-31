@@ -1402,6 +1402,8 @@ export default {
     'Bất kỳ ai dùng được tài khoản của bạn ở đây đều có thể chạy lệnh trên các máy tính này. Những gì bạn thấy đi qua trang web này, nhưng trang web không lưu lại bất cứ nội dung nào.',
   'service.emptyTitle': 'Chưa có máy nào',
   'service.empty': 'Thêm một máy: bạn chạy một lệnh trên máy đó và nó sẽ xuất hiện ở đây.',
+  'service.machineNeeded': 'Các cài đặt và lịch này thuộc về một máy. Hãy thêm một máy trước.',
+  'service.chooseMachine': 'Chọn một máy.',
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
