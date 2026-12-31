@@ -91,7 +91,7 @@ func (h *remoteKeyHome) fromWebsite(status int, path string, query url.Values) s
 	query.Set("id", "s.jsonl")
 	r := httptest.NewRequest(http.MethodGet, path+"?"+query.Encode(), nil)
 	w := httptest.NewRecorder()
-	h.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context())))
+	h.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 	if w.Code != status {
 		h.t.Fatalf("%s %v: %d %s", path, query, w.Code, w.Body)
 	}

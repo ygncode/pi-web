@@ -92,10 +92,11 @@ func (m *fakeMachine) ServeWebsiteTerminal(ctx context.Context, owner string, qu
 
 // website is the other end of the line.
 type website struct {
-	t      *testing.T
-	server *httptest.Server
-	conns  chan *websocket.Conn
-	auth   chan string
+	passesFiles bool
+	t           *testing.T
+	server      *httptest.Server
+	conns       chan *websocket.Conn
+	auth        chan string
 }
 
 func newWebsite(t *testing.T) *website {
@@ -146,7 +147,7 @@ func (w *website) accept() *lineEnd {
 		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 {
 			w.t.Fatalf("first message %+v", hello)
 		}
-		end.send(frame{T: "ready", V: ProtocolVersion})
+		end.send(frame{T: "ready", V: ProtocolVersion, Files: w.passesFiles})
 		return end
 	case <-time.After(5 * time.Second):
 		w.t.Fatal("no line")
@@ -296,6 +297,38 @@ func TestRequestIsAnsweredByTheHandlerWithTheMark(t *testing.T) {
 	}
 	if gotHeader.Get("Cookie") != "" || gotHeader.Get("Content-Type") != "text/plain" {
 		t.Fatalf("headers %v", gotHeader)
+	}
+}
+
+func TestARevisionIsPassedOnOnlyForSaving(t *testing.T) {
+	for _, passes := range []bool{true, false} {
+		type seen struct {
+			match  string
+			marked bool
+		}
+		got := make(chan seen, 1)
+		w := newWebsite(t)
+		w.passesFiles = passes
+		startClient(t, w, newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got <- seen{r.Header.Get("If-Match"), auth.WebsitePassesFiles(r.Context())}
+		})))
+		end := w.accept()
+		for i, request := range []struct{ method, path, match string }{
+			{"PUT", "/api/project-files?file=a", `"r"`},
+			{"GET", "/api/project-files?file=a", ""},
+			{"POST", "/api/project-file-actions", ""},
+			{"PUT", "/api/scratchpad", ""},
+		} {
+			end.send(frame{T: "req", ID: uint32(i + 1), Method: request.method, Path: request.path, Headers: map[string]string{"If-Match": `"r"`}})
+			select {
+			case found := <-got:
+				if found != (seen{request.match, passes}) {
+					t.Errorf("website passes files: %v, %s %s: %+v", passes, request.method, request.path, found)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatalf("%s %s did not arrive", request.method, request.path)
+			}
+		}
 	}
 }
 

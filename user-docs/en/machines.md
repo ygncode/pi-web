@@ -80,6 +80,7 @@ You cannot change the settings of a machine that is offline.
 **Settings → Machines** shows the version of each machine. **Check for updates** looks for a new one, **Update** updates one machine, and **Update all** every machine that needs it. You can close the page meanwhile.
 
 - pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm.
+- Programs that pi started in the background, such as a dev server or a long build, can end too. pi-web does not count them, so this can happen even when it names no runs or terminals.
 - If another session or terminal starts in the meantime, pi-web does not restart, so that it is not stopped. Update again later.
 - **Update all** does the machine you are on last. If one update fails, it stops there and shows why.
 - Machines that are offline, reject their token or run a development build are left out.

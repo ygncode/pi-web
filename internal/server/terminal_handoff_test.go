@@ -150,7 +150,7 @@ func TestDrainerWaitsForTerminalRun(t *testing.T) {
 	s, d, id := newDrainerServer(t, fake)
 	s.agentDir = t.TempDir()
 	statusFile := writeRunningStatusFile(t, s.agentDir, id)
-	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal", nil); err != nil {
+	if _, err := s.chatQueue.Add(id, "after the terminal", "after the terminal", nil, ""); err != nil {
 		t.Fatal(err)
 	}
 

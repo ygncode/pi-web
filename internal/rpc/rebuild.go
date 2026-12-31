@@ -54,7 +54,8 @@ type rebuild struct {
 
 // rebuildFrom gives a new worker the state of a pi that has been running under an earlier
 // pi-web. lines are those of this pi and this session, and must be deleted with either:
-// a deleted session's copies count from 1 again. copies are the messages of the session
+// a deleted session's copies count from 1 again. The lines do not tell where a message
+// came from, so the run has no RunSource. copies are the messages of the session
 // that still have a copy on disk. Must be called before the worker reads from pi.
 func (w *piRPCWorker) rebuildFrom(lines []recordedLine, copies map[int64]string, keeper workers.SteerKeeper) rebuilt {
 	streamSink, runSink, compactionSink, bashSink, copySink := w.streamSink, w.runSink, w.compactionSink, w.bashSink, w.copySink
@@ -157,6 +158,7 @@ func (r *rebuild) step(recorded recordedLine) bool {
 		run := &bashRun{id: line.ID, BashCommand: workers.BashCommand{
 			Command: line.Command, ExcludeFromContext: line.ExcludeFromContext, State: workers.BashRunning, StartedAt: unixMillis(),
 		}}
+		w.runSource = ""
 		w.bash = append(w.bash, run)
 		answer := make(chan response, 1)
 		w.pending[line.ID] = answer
@@ -287,6 +289,7 @@ func (r *rebuild) giveUp() rebuilt {
 	w := r.w
 	w.mu.Lock()
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+	w.runSource = ""
 	w.runActive = false // until pi says so, see idleUnlessResponding
 	w.steering, w.steersSent, w.queued, w.unanswered, w.givenUp = nil, nil, nil, nil, nil
 	w.copies, w.writtenCopies, w.startedCopy = nil, nil, 0

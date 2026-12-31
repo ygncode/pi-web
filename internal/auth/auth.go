@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"crypto/rand"
 	"crypto/subtle"
 	"net"
 	"net/http"
@@ -146,13 +147,16 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 					return
 				}
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
+				w.Header().Set("Cache-Control", "no-store")
+				nonce := rand.Text()
+				w.Header().Set("Content-Security-Policy", tokenPagePolicy(nonce))
 				w.WriteHeader(http.StatusUnauthorized)
 				themeCookie := ""
 				if c, err := r.Cookie("pi-web-theme"); err == nil {
 					themeCookie = c.Value
 				}
-				ui.RenderAuthPrompt(w, themeCookie)
+				failed := got != "" || r.URL.Query().Get("error") == "1"
+				ui.RenderTokenPage(w, themeCookie, failed, nonce)
 				return
 			}
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
@@ -175,6 +179,17 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 
 		h(w, r)
 	}
+}
+
+// tokenPagePolicy lets the page that asks for the token run only its own script and
+// send the token only here. Themes of the user may load styles, fonts and pictures
+// from elsewhere, as on every page of pi-web.
+//
+// Do not add a Referrer-Policy of no-referrer: browsers then send "Origin: null"
+// with the form, which allowsBrowserOrigin refuses.
+func tokenPagePolicy(nonce string) string {
+	return "default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'self' https: 'nonce-" + nonce + "'; " +
+		"font-src 'self' https: data:; img-src 'self' https: data:; form-action 'self'; base-uri 'none'; frame-ancestors 'self'"
 }
 
 func (a *Middleware) matches(token string) bool {

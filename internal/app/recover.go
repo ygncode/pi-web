@@ -46,20 +46,30 @@ func recoveryFolders() []string {
 // back while this process still is the new one. An error means that program and
 // package may not belong together.
 func recoverExchanges(version string, claimWait time.Duration) (restart bool, err error) {
-	unresolved := false
+	var unresolved []string
 	for _, dir := range recoveryFolders() {
 		wentBack, resolved, err := recoverExchange(dir, version, claimWait)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "update: %v\n", err)
 		}
 		restart = restart || wentBack
-		unresolved = unresolved || !resolved
+		if !resolved {
+			unresolved = append(unresolved, dir)
+		}
 	}
-	if restart || !unresolved {
-		return restart, nil
+	if restart {
+		return true, nil
 	}
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
-	if installed := packageVersion(npmRoot); installed != "" && "v"+installed != version {
+	for _, dir := range unresolved {
+		name := installedPackageName()
+		if record, err := readRecord(dir); err == nil {
+			name = record.Package // pi's settings can have changed since
+		}
+		installed := packageVersion(npmRoot, name)
+		if installed == "" || "v"+installed == version {
+			continue
+		}
 		return false, fmt.Errorf("an update did not come to an end: this is pi-web %s, but its pi package is v%s. "+
 			"Run /pi-web update in pi, then delete the folders %s* in %s", version, installed, recoveryPrefix, npmRoot)
 	}

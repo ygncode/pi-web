@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
   'session.newSession': 'Bắt đầu phiên mới',
-  'session.shortcuts': 'Hiển thị phím tắt',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
   'session.activityView': 'Hoạt động',
@@ -447,8 +446,9 @@ export default {
   'projectFiles.nameRefused': 'Tên hoặc đường dẫn này không được phép trong Tệp.',
   'projectFiles.actionUnsupported': 'Hệ thống tệp này không hỗ trợ thao tác một cách an toàn.',
   'projectFiles.actionsOff': 'Tính năng chỉnh sửa trong Tệp đang tắt trên máy này.',
-  'projectFiles.actionFailed':
-    'Không thể xác nhận thao tác với tệp. Hãy làm mới Tệp trước khi thử lại.',
+  'projectFiles.actionUnconfirmed':
+    'Không nhận được phản hồi rõ ràng nên không biết thao tác đó đã được thực hiện hay chưa.',
+  'projectFiles.actionUnconfirmedList': 'Danh sách cho thấy những gì hiện đang có ở đó.',
   'projectFiles.finishEntryDraft':
     'Hãy lưu hoặc hủy các bản nháp của bạn tại đây trước khi đổi tên hoặc xóa mục này.',
   'projectFiles.action-create-file': 'Đã tạo {path}',
@@ -609,6 +609,8 @@ export default {
   'composer.compactingStatus': 'đang rút gọn',
   'composer.scheduleStartError': 'Lần chạy theo lịch trình này không bắt đầu được: {error}',
   'composer.sendError': 'pi không nhận tin nhắn cuối cùng: {error}',
+  'composer.jobLeft':
+    'pi đã bị đóng sau 2 giờ không hoạt động, trong khi một tác vụ nền vẫn đang chạy. Tác vụ có thể vẫn tiếp tục, nhưng không còn có thể đánh thức pi. Hãy gửi một tin nhắn để khởi động lại pi.',
   'composer.compactStarted': 'Đang rút gọn ngữ cảnh…',
   'composer.compactDone': 'Đã rút gọn ngữ cảnh',
   'composer.compactDoneWithSizes': 'Đã rút gọn ngữ cảnh: {before} → ~{after} token',
@@ -1110,6 +1112,83 @@ export default {
   'greeting.newYear.message': 'Chúc bạn một năm làm việc hiệu quả và nghỉ ngơi thật thoải mái.',
   'greeting.dismissHint': 'Nhấn phím bất kỳ hoặc chạm để tiếp tục',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Đăng nhập',
+  'signIn.token.lead': 'Để xem token, gõ {command} trong pi trên máy tính đang chạy pi-web.',
+  'signIn.token.label': 'Token truy cập',
+  'signIn.token.wrong': 'Token truy cập không hợp lệ.',
+  'signIn.token.submit': 'Tiếp tục',
+  'signIn.email.title': 'Đăng nhập',
+  'signIn.email.lead':
+    'Dùng pi trên các máy tính của bạn từ bất kỳ trình duyệt nào. Đăng nhập bằng mã gửi qua email, không cần mật khẩu.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Gửi mã',
+  'signIn.email.sending': 'Đang gửi…',
+  'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
+  'signIn.email.note':
+    'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
+  'signIn.email.privacy': 'Chi tiết về quyền riêng tư',
+  'signIn.email.failed': 'Không thực hiện được. Hãy thử lại.',
+  'signIn.email.offline': 'Không thể kết nối. Hãy thử lại.',
+  'signIn.email.error.invalid_email': 'Hãy nhập địa chỉ email hợp lệ.',
+  'signIn.email.error.too_many': 'Quá nhiều lần thử. Hãy đợi một phút.',
+  'signIn.code.title': 'Kiểm tra email của bạn',
+  'signIn.code.lead': 'Nếu có thể gửi mã, mã sẽ được gửi đến {email}.',
+  'signIn.code.label': 'Mã trong email',
+  'signIn.code.hint': 'Dùng mã trong trình duyệt này trong vòng 10 phút.',
+  'signIn.code.submit': 'Đăng nhập',
+  'signIn.code.checking': 'Đang đăng nhập…',
+  'signIn.code.resend': 'Gửi lại mã',
+  'signIn.code.resent': 'Nếu có thể gửi mã mới, mã sẽ đến trong giây lát.',
+  'signIn.code.otherAddress': 'Dùng địa chỉ khác',
+  'signIn.code.error.wrong_code': 'Mã không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.',
+  'signIn.code.error.too_many': 'Quá nhiều lần thử. Hãy đợi một phút.',
+  'signIn.code.error.blocked': 'Tài khoản này không thể đăng nhập.',
+  'signIn.code.error.sign_up_closed': 'Chưa mở đăng ký.',
+  'signIn.code.error.too_many_accounts':
+    'Hôm nay có quá nhiều tài khoản mới từ mạng này. Hãy thử lại vào ngày mai.',
+  'signIn.code.error.sign_up_failed': 'Không thể hoàn tất đăng ký này. Hãy thử lại sau.',
+  'signIn.second.title': 'Thêm một mã nữa',
+  'signIn.second.lead':
+    'Tài khoản của bạn dùng đăng nhập hai bước. Nhập 6 chữ số đang hiển thị trong ứng dụng xác thực.',
+  'signIn.second.label': 'Mã từ ứng dụng hoặc mã khôi phục',
+  'signIn.second.hint': 'Không có điện thoại bên mình? Mỗi mã khôi phục dùng được một lần.',
+  'signIn.second.submit': 'Đăng nhập',
+  'signIn.second.restart': 'Bắt đầu lại',
+  'signIn.second.error.wrong_code':
+    'Mã không đúng hoặc đã được sử dụng. Nếu vẫn không được, hãy đặt giờ trên điện thoại thành tự động.',
+  'signIn.second.error.used_code': 'Mã đó đã được sử dụng. Hãy đợi mã tiếp theo.',
+  'signIn.second.error.second_expired':
+    'Lượt đăng nhập này đã hết hạn. Hãy bắt đầu lại bằng mã email mới.',
+  'signIn.second.error.app_limit':
+    'Hôm nay đã nhập sai mã ứng dụng quá nhiều lần. Hãy dùng mã khôi phục hoặc thử lại vào ngày mai.',
+  'signIn.second.error.app_unavailable':
+    'Hiện không thể kiểm tra mã ứng dụng. Hãy dùng mã khôi phục.',
+
+  // ── Workspace ──
+  'workspace.title': 'Không gian làm việc',
+  'workspace.name': 'Tên',
+  'workspace.nameHint':
+    'Các máy và chủ đề riêng của bạn thuộc về không gian làm việc này. Tên được hiển thị ở đầu menu máy.',
+  'workspace.personal': 'Cá nhân',
+  'workspace.loadFailed': 'Không thể tải không gian làm việc: {error}',
+  'workspace.saveFailed': 'Chưa lưu được tên: {error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': 'Thời gian trực tiếp trong tháng này',
+  'workspace.liveTimeHint':
+    'Thời gian trang web này bận làm việc với các máy của bạn. Khi dùng hết, câu trả lời sẽ hiển thị khi đã hoàn tất, thay vì từng từ một. Thời gian được tính lại từ đầu vào {date}.',
+  'workspace.hours': '{used} / {max} giờ',
+  'workspace.record': 'Nhật ký',
+  'workspace.recordHint':
+    'Những gì đã xảy ra với các máy của bạn tại đây trong 90 ngày qua, tối đa 100 mục mới nhất.',
+  'workspace.recordEmpty': 'Chưa có gì.',
+  'workspace.recordFailed': 'Không thể tải nhật ký: {error}',
+  'workspace.machineAdded': 'Đã thêm {name}',
+  'workspace.machineRemoved': 'Đã xóa {name}',
+  'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
+  'workspace.lineReplaced':
+    '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
+
   // ── Account, on the piremotecontrol website ──
   'account.title': 'Tài khoản',
   'account.email': 'Email',
@@ -1171,9 +1250,45 @@ export default {
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
+  'service.filesTitle': 'Có thể thay đổi tệp từ trang web này',
+  'service.files':
+    'Tại đây, bạn có thể chỉnh sửa, tạo, đổi tên và xóa tệp trong thư mục của một phiên. Việc đó diễn ra trên máy tính của bạn, và thao tác xóa là vĩnh viễn. Để thẻ Tệp của trang web này không thay đổi tệp trên một máy tính, hãy mở pi-web trên máy tính đó và tắt “Cho phép chỉnh sửa trong Tệp” trong Cài đặt → Tùy chọn khác của máy.',
+  'service.filesEditElsewhere':
+    'Trang web này không thể thay đổi tùy chọn đó: hãy mở pi-web trên chính máy tính đó, rồi vào Cài đặt → Tùy chọn khác của máy.',
+  'service.on': 'Bật',
+  'service.off': 'Tắt',
   'service.namesTitle': 'Các máy tính đã kết nối của bạn có thể thấy tên của nhau',
   'service.names':
     'Để pi có thể trả lời câu hỏi “tôi có những máy nào?”, mỗi máy tính đã kết nối có thể hỏi trang web này tên các máy tính của bạn và chúng có đang trực tuyến hay không. Máy đó không nhận được thông tin nào khác về chúng và không thể sử dụng chúng. Trước khi bạn xác nhận điều này, không có tên nào được cung cấp. Nếu bạn không muốn điều này với một máy tính nào đó, hãy xóa máy tính đó trước.',
+  'service.namesAndDisplayTitle':
+    'Những gì pi trên các máy tính đã kết nối của bạn có thể làm ở đây',
+  'service.displayTitle':
+    'pi trên các máy tính đã kết nối của bạn có thể thay đổi giao diện của trang web này',
+  'service.display':
+    'Để bạn có thể yêu cầu pi “dùng chủ đề tối”, pi trên mỗi máy tính đã kết nối có thể đọc và thay đổi chủ đề, ngôn ngữ và phông chữ của bạn ở đây cũng như những gì cuộc trò chuyện hiển thị, và tạo các chủ đề của riêng nó. pi không thể xem hoặc thay đổi các chủ đề và phông chữ do chính bạn thêm vào. Mỗi thay đổi đều được hiển thị ở đây, kèm nút Hoàn tác. Trước khi bạn xác nhận điều này, không có gì có thể được đọc hoặc thay đổi.',
+  'service.displayOff':
+    'Tính năng này đang bật cho mọi máy tính. Bạn có thể tắt cho từng máy, kể cả trước khi xác nhận: {place}.',
+  'service.displayAllowed': 'pi trên {name} được phép thay đổi giao diện của trang web này',
+  'service.displayAllowedHint':
+    'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Máy tính mà bạn xóa rồi thêm lại sẽ bắt đầu với tính năng này được bật.',
+  'service.displayAdd':
+    'pi trên máy đó cũng có thể thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó bạn có thể tắt trong danh sách này.',
+  'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
+  'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
+  'service.changeThemeAdded': 'pi trên {machines} đã thêm chủ đề “{theme}”.',
+  'service.changeThemeChanged':
+    'pi trên {machines} đã thay đổi màu sắc của chủ đề “{theme}” của nó.',
+  'service.changeThemeRemoved': 'pi trên {machines} đã xóa chủ đề “{theme}” của nó.',
+  'service.changeDefault': 'mặc định',
+  'service.changeOn': 'bật',
+  'service.changeOff': 'tắt',
+  'service.changeUndo': 'Hoàn tác',
+  'service.changeKeep': 'Giữ lại và không thể hoàn tác nữa',
+  'service.changeNoUndo': 'Hiện không thể hoàn tác thay đổi này.',
+  'service.changeFailed': 'Thao tác không thành công. Hãy xem danh sách và thử lại.',
+  'service.changesShowAll': 'Hiển thị tất cả ({count})',
+  'service.changesMore':
+    'Còn {count} thay đổi nữa. Chúng sẽ xuất hiện khi bạn đóng bớt một số thay đổi ở đây.',
   'service.namesConfirm': 'Tôi hiểu',
   'service.namesFailed': 'Chưa lưu được. Hãy thử lại.',
   'service.limitReached':
@@ -1280,6 +1395,8 @@ export default {
   'machines.confirmOrder':
     'Theo thứ tự: {names}. Nếu một máy thất bại, các máy còn lại sẽ không được cập nhật.',
   'machines.confirmRestart': 'pi-web sẽ khởi động lại sau khi cập nhật.',
+  'machines.confirmBackground':
+    'Các chương trình mà pi đã khởi chạy trong nền cũng có thể bị dừng theo.',
   'machines.confirmSessions': 'Số phiên đang chạy sẽ bị dừng trên {name}: {count}.',
   'machines.confirmTerminals': 'Số terminal đang mở sẽ bị kết thúc trên {name}: {count}.',
   'machines.confirmNoService':

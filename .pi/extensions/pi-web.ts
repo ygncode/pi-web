@@ -1330,7 +1330,7 @@ export default function (pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web and stops the sessions it is running.",
+            "This restarts pi-web and stops the sessions it is running. Programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }

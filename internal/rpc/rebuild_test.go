@@ -6,6 +6,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -344,5 +345,17 @@ func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
 			w.handleRPCLine(`{"type":"agent_settled"}`)
 			eventually(t, func() bool { return w.Status().State == workers.WorkerStateIdle })
 		})
+	}
+}
+
+func TestARebuiltRunHasNoSource(t *testing.T) {
+	w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+	w.cmd = &exec.Cmd{Process: &os.Process{Pid: 7}}
+	w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone), map[int64]string{1: "first"}, &keptMessages{})
+	w.mu.Lock()
+	w.noteSourceLocked("website:x", false)
+	w.mu.Unlock()
+	if run, ok := w.RunSource(); ok {
+		t.Fatalf("source = %+v", run)
 	}
 }

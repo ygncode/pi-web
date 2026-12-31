@@ -45,6 +45,9 @@ type piRPCWorker struct {
 	stops                int
 	isRebuilt            bool // see rebuild
 	settledRuns          int
+	runSource            string // see RunSource
+	runSince             time.Time
+	runMessages          int     // given to pi in this run and not begun
 	copies               []int64 // of messages pi was given, see reportCopies
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
@@ -62,7 +65,7 @@ type piRPCWorker struct {
 	wordsFollow    bool
 	commands       []workers.SlashCommand
 	commandsCached bool
-	lastActive     atomic.Int64 // unix nanos; only user-initiated actions update this
+	lastActive     atomic.Int64 // unix nanos, see touch
 	streamSink     StreamEventSink
 	streamPreview  *streamPreviewAccumulator
 	runSink        RunEventSink
@@ -81,6 +84,8 @@ type piRPCWorker struct {
 	// republish the same line often (on every tool call or timer tick), so a
 	// cleared line stays hidden until its text actually changes.
 	dismissedStatusText map[string]string
+	// backgroundJobs are the process IDs that an extension named, see jobs.go.
+	backgroundJobs []int
 	// compaction is the compaction in progress or how the last one ended.
 	compaction *workers.Compaction
 	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
@@ -113,6 +118,9 @@ type piRPCWorker struct {
 	bashTimer    *time.Timer
 }
 
+// touch starts the time after which an idle worker is closed. Call it for what the user
+// does, and at the end of a response, compaction or shell command: before the worker
+// reports idle, or it could be closed in between.
 func (w *piRPCWorker) touch() {
 	w.lastActive.Store(time.Now().UnixNano())
 }
@@ -329,6 +337,7 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 
 func (w *piRPCWorker) noteSentLocked(sent *sentPrompt, streaming bool) {
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+	w.noteSourceLocked(sent.request.Source, !streaming)
 	if streaming {
 		w.steersSent = append(w.steersSent, sent.request)
 	} else if len(w.givenUp) == 0 {
@@ -366,7 +375,11 @@ func (w *piRPCWorker) finishPrompt(ctx context.Context, sent *sentPrompt, stream
 		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
 			w.steersSent = w.steersSent[:last]
 		}
+		if !w.runActive {
+			w.runSource = ""
+		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
+			w.touch()
 			w.status.State = workers.WorkerStateIdle
 		}
 		w.mu.Unlock()
@@ -783,6 +796,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		Method     string  `json:"method"`
 		StatusKey  string  `json:"statusKey"`
 		StatusText *string `json:"statusText"`
+		WidgetKey  string  `json:"widgetKey"`
 	}
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
@@ -833,9 +847,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.noteUserMessage(line)
 		w.completeStreamPreview()
 	case "agent_settled":
+		w.touch()
 		w.mu.Lock()
 		w.settledRuns++
 		w.runActive = false
+		w.runSource = ""
 		if w.status.State != workers.WorkerStateError {
 			w.status.State = workers.WorkerStateIdle
 		}
@@ -870,8 +886,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.mu.Unlock()
 		}
 	case "extension_ui_request":
-		if meta.Method == "setStatus" {
+		switch {
+		case meta.Method == "setStatus":
 			w.setExtensionStatus(meta.StatusKey, meta.StatusText)
+		case meta.Method == "setWidget" && meta.WidgetKey == backgroundJobsKey:
+			w.setBackgroundJobs(line)
 		}
 	}
 }

@@ -177,7 +177,7 @@ func addSessionDataTables(t *testing.T, s *Server) {
 		btwSessionsSchema,
 		chatqueue.ItemsTableDDL,
 		chatqueue.ImagesTableDDL,
-		chatqueue.StoppedTableDDL, chatqueue.UnsureTableDDL, chatqueue.SentTableDDL,
+		chatqueue.StoppedTableDDL, chatqueue.UnsureTableDDL, chatqueue.SentTableDDL, chatqueue.SourceTableDDL,
 		chatqueue.StateTableDDL,
 	} {
 		if _, err := s.db.Exec(stmt); err != nil {
@@ -189,7 +189,7 @@ func addSessionDataTables(t *testing.T, s *Server) {
 
 func seedSessionData(t *testing.T, s *Server, id string) {
 	t.Helper()
-	if _, err := s.chatQueue.Add(id, "queued", "queued", nil); err != nil {
+	if _, err := s.chatQueue.Add(id, "queued", "queued", nil, ""); err != nil {
 		t.Fatalf("queue %s: %v", id, err)
 	}
 	if err := s.chatQueue.SetPaused(id, true); err != nil {

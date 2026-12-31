@@ -143,6 +143,7 @@ describe('one machine', () => {
     await fireEvent.click(q('[data-machine-update]', 'a'));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog.querySelector('input[type=radio]')).toBeNull();
+    expect(dialog.textContent).toContain('Programs that pi started in the background may end too.');
     statuses.a = status({ job: job('installing') });
     await confirm();
     await waitFor(() =>
