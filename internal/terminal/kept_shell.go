@@ -1,6 +1,7 @@
 package terminal
 
 import (
+	"cmp"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -19,20 +20,23 @@ type KeeperClient struct {
 	Socket string
 	// Launch starts a keeper and returns once it listens.
 	Launch func() error
+	// timeout is for tests, keeperTimeout without one.
+	timeout time.Duration
 }
 
 func (c *KeeperClient) ask(request keeperRequest) (net.Conn, keeperAnswer, error) {
 	var answer keeperAnswer
-	conn, err := net.DialTimeout("unix", c.Socket, keeperTimeout)
+	timeout := cmp.Or(c.timeout, keeperTimeout)
+	conn, err := net.DialTimeout("unix", c.Socket, timeout)
 	if err != nil {
 		return nil, answer, err
 	}
-	_ = conn.SetDeadline(time.Now().Add(keeperTimeout))
+	_ = conn.SetDeadline(time.Now().Add(timeout))
 	err = writeJSONFrame(conn, frameRequest, request)
 	var kind byte
 	var payload []byte
 	if err == nil {
-		kind, payload, err = readFrame(conn)
+		kind, payload, err = readFrame(conn, maxRequest)
 	}
 	if err == nil && kind != frameAnswer {
 		err = errors.New("the keeper gave no answer")
@@ -50,6 +54,12 @@ func (c *KeeperClient) ask(request keeperRequest) (net.Conn, keeperAnswer, error
 	return conn, answer, nil
 }
 
+// isNotThere: no keeper runs.
+func isNotThere(err error) bool {
+	var unreachable *net.OpError
+	return errors.As(err, &unreachable) && unreachable.Op == "dial"
+}
+
 func (c *KeeperClient) list() ([]Kept, error) {
 	conn, answer, err := c.ask(keeperRequest{Op: "list"})
 	if err != nil {
@@ -59,11 +69,35 @@ func (c *KeeperClient) list() ([]Kept, error) {
 	return answer.Kept, nil
 }
 
-func (c *KeeperClient) start(kept Kept, env []string) (shell, error) {
+// end ends shells without showing them.
+func (c *KeeperClient) end(ids ...string) error {
+	conn, _, err := c.ask(keeperRequest{Op: "end", IDs: ids})
+	if err == nil {
+		conn.Close()
+	}
+	return err
+}
+
+// stay tells the keeper that pi-web is there. gone is closed when the connection ends.
+func (c *KeeperClient) stay() (gone <-chan struct{}, leave func(), err error) {
+	conn, _, err := c.ask(keeperRequest{Op: "stay"})
+	if err != nil {
+		return nil, nil, err
+	}
+	_ = conn.SetDeadline(time.Time{})
+	ended := make(chan struct{})
+	go func() {
+		defer close(ended)
+		_, _, _ = readFrame(conn, 0)
+		conn.Close()
+	}()
+	return ended, func() { conn.Close() }, nil
+}
+
+func (c *KeeperClient) start(kept Kept, env []string) (*keptShell, error) {
 	request := keeperRequest{Op: "start", Kept: kept, Env: env}
 	conn, _, err := c.ask(request)
-	var unreachable *net.OpError
-	if errors.As(err, &unreachable) && unreachable.Op == "dial" {
+	if isNotThere(err) {
 		if err := c.Launch(); err != nil {
 			return nil, fmt.Errorf("the keeper did not start: %w", err)
 		}
@@ -72,17 +106,21 @@ func (c *KeeperClient) start(kept Kept, env []string) (shell, error) {
 	if err != nil {
 		return nil, err
 	}
-	return newKeptShell(conn), nil
+	if err := writeFrame(conn, frameKnown, nil); err != nil {
+		conn.Close()
+		return nil, err
+	}
+	return newKeptShell(c, kept.ID, conn), nil
 }
 
 // attach returns a shell that went on without pi-web, and what it wrote.
-func (c *KeeperClient) attach(id string) (sh shell, backlog []byte, err error) {
+func (c *KeeperClient) attach(id string) (sh *keptShell, backlog []byte, err error) {
 	conn, answer, err := c.ask(keeperRequest{Op: "attach", Kept: Kept{Info: Info{ID: id}}})
 	if err != nil {
 		return nil, nil, err
 	}
 	for len(backlog) < answer.Backlog {
-		kind, output, err := readFrame(conn)
+		kind, output, err := readFrame(conn, maxFrame)
 		if err == nil && kind != frameOutput {
 			err = errors.New("the keeper did not give what the terminal wrote")
 		}
@@ -92,11 +130,13 @@ func (c *KeeperClient) attach(id string) (sh shell, backlog []byte, err error) {
 		}
 		backlog = append(backlog, output...)
 	}
-	return newKeptShell(conn), backlog, nil
+	return newKeptShell(c, id, conn), backlog, nil
 }
 
 // keptShell is a shell that a keeper holds. It ends for pi-web when the connection does.
 type keptShell struct {
+	client  *KeeperClient
+	id      string
 	conn    net.Conn
 	writeMu sync.Mutex
 	rest    []byte
@@ -105,16 +145,16 @@ type keptShell struct {
 	code    int
 }
 
-func newKeptShell(conn net.Conn) *keptShell {
+func newKeptShell(client *KeeperClient, id string, conn net.Conn) *keptShell {
 	_ = conn.SetDeadline(time.Time{})
-	return &keptShell{conn: conn, exited: make(chan struct{}), code: -1}
+	return &keptShell{client: client, id: id, conn: conn, exited: make(chan struct{}), code: -1}
 }
 
 func (s *keptShell) end() { s.once.Do(func() { close(s.exited) }) }
 
 func (s *keptShell) Read(p []byte) (int, error) {
 	for len(s.rest) == 0 {
-		kind, payload, err := readFrame(s.conn)
+		kind, payload, err := readFrame(s.conn, maxFrame)
 		if err != nil {
 			s.end()
 			return 0, err
@@ -139,7 +179,16 @@ func (s *keptShell) send(kind byte, payload []byte) error {
 	return writeFrame(s.conn, kind, payload)
 }
 
-func (s *keptShell) Write(p []byte) (int, error) { return len(p), s.send(frameInput, p) }
+func (s *keptShell) Write(p []byte) (int, error) {
+	for rest := p; len(rest) > 0; {
+		piece := rest[:min(len(rest), sendChunk)]
+		if err := s.send(frameInput, piece); err != nil {
+			return len(p) - len(rest), err
+		}
+		rest = rest[len(piece):]
+	}
+	return len(p), nil
+}
 
 func (s *keptShell) Resize(cols, rows int) error {
 	payload, err := json.Marshal(keeperSize{cols, rows})
@@ -149,9 +198,10 @@ func (s *keptShell) Resize(cols, rows int) error {
 	return s.send(frameResize, payload)
 }
 
-// End leaves the grace to the keeper, which kills what is left.
+// End leaves the grace to the keeper, which kills what is left. If it cannot be asked,
+// Manager.follow does it later.
 func (s *keptShell) End(grace time.Duration, ended <-chan struct{}) {
-	_ = s.send(frameEnd, nil)
+	_ = s.client.end(s.id)
 	select {
 	case <-ended:
 	case <-time.After(2 * grace):

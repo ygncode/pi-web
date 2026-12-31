@@ -5,11 +5,15 @@ package terminal
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -30,7 +34,7 @@ func startKeeper(t *testing.T, change func(*Keeper)) (*KeeperClient, <-chan stru
 	if err != nil {
 		t.Fatal(err)
 	}
-	k := NewKeeper()
+	k := NewKeeper(func() bool { return false })
 	if change != nil {
 		change(k)
 	}
@@ -45,19 +49,34 @@ func startKeeper(t *testing.T, change func(*Keeper)) (*KeeperClient, <-chan stru
 func piWeb(t *testing.T, keeper *KeeperClient) *Manager {
 	t.Helper()
 	m := NewManager(func() {})
-	if err := m.UseKeeper(keeper); err != nil {
+	m.UseKeeper(keeper)
+	m.SetOn(true)
+	if err := m.TakeBack(); err != nil {
 		t.Fatal(err)
 	}
-	m.SetOn(true)
+	t.Cleanup(m.Close)
 	return m
 }
 
 // dies is what the keeper sees when pi-web is killed.
 func dies(m *Manager) {
+	m.Close()
+	cut(m)
+}
+
+// cut breaks the connections of the shells.
+func cut(m *Manager) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, t := range m.terminals {
 		t.shell.Close()
+	}
+}
+
+func holds(t *testing.T, keeper *KeeperClient, want int) func() bool {
+	return func() bool {
+		kept, err := keeper.list()
+		return err == nil && len(kept) == want
 	}
 }
 
@@ -95,12 +114,13 @@ func only(t *testing.T, m *Manager) *Terminal {
 
 func TestAShellGoesOnWithoutPiWeb(t *testing.T) {
 	keeper, _ := startKeeper(t, nil)
-	before := startIn(t, piWeb(t, keeper), "")
+	first := piWeb(t, keeper)
+	before := startIn(t, first, "")
 	before.input <- []byte("X=kept; echo first-$X\r")
 	waitFor(t, "output", shows(before, "first-kept"))
 	before.input <- []byte("sleep 0.5; echo mean''while; stty size\r")
 	time.Sleep(100 * time.Millisecond)
-	before.shell.Close()
+	dies(first)
 
 	time.Sleep(time.Second)
 	next := piWeb(t, keeper)
@@ -127,9 +147,7 @@ func TestAShellGoesOnWithoutPiWeb(t *testing.T) {
 	if text := after.text(); !strings.Contains(text, "again-kept") || !strings.Contains(text, "40 100") || after.code != 7 {
 		t.Errorf("code %d, %q", after.code, text)
 	}
-	if kept, err := keeper.list(); err != nil || len(kept) != 0 {
-		t.Errorf("the keeper has %v, %v", kept, err)
-	}
+	waitFor(t, "end in the keeper", holds(t, keeper, 0))
 }
 
 func TestPiWebLetsGoWhenItStops(t *testing.T) {
@@ -167,7 +185,7 @@ func TestEndingAKeptTerminal(t *testing.T) {
 			term.input <- []byte("trap '' HUP TERM; echo ready''now\r")
 			waitFor(t, "output", shows(term, "readynow"))
 			end(m, term.ID)
-			waitFor(t, "end in the keeper", func() bool { kept, err := keeper.list(); return err == nil && len(kept) == 0 })
+			waitFor(t, "end in the keeper", holds(t, keeper, 0))
 		})
 	}
 }
@@ -179,16 +197,16 @@ func TestAShellThatEndsMeanwhileIsGone(t *testing.T) {
 	term.input <- []byte("sleep 0.3; exit\r")
 	time.Sleep(100 * time.Millisecond)
 	dies(m)
-	waitFor(t, "end", func() bool { kept, err := keeper.list(); return err == nil && len(kept) == 0 })
+	waitFor(t, "end", holds(t, keeper, 0))
 }
 
 func TestAKeeperEndsWhenNobodyNeedsIt(t *testing.T) {
 	t.Run("without shells", func(t *testing.T) {
-		_, ended := startKeeper(t, func(k *Keeper) { k.empty = 50 * time.Millisecond })
+		_, ended := startKeeper(t, func(k *Keeper) { k.emptyLimit = 50 * time.Millisecond })
 		waitFor(t, "end of the keeper", closed(ended))
 	})
 	t.Run("without pi-web", func(t *testing.T) {
-		keeper, ended := startKeeper(t, func(k *Keeper) { k.empty, k.alone = 50*time.Millisecond, 700*time.Millisecond })
+		keeper, ended := startKeeper(t, func(k *Keeper) { k.emptyLimit, k.aloneLimit = 50*time.Millisecond, 700*time.Millisecond })
 		m := piWeb(t, keeper)
 		term := startIn(t, m, "")
 		term.input <- []byte("echo $$ > pid\r")
@@ -245,11 +263,11 @@ func TestWithoutAKeeperATerminalStartsAsBefore(t *testing.T) {
 func TestAPiWebThatDoesNotReadMissesOutputButSeesTheEnd(t *testing.T) {
 	keeper, _ := startKeeper(t, nil)
 	id := "slow"
-	conn, _, err := keeper.ask(keeperRequest{Op: "start", Kept: Kept{Info: Info{ID: id, Dir: t.TempDir()}, Cols: 80, Rows: 24}, Env: os.Environ()})
+	conn, _, err := keeper.ask(keeperRequest{Op: "start", Kept: Kept{Info: Info{ID: id, Dir: t.TempDir()}, Kind: keptOwn, Cols: 80, Rows: 24}, Env: os.Environ()})
 	if err != nil {
 		t.Fatal(err)
 	}
-	sh := newKeptShell(conn)
+	sh := newKeptShell(keeper, id, conn)
 	if _, err := sh.Write([]byte("yes 0123456789 | head -c 6000000; echo; echo the''end; touch written\r")); err != nil {
 		t.Fatal(err)
 	}
@@ -268,4 +286,283 @@ func TestAPiWebThatDoesNotReadMissesOutputButSeesTheEnd(t *testing.T) {
 		t.Errorf("%d bytes, begins anew: %v", got.Len(), strings.Contains(got.String(), "\x1bc"))
 	}
 	sh.End(time.Second, sh.exited)
+}
+
+const relayTimeout = 300 * time.Millisecond
+
+// relay stands between pi-web and the keeper. While held it takes connections and passes
+// nothing on.
+type relay struct {
+	mu     sync.Mutex
+	held   bool
+	freed  *sync.Cond
+	socket string
+}
+
+func startRelay(t *testing.T, to *KeeperClient) (*relay, *KeeperClient) {
+	t.Helper()
+	r := &relay{socket: to.Socket + "r"}
+	r.freed = sync.NewCond(&r.mu)
+	listener, err := net.Listen("unix", r.socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close(); r.hold(false) })
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer conn.Close()
+				keeper, err := net.Dial("unix", to.Socket)
+				if err != nil {
+					return
+				}
+				defer keeper.Close()
+				go func() { _, _ = io.Copy(keeper, conn); keeper.Close() }()
+				// Requests arrive, answers wait.
+				r.mu.Lock()
+				for r.held {
+					r.freed.Wait()
+				}
+				r.mu.Unlock()
+				_, _ = io.Copy(conn, keeper)
+			}()
+		}
+	}()
+	return r, &KeeperClient{Socket: r.socket, Launch: to.Launch, timeout: relayTimeout}
+}
+
+func (r *relay) hold(held bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.held = held
+	r.freed.Broadcast()
+}
+
+func TestAShellWhoseConnectionBreaksIsShownAgain(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	m := piWeb(t, keeper)
+	term := startIn(t, m, "")
+	other := startIn(t, m, "")
+	time.Sleep(500 * time.Millisecond) // both starts were compared
+	term.shell.Close()
+	waitFor(t, "the terminal again", func() bool {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.terminals[term.ID] != nil && m.terminals[term.ID] != term && m.terminals[other.ID] == other
+	})
+	m.SetOn(false)
+	waitFor(t, "end of all", holds(t, keeper, 0))
+}
+
+func TestOffEndsWhatPiWebDoesNotShow(t *testing.T) {
+	for name, whatHappens := range map[string]func(m *Manager, r *relay){
+		"the connections break first": func(m *Manager, r *relay) { cut(m); m.SetOn(false) },
+		"the keeper answers only later": func(m *Manager, r *relay) {
+			r.hold(true)
+			m.SetOn(false)
+			time.Sleep(3 * relayTimeout)
+			r.hold(false)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			keeper, _ := startKeeper(t, nil)
+			r, slow := startRelay(t, keeper)
+			m := piWeb(t, slow)
+			startIn(t, m, "")
+			startIn(t, m, "")
+			whatHappens(m, r)
+			waitFor(t, "end of all", holds(t, keeper, 0))
+		})
+	}
+}
+
+func TestTurnedOffWhilePiWebWasDownOrTheKeeperIsSlow(t *testing.T) {
+	for _, isSlow := range []bool{false, true} {
+		for _, on := range []bool{false, true} {
+			t.Run(fmt.Sprintf("slow=%v on=%v", isSlow, on), func(t *testing.T) {
+				keeper, _ := startKeeper(t, nil)
+				r, client := startRelay(t, keeper)
+				before := piWeb(t, client)
+				startIn(t, before, "")
+				dies(before)
+
+				r.hold(isSlow)
+				m := NewManager(func() {})
+				t.Cleanup(m.Close)
+				m.UseKeeper(client)
+				m.SetOn(on)
+				if err := m.TakeBack(); (err != nil) != isSlow {
+					t.Fatal(err)
+				}
+				r.hold(false)
+				if on {
+					waitFor(t, "the terminal", func() bool { return len(m.List("")) == 1 })
+				} else {
+					waitFor(t, "end", holds(t, keeper, 0))
+				}
+			})
+		}
+	}
+}
+
+// Nobody knows yet whether it may go on: pi-web neither shows nor ends it.
+func TestAKeptShellWaitsForTheSetting(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	before := piWeb(t, keeper)
+	startIn(t, before, "")
+	dies(before)
+	m := NewManager(func() {})
+	t.Cleanup(m.Close)
+	m.UseKeeper(keeper)
+	if err := m.TakeBack(); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if m.mu.Lock(); len(m.terminals) != 0 {
+		t.Error("shown before the setting is known")
+	}
+	m.mu.Unlock()
+	if !holds(t, keeper, 1)() {
+		t.Fatal("ended before the setting is known")
+	}
+	m.SetOn(true)
+	waitFor(t, "the terminal", func() bool { return len(m.List("")) == 1 })
+}
+
+func TestAStartThatPiWebGaveUpLeavesNoShell(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	r, slow := startRelay(t, keeper)
+	m := piWeb(t, slow)
+	startIn(t, m, "")
+	r.hold(true)
+	term := startIn(t, m, "")
+	if term.isKept() {
+		t.Fatal("took an answer that never came")
+	}
+	waitFor(t, "start in the keeper", holds(t, keeper, 1))
+	r.hold(false)
+	waitFor(t, "one shell in the keeper", func() bool {
+		time.Sleep(300 * time.Millisecond)
+		return holds(t, keeper, 1)() && len(m.List("")) == 2
+	})
+}
+
+func TestAnUnseenShellEndsAlsoWhileAnotherIsShown(t *testing.T) {
+	keeper, ended := startKeeper(t, func(k *Keeper) { k.aloneLimit, k.emptyLimit = 500*time.Millisecond, 100*time.Millisecond })
+	conn, _, err := keeper.ask(keeperRequest{Op: "start", Kept: Kept{Info: Info{ID: "shown", Dir: t.TempDir()}, Kind: keptOwn}, Env: os.Environ()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_ = writeFrame(conn, frameKnown, nil)
+	unseen, err := keeper.start(Kept{Info: Info{ID: "unseen", Dir: t.TempDir()}, Kind: keptOwn}, os.Environ())
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(100 * time.Millisecond)
+	unseen.Close()
+	waitFor(t, "end of the unseen one", holds(t, keeper, 1))
+	time.Sleep(700 * time.Millisecond)
+	if closed(ended)() || !holds(t, keeper, 1)() {
+		t.Error("the shown one ended too")
+	}
+}
+
+func TestPiWebEndsAKindThatItDoesNotKnow(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	for _, kind := range []string{"website", "own2"} {
+		sh, err := keeper.start(Kept{Info: Info{ID: kind, Dir: t.TempDir()}, Kind: kind}, os.Environ())
+		if err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(50 * time.Millisecond)
+		sh.Close()
+	}
+	if _, err := keeper.start(Kept{Info: Info{ID: "none", Dir: t.TempDir()}}, os.Environ()); err == nil {
+		t.Error("the keeper took a shell without a kind")
+	}
+	m := piWeb(t, keeper)
+	if list := m.List(""); len(list) != 0 {
+		t.Errorf("shows %v", list)
+	}
+	waitFor(t, "end", holds(t, keeper, 0))
+}
+
+func TestAJobThatAShellLeftKeepsTheKeeper(t *testing.T) {
+	var hasJobs atomic.Bool
+	hasJobs.Store(true)
+	keeper, ended := startKeeper(t, func(k *Keeper) {
+		k.hasJobs, k.emptyLimit, k.aloneLimit = hasJobs.Load, 50*time.Millisecond, 1500*time.Millisecond
+	})
+	m := piWeb(t, keeper)
+	term := startIn(t, m, "")
+	if err := m.End("", term.ID); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "end of the shell", holds(t, keeper, 0))
+	time.Sleep(2 * time.Second) // longer than without pi-web
+	if closed(ended)() {
+		t.Fatal("the keeper ended, and with it the job")
+	}
+	dies(m)
+	waitFor(t, "end without pi-web", closed(ended))
+
+	hasJobs.Store(false)
+	_, ended = startKeeper(t, func(k *Keeper) { k.hasJobs, k.emptyLimit = hasJobs.Load, 50*time.Millisecond })
+	waitFor(t, "end without a job", closed(ended))
+}
+
+func TestTheKeeperHasLimitsOfItsOwn(t *testing.T) {
+	keeper, ended := startKeeper(t, func(k *Keeper) { k.firstWord, k.emptyLimit = 200*time.Millisecond, 600*time.Millisecond })
+	silent, err := net.Dial("unix", keeper.Socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer silent.Close()
+	for i := range Limit + 1 {
+		sh, err := keeper.start(Kept{Info: Info{ID: fmt.Sprint(i), Dir: t.TempDir()}, Kind: keptOwn}, os.Environ())
+		if (err != nil) != (i == Limit) {
+			t.Fatalf("shell %d: %v", i, err)
+		}
+		if err == nil {
+			defer sh.Close()
+		}
+	}
+	if err := keeper.end("0", "1", "2", "3", "4", "5", "6", "7"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "end although somebody says nothing", closed(ended))
+}
+
+func TestTheListAnswersWhileAKeeperStarts(t *testing.T) {
+	launching, launched := make(chan struct{}), make(chan struct{})
+	keeper := &KeeperClient{Socket: filepath.Join(t.TempDir(), "none"), Launch: func() error {
+		close(launching)
+		<-launched
+		return errors.New("no systemd")
+	}}
+	m := piWeb(t, keeper)
+	done := make(chan *Terminal)
+	dir := t.TempDir()
+	go func() { term, _ := m.start("", dir, 80, 24); done <- term }()
+	<-launching
+	listed := make(chan struct{})
+	go func() { m.List(""); m.EndingWithPiWeb(); close(listed) }()
+	select {
+	case <-listed:
+	case <-time.After(5 * time.Second):
+		t.Error("the list waits for the keeper")
+	}
+	m.SetOn(false)
+	close(launched)
+	if term := <-done; term != nil {
+		t.Error("started although it was turned off meanwhile")
+	}
+	if list := m.EndingWithPiWeb(); len(list) != 0 {
+		t.Errorf("left: %v", list)
+	}
 }

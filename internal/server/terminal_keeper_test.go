@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"pi-web/internal/terminal"
 )
@@ -27,15 +26,16 @@ func TestKeptTerminalsFollowTheSettingAtTheStart(t *testing.T) {
 		}
 		ctx, cancel := context.WithCancel(context.Background())
 		ended := make(chan struct{})
-		go func() { defer close(ended); terminal.NewKeeper().Serve(ctx, listener) }()
+		go func() { defer close(ended); terminal.NewKeeper(func() bool { return false }).Serve(ctx, listener) }()
 		t.Cleanup(func() { cancel(); <-ended; os.RemoveAll(dir) })
 		keeper := &terminal.KeeperClient{Socket: socket}
 
 		before := terminal.NewManager(func() {})
-		if err := before.UseKeeper(keeper); err != nil {
+		before.UseKeeper(keeper)
+		before.SetOn(true)
+		if err := before.TakeBack(); err != nil {
 			t.Fatal(err)
 		}
-		before.SetOn(true)
 		if _, err := before.Start("", t.TempDir(), 80, 24); err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +49,7 @@ func TestKeptTerminalsFollowTheSettingAtTheStart(t *testing.T) {
 		if err := s.UseTerminalKeeper(keeper); err != nil {
 			t.Fatal(err)
 		}
-		time.Sleep(100 * time.Millisecond)
+
 		s.terminals.SetOn(true)
 		if got := len(s.terminals.List("")); (got == 1) != (value == "true") {
 			t.Errorf("with the setting %s there are %d terminals", value, got)

@@ -11,7 +11,7 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 
 ## Rules
 
-- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops, unless [a keeper](#the-keeper) holds it. The update window says how many a restart ends. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
+- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops, unless [a keeper](#the-keeper) holds it. The update window says how many a restart ends. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager stops them with pi-web, and with a keeper 10 minutes after it.
 - **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
 - **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. The piremotecontrol website may use terminals that were started through it, unless the user turned that off on this computer, see [remote-control.md](remote-control.md#terminals). A headless pi-web has no terminal.
 - Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
@@ -21,20 +21,22 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 Where a systemd service runs pi-web, the shells of this computer's own pages belong to a small process of their own, the keeper. They go on while pi-web restarts, updates or crashes, and the page connects to the same terminal again.
 
 ```
-pi-web.service            terminal.Manager ── kept_shell.go
-                                                  │ keeper/1.sock, only for this user
+pi-web.service            terminal.Manager ── kept_shell.go, keeper_view.go
+                                                  │ $XDG_RUNTIME_DIR/pi-web-keeper/….sock
 pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of output of each
 ```
 
 - **It passes bytes on and knows nothing of pages, limits or settings.** That stays in pi-web. One connection belongs to one shell.
 - **Start:** with the first terminal, through `systemd-run --user`, because systemd ends every process of a service with it (`launchKeeper` in `internal/app/keeper.go`). It runs from a file name of its own, which is deleted again: `install.sh` ends every process that has pi-web's path in its command.
-- **End:** 10 seconds after its last shell, so that the next one is of the installed version. **Without any pi-web it ends its shells after 10 minutes.** So `systemctl --user stop pi-web` does not end them at once.
-- **At its start pi-web takes all shells back before a page can connect** (`UseKeeper`), with everything they wrote. Then the setting applies: turned off meanwhile ends them. Only the regular pi-web that has the state file's lock does this.
-- **When pi-web stops it lets go,** without telling the pages of an end.
-- **No keeper, no harm:** if it cannot start, the terminal is a child of pi-web as without one, and the log says so. That is also so on macOS, on Windows, for a pi-web started by hand, and for terminals of the piremotecontrol website: `internal/remote` ends those at every start, because they must not pass to another account.
-- If the keeper itself ends, its terminals end.
-- **Its protocol must stay compatible.** A keeper of the version before can still hold shells after an update, and after going back (`terminal.KeeperProtocol`). What cannot stay compatible needs a new number, and pi-web then has to know both.
-- Whoever reaches the socket has a shell as this user. Its folder has mode 0700, the socket 0600. The shell's environment, which can have keys, goes over the socket and is in no argument and no file.
+- **End:** 10 seconds after its last shell, so that the next one is of the installed version. It waits for what a shell left behind in its unit, such as a `nohup` job, which would end with it.
+- **10 minutes:** a shell that no pi-web shows ends after that time, also while others are shown, and without any pi-web everything does. So `systemctl --user stop pi-web` does not end them at once.
+- **No shell that nobody sees.** pi-web compares its terminals with the shells of the keeper (`keeperView.compare`): at its start, after each start and end, when a connection breaks, and again until the keeper answers. One that it does not show comes back while the terminal is on, and ends while it is off. A shell whose start pi-web gave up ends too.
+- **At its start** pi-web first reads the setting, then takes the shells with everything they wrote, before a page can connect. Turned off meanwhile ends them. Only the regular pi-web that has the state file's lock does this. When it stops it lets go, without telling the pages of an end.
+- **No keeper, no harm:** the terminal is then a child of pi-web, ends with it, and the log says so. That is so on macOS, on Windows, on a Linux without a systemd user session (no `XDG_RUNTIME_DIR`), for a pi-web started by hand, and for terminals of the piremotecontrol website: `internal/remote` ends those at every start, because they must not pass to another account.
+- If the keeper itself ends, its terminals end. One that hangs cannot be asked to end them: `systemctl --user stop 'pi-web-keeper-*'`.
+- **Its protocol must stay compatible.** A keeper of the version before can still hold shells after an update, and after going back (`terminal.KeeperProtocol`). What cannot stay compatible needs a new number, and pi-web then has to know both. A shell of a kind that pi-web does not know ends (`Kept.Kind`).
+
+**Whoever reaches the socket has a shell as this user.** It is in the folder that systemd makes for this user alone, not in the agent folder: people share that with containers, and a shared folder brings its sockets along, also a read-only one. The keeper asks for no password, so **a program of the same user, also one that pi runs, can read and type in a kept terminal,** also one after `sudo`. Such a program can already read pi-web's token and open a terminal with it. The shell's environment, which can have keys, goes over the socket and is in no argument and no file.
 
 ## API
 

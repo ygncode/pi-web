@@ -6,7 +6,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"net"
+	"maps"
 	"os"
 	"slices"
 	"sort"
@@ -69,15 +69,19 @@ type Info struct {
 
 // Manager owns the terminals. It starts turned off.
 type Manager struct {
-	mu        sync.Mutex
-	on        bool
+	mu sync.Mutex
+	on bool
+	// isDecided: SetOn was called. Before that nobody knows whether shells may go on.
+	isDecided bool
 	closed    bool
 	terminals map[string]*Terminal
-	onChange  func()
-	running   sync.WaitGroup
+	// starting are those whose shell is not there yet. They have their place already.
+	starting map[string]Info
+	onChange func()
+	running  sync.WaitGroup
 	// keeper holds the shells, so that they survive a restart of pi-web. Without one
 	// they are children of pi-web.
-	keeper *KeeperClient
+	keeper *keeperView
 
 	// website: the piremotecontrol website may use terminals here.
 	website bool
@@ -88,13 +92,15 @@ type Manager struct {
 
 // NewManager calls onChange, without a lock held, when the list changes.
 func NewManager(onChange func()) *Manager {
-	return &Manager{terminals: map[string]*Terminal{}, signedOut: map[string]bool{}, onChange: onChange}
+	return &Manager{terminals: map[string]*Terminal{}, starting: map[string]Info{}, signedOut: map[string]bool{}, onChange: onChange}
 }
 
 // SetOn turns the terminals on or off. Off ends all of them.
 func (m *Manager) SetOn(on bool) {
 	m.mu.Lock()
-	m.on = on && !m.closed
+	isNew := !m.isDecided || m.on != (on && !m.closed)
+	m.on, m.isDecided = on && !m.closed, true
+	keeper := m.keeper
 	var ending []*Terminal
 	if !on {
 		// Those of a keeper go on when only pi-web ends. Their pages must not hear of an
@@ -103,6 +109,9 @@ func (m *Manager) SetOn(on bool) {
 	}
 	m.mu.Unlock()
 	m.endAll(ending)
+	if keeper != nil && isNew {
+		keeper.look() // for what else it holds
+	}
 }
 
 // AllowWebsite lets the piremotecontrol website use terminals, or not. Not
@@ -153,6 +162,9 @@ func (m *Manager) takeLocked(which func(*Terminal) bool) []*Terminal {
 			taken = append(taken, t)
 			m.running.Add(1)
 			delete(m.terminals, id)
+			if m.keeper != nil && t.isKept() {
+				m.keeper.ended[id] = true
+			}
 		}
 	}
 	return taken
@@ -183,37 +195,6 @@ func (m *Manager) onForLocked(owner string) bool {
 // after sudo.
 func visible(t *Terminal, owner string) bool { return owner == "" || t.Owner != "" }
 
-// UseKeeper makes new terminals of this computer survive a restart of pi-web, and shows
-// those again that went on without it. Call it before any page can connect, and only in
-// the one pi-web of this agent folder. The website's stay children of pi-web: at each
-// start it is not known yet whose account they are for.
-func (m *Manager) UseKeeper(keeper *KeeperClient) error {
-	kept, err := keeper.list()
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.keeper = keeper
-	if err != nil {
-		var unreachable *net.OpError
-		if errors.As(err, &unreachable) && unreachable.Op == "dial" {
-			return nil // none runs
-		}
-		return err
-	}
-	var failed []error
-	for _, each := range kept {
-		sh, backlog, err := keeper.attach(each.ID)
-		if err != nil {
-			failed = append(failed, err)
-			continue
-		}
-		t := newTerminal(each.Info, sh, each.Cols, each.Rows)
-		// Before a page connects: it answers what programs ask, but not in old output.
-		t.history.write(backlog)
-		m.runLocked(t)
-	}
-	return errors.Join(failed...)
-}
-
 func (t *Terminal) isKept() bool {
 	_, isKept := t.shell.(*keptShell)
 	return isKept
@@ -237,8 +218,12 @@ func (m *Manager) EndingWithPiWeb() []string {
 func (m *Manager) Close() {
 	m.mu.Lock()
 	m.closed = true
+	keeper := m.keeper
 	m.mu.Unlock()
 	m.SetOn(false)
+	if keeper != nil {
+		keeper.stop()
+	}
 	m.running.Wait()
 }
 
@@ -267,53 +252,80 @@ func (m *Manager) Start(owner, dir string, cols, rows int) (Info, error) {
 }
 
 func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
+	info, err := m.reserve(owner, dir)
+	if err != nil {
+		return nil, err
+	}
+	cols, rows = clampSize(cols, rows)
+	// Without the lock: a keeper may have to start first.
+	sh, err := m.startShell(info, cols, rows)
+
+	m.mu.Lock()
+	delete(m.starting, info.ID)
+	if err != nil {
+		m.mu.Unlock()
+		return nil, err
+	}
+	t := newTerminal(info, sh, cols, rows)
+	m.runLocked(t)
+	var ending []*Terminal
+	if !m.onForLocked(owner) { // turned off meanwhile
+		ending = m.takeLocked(func(other *Terminal) bool { return other == t })
+	}
+	m.mu.Unlock()
+	if len(ending) > 0 {
+		m.endAll(ending)
+		return nil, ErrOff
+	}
+	return t, nil
+}
+
+// reserve takes a place and a number for a new terminal.
+func (m *Manager) reserve(owner, dir string) (Info, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if !m.onForLocked(owner) {
-		return nil, ErrOff
+		return Info{}, ErrOff
 	}
-	if len(m.terminals) >= Limit {
-		return nil, ErrLimit
+	others := slices.Collect(maps.Values(m.starting))
+	for _, t := range m.terminals {
+		others = append(others, t.Info)
 	}
-	if owner != "" {
-		fromWebsite := 0
-		for _, t := range m.terminals {
-			if t.Owner != "" {
-				fromWebsite++
-			}
+	if len(others) >= Limit {
+		return Info{}, ErrLimit
+	}
+	fromWebsite, used := 0, map[int]bool{}
+	for _, other := range others {
+		if other.Owner != "" {
+			fromWebsite++
 		}
-		if fromWebsite >= WebsiteLimit {
-			return nil, ErrLimit
+		if other.Dir == dir {
+			used[other.Number] = true
 		}
+	}
+	if owner != "" && fromWebsite >= WebsiteLimit {
+		return Info{}, ErrLimit
 	}
 	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-		return nil, ErrFolder
-	}
-	used := map[int]bool{}
-	for _, t := range m.terminals {
-		if t.Dir == dir {
-			used[t.Number] = true
-		}
+		return Info{}, ErrFolder
 	}
 	number := 1
 	for used[number] {
 		number++
 	}
-	cols, rows = clampSize(cols, rows)
 	info := Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now(), Owner: owner}
-	sh, err := m.startShellLocked(info, cols, rows)
-	if err != nil {
-		return nil, err
-	}
-	t := newTerminal(info, sh, cols, rows)
-	m.runLocked(t)
-	return t, nil
+	m.starting[info.ID] = info
+	return info, nil
 }
 
-func (m *Manager) startShellLocked(info Info, cols, rows int) (shell, error) {
+func (m *Manager) startShell(info Info, cols, rows int) (shell, error) {
 	env := environment(os.Environ())
-	if m.keeper != nil && info.Owner == "" {
-		sh, err := m.keeper.start(Kept{Info: info, Cols: cols, Rows: rows}, env)
+	m.mu.Lock()
+	keeper := m.keeper
+	m.mu.Unlock()
+	if keeper != nil && info.Owner == "" {
+		sh, err := keeper.client.start(Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows}, env)
+		keeper.look()
 		if err == nil {
 			return sh, nil
 		}
@@ -352,8 +364,12 @@ func (m *Manager) forget(t *Terminal) {
 	known := m.terminals[t.ID] == t
 	delete(m.terminals, t.ID)
 	m.mu.Unlock()
+	keeper := m.keeper
 	if known {
 		m.onChange()
+	}
+	if keeper != nil && t.isKept() {
+		keeper.look() // its connection can have broken, and the shell goes on
 	}
 }
 
@@ -364,15 +380,12 @@ func (m *Manager) End(owner, id string) error {
 		return err
 	}
 	m.mu.Lock()
-	if m.terminals[id] != t {
-		m.mu.Unlock()
+	ending := m.takeLocked(func(other *Terminal) bool { return other == t })
+	m.mu.Unlock()
+	if len(ending) == 0 {
 		return ErrUnknown
 	}
-	delete(m.terminals, id)
-	m.running.Add(1)
-	m.mu.Unlock()
-	m.end(t)
-	m.onChange()
+	m.endAll(ending)
 	return nil
 }
 

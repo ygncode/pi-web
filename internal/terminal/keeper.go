@@ -22,12 +22,17 @@ import (
 const KeeperProtocol = 1
 
 const (
-	// keeperAlone is how long shells go on without any pi-web.
+	// keeperAlone is how long a shell goes on that no pi-web shows, and the whole keeper
+	// without any pi-web.
 	keeperAlone = 10 * time.Minute
 	// keeperEmpty is how long a keeper without shells waits. The next one is then of the
 	// version that is installed by that time.
 	keeperEmpty = 10 * time.Second
-	maxFrame    = 8 << 20
+	// keeperFirstWord is how long a connection may say nothing.
+	keeperFirstWord = 5 * time.Second
+	// maxRequest is for the environment of a shell, maxFrame for everything after it.
+	maxRequest = 8 << 20
+	maxFrame   = 64 << 10
 )
 
 // The kinds of a frame. A connection begins with a request and its answer, and then
@@ -39,18 +44,28 @@ const (
 	frameExit    = 'x' // 4 bytes; everything the shell wrote came before
 	frameInput   = 'i'
 	frameResize  = 'r'
-	frameEnd     = 'e'
+	// frameKnown: pi-web knows of the shell that it asked for. One that it does not know
+	// of would run on without anybody seeing it.
+	frameKnown = 'k'
 )
 
 type keeperRequest struct {
-	Op   string // "list", "start" or "attach"
-	Kept        // for start, of attach only the ID
-	Env  []string
+	// Op is "list", "start", "attach", "end", or "stay", which says that pi-web is there
+	// until the connection ends.
+	Op   string
+	Kept          // for start, of attach only the ID
+	Env  []string // for start
+	IDs  []string // for end
 }
+
+// keptOwn is a terminal of this computer's own pages, the only kind so far. A pi-web that
+// does not know the kind of a shell ends it: it could be somebody else's.
+const keptOwn = "own"
 
 // Kept is a shell and what pi-web needs to show it again.
 type Kept struct {
 	Info
+	Kind       string
 	Cols, Rows int
 }
 
@@ -79,13 +94,13 @@ func writeJSONFrame(w io.Writer, kind byte, value any) error {
 	return writeFrame(w, kind, payload)
 }
 
-func readFrame(r io.Reader) (kind byte, payload []byte, err error) {
+func readFrame(r io.Reader, limit uint32) (kind byte, payload []byte, err error) {
 	var head [5]byte
 	if _, err := io.ReadFull(r, head[:]); err != nil {
 		return 0, nil, err
 	}
 	size := binary.BigEndian.Uint32(head[1:])
-	if size > maxFrame {
+	if size > limit {
 		return 0, nil, errors.New("a frame of the keeper is too large")
 	}
 	payload = make([]byte, size)
@@ -97,12 +112,16 @@ func readFrame(r io.Reader) (kind byte, payload []byte, err error) {
 type Keeper struct {
 	mu     sync.Mutex
 	shells map[string]*heldShell
-	conns  int
-	// quiet is when the last connection or shell went away.
-	quiet        time.Time
+	// piWebs are the connections that show a shell, or stay.
+	piWebs int
+	// alone and empty are since when there is no pi-web, and no shell.
+	alone, empty time.Time
 	closed       bool
-	alone, empty time.Duration
 	running      sync.WaitGroup
+	// hasJobs is whether something runs that a shell left behind, such as with nohup.
+	hasJobs func() bool
+
+	aloneLimit, emptyLimit, firstWord time.Duration
 }
 
 type heldShell struct {
@@ -117,11 +136,16 @@ type heldShell struct {
 	exited  bool // and everything it wrote is in history
 	code    int
 	// conn is the pi-web that shows it. A new one replaces it.
-	conn net.Conn
+	conn    net.Conn
+	unseen  time.Time // since when there is none
+	isKnown bool      // see frameKnown
+	ending  bool
 }
 
-func NewKeeper() *Keeper {
-	return &Keeper{shells: map[string]*heldShell{}, quiet: time.Now(), alone: keeperAlone, empty: keeperEmpty}
+// NewKeeper needs to know whether something else runs in its unit, which ends with it.
+func NewKeeper(hasJobs func() bool) *Keeper {
+	return &Keeper{shells: map[string]*heldShell{}, alone: time.Now(), empty: time.Now(), hasJobs: hasJobs,
+		aloneLimit: keeperAlone, emptyLimit: keeperEmpty, firstWord: keeperFirstWord}
 }
 
 // Serve returns when ctx ends, or when nobody needs the keeper any more. All shells have
@@ -136,24 +160,15 @@ func (k *Keeper) Serve(ctx context.Context, listener net.Listener) {
 			if err != nil {
 				return
 			}
-			k.mu.Lock()
-			k.conns++
-			k.mu.Unlock()
 			go func() {
-				defer func() {
-					conn.Close()
-					k.mu.Lock()
-					k.conns--
-					k.quiet = time.Now()
-					k.mu.Unlock()
-				}()
+				defer conn.Close()
 				k.serve(conn)
 			}()
 		}
 	}()
-	ticker := time.NewTicker(min(k.empty, time.Second))
+	ticker := time.NewTicker(min(k.emptyLimit, time.Second))
 	defer ticker.Stop()
-	for !k.isIdle() {
+	for !k.isOver() {
 		select {
 		case <-ctx.Done():
 		case <-ticker.C:
@@ -166,53 +181,93 @@ func (k *Keeper) Serve(ctx context.Context, listener net.Listener) {
 	k.mu.Lock()
 	k.closed = true
 	for _, held := range k.shells {
-		k.running.Go(func() { held.shell.End(hangupGrace, held.done) })
+		k.endLocked(held)
 	}
 	k.mu.Unlock()
 	k.running.Wait()
 }
 
-func (k *Keeper) isIdle() bool {
+// isOver also ends the shells that no pi-web shows for too long.
+func (k *Keeper) isOver() bool {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.conns > 0 {
-		return false
+	for _, held := range k.shells {
+		held.mu.Lock()
+		isLeft := held.conn == nil && time.Since(held.unseen) > k.aloneLimit
+		held.mu.Unlock()
+		if isLeft {
+			k.endLocked(held)
+		}
 	}
-	limit := k.alone
-	if len(k.shells) == 0 {
-		limit = k.empty
+	if k.piWebs == 0 && time.Since(k.alone) > k.aloneLimit {
+		return true
 	}
-	return time.Since(k.quiet) > limit
+	return len(k.shells) == 0 && time.Since(k.empty) > k.emptyLimit && !k.hasJobs()
+}
+
+func (k *Keeper) endLocked(held *heldShell) {
+	held.mu.Lock()
+	defer held.mu.Unlock()
+	if !held.ending {
+		held.ending = true
+		k.running.Go(func() { held.shell.End(hangupGrace, held.done) })
+	}
+}
+
+// hasPiWeb counts a connection until the returned function runs.
+func (k *Keeper) hasPiWeb() (gone func()) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.piWebs++
+	return func() {
+		k.mu.Lock()
+		defer k.mu.Unlock()
+		k.piWebs--
+		k.alone = time.Now()
+	}
 }
 
 func (k *Keeper) serve(conn net.Conn) {
-	kind, payload, err := readFrame(conn)
+	_ = conn.SetDeadline(time.Now().Add(k.firstWord))
+	kind, payload, err := readFrame(conn, maxRequest)
 	var request keeperRequest
 	if err != nil || kind != frameRequest || json.Unmarshal(payload, &request) != nil {
 		return
 	}
-	refuse := func(err error) { _ = writeJSONFrame(conn, frameAnswer, keeperAnswer{Error: err.Error()}) }
+	_ = conn.SetDeadline(time.Time{})
+	answer := func(answer keeperAnswer, err error) error {
+		if err != nil {
+			answer.Error = err.Error()
+		}
+		return writeJSONFrame(conn, frameAnswer, answer)
+	}
 	switch request.Op {
 	case "list":
-		_ = writeJSONFrame(conn, frameAnswer, keeperAnswer{Kept: k.list()})
-	case "start":
-		held, err := k.start(request)
-		if err != nil {
-			refuse(err)
-			return
+		_ = answer(keeperAnswer{Kept: k.list()}, nil)
+	case "stay":
+		defer k.hasPiWeb()()
+		if answer(keeperAnswer{}, nil) == nil {
+			_, _, _ = readFrame(conn, 0) // until pi-web is gone
 		}
-		k.show(held, conn)
-	case "attach":
+	case "end":
 		k.mu.Lock()
-		held := k.shells[request.ID]
+		for _, id := range request.IDs {
+			if held := k.shells[id]; held != nil {
+				k.endLocked(held)
+			}
+		}
 		k.mu.Unlock()
-		if held == nil {
-			refuse(ErrUnknown)
+		_ = answer(keeperAnswer{}, nil)
+	case "start", "attach":
+		defer k.hasPiWeb()()
+		held, err := k.held(request)
+		if err != nil {
+			_ = answer(keeperAnswer{}, err)
 			return
 		}
 		k.show(held, conn)
 	default:
-		refuse(errors.New("unknown request"))
+		_ = answer(keeperAnswer{}, errors.New("unknown request"))
 	}
 }
 
@@ -228,20 +283,27 @@ func (k *Keeper) list() []Kept {
 	return kept
 }
 
-func (k *Keeper) start(request keeperRequest) (*heldShell, error) {
+func (k *Keeper) held(request keeperRequest) (*heldShell, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.closed {
+	known := k.shells[request.ID]
+	switch {
+	case request.Op == "attach" && known == nil:
+		return nil, ErrUnknown
+	case request.Op == "attach":
+		return known, nil
+	case k.closed:
 		return nil, errors.New("the keeper ends")
-	}
-	if k.shells[request.ID] != nil || request.ID == "" {
-		return nil, errors.New("the terminal needs a new id")
+	case known != nil || request.ID == "" || request.Kind == "":
+		return nil, errors.New("the terminal needs a new id and a kind")
+	case len(k.shells) >= Limit:
+		return nil, ErrLimit
 	}
 	sh, err := startShell(request.Dir, request.Env, request.Cols, request.Rows)
 	if err != nil {
 		return nil, err
 	}
-	held := &heldShell{Kept: request.Kept, shell: sh, input: make(chan []byte, inputQueue), done: make(chan struct{})}
+	held := &heldShell{Kept: request.Kept, shell: sh, input: make(chan []byte, inputQueue), done: make(chan struct{}), unseen: time.Now()}
 	held.changed = sync.NewCond(&held.mu)
 	k.shells[request.ID] = held
 	k.running.Go(func() {
@@ -261,7 +323,7 @@ func (k *Keeper) forget(held *heldShell) {
 	defer k.mu.Unlock()
 	if k.shells[held.ID] == held {
 		delete(k.shells, held.ID)
-		k.quiet = time.Now()
+		k.empty = time.Now()
 	}
 }
 
@@ -294,13 +356,19 @@ func (k *Keeper) show(held *heldShell, conn net.Conn) {
 		conn.Close()
 		held.mu.Lock()
 		if held.conn == conn {
-			held.conn = nil
+			held.conn, held.unseen = nil, time.Now()
 		}
 		isOver := held.conn == nil && held.exited
+		isLost := !held.isKnown
 		held.changed.Broadcast()
 		held.mu.Unlock()
 		if isOver {
 			k.forget(held)
+		} else if isLost {
+			// pi-web gave up before it got the answer, and has another one by now.
+			k.mu.Lock()
+			k.endLocked(held)
+			k.mu.Unlock()
 		}
 	}()
 	if writeJSONFrame(conn, frameAnswer, keeperAnswer{Backlog: len(backlog)}) != nil || writeOutput(conn, backlog) != nil {
@@ -351,7 +419,7 @@ func writeOutput(conn net.Conn, output []byte) error {
 
 func (h *heldShell) receive(conn net.Conn) {
 	for {
-		kind, payload, err := readFrame(conn)
+		kind, payload, err := readFrame(conn, maxFrame)
 		if err != nil {
 			return
 		}
@@ -370,8 +438,10 @@ func (h *heldShell) receive(conn net.Conn) {
 			h.Cols, h.Rows = clampSize(size.Cols, size.Rows)
 			_ = h.shell.Resize(h.Cols, h.Rows)
 			h.mu.Unlock()
-		case frameEnd:
-			go h.shell.End(hangupGrace, h.done)
+		case frameKnown:
+			h.mu.Lock()
+			h.isKnown = true
+			h.mu.Unlock()
 		}
 	}
 }

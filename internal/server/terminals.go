@@ -43,10 +43,10 @@ func (s *Server) UseTerminalKeeper(keeper *terminal.KeeperClient) error {
 	if s.terminals == nil {
 		return nil
 	}
-	err := s.terminals.UseKeeper(keeper)
+	s.terminals.UseKeeper(keeper)
 	// Somebody can have turned them off while no pi-web ran.
 	s.syncTerminalSetting()
-	return err
+	return s.terminals.TakeBack()
 }
 
 func (s *Server) notifyTerminalsChanged() {
