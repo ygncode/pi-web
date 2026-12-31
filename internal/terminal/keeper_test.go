@@ -82,7 +82,7 @@ func holds(t *testing.T, keeper *KeeperClient, want int) func() bool {
 
 func startIn(t *testing.T, m *Manager, owner string) *Terminal {
 	t.Helper()
-	term, err := m.start(owner, t.TempDir(), 90, 30)
+	term, err := m.start(t.Context(), owner, t.TempDir(), 90, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -548,7 +548,7 @@ func TestTheListAnswersWhileAKeeperStarts(t *testing.T) {
 	m := piWeb(t, keeper)
 	done := make(chan *Terminal)
 	dir := t.TempDir()
-	go func() { term, _ := m.start("", dir, 80, 24); done <- term }()
+	go func() { term, _ := m.start(t.Context(), "", dir, 80, 24); done <- term }()
 	<-launching
 	listed := make(chan struct{})
 	go func() { m.List(""); m.EndingWithPiWeb(); close(listed) }()

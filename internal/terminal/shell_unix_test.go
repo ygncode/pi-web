@@ -30,7 +30,7 @@ func startWith(t *testing.T, command string) (*Manager, *Terminal, int) {
 	m.SetOn(true)
 	t.Cleanup(m.Close)
 	dir := t.TempDir()
-	term, err := m.start("", dir, 80, 24)
+	term, err := m.start(t.Context(), "", dir, 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}
