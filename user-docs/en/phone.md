@@ -28,8 +28,8 @@ As an app, pi-web has its own icon and uses the whole screen.
 
 Turn on **Settings → Notifications → Notify when a response is ready**, and allow notifications when the phone asks. If the setting is already on, because you turned it on from another device, turn it off and on again on the phone.
 
-- This needs the HTTPS address from Tailscale. A plain `http://` address cannot send notifications to a phone.
-- On an iPhone or iPad, add pi-web to the home screen first and turn the setting on there. Apple allows notifications only for web apps on the home screen, from iOS 16.4.
+- This needs the HTTPS address from Tailscale, or the [piremotecontrol website](remote-access.md#the-piremotecontrol-website). A plain `http://` address cannot send notifications to a phone.
+- On an iPhone or iPad, add pi-web, or the website, to the home screen first and turn the setting on there. Apple allows notifications only for web apps on the home screen, from iOS 16.4.
 - **With [several machines](machines.md#notifications)** it covers the sessions on all of them, and names the machine.
 - You also get it while you use pi-web, unless you are looking at the session that finished.
 - When several sessions finish, one notification for each machine counts them. Tap it to open the newest. Scheduled runs have a notification of their own.

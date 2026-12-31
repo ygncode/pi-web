@@ -7,7 +7,7 @@ pi-web listens only on your own computer. To open it from somewhere else, use on
 | [Tailscale](#tailscale) (recommended) | Your own devices, anywhere | Yes | Yes |
 | [Your home or office network](#your-local-network) | A quick look from the next room | No | No |
 | [SSH tunnel](#ssh-tunnel) | A server you already reach over SSH | No | No |
-| [The piremotecontrol website](#the-piremotecontrol-website) | Your own devices, without Tailscale | Yes | Not yet |
+| [The piremotecontrol website](#the-piremotecontrol-website) | Your own devices, without Tailscale | Yes | Yes. On an iPhone or iPad, [add the website to the home screen](phone.md#get-a-message-when-pi-is-done) first |
 
 > Whoever can open pi-web can make pi run commands on that computer. Keep the token secret, and do not put pi-web on the public internet. [More about security](security.md)
 
@@ -102,7 +102,7 @@ This needs beta.59 or newer on that computer. With an older pi-web the website s
 
 - Files that usually hold keys, such as `.env`, the `.git` folder, and the sign-in files of pi and pi-web cannot be opened or changed in Files.
 - If the file changed on the computer meanwhile, you are asked before your text replaces it.
-- If the connection breaks while you save, the page says that the save could not be confirmed. Your text stays as a draft in that browser tab. If no answer comes after you create, rename or delete something, the page shows the folder as it is now, once the connection is back.
+- If the connection breaks while you save, the page says that the save could not be confirmed. Your text stays as a draft in that browser tab. If no answer comes after you create, rename or delete something, the page loads the folder again once. If that fails too, refresh the list when the connection is back.
 
 ### Open a terminal through the website
 
