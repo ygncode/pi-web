@@ -147,7 +147,7 @@ describe('CommandMenu', () => {
     await tick();
     expect(document.querySelector('#mobile-command-panel [data-action="shortcuts"]')).toBeNull();
     const item = document.querySelector('#command-menu-popover [data-action="shortcuts"]');
-    expect(item.textContent).toBe('Keyboard shortcuts⌘/');
+    expect(item.textContent).toBe('Keyboard shortcutsCtrl+/');
 
     await fireEvent.click(item);
     expect(sessionModals.shortcuts).toBe(true);

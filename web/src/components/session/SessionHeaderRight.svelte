@@ -3,6 +3,7 @@
   // the buttons that need the session `disabled`, so that nothing in the header
   // moves or vanishes while a session loads.
   import { icon, Plus, SquarePen, MoreHorizontal, Terminal } from '../../shared/icons.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
 
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -23,7 +24,7 @@
     {disabled}
     id="new-session-header-btn"
     class="session-header-new"
-    title={`${t('index.newSession')} (⌘T)`}
+    title={`${t('index.newSession')} (${shortcutLabel('new-session')})`}
     aria-label={t('session.newSession')}
     >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label">{t('session.new')}</span
     ></button
@@ -33,7 +34,7 @@
       {disabled}
       id="toggle-terminal-btn"
       class="session-header-actions"
-      title={t('terminal.title') + ' (⌃`)'}
+      title={`${t('terminal.title')} (${shortcutLabel('toggle-terminal')})`}
       aria-label={t('terminal.title')}
       aria-expanded={terminalPanel.open}
       onclick={toggleTerminalPanel}>{@html icon(Terminal, { size: 16 })}</button
@@ -43,7 +44,7 @@
     {disabled}
     id="toggle-right-sidebar-btn"
     class="session-header-actions"
-    title={`${t('session.toggleScratchpad')} (⌘⇧N)`}
+    title={`${t('session.toggleScratchpad')} (${shortcutLabel('toggle-scratchpad')})`}
     aria-label={t('session.toggleScratchpad')}>{@html icon(SquarePen, { size: 14 })}</button
   >
   <button

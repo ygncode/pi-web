@@ -1,9 +1,11 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { openStartSession, opensStartSession } from './routes/start-session.js';
+import { SHORTCUTS_KEY, applyShortcutSetting } from './shared/keybindings.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
 import { watchInstallOffer } from './shared/install-app.svelte.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
+import { readStoredSettings } from './shared/settings-store.js';
 import { createLineEventSource, isServiceMode } from './shared/line-events.js';
 
 function defaultTarget() {
@@ -22,6 +24,8 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   // On the piremotecontrol website every machine's events come over its line.
   if (isServiceMode()) window.EventSource = createLineEventSource();
   applySettingsBoot();
+  // Until the server has answered, the keys this browser knows from last time.
+  applyShortcutSetting(readStoredSettings()[SHORTCUTS_KEY]);
   saveNotificationTexts();
   watchInstallOffer();
   const mountOnPage = () => {

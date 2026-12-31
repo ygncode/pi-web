@@ -1,5 +1,6 @@
 <script>
   import { icon, Settings } from '../../shared/icons.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { pageUrl } from '../../shared/machine.js';
@@ -101,7 +102,7 @@
   <a
     href={pageUrl('/settings', pageMachineId())}
     class="sidebar-settings-link"
-    title={`${t('common.settings')} (⌘,)`}
+    title={`${t('common.settings')} (${shortcutLabel('open-settings')})`}
     aria-label={t('common.settings')}
     onclick={(event) => handleNavClick(event, pageUrl('/settings', pageMachineId()))}
   >

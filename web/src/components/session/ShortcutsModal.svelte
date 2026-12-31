@@ -3,7 +3,7 @@
   // inside <FullScreenSheet> with reactive search filtering. Display-only
   // (no callbacks); opened via the bindable `open` prop.
   import { t } from '../../shared/i18n.js';
-  import { isMac } from '../../shared/keybindings.js';
+  import { KEY_ACTIONS, comboKeys, isMac, shortcutCombo } from '../../shared/keybindings.js';
   import { hasSeveralMachines } from '../machines/machine-entries.js';
   import FullScreenSheet from './FullScreenSheet.svelte';
 
@@ -14,7 +14,7 @@
     {
       category: t('shortcuts.catGeneral'),
       items: [
-        { desc: t('shortcuts.searchSessions'), keys: ['⌘', 'K'], keysWin: ['Ctrl', 'K'] },
+        { action: 'open-palette' },
         {
           desc: t('machines.switch'),
           keys: ['⌘', '1–9'],
@@ -23,49 +23,39 @@
           needsMachines: true,
         },
         {
-          desc: t('machines.add'),
-          keys: ['⌘', '⇧', 'K'],
-          keysWin: ['Ctrl', 'Shift', 'K'],
+          action: 'add-machine',
           note: t('shortcuts.noteInSearch'),
           needsMachines: true,
         },
-        { desc: t('shortcuts.toggleSidebar'), keys: ['⌘', 'B'], keysWin: ['Ctrl', 'B'] },
-        { desc: t('shortcuts.newSession'), keys: ['⌘', 'T'], keysWin: ['Ctrl', 'T'] },
+        { action: 'toggle-sidebar' },
+        { action: 'new-session' },
         {
-          desc: t('shortcuts.toggleTheme'),
-          keys: ['⌘', '⇧', 'L'],
-          keysWin: ['Ctrl', 'Shift', 'L'],
+          action: 'toggle-theme',
         },
-        { desc: t('shortcuts.toggleTerminal'), keys: ['⌃', '`'], keysWin: ['Ctrl', '`'] },
-        { desc: t('index.manageProjectsTitle'), keys: ['⌘', 'P'], keysWin: ['Ctrl', 'P'] },
-        { desc: t('shortcuts.toggleHelp'), keys: ['⌘', '/'], keysWin: ['Ctrl', '/'] },
+        { action: 'toggle-terminal' },
+        { action: 'toggle-scratchpad' },
+        { action: 'open-projects' },
+        { action: 'open-settings' },
+        { action: 'open-shortcuts-help' },
       ],
     },
     {
       category: t('shortcuts.catComposer'),
       items: [
         {
-          desc: t('shortcuts.focusInput'),
-          keys: ['⇧', 'I'],
-          keysWin: ['Shift', 'I'],
+          action: 'focus-composer',
           note: t('shortcuts.noteOutsideInput'),
         },
         {
-          desc: t('shortcuts.cycleThinking'),
-          keys: ['⇧', '⇥'],
-          keysWin: ['Shift', 'Tab'],
+          action: 'cycle-thinking-level',
           note: t('shortcuts.noteInsideInput'),
         },
         {
-          desc: t('shortcuts.switchModel'),
-          keys: ['⌃', 'I'],
-          keysWin: ['Ctrl', 'I'],
+          action: 'open-model-selector',
           note: t('shortcuts.noteInsideInput'),
         },
         {
-          desc: t('shortcuts.compact'),
-          keys: ['⌃', 'L'],
-          keysWin: ['Ctrl', 'L'],
+          action: 'compact-context',
           note: t('shortcuts.noteInsideInput'),
         },
         {
@@ -86,24 +76,27 @@
       category: t('shortcuts.catVim'),
       note: t('shortcuts.vimNote'),
       items: [
-        { desc: t('shortcuts.scrollDown'), keys: ['J'], keysWin: ['J'] },
-        { desc: t('shortcuts.scrollUp'), keys: ['K'], keysWin: ['K'] },
+        { action: 'scroll-down' },
+        { action: 'scroll-up' },
         { desc: t('shortcuts.scrollTop'), keys: ['G', 'G'], keysWin: ['G', 'G'] },
-        { desc: t('shortcuts.scrollBottom'), keys: ['⇧', 'G'], keysWin: ['Shift', 'G'] },
+        { action: 'scroll-bottom' },
       ],
     },
     {
       category: t('diff.title'),
       note: t('shortcuts.diffNote'),
       items: [
-        { desc: t('diff.nextChange'), keys: ['N'] },
-        { desc: t('diff.previousChange'), keys: ['P'] },
-        { desc: t('diff.nextFile'), keys: ['J'] },
-        { desc: t('diff.previousFile'), keys: ['K'] },
-        { desc: t('diff.markAsSeen'), keys: ['S'] },
+        { action: 'diff-next-change' },
+        { action: 'diff-previous-change' },
+        { action: 'diff-next-file' },
+        { action: 'diff-previous-file' },
+        { action: 'diff-toggle-seen' },
       ],
     },
   ];
+
+  const labels = new Map(KEY_ACTIONS.map(({ id, label }) => [id, t(label)]));
+  const descFor = (item) => item.desc ?? labels.get(item.action);
 
   let query = $state('');
 
@@ -115,13 +108,14 @@
         items: cat.items.filter(
           (item) =>
             (!item.needsMachines || hasSeveralMachines()) &&
-            (item.desc.toLowerCase().includes(q) || cat.category.toLowerCase().includes(q)),
+            (descFor(item).toLowerCase().includes(q) || cat.category.toLowerCase().includes(q)),
         ),
       }))
       .filter((cat) => cat.items.length > 0);
   });
 
-  const keysFor = (item) => (isMac ? item.keys : item.keysWin || item.keys);
+  const keysFor = (item) =>
+    item.action ? comboKeys(shortcutCombo(item.action)) : isMac ? item.keys : item.keysWin;
 
   // Focus the search box shortly after open (parity with the old 50ms focus).
   let searchEl = $state(null);
@@ -164,10 +158,11 @@
               {cat.category}{#if cat.note}<span class="shortcuts-group-note">{cat.note}</span>{/if}
             </div>
             <div class="shortcuts-list">
-              {#each cat.items as item (item.desc)}
+              {#each cat.items as item (descFor(item))}
                 <div class="shortcuts-item">
                   <div class="shortcuts-item-desc">
-                    {item.desc}{#if item.note}<span class="shortcuts-item-note">{item.note}</span
+                    {descFor(item)}{#if item.note}<span class="shortcuts-item-note"
+                        >{item.note}</span
                       >{/if}
                   </div>
                   <div class="shortcuts-item-keys">

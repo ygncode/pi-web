@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import {
   KEY_ACTIONS,
   defaultCombo,
@@ -7,6 +7,13 @@ import {
   commandDigit,
   expectedEventKey,
   matchesAction,
+  actionUsing,
+  applyShortcutSetting,
+  comboFromEvent,
+  comboLabel,
+  comboProblem,
+  shortcutCombo,
+  withShortcut,
 } from './keybindings.js';
 
 const ev = (key, mods = {}) => ({
@@ -177,5 +184,102 @@ describe('registry integrity', () => {
       expect(a.category).toBeTruthy();
       expect(defaultCombo(a.id)).toBe(a.combo);
     }
+  });
+});
+
+describe('shortcuts the user changed', () => {
+  afterEach(() => applyShortcutSetting(''));
+
+  it('replace the default everywhere, and only for that action', () => {
+    applyShortcutSetting('{"open-palette":"mod+j"}');
+    expect(matchesAction('open-palette', ev('j', { ctrlKey: true }))).toBe(true);
+    expect(matchesAction('open-palette', ev('k', { ctrlKey: true }))).toBe(false);
+    expect(matchesAction('toggle-sidebar', ev('b', { ctrlKey: true }))).toBe(true);
+    applyShortcutSetting('');
+    expect(matchesAction('open-palette', ev('k', { ctrlKey: true }))).toBe(true);
+  });
+
+  it.each([
+    ['no JSON', '{'],
+    ['null', 'null'],
+    ['an unknown action', '{"nope":"mod+j"}'],
+    ['not a text', '{"open-palette":5}'],
+    ['a key that would fire while typing', '{"open-palette":"j"}'],
+    ['a key needed for copying', '{"open-palette":"mod+c"}'],
+  ])('keep the default for %s', (_name, value) => {
+    applyShortcutSetting(value);
+    expect(shortcutCombo('open-palette')).toBe('mod+k');
+  });
+
+  it('store only what differs from the defaults', () => {
+    applyShortcutSetting(withShortcut('open-palette', 'mod+j'));
+    applyShortcutSetting(withShortcut('scroll-down', 'n'));
+    expect(withShortcut('open-palette', 'mod+k')).toBe('{"scroll-down":"n"}');
+    applyShortcutSetting(withShortcut('open-palette', 'mod+k'));
+    expect(withShortcut('scroll-down', 'j')).toBe('');
+  });
+
+  it.each([
+    ['open-palette', ev('j', { ctrlKey: true }), 'mod+j', null],
+    ['open-palette', ev('J', { ctrlKey: true, shiftKey: true }), 'mod+shift+j', null],
+    ['open-palette', ev('?', { ctrlKey: true, shiftKey: true }), 'mod+?', null],
+    ['open-palette', ev('+', { ctrlKey: true }), 'mod+plus', 'reserved'],
+    ['open-palette', ev('-', { ctrlKey: true }), 'mod+-', 'reserved'],
+    ['open-palette', ev('0', { ctrlKey: true }), 'mod+0', 'reserved'],
+    ['open-palette', ev('f', { ctrlKey: true }), 'mod+f', 'reserved'],
+    ['open-palette', ev('r', { ctrlKey: true }), 'mod+r', 'reserved'],
+    ['open-palette', ev('Л', { ctrlKey: true, shiftKey: true }), 'mod+shift+л', null],
+    ['toggle-terminal', ev('`', { ctrlKey: true }), 'ctrl+`', null],
+    ['cycle-thinking-level', ev('Tab', { shiftKey: true }), 'shift+tab', null],
+    ['open-palette', ev('j'), 'j', 'needsCommand'],
+    ['open-palette', ev('Enter', { ctrlKey: true }), 'mod+enter', 'needsCommand'],
+    ['open-palette', ev('j', { ctrlKey: true, altKey: true }), 'mod+alt+j', 'needsCommand'],
+    ['open-palette', ev('V', { ctrlKey: true, shiftKey: true }), 'mod+shift+v', 'reserved'],
+    ['open-palette', ev('1', { ctrlKey: true }), 'mod+1', 'reserved'],
+    ['scroll-down', ev('N', { shiftKey: true }), 'shift+n', null],
+    ['scroll-down', ev('+'), 'plus', null],
+    ['scroll-down', ev('g'), 'g', 'reserved'],
+    ['scroll-down', ev(' '), ' ', 'needsSingleKey'],
+    ['scroll-down', ev('ArrowDown'), 'arrowdown', 'needsSingleKey'],
+    ['scroll-down', ev('n', { ctrlKey: true }), 'mod+n', 'needsSingleKey'],
+    ['toggle-tools', ev('X', { shiftKey: true }), 'x', null],
+  ])('%s: a pressed key gives a combo and says if it can be used (%#)', (id, event, combo, why) => {
+    expect(comboFromEvent(id, event)).toBe(combo);
+    expect(comboProblem(id, combo)).toBe(why);
+    if (!why) {
+      applyShortcutSetting(withShortcut(id, combo));
+      expect(matchesAction(id, event)).toBe(true);
+    }
+  });
+
+  it.each([
+    ['mod+b', 'open-palette', 'toggle-sidebar'],
+    ['mod+i', 'open-palette', 'open-model-selector'],
+    ['mod+shift+b', 'open-palette', undefined],
+    ['mod+k', 'open-palette', undefined],
+    ['t', 'scroll-down', 'toggle-thinking'],
+    ['shift+t', 'scroll-down', 'toggle-thinking'],
+    ['n', 'scroll-down', undefined],
+    ['n', 'diff-next-file', 'diff-next-change'],
+  ])('%s for %s is used by %s', (combo, id, other) => {
+    expect(actionUsing(combo, id)?.id).toBe(other);
+  });
+
+  it('finds the changed keys of another action', () => {
+    applyShortcutSetting('{"open-palette":"mod+j"}');
+    expect(actionUsing('mod+j', 'toggle-sidebar').id).toBe('open-palette');
+    expect(actionUsing('mod+k', 'toggle-sidebar')).toBeUndefined();
+  });
+
+  it('no two defaults share keys, and each default is allowed', () => {
+    for (const { id, combo } of KEY_ACTIONS) {
+      expect([id, actionUsing(combo, id)?.id]).toEqual([id, undefined]);
+      expect(comboProblem(id, combo)).toBeNull();
+    }
+  });
+
+  it('labels', () => {
+    expect(comboLabel('mod+shift+l')).toBe('Ctrl+Shift+L');
+    expect(comboLabel('mod+plus')).toBe('Ctrl++');
   });
 });

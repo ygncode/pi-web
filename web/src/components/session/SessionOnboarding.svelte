@@ -4,6 +4,7 @@
   // conversation. Once a session exists, "/" opens the latest one instead.
   import { onMount, tick } from 'svelte';
   import { icon, Settings } from '../../shared/icons.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { claimTitle } from '../../shared/document-title.js';
   import { t } from '../../shared/i18n.js';
   import { handleNavClick } from '../../shared/navigation.js';
@@ -78,7 +79,7 @@
       href={pageUrl('/settings', machineId)}
       class="session-header-actions"
       data-settings-link
-      title={`${t('common.settings')} (⌘,)`}
+      title={`${t('common.settings')} (${shortcutLabel('open-settings')})`}
       aria-label={t('common.settings')}
       onclick={(event) => handleNavClick(event, pageUrl('/settings', machineId))}
       >{@html icon(Settings, { size: 15 })}</a
