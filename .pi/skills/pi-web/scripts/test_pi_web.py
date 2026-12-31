@@ -526,7 +526,7 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog"})
         self.assertEqual(json.loads(self.sent("POST", "/api/set-model")[0][2]), {"provider": "a", "modelId": "b"})
         chat = self.sent("POST", "/api/chat")[0]
-        self.assertIn(b'name="message"\r\n\r\n[From the session (cur), not from the user]\n\ngo\r\n', chat[2])
+        self.assertIn(b'name="message"\r\n\r\n[Sent by the session (cur)]\n\ngo\r\n', chat[2])
         self.assertEqual(out["name"], "Blog")
         self.assertTrue(out["sent"])
         self.assertIn("/session?id=", out["url"])
@@ -547,18 +547,18 @@ class TestSessionCommands(RoutedClientTestCase):
 
     def test_message_names_the_session_it_came_from(self):
         self.routes[("GET", "/api/session")] = {"name": 'Release "2.4"]\nnow', "total": 0}
-        mark = '[From the session "Release 2.4now" (cur), not from the user]'
+        mark = '[Sent by the session "Release 2.4now" (cur)]'
         self.assertEqual(self.message_sent("--message", "hello"), f"{mark}\n\nhello")
         self.assertEqual(self.message_sent("--message", "hi", "--queue", path="/api/chat/queue"), f"{mark}\n\nhi")
 
         self.routes[("GET", "/api/session")] = {"total": 0}
-        self.assertEqual(self.message_sent("--message", "x"), "[From the session (cur), not from the user]\n\nx")
+        self.assertEqual(self.message_sent("--message", "x"), "[Sent by the session (cur)]\n\nx")
 
         del self.env["PI_SESSION_FILE"]
         self.assertEqual(self.message_sent("--message", "from a terminal"), "from a terminal")
 
     def test_only_real_commands_go_without_the_line_before_them(self):
-        mark = "[From the session (cur), not from the user]"
+        mark = "[Sent by the session (cur)]"
         self.routes[("GET", "/api/session")] = {"total": 0}
         self.routes[("GET", "/api/commands")] = {"workerReady": True, "commands": [
             {"name": "skill:review", "source": "skill"}, {"name": "fix", "source": "prompt"},
@@ -573,7 +573,7 @@ class TestSessionCommands(RoutedClientTestCase):
             "/reload": "/reload",
             **{text: f"{mark}\n\n{text}" for text in (
                 "/", "/unknown thing", "/reload now: publish", "/reload\npublish", "/compacted", "/ compact publish",
-                "/ deploy publish", "/deploy\npublish", "/skill:review\npublish")},
+                "/compact\x1cpublish", "/ deploy publish", "/deploy\npublish", "/skill:review\npublish")},
         }.items():
             with self.subTest(text=text):
                 self.assertEqual(self.message_sent("--message", text), expected)
@@ -581,6 +581,9 @@ class TestSessionCommands(RoutedClientTestCase):
         for text in ("/fix", "/fix the bug", "/fix\nthe bug"):
             with self.subTest(text=text), self.assertRaisesRegex(pi_web.CtlError, "/fix is a prompt template"):
                 self.message_sent("--message", text)
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        with self.assertRaisesRegex(pi_web.CtlError, f"{self.SID} was created, but its message was not sent.*template"):
+            self.run_cli("session", "new", "--project", self.tmp.name, "--message", "/fix")
         self.routes[("GET", "/api/commands")] = {"workerReady": False, "commands": []}
         with self.assertRaisesRegex(pi_web.CtlError, "nothing was sent"):
             self.message_sent("--message", "/deploy now")

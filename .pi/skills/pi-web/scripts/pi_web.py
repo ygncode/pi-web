@@ -985,7 +985,7 @@ def _message_text(args):
 
 
 def sender_mark(client):
-    """The line that tells pi, and the user, that a message came from a session. "" outside of one."""
+    """The line that says which session sent a message. "" outside of one."""
     path = (client.env.get("PI_SESSION_FILE") or "").strip()
     if not path:
         return ""
@@ -999,7 +999,7 @@ def sender_mark(client):
     # A name is written by pi or the user: it must not end the line or the quotation marks.
     name = "".join(c for c in name if c.isprintable() and c not in '"[]').strip()[:80].strip()
     uuid = re.sub(r"[^\w-]", "", sid.removesuffix(".jsonl").rsplit("_", 1)[-1])
-    return f'[From the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid}), not from the user]'
+    return f'[Sent by the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid})]'
 
 
 def mark_sender(client, sid, message):
@@ -1011,7 +1011,7 @@ def mark_sender(client, sid, message):
     text = message.strip()
     if not text.startswith("/"):
         return f"{mark}\n\n{text}".strip()
-    if text == "/reload" or re.match(r"/compact(\s|$)", text):
+    if text == "/reload" or re.match(r"/compact([ \t\n\v\f\r\x85\xa0]|$)", text):  # Python's \s has more than the server
         return message
     known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
     if not known.get("workerReady"):
@@ -1025,8 +1025,8 @@ def mark_sender(client, sid, message):
         return f"/{name} {arguments.strip()}\n\n{mark}" if arguments.strip() else f"/{name} {mark}"
     if sources.get((re.match(r"\S*", text[1:]) or [""])[0]) == "prompt":
         # The line would become an argument of the template, or be dropped with them.
-        raise CtlError(f"/{name.split()[0]} is a prompt template, which cannot be sent from a session: "
-                       "it would look like a message of the user. Write its text instead")
+        raise CtlError(f"not sent: /{name.split()[0]} is a prompt template, and pi would drop the line that says "
+                       "which session sent it. Send the text of the template instead")
     return f"{mark}\n\n{text}"
 
 
@@ -1148,7 +1148,10 @@ def cmd_session_new(client, args):
         level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
         out["thinkingLevel"] = level.get("thinkingLevel")
     if args.message or args.message_file or args.image:
-        message, files = _chat_form(client, sid, args)
+        try:
+            message, files = _chat_form(client, sid, args)
+        except CtlError as err:
+            raise CtlError(f"the session {sid} was created, but its message was not sent: {err}") from err
         data, content_type = encode_multipart({"message": message}, files)
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True

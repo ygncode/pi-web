@@ -201,7 +201,7 @@ export default {
   'session.resizeTree': 'Redimensionar la barra del árbol de sesión',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copiar mensaje',
-  'session.fromSession': 'De la sesión “{name}”, no de ti',
+  'session.fromSession': 'Enviado por la sesión “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
