@@ -20,10 +20,13 @@ const state = JSON.parse(fs.readFileSync(${JSON.stringify(stateFile)}));
 const [command, ...args] = process.argv.slice(2);
 const option = (name) => args[args.indexOf(name) + 1];
 const save = () => fs.writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state));
+// With a setting on npmjs.com npm uses that instead of the token, for what it allows.
+const usesSetting = state.setting && process.env.NPM_ID_TOKEN !== "unused";
 const fail = (code) => { console.error("npm error code " + code); process.exit(1); };
 const versionOf = (spec) => spec.slice(1).split("@")[1];
 if (command === "view") {
   if (state.isDown) fail("E500");
+  if (args[1] === "_npmUser") { console.log(state.by ?? ""); process.exit(0); }
   if (Object.keys(state.versions).length === 0) fail("E404");
   const version = versionOf(args[0]);
   if (version) version in state.versions ? console.log(JSON.stringify(version)) : fail("E404");
@@ -38,11 +41,13 @@ if (command === "view") {
   save();
   if (args.includes("--dry-run")) process.exit(0);
   if (state.fails === command) fail("E403");
+  if (usesSetting ? !state.setting.includes(command) : !process.env.NODE_AUTH_TOKEN) fail("E401");
   if (command === "publish") {
     const { version } = JSON.parse(fs.readFileSync(args[0] + "/package.json"));
     if (version in state.versions) fail("E403");
     state.versions[version] = fs.readFileSync(args[0] + "/index.js", "utf8");
     state.tags[option("--tag")] = version;
+    state.by = usesSetting ? "GitHub Actions <npm-oidc-no-reply@github.com>" : "somebody <a@b.c>";
   } else state.tags[args[2]] = versionOf(args[1]);
   save();
 }
@@ -53,7 +58,7 @@ if (process.argv[3] === "view") console.log(state.notes);
 else { state.notes = fs.readFileSync(0, "utf8"); state.edits++; fs.writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state)); }
 `);
 for (const name of ["npm", "gh"]) chmodSync(join(shim, name), 0o755);
-const env = { ...process.env, PATH: shim + delimiter + process.env.PATH };
+const env = { ...process.env, PATH: shim + delimiter + process.env.PATH, NODE_AUTH_TOKEN: "made-up", PUBLISH_POLL_SECONDS: "0" };
 
 const folder = join(work, "package");
 const state = () => JSON.parse(readFileSync(stateFile, "utf8"));
@@ -62,9 +67,10 @@ const pack = (version, content = `code of ${version}`) => {
   writeFileSync(join(folder, "package.json"), JSON.stringify({ name: NAME, version }));
   writeFileSync(join(folder, "index.js"), content);
 };
-const publish = (tag, ...args) => {
-  const { status, stderr } = spawnSync(join(SCRIPTS, "publish-package.sh"), [folder, tag, ...args], { env, encoding: "utf8" });
-  return { status, stderr };
+const publish = (tag, ...args) => publishWith({}, tag, ...args);
+const publishWith = (more, tag, ...args) => {
+  const { status, stdout, stderr } = spawnSync(join(SCRIPTS, "publish-package.sh"), [folder, tag, ...args], { env: { ...env, ...more }, encoding: "utf8" });
+  return { status, stdout, stderr };
 };
 const PUBLISH = "publish FOLDER --access public --tag beta --provenance";
 
@@ -97,6 +103,7 @@ test("a release goes to latest and leaves beta alone", () => {
 test("again after npm refused it", () => {
   change({ fails: "publish" });
   assert.notEqual(publish("v1.0.0-beta.10").status, 0);
+  assert.deepEqual(state().calls, [PUBLISH, PUBLISH]); // without and with the token
   assert.deepEqual(state().versions, {});
   change({ fails: "", calls: [] });
   assert.equal(publish("v1.0.0-beta.10").status, 0);
@@ -121,6 +128,43 @@ test("a re-run of an older release takes no tag back", () => {
   change({ versions: { "1.0.0-beta.11": "new" } });
   assert.match(publish("v1.0.0-beta.10").stderr, /newer than/);
   assert.deepEqual([state().calls, state().tags], [[], tags]);
+});
+
+const TAG = `dist-tag add ${NAME}@1.0.0-beta.10 latest`;
+const NO_TOKEN = { NODE_AUTH_TOKEN: "" };
+
+test("without a setting on npmjs.com the token publishes, and the release says so", () => {
+  const { status, stdout } = publish("v1.0.0-beta.10");
+  assert.equal(status, 0);
+  assert.match(stdout, /::warning.*was published with the token, which npm ends on 28 February 2027/);
+});
+
+test("with the setting no token is needed", () => {
+  change({ setting: ["publish", "dist-tag"] });
+  const { status, stdout } = publishWith(NO_TOKEN, "v1.0.0-beta.10");
+  assert.equal(status, 0);
+  assert.match(stdout, /::notice.*was published without the token/);
+  assert.doesNotMatch(stdout, /::warning/);
+  assert.deepEqual(state().calls, [PUBLISH, TAG]);
+});
+
+test("a setting that does not allow the tag, or publishing: the token does it", () => {
+  for (const setting of [["publish"], ["dist-tag"], []]) {
+    change({ setting, versions: {}, tags: {}, calls: [] });
+    const { status, stdout } = publish("v1.0.0-beta.10");
+    assert.equal(status, 0, stdout);
+    assert.equal(state().tags.latest, "1.0.0-beta.10");
+    assert.match(stdout, /::warning.*npm refused/);
+  }
+});
+
+test("neither the setting nor the token: it fails and publishes nothing", () => {
+  assert.notEqual(publishWith(NO_TOKEN, "v1.0.0-beta.10").status, 0);
+  assert.deepEqual([state().versions, state().calls], [{}, [PUBLISH]]);
+  // Later, with the setting, the same job goes through.
+  change({ setting: ["publish", "dist-tag"], calls: [] });
+  assert.equal(publishWith(NO_TOKEN, "v1.0.0-beta.10").status, 0);
+  assert.equal(state().tags.latest, "1.0.0-beta.10");
 });
 
 test("stops when npm has other files under this version", () => {
