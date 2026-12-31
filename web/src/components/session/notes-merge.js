@@ -154,6 +154,8 @@ export function mergeNotes(base, mine, theirs) {
  * back in `mine` stays.
  */
 export function mergeAfterLostAnswer(base, sent, mine, theirs) {
+  // Nobody else wrote.
+  if (theirs === base) return { text: mine, hasConflict: false };
   // Everything of `sent` is there, so only what was done after it is new.
   if (mergeNotes(base, sent, theirs).text === theirs) return mergeNotes(sent, mine, theirs);
   const baseLines = base.split('\n');

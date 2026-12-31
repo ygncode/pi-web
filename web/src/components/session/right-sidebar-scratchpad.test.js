@@ -946,6 +946,21 @@ describe('notes that change here and elsewhere at the same time', () => {
     });
   });
 
+  it.each([
+    ['all deleted, then the first line typed again', ['', 'milk']],
+    ['a line changed, then the others', ['milk\nX\neggs', 'Y\nbread\nZ']],
+  ])('saves just what was typed offline when nobody else wrote: %s', async (_, steps) => {
+    const page = await openPage();
+    fails = () => 'before';
+    for (const text of steps) {
+      page.setText(text);
+      await seconds(2);
+    }
+    fails = () => '';
+    await seconds(12);
+    expect([page.textarea.value, stored]).toEqual([steps.at(-1), steps.at(-1)]);
+  });
+
   it('changes nothing while an input method composes a word', async () => {
     const page = await openPage();
     page.textarea.dispatchEvent(new Event('compositionstart'));

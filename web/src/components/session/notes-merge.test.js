@@ -82,6 +82,7 @@ describe('mergeAfterLostAnswer', () => {
   const START = 'milk\nbread\neggs';
   it.each([
     ['nothing arrived', 'milk\neggs', 'milk\neggs', START, 'milk\neggs'],
+    ['typed again after all was taken out, nothing arrived', '', 'milk', START, 'milk'],
     ['a line taken out and back, arrived', 'milk\neggs', START, 'milk\neggs', START],
     [
       'the same, and pi changed its neighbour',
@@ -128,7 +129,9 @@ describe('mergeAfterLostAnswer', () => {
       const mine = [base, edit(base, 'm'), edit(sent, 'm')][random(3)];
       const server = random(2) ? sent : base;
       const theirs = random(3) ? edit(server, 't') : server;
-      const result = mergeAfterLostAnswer(base, sent, mine, theirs).text.split('\n');
+      const { text } = mergeAfterLostAnswer(base, sent, mine, theirs);
+      if (theirs === server) expect(text, JSON.stringify({ base, sent, mine, theirs })).toBe(mine);
+      const result = text.split('\n');
       const linesOf = (text) => text.split('\n').filter(Boolean);
       const takenOut = linesOf(server).filter((line) => !linesOf(theirs).includes(line));
       const wanted = [
