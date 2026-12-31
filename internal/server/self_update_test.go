@@ -285,8 +285,8 @@ func TestSelfUpdateIsLimited(t *testing.T) {
 		box.websiteUpdates.starts[i] = time.Now().Add(-time.Hour)
 	}
 	box.websiteUpdates.mu.Unlock()
-	if code, _ := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
-		t.Errorf("an hour later: %d", code)
+	if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
+		t.Errorf("an hour later: %d %v", code, answer)
 	}
 	box.finish(t)
 }
