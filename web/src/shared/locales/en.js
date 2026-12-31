@@ -1311,6 +1311,8 @@ export default {
     '{version} did not start there before. Update it on that machine, or wait for the next release.',
   'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
   'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.notSaved':
+    'Not started: pi-web there could not save the record of the update. Its disk may be full, or its folder cannot be written. Look there, then try again.',
   'service.updateRefused.other':
     'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',

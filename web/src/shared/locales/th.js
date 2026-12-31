@@ -1306,6 +1306,8 @@ export default {
     'ก่อนหน้านี้ {version} เริ่มทำงานบนเครื่องนั้นไม่สำเร็จ ให้อัปเดตบนเครื่องนั้นโดยตรง หรือรอรุ่นถัดไป',
   'service.updateRefused.tooOften': 'ลองหลายครั้งเกินไป โปรดรอหนึ่งชั่วโมง',
   'service.updateRefused.busy': 'pi-web บนเครื่องนั้นกำลังอัปเดตหรือรีสตาร์ทอยู่แล้ว',
+  'service.updateRefused.notSaved':
+    'ยังไม่ได้เริ่ม: pi-web บนเครื่องนั้นบันทึกข้อมูลการอัปเดตไม่ได้ ดิสก์อาจเต็ม หรือเขียนลงในโฟลเดอร์ของ pi-web ไม่ได้ ให้ตรวจสอบที่เครื่องนั้น แล้วลองอีกครั้ง',
   'service.updateRefused.other': 'อัปเดตจากที่นี่ไม่ได้ ให้รัน /pi-web update ใน pi บนเครื่องนั้น',
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':

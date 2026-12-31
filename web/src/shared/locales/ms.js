@@ -1342,6 +1342,8 @@ export default {
   'service.updateRefused.tooOften': 'Terlalu banyak percubaan. Tunggu sejam.',
   'service.updateRefused.busy':
     'pi-web sudah pun sedang dikemas kini atau dimulakan semula di sana.',
+  'service.updateRefused.notSaved':
+    'Tidak dimulakan: pi-web di sana tidak dapat menyimpan rekod kemas kini itu. Cakeranya mungkin penuh, atau foldernya tidak boleh ditulis. Semak di sana, kemudian cuba lagi.',
   'service.updateRefused.other':
     'Ia tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut.',
   'service.confirmRemove': 'Alih keluar {name}?',

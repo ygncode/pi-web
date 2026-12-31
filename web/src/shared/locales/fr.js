@@ -1362,6 +1362,8 @@ export default {
     "{version} n'a pas démarré là-bas précédemment. Mettez pi-web à jour sur cette machine, ou attendez la prochaine version.",
   'service.updateRefused.tooOften': 'Trop de tentatives. Attendez une heure.',
   'service.updateRefused.busy': 'pi-web est déjà en cours de mise à jour ou de redémarrage là-bas.',
+  'service.updateRefused.notSaved':
+    "Non démarrée : pi-web n'a pas pu enregistrer là-bas la trace de la mise à jour. Le disque est peut-être plein, ou son dossier n'est pas accessible en écriture. Vérifiez là-bas, puis réessayez.",
   'service.updateRefused.other':
     'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
   'service.confirmRemove': 'Retirer {name} ?',

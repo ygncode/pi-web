@@ -1359,6 +1359,8 @@ export default {
     '{version} ist dort zuvor nicht gestartet. Aktualisiere pi-web auf diesem Rechner oder warte auf die nächste Version.',
   'service.updateRefused.tooOften': 'Zu viele Versuche. Warte eine Stunde.',
   'service.updateRefused.busy': 'pi-web wird dort bereits aktualisiert oder neu gestartet.',
+  'service.updateRefused.notSaved':
+    'Nicht gestartet: pi-web konnte dort den Eintrag über das Update nicht speichern. Möglicherweise ist die Festplatte voll, oder in den Ordner von pi-web kann nicht geschrieben werden. Sieh dort nach und versuche es dann erneut.',
   'service.updateRefused.other':
     'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
   'service.confirmRemove': '{name} entfernen?',
