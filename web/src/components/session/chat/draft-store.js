@@ -25,6 +25,8 @@ const SAVE_DELAY_MS = 300;
 const WINDOW_GONE_TIMEOUT_MS = 5000;
 // How long a send waits, see sendInTurn(). Usually it is some ms.
 const MAX_WAIT_MS = 1000;
+// Trying again copies all of them, and a full storage stays full for a while.
+const RETRY_IMAGES_MS = 10_000;
 // Reads wait for the writes before them.
 const MAX_COPIES_WAIT_MS = 3000;
 // The server takes no larger message.
@@ -79,16 +81,24 @@ function recordOf(owner) {
       waitingSends: new Set(),
       unansweredSends: new Set(),
       isStored: false,
+      // Those of the last write, once it is known to have worked, else null.
       storedFiles: [],
+      // False when some of them could not be read or are too large.
+      areImagesStored: true,
+      imageWrite: null,
+      refusedFiles: [],
+      refusedAt: 0,
       // Names of copies on the server whose text is in the draft, see stopped-copies.js.
       copies: new Set(),
-      areImagesStored: true,
       sends: new Set(),
       obsoleteKeys: [],
     });
   }
   return records.get(key);
 }
+
+const isSameList = (one, other) =>
+  one.length === other.length && one.every((item, index) => item === other[index]);
 
 async function readImage(file) {
   try {
@@ -154,9 +164,6 @@ function save(owner, { isLeaving = false } = {}) {
     openComposers.get(key)?.read() || drafts.get(key) || {},
   );
   const files = content.files || [];
-  const filesChanged =
-    files.length !== record.storedFiles.length ||
-    files.some((file, index) => file !== record.storedFiles[index]);
   const newSends = [...record.sends].filter((send) => !send.isStored);
 
   const unread = [files, ...newSends.map(({ draft }) => draft.files || [])]
@@ -184,21 +191,39 @@ function save(owner, { isLeaving = false } = {}) {
       images: bytesOf(send.draft.files || []),
     });
   }
-  record.areImagesStored = bytesOf(files).length === files.length;
-  // Also without a text: it may be sent or deleted before the copies are.
-  const copies = record.areImagesStored ? [...record.copies] : [];
+  const areStored = !!record.storedFiles && isSameList(files, record.storedFiles);
+  const wasRefused =
+    files.length > 0 &&
+    isSameList(files, record.refusedFiles) &&
+    Date.now() - record.refusedAt < RETRY_IMAGES_MS;
+  const images = wasRefused ? [] : bytesOf(files);
+  // Only in one step with all images, or once those are known to be there. Also without a
+  // text: it may be sent or deleted before the copies are.
+  const hasAllImages = areStored ? record.areImagesStored : images.length === files.length;
+  const copies = hasAllImages ? [...record.copies] : [];
   const isKept = !isEmpty(content) || copies.length > 0;
   if (isKept) {
     changes.push({
       key: record.dbKey,
       draft: toStored(content, { copies }),
-      images: filesChanged ? bytesOf(files) : undefined,
+      images: areStored ? undefined : images,
     });
   } else if (record.isStored) changes.push({ key: record.dbKey });
+  const changesImages = isKept ? !areStored : record.isStored;
   record.isStored = isKept;
-  record.storedFiles = unread.length ? [] : files.slice();
   if (!changes.length) return undefined;
-  record.saving = writeDrafts(changes);
+  const write = {};
+  if (changesImages) Object.assign(record, { imageWrite: write, storedFiles: null });
+  record.saving = writeDrafts(changes).then((isStored) => {
+    if (record.imageWrite !== write) return isStored;
+    record.imageWrite = null;
+    if (!isStored && images.length) {
+      Object.assign(record, { refusedFiles: files.slice(), refusedAt: Date.now() });
+    } else if (isStored && !wasRefused && !unread.length) {
+      Object.assign(record, { storedFiles: files.slice(), areImagesStored: hasAllImages });
+    }
+    return isStored;
+  });
   return record.saving;
 }
 
@@ -299,7 +324,14 @@ export async function returnDraft(owner, draft, { copies = [] } = {}) {
     if (composer) composer.receive(draft, aboutReturned(owner, { onlyNew: true }));
     else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
   }
-  const isStored = !!(await save(owner)) && record.areImagesStored;
+  let saving = save(owner);
+  let isWritten = await saving;
+  // A newer save has the images too, and decides whether they are there.
+  while (record.saving && record.saving !== saving) {
+    saving = record.saving;
+    isWritten = await saving;
+  }
+  const isStored = !!isWritten && !!record.storedFiles && record.areImagesStored;
   if (!isStored) for (const name of copies) record.copies.delete(name);
   return isStored;
 }

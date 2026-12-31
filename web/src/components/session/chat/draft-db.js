@@ -274,8 +274,17 @@ export async function writeDrafts(changes) {
     unfinished.set(id, newest);
     return { id, newest };
   });
+  let isRetry = false;
   const write = (withImages) => (drafts, images, done, transaction) => {
-    for (const change of changes) {
+    const isAgain = isRetry;
+    isRetry = true;
+    let isComplete = true;
+    for (const [index, change] of changes.entries()) {
+      // A newer write of this draft was made meanwhile, and must not be undone.
+      if (isAgain && unfinished.get(underWay[index].id) !== underWay[index].newest) {
+        isComplete = false;
+        continue;
+      }
       if (!change.draft) {
         drafts.delete(change.key);
         images.delete(change.key);
@@ -286,7 +295,7 @@ export async function writeDrafts(changes) {
       if (withImages && change.images.length) images.put(change.images, change.key);
       else images.delete(change.key);
     }
-    done(true);
+    done(isComplete);
     transaction.commit?.();
   };
   let isStored = false;

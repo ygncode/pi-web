@@ -1,3 +1,4 @@
+import { pressStop } from "../lib/chat";
 import type { Page, TestInfo } from "@playwright/test";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
@@ -7,6 +8,10 @@ import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } fro
 // the text once.
 
 const TEXT = "still precious";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 // Losing a request needs it on WebKit.
 test.use({ serviceWorkers: "block" });
@@ -165,4 +170,55 @@ test("btw: with two tabs one of them gets the text", async ({ page, context, ses
   await page.waitForTimeout(3000);
   expect(timesIn((await values()).join())).toBe(1);
   await expect.poll(copies).toBe(0);
+});
+
+test("main: an image that does not fit on the device stays on the server", async ({
+  page,
+  sessionsDir,
+  baseURL,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: [unknown, IDBValidKey]) {
+      if (this.name === "images") {
+        this.transaction.abort();
+        throw new DOMException("full", "QuotaExceededError");
+      }
+      return put.apply(this, args);
+    };
+  });
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "full"), entries);
+  const query = `id=${encodeURIComponent(id)}`;
+  await page.request.post(`${baseURL}/api/chat?${query}`, {
+    multipart: { message: "long work [[tools:1:held]]" },
+  });
+  await open(page, `/session?${query}`, "main");
+  await expect(page.locator("#messages")).toContainText("npm run step-1");
+  const images = { name: "dot.png", mimeType: "image/png", buffer: PNG };
+  await page.request.post(`${baseURL}/api/chat?${query}`, { multipart: { message: TEXT, images } });
+  // Keeps the store busy for 2 s, so that the user types while the save that fails waits.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("pi-web-drafts");
+      request.onsuccess = () => resolve(request.result);
+    });
+    const store = db.transaction(["drafts", "images"], "readwrite").objectStore("drafts");
+    const until = performance.now() + 2000;
+    const goOn = () => {
+      store.count().onsuccess = () => (performance.now() < until ? goOn() : db.close());
+    };
+    goOn();
+  });
+  await pressStop(page);
+  await expect(box(page, "main")).toHaveValue(new RegExp(TEXT));
+  await box(page, "main").press("End");
+  await box(page, "main").pressSequentially(" and more");
+  await page.waitForTimeout(4000);
+  await page.reload();
+  const row = page.locator(".pi-queue-item").filter({ hasText: TEXT });
+  await expect(row).toContainText("Stopped");
+  await page.waitForTimeout(2000);
+  const { items } = await (await page.request.get(`${baseURL}/api/chat/queue?${query}`)).json();
+  expect(items).toMatchObject([{ message: TEXT, stopped: true, imageCount: 1 }]);
 });
