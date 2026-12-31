@@ -1048,6 +1048,23 @@ export default {
   'btw.emptyHasSession': 'ຍັງບໍ່ມີຂໍ້ຄວາມ — ທັກທາຍກ່ອນ.',
   'btw.emptyNoSession': 'ພິມຂໍ້ຄວາມເພື່ອເລີ່ມການສົນທະນາ btw ຫຼື ກົດ "ໃໝ່".',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'ຂະຫຍາຍ {name}',
+  'files.picture': 'ຮູບພາບ {number}',
+  'files.viewer': 'ຮູບພາບທີ່ຂະຫຍາຍ',
+  'files.position': '{number} ຈາກ {count}',
+  'files.previous': 'ຮູບພາບກ່ອນໜ້າ',
+  'files.next': 'ຮູບພາບຕໍ່ໄປ',
+  'files.webPage': 'ໜ້າເວັບ',
+  'files.document': 'ເອກະສານ',
+  'files.showMore': 'ສະແດງອີກ {count}',
+  'files.loading': 'ກຳລັງໂຫຼດ…',
+  'files.missing': '{name} ບໍ່ມີຢູ່ບ່ອນນັ້ນແລ້ວ',
+  'files.large': '{name} ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງຢູ່ບ່ອນນີ້',
+  'files.sensitive': 'ບໍ່ໄດ້ສະແດງ {name} ເພາະອາດມີຂໍ້ມູນການເຂົ້າສູ່ລະບົບ',
+  'files.failed': 'ບໍ່ສາມາດສະແດງ {name} ໃນບຣາວເຊີນີ້ໄດ້',
+  'files.unavailable': 'ບໍ່ສາມາດສະແດງ {name} ໄດ້ໃນຕອນນີ້',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'ສຳເນົາ',
   'artifact.copySource': 'ສຳເນົາ source',
@@ -1055,6 +1072,7 @@ export default {
   'artifact.preview': 'ສະແດງຕົວຢ່າງ',
   'artifact.runPreview': 'ແລ່ນຕົວຢ່າງ',
   'artifact.showSource': 'ສະແດງ source',
+  'artifact.reload': 'ໂຫຼດໄຟລ໌ອີກຄັ້ງ',
   'artifact.emptyHidden':
     '{count} {noun} ຖືກເຊື່ອງໂດຍຕົວກອງຂອງທ່ານ — ປັບໃນ <a href="/settings">ການຕັ້ງຄ່າ</a>.',
   'artifact.emptyNone': 'ຍັງບໍ່ມີອາທິແຟັກໃນ session ນີ້.',
@@ -1077,13 +1095,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>ອາທິແຟັກ</strong> ແມ່ນໄຟລ໌ທີ່ເອເຈັນຂຽນ ແລະ ບລັອກໂຄ້ດຂະໜາດໃຫຍ່ກວ່າທີ່ມັນແບ່ງປັນ ດຶງອອກຈາກການສົນທະນາ ເພື່ອໃຫ້ທ່ານສາມາດຄົ້ນຫາ ອ່ານ ສຳເນົາ ຫຼື ດາວໂຫຼດໄດ້ໃນບ່ອນດຽວ.',
+    '<strong>ອາທິແຟັກ</strong> ແມ່ນໄຟລ໌ທີ່ເອເຈັນຂຽນ ຫຼື ກ່າວເຖິງ ແລະ ບລັອກໂຄ້ດຂະໜາດໃຫຍ່ທີ່ມັນແບ່ງປັນ ເຊິ່ງດຶງອອກມາຈາກການສົນທະນາ ເພື່ອໃຫ້ທ່ານສາມາດຊອກຫາ, ອ່ານ, ສຳເນົາ ຫຼື ດາວໂຫຼດພວກມັນໄດ້ໃນບ່ອນດຽວ.',
   'artifactHelp.viewing':
-    '<strong>ການເບິ່ງ.</strong> ເລືອກໜຶ່ງຈາກລາຍການເພື່ອເບິ່ງ source ຂອງມັນ. ໄຟລ໌ HTML, SVG ແລະ Markdown ກໍມີປຸ່ມສະຫຼັບ <em>ສະແດງຕົວຢ່າງ</em> — HTML/SVG ເຮັດວຽກໃນ sandbox ທີ່ປອດໄພ, Markdown ສະແດງເປັນຂໍ້ຄວາມທີ່ຈັດຮູບແບບ.',
+    '<strong>ການເບິ່ງ.</strong> ເລືອກອັນໜຶ່ງຈາກລາຍການ ຫຼື ກົດໄຟລ໌ໃນແຊັດ. ໄຟລ໌ HTML, SVG ແລະ Markdown ຈະເປີດເປັນຕົວຢ່າງ ແລະ ທ່ານສາມາດສະຫຼັບໄປ source ໄດ້. ໜ້າເວັບຈະແລ່ນພ້ອມກັບໄຟລ໌ທີ່ຢູ່ຂ້າງມັນ ໂດຍແຍກອອກຈາກ pi-web.',
   'artifactHelp.annotating':
     '<strong>ການໝາຍເຫດ.</strong> ເລືອກຂໍ້ຄວາມໃນ source ຂອງອາທິແຟັກເພື່ອປະໝາຍເຫດໄວ້. ໝາຍເຫດຂອງທ່ານຮວບຮວມຢູ່ໃນແທັບ <em>ຄຳອະທິບາຍ</em> ບ່ອນທີ່ທ່ານສາມາດກັບໄປຫາພວກມັນ ຫຼື ສົ່ງໃຫ້ເອເຈັນ.',
   'artifactHelp.upToDate':
-    '<strong>ການຮັກສາໃຫ້ທັນສະໄໝ.</strong> ໄຟລ໌ທີ່ເອເຈັນ <em>ຂຽນ</em> ຫຼື <em>ແກ້ໄຂ</em> ຈະອັບເດດອັດຕະໂນມັດ ແລະ ການປ່ຽນຊື່ ຫຼື ລຶບແບບງ່າຍໆ (<code>mv</code>, <code>git mv</code>, <code>rm</code>) ກໍຖືກຕິດຕາມເຊັ່ນກັນ. ແຕ່ການປ່ຽນແປງຜ່ານຄຳສັ່ງ shell ອື່ນໆ — ເຊັ່ນ <code>sed</code> ຫຼື output redirect — ບໍ່ສາມາດຕິດຕາມໄດ້ຈາກການສົນທະນາ ສະນັ້ນບາງຄັ້ງອາທິແຟັກອາດສະແດງເວີຊັນເກົ່າກວ່າ. ເມື່ອສົງໄສ ໃຫ້ກວດເບິ່ງໄຟລ໌ໃນດິສ.',
+    '<strong>ການອັບເດດໃຫ້ທັນສະໄໝ.</strong> ໄຟລ໌ທີ່ເອເຈັນ <em>ຂຽນ</em> ຫຼື <em>ແກ້ໄຂ</em> ຈະອັບເດດໂດຍອັດຕະໂນມັດ ແລະ ການປ່ຽນຊື່ ຫຼື ການລຶບແບບງ່າຍໆ (<code>mv</code>, <code>git mv</code>, <code>rm</code>) ກໍຖືກຕິດຕາມເຊັ່ນກັນ. ໄຟລ໌ HTML, SVG ແລະ Markdown ຖືກອ່ານຈາກດິສກ໌ ດັ່ງນັ້ນພວກມັນຈຶ່ງສະແດງສິ່ງທີ່ມີຢູ່ໃນຕອນນີ້. ສຳລັບໄຟລ໌ອື່ນ ທ່ານຈະເຫັນຕາມທີ່ການສົນທະນາບອກ: ການປ່ຽນແປງໂດຍຄຳສັ່ງ shell ອື່ນໆ — ເຊັ່ນ <code>sed</code> ຫຼື ການປ່ຽນເສັ້ນທາງ output — ຈະບໍ່ມີຢູ່ບ່ອນນັ້ນ.',
   'artifactHelp.note':
     'ອາທິແຟັກເປັນສ່ວນໜຶ່ງຂອງມຸມມອງສົດເທົ່ານັ້ນ ແລະ ບໍ່ລວມຢູ່ໃນ snapshot ທີ່ສົ່ງອອກ.',
 

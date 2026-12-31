@@ -1007,6 +1007,23 @@ export default {
   'btw.emptyHasSession': '还没有消息——打个招呼吧。',
   'btw.emptyNoSession': '输入消息以开始 btw 聊天，或点击“新建”。',
 
+  // ── Files in the chat ──
+  'files.enlarge': '放大 {name}',
+  'files.picture': '图片 {number}',
+  'files.viewer': '放大的图片',
+  'files.position': '第 {number} 张，共 {count} 张',
+  'files.previous': '上一张图片',
+  'files.next': '下一张图片',
+  'files.webPage': '网页',
+  'files.document': '文档',
+  'files.showMore': '再显示 {count} 个',
+  'files.loading': '加载中…',
+  'files.missing': '{name} 已不存在',
+  'files.large': '{name} 太大，无法在此显示',
+  'files.sensitive': '{name} 可能包含登录数据，因此未显示',
+  'files.failed': '{name} 无法在此浏览器中显示',
+  'files.unavailable': '{name} 目前无法显示',
+
   // ── Artifacts panel actions ──
   'artifact.copy': '复制',
   'artifact.copySource': '复制源代码',
@@ -1014,6 +1031,7 @@ export default {
   'artifact.preview': '预览',
   'artifact.runPreview': '运行预览',
   'artifact.showSource': '显示源代码',
+  'artifact.reload': '重新加载文件',
   'artifact.emptyHidden':
     '你的筛选器隐藏了 {count} 个{noun} — 可在<a href="/settings">设置</a>中调整。',
   'artifact.emptyNone': '此会话还没有产物。',
@@ -1036,13 +1054,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>产物</strong>是代理写入的文件以及它分享的较大代码块，从对话中提取出来，便于你在一个地方查找、阅读、复制或下载。',
+    '<strong>产物</strong>是代理写入或提到的文件，以及它分享的较大代码块。它们从对话中提取出来，方便你在一处查找、阅读、复制或下载。',
   'artifactHelp.viewing':
-    '<strong>查看。</strong>从列表中选择一个以查看其源代码。HTML、SVG 和 Markdown 文件还有<em>预览</em>开关——HTML/SVG 在安全沙箱中运行，Markdown 渲染为带格式的文本。',
+    '<strong>查看。</strong>从列表中选择一个，或在聊天中点按文件。HTML、SVG 和 Markdown 文件会以预览方式打开，你也可以切换到源代码。网页会连同其旁边的文件一起运行，并与 pi-web 隔离。',
   'artifactHelp.annotating':
     '<strong>批注。</strong>在产物的源代码中选择文本即可留下批注。你的批注会汇集在<em>批注</em>标签中，你可以在那里跳回它们或将其发送给代理。',
   'artifactHelp.upToDate':
-    '<strong>保持最新。</strong>代理<em>写入</em>或<em>编辑</em>的文件会自动更新，简单的重命名或删除（<code>mv</code>、<code>git mv</code>、<code>rm</code>）也会被跟踪。但通过其他 shell 命令所做的更改——例如 <code>sed</code> 或输出重定向——无法从对话中跟踪，因此产物偶尔可能显示较旧的版本。如有疑问，请检查磁盘上的文件。',
+    '<strong>保持最新。</strong>代理<em>写入</em>或<em>编辑</em>的文件会自动更新，简单的重命名或删除（<code>mv</code>、<code>git mv</code>、<code>rm</code>）也会被跟踪。HTML、SVG 和 Markdown 文件从磁盘读取，因此显示的是当前内容。对于其他文件，你看到的是对话中体现的内容：由其他 shell 命令（如 <code>sed</code> 或输出重定向）所做的更改不会显示在其中。',
   'artifactHelp.note': '产物仅属于实时视图，不会包含在导出的快照中。',
 
   // ── Version modal ──

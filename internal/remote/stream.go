@@ -109,7 +109,7 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 	})
 	defer got.Stop()
 
-	w := &responseWriter{stream: s, header: http.Header{}}
+	w := &responseWriter{stream: s, path: path, header: http.Header{}}
 	// Much can have happened since the request was accepted.
 	if s.ctx.Err() != nil {
 		return
@@ -135,6 +135,7 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 // responseWriter turns a handler's answer into res and body frames.
 type responseWriter struct {
 	stream      *stream
+	path        string
 	header      http.Header
 	wroteHeader bool
 	failed      bool
@@ -147,7 +148,7 @@ func (w *responseWriter) WriteHeader(status int) {
 		return
 	}
 	w.wroteHeader = true
-	header, err := machines.FilterResponse(status, w.header.Clone())
+	header, err := machines.FilterResponse(w.path, status, w.header.Clone())
 	s := w.stream
 	if err != nil {
 		w.failed = true

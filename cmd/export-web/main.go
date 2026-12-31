@@ -101,11 +101,14 @@ func export(out string) error {
 		AppScript        string            `json:"appScript"`
 		ArtifactPreview  string            `json:"artifactPreview"`
 		ArtifactPolicy   string            `json:"artifactPolicy"`
+		PagePolicy       string            `json:"pagePolicy"`
+		PageTypes        map[string]string `json:"pageTypes"`
 		HubSettings      map[string]string `json:"hubSettings"`
 		FontKeywords     map[string]string `json:"fontKeywords"`
 		ThemeTokens      []string          `json:"themeTokens"`
 	}{Contract: machines.ProxyContract(), BuiltinThemes: slices.Clone(ui.BuiltinThemes), ThemeBackgrounds: map[string]string{}, ThemeTokens: slices.Clone(ui.ThemeTokens)}
 	contract.ArtifactPreview, contract.ArtifactPolicy = server.ArtifactPreview()
+	contract.PagePolicy, contract.PageTypes = server.PagePreview()
 	contract.HubSettings = server.HubSettingDefaults()
 	// The stacks of the named fonts; a raw family name is checked by the website
 	// with the same rule as sanitizeFontFamily (ASCII letters, digits, space, -).

@@ -1062,6 +1062,23 @@ export default {
   'btw.emptyHasSession': 'Chưa có tin nhắn — chào một câu nào.',
   'btw.emptyNoSession': 'Nhập tin nhắn để bắt đầu trò chuyện btw, hoặc nhấn "mới".',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Phóng to {name}',
+  'files.picture': 'Hình ảnh {number}',
+  'files.viewer': 'Hình ảnh phóng to',
+  'files.position': '{number} / {count}',
+  'files.previous': 'Hình ảnh trước',
+  'files.next': 'Hình ảnh tiếp theo',
+  'files.webPage': 'Trang web',
+  'files.document': 'Tài liệu',
+  'files.showMore': 'Hiện thêm {count}',
+  'files.loading': 'Đang tải…',
+  'files.missing': '{name} không còn ở đó nữa',
+  'files.large': '{name} quá lớn để hiển thị ở đây',
+  'files.sensitive': '{name} không được hiển thị vì có thể chứa dữ liệu đăng nhập',
+  'files.failed': 'Không thể hiển thị {name} trong trình duyệt này',
+  'files.unavailable': 'Hiện không thể hiển thị {name}',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Sao chép',
   'artifact.copySource': 'Sao chép nguồn',
@@ -1069,6 +1086,7 @@ export default {
   'artifact.preview': 'Xem trước',
   'artifact.runPreview': 'Chạy xem trước',
   'artifact.showSource': 'Hiện nguồn',
+  'artifact.reload': 'Tải lại tệp',
   'artifact.emptyHidden':
     '{count} {noun} bị ẩn bởi bộ lọc của bạn — điều chỉnh trong <a href="/settings">Cài đặt</a>.',
   'artifact.emptyNone': 'Chưa có tạo phẩm nào trong phiên này.',
@@ -1091,13 +1109,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>Tạo phẩm</strong> là các tệp mà tác nhân đã viết và những khối mã lớn hơn nó đã chia sẻ, được rút ra khỏi cuộc trò chuyện để bạn có thể tìm, đọc, sao chép hoặc tải xuống ở một nơi.',
+    '<strong>Tạo phẩm</strong> là các tệp mà tác nhân đã ghi hoặc nhắc đến và các khối mã lớn hơn mà nó đã chia sẻ, được tách ra khỏi cuộc trò chuyện để bạn có thể tìm, đọc, sao chép hoặc tải chúng xuống ở cùng một nơi.',
   'artifactHelp.viewing':
-    '<strong>Xem.</strong> Chọn một mục từ danh sách để xem nguồn của nó. Các tệp HTML, SVG và Markdown cũng có nút <em>Xem trước</em> — HTML/SVG chạy trong hộp cát an toàn, Markdown hiển thị dưới dạng văn bản định dạng.',
+    '<strong>Xem.</strong> Chọn một mục từ danh sách, hoặc nhấn vào một tệp trong cuộc trò chuyện. Các tệp HTML, SVG và Markdown mở ở dạng xem trước, và bạn có thể chuyển sang nguồn. Trang web chạy cùng với các tệp nằm cạnh nó, tách biệt với pi-web.',
   'artifactHelp.annotating':
     '<strong>Chú thích.</strong> Chọn văn bản trong nguồn của tạo phẩm để để lại ghi chú. Ghi chú của bạn được tập hợp trong tab <em>Chú thích</em>, nơi bạn có thể quay lại chúng hoặc gửi chúng cho tác nhân.',
   'artifactHelp.upToDate':
-    '<strong>Luôn cập nhật.</strong> Các tệp mà tác nhân <em>viết</em> hoặc <em>chỉnh sửa</em> được cập nhật tự động, và việc đổi tên hay xóa đơn giản (<code>mv</code>, <code>git mv</code>, <code>rm</code>) cũng được theo dõi. Nhưng những thay đổi qua các lệnh shell khác — như <code>sed</code> hoặc chuyển hướng đầu ra — không thể theo dõi từ cuộc trò chuyện, nên thỉnh thoảng một tạo phẩm có thể hiển thị phiên bản cũ. Khi nghi ngờ, hãy kiểm tra tệp trên đĩa.',
+    '<strong>Luôn cập nhật.</strong> Các tệp mà tác nhân <em>ghi</em> hoặc <em>chỉnh sửa</em> được cập nhật tự động, và các thao tác đổi tên hoặc xóa đơn giản (<code>mv</code>, <code>git mv</code>, <code>rm</code>) cũng được theo dõi. Các tệp HTML, SVG và Markdown được đọc từ ổ đĩa, nên chúng hiển thị nội dung hiện có ở đó. Với các tệp khác, bạn thấy những gì cuộc trò chuyện cho biết: các thay đổi do những lệnh shell khác — như <code>sed</code> hoặc chuyển hướng đầu ra — sẽ không có ở đó.',
   'artifactHelp.note':
     'Tạo phẩm chỉ là một phần của chế độ xem trực tiếp và không có trong các snapshot đã xuất.',
 

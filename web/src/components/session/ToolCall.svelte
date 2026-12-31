@@ -8,6 +8,7 @@
   import { getLanguageFromPath, str } from '../../session/render/entry-format.js';
   import { isQuestionTool, PREVIEW_TOOL } from '../../session/activity/activity-rows.js';
   import { resultImage } from '../../session/render/result-image.js';
+  import { t } from '../../shared/i18n.js';
   import ToolOutput, { toggleExpanded } from './ToolOutput.svelte';
   import AskQuestion from './AskQuestion.svelte';
   import PreviewButton from './PreviewButton.svelte';
@@ -81,20 +82,11 @@
             >{/if}{/if}</span
       >
     </div>
-    {#if result}
-      {#if resultImages.length > 0}<div class="tool-images">
-          {#each resultImages as img, imgIndex (imgIndex)}<img
-              use:resultImage={{ image: img, entryId: resultEntry.id }}
-              class="tool-image"
-              alt=""
-            />{/each}
-        </div>{/if}
-      {#if resultText}<ToolOutput
-          text={resultText}
-          maxLines={10}
-          lang={filePath ? getLanguageFromPath(filePath) : null}
-        />{/if}
-    {/if}
+    {#if result && resultText}<ToolOutput
+        text={resultText}
+        maxLines={10}
+        lang={filePath ? getLanguageFromPath(filePath) : null}
+      />{/if}
   {:else if call.name === 'write'}
     {@const content = str(args.content)}
     {@const lineCount = content ? content.split('\n').length : 0}
@@ -174,6 +166,18 @@
     <div class="tool-output"><pre>{JSON.stringify(args, null, 2)}</pre></div>
     {#if result && resultText}<ToolOutput text={resultText} maxLines={10} />{/if}
   {/if}
+  {#if resultImages.length > 0}<div class="tool-images">
+      {#each resultImages as img, imgIndex (imgIndex)}<button
+          type="button"
+          class="image-button"
+          aria-label={t('files.enlarge', { name: t('files.picture', { number: imgIndex + 1 }) })}
+          ><img
+            use:resultImage={{ image: img, entryId: resultEntry.id }}
+            class="tool-image zoomable"
+            alt=""
+          /></button
+        >{/each}
+    </div>{/if}
 </div>
 <!-- With the activity view on, the button comes after pi's answer instead. -->
 {#if call.name === PREVIEW_TOOL && result && !result.isError}

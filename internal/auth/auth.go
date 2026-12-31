@@ -282,12 +282,13 @@ func servesData(path string) bool {
 }
 
 // runsSomething names the reads that start pi, here or on other machines, git or
-// the profiler. An image on
-// another website can send them, although it cannot read the answer.
+// the profiler, or look at files anywhere on the computer. An image on another website
+// can send them, although it cannot read the answer.
 func runsSomething(path string) bool {
 	path = withoutMachine(path)
 	switch path {
-	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files", "/api/project-file-actions":
+	case "/api/models", "/api/commands", "/api/machine-info", "/api/machines", "/api/project-files", "/api/project-file-actions",
+		"/api/shown-files", "/api/shown-file", "/api/page-file":
 		return true
 	}
 	return strings.HasPrefix(path, "/api/git/") || strings.HasPrefix(path, "/api/debug/pprof/")

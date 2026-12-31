@@ -221,14 +221,57 @@ describe('ArtifactPanel', () => {
     ]);
     await tick();
 
-    const toggle = document.querySelector('[data-action="toggle-preview"]');
-    expect(toggle.textContent).toBe('Preview');
-    toggle.click();
-    await tick();
-
+    expect(document.querySelector('[data-action="toggle-preview"]').textContent).toBe(
+      'Show source',
+    );
     expect(renderMarkdown).toHaveBeenCalledWith('# Hello');
     expect(document.querySelector('iframe.artifact-preview')).toBeNull();
     expect(document.querySelector('.artifact-markdown h1').textContent).toBe('Hello');
+  });
+
+  it('runs a page from its folder when the user picks it, in an origin of its own', async () => {
+    const fetchMock = vi.fn(async (url) =>
+      String(url).includes('/api/page-preview')
+        ? Response.json({ url: '/page/key/page.html' })
+        : new Response('<h1>on disk</h1>'),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const panel = renderPanel({ sessionId: 's.jsonl', cwd: '/work' });
+    panel.setArtifacts([arts[1]]);
+    await tick();
+    expect(document.querySelector('iframe')).toBeNull();
+    document.querySelector('[data-artifact-id="a2"]').click();
+    await vi.waitFor(() => expect(document.querySelector('iframe')).not.toBeNull());
+    const frame = document.querySelector('iframe');
+    expect(frame.getAttribute('src')).toBe('/page/key/page.html');
+    expect(frame.getAttribute('sandbox')).toContain('allow-scripts');
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-top-navigation');
+    document.querySelector('[data-action="toggle-preview"]').click();
+    await vi.waitFor(() =>
+      expect(document.querySelector('.artifact-source').textContent).toBe('<h1>on disk</h1>'),
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it('opens a file no tool call wrote, and falls back to the locked frame', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        if (String(url).includes('/api/shown-files'))
+          return Response.json({ files: [{ state: 'ok', kind: 'html', fullPath: '/tmp/r.html' }] });
+        if (String(url).includes('/api/shown-file')) return new Response('<p>r</p>');
+        return Response.json({ error: 'no' }, { status: 404 });
+      }),
+    );
+    const panel = renderPanel({ sessionId: 's.jsonl', cwd: '/work' });
+    await panel.openFile('/tmp/r.html');
+    expect(panel.getSelectedId()).toBe('file-/tmp/r.html');
+    await vi.waitFor(() =>
+      expect(document.querySelector('iframe')?.getAttribute('src')).toBe('/artifact-preview'),
+    );
+    expect(document.querySelector('iframe').getAttribute('sandbox')).toBe('allow-scripts');
+    vi.unstubAllGlobals();
   });
 
   it('gives the source view an artifact-<id> anchor for annotations', async () => {
