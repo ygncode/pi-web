@@ -124,7 +124,8 @@ func hasDotName(rel string) bool {
 
 // holdsOtherData reports whether folder is a home folder, one above it, or one where
 // programs keep their data: below a name that starts with a dot, or Library, AppData and
-// snap in the home folder.
+// snap in the home folder. The folder for temporary files is not one, although Windows has
+// it in AppData: pi writes its reports there.
 func holdsOtherData(folder string) bool {
 	if hasDotName(filepath.ToSlash(folder)) {
 		return true
@@ -145,6 +146,9 @@ func holdsOtherData(folder string) bool {
 			break
 		}
 	}
+	if inTempFolder(folder) {
+		return false
+	}
 	real, err := filepath.EvalSymlinks(home)
 	if err != nil {
 		return true
@@ -160,6 +164,19 @@ func holdsOtherData(folder string) bool {
 		}
 	}
 	return false
+}
+
+func inTempFolder(folder string) bool {
+	temp, err := filepath.EvalSymlinks(os.TempDir())
+	if err != nil {
+		return false
+	}
+	real, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(temp, real)
+	return err == nil && filepath.IsLocal(rel)
 }
 
 // keepsSignIn knows the data files that tools and browsers keep keys and tokens in, for

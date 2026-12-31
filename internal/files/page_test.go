@@ -60,9 +60,17 @@ func TestPageAmongOtherData(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	// As on Windows.
+	temp := filepath.Join(home, "AppData", "Local", "Temp")
+	for _, name := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(name, temp)
+	}
+	if err := os.MkdirAll(temp, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	for folder, isHome := range map[string]bool{
 		home: true, filepath.Dir(home): true, filepath.Join(home, ".config"): true, filepath.Join(home, "Library", "Reports"): true,
-		filepath.Join(home, "AppData", "Local"): true, filepath.Join(home, "work", ".hidden", "out"): true,
+		filepath.Join(home, "AppData", "Local"): true, temp: false, filepath.Join(temp, "out"): false, filepath.Join(temp, ".cache"): true, filepath.Join(home, "work", ".hidden", "out"): true,
 		filepath.Join(home, "work"): false, filepath.Join(home, "work", "library"): false,
 	} {
 		page := writeShown(t, filepath.Join(folder, "report.html"), "page")
