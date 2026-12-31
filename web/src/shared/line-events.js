@@ -11,11 +11,16 @@
 // makes the session load what it missed.
 
 import { t } from './i18n.js';
+import { machinesStore, refreshMachines } from './machines-store.svelte.js';
 import { setWebsiteTerminal } from '../session/terminal/terminal-panel.svelte.js';
 
 const HIDDEN_UNSUB_MS = 60_000;
 const HIDDEN_CLOSE_MS = 5 * 60_000;
 const PING_MS = 25_000;
+/** While the machines are paused: how often the page asks whether that is over. */
+const PAUSE_ASK_MS = 60 * 60_000;
+/** While no connection opens: how often the list is asked whether that is a pause. */
+const WHY_ASK_MS = 5 * 60_000;
 const MACHINE_PATH = /^\/m\/([a-z0-9-]+)\/events$/;
 const ALL_MACHINES_PATH = '/api/machines/events';
 /** What a hub passes on from machines other than the page's (machine_events.go). */
@@ -36,6 +41,12 @@ function accountChanged(windowImpl) {
   accountTimer = setTimeout(() => windowImpl.dispatchEvent(new Event(ACCOUNT_CHANGED)), 200);
 }
 
+/** How long the website still refuses every connection to a machine; 0 when it does not. */
+function pauseLeft(now = Date.now()) {
+  const { state, until } = machinesStore.liveTime ?? {};
+  return state === 'paused' ? Math.max(0, (until ?? Infinity) - now) : 0;
+}
+
 /** One socket per machine, shared by every LineEventSource of that machine. */
 class MachineSocket {
   constructor(machineId, env) {
@@ -50,6 +61,7 @@ class MachineSocket {
     this.hiddenTimers = [];
     this.wasOpen = false;
     this.parked = false; // closed because the page was hidden for long
+    this.askedWhyAt = 0; // when the list was asked why no connection opens
     this.onVisibility = () => this.visibilityChanged();
     env.documentImpl?.addEventListener?.('visibilitychange', this.onVisibility);
   }
@@ -87,12 +99,18 @@ class MachineSocket {
   connect() {
     const { windowImpl, WebSocketImpl } = this.env;
     clearTimeout(this.retryTimer);
+    if (pauseLeft()) {
+      // Not longer than an hour: the pause can be ended earlier.
+      this.retryTimer = setTimeout(() => this.askAndConnect(), Math.min(pauseLeft(), PAUSE_ASK_MS));
+      return;
+    }
     const url = new URL(`/m/${this.machineId}/live`, windowImpl.location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = (this.ws = new WebSocketImpl(url.toString()));
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.retry = 0;
+      this.askedWhyAt = 0;
       // It may have been said while there was no connection.
       if (this.wasOpen) accountChanged(windowImpl);
       this.wasOpen = true;
@@ -129,8 +147,20 @@ class MachineSocket {
       if (event.code === 4012) return;
       const delay = Math.min(30_000, 1000 * 2 ** this.retry) * (0.5 + Math.random());
       this.retry += 1;
+      // The browser does not say why a connection was refused, the list does: paused.
+      // Beside the next try, which must not wait for an answer that never comes.
+      if (Date.now() - this.askedWhyAt >= WHY_ASK_MS) {
+        this.askedWhyAt = Date.now();
+        refreshMachines();
+      }
       this.retryTimer = setTimeout(() => this.connect(), delay);
     };
+  }
+
+  async askAndConnect() {
+    clearTimeout(this.retryTimer);
+    await refreshMachines();
+    if (!this.ws && !this.parked && this.sources.size) this.connect();
   }
 
   receive(frame) {
@@ -146,7 +176,9 @@ class MachineSocket {
       return;
     }
     if (frame.t === 'limit') {
-      showLimitNotice(this.env.documentImpl, !!frame.over);
+      machinesStore.isOverLimit = !!frame.over;
+      // Has the numbers, and how close a pause is.
+      refreshMachines();
       return;
     }
     if (frame.t === 'pages-full') {
@@ -196,9 +228,11 @@ class MachineSocket {
     this.hiddenLong = false;
     if (this.parked) {
       this.parked = false;
-      if (this.sources.size) this.connect();
+      if (pauseLeft()) this.askAndConnect();
+      else if (this.sources.size) this.connect();
       return;
     }
+    if (pauseLeft() && !this.ws && this.sources.size) return void this.askAndConnect();
     if (wasHidden && this.ws?.readyState === 1) {
       for (const source of this.sources) {
         if (source.subscribed) continue;
@@ -231,10 +265,6 @@ class MachineSocket {
   }
 }
 
-/**
- * The account used up its busy time this month: live text stops, everything
- * else works. Said once per page, in words, and it stays until it is over.
- */
 function showNotice(documentImpl, id, text) {
   if (!documentImpl?.body || documentImpl.getElementById(id)) return;
   const notice = documentImpl.createElement('div');
@@ -242,22 +272,6 @@ function showNotice(documentImpl, id, text) {
   notice.className = 'service-limit-notice';
   notice.setAttribute('role', 'status');
   notice.textContent = text;
-  documentImpl.body.appendChild(notice);
-}
-
-function showLimitNotice(documentImpl, over) {
-  if (!documentImpl?.body) return;
-  let notice = documentImpl.getElementById('service-limit-notice');
-  if (!over) {
-    notice?.remove();
-    return;
-  }
-  if (notice) return;
-  notice = documentImpl.createElement('div');
-  notice.id = 'service-limit-notice';
-  notice.className = 'service-limit-notice';
-  notice.setAttribute('role', 'status');
-  notice.textContent = t('service.limitReached');
   documentImpl.body.appendChild(notice);
 }
 
