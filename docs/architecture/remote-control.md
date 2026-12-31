@@ -144,8 +144,8 @@ then send `/api/self-update`, which nobody else can use, and which is not one of
 
 | | |
 |---|---|
-| `GET` | Version, newest release, `refused` (why no update can start, or left out), running sessions, open terminals, the website's own `job` |
-| `POST {when, stopSessions, endTerminals}` | `now`, with what the user agreed to end, or `idle`: once nothing runs, within 24 hours |
+| `GET` | Version, newest release, `refused` (why no update can start, or left out), running sessions, open terminals, the number of `backgroundJobs` (left out when none is known), the website's own `job` |
+| `POST {when, stopSessions, endTerminals}` | `now`, with what the user agreed to end, or `idle`: once nothing runs, also no known background job, within 24 hours. A job counts only as long as its pi is open, so at most two hours after the last run of its session |
 | `DELETE` | Ends a wait. An update that has begun goes on |
 
 - **There is no field for a version, address, channel or command,** and an unknown field is refused. This computer finds, checks and installs the newest release itself, as a [watched update](../sequence-flows/server-startup.md#watched-updates). Where that does not work there is no update from the website; it never takes the way without the checks (`watchedUpdateProblem` in `internal/app/watch.go`).

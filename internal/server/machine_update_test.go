@@ -40,6 +40,7 @@ type updatableRemote struct {
 	uptime     float64
 	running    []string
 	terminals  []string // nil: a version that does not report them
+	jobs       int      // of an idle session
 	down       bool
 	missing    map[string]bool
 	errors     map[string]string // path -> error it answers with
@@ -96,6 +97,9 @@ func (r *updatableRemote) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		})
 	case "/api/metrics":
 		snapshot := []map[string]any{{"session_id": "idle.jsonl", "state": "idle"}}
+		if r.jobs != 0 {
+			snapshot[0]["background_jobs"] = r.jobs
+		}
 		for _, id := range r.running {
 			snapshot = append(snapshot, map[string]any{"session_id": id, "state": "running"})
 		}
@@ -673,7 +677,7 @@ func TestMachineVersions(t *testing.T) {
 	yes := true
 	busy, rejected, dev := newUpdatableRemote(), newUpdatableRemote(), newUpdatableRemote()
 	busy.running, busy.canRestart, busy.latest = []string{"a"}, &yes, ""
-	busy.terminals = []string{"T1"}
+	busy.terminals, busy.jobs = []string{"T1"}, 2
 	rejected.token = "changed"
 	dev.isDev, dev.current = true, "dev"
 	hub := newUpdateHub(t, func(d *Deps) {
@@ -709,6 +713,9 @@ func TestMachineVersions(t *testing.T) {
 	}
 	if m := got["busy"]; !slices.Equal(m.OpenTerminals, []string{"T1"}) {
 		t.Errorf("terminals of busy: %v", m.OpenTerminals)
+	}
+	if got["busy"].BackgroundJobs != 2 || got["dev"].BackgroundJobs != 0 {
+		t.Errorf("background jobs: %d %d", got["busy"].BackgroundJobs, got["dev"].BackgroundJobs)
 	}
 	// None is known for this pi-web; the version of dev does not say.
 	if got[""].OpenTerminals == nil || len(got[""].OpenTerminals) != 0 || got["dev"].OpenTerminals != nil {

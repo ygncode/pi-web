@@ -1063,6 +1063,7 @@ export default {
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
   'version.terminalsEnded': 'ເທີມິນັນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດ: {count}.',
+  'version.jobsMayEnd': 'ວຽກເບື້ອງຫຼັງທີ່ອາດຈະສິ້ນສຸດລົງ: {count}.',
   'version.terminalsUnknown':
     'ບໍ່ສາມາດກວດຫາເທີມິນັນທີ່ເປີດຢູ່ໄດ້. ເທີມິນັນໃດກໍຕາມທີ່ເປີດຢູ່ຈະຖືກປິດ.',
   'version.terminalOpened':
@@ -1303,6 +1304,7 @@ export default {
   'service.updateSessions': 'ຄຳຕອບທີ່ກຳລັງເຮັດວຽກຢູ່ໃນ: {names}',
   'service.unnamedSession': 'ເຊດຊັນທີ່ບໍ່ມີຊື່',
   'service.updateTerminals': 'ເທີມິນັນທີ່ເປີດຢູ່: {count}',
+  'service.updateJobs': 'ວຽກເບື້ອງຫຼັງ: {count}',
   'service.updateWaits': 'ຈະອັບເດດເມື່ອບໍ່ມີຫຍັງເຮັດວຽກຢູ່ທີ່ນັ້ນອີກ, ພາຍໃນ 24 ຊົ່ວໂມງ.',
   'service.updateCancelWait': 'ບໍ່ຕ້ອງອັບເດດ',
   'service.updateNotIdle': 'ບໍ່ໄດ້ອັບເດດ: ມີບາງຢ່າງເຮັດວຽກຢູ່ທີ່ນັ້ນຕະຫຼອດ 24 ຊົ່ວໂມງ.',
@@ -1389,6 +1391,7 @@ export default {
   'machines.confirmBackground': 'ໂປຣແກຣມທີ່ pi ເລີ່ມໄວ້ໃນພື້ນຫຼັງອາດຈະຢຸດເຊັ່ນກັນ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
   'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
+  'machines.confirmJobs': 'ວຽກເບື້ອງຫຼັງທີ່ອາດຈະສິ້ນສຸດລົງຢູ່ {name}: {count}.',
   'machines.confirmNoService':
     'ບໍ່ມີເຊີວິສທີ່ແລ່ນ pi-web ໃນ {names}. ການອັບເດດຈະຖືກຕິດຕັ້ງ ແຕ່ທ່ານຕ້ອງເລີ່ມ pi-web ໃໝ່ຢູ່ທີ່ນັ້ນດ້ວຍຕົນເອງ.',
   'machines.confirmServiceUnknown':

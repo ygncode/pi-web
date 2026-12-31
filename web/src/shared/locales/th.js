@@ -1061,6 +1061,7 @@ export default {
   'version.sessionsUnknown':
     'ไม่สามารถตรวจสอบเซสชันที่กำลังทำงานได้ เซสชันใดที่กำลังทำงานอยู่จะถูกหยุด',
   'version.terminalsEnded': 'เทอร์มินัลที่เปิดอยู่ซึ่งจะถูกปิด: {count}',
+  'version.jobsMayEnd': 'งานเบื้องหลังที่อาจสิ้นสุดลง: {count}',
   'version.terminalsUnknown':
     'ไม่สามารถตรวจสอบเทอร์มินัลที่เปิดอยู่ได้ เทอร์มินัลใดที่เปิดอยู่จะถูกปิด',
   'version.terminalOpened':
@@ -1300,6 +1301,7 @@ export default {
   'service.updateSessions': 'คำตอบที่กำลังรันใน: {names}',
   'service.unnamedSession': 'เซสชันที่ไม่มีชื่อ',
   'service.updateTerminals': 'เทอร์มินัลที่เปิดอยู่: {count}',
+  'service.updateJobs': 'งานเบื้องหลัง: {count}',
   'service.updateWaits': 'จะอัปเดตเมื่อไม่มีอะไรรันอยู่บนเครื่องนั้นแล้ว ภายใน 24 ชั่วโมง',
   'service.updateCancelWait': 'ไม่ต้องอัปเดต',
   'service.updateNotIdle': 'ไม่ได้อัปเดต: มีบางอย่างรันอยู่บนเครื่องนั้นตลอด 24 ชั่วโมง',
@@ -1383,6 +1385,7 @@ export default {
   'machines.confirmBackground': 'โปรแกรมที่ pi เริ่มไว้ในเบื้องหลังอาจหยุดทำงานไปด้วย',
   'machines.confirmSessions': 'จำนวนเซสชันที่กำลังทำงานซึ่งจะถูกหยุดบน {name}: {count}',
   'machines.confirmTerminals': 'เทอร์มินัลที่เปิดอยู่บน {name} ซึ่งจะถูกปิด: {count}',
+  'machines.confirmJobs': 'งานเบื้องหลังที่อาจสิ้นสุดลงบน {name}: {count}',
   'machines.confirmNoService':
     'ไม่มีเซอร์วิสที่รัน pi-web บน {names} การอัปเดตจะถูกติดตั้ง แต่คุณต้องรีสตาร์ท pi-web บนเครื่องนั้นด้วยตัวเอง',
   'machines.confirmServiceUnknown':

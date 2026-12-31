@@ -1097,6 +1097,7 @@ export default {
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
   'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.jobsMayEnd': 'Mga background job na maaaring mahinto: {count}.',
   'version.terminalsUnknown':
     'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
   'version.terminalOpened':
@@ -1347,6 +1348,7 @@ export default {
   'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
   'service.unnamedSession': 'session na walang pangalan',
   'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateJobs': 'Mga background job: {count}',
   'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
   'service.updateCancelWait': 'Huwag i-update',
   'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
@@ -1435,6 +1437,7 @@ export default {
     'Maaaring magsara rin ang mga program na sinimulan ng pi sa background.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
   'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
+  'machines.confirmJobs': 'Mga background job na maaaring mahinto sa {name}: {count}.',
   'machines.confirmNoService':
     'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
   'machines.confirmServiceUnknown':

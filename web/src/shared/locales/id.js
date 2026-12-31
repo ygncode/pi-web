@@ -1086,6 +1086,7 @@ export default {
   'version.sessionsUnknown':
     'Tidak dapat memeriksa sesi yang berjalan. Sesi apa pun yang sedang berjalan akan dihentikan.',
   'version.terminalsEnded': 'Terminal terbuka yang akan diakhiri: {count}.',
+  'version.jobsMayEnd': 'Pekerjaan latar belakang yang mungkin berakhir: {count}.',
   'version.terminalsUnknown':
     'Tidak dapat memeriksa terminal yang terbuka. Terminal apa pun yang terbuka akan diakhiri.',
   'version.terminalOpened':
@@ -1334,6 +1335,7 @@ export default {
   'service.updateSessions': 'Respons yang sedang berjalan di: {names}',
   'service.unnamedSession': 'sesi tanpa nama',
   'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateJobs': 'Pekerjaan latar belakang: {count}',
   'service.updateWaits':
     'Diperbarui setelah tidak ada lagi yang berjalan di sana, dalam waktu 24 jam.',
   'service.updateCancelWait': 'Jangan perbarui',
@@ -1423,6 +1425,7 @@ export default {
     'Program yang dijalankan pi di latar belakang mungkin juga akan berhenti.',
   'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan diakhiri di {name}: {count}.',
+  'machines.confirmJobs': 'Pekerjaan latar belakang yang mungkin berakhir di {name}: {count}.',
   'machines.confirmNoService':
     'Tidak ada layanan yang menjalankan pi-web di {names}. Pembaruan dipasang, tetapi Anda harus memulai ulang pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':

@@ -1097,6 +1097,7 @@ export default {
   'version.sessionsUnknown':
     'လုပ်ဆောင်နေသော ဆက်ရှင်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ လုပ်ဆောင်နေသည့် ဆက်ရှင်များ ရှိပါက ရပ်တန့်သွားမည်။',
   'version.terminalsEnded': 'အဆုံးသတ်သွားမည့် ဖွင့်ထားသော တာမီနယ်များ− {count}။',
+  'version.jobsMayEnd': 'အဆုံးသတ်သွားနိုင်သည့် နောက်ခံ အလုပ်များ− {count}။',
   'version.terminalsUnknown':
     'ဖွင့်ထားသော တာမီနယ်များ ရှိမရှိ စစ်ဆေး၍ မရပါ။ ဖွင့်ထားသည့် တာမီနယ်များ ရှိပါက အဆုံးသတ်သွားမည်။',
   'version.terminalOpened':
@@ -1350,6 +1351,7 @@ export default {
   'service.updateSessions': 'အဖြေများ လုပ်ဆောင်နေသော session များ: {names}',
   'service.unnamedSession': 'အမည်မဲ့ session',
   'service.updateTerminals': 'ဖွင့်ထားသော terminal များ: {count}',
+  'service.updateJobs': 'နောက်ခံ အလုပ်များ− {count}',
   'service.updateWaits':
     '၂၄ နာရီအတွင်း ထိုစက်တွင် လုပ်ဆောင်နေသည့်အရာ မရှိတော့သည့်အခါ အပ်ဒိတ်လုပ်ပါမည်။',
   'service.updateCancelWait': 'အပ်ဒိတ်မလုပ်ရန်',
@@ -1441,6 +1443,7 @@ export default {
   'machines.confirmSessions': '{name} တွင် ရပ်တန့်သွားမည့် run နေသော session အရေအတွက်: {count}။',
   'machines.confirmTerminals':
     '{name} တွင် အဆုံးသတ်သွားမည့် ဖွင့်ထားသော terminal များ: {count} ခု။',
+  'machines.confirmJobs': '{name} ပေါ်တွင် အဆုံးသတ်သွားနိုင်သည့် နောက်ခံ အလုပ်များ− {count}။',
   'machines.confirmNoService':
     '{names} တွင် pi-web ကို run ပေးသော service မရှိပါ။ အပ်ဒိတ်ကို ထည့်သွင်းပေးမည်ဖြစ်သော်လည်း ထိုနေရာရှိ pi-web ကို သင်ကိုယ်တိုင် ပြန်စတင်ရပါမည်။',
   'machines.confirmServiceUnknown':

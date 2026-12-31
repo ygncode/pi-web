@@ -86,8 +86,9 @@ type WorkerSnapshot struct {
 	Model     string  `json:"model,omitempty"`
 	UptimeS   float64 `json:"uptime_s"`
 	IdleForS  float64 `json:"idle_for_s"`
-	// KeptForJob: idle for longer than DefaultIdleTTL, but a background job runs.
-	KeptForJob bool `json:"kept_for_job,omitempty"`
+	// BackgroundJobs are those that are to wake pi. Without an extension that names them
+	// it is 0.
+	BackgroundJobs int `json:"background_jobs,omitempty"`
 }
 
 // inspector is the optional interface a worker implements to expose
@@ -253,7 +254,7 @@ func (m *Manager) reapOnce(now time.Time) {
 			continue
 		}
 		runner, hasJob := w.(jobRunner)
-		hasJob = hasJob && runner.RunsBackgroundJob()
+		hasJob = hasJob && runner.BackgroundJobs() > 0
 		if hasJob {
 			m.hadJob[w] = true
 		}
@@ -541,11 +542,10 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 			if started := ins.StartedAt(); !started.IsZero() {
 				snap.UptimeS = now.Sub(started).Seconds()
 			}
-			idle := ins.IdleSince(now)
-			snap.IdleForS = idle.Seconds()
-			if runner, ok := w.(jobRunner); ok && st.State == WorkerStateIdle && idle > DefaultIdleTTL {
-				snap.KeptForJob = runner.RunsBackgroundJob()
-			}
+			snap.IdleForS = ins.IdleSince(now).Seconds()
+		}
+		if runner, ok := w.(jobRunner); ok {
+			snap.BackgroundJobs = runner.BackgroundJobs()
 		}
 		out = append(out, snap)
 	}
@@ -1036,9 +1036,9 @@ func (m *Manager) workerFor(sessionID, sessionPath string) (ChatWorker, error) {
 	}
 }
 
-// jobRunner is a worker that can tell whether a background job which is to wake pi runs.
+// jobRunner is a worker that can tell how many background jobs run that are to wake pi.
 type jobRunner interface {
-	RunsBackgroundJob() bool
+	BackgroundJobs() int
 	// AnnounceIdle makes open pages ask for the session's status again.
 	AnnounceIdle()
 }

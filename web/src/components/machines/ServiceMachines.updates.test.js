@@ -192,6 +192,22 @@ describe('one machine', () => {
     expect(requests.at(-1).method).toBe('DELETE');
   });
 
+  it('offers to wait for background jobs, and says that it does', async () => {
+    statuses.a = status({ backgroundJobs: 2 });
+    open();
+    await isLoaded('a');
+    await fireEvent.click(q('[data-machine-update]', 'a'));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog.textContent).toContain('Background jobs: 2');
+    expect(dialog.querySelector('input:checked').value).toBe('idle');
+    statuses.a = status({ backgroundJobs: 1, job: job('waiting', { to: undefined }) });
+    await confirm();
+    await waitFor(() =>
+      expect(q('[data-machine-update-result]', 'a').textContent).toContain('Background jobs: 1'),
+    );
+    expect(posts()[0].body).toEqual({ when: 'idle', stopSessions: [], endTerminals: [] });
+  });
+
   it('stops only what the dialog named', async () => {
     open();
     await isLoaded('a');

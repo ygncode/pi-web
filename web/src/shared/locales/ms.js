@@ -1087,6 +1087,7 @@ export default {
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
   'version.terminalsEnded': 'Terminal terbuka yang akan ditamatkan: {count}.',
+  'version.jobsMayEnd': 'Tugas latar belakang yang mungkin ditamatkan: {count}.',
   'version.terminalsUnknown':
     'Tidak dapat menyemak terminal terbuka. Mana-mana terminal yang terbuka akan ditamatkan.',
   'version.terminalOpened':
@@ -1333,6 +1334,7 @@ export default {
   'service.updateSessions': 'Respons sedang berjalan dalam: {names}',
   'service.unnamedSession': 'sesi tanpa nama',
   'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateJobs': 'Tugas latar belakang: {count}',
   'service.updateWaits':
     'Akan dikemas kini apabila tiada apa-apa lagi yang berjalan di sana, dalam masa 24 jam.',
   'service.updateCancelWait': 'Jangan kemas kini',
@@ -1424,6 +1426,7 @@ export default {
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',
+  'machines.confirmJobs': 'Tugas latar belakang yang mungkin ditamatkan pada {name}: {count}.',
   'machines.confirmNoService':
     'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':

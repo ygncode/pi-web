@@ -1070,6 +1070,7 @@ export default {
   'version.sessionsUnknown':
     'មិនអាចពិនិត្យរកសម័យកំពុងដំណើរការបានទេ។ សម័យណាដែលកំពុងដំណើរការនឹងត្រូវបញ្ឈប់។',
   'version.terminalsEnded': 'ស្ថានីយបញ្ជាដែលបើកនៅ ហើយនឹងត្រូវបញ្ចប់៖ {count}។',
+  'version.jobsMayEnd': 'ការងារផ្ទៃខាងក្រោយដែលអាចនឹងត្រូវបញ្ចប់៖ {count}។',
   'version.terminalsUnknown':
     'មិនអាចពិនិត្យរកស្ថានីយបញ្ជាដែលបើកនៅបានទេ។ ស្ថានីយបញ្ជាណាដែលបើកនៅនឹងត្រូវបញ្ចប់។',
   'version.terminalOpened':
@@ -1314,6 +1315,7 @@ export default {
   'service.updateSessions': 'ចម្លើយកំពុងដំណើរការនៅក្នុង៖ {names}',
   'service.unnamedSession': 'សេសិនគ្មានឈ្មោះ',
   'service.updateTerminals': 'ទែមីណាល់ដែលកំពុងបើក៖ {count}',
+  'service.updateJobs': 'ការងារផ្ទៃខាងក្រោយ៖ {count}',
   'service.updateWaits':
     'នឹងធ្វើបច្ចុប្បន្នភាពនៅពេលគ្មានអ្វីដំណើរការនៅទីនោះទៀត ក្នុងរយៈពេល 24 ម៉ោង។',
   'service.updateCancelWait': 'កុំធ្វើបច្ចុប្បន្នភាព',
@@ -1403,6 +1405,7 @@ export default {
   'machines.confirmBackground': 'កម្មវិធីដែល pi បានចាប់ផ្តើមនៅផ្ទៃខាងក្រោយ ក៏អាចនឹងត្រូវបញ្ចប់ដែរ។',
   'machines.confirmSessions': 'សម័យកំពុងដំណើរការដែលនឹងត្រូវបញ្ឈប់នៅលើ {name}៖ {count}។',
   'machines.confirmTerminals': 'ស្ថានីយបញ្ជាដែលកំពុងបើក ហើយនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
+  'machines.confirmJobs': 'ការងារផ្ទៃខាងក្រោយដែលអាចនឹងត្រូវបញ្ចប់នៅលើ {name}៖ {count}។',
   'machines.confirmNoService':
     'គ្មានសេវាកម្មណាដំណើរការ pi-web នៅលើ {names} ទេ។ ការអាប់ដេតនឹងត្រូវបានដំឡើង ប៉ុន្តែអ្នកត្រូវចាប់ផ្ដើម pi-web ឡើងវិញនៅទីនោះដោយខ្លួនឯង។',
   'machines.confirmServiceUnknown':

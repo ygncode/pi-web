@@ -1104,6 +1104,7 @@ export default {
   'version.sessionsUnknown':
     'Laufende Sitzungen konnten nicht geprüft werden. Alle noch laufenden werden gestoppt.',
   'version.terminalsEnded': 'Offene Terminals, die beendet werden: {count}.',
+  'version.jobsMayEnd': 'Hintergrundjobs, die möglicherweise beendet werden: {count}.',
   'version.terminalsUnknown':
     'Offene Terminals konnten nicht geprüft werden. Alle noch offenen werden beendet.',
   'version.terminalOpened':
@@ -1351,6 +1352,7 @@ export default {
   'service.updateSessions': 'Laufende Antworten in: {names}',
   'service.unnamedSession': 'unbenannte Sitzung',
   'service.updateTerminals': 'Offene Terminals: {count}',
+  'service.updateJobs': 'Hintergrundjobs: {count}',
   'service.updateWaits':
     'Wird aktualisiert, sobald dort nichts mehr läuft, innerhalb von 24 Stunden.',
   'service.updateCancelWait': 'Nicht aktualisieren',
@@ -1441,6 +1443,7 @@ export default {
     'Programme, die pi im Hintergrund gestartet hat, werden möglicherweise ebenfalls beendet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
   'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
+  'machines.confirmJobs': 'Hintergrundjobs, die auf {name} möglicherweise beendet werden: {count}.',
   'machines.confirmNoService':
     'Auf {names} wird pi-web von keinem Dienst ausgeführt. Das Update wird installiert, aber du musst pi-web dort selbst neu starten.',
   'machines.confirmServiceUnknown':
