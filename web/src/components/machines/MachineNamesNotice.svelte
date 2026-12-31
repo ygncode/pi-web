@@ -7,7 +7,8 @@
   // On the piremotecontrol website, which asks for each once per account: only after
   // this was read can connected computers see the names of the others, and change how the
   // website looks. Who read only the first is told the second alone.
-  // It floats, but is part of Settings → Machines (inPage), which it would cover.
+  // It floats, but is part of the page (inPage) where it would cover what it speaks of:
+  // in Settings → Machines, and below the menu of Settings on a phone.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';

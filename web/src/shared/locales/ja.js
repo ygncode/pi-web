@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',
-  'session.activityViewTitle': 'アクティビティ表示のオン/オフを切り替え (A)',
-  'session.activityViewHelp': 'A アクティビティ表示のオン/オフ',
+  'session.activityViewTitle': 'アクティビティ表示のオン/オフを切り替え ({key})',
+  'session.activityViewHelp': '{key} アクティビティ表示のオン/オフ',
   'session.loading': 'セッションを読み込み中…',
   'session.notFound': 'セッションが見つかりません',
   'session.loadFailed': 'セッションの読み込みに失敗しました',
@@ -464,6 +464,8 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.edit': '編集',
+  'scratchpad.preview': 'プレビュー',
   'scratchpad.replaced':
     '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
   'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',
@@ -603,7 +605,7 @@ export default {
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',
   'composer.copyPath': 'クリックしてパスをコピー',
-  'composer.focusShortcut': 'Shift + i でフォーカス',
+  'composer.focusShortcut': '{key} でフォーカス',
   'composer.cancelRunning': '実行中の応答をキャンセル',
   'composer.cancelExternalRun':
     'このセッションは pi-web の外（たとえばターミナル）で実行中です。そちらで停止してください。',
@@ -858,8 +860,23 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyUnsupported': 'このブラウザでは通知を表示できません。',
+  'settings.notifyBlocked': 'このブラウザは、このアドレスからの通知をブロックしています。',
+  'settings.notifyOffTitle': 'すべてのデバイスで通知をオフにしますか？',
+  'settings.notifyOffMessage':
+    'この設定はすべてのデバイスで共有されます。もう一度オンにするには、通知を許可しているブラウザを使用してください。',
+  'settings.notifyOffConfirm': 'オフにする',
   'settings.notifyAllMachines':
     'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'アプリとしてインストール',
+  'settings.installAppHint': '専用のアイコンとウィンドウで開き、ブラウザのバーは表示されません。',
+  'settings.installAppButton': 'インストール',
+  'settings.installAppShareMenu':
+    '共有をタップし、「ホーム画面に追加」を選択します。iPhone や iPad では、通知はアプリ内でのみ機能します。アプリ側でオンにしてください。',
+  'settings.installAppFileMenu':
+    'Safari で「ファイル」メニューを開き、「Dockに追加」を選択します(macOS 14 以降)。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 
@@ -1007,6 +1024,29 @@ export default {
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
   'shortcuts.noteInSearch': 'セッション検索内',
+  'shortcuts.openSettings': '設定を開く',
+  'shortcuts.catToggles': '表示と非表示',
+  'shortcuts.toggleActivity': 'アクティビティ表示のオン/オフを切り替え',
+  'shortcuts.toggleThinking': '思考を表示/非表示',
+  'shortcuts.toggleTools': 'ツール呼び出しを表示/非表示',
+  'shortcuts.toggleToolOutputs': 'ツール出力を展開/折りたたむ',
+  'shortcuts.settingsHint':
+    'ショートカットを選択し、キーボードで新しいキーを押してください。Escape でキャンセルします。',
+  'shortcuts.loadFailed': 'ショートカットを読み込めなかったため、現在は変更できません。',
+  'shortcuts.pressKeys': 'キーを押してください…',
+  'shortcuts.change': '{action}: {keys}。ショートカットを変更',
+  'shortcuts.reset': '{action}: {keys} にリセット',
+  'shortcuts.resetTo': '{keys} にリセット',
+  'shortcuts.resetAll': 'すべてのショートカットをリセット',
+  'shortcuts.resetAllTitle': 'すべてのショートカットをリセットしますか？',
+  'shortcuts.resetAllMessage': '変更したショートカットはすべてデフォルトに戻ります。',
+  'shortcuts.taken': '{keys} はすでに「{action}」で使用されています。',
+  'shortcuts.reserved': '{keys} は別の用途で必要です。他のキーを選んでください。',
+  'shortcuts.needsCommand': '{key} を押しながら、文字、数字、または記号のキーを押してください。',
+  'shortcuts.needsSingleKey':
+    'Ctrl、⌘、Alt を使わずに、文字、数字、または記号のキーを 1 つ押してください。',
+  'shortcuts.browserKeys':
+    '一部のブラウザーは {example} などのキーを独自に使用します。ショートカットが機能しない場合は、他のキーを選んでください。',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',
@@ -1149,7 +1189,7 @@ export default {
   'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
   'signIn.email.byInvitation': '現在、新規アカウントの作成は招待制です。',
   'signIn.email.note':
-    'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
+    'セッションは自分のコンピューターに残ります。表示される内容はこのサイトを経由しますが、セッションが保存されることは一切ありません。',
   'signIn.email.privacy': 'プライバシーの詳細',
   'signIn.email.failed': 'うまくいきませんでした。もう一度お試しください。',
   'signIn.email.offline': '接続できませんでした。もう一度お試しください。',
@@ -1171,6 +1211,8 @@ export default {
   'signIn.code.error.sign_up_closed': '新規登録はまだ受け付けていません。',
   'signIn.code.error.too_many_accounts':
     '本日、このネットワークから作成された新規アカウントが多すぎます。明日もう一度お試しください。',
+  'signIn.code.error.no_more_accounts':
+    'コードは正しいですが、本日はこれ以上新規アカウントを作成できません。明日もう一度お試しください。',
   'signIn.code.error.sign_up_failed': '登録を完了できませんでした。後でもう一度お試しください。',
   'signIn.second.title': 'もう 1 つコードが必要です',
   'signIn.second.lead':
@@ -1380,6 +1422,9 @@ export default {
   'service.emptyTitle': 'マシンはまだありません',
   'service.empty':
     'マシンを追加しましょう。追加したいマシンでコマンドを 1 つ実行すると、ここに表示されます。',
+  'service.machineNeeded':
+    'これらの設定とスケジュールはマシンごとのものです。先にマシンを追加してください。',
+  'service.chooseMachine': 'マシンを選択してください。',
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',

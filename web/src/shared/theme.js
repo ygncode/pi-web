@@ -43,6 +43,23 @@ function readThemeBg(windowImpl, documentImpl) {
   }
 }
 
+// The color of the top bar. Without its own --chrome-bg a theme gets one that is mixed
+// from --body-bg, so the browser has to compute it, on <html>, which is painted
+// right after this. theme-color takes a plain color only.
+// The same as chromeColorJS in internal/ui/live_page.go.
+function readChromeBg(windowImpl, documentImpl) {
+  try {
+    const root = documentImpl.documentElement;
+    root.style.backgroundColor = 'var(--chrome-bg)';
+    const color = windowImpl.getComputedStyle(root).backgroundColor;
+    const mixed = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/.exec(color);
+    if (mixed) return `rgb(${mixed.slice(1).map((part) => Math.round(part * 255))})`;
+    return color === 'rgba(0, 0, 0, 0)' ? '' : color;
+  } catch (e) {
+    return '';
+  }
+}
+
 /**
  * Paint the page surround (<html> background, theme-color) for the active
  * theme. Called again when a user theme's stylesheet finishes loading, since
@@ -55,10 +72,12 @@ export function paintThemeBackground(windowImpl, documentImpl) {
     !!windowImpl.navigator?.windowControlsOverlay?.visible;
   // Built-in themes have a hardcoded background; the custom theme
   // (/custom-themes.css) and user themes (/themes/<name>.css) instead expose
-  // theirs through the --body-bg CSS variable, so read it back after the
-  // data-theme switch.
+  // theirs through CSS variables, so read them back after the data-theme switch.
   const color =
-    (wco ? CHROME_BGS : BODY_BGS)[theme] || readThemeBg(windowImpl, documentImpl) || BODY_BGS.dark;
+    (wco ? CHROME_BGS : BODY_BGS)[theme] ||
+    (wco && readChromeBg(windowImpl, documentImpl)) ||
+    readThemeBg(windowImpl, documentImpl) ||
+    BODY_BGS.dark;
   try {
     documentImpl.documentElement.style.backgroundColor = color;
   } catch (e) {}

@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
   'session.activityView': 'Hoạt động',
-  'session.activityViewTitle': 'Bật hoặc tắt chế độ xem hoạt động (A)',
-  'session.activityViewHelp': 'A bật/tắt chế độ xem hoạt động',
+  'session.activityViewTitle': 'Bật hoặc tắt chế độ xem hoạt động ({key})',
+  'session.activityViewHelp': '{key} bật/tắt chế độ xem hoạt động',
   'session.loading': 'Đang tải phiên…',
   'session.notFound': 'Không tìm thấy phiên',
   'session.loadFailed': 'Không tải được phiên',
@@ -461,6 +461,8 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.edit': 'Chỉnh sửa',
+  'scratchpad.preview': 'Xem trước',
   'scratchpad.replaced':
     'Một trang pi-web cũ hơn hoặc pi-web-ctl đã ghi đè văn bản trong ghi chú này. Văn bản đó đã được giữ lại.',
   'scratchpad.replacedFailed': 'Không thể tải văn bản đó. Hãy thử lại.',
@@ -599,7 +601,7 @@ export default {
   'composer.switchEffort': 'Đổi mức nỗ lực',
   'composer.modelPlaceholder': 'Mô hình',
   'composer.copyPath': 'Nhấp để sao chép đường dẫn',
-  'composer.focusShortcut': 'Shift + i để tập trung',
+  'composer.focusShortcut': '{key} để đặt con trỏ vào ô nhập',
   'composer.cancelRunning': 'Hủy phản hồi đang chạy',
   'composer.cancelExternalRun':
     'Phiên này đang chạy ngoài pi-web (ví dụ trong một terminal). Dừng nó ở đó.',
@@ -849,8 +851,23 @@ export default {
   'settings.notifications': 'Thông báo',
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
+  'settings.notifyUnsupported': 'Trình duyệt này không thể hiển thị thông báo.',
+  'settings.notifyBlocked': 'Trình duyệt này chặn thông báo từ địa chỉ này.',
+  'settings.notifyOffTitle': 'Tắt thông báo trên mọi thiết bị?',
+  'settings.notifyOffMessage':
+    'Tất cả thiết bị của bạn dùng chung cài đặt này. Để bật lại, hãy dùng trình duyệt cho phép thông báo.',
+  'settings.notifyOffConfirm': 'Tắt',
   'settings.notifyAllMachines':
     'Áp dụng cho tất cả các máy của bạn. Thông báo từ các máy khác sẽ ghi rõ tên máy.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Cài đặt dưới dạng ứng dụng',
+  'settings.installAppHint': 'Có biểu tượng và cửa sổ riêng, không có các thanh của trình duyệt.',
+  'settings.installAppButton': 'Cài đặt',
+  'settings.installAppShareMenu':
+    'Chạm vào Chia sẻ, rồi chọn “Thêm vào MH chính”. Trên iPhone hoặc iPad, thông báo chỉ hoạt động trong ứng dụng: hãy bật thông báo tại đó.',
+  'settings.installAppFileMenu':
+    'Trong Safari, mở menu Tệp và chọn “Thêm vào Dock” (macOS 14 trở lên).',
   'settings.doneSound': 'Âm thanh hoàn tất',
   'settings.doneSoundHint': 'Âm thanh phát khi phản hồi sẵn sàng.',
 
@@ -998,6 +1015,28 @@ export default {
   'shortcuts.noteOutsideInput': 'Ngoài ô nhập',
   'shortcuts.noteInsideInput': 'Trong ô nhập',
   'shortcuts.noteInSearch': 'Trong tìm kiếm phiên',
+  'shortcuts.openSettings': 'Mở cài đặt',
+  'shortcuts.catToggles': 'Hiện và ẩn',
+  'shortcuts.toggleActivity': 'Bật hoặc tắt chế độ xem hoạt động',
+  'shortcuts.toggleThinking': 'Hiện hoặc ẩn phần suy nghĩ',
+  'shortcuts.toggleTools': 'Hiện hoặc ẩn lệnh gọi công cụ',
+  'shortcuts.toggleToolOutputs': 'Mở rộng hoặc thu gọn đầu ra công cụ',
+  'shortcuts.settingsHint':
+    'Chọn một phím tắt, sau đó nhấn các phím mới trên bàn phím. Nhấn Escape để hủy.',
+  'shortcuts.loadFailed': 'Không thể tải phím tắt của bạn nên hiện không thể thay đổi chúng.',
+  'shortcuts.pressKeys': 'Nhấn phím…',
+  'shortcuts.change': '{action}: {keys}. Đổi phím tắt',
+  'shortcuts.reset': '{action}: đặt lại về {keys}',
+  'shortcuts.resetTo': 'Đặt lại về {keys}',
+  'shortcuts.resetAll': 'Đặt lại tất cả phím tắt',
+  'shortcuts.resetAllTitle': 'Đặt lại tất cả phím tắt?',
+  'shortcuts.resetAllMessage': 'Mọi phím tắt bạn đã thay đổi sẽ trở về mặc định.',
+  'shortcuts.taken': '{keys} đã được dùng cho “{action}”.',
+  'shortcuts.reserved': '{keys} cần dùng cho việc khác. Hãy chọn phím khác.',
+  'shortcuts.needsCommand': 'Giữ {key} và nhấn một chữ cái, chữ số hoặc ký hiệu.',
+  'shortcuts.needsSingleKey': 'Nhấn một chữ cái, chữ số hoặc ký hiệu, không kèm Ctrl, ⌘ hoặc Alt.',
+  'shortcuts.browserKeys':
+    'Một số trình duyệt giữ riêng các phím như {example}. Nếu một phím tắt không có tác dụng, hãy chọn phím khác.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Tạo PR',
@@ -1138,7 +1177,7 @@ export default {
   'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
   'signIn.email.byInvitation': 'Hiện tại, chỉ có thể tạo tài khoản mới khi được mời.',
   'signIn.email.note':
-    'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
+    'Các phiên của bạn luôn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang web này, nhưng chúng tôi không lưu trữ bất kỳ phiên nào.',
   'signIn.email.privacy': 'Chi tiết về quyền riêng tư',
   'signIn.email.failed': 'Không thực hiện được. Hãy thử lại.',
   'signIn.email.offline': 'Không thể kết nối. Hãy thử lại.',
@@ -1159,6 +1198,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Chưa mở đăng ký.',
   'signIn.code.error.too_many_accounts':
     'Hôm nay có quá nhiều tài khoản mới từ mạng này. Hãy thử lại vào ngày mai.',
+  'signIn.code.error.no_more_accounts':
+    'Mã của bạn đúng, nhưng hôm nay không thể tạo thêm tài khoản mới. Hãy thử lại vào ngày mai.',
   'signIn.code.error.sign_up_failed': 'Không thể hoàn tất đăng ký này. Hãy thử lại sau.',
   'signIn.second.title': 'Thêm một mã nữa',
   'signIn.second.lead':
@@ -1361,6 +1402,8 @@ export default {
     'Bất kỳ ai dùng được tài khoản của bạn ở đây đều có thể chạy lệnh trên các máy tính này. Những gì bạn thấy đi qua trang web này, nhưng trang web không lưu lại bất cứ nội dung nào.',
   'service.emptyTitle': 'Chưa có máy nào',
   'service.empty': 'Thêm một máy: bạn chạy một lệnh trên máy đó và nó sẽ xuất hiện ở đây.',
+  'service.machineNeeded': 'Các cài đặt và lịch này thuộc về một máy. Hãy thêm một máy trước.',
+  'service.chooseMachine': 'Chọn một máy.',
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',

@@ -18,7 +18,7 @@ func TestAppShellPreservesPWAContract(t *testing.T) {
 	for _, want := range []string{
 		`<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">`,
 		`<link rel="icon" type="image/svg+xml" href="/icon.svg">`,
-		`<link rel="apple-touch-icon" href="/icon.svg">`,
+		`<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
 		`<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`,
 		`<meta name="theme-color" content="#111116">`,
 		`<meta name="mobile-web-app-capable" content="yes">`,

@@ -99,6 +99,32 @@ it('says how to get an account as the website tells it, and closed when it tells
   }
 });
 
+it('has the theme of the page that linked here, else the one used in this browser, else that of the device', () => {
+  const themeOf = (saved, hash = '') => {
+    localStorage.clear();
+    if (saved) localStorage.setItem('pi-web-theme', saved);
+    const device = Object.assign(new EventTarget(), { matches: false });
+    document.head.innerHTML = '<meta name="theme-color" content="">';
+    new Function('matchMedia', 'location', read('signin-website-theme.js'))(() => device, { hash });
+    const before = document.documentElement.dataset.theme;
+    device.matches = true;
+    device.dispatchEvent(new Event('change'));
+    expect(localStorage.getItem('pi-web-theme')).toBe(saved || null);
+    return [before, document.documentElement.dataset.theme];
+  };
+  expect(themeOf('')).toEqual(['light', 'dark']);
+  expect(themeOf('nord')).toEqual(['nord', 'nord']);
+  // A theme of the user's own is never used here.
+  expect(themeOf('ghosty')).toEqual(['light', 'dark']);
+  expect(themeOf('', '#theme=dracula')).toEqual(['dracula', 'dracula']);
+  expect(themeOf('nord', '#theme=light')).toEqual(['light', 'light']);
+  expect(themeOf('nord', '#theme=auto')).toEqual(['light', 'dark']);
+  for (const wrong of ['#theme=ghosty', '#theme=', '#theme="><b>', '#theme=%', '#dark']) {
+    expect(themeOf('nord', wrong), wrong).toEqual(['nord', 'nord']);
+    expect(themeOf('', wrong), wrong).toEqual(['light', 'dark']);
+  }
+});
+
 it('sends no form as an address when its script fails, and has no style attributes', () => {
   open({ scripts: false });
   const forms = [...document.querySelectorAll('form')];

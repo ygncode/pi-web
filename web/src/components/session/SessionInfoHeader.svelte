@@ -9,6 +9,7 @@
     summarizeSessionStats,
   } from '../../session/render/session-stats.js';
   import { t } from '../../shared/i18n.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { icon, Download } from '../../shared/icons.js';
   import { SvelteSet } from 'svelte/reactivity';
 
@@ -74,9 +75,11 @@
   <h1>Session: {sessionIdText}</h1>
   <div class="help-bar">
     <span class="help-hint"
-      >{t('session.activityViewHelp')}
+      >{t('session.activityViewHelp', { key: shortcutLabel('toggle-activity') })}
       <span class="help-hint-other-toggles"
-        >· T show/hide thinking · O show/hide tools · P expand/collapse tool output</span
+        >· {shortcutLabel('toggle-thinking')} show/hide thinking · {shortcutLabel('toggle-tools')} show/hide
+        tools ·
+        {shortcutLabel('toggle-tool-outputs')} expand/collapse tool output</span
       ></span
     >
     <div class="help-actions">
@@ -84,25 +87,27 @@
         type="button"
         class="header-toggle-btn"
         data-action="toggle-activity"
-        title={t('session.activityViewTitle')}>{t('session.activityView')}</button
+        title={t('session.activityViewTitle', { key: shortcutLabel('toggle-activity') })}
+        >{t('session.activityView')}</button
       >
       <button
         type="button"
         class="header-toggle-btn"
         data-action="toggle-thinking"
-        title="Show/hide thinking (T)">Thinking</button
+        title={`Show/hide thinking (${shortcutLabel('toggle-thinking')})`}>Thinking</button
       >
       <button
         type="button"
         class="header-toggle-btn"
         data-action="toggle-tools"
-        title="Show/hide tools (O)">Tools</button
+        title={`Show/hide tools (${shortcutLabel('toggle-tools')})`}>Tools</button
       >
       <button
         type="button"
         class="header-toggle-btn"
         data-action="toggle-tool-output"
-        title="Expand/collapse tool output (P)">Tool output</button
+        title={`Expand/collapse tool output (${shortcutLabel('toggle-tool-outputs')})`}
+        >Tool output</button
       >
       <button
         type="button"

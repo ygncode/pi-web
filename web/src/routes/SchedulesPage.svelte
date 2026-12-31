@@ -4,6 +4,7 @@
   import { t } from '../shared/i18n.js';
   import { viewMachine } from '../shared/view-machine.svelte.js';
   import { icon, Plus } from '../shared/icons.js';
+  import { lacksMachine } from '../components/machines/machine-entries.js';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
 
   let panel = $state();
@@ -28,17 +29,17 @@
   </div>
   <span class="session-header-title">{t('schedules.title')}</span>
   <div class="session-header-right">
-    <button
-      type="button"
-      class="session-header-new schedules-header-new"
-      data-testid="schedule-new"
-      title={t('schedules.new')}
-      aria-label={t('schedules.new')}
-      onclick={() => panel.openCreate()}
-      >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label"
-        >{t('schedules.new')}</span
-      ></button
-    >
+    {#if !lacksMachine()}<button
+        type="button"
+        class="session-header-new schedules-header-new"
+        data-testid="schedule-new"
+        title={t('schedules.new')}
+        aria-label={t('schedules.new')}
+        onclick={() => panel.openCreate()}
+        >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label"
+          >{t('schedules.new')}</span
+        ></button
+      >{/if}
   </div>
 </div>
 
@@ -46,11 +47,11 @@
   <SchedulesPanel bind:this={panel} showNew={false} />
 </div>
 
-<button
-  type="button"
-  class="new-session-btn new-session-btn-mobile sched-fab"
-  data-testid="schedule-new-fab"
-  aria-label={t('schedules.new')}
-  title={t('schedules.new')}
-  onclick={() => panel.openCreate()}>{@html icon(Plus, { size: 26 })}</button
->
+{#if !lacksMachine()}<button
+    type="button"
+    class="new-session-btn new-session-btn-mobile sched-fab"
+    data-testid="schedule-new-fab"
+    aria-label={t('schedules.new')}
+    title={t('schedules.new')}
+    onclick={() => panel.openCreate()}>{@html icon(Plus, { size: 26 })}</button
+  >{/if}

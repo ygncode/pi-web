@@ -94,9 +94,6 @@
 
 <div style="display:none">
   <button id="theme-toggle" title="Toggle light/dark theme">Theme</button>
-  <button id="notify-toggle" title="Notify when response is ready" aria-pressed="false"
-    >Notify</button
-  >
   <button id="resume-btn" title="Copy pi --session command to clipboard">Terminal</button>
   <button id="new-btn" title="New Session">Session</button>
 </div>

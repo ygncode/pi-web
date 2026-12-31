@@ -1,7 +1,7 @@
 import { t } from '../../shared/i18n.js';
 import { apiUrl } from '../../shared/machine.js';
 import { listNotesDrafts, notesDraft, removeNotesDraft } from './notes-drafts.js';
-import { changedLines, hasMarks, mergeAfterLostAnswer, mergeNotes } from './notes-merge.js';
+import { changedLines, mergeAfterLostAnswer, mergeNotes } from './notes-merge.js';
 
 // Requests wait for each other, so one that never answers must not hold up the rest.
 const REQUEST_LIMIT_MS = 20_000;
@@ -72,8 +72,8 @@ export function createScratchpadController({
   saveDelayMs = 1000,
   // False once another computer answers under this machine's id.
   isCurrent = () => true,
-  // Gets whether the notes have a place that both sides changed.
-  onConflictChange = () => {},
+  // Gets the notes whenever they may have changed, by the user or by others.
+  onTextChange = () => {},
   // Gets the id of the newest text that a save without a version replaced, or 0.
   onReplaced = () => {},
 } = {}) {
@@ -129,10 +129,8 @@ export function createScratchpadController({
     if (!left) retryTimer = setTimeout(() => void load(), RETRY_MS);
   }
 
-  // The marks are in the notes, so the notice is also there after a reload and in
-  // another window, until the user has removed them.
-  function reportConflict() {
-    onConflictChange(hasMarks(textarea.value));
+  function reportText() {
+    onTextChange(textarea.value);
   }
 
   function load() {
@@ -169,7 +167,7 @@ export function createScratchpadController({
     lastSaved = theirs;
     version = reply.version;
     sent = undefined;
-    reportConflict();
+    reportText();
   }
 
   /** Text that an earlier page could not save. */
@@ -185,7 +183,7 @@ export function createScratchpadController({
         takenOver.push(key);
       }
     }
-    reportConflict();
+    reportText();
   }
 
   async function loadNow() {
@@ -283,7 +281,7 @@ export function createScratchpadController({
   }
 
   function onInput() {
-    reportConflict();
+    reportText();
     updateDraft();
     setStatus('Saving…', 'saving');
     clearTimeoutImpl(saveTimer);
@@ -316,7 +314,7 @@ export function createScratchpadController({
     if (textarea.value !== next) replaceText(textarea, next);
     lastSaved = next;
     version = shown;
-    reportConflict();
+    reportText();
     setStatus('Saved', 'saved');
   }
 

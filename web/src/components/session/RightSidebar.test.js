@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, cleanup } from '@testing-library/svelte';
+import { marked } from 'marked';
 import RightSidebar from './RightSidebar.svelte';
 import { ActivityView } from '../../session/activity/activity-view.svelte.js';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
 import { previewPanel } from '../../session/preview/preview-panel.svelte.js';
+import { escapeHtml } from '../../shared/escape.js';
+import { configureSessionMarkdown } from '../../session/render/markdown.js';
 import { sessionRuntime, resetSessionRuntime } from '../../session/session-runtime.js';
 
 afterEach(() => {
@@ -190,6 +193,136 @@ describe('RightSidebar scratchpad', () => {
   });
 });
 
+describe('RightSidebar scratchpad preview', () => {
+  let stored;
+  let events;
+
+  beforeEach(() => {
+    stored = '';
+    configureSessionMarkdown({ marked, hljs: null, escapeHtml });
+    vi.stubGlobal('fetch', async (url, init) => {
+      if (init?.method === 'POST') stored = JSON.parse(init.body).content;
+      return Response.json({ content: stored, version: `v:${stored}` });
+    });
+    events = [];
+    vi.stubGlobal(
+      'EventSource',
+      class extends EventTarget {
+        constructor() {
+          super();
+          events.push(this);
+        }
+        close() {}
+      },
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const textarea = () => document.getElementById('scratchpad-textarea');
+  const preview = () => document.getElementById('scratchpad-preview');
+  const mode = () => document.getElementById('scratchpad-mode');
+  const boxes = () => [...preview().querySelectorAll('input')];
+  let project = 0;
+  const open = async (text) => {
+    stored = text;
+    render(RightSidebar, { projectPath: `/preview-${++project}` });
+    await vi.waitFor(() =>
+      expect(document.getElementById('scratchpad-status').textContent).toBe('Saved'),
+    );
+    await tick();
+  };
+  const writeElsewhere = async (text) => {
+    stored = text;
+    const data = JSON.stringify({
+      project: `/preview-${project}`,
+      content: text,
+      version: `v:${text}`,
+    });
+    for (const source of events) source.dispatchEvent(new MessageEvent('scratchpad', { data }));
+    await vi.waitFor(() => expect(textarea().value).toBe(text));
+    await tick();
+  };
+
+  it('shows text rendered, and the text itself after Edit', async () => {
+    await open('# Plan\n\n<img src=x onerror=alert(1)> [x](javascript:alert(1))');
+    expect(preview().querySelector('h1').textContent).toBe('Plan');
+    expect(preview().querySelector('img, a')).toBeNull();
+    expect(textarea().hidden).toBe(true);
+
+    mode().click();
+    await tick();
+    expect(preview()).toBeNull();
+    expect(textarea().hidden).toBe(false);
+    expect(document.activeElement).toBe(textarea());
+
+    mode().click();
+    await tick();
+    expect(preview()).not.toBeNull();
+  });
+
+  it('opens empty notes for writing, and stays there while the user types', async () => {
+    await open('');
+    expect(textarea().hidden).toBe(false);
+    expect(mode()).toBeNull();
+    textarea().focus();
+    textarea().value = 'a';
+    textarea().dispatchEvent(new Event('input'));
+    await tick();
+    expect(textarea().hidden).toBe(false);
+    expect(mode().textContent).toContain('Preview');
+  });
+
+  it('shows what others write, and does not take the textarea away', async () => {
+    await open('');
+    await writeElsewhere('*from pi*');
+    expect(preview().querySelector('em').textContent).toBe('from pi');
+    mode().click();
+    await writeElsewhere('*from pi*, again');
+    expect(preview()).toBeNull();
+    mode().click();
+    await tick();
+    expect(preview().textContent).toContain('again');
+  });
+
+  it('stays with a cursor in empty notes while another window is in front', async () => {
+    await open('');
+    textarea().focus();
+    textarea().dispatchEvent(new FocusEvent('blur'));
+    await writeElsewhere('from pi');
+    expect(textarea().hidden).toBe(false);
+  });
+
+  it('shows what others write in empty notes that the user has left', async () => {
+    await open('');
+    textarea().focus();
+    textarea().blur();
+    await writeElsewhere('from pi');
+    expect(textarea().hidden).toBe(true);
+  });
+
+  it('ticks a task in the text, saves it and keeps the focus on it', async () => {
+    await open('- [ ] milk\n- [x] bread');
+    expect(boxes().map((box) => [box.checked, box.disabled, box.ariaLabel])).toEqual([
+      [false, false, 'milk'],
+      [true, false, 'bread'],
+    ]);
+    boxes()[0].click();
+    await tick();
+    expect(textarea().value).toBe('- [x] milk\n- [x] bread');
+    expect(boxes()[0].checked).toBe(true);
+    expect(document.activeElement).toBe(boxes()[0]);
+    await vi.waitFor(() => expect(stored).toBe('- [x] milk\n- [x] bread'), { timeout: 3000 });
+  });
+
+  it('ticks nothing in a text it does not show yet', async () => {
+    await open('- [ ] milk');
+    textarea().value = 'changed\n- [ ] milk';
+    boxes()[0].click();
+    expect(textarea().value).toBe('changed\n- [ ] milk');
+    expect(boxes()[0].checked).toBe(false);
+  });
+});
+
 describe('RightSidebar preview', () => {
   const list = document.createElement('div');
   list.id = 'sidebar';
@@ -251,6 +384,17 @@ describe('RightSidebar preview', () => {
     window.innerWidth = 1480;
     await open('preview');
     expect(listIsHidden()).toBe(false);
+  });
+
+  it('counts the edges to drag on as well', async () => {
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 280 });
+    window.innerWidth = 1092;
+    render(RightSidebar);
+    await open('preview');
+    expect(listIsHidden()).toBe(false);
+    window.innerWidth = 1091;
+    window.dispatchEvent(new Event('resize'));
+    expect(listIsHidden()).toBe(true);
   });
 
   it('leaves a project list hidden that the user had hidden', async () => {

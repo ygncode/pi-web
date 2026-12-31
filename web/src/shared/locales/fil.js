@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
-  'session.activityViewTitle': 'I-on o i-off ang view ng aktibidad (A)',
-  'session.activityViewHelp': 'A i-on/i-off ang view ng aktibidad',
+  'session.activityViewTitle': 'I-on o i-off ang view ng aktibidad ({key})',
+  'session.activityViewHelp': '{key} i-on/i-off ang view ng aktibidad',
   'session.loading': 'Naglo-load ng session…',
   'session.notFound': 'Hindi nahanap ang session',
   'session.loadFailed': 'Nabigong i-load ang session',
@@ -467,6 +467,8 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.edit': 'I-edit',
+  'scratchpad.preview': 'I-preview',
   'scratchpad.replaced':
     'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
   'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
@@ -608,7 +610,7 @@ export default {
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',
   'composer.copyPath': 'I-click para kopyahin ang path',
-  'composer.focusShortcut': 'Shift + i para mag-focus',
+  'composer.focusShortcut': '{key} para mag-focus',
   'composer.cancelRunning': 'Kanselahin ang tumatakbong tugon',
   'composer.cancelExternalRun':
     'Ang session na ito ay tumatakbo sa labas ng pi-web (halimbawa sa isang terminal). Ihinto ito doon.',
@@ -865,8 +867,24 @@ export default {
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
+  'settings.notifyUnsupported': 'Hindi makapagpakita ng mga notification ang browser na ito.',
+  'settings.notifyBlocked':
+    'Hinaharangan ng browser na ito ang mga notification mula sa address na ito.',
+  'settings.notifyOffTitle': 'I-off ang mga notification sa lahat ng device?',
+  'settings.notifyOffMessage':
+    'Iisa ang setting na ito para sa lahat ng iyong device. Para i-on itong muli, gumamit ng browser na nagpapahintulot ng mga notification.',
+  'settings.notifyOffConfirm': 'I-off',
   'settings.notifyAllMachines':
     'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'I-install bilang app',
+  'settings.installAppHint': 'May sarili nitong icon at window, nang wala ang mga bar ng browser.',
+  'settings.installAppButton': 'I-install',
+  'settings.installAppShareMenu':
+    'I-tap ang Share, pagkatapos ay ang “Add to Home Screen”. Sa iPhone o iPad, sa app lang gumagana ang mga notification: doon mo i-on ang mga ito.',
+  'settings.installAppFileMenu':
+    'Sa Safari, buksan ang File menu at piliin ang “Add to Dock” (macOS 14 o mas bago).',
   'settings.doneSound': 'Tunog ng pagkatapos',
   'settings.doneSoundHint': 'Tunog na pinapatugtog kapag handa na ang tugon.',
 
@@ -1017,6 +1035,31 @@ export default {
   'shortcuts.noteOutsideInput': 'Labas ng input',
   'shortcuts.noteInsideInput': 'Loob ng input',
   'shortcuts.noteInSearch': 'Sa paghahanap ng session',
+  'shortcuts.openSettings': 'Buksan ang mga setting',
+  'shortcuts.catToggles': 'Ipakita at itago',
+  'shortcuts.toggleActivity': 'I-on o i-off ang view ng aktibidad',
+  'shortcuts.toggleThinking': 'Ipakita o itago ang pag-iisip',
+  'shortcuts.toggleTools': 'Ipakita o itago ang mga tool call',
+  'shortcuts.toggleToolOutputs': 'I-expand o i-collapse ang output ng tool',
+  'shortcuts.settingsHint':
+    'Pumili ng shortcut, pagkatapos ay pindutin ang mga bagong key sa keyboard. Kinakansela ito ng Escape.',
+  'shortcuts.loadFailed':
+    'Hindi ma-load ang iyong mga shortcut, kaya hindi mababago ang mga ito ngayon.',
+  'shortcuts.pressKeys': 'Pindutin ang mga key…',
+  'shortcuts.change': '{action}: {keys}. Baguhin ang shortcut',
+  'shortcuts.reset': '{action}: i-reset sa {keys}',
+  'shortcuts.resetTo': 'I-reset sa {keys}',
+  'shortcuts.resetAll': 'I-reset ang lahat ng shortcut',
+  'shortcuts.resetAllTitle': 'I-reset ang lahat ng shortcut?',
+  'shortcuts.resetAllMessage': 'Babalik sa default ang bawat shortcut na binago mo.',
+  'shortcuts.taken': 'Ginagamit na ang {keys} para sa “{action}”.',
+  'shortcuts.reserved': 'Kailangan ang {keys} para sa ibang bagay. Pumili ng ibang mga key.',
+  'shortcuts.needsCommand':
+    'Pindutin nang matagal ang {key} at pumindot ng titik, numero o simbolo.',
+  'shortcuts.needsSingleKey':
+    'Pumindot ng isang titik, numero o simbolo, nang walang Ctrl, ⌘ o Alt.',
+  'shortcuts.browserKeys':
+    'Inilalaan ng ilang browser para sa sarili nila ang mga key gaya ng {example}. Kung walang nangyayari sa isang shortcut, pumili ng ibang mga key.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Gumawa ng PR',
@@ -1163,7 +1206,7 @@ export default {
   'signIn.email.byInvitation':
     'Sa pamamagitan ng imbitasyon lang muna ang mga bagong account sa ngayon.',
   'signIn.email.note':
-    'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
+    'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo, pero hindi kami nag-iimbak ng anumang session.',
   'signIn.email.privacy': 'Mga detalye sa privacy',
   'signIn.email.failed': 'Hindi iyon gumana. Subukan muli.',
   'signIn.email.offline': 'Hindi makakonekta. Subukan muli.',
@@ -1184,6 +1227,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Hindi pa bukas ang pag-sign up.',
   'signIn.code.error.too_many_accounts':
     'Masyadong maraming bagong account mula sa network na ito ngayong araw. Subukan muli bukas.',
+  'signIn.code.error.no_more_accounts':
+    'Tama ang iyong code, pero wala nang magagawang bagong account ngayong araw. Subukan muli bukas.',
   'signIn.code.error.sign_up_failed': 'Hindi natapos ang pag-sign up na ito. Subukan muli mamaya.',
   'signIn.second.title': 'Isa pang code',
   'signIn.second.lead':
@@ -1387,6 +1432,9 @@ export default {
     'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
   'service.emptyTitle': 'Wala pang machine',
   'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
+  'service.machineNeeded':
+    'Ang mga setting at iskedyul na ito ay para sa isang machine. Magdagdag muna ng isa.',
+  'service.chooseMachine': 'Pumili ng machine.',
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',

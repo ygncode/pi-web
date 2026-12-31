@@ -583,7 +583,7 @@
 
     :root {
       --line-height: 18px; /* 12px font * 1.5 */
-      --sidebar-width: 400px;
+      --sidebar-width: 280px;
       --sidebar-min-width: 240px;
       --sidebar-max-width: 840px;
       --sidebar-resizer-width: 6px;
@@ -1160,6 +1160,94 @@
       caret-color: var(--accent);
     }
 
+    .scratchpad-textarea[hidden] { display: none; }
+
+    .scratchpad-preview {
+      flex: 1;
+      min-height: 0;
+      /* Room for the focus ring of a box at the edge. */
+      margin: 0 -4px;
+      padding: 0 4px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      outline: none;
+      user-select: text;
+    }
+    .scratchpad-preview:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+    .scratchpad-preview .markdown-content {
+      /* The margins of the blocks are made of it. */
+      --line-height: 10px;
+      padding-bottom: 16px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .scratchpad-preview .markdown-content > :first-child { margin-top: 0; }
+    .scratchpad-preview .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+      margin: 20px 0 6px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .scratchpad-preview .markdown-content h1 { font-size: 16px; }
+    .scratchpad-preview .markdown-content h2 { font-size: 14px; }
+    .scratchpad-preview .markdown-content pre code { padding: 0; }
+    .scratchpad-preview .markdown-content :is(th, td) {
+      padding: 4px 8px;
+      border-color: var(--dim);
+    }
+    .scratchpad-preview .markdown-content li { margin: 3px 0; }
+    .scratchpad-preview .markdown-content li > :is(ul, ol) { margin: 3px 0; }
+    /* With a blank line between the tasks, the box is in a paragraph. */
+    .scratchpad-preview .markdown-content li:has(> input, > p:first-child > input) {
+      position: relative;
+      list-style: none;
+    }
+    .scratchpad-preview .markdown-content li > input + p { display: inline; }
+    .scratchpad-preview .markdown-content input {
+      appearance: none;
+      -webkit-appearance: none;
+      position: absolute;
+      top: 3px;
+      left: -20px;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      border: 1.5px solid var(--muted);
+      border-radius: 4px;
+      background: var(--body-bg);
+      cursor: pointer;
+    }
+    /* Easier to hit than what is seen. */
+    .scratchpad-preview .markdown-content input::before {
+      content: "";
+      position: absolute;
+      inset: -5px -8px;
+    }
+    .scratchpad-preview .markdown-content input:hover { border-color: var(--text-soft); }
+    .scratchpad-preview .markdown-content input:checked {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .scratchpad-preview .markdown-content input:checked::after {
+      content: "";
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      width: 3px;
+      height: 7px;
+      border: solid var(--body-bg);
+      border-width: 0 2px 2px 0;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .scratchpad-preview .markdown-content input:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
     .scratchpad-conflict {
       flex-shrink: 0;
       margin-bottom: 8px;
@@ -1203,6 +1291,30 @@
     }
 
     .right-sidebar-footer[hidden] { display: none; }
+
+    .scratchpad-mode {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      margin: 0 auto 0 -8px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text);
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .scratchpad-mode:hover { background: var(--hover); }
+    }
+    .scratchpad-mode:focus-visible { outline: 2px solid var(--accent); }
+    @media (pointer: coarse) {
+      .scratchpad-mode { min-height: 34px; }
+      .scratchpad-mode::before { content: ""; position: absolute; inset: -5px 0; }
+    }
 
     .scratchpad-status {
       font-size: 10px;
@@ -1779,6 +1891,18 @@
         width: 1px;
         height: 1px;
         clip-path: inset(50%);
+      }
+    }
+    /* From the default sidebar width on, all names fit without the icons, but not in
+       Filipino, Japanese and Burmese. */
+    @container (min-width: 260px) and (max-width: 380px) {
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab { flex: 0 1 auto; padding: 0 6px; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > svg { display: none; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
       }
     }
     .sidebar-tab:focus-visible,
@@ -2897,6 +3021,8 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* Only numbers there, which say nothing when cut. */
+    .sidebar-session-status:has(> .session-header-machine) > span:first-child { flex-shrink: 0; }
     .tree-status > .session-header-machine {
       margin-left: auto;
     }
@@ -5086,9 +5212,10 @@
       #sidebar {
         position: fixed;
         left: 0;
-        width: min(var(--sidebar-width), 100vw);
-        min-width: min(var(--sidebar-width), 100vw);
-        max-width: min(var(--sidebar-width), 100vw);
+        /* It covers the page, so the width dragged on a wide window is not for it. */
+        width: min(400px, 100vw);
+        min-width: 0;
+        max-width: none;
         top: 0;
         bottom: 0;
         height: 100vh;
@@ -5194,6 +5321,15 @@
         max-width: none !important;
         border-left: 0 !important;
         box-shadow: none !important;
+      }
+
+      .right-sidebar-footer { padding-bottom: env(safe-area-inset-bottom); }
+      html.pi-keyboard-open .right-sidebar-footer { padding-bottom: 0; }
+      .right-sidebar[data-active-tab="scratchpad"] .right-sidebar-footer {
+        min-height: calc(44px + env(safe-area-inset-bottom));
+      }
+      html.pi-keyboard-open .right-sidebar[data-active-tab="scratchpad"] .right-sidebar-footer {
+        min-height: 44px;
       }
 
       .right-sidebar[data-active-tab="files"] #expand-right-sidebar {
@@ -9289,8 +9425,13 @@
     body.right-sidebar-wide .right-sidebar {
       flex: var(--right-sidebar-wide-flex, 1 1 0);
       width: auto;
-      min-width: 0;
+      /* MIN_WIDE_WIDTH in RightSidebar.svelte, or what the chat and the list leave. */
+      min-width: min(480px, calc(100vw - var(--sidebar-width) - 2 * var(--sidebar-resizer-width) - 320px));
       max-width: none;
+    }
+    /* Without the list there is always room for it. */
+    @media (min-width: 901px) {
+      body.sidebar-collapsed.right-sidebar-wide .right-sidebar { min-width: 480px; }
     }
     body.right-sidebar-expanded.right-sidebar-wide .right-sidebar {
       width: 100vw !important;

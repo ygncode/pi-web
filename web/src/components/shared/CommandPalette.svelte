@@ -79,7 +79,13 @@
   } from '../../shared/command-palette-runtime.js';
   import { icon, X } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
-  import { commandDigit, isMac, matchesAction } from '../../shared/keybindings.js';
+  import {
+    ariaShortcut,
+    commandDigit,
+    isMac,
+    matchesAction,
+    shortcutLabel,
+  } from '../../shared/keybindings.js';
   import { handleNavClick, navigate as spaNavigate } from '../../shared/navigation.js';
   import { createStatusEvents } from '../../shared/status-events.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
@@ -507,12 +513,12 @@
         class="palette-action"
         type="button"
         data-palette-add-machine
-        aria-keyshortcuts={`${COMMAND_KEY}+Shift+K`}
+        aria-keyshortcuts={ariaShortcut('add-machine')}
         onclick={addMachine}
       >
         <span>{t('machines.add')}…</span>
         <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
-          >{isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}</kbd
+          >{shortcutLabel('add-machine')}</kbd
         >
       </button>
     {/if}

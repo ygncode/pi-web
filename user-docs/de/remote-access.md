@@ -1,6 +1,6 @@
-# pi-web von einem anderen Gerät aus öffnen
+# pi-web von einem anderen Gerät öffnen
 
-pi-web lauscht nur auf deinem eigenen Rechner. Um es von woanders zu öffnen, nimm einen dieser Wege:
+pi-web ist nur auf deinem eigenen Computer erreichbar. Um es von woanders zu öffnen, nimm einen dieser Wege:
 
 | Weg | Gut für | HTTPS | Benachrichtigungen auf dem Handy |
 |---|---|---|---|
@@ -9,11 +9,11 @@ pi-web lauscht nur auf deinem eigenen Rechner. Um es von woanders zu öffnen, ni
 | [SSH-Tunnel](#ssh-tunnel) | Ein Server, den du schon über SSH erreichst | Nein | Nein |
 | [Die Website piremotecontrol](#the-piremotecontrol-website) | Deine eigenen Geräte, ohne Tailscale | Ja | Ja. Auf einem iPhone oder iPad musst du zuerst [die Website zum Home-Bildschirm hinzufügen](phone.md#get-a-message-when-pi-is-done) |
 
-> Wer pi-web öffnen kann, kann pi Befehle auf diesem Rechner ausführen lassen. Halte das Token geheim und stelle pi-web nicht ins öffentliche Internet. [Mehr zur Sicherheit](security.md)
+> Wer pi-web öffnen kann, kann pi auf diesem Computer Befehle ausführen lassen. Halte das Token geheim und stelle pi-web nicht ins öffentliche Internet. [Mehr zur Sicherheit](security.md)
 
 ## Tailscale
 
-[Tailscale](https://tailscale.com) verbindet deine Geräte in einem privaten Netzwerk. pi-web nutzt **Tailscale Serve**, um dort eine HTTPS-Adresse zu bekommen, die nur Geräte in deinem Netzwerk öffnen können.
+[Tailscale](https://tailscale.com) verbindet deine Geräte in einem privaten Netzwerk. pi-web bekommt dort über **Tailscale Serve** eine HTTPS-Adresse, die nur Geräte in deinem Netzwerk öffnen können.
 
 1. Installiere Tailscale auf beiden Geräten und melde dich an.
 2. Aktiviere in den [DNS-Einstellungen der Admin-Konsole](https://login.tailscale.com/admin/dns) MagicDNS und HTTPS Certificates.
@@ -23,21 +23,21 @@ pi-web lauscht nur auf deinem eigenen Rechner. Um es von woanders zu öffnen, ni
 
 Die Adresse sieht so aus: `https://your-computer.your-network.ts.net:31415`. pi-web richtet sie bei jedem Start ein, solange Tailscale läuft und ein Token gesetzt ist. Das Installationsprogramm erstellt ein Token für dich.
 
-**Unter macOS** öffne die Tailscale-App, erlaube, was sie anfragt, und melde dich an, bevor du pi-web neu startest.
+**Unter macOS** öffnest du die Tailscale-App, erlaubst, worum sie bittet, und meldest dich an, bevor du pi-web neu startest.
 
-**Unter Linux** kann `tailscale serve` eine Berechtigung brauchen. Gib sie deinem Benutzer einmalig:
+**Unter Linux** braucht `tailscale serve` eventuell eine Berechtigung. Gib sie deinem Benutzer einmalig:
 
 ```bash
 sudo tailscale set --operator=$USER
 ```
 
-**Die Adresse bleibt in Tailscale, wenn pi-web beendet wird.** Um sie zu entfernen, führe `tailscale serve --https=31415 off` aus. pi-web fügt sie beim nächsten Start mit Token wieder hinzu.
+**Die Adresse bleibt in Tailscale bestehen, wenn pi-web stoppt.** Um sie zu entfernen, führe `tailscale serve --https=31415 off` aus. Beim nächsten Start mit einem Token fügt pi-web sie wieder hinzu.
 
-**Der Port ist belegt?** Wenn Tailscale schon etwas anderes auf Port 31415 bereitstellt, lässt pi-web das unangetastet und vermerkt es in seinem Log. [Ändere den Port von pi-web](configuration.md#change-the-port).
+**Der Port ist belegt?** Wenn Tailscale auf Port 31415 schon etwas anderes bereitstellt, lässt pi-web das unverändert und vermerkt es in seinem Log. [Ändere den Port von pi-web](configuration.md#change-the-port).
 
 ## Dein lokales Netzwerk
 
-Starte pi-web mit einem Token auf der Adresse, die dein Rechner im Netzwerk hat:
+Starte pi-web mit einem Token auf der Adresse, die dein Computer im Netzwerk hat:
 
 ```bash
 TOKEN=$(openssl rand -hex 16); echo "Token: $TOKEN"
@@ -46,137 +46,137 @@ PI_WEB_TOKEN=$TOKEN ~/.pi/agent/bin/pi-web --host 192.168.1.50
 
 Öffne dann `http://192.168.1.50:31415` auf dem anderen Gerät und gib das Token ein.
 
-- Ohne Token startet pi-web auf so einer Adresse nicht. `--insecure` schaltet diese Prüfung ab. Dann kann jeder im Netzwerk Befehle auf deinem Rechner ausführen, also nutze das nur zum Testen. Öffne pi-web dann über die IP-Adresse, den eigenen Namen des Rechners oder seinen Tailscale-Namen. Ohne Token lehnt es andere Namen wie `mini.lan` ab.
+- Ohne Token weigert sich pi-web, auf einer solchen Adresse zu starten. `--insecure` schaltet diese Prüfung aus. Dann kann jeder im Netzwerk Befehle auf deinem Computer ausführen, also nutze es nur für Tests. Öffne pi-web in diesem Fall über die IP-Adresse, den eigenen Namen des Computers oder seinen Tailscale-Namen. Ohne Token lehnt es andere Namen ab, zum Beispiel `mini.lan`.
 - Die Verbindung ist nicht verschlüsselt. Mach das nur in einem Netzwerk, dem du vertraust.
-- Beende zuerst das pi-web, das im Hintergrund läuft, mit `/pi-web stop`.
+- Stoppe zuerst das pi-web, das im Hintergrund läuft, mit `/pi-web stop`.
 
 ## SSH-Tunnel
 
-Wenn du einen Rechner über SSH erreichst, brauchst du sonst nichts:
+Wenn du einen Computer über SSH erreichst, brauchst du sonst nichts:
 
 ```bash
 ssh -L 31415:127.0.0.1:31415 you@your-server
 ```
 
-Solange diese Verbindung offen ist, zeigt `http://127.0.0.1:31415` auf deinem Rechner das pi-web des Servers. Wenn pi-web auf beiden läuft, nimm einen anderen ersten Port, etwa `-L 31500:127.0.0.1:31415`.
+Solange diese Verbindung offen ist, zeigt `http://127.0.0.1:31415` auf deinem Computer das pi-web des Servers. Wenn pi-web auf beiden läuft, nimm einen anderen ersten Port, zum Beispiel `-L 31500:127.0.0.1:31415`.
 
 ## Die Website piremotecontrol
 
-Du kannst diesen Rechner über [app.piremotecontrol.com](https://app.piremotecontrol.com) nutzen, ohne Tailscale und ohne offenen Port. pi-web baut die Verbindung zur Website selbst auf. Ohne die Schritte unten verbindet es sich nie dorthin.
+Du kannst diesen Computer über [app.piremotecontrol.com](https://app.piremotecontrol.com) nutzen, ohne Tailscale und ohne offenen Port. pi-web baut die Verbindung zur Website selbst auf. Ohne die Schritte unten verbindet es sich nie dorthin.
 
-**Du brauchst ein Konto auf der Website. Zurzeit bekommst du eines nur auf Einladung.**
+**Du brauchst ein Konto auf der Website. Im Moment bekommst du es nur auf Einladung.**
 
-> **Wer dort dein Konto benutzen kann, kann auf diesem Rechner mit deinen Rechten Chat, Shell-Befehle, Zeitpläne und Dateien nutzen.** Es ist keine Sandbox. Er kann hier auch [ein Update von pi-web starten](#update-pi-web-from-the-website).
+> **Wer dein Konto dort nutzen kann, kann auf diesem Computer Chat, Shell-Befehle, Zeitpläne und Dateien nutzen, mit deinen Rechten.** Das ist keine Sandbox. Er kann hier auch [eine Aktualisierung von pi-web starten](#update-pi-web-from-the-website).
 >
-> **Die Website kann lesen, was über sie läuft:** Chats, Antworten, Dateien und Befehlsausgaben. Sie gibt an, nichts davon zu speichern, aber pi-web kann das nicht überprüfen. Verbinde einen Rechner nur, wenn du der Website vertraust. [Was sie speichert](https://app.piremotecontrol.com/privacy)
+> **Die Website kann alles lesen, was durch sie hindurchgeht:** Chats, Antworten, Dateien und Ausgaben von Befehlen. Sie gibt an, nichts davon zu speichern, aber pi-web kann das nicht prüfen. Verbinde einen Computer nur, wenn du der Website vertraust. [Was sie speichert](https://app.piremotecontrol.com/privacy)
 
 1. Öffne auf der Website **Einstellungen → Rechner** und füge einen Rechner hinzu.
-2. Führe den angezeigten Befehl in einem Terminal auf diesem Rechner aus.
+2. Führe den angezeigten Befehl in einem Terminal auf diesem Computer aus.
 
-Die Website kann auf diesem Rechner auch [Dateien ändern](#change-files-through-the-website), [ein Terminal öffnen](#open-a-terminal-through-the-website) und [pi-web aktualisieren](#update-pi-web-from-the-website). Vorschauen gibt es dort nicht.
+Die Website kann auf diesem Computer auch [Dateien ändern](#change-files-through-the-website), [ein Terminal öffnen](#open-a-terminal-through-the-website) und [pi-web aktualisieren](#update-pi-web-from-the-website). Eine Vorschau von Dateien gibt es dort nicht.
 
-Diese Befehle zeigen, welche Website diesen Rechner nutzen darf, und beenden die Verbindung:
+Diese Befehle zeigen, welche Website diesen Computer nutzen darf, und beenden die Verbindung:
 
 ```bash
 ~/.pi/agent/bin/pi-web remote status
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-Wenn du pi-web unter macOS oder Linux [ohne das pi-Paket](install.md#install-without-the-pi-package) installiert hast, schreib `pi-web` statt `~/.pi/agent/bin/pi-web`.
+Wenn du pi-web unter macOS oder Linux [ohne das pi-Paket](install.md#install-without-the-pi-package) installiert hast, schreibe `pi-web` statt `~/.pi/agent/bin/pi-web`.
 
-`disconnect` nennt den Schlüssel, den es entfernt hat. Wenn es keinen Schlüssel findet oder Schlüssel von mehreren pi-webs, entfernt es nichts und sagt das. Gib dann zusätzlich `--agent-dir` und den Agent-Ordner des gemeinten pi-web an, zum Beispiel `--agent-dir ~/.pi/agent`.
+`disconnect` nennt den Schlüssel, den es entfernt hat. Findet es keinen Schlüssel oder Schlüssel von mehreren pi-webs, entfernt es nichts und sagt das auch. Ergänze dann `--agent-dir` und den Agent-Ordner des pi-web, das du meinst, zum Beispiel `--agent-dir ~/.pi/agent`.
 
-Entferne nach dem Trennen den Rechner auch auf der Website. Terminals, die über die Website geöffnet wurden, werden beendet, aber Antworten, Befehle aus dem Chat und Zeitpläne laufen weiter. Beende diese in pi-web.
+Entferne den Rechner nach dem Trennen auch auf der Website. Terminals, die über die Website geöffnet wurden, werden beendet, aber Antworten, Chat-Befehle und Zeitpläne laufen weiter. Stoppe sie in pi-web.
 
 Unter Windows hat das noch niemand ausprobiert.
 
 ### Dateien über die Website ändern
 
-Im Tab **Dateien** einer Sitzung kannst du Textdateien bearbeiten und speichern, Dateien und Ordner anlegen, sie umbenennen und eine einzelne Datei oder einen leeren Ordner löschen. **Das passiert auf deinem Rechner. Vor dem Löschen wirst du gefragt, und Gelöschtes ist endgültig weg.** Die Website sagt dir das einmal in jedem Browser, bevor sie etwas davon anbietet.
+Im Tab **Dateien** einer Sitzung kannst du Textdateien bearbeiten und speichern, Dateien und Ordner erstellen und umbenennen sowie jeweils eine Datei oder einen leeren Ordner löschen. **Das geschieht auf deinem Computer. Vor dem Löschen wirst du gefragt, und es ist endgültig.** Die Website weist dich in jedem Browser einmal darauf hin, bevor sie etwas davon anbietet.
 
-Dafür braucht es beta.59 oder neuer auf diesem Rechner. Bei einem älteren pi-web zeigt die Website die Dateien an, aber weder **Bearbeiten** noch **Verwalten**, und sagt nicht, warum.
+Dafür braucht dieser Computer beta.59 oder neuer. Bei einem älteren pi-web zeigt die Website die Dateien, aber weder **Bearbeiten** noch **Verwalten**, und nennt den Grund nicht.
 
-**Um das für einen Rechner abzuschalten,** öffne pi-web auf diesem Rechner selbst, nicht die Website. Schalte **Bearbeiten unter „Dateien“ erlauben** unter **Einstellungen → Weitere Rechneroptionen** aus. Das schaltet auch dort Änderungen im Tab „Dateien“ ab. Die Website zeigt an, ob die Option eingeschaltet ist, kann sie aber nicht ändern.
+**Um das für einen Computer auszuschalten,** öffne pi-web auf diesem Computer selbst, nicht auf der Website. Schalte **Bearbeiten unter „Dateien“ erlauben** unter **Einstellungen → Weitere Rechneroptionen** aus. Damit sind auch Änderungen im dortigen Tab „Dateien“ ausgeschaltet. Die Website zeigt, ob die Einstellung an ist, kann sie aber nicht ändern.
 
-> **Dieser Schalter verhindert nur Versehen.** Wer dein Konto benutzen kann, kann pi weiterhin über den Chat Dateien ändern lassen.
+> **Dieser Schalter verhindert nur Versehen.** Wer dein Konto nutzen kann, kann pi weiterhin über den Chat Dateien ändern lassen.
 
-- Dateien, die üblicherweise Schlüssel enthalten, etwa `.env`, der Ordner `.git` und die Anmeldedateien von pi und pi-web, lassen sich unter „Dateien“ weder öffnen noch ändern.
-- Wenn sich die Datei inzwischen auf dem Rechner geändert hat, wirst du gefragt, bevor dein Text sie ersetzt.
-- Wenn die Verbindung beim Speichern abbricht, meldet die Seite, dass das Speichern nicht bestätigt werden konnte. Dein Text bleibt als Entwurf in diesem Browser-Tab erhalten. Wenn nach dem Anlegen, Umbenennen oder Löschen keine Antwort kommt, lädt die Seite den Ordner einmal neu. Schlägt auch das fehl, aktualisiere die Liste, sobald die Verbindung wieder da ist.
+- Dateien, die meist Schlüssel enthalten, etwa `.env`, der Ordner `.git` und die Anmeldedateien von pi und pi-web lassen sich unter „Dateien“ weder öffnen noch ändern.
+- Wenn sich die Datei auf dem Computer inzwischen geändert hat, wirst du gefragt, bevor dein Text sie ersetzt.
+- Wenn die Verbindung beim Speichern abbricht, meldet die Seite, dass das Speichern nicht bestätigt werden konnte. Dein Text bleibt als Entwurf in diesem Browser-Tab. Kommt nach dem Erstellen, Umbenennen oder Löschen keine Antwort, lädt die Seite den Ordner einmal neu. Schlägt auch das fehl, aktualisiere die Liste, sobald die Verbindung wieder da ist.
 
 ### Ein Terminal über die Website öffnen
 
-**Das Terminal ist für jeden verbundenen Rechner standardmäßig eingeschaltet, auch für einen, den du vor diesem Update verbunden hast.** Es öffnet eine Shell im Ordner der Sitzung mit den Rechten deines Benutzers. Pi protokolliert es nicht und wendet seine Grenzen darauf nicht an. Alles, was du dort eingibst, auch Passwörter, läuft über die Website.
+**Das Terminal ist für jeden verbundenen Computer standardmäßig an, auch für einen, den du vor dieser Aktualisierung verbunden hast.** Es öffnet eine Shell im Ordner der Sitzung, mit den Rechten deines Benutzers. pi protokolliert sie nicht und wendet seine Beschränkungen nicht auf sie an. Alles, was du dort eingibst, auch Passwörter, geht durch die Website.
 
-Die Website warnt dich, wenn in diesem Browser zum ersten Mal ein Terminal für einen Rechner verfügbar wird. Ihr Befehl zeigt den üblichen Speicherort des pi-Pakets unter macOS und Linux, `~/.pi/agent/bin/pi-web`, nicht den Pfad auf deinem Rechner.
+Die Website warnt dich, wenn in diesem Browser zum ersten Mal ein Terminal für einen Computer verfügbar wird. Der Befehl, den sie zeigt, enthält den üblichen Ort des pi-Pakets unter macOS und Linux, `~/.pi/agent/bin/pi-web`, nicht den Pfad auf deinem Computer.
 
-Führe nach dem Update `pi-web remote terminal off` auf dem verbundenen Rechner aus, und zwar mit dem vollständigen Pfad zum aktualisierten Programm. In deinem Suchpfad kann eine ältere Kopie weiter vorne stehen. Wenn pi-web sich mit eingeschaltetem Terminal verbindet, gibt sein Log auf diesem Rechner den genauen Befehl aus. `remote connect` gibt ihn vor dem Verbinden ebenfalls aus. In beta.52 und beta.53 gibt es diesen Befehl nicht.
+Führe nach der Aktualisierung `pi-web remote terminal off` auf dem verbundenen Computer aus, mit dem vollständigen Pfad zum aktualisierten Programm. In deinem Suchpfad kann eine ältere Kopie zuerst kommen. Wenn sich pi-web mit eingeschaltetem Terminal verbindet, steht der genaue Befehl in seinem Log auf diesem Computer. Auch `remote connect` gibt ihn vor dem Verbinden aus. In beta.52 und beta.53 gibt es diesen Befehl nicht.
 
-Offene Terminals der Website werden innerhalb weniger Sekunden beendet, auch wenn pi-web die Website nicht erreicht. Die Einstellung bleibt nach einem Update ausgeschaltet, ebenso wenn du dich mit demselben Agent-Ordner neu verbindest. Terminals in deinem eigenen pi-web werden dadurch nicht abgeschaltet. Wenn du in diesem pi-web **Einstellungen → Terminal** ausschaltest, sind auch die Terminals der Website aus, solange die Einstellung ausgeschaltet ist.
+Offene Terminals der Website enden innerhalb weniger Sekunden, auch wenn pi-web die Website nicht erreicht. Die Terminals bleiben auch nach einer Aktualisierung ausgeschaltet oder wenn du dich mit demselben Agent-Ordner neu verbindest. Terminals in deinem eigenen pi-web schaltet der Befehl nicht aus. Wenn du in diesem pi-web **Einstellungen → Terminal** ausschaltest, sind auch die Terminals der Website aus, solange die Einstellung aus ist.
 
-Auch ohne Terminals auf der Website kann jemand mit Zugriff auf dein Konto weiterhin Befehle über den Chat ausführen. Rechner, die du nicht verbunden hast, sind nicht betroffen.
+Auch ohne Terminals der Website kann jemand mit Zugriff auf dein Konto weiterhin über den Chat Befehle ausführen. Computer, die du nicht verbunden hast, sind nicht betroffen.
 
 ### pi-web über die Website aktualisieren
 
-**Einstellungen → Rechner** auf der Website zeigt an, wenn es für einen verbundenen Rechner ein neueres pi-web gibt, und hat einen Button zum Aktualisieren.
+**Einstellungen → Rechner** auf der Website zeigt, wann es für einen verbundenen Computer ein neueres pi-web gibt, und hat eine Schaltfläche zum Aktualisieren.
 
-**Wer in deinem Konto angemeldet ist, kann ein Update jedes verbundenen Rechners starten,** auch eines Rechners, den du früher verbunden hast. Es gibt keine Einstellung, die das abschaltet. Wenn du das nicht willst, [trenne den Rechner](#disconnect-a-computer).
+**Wer in deinem Konto angemeldet ist, kann eine Aktualisierung jedes verbundenen Computers starten,** auch eines Computers, den du früher verbunden hast. Es gibt keine Einstellung, die das ausschaltet. Wenn du das nicht willst, [trenne den Computer](#disconnect-a-computer).
 
-**Ein Update startet pi-web neu.** Das kann laufende Antworten abbrechen und jedes offene Terminal beenden, auch die, die du in deinem eigenen pi-web geöffnet hast. Auch Programme, die pi im Hintergrund gestartet hat, etwa ein Dev-Server oder ein langer Build, können beendet werden. Die Seite warnt dich, sagt aber nicht, welche laufen, und **Aktualisieren, wenn sie fertig sind** wartet nicht auf sie.
+**Eine Aktualisierung startet pi-web neu.** Das kann laufende Antworten stoppen und jedes offene Terminal beenden, auch solche, die du in deinem eigenen pi-web geöffnet hast. Programme, die pi im Hintergrund gestartet hat, etwa ein Dev-Server oder ein langer Build, können ebenfalls enden. Die Seite warnt dich davor. Hat der Computer beta.60 oder neuer, wartet **Aktualisieren, wenn sie fertig sind** auch auf Hintergrundjobs, die pi wecken sollen, wenn sie fertig sind. pi-web kennt nur die, die eine Erweiterung von pi meldet, und nur solange pi für sie offen ist, höchstens zwei Stunden nach seiner letzten Antwort. Auf andere Programme wartet es nicht.
 
-Die Website kann nur um ein Update bitten. Sie kann weder eine Version noch eine Quelle wählen. Dein Rechner holt sich unser neuestes veröffentlichtes Release selbst und prüft, ob der Release-Prozess von pi-web es gebaut hat. Wenn diese Prüfung fehlschlägt oder nicht möglich ist, wird nichts installiert. Das schränkt niemanden ein, der dein Konto hat: Er kann dort ohnehin über den Chat Befehle ausführen.
+Die Website kann eine Aktualisierung nur anfordern. Sie kann weder Version noch Quelle wählen. Dein Computer holt sich selbst unsere neueste veröffentlichte Version und prüft, ob sie aus dem eigenen Release-Prozess von pi-web stammt. Schlägt diese Prüfung fehl oder ist sie nicht möglich, wird nichts installiert. Das schränkt niemanden ein, der dein Konto hat: Er kann dort ohnehin über den Chat Befehle ausführen.
 
-Das funktioniert ab beta.58. Aktualisiere ein älteres pi-web zuerst auf dem Rechner selbst: [auf dem üblichen Weg](install.md#update) oder [mit diesem Befehl](#the-first-update-by-hand), wenn du es mit dem Befehl der Website eingerichtet hast.
+Das funktioniert ab beta.58. Aktualisiere ein älteres pi-web zuerst auf dem Computer selbst: [auf dem üblichen Weg](install.md#update) oder [mit diesem Befehl](#the-first-update-by-hand), wenn du es mit dem Befehl der Website eingerichtet hast.
 
-1. Öffne auf der Website **Einstellungen → Rechner**. Lies beim ersten Mal in jedem Browser den Hinweis und bestätige ihn. Vorher gibt es keinen Button.
-2. Wähle **Aktualisieren** neben einem Rechner oder **Alle aktualisieren**.
-3. Wenn dort Antworten laufen oder Terminals offen sind, nennt die Seite sie. Wähle, was damit passieren soll:
-   - **Aktualisieren, wenn sie fertig sind** ist vorausgewählt. Es wird bis zu 24 Stunden gewartet, bis nichts mehr läuft. **Nicht aktualisieren** beendet das Warten. Das tut auch ein Neustart von pi-web oder ein Update, das du auf dem Rechner selbst startest.
+1. Öffne auf der Website **Einstellungen → Rechner**. Lies beim ersten Mal in jedem Browser den Hinweis und bestätige ihn. Vorher gibt es keine Schaltfläche.
+2. Wähle **Aktualisieren** neben einem Computer oder **Alle aktualisieren**.
+3. Wenn dort Antworten laufen oder Terminals offen sind, nennt die Seite sie. Wähle, was mit ihnen geschieht:
+   - **Aktualisieren, wenn sie fertig sind** ist zunächst ausgewählt. Es wartet bis zu 24 Stunden, bis nichts mehr läuft. **Nicht aktualisieren** beendet das Warten. Das tut auch ein Neustart von pi-web oder eine Aktualisierung, die du auf dem Computer selbst startest.
    - **Stoppen und jetzt aktualisieren** beendet sie.
 
-Es zählt nur, was pi-web ausführt. Ein pi in einem eigenen Terminal läuft weiter, und das Update wartet nicht darauf.
+Es zählt nur, was pi-web ausführt. Ein pi in einem eigenen Terminal läuft weiter, und die Aktualisierung wartet nicht darauf.
 
-**Alle aktualisieren** gibt es, wenn für mehr als einen Rechner ein Update da ist. Die Rechner werden nacheinander aktualisiert. Wenn eines fehlschlägt oder du die Seite schließt, werden die übrigen nicht aktualisiert.
+**Alle aktualisieren** gibt es, wenn für mehr als einen Computer eine Aktualisierung bereitsteht. Die Computer werden nacheinander aktualisiert. Schlägt eine Aktualisierung fehl oder schließt du die Seite, werden die übrigen nicht aktualisiert.
 
-**Wenn die neue Version nicht startet,** kehrt der Rechner nach etwa zwei Minuten von selbst zur alten zurück, und die Seite sagt das. Die Website kann diese Version dort nicht noch einmal starten. Warte auf das nächste Release oder aktualisiere auf dem Rechner selbst.
+**Wenn die neue Version nicht startet,** kehrt der Computer nach etwa zwei Minuten von selbst zur alten zurück, und die Seite sagt das. Die Website kann diese Version dort nicht noch einmal starten. Warte auf die nächste Version oder aktualisiere auf dem Computer selbst.
 
-- Eine Version, die startet und erst später stehen bleibt, wird nicht zurückgenommen.
-- Wenn der Rechner direkt nach dem Neustart ausgeht und die neue Version nicht startet, nimmt nichts sie zurück. [Installiere pi-web dort neu](install.md).
-- Wenn das Zurückkehren fehlschlägt, bleibt pi-web aus, und die Website zeigt den Rechner nur als offline an.
-- Auf einem Mac hat noch niemand ein Update mit diesem Button ausprobiert.
+- Eine Version, die startet und erst später stoppt, wird nicht zurückgenommen.
+- Wenn der Computer direkt nach dem Neustart ausgeht und die neue Version nicht startet, wird sie nicht zurückgenommen. [Installiere pi-web dort neu](install.md).
+- Wenn die Rückkehr zur alten Version fehlschlägt, bleibt pi-web aus, und die Website zeigt den Computer nur als offline.
+- Auf einem Mac hat noch niemand eine Aktualisierung mit dieser Schaltfläche ausprobiert.
 
-**Diese Installationen kann die Website nicht aktualisieren:**
+**Diese kann die Website nicht aktualisieren:**
 
-| pi-web | Was zu tun ist |
+| pi-web | Was du tun kannst |
 |---|---|
-| Unter Windows oder mit einem eigenen `npmCommand` in den Einstellungen von pi | Führe dort `/pi-web update` in pi aus |
-| Mit dem [Skript, ohne das pi-Paket](install.md#install-without-the-pi-package) installiert | Führe das Skript dort erneut aus. `/pi-web update` ändert dieses Programm nicht |
+| Unter Windows oder mit einem eigenen `npmCommand` in den Einstellungen von pi | Führe dort in pi `/pi-web update` aus |
+| Mit dem [Skript installiert, ohne das pi-Paket](install.md#install-without-the-pi-package) | Führe das Skript dort noch einmal aus. `/pi-web update` ändert dieses Programm nicht |
 | In einem anderen Agent-Ordner (`PI_CODING_AGENT_DIR`) | Aktualisiere es [mit dem Befehl dafür](#the-first-update-by-hand) |
-| npm wurde angewiesen, das Installationsprogramm von pi-web nicht auszuführen (`allowScripts`) | Führe dort in pi `/pi-web update` und dann `/pi-web install` aus |
-| Wird nicht von einem Dienst ausgeführt, zum Beispiel von Hand gestartet | Aktualisiere es auf dem Rechner selbst |
-| In den Einstellungen von pi auf eine Version festgelegt | Führe dort einmal `/pi-web update` in pi aus. Danach funktioniert es über die Website |
+| npm darf das Installationsprogramm von pi-web nicht ausführen (`allowScripts`) | Führe dort in pi `/pi-web update` aus, danach `/pi-web install` |
+| Läuft nicht über einen Dienst, zum Beispiel von Hand gestartet | Aktualisiere es auf dem Computer selbst |
+| In den Einstellungen von pi auf eine Version festgelegt | Führe dort in pi einmal `/pi-web update` aus. Danach geht es über die Website |
 
-Die Website kann es auf jedem Rechner höchstens dreimal pro Stunde versuchen. Fehlgeschlagene Versuche zählen mit.
+Die Website kann es auf jedem Computer höchstens dreimal pro Stunde versuchen. Auch fehlgeschlagene Versuche zählen.
 
-#### Das erste Update von Hand
+#### Die erste Aktualisierung von Hand
 
-Wie du aktualisierst, hängt davon ab, wie pi-web auf diesem Rechner installiert wurde:
+Wie du aktualisierst, hängt davon ab, wie pi-web auf diesem Computer installiert wurde:
 
-- **Mit dem [Installationsskript](install.md#install-without-the-pi-package), ohne das pi-Paket:** Führe das Skript erneut aus, im eigenen Terminal des Rechners oder über ssh. Der Rest dieses Abschnitts ist nicht für dich.
-- **Mit dem pi-Paket:** Aktualisiere [auf dem üblichen Weg](install.md#update).
+- **Mit dem [Installationsskript](install.md#install-without-the-pi-package), ohne das pi-Paket:** Führe das Skript noch einmal aus, im eigenen Terminal des Computers oder über SSH. Der Rest dieses Abschnitts betrifft dich nicht.
+- **Mit dem pi-Paket:** Aktualisiere es [auf dem üblichen Weg](install.md#update).
 - **Mit dem Einrichtungsbefehl der Website:** Lies weiter.
 
-Der Einrichtungsbefehl installiert nur das Programm, ohne das pi-Paket. Deshalb kennt pi dort `/pi-web update` möglicherweise nicht. Warte, bis keine Antwort mehr läuft und kein Terminal offen ist: Dieses Update beendet sie, ohne zu fragen. Führe dann Folgendes auf dem Rechner aus:
+Der Einrichtungsbefehl installiert nur das Programm, ohne das pi-Paket. Deshalb kennt pi dort `/pi-web update` vielleicht nicht. Warte, bis keine Antwort mehr läuft und kein Terminal offen ist: Diese Aktualisierung stoppt sie, ohne zu fragen. Führe dann das auf dem Computer aus:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
 ~/.pi/agent/bin/pi-web -version
 ```
 
-- **Nutze das eigene Terminal des Rechners oder ssh,** nicht ein Terminal oder eine Sitzung von pi-web. Dort würde sich das Update mittendrin selbst abbrechen. Falls das passiert ist, führe den Befehl noch einmal in einem normalen Terminal aus.
-- **Wenn die zweite Zeile noch die alte Version anzeigt,** hat npm 12 das Installationsprogramm nicht ausgeführt. Starte pi in einem Terminal und gib `/pi-web install` ein.
-- **Ab beta.55** kannst du stattdessen den Update-Button im eigenen pi-web dieses Rechners benutzen. Bei einer älteren Version kann pi-web nach diesem Button ausbleiben. Unter Linux startet `systemctl --user start pi-remote-control.service` es wieder.
-- **Wenn du den Einrichtungsbefehl mit `PI_CODING_AGENT_DIR` ausgeführt hast,** liegt das Programm im Ordner `bin` dieses Ordners. Nimm stattdessen diese Befehle mit dem Pfad dieses Ordners, sonst bekommst du ein zweites pi-web:
+- **Nutze das eigene Terminal des Computers oder SSH,** kein Terminal und keine Sitzung von pi-web. Dort würde sich die Aktualisierung auf halbem Weg selbst stoppen. Wenn das passiert ist, führe den Befehl in einem normalen Terminal noch einmal aus.
+- **Wenn die zweite Zeile noch die alte Version zeigt,** hat npm 12 das Installationsprogramm nicht ausgeführt. Starte pi in einem Terminal und gib `/pi-web install` ein.
+- **Ab beta.55** kannst du stattdessen die Schaltfläche zum Aktualisieren im eigenen pi-web dieses Computers nutzen. Bei einer älteren Version kann pi-web danach ausbleiben. Unter Linux startet `systemctl --user start pi-remote-control.service` es wieder.
+- **Wenn du den Einrichtungsbefehl mit `PI_CODING_AGENT_DIR` ausgeführt hast,** liegt das Programm im Unterordner `bin` dieses Ordners. Nutze dann stattdessen diese Befehle mit dem Pfad dieses Ordners, sonst bekommst du ein zweites pi-web:
 
 ```bash
 export PI_CODING_AGENT_DIR=/path/to/that/folder
@@ -185,35 +185,35 @@ pi install npm:@ygncode/pi-web@beta
 "$PI_CODING_AGENT_DIR/bin/pi-web" -version
 ```
 
-Wenn das noch die alte Version anzeigt, starte pi im selben Terminal und gib `/pi-web install` ein. Ohne `PI_WEB_INSTALL_DIR` findet es nichts zu installieren.
+Wenn das noch die alte Version zeigt, starte pi im selben Terminal und gib `/pi-web install` ein. Ohne `PI_WEB_INSTALL_DIR` findet es nichts zum Installieren.
 
-Auf einem Mac hat dieses erste Update noch niemand ausprobiert.
+Auf einem Mac hat diese erste Aktualisierung noch niemand ausprobiert.
 
-### Einen Rechner trennen
+### Einen Computer trennen
 
-Entferne den Rechner auf der Website unter **Einstellungen → Rechner**. Oder führe Folgendes auf dem Rechner aus und entferne ihn danach auf der Website:
+Entferne den Rechner auf der Website unter **Einstellungen → Rechner**. Oder führe das auf dem Computer aus und entferne ihn danach auf der Website:
 
 ```bash
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-Wenn du pi-web mit dem Skript installiert hast, schreib `pi-web` statt `~/.pi/agent/bin/pi-web`.
+Wenn du pi-web mit dem Skript installiert hast, schreibe `pi-web` statt `~/.pi/agent/bin/pi-web`.
 
-Das Trennen verwirft innerhalb von Sekunden auch ein Update, das noch wartet. Wenn du den Rechner auf der Website entfernst, während er offline ist, passiert das erst, wenn er sich wieder verbindet. Ein Update, das schon begonnen hat, läuft weiter. [Mehr zu diesem Befehl](#the-piremotecontrol-website)
+Das Trennen verwirft innerhalb von Sekunden auch eine Aktualisierung, die noch wartet. Wenn du den Rechner auf der Website entfernst, während er offline ist, geschieht das erst, wenn er sich wieder verbindet. Eine Aktualisierung, die schon begonnen hat, läuft weiter. [Mehr zu diesem Befehl](#the-piremotecontrol-website)
 
 ## Das Zugriffstoken
 
-Das Token steht als `PI_WEB_TOKEN` in `~/.config/pi-web/env`.
+Das Token steht in `~/.config/pi-web/env` als `PI_WEB_TOKEN`.
 
 | In pi | Was es tut |
 |---|---|
-| `/pi-web token` | Zeigt das Token an |
+| `/pi-web token` | Zeigt das Token |
 | `/pi-web set-token NEW` | Ändert es. Führe danach `/pi-web restart` aus |
 
-Ein Browser fragt einmal nach dem Token und merkt es sich 30 Tage lang. Wenn du es änderst, muss jedes Gerät das neue eingeben. So sperrst du auch ein verlorenes Handy aus.
+Ein Browser fragt einmal nach dem Token und merkt es sich 30 Tage lang. Nachdem du es geändert hast, muss auf jedem Gerät das neue eingegeben werden. So sorgst du auch dafür, dass ein verlorenes Handy pi-web nicht mehr öffnen kann.
 
-**Ohne Token antwortet pi-web nur auf seinem eigenen Rechner,** außer du verwendest `--insecure`. Es lehnt alles ab, was über Tailscale oder einen Proxy wie nginx oder Caddy kommt.
+**Ohne Token antwortet pi-web nur auf seinem eigenen Computer,** außer du nutzt `--insecure`. Es lehnt alles ab, was über Tailscale oder einen Proxy wie nginx oder Caddy kommt.
 
-**Ein eigener Proxy** muss die Adresse weitergeben, unter der er aufgerufen wurde: den `Host`-Header mit Port. Sonst öffnet sich pi-web vielleicht, lehnt aber das eingegebene Token, Nachrichten, `!`-Befehle, neue Sitzungen und geänderte Einstellungen ab. Auch die Modellliste und git können fehlschlagen.
+**Ein eigener Proxy** muss die Adresse weitergeben, unter der er aufgerufen wurde: den Header `Host`, mit dem Port. Sonst öffnet sich pi-web vielleicht, lehnt aber das eingegebene Token, Nachrichten, `!`-Befehle, neue Sitzungen und geänderte Einstellungen ab. Auch die Modellliste und Git können dann fehlschlagen.
 
 Skripte können das Token als Header senden, `Authorization: Bearer TOKEN` oder `X-Pi-Token: TOKEN`. Für die meisten Skripte ist [pi-web-ctl](pi-web-ctl.md) einfacher.

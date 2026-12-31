@@ -52,6 +52,27 @@ describe('theme helpers', () => {
     expect(documentImpl._meta.content).toBe('#1a1b26');
   });
 
+  it.each([
+    ['rgb(128, 48, 16)', 'rgb(128, 48, 16)'],
+    ['color(srgb 0.112941 0.22549 0.338824)', 'rgb(29,57,86)'],
+    ['rgba(0, 0, 0, 0)', '#204060'],
+  ])('gives the title bar of the app the color of the top bar, %s', (computed, expected) => {
+    const documentImpl = fakeDocument();
+    const windowImpl = {
+      localStorage: fakeStorage(),
+      navigator: { windowControlsOverlay: { visible: true } },
+      getComputedStyle: () => ({
+        backgroundColor: computed,
+        getPropertyValue: () => '#204060',
+      }),
+    };
+
+    applyTheme(windowImpl, documentImpl, 'ghosty');
+
+    expect(documentImpl._meta.content).toBe(expected);
+    expect(documentImpl.documentElement.style.backgroundColor).toBe(expected);
+  });
+
   it('falls back to the dark background when custom defines no --body-bg', () => {
     const storage = fakeStorage();
     const documentImpl = fakeDocument();

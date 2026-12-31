@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',
-  'session.activityViewTitle': 'Turn the activity view on or off (A)',
-  'session.activityViewHelp': 'A activity view on/off',
+  'session.activityViewTitle': 'Turn the activity view on or off ({key})',
+  'session.activityViewHelp': '{key} activity view on/off',
   'session.loading': 'Loading session…',
   'session.notFound': 'Session not found',
   'session.loadFailed': 'Failed to load session',
@@ -457,6 +457,8 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.edit': 'Edit',
+  'scratchpad.preview': 'Preview',
   'scratchpad.replaced':
     'An older pi-web page or pi-web-ctl overwrote text in these notes. The text was kept.',
   'scratchpad.replacedFailed': 'It could not be loaded. Try again.',
@@ -595,7 +597,7 @@ export default {
   'composer.switchEffort': 'Switch effort',
   'composer.modelPlaceholder': 'Model',
   'composer.copyPath': 'Click to copy path',
-  'composer.focusShortcut': 'Shift + i to focus',
+  'composer.focusShortcut': '{key} to focus',
   'composer.cancelRunning': 'Cancel running response',
   'composer.cancelExternalRun':
     'This session is running outside pi-web (for example in a terminal). Stop it there.',
@@ -841,8 +843,23 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyUnsupported': 'This browser cannot show notifications.',
+  'settings.notifyBlocked': 'This browser blocks notifications from this address.',
+  'settings.notifyOffTitle': 'Turn off notifications on all devices?',
+  'settings.notifyOffMessage':
+    'All your devices share this setting. To turn it on again, use a browser that allows notifications.',
+  'settings.notifyOffConfirm': 'Turn off',
   'settings.notifyAllMachines':
     'Covers all your machines. Notifications from the others name the machine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Install as an app',
+  'settings.installAppHint': 'Its own icon and window, without the bars of the browser.',
+  'settings.installAppButton': 'Install',
+  'settings.installAppShareMenu':
+    'Tap Share, then “Add to Home Screen”. On an iPhone or iPad, notifications work only in the app: turn them on there.',
+  'settings.installAppFileMenu':
+    'In Safari, open the File menu and choose “Add to Dock” (macOS 14 or newer).',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 
@@ -987,6 +1004,28 @@ export default {
   'shortcuts.noteOutsideInput': 'Outside input',
   'shortcuts.noteInsideInput': 'Inside input',
   'shortcuts.noteInSearch': 'In session search',
+  'shortcuts.openSettings': 'Open settings',
+  'shortcuts.catToggles': 'Show and hide',
+  'shortcuts.toggleActivity': 'Turn the activity view on or off',
+  'shortcuts.toggleThinking': 'Show or hide thinking',
+  'shortcuts.toggleTools': 'Show or hide tool calls',
+  'shortcuts.toggleToolOutputs': 'Expand or collapse tool output',
+  'shortcuts.settingsHint':
+    'Choose a shortcut, then press the new keys on a keyboard. Escape cancels.',
+  'shortcuts.loadFailed': 'Your shortcuts could not be loaded, so they cannot be changed now.',
+  'shortcuts.pressKeys': 'Press keys…',
+  'shortcuts.change': '{action}: {keys}. Change shortcut',
+  'shortcuts.reset': '{action}: reset to {keys}',
+  'shortcuts.resetTo': 'Reset to {keys}',
+  'shortcuts.resetAll': 'Reset all shortcuts',
+  'shortcuts.resetAllTitle': 'Reset all shortcuts?',
+  'shortcuts.resetAllMessage': 'Every shortcut you changed goes back to its default.',
+  'shortcuts.taken': '{keys} is already used for “{action}”.',
+  'shortcuts.reserved': '{keys} is needed for something else. Choose other keys.',
+  'shortcuts.needsCommand': 'Hold {key} and press a letter, number or sign.',
+  'shortcuts.needsSingleKey': 'Press one letter, number or sign, without Ctrl, ⌘ or Alt.',
+  'shortcuts.browserKeys':
+    'Some browsers keep keys such as {example} for themselves. If a shortcut does nothing, choose other keys.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Create PR',
@@ -1127,7 +1166,7 @@ export default {
   'signIn.email.newHere': 'New here? These steps also create your account.',
   'signIn.email.byInvitation': 'New accounts are by invitation for now.',
   'signIn.email.note':
-    'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
+    'Your sessions stay on your computers. What you see passes through this site, but we do not store any session.',
   'signIn.email.privacy': 'Privacy details',
   'signIn.email.failed': 'That did not work. Try again.',
   'signIn.email.offline': 'Could not connect. Try again.',
@@ -1148,6 +1187,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Sign-up is not open yet.',
   'signIn.code.error.too_many_accounts':
     'Too many new accounts from this network today. Try again tomorrow.',
+  'signIn.code.error.no_more_accounts':
+    'Your code was right, but no more new accounts can be made today. Try again tomorrow.',
   'signIn.code.error.sign_up_failed': 'This sign-up could not be finished. Try again later.',
   'signIn.second.title': 'One more code',
   'signIn.second.lead':
@@ -1344,6 +1385,8 @@ export default {
     'Whoever can use your account here can run commands on these computers. What you see passes through this website, which stores none of it.',
   'service.emptyTitle': 'No machine yet',
   'service.empty': 'Add one: you run one command on it, and it appears here.',
+  'service.machineNeeded': 'These settings and schedules belong to a machine. Add one first.',
+  'service.chooseMachine': 'Choose a machine.',
   'service.runThis': 'Run this on the machine',
   'service.runThisHint':
     'In a terminal there, as your normal user. The code works once, for 10 minutes.',

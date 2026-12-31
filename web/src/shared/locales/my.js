@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',
-  'session.activityViewTitle': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ် (A)',
-  'session.activityViewHelp': 'A လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ်',
+  'session.activityViewTitle': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့် သို့မဟုတ် ပိတ် ({key})',
+  'session.activityViewHelp': '{key} လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ်',
   'session.loading': 'ဆက်ရှင် ဖွင့်နေ…',
   'session.notFound': 'ဆက်ရှင် မတွေ့ပါ',
   'session.loadFailed': 'ဆက်ရှင် ဖွင့်၍မရပါ',
@@ -469,6 +469,8 @@ export default {
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
   'sidebar.scratchpadPlaceholder': 'ပရောဂျက်အဆင့် မှတ်စုများ၊ မှတ်စုစာရွက်၊ လုပ်စရာများ ရေး...',
   'sidebar.resizeScratchpad': 'မှတ်စုစာရွက် ဘေးဘားတန်း အရွယ်ပြောင်း',
+  'scratchpad.edit': 'တည်းဖြတ်ရန်',
+  'scratchpad.preview': 'အစမ်းကြည့်ရန်',
   'scratchpad.replaced':
     'pi-web စာမျက်နှာအဟောင်း သို့မဟုတ် pi-web-ctl က ဤမှတ်စုများရှိ စာသားကို ထပ်ရေးခဲ့သည်။ မူလစာသားကို သိမ်းထားသည်။',
   'scratchpad.replacedFailed': 'စာသားကို ဖွင့်၍မရပါ။ ထပ်စမ်းကြည့်ပါ။',
@@ -610,7 +612,7 @@ export default {
   'composer.switchEffort': 'ကြိုးစားမှုအဆင့် ပြောင်း',
   'composer.modelPlaceholder': 'မော်ဒယ်',
   'composer.copyPath': 'လမ်းကြောင်း ကူးယူရန် နှိပ်ပါ',
-  'composer.focusShortcut': 'အာရုံစိုက်ရန် Shift + i',
+  'composer.focusShortcut': 'အာရုံစိုက်ရန် {key}',
   'composer.cancelRunning': 'အလုပ်လုပ်နေသော တုံ့ပြန်မှု ပယ်ဖျက်',
   'composer.cancelExternalRun':
     'ဤ ဆက်ရှင်သည် pi-web အပြင်ဘက်တွင် လည်ပတ်နေသည် (ဥပမာ တာမီနယ်တွင်)။ ထိုနေရာတွင် ရပ်လိုက်ပါ။',
@@ -868,8 +870,23 @@ export default {
   'settings.notifications': 'အကြောင်းကြားချက်များ',
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
+  'settings.notifyUnsupported': 'ဤဘရောက်ဇာသည် အသိပေးချက်များကို မပြသနိုင်ပါ။',
+  'settings.notifyBlocked': 'ဤဘရောက်ဇာသည် ဤလိပ်စာမှ အသိပေးချက်များကို ပိတ်ဆို့ထားသည်။',
+  'settings.notifyOffTitle': 'စက်ပစ္စည်းအားလုံးတွင် အသိပေးချက်များကို ပိတ်မလား။',
+  'settings.notifyOffMessage':
+    'သင်၏ စက်ပစ္စည်းအားလုံးသည် ဤဆက်တင်ကို မျှဝေသုံးစွဲသည်။ ပြန်ဖွင့်ရန် အသိပေးချက်များကို ခွင့်ပြုသော ဘရောက်ဇာကို အသုံးပြုပါ။',
+  'settings.notifyOffConfirm': 'ပိတ်ရန်',
   'settings.notifyAllMachines':
     'သင့်စက်အားလုံးအတွက် အကျုံးဝင်သည်။ အခြားစက်များမှ အသိပေးချက်များတွင် စက်အမည်ကို ဖော်ပြထားသည်။',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'အက်ပ်အဖြစ် ထည့်သွင်းရန်',
+  'settings.installAppHint': 'ဘရောက်ဇာ၏ ဘားများ မပါဘဲ ကိုယ်ပိုင် အိုင်ကွန်နှင့် ဝင်းဒိုး ရှိသည်။',
+  'settings.installAppButton': 'ထည့်သွင်းရန်',
+  'settings.installAppShareMenu':
+    'Share ကို နှိပ်ပြီး “Add to Home Screen” ကို ရွေးပါ။ iPhone သို့မဟုတ် iPad တွင် အသိပေးချက်များသည် အက်ပ်ထဲတွင်သာ အလုပ်လုပ်သည်၊ ထိုနေရာတွင် ဖွင့်ပါ။',
+  'settings.installAppFileMenu':
+    'Safari တွင် File မီနူးကို ဖွင့်ပြီး “Add to Dock” ကို ရွေးပါ (macOS 14 သို့မဟုတ် ပိုသစ်သော ဗားရှင်း)။',
   'settings.doneSound': 'ပြီးဆုံး အသံ',
   'settings.doneSoundHint': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ ဖွင့်သော အသံ။',
 
@@ -1017,6 +1034,30 @@ export default {
   'shortcuts.noteOutsideInput': 'ထည့်သွင်းမှု အပြင်',
   'shortcuts.noteInsideInput': 'ထည့်သွင်းမှု အတွင်း',
   'shortcuts.noteInSearch': 'ဆက်ရှင် ရှာဖွေမှုတွင်',
+  'shortcuts.openSettings': 'ဆက်တင်များ ဖွင့်',
+  'shortcuts.catToggles': 'ပြခြင်းနှင့် ဖျောက်ခြင်း',
+  'shortcuts.toggleActivity': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့် သို့မဟုတ် ပိတ်',
+  'shortcuts.toggleThinking': 'စဉ်းစားမှု ပြ သို့မဟုတ် ဖျောက်',
+  'shortcuts.toggleTools': 'တူးလ် ခေါ်ဆိုမှုများ ပြ သို့မဟုတ် ဖျောက်',
+  'shortcuts.toggleToolOutputs': 'တူးလ် ရလဒ် ဖြန့် သို့မဟုတ် ခေါက်',
+  'shortcuts.settingsHint':
+    'ဖြတ်လမ်းခလုတ်တစ်ခုကို ရွေးပြီး ကီးဘုတ်ပေါ်တွင် ခလုတ်အသစ်များကို နှိပ်ပါ။ Escape နှိပ်လျှင် ပယ်ဖျက်သည်။',
+  'shortcuts.loadFailed':
+    'သင့်ဖြတ်လမ်းများကို ဖွင့်ယူ၍ မရပါ၊ ထို့ကြောင့် ယခု ပြောင်းလဲ၍ မရနိုင်ပါ။',
+  'shortcuts.pressKeys': 'ခလုတ်များ နှိပ်ပါ…',
+  'shortcuts.change': '{action}: {keys}။ ဖြတ်လမ်းခလုတ် ပြောင်း',
+  'shortcuts.reset': '{action}: {keys} သို့ ပြန်သတ်မှတ်',
+  'shortcuts.resetTo': '{keys} သို့ ပြန်သတ်မှတ်',
+  'shortcuts.resetAll': 'ဖြတ်လမ်းခလုတ်အားလုံး ပြန်သတ်မှတ်',
+  'shortcuts.resetAllTitle': 'ဖြတ်လမ်းခလုတ်အားလုံး ပြန်သတ်မှတ်မလား?',
+  'shortcuts.resetAllMessage': 'သင်ပြောင်းထားသော ဖြတ်လမ်းခလုတ်တိုင်း မူလအတိုင်း ပြန်ဖြစ်သွားပါမည်။',
+  'shortcuts.taken': '{keys} ကို “{action}” အတွက် အသုံးပြုထားပြီးဖြစ်သည်။',
+  'shortcuts.reserved': '{keys} ကို အခြားအရာအတွက် လိုအပ်သည်။ အခြားခလုတ်များ ရွေးပါ။',
+  'shortcuts.needsCommand': '{key} ကို ဖိထားပြီး စာလုံး၊ ဂဏန်း သို့မဟုတ် သင်္ကေတတစ်ခု နှိပ်ပါ။',
+  'shortcuts.needsSingleKey':
+    'Ctrl, ⌘ သို့မဟုတ် Alt မပါဘဲ စာလုံး၊ ဂဏန်း သို့မဟုတ် သင်္ကေတတစ်ခု နှိပ်ပါ။',
+  'shortcuts.browserKeys':
+    'အချို့ဘရောက်ဇာများသည် {example} ကဲ့သို့သော ခလုတ်များကို ၎င်းတို့အတွက် သီးသန့်ထားသည်။ ဖြတ်လမ်းခလုတ်တစ်ခု အလုပ်မလုပ်ပါက အခြားခလုတ်များ ရွေးပါ။',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR ဖန်တီး',
@@ -1162,7 +1203,7 @@ export default {
   'signIn.email.byInvitation':
     'လောလောဆယ်တွင် အကောင့်အသစ်များကို ဖိတ်ကြားချက်ဖြင့်သာ ဖွင့်နိုင်ပါသည်။',
   'signIn.email.note':
-    'သင့်ဆက်ရှင်များသည် သင့်ကွန်ပျူတာများတွင်သာ ရှိနေပါသည်။ သင်မြင်ရသည့်အရာများသည် ဤဆိုက်ကို ဖြတ်သန်းသွားပြီး ဆိုက်က ဖတ်နိုင်သော်လည်း သိမ်းဆည်းမထားပါ။',
+    'သင့်ဆက်ရှင်များသည် သင့်ကွန်ပျူတာများပေါ်တွင်သာ ရှိနေပါသည်။ သင်မြင်ရသမျှသည် ဤဆိုက်ကို ဖြတ်သန်းသွားသော်လည်း မည်သည့်ဆက်ရှင်ကိုမျှ ကျွန်ုပ်တို့ မသိမ်းဆည်းပါ။',
   'signIn.email.privacy': 'ကိုယ်ရေးလုံခြုံမှု အသေးစိတ်',
   'signIn.email.failed': 'မအောင်မြင်ပါ။ ထပ်စမ်းကြည့်ပါ။',
   'signIn.email.offline': 'ချိတ်ဆက်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။',
@@ -1183,6 +1224,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'အကောင့်ဖွင့်ခြင်းကို မစတင်ရသေးပါ။',
   'signIn.code.error.too_many_accounts':
     'ယနေ့ ဤကွန်ရက်မှ အကောင့်အသစ် များလွန်းနေသည်။ မနက်ဖြန် ထပ်စမ်းကြည့်ပါ။',
+  'signIn.code.error.no_more_accounts':
+    'သင့်ကုဒ် မှန်ကန်ပါသည်။ သို့သော် ယနေ့အတွက် အကောင့်အသစ်များ ထပ်မံဖန်တီး၍ မရတော့ပါ။ မနက်ဖြန် ထပ်စမ်းကြည့်ပါ။',
   'signIn.code.error.sign_up_failed':
     'ဤအကောင့်ဖွင့်ခြင်းကို အပြီးသတ်၍ မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။',
   'signIn.second.title': 'ကုဒ် နောက်တစ်ခု',
@@ -1389,6 +1432,9 @@ export default {
   'service.emptyTitle': 'စက် မရှိသေးပါ',
   'service.empty':
     'စက်တစ်လုံး ထည့်ပါ။ ထိုစက်တွင် command တစ်ခု run လိုက်ရုံဖြင့် ဤနေရာတွင် ပေါ်လာပါမည်။',
+  'service.machineNeeded':
+    'ဤဆက်တင်များနှင့် အချိန်ဇယားများသည် စက်တစ်လုံးနှင့် သက်ဆိုင်သည်။ စက်တစ်လုံးကို အရင်ထည့်ပါ။',
+  'service.chooseMachine': 'စက်တစ်လုံးကို ရွေးပါ။',
   'service.runThis': 'ဤ command ကို စက်တွင် run ပါ',
   'service.runThisHint':
     'ထိုစက်ရှိ terminal တွင် သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',

@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
   'session.activityView': 'ກິດຈະກຳ',
-  'session.activityViewTitle': 'ເປີດ ຫຼື ປິດມຸມມອງກິດຈະກຳ (A)',
-  'session.activityViewHelp': 'A ເປີດ/ປິດມຸມມອງກິດຈະກຳ',
+  'session.activityViewTitle': 'ເປີດ ຫຼື ປິດມຸມມອງກິດຈະກຳ ({key})',
+  'session.activityViewHelp': '{key} ເປີດ/ປິດມຸມມອງກິດຈະກຳ',
   'session.loading': 'ກຳລັງໂຫຼດເຊດຊັນ…',
   'session.notFound': 'ບໍ່ພົບເຊດຊັນ',
   'session.loadFailed': 'ໂຫຼດເຊດຊັນບໍ່ສຳເລັດ',
@@ -453,6 +453,8 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.edit': 'ແກ້ໄຂ',
+  'scratchpad.preview': 'ເບິ່ງຕົວຢ່າງ',
   'scratchpad.replaced':
     'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
   'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
@@ -591,7 +593,7 @@ export default {
   'composer.switchEffort': 'ສະຫຼັບລະດັບຄວາມພະຍາຍາມ',
   'composer.modelPlaceholder': 'ໂມເດວ',
   'composer.copyPath': 'ຄລິກເພື່ອສຳເນົາ path',
-  'composer.focusShortcut': 'Shift + i ເພື່ອໂຟກັສ',
+  'composer.focusShortcut': '{key} ເພື່ອໂຟກັສ',
   'composer.cancelRunning': 'ຍົກເລີກການຕອບສະໜອງທີ່ກຳລັງເຮັດວຽກ',
   'composer.cancelExternalRun':
     'ເຊດຊັນນີ້ກຳລັງເຮັດວຽກຢູ່ນອກ pi-web (ຕົວຢ່າງເຊັ່ນ ໃນເທີມິນັລ). ໃຫ້ຢຸດມັນຢູ່ບ່ອນນັ້ນ.',
@@ -836,8 +838,23 @@ export default {
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
+  'settings.notifyUnsupported': 'ບຣາວເຊີນີ້ບໍ່ສາມາດສະແດງການແຈ້ງເຕືອນໄດ້.',
+  'settings.notifyBlocked': 'ບຣາວເຊີນີ້ບລັອກການແຈ້ງເຕືອນຈາກທີ່ຢູ່ນີ້.',
+  'settings.notifyOffTitle': 'ປິດການແຈ້ງເຕືອນໃນທຸກອຸປະກອນບໍ?',
+  'settings.notifyOffMessage':
+    'ທຸກອຸປະກອນຂອງທ່ານໃຊ້ການຕັ້ງຄ່ານີ້ຮ່ວມກັນ. ເພື່ອເປີດມັນຄືນ, ໃຫ້ໃຊ້ບຣາວເຊີທີ່ອະນຸຍາດການແຈ້ງເຕືອນ.',
+  'settings.notifyOffConfirm': 'ປິດ',
   'settings.notifyAllMachines':
     'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ຕິດຕັ້ງເປັນແອັບ',
+  'settings.installAppHint': 'ມີໄອຄອນ ແລະ ໜ້າຕ່າງຂອງຕົນເອງ, ໂດຍບໍ່ມີແຖບຕ່າງໆຂອງບຣາວເຊີ.',
+  'settings.installAppButton': 'ຕິດຕັ້ງ',
+  'settings.installAppShareMenu':
+    'ແຕະ ແບ່ງປັນ, ຈາກນັ້ນແຕະ “ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ” (Add to Home Screen). ໃນ iPhone ຫຼື iPad, ການແຈ້ງເຕືອນໃຊ້ໄດ້ສະເພາະໃນແອັບເທົ່ານັ້ນ: ໃຫ້ເປີດການແຈ້ງເຕືອນຢູ່ໃນແອັບ.',
+  'settings.installAppFileMenu':
+    'ໃນ Safari, ເປີດເມນູ File ແລ້ວເລືອກ “Add to Dock” (macOS 14 ຫຼື ໃໝ່ກວ່າ).',
   'settings.doneSound': 'ສຽງສຳເລັດ',
   'settings.doneSoundHint': 'ສຽງທີ່ຫຼິ້ນເມື່ອການຕອບສະໜອງພ້ອມ.',
 
@@ -984,6 +1001,28 @@ export default {
   'shortcuts.noteOutsideInput': 'ນອກຊ່ອງປ້ອນ',
   'shortcuts.noteInsideInput': 'ໃນຊ່ອງປ້ອນ',
   'shortcuts.noteInSearch': 'ໃນການຄົ້ນຫາເຊດຊັນ',
+  'shortcuts.openSettings': 'ເປີດການຕັ້ງຄ່າ',
+  'shortcuts.catToggles': 'ສະແດງ ແລະ ເຊື່ອງ',
+  'shortcuts.toggleActivity': 'ເປີດ ຫຼື ປິດມຸມມອງກິດຈະກຳ',
+  'shortcuts.toggleThinking': 'ສະແດງ ຫຼື ເຊື່ອງການຄິດ',
+  'shortcuts.toggleTools': 'ສະແດງ ຫຼື ເຊື່ອງການເອີ້ນໃຊ້ເຄື່ອງມື',
+  'shortcuts.toggleToolOutputs': 'ຂະຫຍາຍ ຫຼື ຫຍໍ້ຜົນລັບຂອງເຄື່ອງມື',
+  'shortcuts.settingsHint': 'ເລືອກທາງລັດ, ຈາກນັ້ນກົດປຸ່ມໃໝ່ເທິງແປ້ນພິມ. ກົດ Escape ເພື່ອຍົກເລີກ.',
+  'shortcuts.loadFailed': 'ບໍ່ສາມາດໂຫຼດທາງລັດຂອງທ່ານໄດ້, ດັ່ງນັ້ນຈຶ່ງບໍ່ສາມາດປ່ຽນແປງໄດ້ໃນຕອນນີ້.',
+  'shortcuts.pressKeys': 'ກົດປຸ່ມ…',
+  'shortcuts.change': '{action}: {keys}. ປ່ຽນທາງລັດ',
+  'shortcuts.reset': '{action}: ຣີເຊັດເປັນ {keys}',
+  'shortcuts.resetTo': 'ຣີເຊັດເປັນ {keys}',
+  'shortcuts.resetAll': 'ຣີເຊັດທາງລັດທັງໝົດ',
+  'shortcuts.resetAllTitle': 'ຣີເຊັດທາງລັດທັງໝົດບໍ?',
+  'shortcuts.resetAllMessage': 'ທຸກທາງລັດທີ່ທ່ານໄດ້ປ່ຽນຈະກັບໄປເປັນຄ່າເລີ່ມຕົ້ນ.',
+  'shortcuts.taken': '{keys} ຖືກໃຊ້ສຳລັບ “{action}” ຢູ່ແລ້ວ.',
+  'shortcuts.reserved': '{keys} ຈຳເປັນຕ້ອງໃຊ້ສຳລັບຢ່າງອື່ນ. ກະລຸນາເລືອກປຸ່ມອື່ນ.',
+  'shortcuts.needsCommand': 'ກົດ {key} ຄ້າງໄວ້ ແລ້ວກົດຕົວອັກສອນ, ຕົວເລກ ຫຼື ເຄື່ອງໝາຍ.',
+  'shortcuts.needsSingleKey':
+    'ກົດຕົວອັກສອນ, ຕົວເລກ ຫຼື ເຄື່ອງໝາຍໜຶ່ງຕົວ ໂດຍບໍ່ກົດ Ctrl, ⌘ ຫຼື Alt.',
+  'shortcuts.browserKeys':
+    'ບາງບຣາວເຊີສະຫງວນປຸ່ມເຊັ່ນ {example} ໄວ້ໃຊ້ເອງ. ຖ້າທາງລັດບໍ່ເຮັດວຽກ, ໃຫ້ເລືອກປຸ່ມອື່ນ.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'ສ້າງ PR',
@@ -1124,7 +1163,7 @@ export default {
   'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
   'signIn.email.byInvitation': 'ຕອນນີ້ການສ້າງບັນຊີໃໝ່ຕ້ອງໄດ້ຮັບຄຳເຊີນເທົ່ານັ້ນ.',
   'signIn.email.note':
-    'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
+    'ເຊສຊັນຂອງທ່ານຈະຢູ່ໃນຄອມພິວເຕີຂອງທ່ານສະເໝີ. ສິ່ງທີ່ທ່ານເຫັນຈະຖືກສົ່ງຜ່ານເວັບໄຊນີ້, ແຕ່ພວກເຮົາບໍ່ເກັບເຊສຊັນໃດໆໄວ້.',
   'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',
   'signIn.email.failed': 'ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
   'signIn.email.offline': 'ບໍ່ສາມາດເຊື່ອມຕໍ່ໄດ້. ກະລຸນາລອງໃໝ່.',
@@ -1145,6 +1184,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'ຍັງບໍ່ທັນເປີດໃຫ້ລົງທະບຽນ.',
   'signIn.code.error.too_many_accounts':
     'ມື້ນີ້ມີບັນຊີໃໝ່ຈາກເຄືອຂ່າຍນີ້ຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.code.error.no_more_accounts':
+    'ລະຫັດຂອງທ່ານຖືກຕ້ອງ, ແຕ່ມື້ນີ້ບໍ່ສາມາດສ້າງບັນຊີໃໝ່ເພີ່ມໄດ້ອີກແລ້ວ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
   'signIn.code.error.sign_up_failed': 'ບໍ່ສາມາດລົງທະບຽນໃຫ້ສຳເລັດໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.',
   'signIn.second.title': 'ຕ້ອງໃຊ້ອີກໜຶ່ງລະຫັດ',
   'signIn.second.lead':
@@ -1343,6 +1384,9 @@ export default {
     'ຜູ້ທີ່ສາມາດໃຊ້ບັນຊີຂອງທ່ານຢູ່ນີ້ ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຫຼົ່ານີ້ໄດ້. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້ ເຊິ່ງບໍ່ເກັບຂໍ້ມູນໃດໆໄວ້ເລີຍ.',
   'service.emptyTitle': 'ຍັງບໍ່ມີເຄື່ອງ',
   'service.empty': 'ເພີ່ມເຄື່ອງໜຶ່ງ: ທ່ານພຽງແຕ່ສັ່ງຄຳສັ່ງດຽວໃນເຄື່ອງນັ້ນ ແລ້ວມັນຈະປາກົດຢູ່ນີ້.',
+  'service.machineNeeded':
+    'ການຕັ້ງຄ່າ ແລະ ກຳນົດເວລາເຫຼົ່ານີ້ເປັນຂອງເຄື່ອງໃດໜຶ່ງ. ໃຫ້ເພີ່ມເຄື່ອງກ່ອນ.',
+  'service.chooseMachine': 'ເລືອກເຄື່ອງ.',
   'service.runThis': 'ສັ່ງຄຳສັ່ງນີ້ໃນເຄື່ອງ',
   'service.runThisHint':
     'ໃນເທີມິນັນຂອງເຄື່ອງນັ້ນ ດ້ວຍຜູ້ໃຊ້ປົກກະຕິຂອງທ່ານ. ລະຫັດໃຊ້ໄດ້ຄັ້ງດຽວ ພາຍໃນ 10 ນາທີ.',

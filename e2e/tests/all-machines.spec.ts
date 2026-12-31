@@ -263,7 +263,10 @@ test.describe("all machines", () => {
       await chooseFromRowMenu(project(page, machine), "New");
       await expect.poll(() => Object.keys(sessionFiles(machines[on])).length).toBe(2);
       const newFile = Object.keys(sessionFiles(machines[on])).find((file) => !(file in onBefore))!;
-      expect(JSON.parse(sessionFiles(machines[on])[newFile].split("\n")[0]).cwd).toBe(cwd);
+      const firstLine = () => sessionFiles(machines[on])[newFile].split("\n")[0];
+      // The file is there a moment before its first line.
+      await expect.poll(firstLine).toMatch(/\}$/);
+      expect(JSON.parse(firstLine()).cwd).toBe(cwd);
       const newId = newFile.split("/").at(-1)!;
       await expect
         .poll(() => {

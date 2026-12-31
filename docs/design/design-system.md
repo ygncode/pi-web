@@ -118,7 +118,7 @@ Settings and the agent go through `GET/POST /api/themes`; all three end up as th
 
 Before the page arrives, the browser paints the window of the installed app and its title bar. Both take a literal color, which `ui.ThemeBackground()` reads from the theme's `--body-bg`. It understands colors and `var(--other)`. A theme that computes its background (`color-mix()`) counts as Dark there; the page itself corrects the title bar as soon as its stylesheets are loaded.
 
-- **`theme-color` tag:** in the first HTML, for every theme. While the start logo covers the page it is `--body-bg`, afterwards the color of the top bar.
+- **`theme-color` tag:** in the first HTML, for every theme. While the start logo covers the page it is `--body-bg`, afterwards the color of the top bar. In the app with its own title bar (`window-controls-overlay`) that is `--chrome-bg`, which the browser computes for themes that are not built in.
 - **Manifest:** `background_color` and `theme_color` follow the theme only for whoever is signed in. Everyone else gets the neutral `#0e0e13`, so the public route does not tell the theme. The page links it with `crossorigin="use-credentials"`, or the browser would leave the cookie out.
 - **After a theme change** Chrome and its relatives still open one window in the old color: they compare the manifest while the app is open and use the new one at the next start. Chrome on Android can take days. iOS does not reliably use these colors.
 

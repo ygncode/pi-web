@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { lowDensityInWebKit } from "../lib/density";
-import { collapseScratchpad, expect, test } from "../lib/test";
+import { collapseScratchpad, editNotes, expect, test } from "../lib/test";
 import {
   addRemote,
   api,
@@ -88,7 +88,7 @@ test.describe("notes while moving between sessions of one project", () => {
   }
 
   async function type(page: Page, text: string) {
-    await textarea(page).focus();
+    await editNotes(page);
     await page.keyboard.press("ControlOrMeta+End");
     await page.keyboard.insertText(text);
   }

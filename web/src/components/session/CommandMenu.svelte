@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import CommandPalette from '../shared/CommandPalette.svelte';
   import { t } from '../../shared/i18n.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import {
     icon,
     AppWindow,
@@ -65,12 +66,22 @@
   // Primary actions shared by the desktop popover and mobile panel. kbd hints
   // render on desktop only.
   const primaryItems = [
-    { action: 'list-sessions', icon: Search, label: 'menu.searchSessions', kbd: '⌘K' },
+    {
+      action: 'list-sessions',
+      icon: Search,
+      label: 'menu.searchSessions',
+      shortcut: 'open-palette',
+    },
     { action: 'rename', icon: Pencil, label: 'menu.rename' },
     { action: 'fork', icon: GitFork, label: 'menu.fork' },
     { action: 'clone', icon: Copy, label: 'menu.clone' },
     { action: 'terminal', icon: Terminal, label: 'menu.resumeTerminal' },
-    { action: 'open-terminal', icon: SquareTerminal, label: 'terminal.title', kbd: '⌃`' },
+    {
+      action: 'open-terminal',
+      icon: SquareTerminal,
+      label: 'terminal.title',
+      shortcut: 'toggle-terminal',
+    },
     { action: 'open-preview', icon: AppWindow, label: 'previews.title' },
     { action: 'outline', icon: ListTree, label: 'session.outlineTab' },
     { action: 'diff', icon: FileDiff, label: 'menu.diff' },
@@ -96,7 +107,7 @@
       action: 'shortcuts',
       icon: Keyboard,
       label: 'shortcuts.title',
-      kbd: '⌘/',
+      shortcut: 'open-shortcuts-help',
       desktopOnly: true,
     },
     {
@@ -111,7 +122,7 @@
       href: pageUrl('/settings', machineId),
       icon: Settings,
       label: 'common.settings',
-      kbd: '⌘,',
+      shortcut: 'open-settings',
     },
     { kind: 'version', action: 'version', icon: Tag, label: 'common.version' },
   ];
@@ -339,7 +350,8 @@
   <div class={sectionClass}>
     {#each primaryItems.filter(isAvailable) as item (item.action)}
       <button class={itemClass} type="button" data-action={item.action}
-        >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</button
+        >{@render label(item)}{#if desktop && item.shortcut}<kbd>{shortcutLabel(item.shortcut)}</kbd
+          >{/if}</button
       >
     {/each}
   </div>
@@ -357,7 +369,9 @@
             closeMenu();
             handleNavClick(event, item.href, item.hasBackButton ? { state: backState() } : {});
           }}
-          >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</a
+          >{@render label(item)}{#if desktop && item.shortcut}<kbd
+              >{shortcutLabel(item.shortcut)}</kbd
+            >{/if}</a
         >
       {:else if item.kind === 'version'}
         <button
@@ -370,7 +384,9 @@
         >
       {:else}
         <button class={itemClass} type="button" data-action={item.action}
-          >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</button
+          >{@render label(item)}{#if desktop && item.shortcut}<kbd
+              >{shortcutLabel(item.shortcut)}</kbd
+            >{/if}</button
         >
       {/if}
     {/each}

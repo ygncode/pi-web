@@ -95,6 +95,8 @@ var settingDefaults = map[string]string{
 	settingTerminalEnabled:           "true",
 	settingProjectFilesEdit:          "true",
 	"pi-web:v1:touch-focus:enabled":  "false",
+	// JSON of the changed keyboard shortcuts (web/src/shared/keybindings.js).
+	"pi-web:v1:shortcuts": "",
 	// Seasonal greetings (web/src/shared/seasonal-greeting.js): "seen" holds the
 	// id of the last greeting shown, so it is shown once and not per browser.
 	"pi-web:v1:greetings:enabled": "true",

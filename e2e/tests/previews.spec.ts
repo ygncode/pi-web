@@ -292,6 +292,33 @@ test.describe("previews of running apps", () => {
     await expect(page).toHaveURL(`${server.baseURL}/settings`);
   });
 
+  test("is at least 480 px wide, and the project list hides only when it has to", async ({ page }) => {
+    await collapseScratchpad(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });
+    await api(server, TOKEN, "/api/previews", { body: { action: "open", appPort } });
+    await page.goto(`${server.baseURL}/session?id=${SESSION}`);
+    await page.locator("#toggle-right-sidebar-btn").click();
+    await page.locator('#right-sidebar [data-pane="preview"]').click();
+    const list = page.locator("#sidebar");
+    const width = async (selector: string) => (await page.locator(selector).boundingBox())!.width;
+    for (const [window, listShown] of [
+      [1280, true],
+      [1200, true],
+      [1092, true],
+      [1080, false],
+      [920, false],
+      [901, false],
+    ] as const) {
+      await page.setViewportSize({ width: window, height: 800 });
+      await expect(list).toBeVisible({ visible: listShown });
+      await expect.poll(() => width("#right-sidebar"), `${window}`).toBeGreaterThanOrEqual(480);
+      expect(await width("#content-container"), `${window}`).toBeGreaterThanOrEqual(320);
+      const box = (await page.locator("#right-sidebar").boundingBox())!;
+      expect(box.x + box.width, `${window}`).toBeLessThanOrEqual(window);
+    }
+  });
+
   test("shares the right side with Files", async ({ page }) => {
     await collapseScratchpad(page);
     await api(server, TOKEN, "/api/previews", { body: { action: "switch", on: true } });

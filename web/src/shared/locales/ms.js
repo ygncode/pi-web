@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
-  'session.activityViewTitle': 'Hidupkan atau matikan paparan aktiviti (A)',
-  'session.activityViewHelp': 'A paparan aktiviti hidup/mati',
+  'session.activityViewTitle': 'Hidupkan atau matikan paparan aktiviti ({key})',
+  'session.activityViewHelp': '{key} hidupkan/matikan paparan aktiviti',
   'session.loading': 'Memuatkan sesi…',
   'session.notFound': 'Sesi tidak ditemui',
   'session.loadFailed': 'Gagal memuatkan sesi',
@@ -465,6 +465,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis nota peringkat projek, papan conteng, tugasan...',
   'sidebar.resizeScratchpad': 'Ubah saiz bar papan conteng',
+  'scratchpad.edit': 'Sunting',
+  'scratchpad.preview': 'Pratonton',
   'scratchpad.replaced':
     'Halaman pi-web versi lama atau pi-web-ctl telah menulis ganti teks dalam nota ini. Teks tersebut telah disimpan.',
   'scratchpad.replacedFailed': 'Teks tidak dapat dimuatkan. Cuba lagi.',
@@ -604,7 +606,7 @@ export default {
   'composer.switchEffort': 'Tukar tahap usaha',
   'composer.modelPlaceholder': 'Model',
   'composer.copyPath': 'Klik untuk salin laluan',
-  'composer.focusShortcut': 'Shift + i untuk fokus',
+  'composer.focusShortcut': '{key} untuk fokus',
   'composer.cancelRunning': 'Batalkan respons yang berjalan',
   'composer.cancelExternalRun':
     'Sesi ini sedang berjalan di luar pi-web (contohnya dalam terminal). Hentikannya di sana.',
@@ -858,8 +860,23 @@ export default {
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
+  'settings.notifyUnsupported': 'Pelayar ini tidak dapat memaparkan pemberitahuan.',
+  'settings.notifyBlocked': 'Pelayar ini menyekat pemberitahuan daripada alamat ini.',
+  'settings.notifyOffTitle': 'Matikan pemberitahuan pada semua peranti?',
+  'settings.notifyOffMessage':
+    'Semua peranti anda berkongsi tetapan ini. Untuk menghidupkannya semula, gunakan pelayar yang membenarkan pemberitahuan.',
+  'settings.notifyOffConfirm': 'Matikan',
   'settings.notifyAllMachines':
     'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Pasang sebagai aplikasi',
+  'settings.installAppHint': 'Ikon dan tetingkapnya sendiri, tanpa bar pelayar.',
+  'settings.installAppButton': 'Pasang',
+  'settings.installAppShareMenu':
+    'Ketik Kongsi, kemudian “Tambah ke Skrin Utama”. Pada iPhone atau iPad, pemberitahuan hanya berfungsi dalam aplikasi: hidupkannya di sana.',
+  'settings.installAppFileMenu':
+    'Dalam Safari, buka menu Fail dan pilih “Tambah ke Dock” (macOS 14 atau lebih baharu).',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 
@@ -1007,6 +1024,29 @@ export default {
   'shortcuts.noteOutsideInput': 'Di luar input',
   'shortcuts.noteInsideInput': 'Di dalam input',
   'shortcuts.noteInSearch': 'Dalam carian sesi',
+  'shortcuts.openSettings': 'Buka tetapan',
+  'shortcuts.catToggles': 'Tunjuk dan sembunyi',
+  'shortcuts.toggleActivity': 'Hidupkan atau matikan paparan aktiviti',
+  'shortcuts.toggleThinking': 'Tunjukkan atau sembunyikan pemikiran',
+  'shortcuts.toggleTools': 'Tunjukkan atau sembunyikan panggilan alat',
+  'shortcuts.toggleToolOutputs': 'Kembangkan atau runtuhkan output alat',
+  'shortcuts.settingsHint':
+    'Pilih pintasan, kemudian tekan kekunci baharu pada papan kekunci. Escape membatalkan.',
+  'shortcuts.loadFailed':
+    'Pintasan anda tidak dapat dimuatkan, jadi ia tidak boleh diubah sekarang.',
+  'shortcuts.pressKeys': 'Tekan kekunci…',
+  'shortcuts.change': '{action}: {keys}. Tukar pintasan',
+  'shortcuts.reset': '{action}: tetapkan semula kepada {keys}',
+  'shortcuts.resetTo': 'Tetapkan semula kepada {keys}',
+  'shortcuts.resetAll': 'Tetapkan semula semua pintasan',
+  'shortcuts.resetAllTitle': 'Tetapkan semula semua pintasan?',
+  'shortcuts.resetAllMessage': 'Setiap pintasan yang anda ubah akan kembali kepada lalainya.',
+  'shortcuts.taken': '{keys} sudah digunakan untuk “{action}”.',
+  'shortcuts.reserved': '{keys} diperlukan untuk perkara lain. Pilih kekunci lain.',
+  'shortcuts.needsCommand': 'Tahan {key} dan tekan satu huruf, nombor atau simbol.',
+  'shortcuts.needsSingleKey': 'Tekan satu huruf, nombor atau simbol, tanpa Ctrl, ⌘ atau Alt.',
+  'shortcuts.browserKeys':
+    'Sesetengah pelayar menyimpan kekunci seperti {example} untuk kegunaannya sendiri. Jika pintasan tidak berfungsi, pilih kekunci lain.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Cipta PR',
@@ -1150,7 +1190,7 @@ export default {
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan mencipta akaun anda.',
   'signIn.email.byInvitation': 'Buat masa ini, akaun baharu hanya melalui jemputan.',
   'signIn.email.note':
-    'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, yang boleh membacanya tetapi tidak menyimpannya.',
+    'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, tetapi kami tidak menyimpan sebarang sesi.',
   'signIn.email.privacy': 'Butiran privasi',
   'signIn.email.failed': 'Tidak berjaya. Cuba lagi.',
   'signIn.email.offline': 'Tidak dapat menyambung. Cuba lagi.',
@@ -1171,6 +1211,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
   'signIn.code.error.too_many_accounts':
     'Terlalu banyak akaun baharu daripada rangkaian ini hari ini. Cuba lagi esok.',
+  'signIn.code.error.no_more_accounts':
+    'Kod anda betul, tetapi tiada lagi akaun baharu boleh dicipta hari ini. Cuba lagi esok.',
   'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Cuba lagi nanti.',
   'signIn.second.title': 'Satu kod lagi',
   'signIn.second.lead':
@@ -1374,6 +1416,8 @@ export default {
     'Sesiapa yang boleh menggunakan akaun anda di sini boleh menjalankan perintah pada komputer-komputer ini. Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa daripadanya.',
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty': 'Tambah satu: anda jalankan satu perintah padanya, dan ia akan muncul di sini.',
+  'service.machineNeeded': 'Tetapan dan jadual ini milik sesebuah mesin. Tambah satu mesin dahulu.',
+  'service.chooseMachine': 'Pilih mesin.',
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',

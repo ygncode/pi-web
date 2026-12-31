@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -42,6 +43,12 @@ func readablePushes(t *testing.T) (*PushManager, <-chan map[string]string) {
 		payload, err := decryptPush(key, secret, body)
 		if err != nil {
 			t.Errorf("push: %v", err)
+		}
+		if got := r.Header.Get("TTL"); got != "14400" {
+			t.Errorf("TTL = %q, want 4 hours", got)
+		}
+		if _, err := strconv.ParseInt(payload["endedAt"], 10, 64); err != nil {
+			t.Errorf("endedAt: %v", err)
 		}
 		w.WriteHeader(http.StatusCreated)
 		received <- payload
@@ -94,11 +101,24 @@ func expectPush(t *testing.T, pushes <-chan map[string]string, want map[string]s
 	t.Helper()
 	select {
 	case got := <-pushes:
+		delete(got, "endedAt")
 		if !maps.Equal(got, want) {
 			t.Fatalf("push = %v, want %v", got, want)
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatalf("no push, want %v", want)
+	}
+}
+
+func TestAPushSaysWhenTheRunEnded(t *testing.T) {
+	push, pushes := readablePushes(t)
+	push.NotifyDone("a.jsonl")
+	push.NotifyMachineDone(machines.Machine{ID: "pirc"}, runEnd{SessionID: "b.jsonl", AgeMs: 180_000})
+	for _, want := range []time.Duration{0, 3 * time.Minute} {
+		endedAt, _ := strconv.ParseInt((<-pushes)["endedAt"], 10, 64)
+		if age := time.Since(time.UnixMilli(endedAt)); age < want || age > want+10*time.Second {
+			t.Errorf("ended %v ago, want %v", age, want)
+		}
 	}
 }
 
@@ -502,9 +522,14 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 func TestATitleRightAfterAnAnswerDoesNotHideItsEnd(t *testing.T) {
 	for name, hasTitleBefore := range map[string]bool{"first title": false, "a later title": true} {
 		t.Run(name, func(t *testing.T) {
-			s, _ := startPiWeb(t, "", nil)
-			s.disableBackgroundJobs = false // only now, so that no watcher runs
-			path := writeSessionFile(t, s.sessionsDir, "test-project", "session.jsonl")
+			// The clock stands still, so that a slow computer does not pass
+			// recentSessionActivityWindow.
+			started := time.Now()
+			s, _ := startPiWeb(t, "", nil, func(d *Deps) { d.Now = func() time.Time { return started } })
+			s.disableBackgroundJobs = false
+			// Not in the folder of the sessions: the watcher there would look at the file
+			// too, and on a slow computer between the steps below.
+			path := writeSessionFile(t, t.TempDir(), "test-project", "session.jsonl")
 			title := func(name string) os.FileInfo {
 				t.Helper()
 				if err := sessions.AutoTitleSession(path, name, time.Now); err != nil {
@@ -540,6 +565,9 @@ func TestATitleRightAfterAnAnswerDoesNotHideItsEnd(t *testing.T) {
 			s.recomputeAndBroadcastStatus("session.jsonl")
 			s.recordModTime("session.jsonl", titled.ModTime(), titled.Size())
 			s.recomputeAndBroadcastStatus("session.jsonl")
+			// The status sweeper can be the one that sees the end, and would tell it too late
+			// for a server that stops.
+			eventually(t, "the end", func() bool { ends, _ := s.runEnds.after(0); return len(ends) > 0 })
 			s.Shutdown()
 			if ends, _ := s.runEnds.after(0); len(ends) != 1 {
 				t.Fatalf("ends = %+v, want one", ends)

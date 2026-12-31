@@ -232,6 +232,8 @@ hub. A service worker from before this existed therefore opens the app and not a
 machine's session with the same id. If the machine is offline when the notification is
 tapped, the page says so and opens the session once it is back.
 
+`endedAt` is when the run ended, by the hub's clock in milliseconds, for a push that comes late.
+
 **On screen.** A device shows no notification for the session its user is looking at, on that
 machine: see [Done sound and notification](frontend.md#done-sound-and-notification).
 
@@ -320,7 +322,7 @@ prefetches that session; on another machine only once the pointer rests or press
 
 While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
 sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
-its draft survives. The Settings and Schedules pages are hidden in the same way. The page
+its draft survives, and the chat box or the terminal gets the focus back. The Settings and Schedules pages are hidden in the same way. The page
 asks again every 5 seconds. When the merged stream reports the machine online during a
 check, it asks again: the first answer may be from before, so it can neither bring the
 notice back nor take it away.
@@ -380,6 +382,7 @@ place of an older change of the same page, so it never undoes what another page,
 `pi-web-ctl` saved meanwhile. An older pi-web refuses it.
 
 - Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
+- On the piremotecontrol website, `/settings` and `/schedules` without a machine in the address belong to no machine, and nothing machine-owned may be asked of or saved on the website itself. Settings takes the only machine, or shows none until the user has chosen one; that choice never moves by itself when machines are added or removed. Without any machine, `MachineNeeded.svelte` leads to adding one. Schedules lists the machines, and its editor asks for one when there are several.
 - `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.
 - With one machine there is no chooser, group heading or machine label.
 - API helpers for these sections take `machineId`.

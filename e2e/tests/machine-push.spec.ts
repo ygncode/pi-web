@@ -172,11 +172,11 @@ test.describe("notifications from several machines", () => {
     await startRun(hub, HUB_TOKEN, id, "on the hub");
     await expect
       .poll(() => push.received)
-      .toEqual([
+      .toMatchObject([
         { type: "session-done", sessionId: id, title: "pi session", body: "Response ready" },
       ]);
     releaseRun(id);
-    await expect.poll(() => push.received.slice(1)).toEqual([ready]);
+    await expect.poll(() => push.received.slice(1)).toMatchObject([ready]);
 
     await stopServerAndWait(remote);
     await signIn(page, hub);
@@ -192,6 +192,6 @@ test.describe("notifications from several machines", () => {
 
     // The restart itself is no reason for a notification; the next run is.
     await startRun(machines!.remote, REMOTE_TOKEN, id, "after the restart");
-    await expect.poll(() => push.received.slice(2)).toEqual([ready]);
+    await expect.poll(() => push.received.slice(2)).toMatchObject([ready]);
   });
 });

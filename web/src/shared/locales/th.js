@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
   'session.activityView': 'กิจกรรม',
-  'session.activityViewTitle': 'เปิดหรือปิดมุมมองกิจกรรม (A)',
-  'session.activityViewHelp': 'A เปิด/ปิดมุมมองกิจกรรม',
+  'session.activityViewTitle': 'เปิดหรือปิดมุมมองกิจกรรม ({key})',
+  'session.activityViewHelp': '{key} เปิด/ปิดมุมมองกิจกรรม',
   'session.loading': 'กำลังโหลดเซสชัน…',
   'session.notFound': 'ไม่พบเซสชัน',
   'session.loadFailed': 'โหลดเซสชันไม่สำเร็จ',
@@ -454,6 +454,8 @@ export default {
   'sidebar.hidePanel': 'ซ่อนแผง',
   'sidebar.scratchpadPlaceholder': 'เขียนบันทึกระดับโปรเจกต์ สมุดทด งาน...',
   'sidebar.resizeScratchpad': 'ปรับขนาดแถบสมุดทด',
+  'scratchpad.edit': 'แก้ไข',
+  'scratchpad.preview': 'ดูตัวอย่าง',
   'scratchpad.replaced':
     'หน้า pi-web หรือ pi-web-ctl เวอร์ชันเก่าได้เขียนทับข้อความในบันทึกนี้ ข้อความเดิมถูกเก็บไว้แล้ว',
   'scratchpad.replacedFailed': 'โหลดข้อความไม่สำเร็จ ลองอีกครั้ง',
@@ -592,7 +594,7 @@ export default {
   'composer.switchEffort': 'สลับระดับความพยายาม',
   'composer.modelPlaceholder': 'โมเดล',
   'composer.copyPath': 'คลิกเพื่อคัดลอกพาธ',
-  'composer.focusShortcut': 'Shift + i เพื่อโฟกัส',
+  'composer.focusShortcut': '{key} เพื่อโฟกัส',
   'composer.cancelRunning': 'ยกเลิกการตอบที่กำลังทำงาน',
   'composer.cancelExternalRun':
     'เซสชันนี้กำลังทำงานอยู่นอก pi-web (เช่น ในเทอร์มินัล) ให้หยุดจากที่นั่น',
@@ -835,8 +837,23 @@ export default {
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
+  'settings.notifyUnsupported': 'เบราว์เซอร์นี้ไม่สามารถแสดงการแจ้งเตือนได้',
+  'settings.notifyBlocked': 'เบราว์เซอร์นี้บล็อกการแจ้งเตือนจากที่อยู่นี้',
+  'settings.notifyOffTitle': 'ปิดการแจ้งเตือนบนอุปกรณ์ทั้งหมดหรือไม่?',
+  'settings.notifyOffMessage':
+    'อุปกรณ์ทั้งหมดของคุณใช้การตั้งค่านี้ร่วมกัน หากต้องการเปิดอีกครั้ง ให้ใช้เบราว์เซอร์ที่อนุญาตการแจ้งเตือน',
+  'settings.notifyOffConfirm': 'ปิด',
   'settings.notifyAllMachines':
     'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ติดตั้งเป็นแอป',
+  'settings.installAppHint': 'มีไอคอนและหน้าต่างของตัวเอง โดยไม่มีแถบต่าง ๆ ของเบราว์เซอร์',
+  'settings.installAppButton': 'ติดตั้ง',
+  'settings.installAppShareMenu':
+    'แตะ “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” บน iPhone หรือ iPad การแจ้งเตือนจะทำงานเฉพาะในแอปเท่านั้น โปรดเปิดการแจ้งเตือนในแอป',
+  'settings.installAppFileMenu':
+    'ใน Safari ให้เปิดเมนู “ไฟล์” แล้วเลือก “เพิ่มไปยัง Dock” (macOS 14 ขึ้นไป)',
   'settings.doneSound': 'เสียงเสร็จสิ้น',
   'settings.doneSoundHint': 'เสียงที่เล่นเมื่อการตอบพร้อม',
 
@@ -981,6 +998,27 @@ export default {
   'shortcuts.noteOutsideInput': 'นอกช่องป้อน',
   'shortcuts.noteInsideInput': 'ในช่องป้อน',
   'shortcuts.noteInSearch': 'ในการค้นหาเซสชัน',
+  'shortcuts.openSettings': 'เปิดการตั้งค่า',
+  'shortcuts.catToggles': 'แสดงและซ่อน',
+  'shortcuts.toggleActivity': 'เปิดหรือปิดมุมมองกิจกรรม',
+  'shortcuts.toggleThinking': 'แสดงหรือซ่อนการคิด',
+  'shortcuts.toggleTools': 'แสดงหรือซ่อนการเรียกใช้เครื่องมือ',
+  'shortcuts.toggleToolOutputs': 'ขยายหรือยุบเอาต์พุตของเครื่องมือ',
+  'shortcuts.settingsHint': 'เลือกทางลัด แล้วกดปุ่มใหม่บนแป้นพิมพ์ กด Escape เพื่อยกเลิก',
+  'shortcuts.loadFailed': 'ไม่สามารถโหลดทางลัดของคุณได้ จึงยังเปลี่ยนแปลงไม่ได้ในขณะนี้',
+  'shortcuts.pressKeys': 'กดปุ่ม…',
+  'shortcuts.change': '{action}: {keys} เปลี่ยนปุ่มลัด',
+  'shortcuts.reset': '{action}: รีเซ็ตเป็น {keys}',
+  'shortcuts.resetTo': 'รีเซ็ตเป็น {keys}',
+  'shortcuts.resetAll': 'รีเซ็ตปุ่มลัดทั้งหมด',
+  'shortcuts.resetAllTitle': 'รีเซ็ตปุ่มลัดทั้งหมดหรือไม่?',
+  'shortcuts.resetAllMessage': 'ปุ่มลัดทุกปุ่มที่คุณเปลี่ยนจะกลับไปเป็นค่าเริ่มต้น',
+  'shortcuts.taken': '{keys} ถูกใช้สำหรับ “{action}” อยู่แล้ว',
+  'shortcuts.reserved': '{keys} จำเป็นต้องใช้สำหรับอย่างอื่น โปรดเลือกปุ่มอื่น',
+  'shortcuts.needsCommand': 'กด {key} ค้างไว้ แล้วกดตัวอักษร ตัวเลข หรือเครื่องหมาย',
+  'shortcuts.needsSingleKey': 'กดตัวอักษร ตัวเลข หรือเครื่องหมายหนึ่งตัว โดยไม่กด Ctrl, ⌘ หรือ Alt',
+  'shortcuts.browserKeys':
+    'บางเบราว์เซอร์สงวนปุ่มบางปุ่ม เช่น {example} ไว้ใช้เอง หากปุ่มลัดใดไม่ทำงาน โปรดเลือกปุ่มอื่น',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'สร้าง PR',
@@ -1122,7 +1160,7 @@ export default {
   'signIn.email.newHere': 'เพิ่งเคยใช้ใช่ไหม ขั้นตอนเหล่านี้จะสร้างบัญชีให้คุณด้วย',
   'signIn.email.byInvitation': 'ขณะนี้เปิดให้สร้างบัญชีใหม่เฉพาะผู้ได้รับเชิญเท่านั้น',
   'signIn.email.note':
-    'เซสชันของคุณจะอยู่บนคอมพิวเตอร์ของคุณเท่านั้น สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ ซึ่งสามารถอ่านข้อมูลได้แต่ไม่จัดเก็บไว้',
+    'เซสชันของคุณจะอยู่บนคอมพิวเตอร์ของคุณเท่านั้น สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ แต่เราไม่จัดเก็บเซสชันใดๆ',
   'signIn.email.privacy': 'รายละเอียดความเป็นส่วนตัว',
   'signIn.email.failed': 'ไม่สำเร็จ โปรดลองอีกครั้ง',
   'signIn.email.offline': 'เชื่อมต่อไม่ได้ โปรดลองอีกครั้ง',
@@ -1143,6 +1181,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'ยังไม่เปิดให้ลงทะเบียน',
   'signIn.code.error.too_many_accounts':
     'วันนี้มีการสร้างบัญชีใหม่จากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งในวันพรุ่งนี้',
+  'signIn.code.error.no_more_accounts':
+    'รหัสของคุณถูกต้อง แต่วันนี้ไม่สามารถสร้างบัญชีใหม่เพิ่มได้แล้ว โปรดลองอีกครั้งพรุ่งนี้',
   'signIn.code.error.sign_up_failed': 'ลงทะเบียนให้เสร็จสมบูรณ์ไม่ได้ โปรดลองอีกครั้งภายหลัง',
   'signIn.second.title': 'ขออีกหนึ่งรหัส',
   'signIn.second.lead':
@@ -1340,6 +1380,8 @@ export default {
     'ใครก็ตามที่ใช้บัญชีของคุณที่นี่ได้ จะรันคำสั่งบนคอมพิวเตอร์เหล่านี้ได้ สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ โดยเว็บไซต์ไม่จัดเก็บข้อมูลใดๆ ไว้',
   'service.emptyTitle': 'ยังไม่มีเครื่อง',
   'service.empty': 'เพิ่มเครื่องได้โดยรันคำสั่งเดียวบนเครื่องนั้น แล้วเครื่องจะปรากฏที่นี่',
+  'service.machineNeeded': 'การตั้งค่าและกำหนดเวลาเหล่านี้เป็นของแต่ละเครื่อง โปรดเพิ่มเครื่องก่อน',
+  'service.chooseMachine': 'เลือกเครื่อง',
   'service.runThis': 'รันคำสั่งนี้บนเครื่อง',
   'service.runThisHint':
     'รันในเทอร์มินัลของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',

@@ -157,8 +157,8 @@ export default {
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
   'session.activityView': 'Aktivität',
-  'session.activityViewTitle': 'Aktivitätsansicht ein- oder ausschalten (A)',
-  'session.activityViewHelp': 'A Aktivitätsansicht ein/aus',
+  'session.activityViewTitle': 'Aktivitätsansicht ein- oder ausschalten ({key})',
+  'session.activityViewHelp': '{key} Aktivitätsansicht ein/aus',
   'session.loading': 'Sitzung wird geladen…',
   'session.notFound': 'Sitzung nicht gefunden',
   'session.loadFailed': 'Sitzung konnte nicht geladen werden',
@@ -469,6 +469,8 @@ export default {
   'sidebar.hidePanel': 'Panel ausblenden',
   'sidebar.scratchpadPlaceholder': 'Schreibe projektbezogene Notizen, Notizblock, Aufgaben...',
   'sidebar.resizeScratchpad': 'Notizblock-Seitenleiste anpassen',
+  'scratchpad.edit': 'Bearbeiten',
+  'scratchpad.preview': 'Vorschau',
   'scratchpad.replaced':
     'Eine ältere pi-web-Seite oder pi-web-ctl hat Text in diesen Notizen überschrieben. Der Text wurde aufbewahrt.',
   'scratchpad.replacedFailed': 'Er konnte nicht geladen werden. Versuche es erneut.',
@@ -609,7 +611,7 @@ export default {
   'composer.switchEffort': 'Aufwand wechseln',
   'composer.modelPlaceholder': 'Modell',
   'composer.copyPath': 'Klicken, um den Pfad zu kopieren',
-  'composer.focusShortcut': 'Umschalt + i zum Fokussieren',
+  'composer.focusShortcut': '{key} zum Fokussieren',
   'composer.cancelRunning': 'Laufende Antwort abbrechen',
   'composer.cancelExternalRun':
     'Diese Sitzung läuft außerhalb von pi-web (zum Beispiel in einem Terminal). Beende sie dort.',
@@ -871,8 +873,23 @@ export default {
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
+  'settings.notifyUnsupported': 'Dieser Browser kann keine Benachrichtigungen anzeigen.',
+  'settings.notifyBlocked': 'Dieser Browser blockiert Benachrichtigungen von dieser Adresse.',
+  'settings.notifyOffTitle': 'Benachrichtigungen auf allen Geräten ausschalten?',
+  'settings.notifyOffMessage':
+    'Alle deine Geräte teilen sich diese Einstellung. Um sie wieder einzuschalten, verwende einen Browser, der Benachrichtigungen zulässt.',
+  'settings.notifyOffConfirm': 'Ausschalten',
   'settings.notifyAllMachines':
     'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Als App installieren',
+  'settings.installAppHint': 'Eigenes Symbol und eigenes Fenster, ohne die Leisten des Browsers.',
+  'settings.installAppButton': 'Installieren',
+  'settings.installAppShareMenu':
+    'Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Auf einem iPhone oder iPad funktionieren Benachrichtigungen nur in der App: Aktiviere sie dort.',
+  'settings.installAppFileMenu':
+    'Öffne in Safari das Menü „Ablage“ und wähle „Zum Dock hinzufügen“ (macOS 14 oder neuer).',
   'settings.doneSound': 'Fertig-Ton',
   'settings.doneSoundHint': 'Ton, der abgespielt wird, wenn eine Antwort bereit ist.',
 
@@ -1022,6 +1039,32 @@ export default {
   'shortcuts.noteOutsideInput': 'Außerhalb der Eingabe',
   'shortcuts.noteInsideInput': 'Innerhalb der Eingabe',
   'shortcuts.noteInSearch': 'In der Sitzungssuche',
+  'shortcuts.openSettings': 'Einstellungen öffnen',
+  'shortcuts.catToggles': 'Ein- und ausblenden',
+  'shortcuts.toggleActivity': 'Aktivitätsansicht ein- oder ausschalten',
+  'shortcuts.toggleThinking': 'Denkprozess ein- oder ausblenden',
+  'shortcuts.toggleTools': 'Tool-Aufrufe ein- oder ausblenden',
+  'shortcuts.toggleToolOutputs': 'Tool-Ausgabe aus- oder einklappen',
+  'shortcuts.settingsHint':
+    'Wählen Sie ein Tastenkürzel und drücken Sie dann die neuen Tasten auf einer Tastatur. Esc bricht ab.',
+  'shortcuts.loadFailed':
+    'Deine Kürzel konnten nicht geladen werden und lassen sich daher momentan nicht ändern.',
+  'shortcuts.pressKeys': 'Tasten drücken…',
+  'shortcuts.change': '{action}: {keys}. Tastenkürzel ändern',
+  'shortcuts.reset': '{action}: auf {keys} zurücksetzen',
+  'shortcuts.resetTo': 'Auf {keys} zurücksetzen',
+  'shortcuts.resetAll': 'Alle Tastenkürzel zurücksetzen',
+  'shortcuts.resetAllTitle': 'Alle Tastenkürzel zurücksetzen?',
+  'shortcuts.resetAllMessage':
+    'Jedes geänderte Tastenkürzel wird auf seinen Standard zurückgesetzt.',
+  'shortcuts.taken': '{keys} wird bereits für „{action}“ verwendet.',
+  'shortcuts.reserved': '{keys} wird für etwas anderes benötigt. Wähle andere Tasten.',
+  'shortcuts.needsCommand':
+    'Halte {key} gedrückt und drücke einen Buchstaben, eine Zahl oder ein Zeichen.',
+  'shortcuts.needsSingleKey':
+    'Drücke einen Buchstaben, eine Zahl oder ein Zeichen, ohne Ctrl, ⌘ oder Alt.',
+  'shortcuts.browserKeys':
+    'Manche Browser behalten Tasten wie {example} für sich. Wenn ein Tastenkürzel nichts bewirkt, wähle andere Tasten.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR erstellen',
@@ -1167,7 +1210,7 @@ export default {
   'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
   'signIn.email.byInvitation': 'Neue Konten gibt es vorerst nur auf Einladung.',
   'signIn.email.note':
-    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
+    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, wird über diese Website übertragen, aber wir speichern keine Sitzungen.',
   'signIn.email.privacy': 'Details zum Datenschutz',
   'signIn.email.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
   'signIn.email.offline': 'Verbindung fehlgeschlagen. Versuche es erneut.',
@@ -1188,6 +1231,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Die Registrierung ist noch nicht geöffnet.',
   'signIn.code.error.too_many_accounts':
     'Heute wurden zu viele neue Konten aus diesem Netzwerk erstellt. Versuche es morgen erneut.',
+  'signIn.code.error.no_more_accounts':
+    'Dein Code war richtig, aber heute können keine weiteren neuen Konten erstellt werden. Versuche es morgen erneut.',
   'signIn.code.error.sign_up_failed':
     'Diese Registrierung konnte nicht abgeschlossen werden. Versuche es später erneut.',
   'signIn.second.title': 'Noch ein Code',
@@ -1392,6 +1437,9 @@ export default {
     'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
   'service.emptyTitle': 'Noch kein Rechner',
   'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
+  'service.machineNeeded':
+    'Diese Einstellungen und Zeitpläne gehören zu einem Rechner. Füge zuerst einen hinzu.',
+  'service.chooseMachine': 'Wähle einen Rechner aus.',
   'service.runThis': 'Führe dies auf dem Rechner aus',
   'service.runThisHint':
     'Dort in einem Terminal, als dein normaler Benutzer. Der Code funktioniert einmal und ist 10 Minuten gültig.',

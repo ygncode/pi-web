@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
   'session.activityView': 'សកម្មភាព',
-  'session.activityViewTitle': 'បិទ/បើកទិដ្ឋភាពសកម្មភាព (A)',
-  'session.activityViewHelp': 'A បិទ/បើកទិដ្ឋភាពសកម្មភាព',
+  'session.activityViewTitle': 'បិទ ឬបើកទិដ្ឋភាពសកម្មភាព ({key})',
+  'session.activityViewHelp': '{key} បិទ/បើកទិដ្ឋភាពសកម្មភាព',
   'session.loading': 'កំពុងផ្ទុកវគ្គ…',
   'session.notFound': 'រកមិនឃើញវគ្គ',
   'session.loadFailed': 'បរាជ័យក្នុងការផ្ទុកវគ្គ',
@@ -457,6 +457,8 @@ export default {
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
   'sidebar.scratchpadPlaceholder': 'សរសេរកំណត់ចំណាំកម្រិតគម្រោង ក្រដាសព្រាង កិច្ចការ...',
   'sidebar.resizeScratchpad': 'ប្ដូរទំហំរបារក្រដាសព្រាង',
+  'scratchpad.edit': 'កែសម្រួល',
+  'scratchpad.preview': 'មើលជាមុន',
   'scratchpad.replaced':
     'ទំព័រ pi-web ជំនាន់ចាស់ ឬ pi-web-ctl បានសរសេរជាន់លើអត្ថបទនៅក្នុងកំណត់ចំណាំទាំងនេះ។ អត្ថបទនោះត្រូវបានរក្សាទុក។',
   'scratchpad.replacedFailed': 'មិនអាចផ្ទុកវាបានទេ។ សូមព្យាយាមម្ដងទៀត។',
@@ -596,7 +598,7 @@ export default {
   'composer.switchEffort': 'ប្ដូរកម្រិតការខិតខំ',
   'composer.modelPlaceholder': 'ម៉ូដែល',
   'composer.copyPath': 'ចុចដើម្បីចម្លងផ្លូវ',
-  'composer.focusShortcut': 'Shift + i ដើម្បីផ្ដោត',
+  'composer.focusShortcut': '{key} ដើម្បីផ្ដោត',
   'composer.cancelRunning': 'បោះបង់ការឆ្លើយតបដែលកំពុងដំណើរការ',
   'composer.cancelExternalRun':
     'វគ្គនេះកំពុងដំណើរការនៅក្រៅ pi-web (ឧទាហរណ៍ក្នុងស្ថានីយ)។ បញ្ឈប់វានៅទីនោះ។',
@@ -842,8 +844,23 @@ export default {
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
+  'settings.notifyUnsupported': 'កម្មវិធីរុករកនេះមិនអាចបង្ហាញការជូនដំណឹងបានទេ។',
+  'settings.notifyBlocked': 'កម្មវិធីរុករកនេះទប់ស្កាត់ការជូនដំណឹងពីអាសយដ្ឋាននេះ។',
+  'settings.notifyOffTitle': 'បិទការជូនដំណឹងនៅលើឧបករណ៍ទាំងអស់ឬ?',
+  'settings.notifyOffMessage':
+    'ឧបករណ៍ទាំងអស់របស់អ្នកប្រើការកំណត់នេះរួមគ្នា។ ដើម្បីបើកវាឡើងវិញ សូមប្រើកម្មវិធីរុករកដែលអនុញ្ញាតការជូនដំណឹង។',
+  'settings.notifyOffConfirm': 'បិទ',
   'settings.notifyAllMachines':
     'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ដំឡើងជាកម្មវិធី',
+  'settings.installAppHint': 'មានរូបតំណាង និងបង្អួចផ្ទាល់ខ្លួន ដោយគ្មានរបាររបស់កម្មវិធីរុករក។',
+  'settings.installAppButton': 'ដំឡើង',
+  'settings.installAppShareMenu':
+    'ចុច “ចែករំលែក” រួចជ្រើសរើស “បន្ថែមទៅអេក្រង់ដើម” (Add to Home Screen)។ នៅលើ iPhone ឬ iPad ការជូនដំណឹងដំណើរការតែនៅក្នុងកម្មវិធីប៉ុណ្ណោះ៖ សូមបើកវានៅទីនោះ។',
+  'settings.installAppFileMenu':
+    'នៅក្នុង Safari សូមបើកម៉ឺនុយ File រួចជ្រើសរើស “Add to Dock” (macOS 14 ឬថ្មីជាងនេះ)។',
   'settings.doneSound': 'សំឡេងបញ្ចប់',
   'settings.doneSoundHint': 'សំឡេងដែលចាក់ពេលការឆ្លើយតបរួចរាល់។',
 
@@ -991,6 +1008,28 @@ export default {
   'shortcuts.noteOutsideInput': 'ក្រៅប្រអប់បញ្ចូល',
   'shortcuts.noteInsideInput': 'ក្នុងប្រអប់បញ្ចូល',
   'shortcuts.noteInSearch': 'ក្នុងការស្វែងរកវគ្គ',
+  'shortcuts.openSettings': 'បើកការកំណត់',
+  'shortcuts.catToggles': 'បង្ហាញ និងលាក់',
+  'shortcuts.toggleActivity': 'បិទ ឬបើកទិដ្ឋភាពសកម្មភាព',
+  'shortcuts.toggleThinking': 'បង្ហាញ ឬលាក់ការគិត',
+  'shortcuts.toggleTools': 'បង្ហាញ ឬលាក់ការហៅឧបករណ៍',
+  'shortcuts.toggleToolOutputs': 'ពង្រីក ឬបង្រួមលទ្ធផលឧបករណ៍',
+  'shortcuts.settingsHint':
+    'ជ្រើសរើសផ្លូវកាត់មួយ រួចចុចគ្រាប់ចុចថ្មីនៅលើក្ដារចុច។ Escape ដើម្បីបោះបង់។',
+  'shortcuts.loadFailed': 'មិនអាចផ្ទុកផ្លូវកាត់របស់អ្នកបានទេ ដូច្នេះមិនអាចប្ដូរវានៅពេលនេះបានទេ។',
+  'shortcuts.pressKeys': 'ចុចគ្រាប់ចុច…',
+  'shortcuts.change': '{action}៖ {keys}។ ប្ដូរផ្លូវកាត់',
+  'shortcuts.reset': '{action}៖ កំណត់ឡើងវិញទៅ {keys}',
+  'shortcuts.resetTo': 'កំណត់ឡើងវិញទៅ {keys}',
+  'shortcuts.resetAll': 'កំណត់ផ្លូវកាត់ទាំងអស់ឡើងវិញ',
+  'shortcuts.resetAllTitle': 'កំណត់ផ្លូវកាត់ទាំងអស់ឡើងវិញ?',
+  'shortcuts.resetAllMessage': 'ផ្លូវកាត់ទាំងអស់ដែលអ្នកបានប្ដូរ នឹងត្រឡប់ទៅលំនាំដើមវិញ។',
+  'shortcuts.taken': '{keys} ត្រូវបានប្រើរួចហើយសម្រាប់ “{action}”។',
+  'shortcuts.reserved': '{keys} ត្រូវការសម្រាប់មុខងារផ្សេង។ សូមជ្រើសរើសគ្រាប់ចុចផ្សេង។',
+  'shortcuts.needsCommand': 'សង្កត់ {key} ឱ្យជាប់ រួចចុចអក្សរ លេខ ឬសញ្ញាមួយ។',
+  'shortcuts.needsSingleKey': 'ចុចអក្សរ លេខ ឬសញ្ញាតែមួយ ដោយមិនប្រើ Ctrl, ⌘ ឬ Alt។',
+  'shortcuts.browserKeys':
+    'កម្មវិធីរុករកខ្លះរក្សាទុកគ្រាប់ចុចដូចជា {example} សម្រាប់ខ្លួនវាផ្ទាល់។ ប្រសិនបើផ្លូវកាត់មួយមិនដំណើរការ សូមជ្រើសរើសគ្រាប់ចុចផ្សេង។',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'បង្កើត PR',
@@ -1133,7 +1172,7 @@ export default {
   'signIn.email.newHere': 'ទើបប្រើលើកដំបូងមែនទេ? ជំហានទាំងនេះក៏បង្កើតគណនីរបស់អ្នកផងដែរ។',
   'signIn.email.byInvitation': 'បច្ចុប្បន្ននេះ គណនីថ្មីអាចបង្កើតបានតែតាមរយៈការអញ្ជើញប៉ុណ្ណោះ។',
   'signIn.email.note':
-    'សម័យរបស់អ្នកនៅតែស្ថិតក្នុងកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ដែលអាចអានវាបាន ប៉ុន្តែមិនរក្សាទុកវាទេ។',
+    'សម័យរបស់អ្នកនៅតែស្ថិតនៅលើកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ប៉ុន្តែយើងមិនរក្សាទុកសម័យណាមួយឡើយ។',
   'signIn.email.privacy': 'ព័ត៌មានលម្អិតអំពីឯកជនភាព',
   'signIn.email.failed': 'មិនបានសម្រេចទេ។ សូមព្យាយាមម្ដងទៀត។',
   'signIn.email.offline': 'មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។',
@@ -1154,6 +1193,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'ការចុះឈ្មោះមិនទាន់បើកនៅឡើយទេ។',
   'signIn.code.error.too_many_accounts':
     'ថ្ងៃនេះមានគណនីថ្មីច្រើនពេកពីបណ្ដាញនេះ។ សូមព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។',
+  'signIn.code.error.no_more_accounts':
+    'លេខកូដរបស់អ្នកត្រឹមត្រូវ ប៉ុន្តែថ្ងៃនេះមិនអាចបង្កើតគណនីថ្មីបន្ថែមទៀតបានទេ។ សូមព្យាយាមម្ដងទៀតនៅថ្ងៃស្អែក។',
   'signIn.code.error.sign_up_failed':
     'មិនអាចបញ្ចប់ការចុះឈ្មោះនេះបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។',
   'signIn.second.title': 'លេខកូដមួយទៀត',
@@ -1356,6 +1397,9 @@ export default {
   'service.emptyTitle': 'មិនទាន់មានម៉ាស៊ីនទេ',
   'service.empty':
     'បន្ថែមម៉ាស៊ីនមួយ៖ អ្នកគ្រាន់តែដំណើរការពាក្យបញ្ជាមួយនៅលើវា រួចវានឹងបង្ហាញនៅទីនេះ។',
+  'service.machineNeeded':
+    'ការកំណត់ និងកាលវិភាគទាំងនេះជារបស់ម៉ាស៊ីនមួយ។ សូមបន្ថែមម៉ាស៊ីនមួយជាមុនសិន។',
+  'service.chooseMachine': 'សូមជ្រើសរើសម៉ាស៊ីនមួយ។',
   'service.runThis': 'ដំណើរការពាក្យបញ្ជានេះនៅលើម៉ាស៊ីន',
   'service.runThisHint':
     'នៅក្នុងទែមីណាល់លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',

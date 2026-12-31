@@ -1,8 +1,9 @@
 <script>
   // The ⋯ menu of the diff window. `items` is a list of
-  // { label, shortcut?, checked?, divider?, disabled?, onSelect }.
+  // { label, action?, checked?, divider?, disabled?, onSelect }.
   import { tick } from 'svelte';
   import { Check, Ellipsis, icon } from '../../shared/icons.js';
+  import { ariaShortcut, shortcutLabel } from '../../shared/keybindings.js';
 
   let { items, label, note = '', open = $bindable(false) } = $props();
 
@@ -72,7 +73,7 @@
           type="button"
           role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
           aria-checked={item.checked}
-          aria-keyshortcuts={item.shortcut}
+          aria-keyshortcuts={item.action && ariaShortcut(item.action)}
           disabled={item.disabled}
           onclick={() => {
             close();
@@ -80,7 +81,8 @@
           }}
           ><span>{item.label}</span>{#if item.checked}{@html icon(Check, {
               size: 14,
-            })}{/if}{#if item.shortcut}<kbd aria-hidden="true">{item.shortcut}</kbd>{/if}</button
+            })}{/if}{#if item.action}<kbd aria-hidden="true">{shortcutLabel(item.action)}</kbd
+            >{/if}</button
         >
       {/each}
       {#if note}<p>{note}</p>{/if}

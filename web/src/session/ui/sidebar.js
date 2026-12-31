@@ -59,6 +59,14 @@ export function saveSidebarWidth(width, env = {}) {
   }
 }
 
+export function clearSidebarWidth({ storage = globalThis.localStorage } = {}) {
+  try {
+    storage?.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 export function setSidebarOpen(open, { documentImpl = document } = {}) {
   const sidebar = documentImpl.getElementById('sidebar');
   const overlay = documentImpl.getElementById('sidebar-overlay');
@@ -227,8 +235,8 @@ export function setupSidebarResize({
 
   const onDblClick = () => {
     if (isMobileLayout({ windowImpl })) return;
-    applySidebarWidth(400, env);
-    saveSidebarWidth(400, env);
+    documentImpl.documentElement.style.removeProperty('--sidebar-width');
+    clearSidebarWidth({ storage });
   };
 
   const onWindowResize = () => {
@@ -237,7 +245,8 @@ export function setupSidebarResize({
       const hamburger = documentImpl.getElementById('hamburger');
       if (hamburger) hamburger.style.display = '';
     } else {
-      applySidebarWidth(sidebar.getBoundingClientRect().width, env);
+      const draggedWidth = loadSidebarWidth({ storage });
+      if (draggedWidth !== null) applySidebarWidth(draggedWidth, env);
       const collapsed = loadSidebarCollapsed({ storage });
       setSidebarCollapsed(collapsed, { documentImpl, windowImpl });
     }

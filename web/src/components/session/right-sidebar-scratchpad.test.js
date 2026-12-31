@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { hasMarks } from './notes-merge.js';
 import { createScratchpadController } from './right-sidebar-scratchpad.js';
 
 function renderScratchpad(value = '') {
@@ -701,7 +702,7 @@ describe('notes that change here and elsewhere at the same time', () => {
       textarea,
       statusEl,
       fetchImpl,
-      onConflictChange: (hasConflict) => (conflicts = hasConflict),
+      onTextChange: (text) => (conflicts = hasMarks(text)),
     });
     const page = { controller, textarea, statusEl };
     page.setText = (text) => {

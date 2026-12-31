@@ -360,6 +360,11 @@ clock, and `pi-web-ctl` can compute it for a pi-web that sends none.
   a live event while something is unsaved, it merges line by line (`notes-merge.js`) and saves again.
   Changes of different lines need no question. If both changed the same lines, both versions stay in
   the notes between marks, and a notice above says so until the marks are gone.
+- **The preview** (`ScratchpadPreview.svelte`) shows notes that have text, with the markdown renderer of
+  the chat. The textarea stays in the page and is the only place that holds the text: `onTextChange`
+  gives the preview a copy. Once the user is in the textarea, text from elsewhere does not bring the
+  preview back. Ticking a task changes one character in the textarea like typing does
+  (`scratchpad-tasks.js`), and only if rendering the result shows that exactly this box changed.
 - **The marks are not translated**, because they are part of the notes: a window in another language
   and pi have to recognise them.
 - **Unsaved text** is kept in localStorage per window (`notes-drafts.js`) until it is saved, and the

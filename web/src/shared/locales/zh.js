@@ -156,8 +156,8 @@ export default {
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
   'session.activityView': '活动',
-  'session.activityViewTitle': '开启或关闭活动视图 (A)',
-  'session.activityViewHelp': 'A 开启/关闭活动视图',
+  'session.activityViewTitle': '开启或关闭活动视图（{key}）',
+  'session.activityViewHelp': '{key} 开启/关闭活动视图',
   'session.loading': '正在加载会话…',
   'session.notFound': '未找到会话',
   'session.loadFailed': '加载会话失败',
@@ -444,6 +444,8 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.edit': '编辑',
+  'scratchpad.preview': '预览',
   'scratchpad.replaced':
     '旧版 pi-web 页面或 pi-web-ctl 覆盖了这些笔记中的文本。被覆盖的文本已保留。',
   'scratchpad.replacedFailed': '无法加载该文本。请重试。',
@@ -582,7 +584,7 @@ export default {
   'composer.switchEffort': '切换强度',
   'composer.modelPlaceholder': '模型',
   'composer.copyPath': '点击复制路径',
-  'composer.focusShortcut': 'Shift + i 以聚焦',
+  'composer.focusShortcut': '按 {key} 聚焦',
   'composer.cancelRunning': '取消正在进行的响应',
   'composer.cancelExternalRun': '此会话正在 pi-web 之外运行（例如在终端中）。请在那里停止它。',
   'composer.queuedBehindExternalRun':
@@ -806,7 +808,21 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '响应就绪时通知',
   'settings.notifyReadyHint': '聊天完成时播放声音并显示通知。',
+  'settings.notifyUnsupported': '此浏览器无法显示通知。',
+  'settings.notifyBlocked': '此浏览器已阻止来自此地址的通知。',
+  'settings.notifyOffTitle': '要在所有设备上关闭通知吗？',
+  'settings.notifyOffMessage': '你的所有设备共用此设置。要重新开启，请使用允许通知的浏览器。',
+  'settings.notifyOffConfirm': '关闭',
   'settings.notifyAllMachines': '涵盖你的所有机器。来自其他机器的通知会注明机器名称。',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': '安装为应用',
+  'settings.installAppHint': '拥有独立的图标和窗口，不显示浏览器的工具栏。',
+  'settings.installAppButton': '安装',
+  'settings.installAppShareMenu':
+    '轻点“共享”，然后选择“添加到主屏幕”。在 iPhone 或 iPad 上，通知仅在应用中有效：请在应用中开启通知。',
+  'settings.installAppFileMenu':
+    '在 Safari 浏览器中，打开“文件”菜单并选择“添加到程序坞”（macOS 14 或更高版本）。',
   'settings.doneSound': '完成提示音',
   'settings.doneSoundHint': '响应就绪时播放的声音。',
 
@@ -945,6 +961,27 @@ export default {
   'shortcuts.noteOutsideInput': '输入框外',
   'shortcuts.noteInsideInput': '输入框内',
   'shortcuts.noteInSearch': '会话搜索中',
+  'shortcuts.openSettings': '打开设置',
+  'shortcuts.catToggles': '显示与隐藏',
+  'shortcuts.toggleActivity': '开启或关闭活动视图',
+  'shortcuts.toggleThinking': '显示或隐藏思考过程',
+  'shortcuts.toggleTools': '显示或隐藏工具调用',
+  'shortcuts.toggleToolOutputs': '展开或折叠工具输出',
+  'shortcuts.settingsHint': '选择一个快捷键，然后在键盘上按下新的按键。按 Esc 取消。',
+  'shortcuts.loadFailed': '无法加载您的快捷键，因此现在无法更改。',
+  'shortcuts.pressKeys': '请按键…',
+  'shortcuts.change': '{action}：{keys}。更改快捷键',
+  'shortcuts.reset': '{action}：重置为 {keys}',
+  'shortcuts.resetTo': '重置为 {keys}',
+  'shortcuts.resetAll': '重置所有快捷键',
+  'shortcuts.resetAllTitle': '重置所有快捷键？',
+  'shortcuts.resetAllMessage': '你更改过的所有快捷键都将恢复为默认值。',
+  'shortcuts.taken': '{keys} 已用于“{action}”。',
+  'shortcuts.reserved': '{keys} 已有其他用途。请选择其他按键。',
+  'shortcuts.needsCommand': '按住 {key}，再按一个字母、数字或符号。',
+  'shortcuts.needsSingleKey': '请按一个字母、数字或符号，不要同时按 Ctrl、⌘ 或 Alt。',
+  'shortcuts.browserKeys':
+    '某些浏览器会保留 {example} 等按键供自身使用。如果某个快捷键不起作用，请选择其他按键。',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': '创建 PR',
@@ -1078,7 +1115,7 @@ export default {
   'signIn.email.newHere': '第一次使用？按同样的步骤操作即可创建账户。',
   'signIn.email.byInvitation': '目前仅限受邀用户创建新账户。',
   'signIn.email.note':
-    '你的会话保留在你自己的电脑上。你看到的内容会经过本网站，本网站有能力读取这些内容，但不会存储。',
+    '你的会话始终保留在你的电脑上。你看到的内容会经由本网站传输，但我们不会存储任何会话。',
   'signIn.email.privacy': '隐私详情',
   'signIn.email.failed': '操作未成功，请重试。',
   'signIn.email.offline': '无法连接，请重试。',
@@ -1098,6 +1135,8 @@ export default {
   'signIn.code.error.blocked': '此账户无法登录。',
   'signIn.code.error.sign_up_closed': '注册尚未开放。',
   'signIn.code.error.too_many_accounts': '今天来自此网络的新账户过多，请明天再试。',
+  'signIn.code.error.no_more_accounts':
+    '验证码正确，但今天可创建的新账户数量已达上限，请明天再试。',
   'signIn.code.error.sign_up_failed': '无法完成此次注册，请稍后重试。',
   'signIn.second.title': '还需要一个验证码',
   'signIn.second.lead': '你的账户已启用两步登录。请输入身份验证器应用当前显示的 6 位数字。',
@@ -1280,6 +1319,8 @@ export default {
     '任何能使用您此处账户的人，都可以在这些电脑上运行命令。您看到的内容会经过本网站传输，但本网站不会存储任何内容。',
   'service.emptyTitle': '还没有机器',
   'service.empty': '添加一台：在该机器上运行一条命令，它就会出现在这里。',
+  'service.machineNeeded': '这些设置和定时任务属于某台机器。请先添加一台。',
+  'service.chooseMachine': '请选择一台机器。',
   'service.runThis': '在该机器上运行此命令',
   'service.runThisHint':
     '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',

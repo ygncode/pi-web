@@ -6,6 +6,8 @@
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
+  import MachineNeeded from '../components/machines/MachineNeeded.svelte';
+  import MachineNamesNotice from '../components/machines/MachineNamesNotice.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
   import ServiceMachines from '../components/machines/ServiceMachines.svelte';
   import { isServiceMode } from '../shared/line-events.js';
@@ -15,17 +17,20 @@
   import PreviewSettings from '../components/settings/PreviewSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
+  import ShortcutsSettings from '../components/settings/ShortcutsSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import ThisPiWebSettings from '../components/settings/ThisPiWebSettings.svelte';
   import WorkspaceSettings from '../components/settings/WorkspaceSettings.svelte';
   import SchedulesPanel from '../components/schedules/SchedulesPanel.svelte';
   import {
     hasSeveralMachines,
+    lacksMachine,
     machineEntries,
     machineStartUrl,
   } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
+  import { SHORTCUTS_KEY } from '../shared/keybindings.js';
   import { navigate } from '../shared/navigation.js';
   import { pageUrl, routePath } from '../shared/machine.js';
   import { viewMachine } from '../shared/view-machine.svelte.js';
@@ -47,6 +52,9 @@
     ...readRouteCache(cacheKey),
     ...readStoredSettings({ machineId: ownId }),
   });
+  // One setting holds all shortcuts, so changing one before the others are known would
+  // delete them.
+  let shortcutsLoad = $state('loading');
   let savedVisible = $state(false);
   let savedTimer = null;
 
@@ -55,6 +63,7 @@
     { id: 'language', labelKey: 'settings.language' },
     { id: 'sessionsList', labelKey: 'settings.sessionsList' },
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
+    { id: 'shortcuts', labelKey: 'shortcuts.title' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
     { id: 'previews', labelKey: 'previews.title' },
     { id: 'terminal', labelKey: 'terminal.title' },
@@ -83,13 +92,16 @@
   const sectionIds = new Set(sections.map((s) => s.id));
 
   let activeSection = $state('appearance');
-  // The machine the per-machine sections show. '' is the hub.
+  // The machine the per-machine sections show. '' is the hub, and on the website
+  // that none is chosen yet.
   let machineId = $state(new URLSearchParams(window.location.search).get('machine') ?? ownId);
   const machines = $derived(machineEntries());
-  // Undefined while the list that may hold the chosen machine is loading.
+  const isWebsiteItself = isServiceMode() && !ownId;
+  // Undefined while the list that may hold the chosen machine is loading, and on the
+  // website until the user has chosen one: the website has no such settings.
   const machine = $derived(
     machines.find(({ id }) => id === machineId) ||
-      (machinesStore.loaded || machinesStore.error
+      (!isWebsiteItself && (machinesStore.loaded || machinesStore.error)
         ? machines.find(({ current }) => current) || {
             id: ownId,
             name: ownId,
@@ -98,6 +110,13 @@
           }
         : undefined),
   );
+  // Kept once taken: a machine that is added or removed later never changes what is edited.
+  $effect(() => {
+    const showsMachine = machineSections.some(({ id }) => id === activeSection);
+    if (isWebsiteItself && showsMachine && !machineId && machines.length === 1) {
+      machineId = machines[0].id;
+    }
+  });
   let isMobile = $state(false);
   let mobileShowingPane = $state(false);
   let cameFromApp = $state(false);
@@ -170,6 +189,13 @@
     }, 1200);
   }
 
+  async function loadFromServer() {
+    shortcutsLoad = 'loading';
+    const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
+    settings = { ...settings, ...loaded };
+    shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';
+  }
+
   function saveSetting(key, value) {
     settings = { ...settings, [key]: value };
     persistSetting(key, value, { storage: localStorage, machineId: ownId });
@@ -206,11 +232,7 @@
     // The Machines section loads the list itself.
     if (activeSection !== 'machines') refreshMachines();
 
-    loadSettings({ windowImpl: window, machineId: ownId })
-      .then((loaded) => {
-        settings = { ...settings, ...loaded };
-      })
-      .catch(() => {});
+    loadFromServer();
     const settingsEvents = createAppEvents({
       event: 'settings',
       machineId: ownId,
@@ -282,6 +304,9 @@
       {/each}
     {/each}
   </nav>
+  {#if isServiceMode() && isMobile && !mobileShowingPane}
+    <MachineNamesNotice inPage />
+  {/if}
 
   <div class="settings-pane">
     {#if activeSection === 'appearance'}
@@ -292,6 +317,8 @@
       <SessionsListSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'sessionDisplay'}
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'shortcuts'}
+      <ShortcutsSettings load={shortcutsLoad} onRetry={loadFromServer} onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
       <ArtifactSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'previews'}
@@ -319,9 +346,11 @@
     {:else if activeSection === 'about'}
       <AboutSettings />
     {:else if activeSection === 'schedules'}
-      <SchedulesPanel />
+      <SchedulesPanel onAddMachine={() => selectSection('machines')} />
+    {:else if lacksMachine()}
+      <MachineNeeded onAdd={() => selectSection('machines')} />
     {:else}
-      {#if hasSeveralMachines()}
+      {#if hasSeveralMachines() || (isWebsiteItself && !machine)}
         <MachineChooser {machines} value={machine?.id ?? machineId} onChange={selectMachine} />
       {/if}
       {#if machine}
@@ -335,7 +364,9 @@
           />
         {/key}
       {:else}
-        <p class="settings-machine-loading" role="status">{t('machines.checking')}</p>
+        <p class="settings-machine-loading" role="status">
+          {t(isWebsiteItself ? 'service.chooseMachine' : 'machines.checking')}
+        </p>
       {/if}
     {/if}
   </div>
