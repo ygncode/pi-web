@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"pi-web/internal/chat"
@@ -576,14 +577,14 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	s.fileModMu.RLock()
 	mod, ok := s.fileMod[sessionID]
 	size := s.fileSize[sessionID]
-	own, ownWrite := s.ownWrite[sessionID]
+	own := s.ownWrite[sessionID]
 	s.fileModMu.RUnlock()
 	if !ok || mod.IsZero() {
 		return false
 	}
-	// Before pi-web's own write: the watcher has not seen that one yet. A later write
-	// in the same modtime tick makes the file longer, so it still counts as activity.
-	if ownWrite && (mod.Before(own.mod) || mod.Equal(own.mod) && size <= own.size) {
+	// A later write in the same modtime tick changes the size, so it still
+	// counts as activity even when the modtime matches pi-web's own write.
+	if slices.ContainsFunc(own[:], func(stamp fileStamp) bool { return mod.Equal(stamp.mod) && size == stamp.size }) {
 		return false
 	}
 	return s.now().Sub(mod) <= recentSessionActivityWindow
