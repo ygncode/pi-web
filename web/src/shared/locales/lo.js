@@ -839,6 +839,11 @@ export default {
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
   'settings.notifyUnsupported': 'ບຣາວເຊີນີ້ບໍ່ສາມາດສະແດງການແຈ້ງເຕືອນໄດ້.',
+  'settings.notifyBlocked': 'ບຣາວເຊີນີ້ບລັອກການແຈ້ງເຕືອນຈາກທີ່ຢູ່ນີ້.',
+  'settings.notifyOffTitle': 'ປິດການແຈ້ງເຕືອນໃນທຸກອຸປະກອນບໍ?',
+  'settings.notifyOffMessage':
+    'ທຸກອຸປະກອນຂອງທ່ານໃຊ້ການຕັ້ງຄ່ານີ້ຮ່ວມກັນ. ເພື່ອເປີດມັນຄືນ, ໃຫ້ໃຊ້ບຣາວເຊີທີ່ອະນຸຍາດການແຈ້ງເຕືອນ.',
+  'settings.notifyOffConfirm': 'ປິດ',
   'settings.notifyAllMachines':
     'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

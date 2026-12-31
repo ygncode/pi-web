@@ -36,7 +36,7 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   };
 
   // Done-notifier (desktop notification + app badge when a worker finishes).
-  doneNotifier.setupDoneNotifyToggle({ documentImpl, windowImpl: target });
+  doneNotifier.renewPushSubscription({ windowImpl: target });
   cleanups.push(doneNotifier.setupAppBadgeClearing({ documentImpl, windowImpl: target }));
   const doneCue = setupDoneCue({
     windowImpl: target,

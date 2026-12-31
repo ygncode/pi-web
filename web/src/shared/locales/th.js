@@ -838,6 +838,11 @@ export default {
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
   'settings.notifyUnsupported': 'เบราว์เซอร์นี้ไม่สามารถแสดงการแจ้งเตือนได้',
+  'settings.notifyBlocked': 'เบราว์เซอร์นี้บล็อกการแจ้งเตือนจากที่อยู่นี้',
+  'settings.notifyOffTitle': 'ปิดการแจ้งเตือนบนอุปกรณ์ทั้งหมดหรือไม่?',
+  'settings.notifyOffMessage':
+    'อุปกรณ์ทั้งหมดของคุณใช้การตั้งค่านี้ร่วมกัน หากต้องการเปิดอีกครั้ง ให้ใช้เบราว์เซอร์ที่อนุญาตการแจ้งเตือน',
+  'settings.notifyOffConfirm': 'ปิด',
   'settings.notifyAllMachines':
     'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

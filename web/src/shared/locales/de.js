@@ -874,6 +874,11 @@ export default {
   'settings.notifyReadyHint':
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
   'settings.notifyUnsupported': 'Dieser Browser kann keine Benachrichtigungen anzeigen.',
+  'settings.notifyBlocked': 'Dieser Browser blockiert Benachrichtigungen von dieser Adresse.',
+  'settings.notifyOffTitle': 'Benachrichtigungen auf allen Geräten ausschalten?',
+  'settings.notifyOffMessage':
+    'Alle deine Geräte teilen sich diese Einstellung. Um sie wieder einzuschalten, verwende einen Browser, der Benachrichtigungen zulässt.',
+  'settings.notifyOffConfirm': 'Ausschalten',
   'settings.notifyAllMachines':
     'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

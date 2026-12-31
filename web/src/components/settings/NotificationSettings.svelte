@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { installApp, installWay } from '../../shared/install-app.svelte.js';
   import { boolFor, valueFor } from '../../settings/settings-support.js';
@@ -36,10 +37,34 @@
 
   // Safari on an iPhone or iPad has them only in the installed app.
   const canNotify = !!window.Notification;
+  let permission = $state(window.Notification?.permission);
+  const isBlocked = $derived(permission === 'denied');
+  const notifyHint = $derived.by(() => {
+    if (!canNotify) return 'settings.notifyUnsupported';
+    return isBlocked ? 'settings.notifyBlocked' : 'settings.notifyReadyHint';
+  });
+
+  // The user can change it in the browser's own settings while this page is open.
+  function readPermission() {
+    permission = window.Notification?.permission;
+  }
 
   // One setting for all devices, so it is saved only for what the user got.
   async function handleNotifyToggle(box) {
+    readPermission();
     if (!box.checked) {
+      // Turned on from another device: a tap here would only take them from the others.
+      const isConfirmed =
+        permission === 'granted' ||
+        (await confirmDialog({
+          title: t('settings.notifyOffTitle'),
+          message: t('settings.notifyOffMessage'),
+          confirmLabel: t('settings.notifyOffConfirm'),
+        }));
+      if (!isConfirmed) {
+        box.checked = notify;
+        return;
+      }
       setDoneNotifyEnabled(false, { storage: localStorage });
       await unregisterPushSubscription({
         windowImpl: window,
@@ -48,7 +73,7 @@
       onSave(notifyKey, 'false');
       return;
     }
-    const permission = await requestNotifyPermission({ windowImpl: window });
+    permission = await requestNotifyPermission({ windowImpl: window });
     if (permission !== 'granted') {
       box.checked = false;
       return;
@@ -65,24 +90,28 @@
   }
 </script>
 
+<svelte:window onfocus={readPermission} />
+<svelte:document onvisibilitychange={readPermission} />
+
 <section class="settings-section">
   <div class="settings-section-title">{t('settings.notifications')}</div>
   <div class="settings-row">
     <div class="settings-row-label">
-      <span class="name">{t('settings.notifyReady')}</span><span class="hint"
-        >{t(canNotify ? 'settings.notifyReadyHint' : 'settings.notifyUnsupported')}</span
-      >
-      {#if canNotify && machinesStore.machines.length}
+      <span class="name">{t('settings.notifyReady')}</span><span class="hint">{t(notifyHint)}</span>
+      {#if canNotify && !isBlocked && machinesStore.machines.length}
         <span class="hint">{t('settings.notifyAllMachines')}</span>
       {/if}
     </div>
-    <div class="settings-control" class:settings-row-disabled={!canNotify}>
+    <div
+      class="settings-control"
+      class:settings-row-disabled={!canNotify || (isBlocked && !notify)}
+    >
       <label class="settings-toggle"
         ><input
           type="checkbox"
           data-setting={notifyKey}
           checked={canNotify && notify}
-          disabled={!canNotify}
+          disabled={!canNotify || (isBlocked && !notify)}
           onchange={(e) => handleNotifyToggle(e.currentTarget)}
         /><span class="slider"></span></label
       >

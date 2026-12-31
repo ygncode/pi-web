@@ -809,6 +809,10 @@ export default {
   'settings.notifyReady': '响应就绪时通知',
   'settings.notifyReadyHint': '聊天完成时播放声音并显示通知。',
   'settings.notifyUnsupported': '此浏览器无法显示通知。',
+  'settings.notifyBlocked': '此浏览器已阻止来自此地址的通知。',
+  'settings.notifyOffTitle': '要在所有设备上关闭通知吗？',
+  'settings.notifyOffMessage': '你的所有设备共用此设置。要重新开启，请使用允许通知的浏览器。',
+  'settings.notifyOffConfirm': '关闭',
   'settings.notifyAllMachines': '涵盖你的所有机器。来自其他机器的通知会注明机器名称。',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
   // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
