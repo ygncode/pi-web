@@ -145,7 +145,7 @@ Only what pi-web runs counts. A pi in a terminal of its own goes on, and the upd
 - If going back fails, pi-web stays off, and the website shows the computer only as offline.
 - Nobody has tried an update with this button on a Mac yet.
 
-**Update automatically,** under each computer in **Settings → Machines**, lets that computer update itself at night. It is off until you switch it on. [When it updates, and what it says afterwards](install.md#update-automatically) is the same as in pi-web itself. We cannot switch it on for you, and your account's record shows each change. If you disconnect a computer, the switch stays as it is: turn it off first, or in pi-web on that computer. An older pi-web has no such switch.
+**Update automatically,** under each computer in **Settings → Machines**, lets that computer update itself at night. It is off until you switch it on. [When it updates, and what it says afterwards](install.md#update-automatically) is the same as in pi-web itself. We cannot switch it on for you, and your account's record shows each change asked for here. If you disconnect a computer, the switch stays as it is: turn it off first, or in pi-web on that computer. An older pi-web has no such switch.
 
 **The website cannot update these:**
 

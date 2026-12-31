@@ -1277,8 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} ditambahkan',
   'workspace.machineRemoved': '{name} dihapus',
   'workspace.updateAsked': 'Pembaruan {name} diminta',
-  'workspace.autoUpdateOn': 'Pembaruan otomatis {name} diaktifkan',
-  'workspace.autoUpdateOff': 'Pembaruan otomatis {name} dinonaktifkan',
+  'workspace.autoUpdateOn': 'Pengaktifan pembaruan otomatis {name} diminta',
+  'workspace.autoUpdateOff': 'Penonaktifan pembaruan otomatis {name} diminta',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 

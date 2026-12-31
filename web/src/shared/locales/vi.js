@@ -1265,8 +1265,8 @@ export default {
   'workspace.machineAdded': 'Đã thêm {name}',
   'workspace.machineRemoved': 'Đã xóa {name}',
   'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
-  'workspace.autoUpdateOn': 'Đã bật tự động cập nhật cho {name}',
-  'workspace.autoUpdateOff': 'Đã tắt tự động cập nhật cho {name}',
+  'workspace.autoUpdateOn': 'Đã yêu cầu bật tự động cập nhật cho {name}',
+  'workspace.autoUpdateOff': 'Đã yêu cầu tắt tự động cập nhật cho {name}',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 

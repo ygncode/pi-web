@@ -20,8 +20,55 @@ const post = (machineId, body) =>
     body: JSON.stringify(body),
   });
 
-export const loadAutoUpdate = (machineId) => request(machineId, { cache: 'no-store' });
-export const switchAutoUpdate = (machineId, on) => post(machineId, { on });
+const RELEASE = /^v?\d{1,9}\.\d{1,9}\.\d{1,9}(-[0-9A-Za-z.-]{1,40})?$/;
+const CLOCK = /^\d\d:\d\d$/;
+const CODE = /^[a-z_]{1,40}$/;
+
+const textLike = (value, pattern) =>
+  typeof value === 'string' && pattern.test(value) ? value : '';
+const dateOf = (value) =>
+  typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value)) ? value : '';
+const numberOf = (value) => (Number.isInteger(value) && value >= 0 && value < 1000 ? value : 0);
+
+function checkedUpdate(last, machineId) {
+  const [at, result] = [dateOf(last?.at), textLike(last?.result, CODE)];
+  if (!at || !result) return null;
+  return {
+    at,
+    result,
+    from: textLike(last.from, RELEASE),
+    to: textLike(last.to, RELEASE),
+    version: textLike(last.version, RELEASE),
+    // On the website the text would be that of a computer which may be a hostile one.
+    error: !machineId && typeof last.error === 'string' ? last.error.slice(0, 2000) : '',
+  };
+}
+
+/**
+ * The answer of a computer, with only what the page knows. On the website it can come
+ * from a computer that somebody has taken over, and must not touch the others there.
+ */
+export function checkedAutoUpdate(answer, machineId = '') {
+  if (typeof answer?.on !== 'boolean') throw new Error('unexpected answer');
+  const last = checkedUpdate(answer.last, machineId);
+  return {
+    on: answer.on,
+    changedAt: dateOf(answer.changedAt),
+    changedBy: answer.changedBy === 'website' ? 'website' : 'here',
+    problem: answer.problem ? textLike(answer.problem, CODE) || 'unknown' : '',
+    from: textLike(answer.from, CLOCK),
+    until: textLike(answer.until, CLOCK),
+    releaseHours: numberOf(answer.releaseHours),
+    idleMinutes: numberOf(answer.idleMinutes),
+    last,
+    unread: answer.unread === true && !!last,
+  };
+}
+
+export const loadAutoUpdate = async (machineId) =>
+  checkedAutoUpdate(await request(machineId, { cache: 'no-store' }), machineId);
+export const switchAutoUpdate = async (machineId, on) =>
+  checkedAutoUpdate(await post(machineId, { on }), machineId);
 export const markAutoUpdateRead = (machineId, at) => post(machineId, { read: at });
 
 /** The website says of a connected machine which form of the request it knows. */
@@ -39,7 +86,8 @@ const PROBLEMS = {
 };
 
 /** Why a computer cannot update itself, in words. */
-export const autoUpdateProblem = (code) => t(PROBLEMS[code] || 'autoUpdate.problem.other');
+export const autoUpdateProblem = (code) =>
+  t(Object.hasOwn(PROBLEMS, code) ? PROBLEMS[code] : 'autoUpdate.problem.other');
 
 export const formatWhen = (at) =>
   new Date(at).toLocaleString(document.documentElement.lang || undefined, {
@@ -73,7 +121,8 @@ export function describeAutoUpdate({ result, from, to, version, at }, name = '')
     const title = t(name ? 'autoUpdate.doneOn' : 'autoUpdate.done', values);
     return { title, lines: [t('autoUpdate.doneWhen', values)] };
   }
-  const key = OWN_TEXTS[result] || `machines.updateResult.${result}`;
+  const key =
+    (Object.hasOwn(OWN_TEXTS, result) && OWN_TEXTS[result]) || `machines.updateResult.${result}`;
   const values = { name, version: cleanVersion(to), current: cleanVersion(version || from) };
   const text = t(key, values);
   return {

@@ -1252,8 +1252,8 @@ export default {
   'workspace.machineAdded': '{name} was added',
   'workspace.machineRemoved': '{name} was removed',
   'workspace.updateAsked': 'An update of {name} was asked for',
-  'workspace.autoUpdateOn': 'Automatic updates of {name} were switched on',
-  'workspace.autoUpdateOff': 'Automatic updates of {name} were switched off',
+  'workspace.autoUpdateOn': 'Switching on automatic updates of {name} was asked for',
+  'workspace.autoUpdateOff': 'Switching off automatic updates of {name} was asked for',
   'workspace.lineReplaced':
     '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
 

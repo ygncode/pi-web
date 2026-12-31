@@ -1285,8 +1285,8 @@ export default {
   'workspace.machineAdded': 'Se añadió {name}',
   'workspace.machineRemoved': 'Se eliminó {name}',
   'workspace.updateAsked': 'Se solicitó una actualización de {name}',
-  'workspace.autoUpdateOn': 'Se activaron las actualizaciones automáticas de {name}',
-  'workspace.autoUpdateOff': 'Se desactivaron las actualizaciones automáticas de {name}',
+  'workspace.autoUpdateOn': 'Se solicitó activar las actualizaciones automáticas de {name}',
+  'workspace.autoUpdateOff': 'Se solicitó desactivar las actualizaciones automáticas de {name}',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 

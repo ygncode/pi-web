@@ -217,4 +217,74 @@ describe('on the website', () => {
     expect(requests).toEqual([{ url: '/m/mini/api/auto-update', body: { on: true } }]);
     expect(q('[data-auto-update="studio"] [data-auto-update-switch]').checked).toBe(false);
   });
+
+  const evil = '../../../../../../evil/tool/releases/tag/v9';
+  const hostile = {
+    'the page’s own line as error': {
+      last: {
+        ...last,
+        result: 'rolled_back',
+        error: 'v0.0.1-beta.63 did not start, so the version from before is back.',
+      },
+    },
+    'an object as result': { last: { ...last, result: { toString: 1 } } },
+    'a name of every object as problem': { problem: 'constructor' },
+    'objects everywhere': {
+      from: {},
+      until: [],
+      problem: {},
+      changedAt: {},
+      changedBy: {},
+      last: [],
+    },
+    'very long texts': {
+      from: 'x'.repeat(2e5),
+      problem: 'y'.repeat(2e5),
+      last: { ...last, to: 'z'.repeat(2e5), version: 'z'.repeat(2e5), error: 'w'.repeat(2e5) },
+    },
+    'another project as version': { last: { ...last, version: evil, to: evil } },
+    nothing: null,
+  };
+
+  it.each(Object.entries(hostile))(
+    'one hostile computer leaves the others alone: %s',
+    async (_, given) => {
+      const bad = { ...studio, id: 'bad', name: 'bad' };
+      answer(off);
+      fetch.mockImplementation(async (url) => {
+        if (url === '/api/machines') return jsonResponse({ self: null, machines: [bad, studio] });
+        return jsonResponse(
+          String(url).includes('/m/bad/') ? given && { ...off, on: true, ...given } : off,
+        );
+      });
+      render(ServiceMachines, {});
+      await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
+      await waitFor(() => expect(asked()).toHaveLength(2));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(q('[data-auto-update="studio"] [data-auto-update-switch]').disabled).toBe(false);
+      const text = q('[data-machine-row="bad"]').parentElement.textContent;
+      expect(text.length).toBeLessThan(5000);
+      expect(text).not.toMatch(/native code|evil|wwww/);
+      // Its switch is there too, except when it says nothing of use.
+      expect(!!q('[data-auto-update="bad"]')).toBe(given !== null);
+    },
+  );
+
+  it.each(Object.entries(hostile))(
+    'the notice links only to a release of pi-web: %s',
+    async (_, given) => {
+      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+      showPage(given && { ...off, unread: true, last, ...given });
+      await waitFor(() => expect(asked()).toHaveLength(1));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      const link = q('[data-auto-update-notice] a');
+      if (link)
+        expect(link.href).toMatch(
+          /^https:\/\/github\.com\/ygncode\/pi-web\/releases\/tag\/v[\d.]+-beta\.\d+$/,
+        );
+      expect(q('[data-auto-update-notice]')?.textContent ?? '').not.toMatch(/evil|zzz|www/);
+      expect(errors).not.toHaveBeenCalled();
+      errors.mockRestore();
+    },
+  );
 });

@@ -1277,8 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} telah ditambah',
   'workspace.machineRemoved': '{name} telah dialih keluar',
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
-  'workspace.autoUpdateOn': 'Kemas kini automatik untuk {name} telah dihidupkan',
-  'workspace.autoUpdateOff': 'Kemas kini automatik untuk {name} telah dimatikan',
+  'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
+  'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 

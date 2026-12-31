@@ -76,7 +76,7 @@
       {#if last}
         <div class="auto-update-last" data-auto-update-last>
           <span class="machine-update-result" class:is-error={last.failed}>{last.title}</span>
-          {#each [...last.lines, status.last.error].filter(Boolean) as line (line)}
+          {#each [...last.lines, status.last.error].filter(Boolean) as line, i (i)}
             <span class="hint">{line}</span>
           {/each}
         </div>

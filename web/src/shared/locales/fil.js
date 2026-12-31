@@ -1294,8 +1294,8 @@ export default {
   'workspace.machineAdded': 'Idinagdag ang {name}',
   'workspace.machineRemoved': 'Inalis ang {name}',
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
-  'workspace.autoUpdateOn': 'In-on ang awtomatikong pag-update ng {name}',
-  'workspace.autoUpdateOff': 'In-off ang awtomatikong pag-update ng {name}',
+  'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
+  'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 

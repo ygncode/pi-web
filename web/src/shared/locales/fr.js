@@ -1302,8 +1302,9 @@ export default {
   'workspace.machineAdded': '{name} a été ajoutée',
   'workspace.machineRemoved': '{name} a été supprimée',
   'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
-  'workspace.autoUpdateOn': 'Les mises à jour automatiques de {name} ont été activées',
-  'workspace.autoUpdateOff': 'Les mises à jour automatiques de {name} ont été désactivées',
+  'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
+  'workspace.autoUpdateOff':
+    'La désactivation des mises à jour automatiques de {name} a été demandée',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 

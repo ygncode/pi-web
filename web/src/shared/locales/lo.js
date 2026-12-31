@@ -1249,8 +1249,8 @@ export default {
   'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
   'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
   'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
-  'workspace.autoUpdateOn': 'ເປີດການອັບເດດອັດຕະໂນມັດຂອງ {name} ແລ້ວ',
-  'workspace.autoUpdateOff': 'ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name} ແລ້ວ',
+  'workspace.autoUpdateOn': 'ມີການຮ້ອງຂໍໃຫ້ເປີດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
+  'workspace.autoUpdateOff': 'ມີການຮ້ອງຂໍໃຫ້ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 

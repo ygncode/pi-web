@@ -1281,8 +1281,8 @@ export default {
   'workspace.machineAdded': '{name} が追加されました',
   'workspace.machineRemoved': '{name} が削除されました',
   'workspace.updateAsked': '{name} の更新がリクエストされました',
-  'workspace.autoUpdateOn': '{name} の自動更新がオンになりました',
-  'workspace.autoUpdateOff': '{name} の自動更新がオフになりました',
+  'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
+  'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 

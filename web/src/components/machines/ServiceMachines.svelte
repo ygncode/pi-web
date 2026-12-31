@@ -406,7 +406,11 @@
       </div>
     </div>
     {#if knowsAutoUpdate(machine)}
-      <AutoUpdateSetting machineId={machine.id} name={machine.name} {onSaved} />
+      <!-- A fault in what one computer answers stays with that computer. -->
+      <svelte:boundary>
+        <AutoUpdateSetting machineId={machine.id} name={machine.name} {onSaved} />
+        {#snippet failed()}{/snippet}
+      </svelte:boundary>
     {/if}
   {:else}
     {#if machinesStore.loaded && !adding}

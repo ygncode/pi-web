@@ -28,9 +28,9 @@
     data-auto-update-notice={update.result}
   >
     <h2 id="auto-update-notice-title">{about.title}</h2>
-    {#each about.lines as line (line)}<p>{line}</p>{/each}
+    {#each about.lines as line, i (i)}<p>{line}</p>{/each}
     <div class="auto-update-actions">
-      {#if !about.failed}
+      {#if !about.failed && (update.version || update.to)}
         <a href={releaseUrl(update.version || update.to)} target="_blank" rel="noreferrer"
           >{t('autoUpdate.whatIsNew')}</a
         >

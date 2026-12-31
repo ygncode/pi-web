@@ -1299,8 +1299,8 @@ export default {
   'workspace.machineAdded': '{name} wurde hinzugefügt',
   'workspace.machineRemoved': '{name} wurde entfernt',
   'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
-  'workspace.autoUpdateOn': 'Automatische Updates von {name} wurden eingeschaltet',
-  'workspace.autoUpdateOff': 'Automatische Updates von {name} wurden ausgeschaltet',
+  'workspace.autoUpdateOn': 'Das Einschalten automatischer Updates von {name} wurde angefordert',
+  'workspace.autoUpdateOff': 'Das Ausschalten automatischer Updates von {name} wurde angefordert',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 

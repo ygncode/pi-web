@@ -1246,8 +1246,8 @@ export default {
   'workspace.machineAdded': 'เพิ่ม {name} แล้ว',
   'workspace.machineRemoved': 'นำ {name} ออกแล้ว',
   'workspace.updateAsked': 'มีการขออัปเดต {name}',
-  'workspace.autoUpdateOn': 'เปิดการอัปเดตอัตโนมัติของ {name} แล้ว',
-  'workspace.autoUpdateOff': 'ปิดการอัปเดตอัตโนมัติของ {name} แล้ว',
+  'workspace.autoUpdateOn': 'มีการขอเปิดการอัปเดตอัตโนมัติของ {name}',
+  'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
