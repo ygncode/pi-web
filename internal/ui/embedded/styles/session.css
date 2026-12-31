@@ -9425,7 +9425,8 @@
     body.right-sidebar-wide .right-sidebar {
       flex: var(--right-sidebar-wide-flex, 1 1 0);
       width: auto;
-      min-width: 0;
+      /* MIN_WIDE_WIDTH in RightSidebar.svelte, or what the chat and the list leave. */
+      min-width: min(480px, calc(100vw - var(--sidebar-width) - 2 * var(--sidebar-resizer-width) - 320px));
       max-width: none;
     }
     body.right-sidebar-expanded.right-sidebar-wide .right-sidebar {

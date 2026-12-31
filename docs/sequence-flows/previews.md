@@ -103,9 +103,11 @@ The button comes after pi's answer, one per app since the user's last message
 only while previews are on.
 
 **Wide tabs.** `WIDE_TABS` in `RightSidebar.svelte` lists the tabs that share one wide
-size: at first the chat and the tab share the room equally, and the chat always keeps at
-least 320 px. The other tabs keep their own width. With less than 480 px for a wide tab, the project list hides while
-it is open and comes back afterwards; that is not saved.
+size: at first the chat and the tab share the room equally, but the tab gets at least
+480 px, and the chat always keeps at least 320 px. The other tabs keep their own width.
+When there is no room for both beside the project list, the list hides while the tab is
+open and comes back afterwards; that is not saved. With the default width of the list that
+is below 1092 px.
 
 ## Security
 

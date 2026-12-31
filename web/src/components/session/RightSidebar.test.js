@@ -386,6 +386,17 @@ describe('RightSidebar preview', () => {
     expect(listIsHidden()).toBe(false);
   });
 
+  it('counts the edges to drag on as well', async () => {
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 280 });
+    window.innerWidth = 1092;
+    render(RightSidebar);
+    await open('preview');
+    expect(listIsHidden()).toBe(false);
+    window.innerWidth = 1091;
+    window.dispatchEvent(new Event('resize'));
+    expect(listIsHidden()).toBe(true);
+  });
+
   it('leaves a project list hidden that the user had hidden', async () => {
     vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ width: 0 });
     document.body.classList.add('sidebar-collapsed');
