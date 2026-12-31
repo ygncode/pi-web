@@ -37,7 +37,7 @@ it.each([
   expect(notice().textContent).not.toMatch(/undefined|NaN|[{}]/);
 });
 
-it('says each step once, also after a reload, and the pause every time', async () => {
+it('says each step once, also after a reload, and the pause after each reload', async () => {
   told('near', 48);
   const first = render(LiveTimeNotice);
   await fireEvent.click(notice().querySelector('button'));
@@ -54,6 +54,11 @@ it('says each step once, also after a reload, and the pause every time', async (
     render(LiveTimeNotice);
     await fireEvent.click(notice().querySelector('button'));
     expect(notice()).toBeNull();
+    cleanup();
+    // Built again, as on the way to Settings and back.
+    render(LiveTimeNotice);
+    expect(notice()).toBeNull();
+    machinesStore.liveTimeRead = ''; // a reload
     cleanup();
     render(LiveTimeNotice);
     expect(!!notice()).toBe(again);
