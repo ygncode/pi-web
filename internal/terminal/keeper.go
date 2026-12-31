@@ -172,7 +172,7 @@ type heldShell struct {
 
 // isPastLocked: an end that has come is final, whatever the clocks say later.
 func (h *heldShell) isPastLocked(clock keeperClock) bool {
-	h.isPast = h.isPast || h.Website != nil && (clock.hasPassed(h.line) || clock.hasPassed(h.signIn))
+	h.isPast = h.isPast || h.Website != nil && clock.hasPassed(h.line, h.signIn)
 	return h.isPast
 }
 

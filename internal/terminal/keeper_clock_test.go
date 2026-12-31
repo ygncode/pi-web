@@ -125,34 +125,34 @@ func TestAShellOfTheWebsiteEndsInTime(t *testing.T) {
 	}
 }
 
-// The computer can fall asleep anywhere, also in the middle of an extension.
+// The computer can fall asleep anywhere, also in the middle of an extension. Asleep for
+// 2 minutes, only the end of the line is past, and not yet the one that is asked for.
 func TestAnExtensionNeverRevivesAShell(t *testing.T) {
-	for reading := 0; ; reading++ { // 0: just before it
-		c := &fakeClock{boot: time.Hour, wall: time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)}
-		read := 0
-		sleeps := func() {
-			if read++; read == reading {
-				c.pass(3*time.Hour, 3*time.Hour)
+	for _, sleep := range []time.Duration{2 * time.Minute, 3 * time.Hour} {
+		for asleepAfter := 0; ; asleepAfter++ { // readings of a clock
+			c := &fakeClock{boot: time.Hour, wall: time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)}
+			awake := keeperClock{boot: func() time.Duration { return c.boot }, wall: func() time.Time { return c.wall }}
+			h := &heldShell{Kept: Kept{Website: &KeptWebsite{}}, line: awake.in(time.Minute), signIn: awake.in(time.Hour)}
+			readings := 0
+			look := func() {
+				if readings == asleepAfter {
+					c.pass(sleep, sleep)
+				}
+				readings++
 			}
-		}
-		clock := keeperClock{
-			boot: func() time.Duration { defer sleeps(); return c.boot },
-			wall: func() time.Time { defer sleeps(); return c.wall },
-		}
-		awake := keeperClock{boot: func() time.Duration { return c.boot }, wall: func() time.Time { return c.wall }}
-		h := &heldShell{Kept: Kept{Website: &KeptWebsite{}}, line: awake.in(time.Minute), signIn: awake.in(time.Hour)}
-		if reading == 0 {
-			c.pass(3*time.Hour, 3*time.Hour)
-		}
-		h.extendLocked(clock, KeptLeft{LineLeft: 10 * time.Minute, SignInLeft: 24 * time.Hour})
-		if read < reading {
-			if reading < 5 {
-				t.Fatalf("only %d readings", read)
+			h.extendLocked(keeperClock{
+				boot: func() time.Duration { look(); return c.boot },
+				wall: func() time.Time { look(); return c.wall },
+			}, KeptLeft{LineLeft: 10 * time.Minute, SignInLeft: 24 * time.Hour})
+			if asleepAfter >= readings { // after the last one it was extended in time
+				if readings < 4 {
+					t.Fatalf("only %d readings", readings)
+				}
+				break
 			}
-			return // it did not sleep: all moments are tried
-		}
-		if !h.isPastLocked(awake) {
-			t.Errorf("asleep after reading %d: it goes on", reading)
+			if !h.isPastLocked(awake) {
+				t.Errorf("asleep for %v after %d readings: it goes on", sleep, asleepAfter)
+			}
 		}
 	}
 }
