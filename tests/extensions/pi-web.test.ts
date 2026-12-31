@@ -372,6 +372,7 @@ describe('/pi-web start, stop and restart', () => {
           healthy = true;
           changes.push(argv.join(' '));
         }
+        if (cmd === 'pkill') changes.push([cmd, ...argv].join(' '));
         return { stdout: '', stderr: '', code: 0 };
       }),
       on: vi.fn(),
@@ -392,7 +393,12 @@ describe('/pi-web start, stop and restart', () => {
     ['no service', {}, own],
   ] as const)('Linux, %s', async (_name, services, expected) => {
     expect((await run('linux', 'restart', services)).changes).toEqual([`--user restart ${expected}`]);
-    expect((await run('linux', 'stop', services)).changes).toEqual([`--user stop ${expected}`]);
+    // After pi-web itself, which would start another one for the next terminal.
+    const terminals = ` keep [^ ]+\\.sock ${root.replaceAll('.', '\\.')}$`;
+    expect((await run('linux', 'stop', services)).changes).toEqual([
+      `--user stop ${expected}`,
+      `pkill -u ${process.getuid!()} -f ${terminals}`,
+    ]);
   });
 
   it.each([

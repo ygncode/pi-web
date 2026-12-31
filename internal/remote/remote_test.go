@@ -127,6 +127,13 @@ type message struct {
 }
 
 func (w *website) accept() *lineEnd {
+	end, _ := w.acceptHello()
+	end.send(frame{T: "ready", V: ProtocolVersion, Files: w.passesFiles})
+	return end
+}
+
+// acceptHello leaves the answer to the test.
+func (w *website) acceptHello() (*lineEnd, frame) {
 	select {
 	case conn := <-w.conns:
 		conn.SetReadLimit(maxBodyFrame + 4)
@@ -147,11 +154,10 @@ func (w *website) accept() *lineEnd {
 		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 || hello.AutoUpdate != 1 {
 			w.t.Fatalf("first message %+v", hello)
 		}
-		end.send(frame{T: "ready", V: ProtocolVersion, Files: w.passesFiles})
-		return end
+		return end, hello
 	case <-time.After(5 * time.Second):
 		w.t.Fatal("no line")
-		return nil
+		return nil, frame{}
 	}
 }
 

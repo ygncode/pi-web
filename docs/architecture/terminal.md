@@ -11,10 +11,57 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 
 ## Rules
 
-- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell. The update window says how many. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
+- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops, unless [a keeper](#the-keeper) holds it. The update window says how many a restart ends. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager stops them with pi-web, and with a keeper 10 minutes after it.
 - **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
 - **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. The piremotecontrol website may use terminals that were started through it, unless the user turned that off on this computer, see [remote-control.md](remote-control.md#terminals). A headless pi-web has no terminal.
 - Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
+
+## The keeper
+
+Where a systemd service runs pi-web, the shells belong to a small process of their own, the keeper. They go on while pi-web restarts, updates or crashes, and the page connects to the same terminal again.
+
+```
+pi-web.service            terminal.Manager ── kept_shell.go, keeper_view.go
+                                                  │ $XDG_RUNTIME_DIR/pi-web-keeper/….sock
+pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of output of each
+```
+
+- **It passes bytes on and knows nothing of pages, limits or settings.** That stays in pi-web. One connection belongs to one shell.
+- **Start:** with the first terminal, through `systemd-run --user`, because systemd ends every process of a service with it (`launchKeeper` in `internal/app/keeper.go`). It runs from a file name of its own, which is deleted again: `install.sh` ends every process that has pi-web's path in its command.
+- **End:** 10 seconds after its last shell, so that the next one is of the installed version. It waits for what a shell left behind in its unit, such as a `nohup` job, which would end with it.
+- **10 minutes:** a shell that no pi-web shows ends after that time, also while others are shown, and without any pi-web everything does. So `systemctl --user stop pi-web` does not end them at once. **`/pi-web stop`, `/pi-web uninstall` and `uninstall.sh` do:** after pi-web they end the keeper, whose command ends with this agent folder. That of another pi-web goes on.
+- **No shell that nobody sees.** pi-web compares its terminals with the shells of the keeper (`keeperView.compare`): at its start, after each start and end, when a connection breaks, and again until the keeper answers. One that it does not show comes back while the terminal is on, and ends while it is off. A shell whose start pi-web gave up ends too.
+- **At its start** pi-web first reads the setting, then takes the shells with everything they wrote, before a page can connect. Turned off meanwhile ends them. Only the regular pi-web that has the state file's lock does this. When it stops it lets go, without telling the pages of an end.
+- **No keeper, no harm:** the terminal is then a child of pi-web, ends with it, and the log says so. That is so on macOS, on Windows, on a Linux without a systemd user session (no `XDG_RUNTIME_DIR`), for a pi-web started by hand, and for terminals of a piremotecontrol website that does not say who is still signed in.
+- If the keeper itself ends, its terminals end. One that hangs cannot be asked to end them: `systemctl --user stop 'pi-web-keeper-*'`.
+- **Its protocol must stay compatible.** A keeper of the version before can still hold shells after an update, and after going back (`terminal.KeeperProtocol`). What cannot stay compatible needs a new number, and pi-web then has to know both. A shell of a kind that pi-web does not know ends (`Kept.Kind`).
+
+**Whoever reaches the socket has a shell as this user.** It is in the folder that systemd makes for this user alone, not in the agent folder: people share that with containers, and a shared folder brings its sockets along, also a read-only one. The keeper asks for no password, so **a program of the same user, also one that pi runs, can read and type in a kept terminal,** also one after `sudo`. Such a program can already read pi-web's token and open a terminal with it. The shell's environment, which can have keys, goes over the socket and is in no argument and no file.
+
+### Terminals of the website
+
+`kept_website.go`. A shell that was started through the piremotecontrol website must never reach another account. So after a restart of pi-web it **waits until the website says yes, and in doubt it ends.**
+
+| Moment | What happens |
+|---|---|
+| Started | The keeper keeps with it for whom it is (the browser's `who`), and a hash of the connection: address, computer and key (`Config.Enrollment`). No key |
+| pi-web starts | Another connection, none, or a terminal that is turned off: the shell ends at once, before there is a line |
+| Until `ready` | It waits. Nobody sees it, neither its name nor its output, also not this computer's own pages. It keeps its place in the limits, and `hello` names its browser |
+| `ready` names its browser in `terminals` | It is back, and in the list before pi-web handles the next frame. **On the website only that browser sees it from then on** |
+| `ready` does not name it, or has no `terminals` | It ends |
+| Signed out, or the terminal turned off (also if it is on again by then), meanwhile, also while pi-web gets it from the keeper | It ends |
+| Its start is still under way when the line that asked for it ends | It ends. `hello` could not name it, and the next line can belong to somebody else |
+| The line comes back without a restart | Every shell of the website that `ready` does not name ends. An older website says nothing, and they go on as before there was a keeper |
+
+- **It ends 10 minutes after the website last answered, and with the sign-in of its browser.** Without a line a sign-out cannot reach this computer. The keeper sees to it by itself, also while pi-web is down, hangs or starts again and again. pi-web tells it only how much time is left: after `ready` and after each answered ping.
+- **Turning terminals off stays final across a restart,** even if they are turned back on before the keeper hears about it, **as long as `pi-web.sqlite` is not set back.** The off setting and its new revision are saved together. In a running pi-web an older settings revision can still turn terminals off, but it cannot turn them back on or lower the known revision. A kept shell, local or website, must match the revision before it can be restored or named in `hello`. A keeper from before it could save that revision does not get new local shells after the first off; they stay children of pi-web until the keeper is replaced.
+- **`pi-web.sqlite` set back to an older copy, or deleted,** has an older revision again:
+  - A shell from before an off that the keeper has not heard of can match again, and comes back after a restart. One of the website still needs its enrollment and the website's yes. So a restart alone is not enough: end pi-web and its keeper with `/pi-web stop` first, not with `systemctl`, then set the file back and start pi-web.
+  - Set back while pi-web runs, Settings can save "on" without turning terminals on, until pi-web restarts or the saved revision catches up.
+- The [website-only switch](remote-control.md#terminals) also has its own revision, recorded in the terminal's enrollment. It does not affect local shells.
+- **Two clocks,** and the first that says so counts: `CLOCK_BOOTTIME`, which also runs while the computer sleeps and cannot be set, and the wall clock. The keeper looks before it passes on input or output. An end that has come is final.
+- With a website that does not send `terminals`, such a shell is a child of pi-web as before, and the question before an update names it.
+- **People who use pi as the same user of one computer are not kept apart by this:** a program in one session can reach the keeper. `who` protects the pages only.
 
 ## API
 
@@ -89,6 +136,6 @@ every program in it.
 
 ## Tests
 
-`internal/terminal/`, `internal/server/terminals_test.go` (also a real shell, and on
+`internal/terminal/` (`keeper_test.go` with real shells and a pi-web that is cut off), `internal/server/terminals_test.go` (also a real shell, and on
 Windows CI), `internal/auth/own_page_test.go`, `web/src/session/terminal/` and
 `e2e/tests/terminal.spec.ts`. macOS is compiled but has no automated run.

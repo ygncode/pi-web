@@ -46,6 +46,9 @@ func Main(version string) {
 	if len(os.Args) > 1 && os.Args[1] == watchCommand {
 		os.Exit(watchUpdate(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == keepCommand {
+		os.Exit(runKeeper(os.Args[2:]))
+	}
 	if startedByLaunchd(runtime.GOOS, os.Getppid()) {
 		if home, err := os.UserHomeDir(); err == nil {
 			loadEnvFile(home, os.Stderr)
@@ -285,6 +288,11 @@ func Main(version string) {
 	if !developmentMode {
 		if err := srv.EnableLocalCLI(); err != nil {
 			fmt.Fprintf(os.Stderr, "local pi-web-ctl access unavailable: %v\n", err)
+		}
+	}
+	if !developmentMode && !*headless {
+		if err := keepTerminals(srv, agentDir); err != nil {
+			fmt.Fprintf(os.Stderr, "terminals end with this pi-web: %v\n", err)
 		}
 	}
 	if updateProblem == nil {

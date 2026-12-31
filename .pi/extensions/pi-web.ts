@@ -367,6 +367,10 @@ async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
   }
 
   await pi.exec("systemctl", ["--user", "stop", service]);
+  // Open terminals belong to a process of their own, so that they survive a restart.
+  // Its command ends with this agent folder: another pi-web here can have one too.
+  const folder = agentDir().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await pi.exec("pkill", ["-u", String(process.getuid?.()), "-f", ` keep [^ ]+\\.sock ${folder}$`]).catch(() => {});
 }
 
 // pi-web reads ~/.config/pi-web/env itself. On macOS this only removes copies

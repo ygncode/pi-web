@@ -48,6 +48,8 @@
     machineId: machineIdProp = '',
     sessionId: sessionIdProp = '',
     runningSessionIds = null,
+    offline = false,
+    onRetry = () => {},
     onSessionReady = () => {},
     onSessionLeave = () => {},
     onSessionFailed = () => {},
@@ -216,6 +218,8 @@
     {chatDisabledReason}
     {modelLabel}
     {runningSessionIds}
+    {offline}
+    {onRetry}
     bind:dataEl
   />
 {/if}

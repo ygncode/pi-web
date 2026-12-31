@@ -32,7 +32,7 @@ func startTerminalLine(t *testing.T, allowed bool) (*website, *fakeMachine, *lin
 	machine := newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("owner=" + auth.WebsiteTerminalOwner(r.Context())))
 	}))
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	w := newWebsite(t)
 	path := ConfigPath(t.TempDir())
@@ -54,7 +54,7 @@ func agentDirsOf(path string) AgentDirs {
 func startShell(t *testing.T, machine *fakeMachine, owner string) string {
 	t.Helper()
 	waitFor(t, "the website to be allowed", func() bool { return machine.OnFor("x") })
-	info, err := machine.Start(owner, t.TempDir(), 80, 24)
+	info, err := machine.Start(t.Context(), owner, t.TempDir(), 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestTheWebsiteHasNoTerminalWhereItIsTurnedOff(t *testing.T) {
 	if f := line.read(); f.T != "fail" || f.ID != 2 {
 		t.Fatalf("a terminal was opened: %+v", f)
 	}
-	if _, err := machine.Start(browser, t.TempDir(), 80, 24); err == nil {
+	if _, err := machine.Start(t.Context(), browser, t.TempDir(), 80, 24); err == nil {
 		t.Fatal("a shell started")
 	}
 	var out, errs bytes.Buffer
@@ -256,7 +256,7 @@ func TestShellsOfTheWebsiteEnd(t *testing.T) {
 			if machine.List("")[0].ID != own {
 				t.Fatal("ended the shell of this computer")
 			}
-			if _, err := machine.Start(browser, t.TempDir(), 80, 24); err == nil {
+			if _, err := machine.Start(t.Context(), browser, t.TempDir(), 80, 24); err == nil {
 				t.Fatal("the website started another one")
 			}
 		})
@@ -371,10 +371,32 @@ func TestAChoiceThatCannotBeReadCountsAsOff(t *testing.T) {
 	}
 }
 
+func TestTerminalOnDoesNotReportSuccessWhenTheRevisionCannotBeRead(t *testing.T) {
+	dir := t.TempDir()
+	path := ConfigPath(dir)
+	revision := terminalRevisionPath(path)
+	// A directory in place of the file makes the read fail even as root.
+	if err := os.MkdirAll(revision, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	args := []string{"terminal", "on"}
+	dirs := AgentDirs{Default: dir}
+	if code := Command(args, dirs, nil, &stdout, &stderr); code != 1 || TerminalAllowed(path) || stdout.Len() != 0 || !strings.Contains(stderr.String(), "the terminal is still off") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	if err := os.Remove(revision); err != nil {
+		t.Fatal(err)
+	}
+	if code := Command(args, dirs, nil, &stdout, &stderr); code != 0 || !TerminalAllowed(path) {
+		t.Fatalf("without the unreadable revision: exit %d, stderr %q", code, stderr.String())
+	}
+}
+
 func TestTheWebsiteHasNoTerminalWhileThisComputersOwnIsOff(t *testing.T) {
 	_, machine, line, _ := startTerminalLine(t, true)
 	startShell(t, machine, browser)
-	machine.SetOn(false)
+	machine.SetOn(false, 0)
 	if machine.OnFor(browser) || len(machine.List("")) != 0 {
 		t.Fatal("still there")
 	}
@@ -541,7 +563,7 @@ func TestShellsDoNotGoOverToAnotherWebsite(t *testing.T) {
 func TestAChoiceThatChangedWhileConnectingIsNotMissed(t *testing.T) {
 	path := ConfigPath(t.TempDir())
 	machine := newFakeMachine(http.NotFoundHandler())
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	w := newWebsite(t)
 	upgrade := w.server.Config.Handler
@@ -607,7 +629,7 @@ func TestOffActsWhileATryHangs(t *testing.T) {
 	})
 	t.Setenv("SHELL", "/bin/sh")
 	machine := newFakeMachine(http.NotFoundHandler())
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	path := startClient(t, w, machine)
 	line := w.accept()
