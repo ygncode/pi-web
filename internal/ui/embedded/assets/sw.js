@@ -82,6 +82,8 @@ function askPage(client, message) {
 // the done sound itself. Without an answer the notification is shown, because one
 // too many is better than a lost one.
 // A machine has one notification, which counts its finished sessions.
+// The push service keeps a push for hours for a device that is offline. One that
+// comes late says when the run ended, because the system shows when it arrived.
 self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     let data = {};
@@ -127,6 +129,7 @@ self.addEventListener('push', (event) => {
         machineName: data.machineName || message.machineId,
         sessionId: message.sessionId,
         isSchedule,
+        lateTime: lateTime(Number(data.endedAt)),
       };
       if (isSchedule || !about.sessionId) {
         const tag = `pi-schedule-${data.url || about.sessionId}`;
@@ -143,6 +146,14 @@ self.addEventListener('push', (event) => {
     });
   })());
 });
+
+const LATE_MS = 5 * 60000;
+
+// "14:05" in the device's own style, or '' for a run that ended just now.
+function lateTime(endedAt) {
+  if (!endedAt || Date.now() - endedAt < LATE_MS) return '';
+  return new Date(endedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
 
 // Notifications make at most one sound in this time.
 const SOUND_PAUSE_MS = 30000;
@@ -181,9 +192,10 @@ async function showReady(about, ready, silent) {
 async function show(about, { tag, body, silent }) {
   const shownAt = `${Date.now()}-${Math.random()}`;
   await self.registration.showNotification(about.title, {
-    body,
-    icon: '/icon.svg',
-    badge: '/icon.svg',
+    body: about.lateTime ? `${body} · ${about.lateTime}` : body,
+    icon: '/icon-192.png',
+    // Android takes only the shape of this one, for the bar at the top.
+    badge: '/badge-96.png',
     tag,
     // A silent one only changes the text, without popping up again.
     renotify: !silent,

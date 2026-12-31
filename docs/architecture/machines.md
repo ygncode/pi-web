@@ -232,6 +232,8 @@ hub. A service worker from before this existed therefore opens the app and not a
 machine's session with the same id. If the machine is offline when the notification is
 tapped, the page says so and opens the session once it is back.
 
+`endedAt` is when the run ended, by the hub's clock in milliseconds, for a push that comes late.
+
 **On screen.** A device shows no notification for the session its user is looking at, on that
 machine: see [Done sound and notification](frontend.md#done-sound-and-notification).
 

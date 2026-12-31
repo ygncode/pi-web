@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { machinesStore } from '../../shared/machines-store.svelte.js';
+  import { installApp, installWay } from '../../shared/install-app.svelte.js';
   import { boolFor, valueFor } from '../../settings/settings-support.js';
   import {
     fetchAvailableSounds,
@@ -20,6 +21,12 @@
   let sound = $derived(
     valueFor(settings, soundKey, getSelectedSound({ storage: globalThis.localStorage })),
   );
+  const installHints = {
+    button: 'settings.installAppHint',
+    'share-menu': 'settings.installAppShareMenu',
+    'file-menu': 'settings.installAppFileMenu',
+  };
+  const install = $derived(installWay());
   let sounds = $state(['cat.mp3', 'done.mp3']);
 
   onMount(async () => {
@@ -74,6 +81,21 @@
       >
     </div>
   </div>
+  {#if install}
+    <div class="settings-row" data-install-app={install}>
+      <div class="settings-row-label">
+        <span class="name">{t('settings.installApp')}</span>
+        <span class="hint">{t(installHints[install])}</span>
+      </div>
+      {#if install === 'button'}
+        <div class="settings-control">
+          <button type="button" class="settings-link" onclick={() => installApp()}
+            >{t('settings.installAppButton')}</button
+          >
+        </div>
+      {/if}
+    </div>
+  {/if}
   <div class="settings-row">
     <div class="settings-row-label">
       <span class="name">{t('settings.doneSound')}</span><span class="hint"

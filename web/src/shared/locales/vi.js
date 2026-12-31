@@ -851,6 +851,15 @@ export default {
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
   'settings.notifyAllMachines':
     'Áp dụng cho tất cả các máy của bạn. Thông báo từ các máy khác sẽ ghi rõ tên máy.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Cài đặt dưới dạng ứng dụng',
+  'settings.installAppHint': 'Có biểu tượng và cửa sổ riêng, không có các thanh của trình duyệt.',
+  'settings.installAppButton': 'Cài đặt',
+  'settings.installAppShareMenu':
+    'Chạm vào Chia sẻ, rồi chọn “Thêm vào MH chính”. Trên iPhone hoặc iPad, thông báo chỉ hoạt động trong ứng dụng: hãy bật thông báo tại đó.',
+  'settings.installAppFileMenu':
+    'Trong Safari, mở menu Tệp và chọn “Thêm vào Dock” (macOS 14 trở lên).',
   'settings.doneSound': 'Âm thanh hoàn tất',
   'settings.doneSoundHint': 'Âm thanh phát khi phản hồi sẵn sàng.',
 

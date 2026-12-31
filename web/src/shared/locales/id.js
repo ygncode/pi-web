@@ -857,6 +857,15 @@ export default {
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
   'settings.notifyAllMachines':
     'Mencakup semua mesin Anda. Notifikasi dari mesin lain mencantumkan nama mesinnya.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Instal sebagai aplikasi',
+  'settings.installAppHint': 'Ikon dan jendela tersendiri, tanpa bilah-bilah browser.',
+  'settings.installAppButton': 'Instal',
+  'settings.installAppShareMenu':
+    'Ketuk Bagikan, lalu “Tambah ke Layar Utama”. Di iPhone atau iPad, notifikasi hanya berfungsi di aplikasi: aktifkan di sana.',
+  'settings.installAppFileMenu':
+    'Di Safari, buka menu File dan pilih “Tambahkan ke Dock” (macOS 14 atau lebih baru).',
   'settings.doneSound': 'Suara selesai',
   'settings.doneSoundHint': 'Suara yang diputar saat respons siap.',
 

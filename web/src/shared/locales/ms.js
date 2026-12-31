@@ -860,6 +860,15 @@ export default {
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
   'settings.notifyAllMachines':
     'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Pasang sebagai aplikasi',
+  'settings.installAppHint': 'Ikon dan tetingkapnya sendiri, tanpa bar pelayar.',
+  'settings.installAppButton': 'Pasang',
+  'settings.installAppShareMenu':
+    'Ketik Kongsi, kemudian “Tambah ke Skrin Utama”. Pada iPhone atau iPad, pemberitahuan hanya berfungsi dalam aplikasi: hidupkannya di sana.',
+  'settings.installAppFileMenu':
+    'Dalam Safari, buka menu Fail dan pilih “Tambah ke Dock” (macOS 14 atau lebih baharu).',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 

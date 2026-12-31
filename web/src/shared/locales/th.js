@@ -837,6 +837,15 @@ export default {
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
   'settings.notifyAllMachines':
     'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ติดตั้งเป็นแอป',
+  'settings.installAppHint': 'มีไอคอนและหน้าต่างของตัวเอง โดยไม่มีแถบต่าง ๆ ของเบราว์เซอร์',
+  'settings.installAppButton': 'ติดตั้ง',
+  'settings.installAppShareMenu':
+    'แตะ “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” บน iPhone หรือ iPad การแจ้งเตือนจะทำงานเฉพาะในแอปเท่านั้น โปรดเปิดการแจ้งเตือนในแอป',
+  'settings.installAppFileMenu':
+    'ใน Safari ให้เปิดเมนู “ไฟล์” แล้วเลือก “เพิ่มไปยัง Dock” (macOS 14 ขึ้นไป)',
   'settings.doneSound': 'เสียงเสร็จสิ้น',
   'settings.doneSoundHint': 'เสียงที่เล่นเมื่อการตอบพร้อม',
 
