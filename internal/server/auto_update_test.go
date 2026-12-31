@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -479,7 +480,7 @@ func TestAutoUpdateSaysWhoSwitchedIt(t *testing.T) {
 		t.Errorf("%+v", status)
 	}
 	info, err := os.Stat(filepath.Join(box.agentDir, "pi-web", "auto-update.json"))
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Errorf("%v %v", info, err)
 	}
 }
