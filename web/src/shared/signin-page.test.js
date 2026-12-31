@@ -99,6 +99,24 @@ it('says how to get an account as the website tells it, and closed when it tells
   }
 });
 
+it('follows light and dark of the device, unless a built-in theme was used in this browser', () => {
+  const themeOf = (saved) => {
+    localStorage.clear();
+    if (saved) localStorage.setItem('pi-web-theme', saved);
+    const device = Object.assign(new EventTarget(), { matches: false });
+    document.head.innerHTML = '<meta name="theme-color" content="">';
+    new Function('matchMedia', read('signin-website-theme.js'))(() => device);
+    const before = document.documentElement.dataset.theme;
+    device.matches = true;
+    device.dispatchEvent(new Event('change'));
+    return [before, document.documentElement.dataset.theme];
+  };
+  expect(themeOf('')).toEqual(['light', 'dark']);
+  expect(themeOf('nord')).toEqual(['nord', 'nord']);
+  // A theme of the user's own is never used here.
+  expect(themeOf('ghosty')).toEqual(['light', 'dark']);
+});
+
 it('sends no form as an address when its script fails, and has no style attributes', () => {
   open({ scripts: false });
   const forms = [...document.querySelectorAll('form')];

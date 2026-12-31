@@ -1170,6 +1170,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
   'signIn.code.error.too_many_accounts':
     'Terlalu banyak akun baru dari jaringan ini hari ini. Coba lagi besok.',
+  'signIn.code.error.no_more_accounts':
+    'Kode Anda benar, tetapi tidak ada lagi akun baru yang dapat dibuat hari ini. Coba lagi besok.',
   'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Coba lagi nanti.',
   'signIn.second.title': 'Satu kode lagi',
   'signIn.second.lead':

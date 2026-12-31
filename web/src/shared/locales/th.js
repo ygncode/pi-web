@@ -1143,6 +1143,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'ยังไม่เปิดให้ลงทะเบียน',
   'signIn.code.error.too_many_accounts':
     'วันนี้มีการสร้างบัญชีใหม่จากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งในวันพรุ่งนี้',
+  'signIn.code.error.no_more_accounts':
+    'รหัสของคุณถูกต้อง แต่วันนี้ไม่สามารถสร้างบัญชีใหม่เพิ่มได้แล้ว โปรดลองอีกครั้งพรุ่งนี้',
   'signIn.code.error.sign_up_failed': 'ลงทะเบียนให้เสร็จสมบูรณ์ไม่ได้ โปรดลองอีกครั้งภายหลัง',
   'signIn.second.title': 'ขออีกหนึ่งรหัส',
   'signIn.second.lead':

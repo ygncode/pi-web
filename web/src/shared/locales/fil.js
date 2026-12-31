@@ -1184,6 +1184,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Hindi pa bukas ang pag-sign up.',
   'signIn.code.error.too_many_accounts':
     'Masyadong maraming bagong account mula sa network na ito ngayong araw. Subukan muli bukas.',
+  'signIn.code.error.no_more_accounts':
+    'Tama ang iyong code, pero wala nang magagawang bagong account ngayong araw. Subukan muli bukas.',
   'signIn.code.error.sign_up_failed': 'Hindi natapos ang pag-sign up na ito. Subukan muli mamaya.',
   'signIn.second.title': 'Isa pang code',
   'signIn.second.lead':

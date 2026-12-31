@@ -1188,6 +1188,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Die Registrierung ist noch nicht geöffnet.',
   'signIn.code.error.too_many_accounts':
     'Heute wurden zu viele neue Konten aus diesem Netzwerk erstellt. Versuche es morgen erneut.',
+  'signIn.code.error.no_more_accounts':
+    'Dein Code war richtig, aber heute können keine weiteren neuen Konten erstellt werden. Versuche es morgen erneut.',
   'signIn.code.error.sign_up_failed':
     'Diese Registrierung konnte nicht abgeschlossen werden. Versuche es später erneut.',
   'signIn.second.title': 'Noch ein Code',

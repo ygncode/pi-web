@@ -21,6 +21,9 @@ var signInJS string
 //go:embed embedded/signin-website.js
 var signInWebsiteJS string
 
+//go:embed embedded/signin-website-theme.js
+var signInWebsiteThemeJS string
+
 var signInTmpl = template.Must(template.New("signin").Parse(signInTmplStr))
 
 // ServiceStepPlaceholder is the step the website starts with: "email" or "second".
@@ -110,7 +113,7 @@ func RenderServiceSignIn(w io.Writer) error {
 		Nonce:        ServiceNoncePlaceholder,
 		Head: template.HTML(`<meta name="theme-color" content="` + ThemeBackground("light") + `">` + "\n" +
 			signInThemeCSS(ServiceNoncePlaceholder) +
-			`<script nonce="` + ServiceNoncePlaceholder + `">` + websiteThemeJS + `</script>`),
+			`<script nonce="` + ServiceNoncePlaceholder + `">` + signInWebsiteThemeJS + `</script>`),
 		Script: template.JS(signInJS + signInWebsiteJS),
 	}.render(w)
 }
@@ -118,13 +121,3 @@ func RenderServiceSignIn(w io.Writer) error {
 func signInThemeCSS(nonce string) string {
 	return `<style nonce="` + template.HTMLEscapeString(nonce) + `">` + "\n" + liveThemeCss + "\n</style>\n"
 }
-
-const websiteThemeJS = `(function () {
-  var saved = '';
-  try { saved = localStorage.getItem('pi-web-theme'); } catch {}
-  var theme = ['dark', 'light', 'nord', 'dracula'].find(function (name) { return name === saved; }) ||
-    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content =
-    getComputedStyle(document.documentElement).getPropertyValue('--body-bg').trim();
-})();`
