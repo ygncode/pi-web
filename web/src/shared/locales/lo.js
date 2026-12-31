@@ -1435,6 +1435,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     'ຕິດຕັ້ງ {version} ແລ້ວ, ແຕ່ pi-web ບໍ່ໄດ້ຖືກຣີສະຕາດ: ມີເທີມິນອນຖືກເປີດຢູ່ທີ່ນັ້ນໃນລະຫວ່າງນີ້. ອັບເດດອີກຄັ້ງເພື່ອປິດມັນ.',
   'machines.updateResult.install_failed': 'ບໍ່ສາມາດຕິດຕັ້ງອັບເດດໄດ້.',
+  'machines.updateResult.too_slow':
+    'ບໍ່ໄດ້ອັບເດດ: ການດາວໂຫຼດໃຊ້ເວລາດົນກວ່າ 5 ນາທີ ແລະ ຖືກຢຸດແລ້ວ. ເວີຊັນກ່ອນໜ້ານີ້ຍັງແລ່ນຢູ່ຕໍ່ໄປ. ກະລຸນາລອງໃໝ່.',
   'machines.updateResult.connection_lost':
     'ການເຊື່ອມຕໍ່ຂາດໃນລະຫວ່າງການອັບເດດ. ລຸ້ນໃໝ່ອາດຖືກຕິດຕັ້ງແລ້ວ ແຕ່ pi-web ບໍ່ໄດ້ເລີ່ມໃໝ່.',
   'machines.updateResult.restart_failed': 'ຕິດຕັ້ງ {version} ແລ້ວ ແຕ່ການເລີ່ມໃໝ່ລົ້ມເຫຼວ.',

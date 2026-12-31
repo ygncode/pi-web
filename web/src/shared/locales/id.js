@@ -1469,6 +1469,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} sudah terpasang, tetapi pi-web tidak dimulai ulang: sementara itu ada terminal yang dibuka di sana. Perbarui lagi untuk mengakhirinya.',
   'machines.updateResult.install_failed': 'Pembaruan tidak dapat dipasang.',
+  'machines.updateResult.too_slow':
+    'Tidak diperbarui: unduhan memakan waktu lebih dari 5 menit dan dihentikan. Versi sebelumnya tetap berjalan. Coba lagi.',
   'machines.updateResult.connection_lost':
     'Koneksi terputus selama pembaruan. Versi baru mungkin sudah terpasang, tetapi pi-web tidak dimulai ulang.',
   'machines.updateResult.restart_failed': '{version} sudah terpasang, tetapi mulai ulang gagal.',

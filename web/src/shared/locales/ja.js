@@ -1471,6 +1471,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} はインストールされましたが、pi-web は再起動されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
   'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
+  'machines.updateResult.too_slow':
+    '更新されませんでした: ダウンロードに 5 分以上かかったため中止しました。以前のバージョンが引き続き動作しています。もう一度お試しください。',
   'machines.updateResult.connection_lost':
     'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',
   'machines.updateResult.restart_failed':

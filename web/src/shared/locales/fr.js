@@ -1492,6 +1492,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} est installée, mais pi-web n’a pas été redémarré : un terminal y a été ouvert entre-temps. Relancez la mise à jour pour le fermer.',
   'machines.updateResult.install_failed': 'La mise à jour n’a pas pu être installée.',
+  'machines.updateResult.too_slow':
+    'Non mise à jour : le téléchargement a duré plus de 5 minutes et a été interrompu. La version précédente continue de fonctionner. Réessayez.',
   'machines.updateResult.connection_lost':
     'La connexion a été perdue pendant la mise à jour. La nouvelle version est peut-être installée, mais pi-web n’a pas été redémarré.',
   'machines.updateResult.restart_failed': '{version} est installée, mais le redémarrage a échoué.',

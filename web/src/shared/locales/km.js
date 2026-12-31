@@ -1450,6 +1450,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     'បានដំឡើង {version} ហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ៖ ស្ថានីយបញ្ជាមួយត្រូវបានបើកនៅទីនោះក្នុងពេលនោះ។ ធ្វើបច្ចុប្បន្នភាពម្ដងទៀត ដើម្បីបញ្ចប់វា។',
   'machines.updateResult.install_failed': 'មិនអាចដំឡើងការអាប់ដេតបានទេ។',
+  'machines.updateResult.too_slow':
+    'មិនបានធ្វើបច្ចុប្បន្នភាពទេ៖ ការទាញយកចំណាយពេលលើសពី 5 នាទី ហើយត្រូវបានបញ្ឈប់។ កំណែពីមុននៅតែបន្តដំណើរការ។ សូមព្យាយាមម្តងទៀត។',
   'machines.updateResult.connection_lost':
     'បានដាច់ការតភ្ជាប់ក្នុងអំឡុងពេលអាប់ដេត។ ជំនាន់ថ្មីប្រហែលជាត្រូវបានដំឡើងហើយ ប៉ុន្តែ pi-web មិនត្រូវបានចាប់ផ្ដើមឡើងវិញទេ។',
   'machines.updateResult.restart_failed':

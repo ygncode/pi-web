@@ -1429,6 +1429,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     'ติดตั้ง {version} แล้ว แต่ pi-web ยังไม่ได้รีสตาร์ท: มีการเปิดเทอร์มินัลบนเครื่องนั้นในระหว่างนี้ อัปเดตอีกครั้งเพื่อปิดเทอร์มินัลนั้น',
   'machines.updateResult.install_failed': 'ติดตั้งอัปเดตไม่ได้',
+  'machines.updateResult.too_slow':
+    'ไม่ได้อัปเดต: การดาวน์โหลดใช้เวลานานกว่า 5 นาทีจึงถูกหยุด เวอร์ชันก่อนหน้ายังคงทำงานต่อไป โปรดลองอีกครั้ง',
   'machines.updateResult.connection_lost':
     'การเชื่อมต่อขาดหายระหว่างการอัปเดต เวอร์ชันใหม่อาจถูกติดตั้งแล้ว แต่ไม่ได้รีสตาร์ท pi-web',
   'machines.updateResult.restart_failed': 'ติดตั้ง {version} แล้ว แต่รีสตาร์ทไม่สำเร็จ',

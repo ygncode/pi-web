@@ -1455,6 +1455,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     'Đã cài đặt {version}, nhưng pi-web chưa được khởi động lại: trong lúc đó đã có một terminal được mở trên máy này. Cập nhật lại để kết thúc terminal đó.',
   'machines.updateResult.install_failed': 'Không thể cài đặt bản cập nhật.',
+  'machines.updateResult.too_slow':
+    'Chưa cập nhật: quá trình tải xuống mất hơn 5 phút nên đã bị dừng. Phiên bản trước đó vẫn tiếp tục chạy. Hãy thử lại.',
   'machines.updateResult.connection_lost':
     'Mất kết nối trong khi cập nhật. Phiên bản mới có thể đã được cài đặt, nhưng pi-web chưa được khởi động lại.',
   'machines.updateResult.restart_failed': 'Đã cài đặt {version}, nhưng khởi động lại thất bại.',

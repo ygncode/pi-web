@@ -1472,6 +1472,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} está instalada, pero pi-web no se reinició: mientras tanto se abrió un terminal allí. Vuelve a actualizar para cerrarlo.',
   'machines.updateResult.install_failed': 'No se pudo instalar la actualización.',
+  'machines.updateResult.too_slow':
+    'No actualizada: la descarga tardó más de 5 minutos y se detuvo. La versión anterior sigue en ejecución. Inténtalo de nuevo.',
   'machines.updateResult.connection_lost':
     'Se perdió la conexión durante la actualización. Puede que la nueva versión esté instalada, pero pi-web no se reinició.',
   'machines.updateResult.restart_failed': '{version} está instalada, pero el reinicio falló.',
