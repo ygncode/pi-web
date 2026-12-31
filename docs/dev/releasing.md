@@ -27,6 +27,23 @@ It does not wait. The message names the run it looked at, with a link:
 
 Then choose "Re-run failed jobs" in the release run. It goes on with the programs already built. There is no switch to leave the check out.
 
+## Publishing without a token
+
+npm plans to end tokens like our `NPM_TOKEN` on 28 February 2027 ([GitHub changelog](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)). In its place npmjs.com can trust `release.yml` of this repository for a package ("[trusted publishing](https://docs.npmjs.com/trusted-publishers)"). `scripts/publish-package.sh` works with both:
+
+| On npmjs.com | What happens |
+|---|---|
+| No setting, or it expired | npm uses the token. The release run shows a warning |
+| Setting that allows `npm publish` and `npm dist-tag` | No token is used, also when there is one |
+| Setting that does not allow one of them | npm refuses that step, and the script does it again with the token |
+| Neither setting nor token | The job fails. "Re-run failed jobs" goes on once the setting is there |
+
+- **A new setting expires after 48 hours** unless a release goes out with it. So make it shortly before one.
+- **A package has to exist on npm before it can have a setting.** So the first release of `@ygncode/pi-remote` needs the token.
+- The settings name the file `release.yml`. Renaming it stops publishing, and also all updates, see below.
+- Publishing this way needs npm 11.21 or later for the tag, so the workflow installs an exact version. Its signatures have a newer format than those of npm 10. The check of installed versions, from beta.56 on, accepts both.
+- Once a release of both packages said "published without the token", take `NODE_AUTH_TOKEN` out of the workflow, and delete the token on npmjs.com and the secret on GitHub.
+
 The installers check their download with `checksums.txt`, see [server-startup.md](../sequence-flows/server-startup.md#install-and-update).
 
 ## After a release
