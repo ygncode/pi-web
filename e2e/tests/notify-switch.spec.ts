@@ -48,3 +48,36 @@ for (const [browser, prepare] of [
     await expect(row.locator("input")).not.toBeChecked();
   });
 }
+
+test("a browser that blocks notifications asks before it turns them off for others", async ({
+  page,
+}) => {
+  await api(server, TOKEN, "/api/settings", { body: { settings: { [KEY]: "true" } } });
+  const saved = async () =>
+    (await (await api(server, TOKEN, "/api/settings")).json()).settings[KEY];
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      Notification: { permission: "denied", requestPermission: async () => "denied" },
+    });
+    // Desktop Safari's engine on Linux freezes the page in the real one.
+    if (window.PushManager) PushManager.prototype.getSubscription = async () => null;
+  });
+  await signIn(page, server, TOKEN);
+  await page.goto(`${server.baseURL}/settings?section=notifications`);
+  const row = page.locator(".settings-row", { has: page.locator(`[data-setting="${KEY}"]`) });
+  const box = row.locator("input");
+  await expect(row).toContainText("This browser blocks notifications");
+  await expect(box).toBeChecked();
+
+  await row.locator(".slider").click();
+  const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(box).toBeChecked();
+  expect(await saved()).toBe("true");
+
+  await row.locator(".slider").click();
+  await dialog.getByRole("button", { name: "Turn off" }).click();
+  await expect.poll(saved).toBe("false");
+  await expect(box).not.toBeChecked();
+  await expect(box).toBeDisabled();
+});

@@ -859,6 +859,11 @@ export default {
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
   'settings.notifyUnsupported': 'このブラウザでは通知を表示できません。',
+  'settings.notifyBlocked': 'このブラウザは、このアドレスからの通知をブロックしています。',
+  'settings.notifyOffTitle': 'すべてのデバイスで通知をオフにしますか？',
+  'settings.notifyOffMessage':
+    'この設定はすべてのデバイスで共有されます。もう一度オンにするには、通知を許可しているブラウザを使用してください。',
+  'settings.notifyOffConfirm': 'オフにする',
   'settings.notifyAllMachines':
     'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

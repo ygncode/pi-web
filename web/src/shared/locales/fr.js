@@ -874,6 +874,11 @@ export default {
   'settings.notifyReady': 'Avertir quand une réponse est prête',
   'settings.notifyReadyHint': 'Émet un son et affiche une notification à la fin du chat.',
   'settings.notifyUnsupported': 'Ce navigateur ne peut pas afficher de notifications.',
+  'settings.notifyBlocked': 'Ce navigateur bloque les notifications provenant de cette adresse.',
+  'settings.notifyOffTitle': 'Désactiver les notifications sur tous les appareils ?',
+  'settings.notifyOffMessage':
+    'Tous vos appareils partagent ce paramètre. Pour les réactiver, utilisez un navigateur qui autorise les notifications.',
+  'settings.notifyOffConfirm': 'Désactiver',
   'settings.notifyAllMachines':
     'Couvre toutes vos machines. Les notifications provenant des autres indiquent le nom de la machine.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

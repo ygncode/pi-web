@@ -866,6 +866,12 @@ export default {
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
   'settings.notifyUnsupported': 'Hindi makapagpakita ng mga notification ang browser na ito.',
+  'settings.notifyBlocked':
+    'Hinaharangan ng browser na ito ang mga notification mula sa address na ito.',
+  'settings.notifyOffTitle': 'I-off ang mga notification sa lahat ng device?',
+  'settings.notifyOffMessage':
+    'Iisa ang setting na ito para sa lahat ng iyong device. Para i-on itong muli, gumamit ng browser na nagpapahintulot ng mga notification.',
+  'settings.notifyOffConfirm': 'I-off',
   'settings.notifyAllMachines':
     'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

@@ -859,6 +859,11 @@ export default {
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
   'settings.notifyUnsupported': 'Pelayar ini tidak dapat memaparkan pemberitahuan.',
+  'settings.notifyBlocked': 'Pelayar ini menyekat pemberitahuan daripada alamat ini.',
+  'settings.notifyOffTitle': 'Matikan pemberitahuan pada semua peranti?',
+  'settings.notifyOffMessage':
+    'Semua peranti anda berkongsi tetapan ini. Untuk menghidupkannya semula, gunakan pelayar yang membenarkan pemberitahuan.',
+  'settings.notifyOffConfirm': 'Matikan',
   'settings.notifyAllMachines':
     'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

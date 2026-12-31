@@ -869,6 +869,11 @@ export default {
   'settings.notifyReady': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ အကြောင်းကြား',
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
   'settings.notifyUnsupported': 'ဤဘရောက်ဇာသည် အသိပေးချက်များကို မပြသနိုင်ပါ။',
+  'settings.notifyBlocked': 'ဤဘရောက်ဇာသည် ဤလိပ်စာမှ အသိပေးချက်များကို ပိတ်ဆို့ထားသည်။',
+  'settings.notifyOffTitle': 'စက်ပစ္စည်းအားလုံးတွင် အသိပေးချက်များကို ပိတ်မလား။',
+  'settings.notifyOffMessage':
+    'သင်၏ စက်ပစ္စည်းအားလုံးသည် ဤဆက်တင်ကို မျှဝေသုံးစွဲသည်။ ပြန်ဖွင့်ရန် အသိပေးချက်များကို ခွင့်ပြုသော ဘရောက်ဇာကို အသုံးပြုပါ။',
+  'settings.notifyOffConfirm': 'ပိတ်ရန်',
   'settings.notifyAllMachines':
     'သင့်စက်အားလုံးအတွက် အကျုံးဝင်သည်။ အခြားစက်များမှ အသိပေးချက်များတွင် စက်အမည်ကို ဖော်ပြထားသည်။',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

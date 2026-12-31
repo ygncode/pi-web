@@ -166,49 +166,9 @@ export async function unregisterPushSubscription({ windowImpl = window, fetchImp
   }
 }
 
-export function setupDoneNotifyToggle({
-  documentImpl = document,
-  windowImpl = window,
-  storage = globalThis.localStorage,
-  fetchImpl = typeof fetch !== 'undefined' ? fetch : null,
-} = {}) {
-  const btn = documentImpl.getElementById('notify-toggle');
-  if (!btn) return;
-
-  const render = () => {
-    const enabled = isDoneNotifyEnabled({ storage });
-    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.classList.toggle('active', enabled);
-    btn.title = enabled ? 'Disable done notifications' : 'Notify when response is ready';
-    const span = btn.querySelector('span');
-    if (span) span.textContent = enabled ? '◉' : '◌';
-  };
-
-  render();
-
-  // If the user previously enabled notifications, make sure the push
-  // subscription is registered on this device (it may be a new browser,
-  // or the SW may have been reset). Cheap to call when already subscribed.
-  if (isDoneNotifyEnabled({ storage }) && fetchImpl) {
-    registerPushSubscription({ windowImpl, fetchImpl });
-  }
-
-  btn.addEventListener('click', async () => {
-    const enabled = isDoneNotifyEnabled({ storage });
-    if (enabled) {
-      setDoneNotifyEnabled(false, { storage });
-      if (fetchImpl) unregisterPushSubscription({ windowImpl, fetchImpl });
-      render();
-      return;
-    }
-    const permission = await requestNotifyPermission({ windowImpl });
-    const granted = permission === 'granted';
-    setDoneNotifyEnabled(granted, { storage });
-    if (granted && fetchImpl) {
-      await registerPushSubscription({ windowImpl, fetchImpl });
-    }
-    render();
-  });
+// This may be a new browser, or one whose subscription is gone. Cheap when it has one.
+export function renewPushSubscription({ windowImpl = window } = {}) {
+  if (isDoneNotifyEnabled()) registerPushSubscription({ windowImpl });
 }
 
 async function playDoneSoundUnlessJustNotified({ windowImpl, storage }) {

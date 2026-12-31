@@ -850,6 +850,11 @@ export default {
   'settings.notifyReady': 'Thông báo khi phản hồi sẵn sàng',
   'settings.notifyReadyHint': 'Phát âm thanh và hiển thị thông báo khi trò chuyện hoàn tất.',
   'settings.notifyUnsupported': 'Trình duyệt này không thể hiển thị thông báo.',
+  'settings.notifyBlocked': 'Trình duyệt này chặn thông báo từ địa chỉ này.',
+  'settings.notifyOffTitle': 'Tắt thông báo trên mọi thiết bị?',
+  'settings.notifyOffMessage':
+    'Tất cả thiết bị của bạn dùng chung cài đặt này. Để bật lại, hãy dùng trình duyệt cho phép thông báo.',
+  'settings.notifyOffConfirm': 'Tắt',
   'settings.notifyAllMachines':
     'Áp dụng cho tất cả các máy của bạn. Thông báo từ các máy khác sẽ ghi rõ tên máy.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

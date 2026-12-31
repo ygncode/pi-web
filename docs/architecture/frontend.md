@@ -278,8 +278,9 @@ Without `renotify`, looking at a session leaves the shown count as it is until t
 because the new text would pop up while the user is in the app.
 
 **The switch** in Settings is one setting for all devices. A browser that has no notifications (Safari on an
-iPhone or iPad outside the installed app) shows it off and disabled, whatever the setting is. Where the user or the browser
-refuses permission it goes back, and nothing is saved.
+iPhone or iPad outside the installed app) shows it off and disabled, whatever the setting is. Turning it on without getting
+permission changes nothing. A browser that blocks notifications says so. Turning it off in a browser without permission asks
+first, because it takes the notifications only from the other devices.
 
 **Signing out** on the website (Settings → Account) first ends this browser's push subscription, for at most 3 seconds, so
 that the push service has nowhere to deliver what it still keeps. A device that is signed out from another browser can still show such a push.
