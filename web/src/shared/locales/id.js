@@ -1136,6 +1136,7 @@ export default {
   'signIn.email.send': 'Kirim kode',
   'signIn.email.sending': 'Mengirim…',
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.byInvitation': 'Untuk saat ini, akun baru hanya melalui undangan.',
   'signIn.email.note':
     'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
   'signIn.email.privacy': 'Detail privasi',

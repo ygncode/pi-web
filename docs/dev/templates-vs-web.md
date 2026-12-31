@@ -67,6 +67,7 @@ It is not part of the SPA shell and loads nothing of the app. `internal/ui/signi
 
 - **Texts** are the `signIn.*` keys of `en.js`. The Vite build writes them in all languages to `dist/signin-texts.json`, and Go puts them into the page as JSON. The English also stands in the HTML; `signin-page.test.js` compares the two.
 - **Language:** the built-in one last used in this browser, else the browser's. A custom language is never used, because its texts could say anything.
+- **New accounts:** the website fills in `open` or `closed`, and the page says that signing in also creates an account, or that new accounts are by invitation. It must not depend on an address. pi-web's own page has no accounts and neither sentence.
 - **Policy:** every script and style needs the nonce of the answer. No `style` attributes, and every form has `method="post"`: without it, a script that fails would leave what was typed in the address.
 - What a code of the website's answers means is decided there. A `code` that the page does not know shows the answer's own `error`.
 

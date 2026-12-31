@@ -1066,6 +1066,7 @@ export default {
   'signIn.email.send': '发送验证码',
   'signIn.email.sending': '正在发送…',
   'signIn.email.newHere': '第一次使用？按同样的步骤操作即可创建账户。',
+  'signIn.email.byInvitation': '目前仅限受邀用户创建新账户。',
   'signIn.email.note':
     '你的会话保留在你自己的电脑上。你看到的内容会经过本网站，本网站有能力读取这些内容，但不会存储。',
   'signIn.email.privacy': '隐私详情',
