@@ -691,6 +691,9 @@ export default {
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
+  'settings.notSaved': 'This was not saved. Only this browser uses it for now.',
+  'settings.tooManyChanges':
+    'This was not saved: too many changes today. Only this browser uses it for now. Try again tomorrow.',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
   'settings.theme': 'Theme',
@@ -1067,6 +1070,7 @@ export default {
   'version.sessionsUnknown':
     'Could not check for running sessions. Any that are running will be stopped.',
   'version.terminalsEnded': 'Open terminals that will be ended: {count}.',
+  'version.jobsMayEnd': 'Background jobs that may end: {count}.',
   'version.terminalsUnknown':
     'Could not check for open terminals. Any that are open will be ended.',
   'version.terminalOpened': 'Not updated: a terminal was opened meanwhile. Update again to end it.',
@@ -1196,7 +1200,7 @@ export default {
   'workspace.of': '{used} of {max}',
   'workspace.liveTime': 'Live time this month',
   'workspace.liveTimeHint':
-    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. The hours start again on {date}.',
   'workspace.hours': '{used} of {max} hours',
   'workspace.record': 'Record',
   'workspace.recordHint':
@@ -1393,8 +1397,19 @@ export default {
   'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
-  'service.limitReached':
-    'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimeNearTitle': 'Most of this month’s live time is used',
+  'service.liveTimeNear':
+    '{used} of {hours} hours. After that, answers show when they are finished, not word by word. The hours start again on {date}.',
+  'service.liveTimeOverTitle': 'This month’s live time is used up',
+  'service.liveTimeOver':
+    'Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimePausingTitle': 'Your machines will be paused here soon',
+  'service.liveTimePausing':
+    '{used} hours of live time are used. At {pause} hours, this website cannot reach your machines until {date}. pi, sessions, schedules and pi-web itself go on running there.',
+  'service.liveTimePausedTitle': 'Your machines are paused here until {date}',
+  'service.liveTimePaused':
+    'They used far more live time than the {hours} hours a month, so this website cannot reach them until then. pi, sessions, schedules and pi-web itself go on running there. You can still sign in, change settings and remove a machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
   'service.updatesTitle': 'This website can update pi-web on your computers',
@@ -1415,6 +1430,7 @@ export default {
   'service.updateSessions': 'Responses running in: {names}',
   'service.unnamedSession': 'unnamed session',
   'service.updateTerminals': 'Open terminals: {count}',
+  'service.updateJobs': 'Background jobs: {count}',
   'service.updateWaits': 'Updates when nothing runs there any more, within 24 hours.',
   'service.updateCancelWait': 'Do not update',
   'service.updateNotIdle': 'Not updated: something ran there for 24 hours.',
@@ -1499,6 +1515,7 @@ export default {
   'machines.confirmBackground': 'Programs that pi started in the background may end too.',
   'machines.confirmSessions': 'Running sessions that will be stopped on {name}: {count}.',
   'machines.confirmTerminals': 'Open terminals that will be ended on {name}: {count}.',
+  'machines.confirmJobs': 'Background jobs that may end on {name}: {count}.',
   'machines.confirmNoService':
     'No service runs pi-web on {names}. The update is installed, but you have to restart pi-web there yourself.',
   'machines.confirmServiceUnknown':

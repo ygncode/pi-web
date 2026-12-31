@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/provenance"
 	"pi-web/internal/updater"
 	"pi-web/internal/workers"
 )
@@ -88,6 +90,8 @@ type machineUpdateStatus struct {
 	StopSessions []string `json:"stopSessions,omitempty"`
 	// EndTerminals are the open terminals the user agreed to end.
 	EndTerminals []string `json:"endTerminals,omitempty"`
+	// KeepJobs: the user asked to wait until nothing runs, so background jobs count too.
+	KeepJobs bool `json:"keepJobs,omitempty"`
 }
 
 // machineUpdateState holds the current or last run.
@@ -320,13 +324,14 @@ func (t thisPiWeb) CheckUpdate(ctx context.Context) (machines.Release, error) {
 func (t thisPiWeb) release(info updater.Info) machines.Release {
 	return machines.Release{
 		Current: info.Current, Latest: info.Latest, HasUpdate: info.HasUpdate, IsDev: info.IsDev,
-		CanRestart: t.s.restartable(),
+		CanRestart: t.s.restartable(), Package: info.Package,
 	}
 }
 
 func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
 	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds(), Terminals: t.s.openTerminals()}
 	for _, worker := range t.s.workerSnapshots() {
+		process.BackgroundJobs += worker.BackgroundJobs
 		if worker.State == workers.WorkerStateRunning {
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)
 		}
@@ -373,6 +378,8 @@ type machineVersion struct {
 	// OpenTerminals are the terminals a restart would end. Left out when the
 	// version there does not say.
 	OpenTerminals []string `json:"openTerminals,omitzero"`
+	// BackgroundJobs can end with a restart. Left out when none is known.
+	BackgroundJobs int `json:"backgroundJobs,omitempty"`
 	// Error is a result code. Current can be known all the same.
 	Error string `json:"error,omitempty"`
 }
@@ -405,11 +412,13 @@ func (s *Server) handleMachineVersions(w http.ResponseWriter, r *http.Request) {
 	asked.Wait()
 
 	// Every machine looks for releases on its own schedule. What this pi-web
-	// found also counts for the others, but not the other way round.
+	// found also counts for the others, but not the other way round. Only for the same
+	// npm package: a release can be out for one and not yet for the other.
 	latest := versions[0].Latest
+	ownPackage := cmp.Or(versions[0].Package, provenance.PiWeb)
 	for i := range versions {
 		version := &versions[i]
-		if version.Current != "" && !version.IsDev && updater.Newer(latest, version.Current) {
+		if cmp.Or(version.Package, provenance.PiWeb) == ownPackage && version.Current != "" && !version.IsDev && updater.Newer(latest, version.Current) {
 			version.HasUpdate = true
 			if !updater.Newer(version.Latest, latest) {
 				version.Latest = latest
@@ -439,6 +448,7 @@ func readMachineVersion(ctx context.Context, target updateTarget, checkNow bool)
 			version.RunningSessions = process.RunningSessions
 		}
 		version.OpenTerminals = process.Terminals
+		version.BackgroundJobs = process.BackgroundJobs
 	}
 	if err != nil {
 		version.Error = updateErrorResult(err, resultOffline)
@@ -732,7 +742,7 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 // it, or is empty.
 func unconfirmed(process machines.Process, status *machineUpdateStatus) string {
 	switch {
-	case hasOther(process.RunningSessions, status.StopSessions):
+	case hasOther(process.RunningSessions, status.StopSessions), status.KeepJobs && process.BackgroundJobs > 0:
 		return resultSessionsRunning
 	case hasOther(process.Terminals, status.EndTerminals):
 		return resultTerminalOpened

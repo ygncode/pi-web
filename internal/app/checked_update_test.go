@@ -219,6 +219,20 @@ func TestCheckedUpdateThatFailsChangesNothing(t *testing.T) {
 	}
 }
 
+// A release of which pi-remote is missing: npm still offers the version that is here.
+func TestAnUpdateWithoutANewVersionOfItsPackageChangesNothing(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-remote@beta")
+	t.Setenv("VERSION", "1.2.2")
+	before := box.state(t)
+	if err := installChecked(t.Context(), box.program); err != nil {
+		t.Fatal(err)
+	}
+	box.isAsBefore(t, before)
+	if calls, _ := os.ReadFile(box.log); strings.Contains(string(calls), "npm ci") || strings.Contains(string(calls), "pi-web@") {
+		t.Errorf("calls: %s", calls)
+	}
+}
+
 func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 	t.Helper()
 	after := b.state(t)

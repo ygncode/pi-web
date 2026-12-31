@@ -31,18 +31,20 @@ func (w *piRPCWorker) setBackgroundJobs(line string) {
 	w.mu.Unlock()
 }
 
-// RunsBackgroundJob does not trust the extension: a job counts only while its process
+// BackgroundJobs counts those that run. It does not trust the extension: a job counts only while its process
 // runs and is a child of this pi. So an ID that another program got since does not.
-func (w *piRPCWorker) RunsBackgroundJob() bool {
+func (w *piRPCWorker) BackgroundJobs() (running int) {
 	w.mu.Lock()
 	jobs := w.backgroundJobs
 	w.mu.Unlock()
 	pi := w.PID()
-	return pi > 0 && slices.ContainsFunc(jobs, func(pid int) bool {
+	for i, pid := range jobs {
 		job := process.Process{Pid: int32(pid)}
-		parent, err := job.Ppid()
-		return err == nil && int(parent) == pi
-	})
+		if parent, err := job.Ppid(); err == nil && pi > 0 && int(parent) == pi && !slices.Contains(jobs[:i], pid) {
+			running++
+		}
+	}
+	return running
 }
 
 func (w *piRPCWorker) AnnounceIdle() { w.emitRun(RunEvent{State: RunStateIdle}) }

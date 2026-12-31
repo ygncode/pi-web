@@ -31,9 +31,11 @@ const (
 
 // Info is the snapshot returned to the API layer (and marshalled to JSON).
 type Info struct {
-	Current      string `json:"current"`
-	Latest       string `json:"latest"`
-	HasUpdate    bool   `json:"hasUpdate"`
+	Current   string `json:"current"`
+	Latest    string `json:"latest"`
+	HasUpdate bool   `json:"hasUpdate"`
+	// Package is the npm package that an update installs.
+	Package      string `json:"package,omitempty"`
 	IsDev        bool   `json:"isDev"`
 	Changelog    string `json:"changelog"`
 	ChangelogURL string `json:"changelogUrl"`
@@ -97,6 +99,7 @@ func (c *Checker) snapshotLocked() Info {
 	info := Info{
 		Current:      c.current,
 		Latest:       c.latest,
+		Package:      c.packageName(),
 		IsDev:        c.isDev(),
 		Changelog:    c.changelog,
 		ChangelogURL: c.changelogURL,

@@ -716,6 +716,9 @@ export default {
     "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
   // ── Settings ──
+  'settings.notSaved': 'Ceci n’a pas été enregistré. Seul ce navigateur l’utilise pour l’instant.',
+  'settings.tooManyChanges':
+    'Ceci n’a pas été enregistré : trop de modifications aujourd’hui. Seul ce navigateur l’utilise pour l’instant. Réessayez demain.',
   'settings.title': 'Paramètres',
   'settings.appearance': 'Apparence',
   'settings.theme': 'Thème',
@@ -1106,6 +1109,7 @@ export default {
   'version.sessionsUnknown':
     'Impossible de vérifier si des sessions sont en cours. Celles qui le sont seront arrêtées.',
   'version.terminalsEnded': 'Terminaux ouverts qui seront fermés : {count}.',
+  'version.jobsMayEnd': 'Tâches en arrière-plan susceptibles d’être arrêtées : {count}.',
   'version.terminalsUnknown':
     'Impossible de vérifier si des terminaux sont ouverts. Ceux qui le sont seront fermés.',
   'version.terminalOpened':
@@ -1449,8 +1453,19 @@ export default {
     'Il y en a {count} de plus. Elles apparaissent lorsque vous fermez certaines de celles-ci.',
   'service.namesConfirm': "J'ai compris",
   'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
-  'service.limitReached':
-    "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
+  'service.liveTimeNearTitle': 'La majeure partie du temps en direct de ce mois est utilisée',
+  'service.liveTimeNear':
+    '{used} heures sur {hours}. Au-delà, les réponses s’affichent une fois terminées, et non mot à mot. Le compteur d’heures repart à zéro le {date}.',
+  'service.liveTimeOverTitle': 'Le temps en direct de ce mois est épuisé',
+  'service.liveTimeOver':
+    'Les réponses s’affichent désormais une fois terminées, et non mot à mot. L’envoi, la lecture et l’arrêt continuent de fonctionner.',
+  'service.liveTimePausingTitle': 'Vos machines seront bientôt mises en pause ici',
+  'service.liveTimePausing':
+    '{used} heures de temps en direct sont utilisées. À {pause} heures, ce site web ne pourra plus joindre vos machines jusqu’au {date}. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner.',
+  'service.liveTimePausedTitle': 'Vos machines sont en pause ici jusqu’au {date}',
+  'service.liveTimePaused':
+    'Elles ont utilisé bien plus de temps en direct que les {hours} heures par mois ; ce site web ne peut donc pas les joindre d’ici là. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner. Vous pouvez toujours vous connecter, modifier les paramètres et supprimer une machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
   'service.updatesTitle': 'Ce site web peut mettre à jour pi-web sur vos ordinateurs',
@@ -1471,6 +1486,7 @@ export default {
   'service.updateSessions': 'Réponses en cours dans : {names}',
   'service.unnamedSession': 'session sans nom',
   'service.updateTerminals': 'Terminaux ouverts : {count}',
+  'service.updateJobs': 'Tâches en arrière-plan : {count}',
   'service.updateWaits':
     "La mise à jour se fera quand plus rien n'y sera en cours, dans les 24 heures.",
   'service.updateCancelWait': 'Ne pas mettre à jour',
@@ -1560,6 +1576,8 @@ export default {
     'Les programmes que pi a lancés en arrière-plan peuvent aussi s’arrêter.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
   'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
+  'machines.confirmJobs':
+    'Tâches en arrière-plan susceptibles d’être arrêtées sur {name} : {count}.',
   'machines.confirmNoService':
     'Aucun service n’exécute pi-web sur {names}. La mise à jour est installée, mais vous devrez y redémarrer pi-web vous-même.',
   'machines.confirmServiceUnknown':

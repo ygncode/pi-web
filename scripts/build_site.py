@@ -99,7 +99,7 @@ def media_tag(component: str, name: str, size_of: str, alt: str) -> str:
     )
 
 
-HEADING_RE = re.compile(r"^(#{2,3}) (.+)$", re.MULTILINE)
+HEADING_RE = re.compile(r"^(#{2,4}) (.+)$", re.MULTILINE)
 
 
 def has_page(code: str, doc: str) -> bool:

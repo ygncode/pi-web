@@ -669,7 +669,7 @@ form.settings-row.settings-preview-add {
     color: var(--text);
 }
 
-/* The busy-time limit of the piremotecontrol website was reached. */
+/* showNotice in line-events.js: the page is open in too many places. */
 .service-limit-notice {
     position: fixed;
     left: 50%;
@@ -761,7 +761,7 @@ form.settings-row.settings-preview-add {
 .display-changes button:disabled {
     opacity: 0.6;
 }
-/* TerminalNotice.svelte and MachineNamesNotice.svelte, on the website. */
+/* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
     position: fixed;
     right: 16px;

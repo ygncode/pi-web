@@ -81,6 +81,8 @@ type workerMetrics struct {
 	CPUPercent float64 `json:"cpu_percent"`
 	Sampled    bool    `json:"sampled"`
 	Zombie     bool    `json:"zombie"`
+	// BackgroundJobs also tells a hub what an update ends.
+	BackgroundJobs int `json:"background_jobs,omitempty"`
 }
 
 // cpuMark records the last CPU reading for a PID so %CPU can be computed as a
@@ -173,7 +175,9 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 			Model:     sn.Model,
 			UptimeS:   sn.UptimeS,
 			IdleForS:  sn.IdleForS,
-			Zombie:    sn.State == workers.WorkerStateIdle && sn.IdleForS > workers.DefaultIdleTTL.Seconds() && !sn.KeptForJob,
+			Zombie:    sn.State == workers.WorkerStateIdle && sn.IdleForS > workers.DefaultIdleTTL.Seconds() && sn.BackgroundJobs == 0,
+
+			BackgroundJobs: sn.BackgroundJobs,
 		}
 		if sn.PID > 0 {
 			if smp, err := sampler.Sample(sn.PID); err == nil {

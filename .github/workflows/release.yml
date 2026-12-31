@@ -120,6 +120,12 @@ jobs:
       - name: Write their checksums into the package
         run: scripts/write-checksums.sh "$RUNNER_TEMP/programs"
 
+      - name: Build the package pi-remote
+        run: |
+          scripts/build-remote-package.mjs "$RUNNER_TEMP/pi-remote"
+          scripts/publish-package.sh . "$GITHUB_REF_NAME" --dry-run
+          scripts/publish-package.sh "$RUNNER_TEMP/pi-remote" "$GITHUB_REF_NAME" --dry-run
+
   # Last before anything is public. When it stops the release, "Re-run failed jobs" goes on
   # from here once CI is green, with the programs already built.
   tested:
@@ -176,15 +182,6 @@ jobs:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Verify package version matches tag
-        run: |
-          tag_version="${GITHUB_REF_NAME#v}"
-          package_version="$(node -p "require('./package.json').version")"
-          if [ "$package_version" != "$tag_version" ]; then
-            echo "package.json version ($package_version) does not match tag ($tag_version)"
-            exit 1
-          fi
-
       # The installer in the package checks the program it downloads with these.
       # From the build, not from the release, which can be changed later.
       - name: Download the built programs
@@ -200,15 +197,64 @@ jobs:
         run: scripts/write-checksums.sh "$RUNNER_TEMP/programs" "$GITHUB_REF_NAME"
 
       - name: Publish to npm
-        run: |
-          tag_version="${GITHUB_REF_NAME#v}"
-          if [[ "${GITHUB_REF_NAME}" == *"-"* ]]; then
-            npm publish --access public --tag beta --provenance
-            # pi-web is currently beta-only. Keep unqualified installs
-            # (`pi install npm:@ygncode/pi-web`) on the newest beta too.
-            npm dist-tag add "@ygncode/pi-web@${tag_version}" latest
-          else
-            npm publish --access public --tag latest --provenance
-          fi
+        run: scripts/publish-package.sh . "$GITHUB_REF_NAME"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # A job of its own, after pi-web, which most computers have: a fault here must not keep
+  # the release from them. "Re-run failed jobs" goes on here.
+  npm-remote:
+    name: Publish npm package pi-remote
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Download the built programs
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/programs
+          pattern: pi-web-*
+          merge-multiple: true
+
+      - name: Build the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/write-checksums.sh "$RUNNER_TEMP/programs" "$GITHUB_REF_NAME"
+          scripts/build-remote-package.mjs "$RUNNER_TEMP/pi-remote"
+
+      - name: Publish to npm
+        run: scripts/publish-package.sh "$RUNNER_TEMP/pi-remote" "$GITHUB_REF_NAME"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Says in the GitHub release which npm package is missing, and takes that back once a
+  # re-run published it.
+  missing:
+    name: Name what is missing on npm
+    needs: [npm, npm-remote]
+    if: ${{ always() && needs.npm.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Update the notes of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NPM: ${{ needs.npm.result }}
+          NPM_REMOTE: ${{ needs.npm-remote.result }}
+        run: node scripts/note-missing-packages.mjs "$GITHUB_REF_NAME" "@ygncode/pi-web=$NPM" "@ygncode/pi-remote=$NPM_REMOTE"

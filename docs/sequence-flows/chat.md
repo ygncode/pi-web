@@ -233,7 +233,7 @@ is to wake pi at its end. Only the extension that started it knows that, so it n
 process IDs of such jobs, always all of them:
 `ctx.ui.setWidget("pi-web:background-jobs", ["12345"])`, without lines for none. `bash_bg`
 of pi-automation does so. pi-web counts an ID only while that process runs and is a child
-of this pi (`RunsBackgroundJob` in `internal/rpc/jobs.go`), so a sign that is wrong or was
+of this pi (`BackgroundJobs` in `internal/rpc/jobs.go`), so a sign that is wrong or was
 forgotten holds nothing. At the limit pi is closed all the same, and the session page says
 so until the next message, command or compaction (`jobLeft` in `/api/worker-status`, in memory only).
 

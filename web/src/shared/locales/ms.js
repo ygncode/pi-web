@@ -703,6 +703,9 @@ export default {
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
 
   // ── Settings ──
+  'settings.notSaved': 'Ini tidak disimpan. Hanya pelayar ini yang menggunakannya buat masa ini.',
+  'settings.tooManyChanges':
+    'Ini tidak disimpan: terlalu banyak perubahan hari ini. Hanya pelayar ini yang menggunakannya buat masa ini. Cuba lagi esok.',
   'settings.title': 'Tetapan',
   'settings.appearance': 'Penampilan',
   'settings.theme': 'Tema',
@@ -1087,6 +1090,7 @@ export default {
   'version.sessionsUnknown':
     'Tidak dapat menyemak sesi berjalan. Mana-mana sesi yang sedang berjalan akan dihentikan.',
   'version.terminalsEnded': 'Terminal terbuka yang akan ditamatkan: {count}.',
+  'version.jobsMayEnd': 'Tugas latar belakang yang mungkin ditamatkan: {count}.',
   'version.terminalsUnknown':
     'Tidak dapat menyemak terminal terbuka. Mana-mana terminal yang terbuka akan ditamatkan.',
   'version.terminalOpened':
@@ -1427,8 +1431,19 @@ export default {
     'Ada {count} lagi. Ia akan muncul apabila anda menutup sebahagian daripada yang ini.',
   'service.namesConfirm': 'Saya faham',
   'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
-  'service.limitReached':
-    'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
+  'service.liveTimeNearTitle': 'Sebahagian besar masa langsung bulan ini telah digunakan',
+  'service.liveTimeNear':
+    '{used} daripada {hours} jam. Selepas itu, jawapan dipaparkan apabila sudah selesai, bukan perkataan demi perkataan. Kiraan jam bermula semula pada {date}.',
+  'service.liveTimeOverTitle': 'Masa langsung bulan ini telah habis digunakan',
+  'service.liveTimeOver':
+    'Jawapan kini dipaparkan apabila sudah selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
+  'service.liveTimePausingTitle': 'Mesin anda akan dijeda di sini tidak lama lagi',
+  'service.liveTimePausing':
+    '{used} jam masa langsung telah digunakan. Apabila mencapai {pause} jam, laman web ini tidak dapat menghubungi mesin anda sehingga {date}. pi, sesi, jadual dan pi-web sendiri terus berjalan di sana.',
+  'service.liveTimePausedTitle': 'Mesin anda dijeda di sini sehingga {date}',
+  'service.liveTimePaused':
+    'Mesin anda menggunakan masa langsung yang jauh melebihi {hours} jam sebulan, jadi laman web ini tidak dapat menghubunginya sehingga tarikh itu. pi, sesi, jadual dan pi-web sendiri terus berjalan di sana. Anda masih boleh log masuk, menukar tetapan dan mengalih keluar mesin.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Mesin ini dibuka dalam terlalu banyak tab atau peranti. Halaman ini telah berhenti dikemas kini; muatkan semula untuk menggunakannya di sini.',
   'service.updatesTitle': 'Laman web ini boleh mengemas kini pi-web pada komputer anda',
@@ -1449,6 +1464,7 @@ export default {
   'service.updateSessions': 'Respons sedang berjalan dalam: {names}',
   'service.unnamedSession': 'sesi tanpa nama',
   'service.updateTerminals': 'Terminal terbuka: {count}',
+  'service.updateJobs': 'Tugas latar belakang: {count}',
   'service.updateWaits':
     'Akan dikemas kini apabila tiada apa-apa lagi yang berjalan di sana, dalam masa 24 jam.',
   'service.updateCancelWait': 'Jangan kemas kini',
@@ -1540,6 +1556,7 @@ export default {
   'machines.confirmSessions':
     'Sesi yang sedang berjalan yang akan dihentikan pada {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan ditamatkan pada {name}: {count}.',
+  'machines.confirmJobs': 'Tugas latar belakang yang mungkin ditamatkan pada {name}: {count}.',
   'machines.confirmNoService':
     'Tiada perkhidmatan menjalankan pi-web pada {names}. Kemas kini akan dipasang, tetapi anda perlu memulakan semula pi-web di sana sendiri.',
   'machines.confirmServiceUnknown':

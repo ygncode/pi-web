@@ -54,7 +54,7 @@ SHIM
   printf '#!/bin/sh\necho v0.0.0\n' > "$dir/bin/pi-web"
   chmod +x "$dir/shim"/* "$dir/bin/pi-web"
 
-  local env_vars=("HOME=$dir" "TMPDIR=$dir/tmp" "PI_WEB_INSTALL_DIR=$dir/bin" "PATH=$dir/shim:/usr/bin:/bin")
+  local env_vars=("HOME=$dir" "TMPDIR=$dir/tmp" "PI_WEB_INSTALL_DIR=$dir/bin" PI_WEB_READY_WAIT=0 "PATH=$dir/shim:/usr/bin:/bin")
   local status=0
   if [[ "$package" == standalone ]]; then
     # Piped into bash, in a folder that happens to have a list.
@@ -101,7 +101,7 @@ run_macos_refused_case() {
   chmod +x "$dir/shim"/* "$dir/bin/pi-web"
   echo "the service" > "$dir/Library/LaunchAgents/com.pi-web.plist"
 
-  if env -i "HOME=$dir" "PI_WEB_INSTALL_DIR=$dir/bin" "PATH=$dir/shim:/usr/bin:/bin" \
+  if env -i "HOME=$dir" "PI_WEB_INSTALL_DIR=$dir/bin" PI_WEB_READY_WAIT=0 "PATH=$dir/shim:/usr/bin:/bin" \
     npm_package_name=@ygncode/pi-web npm_package_version=1.2.3 \
     bash "$dir/package/install.sh" </dev/null > "$dir/out.log" 2>&1; then
     fail "[macos] reported success:"$'\n'"$(cat "$dir/out.log")"
@@ -126,7 +126,7 @@ cp "$REPO_ROOT/install.sh" "$beside/pi-remote/"
 echo '{}' > "$beside/pi-web/package.json"
 printf '#!/bin/sh\necho v9.9.9\n' | tee "$beside/bin/pi-web" > "$beside/before"
 chmod +x "$beside/bin/pi-web"
-env -i "HOME=$beside" "PI_WEB_INSTALL_DIR=$beside/bin" PATH=/usr/bin:/bin npm_package_name=@ygncode/pi-remote npm_package_version=1.2.3 \
+env -i "HOME=$beside" "PI_WEB_INSTALL_DIR=$beside/bin" PI_WEB_READY_WAIT=0 PATH=/usr/bin:/bin npm_package_name=@ygncode/pi-remote npm_package_version=1.2.3 \
   bash "$beside/pi-remote/install.sh" < /dev/null > "$beside/out.log" 2>&1 || fail "[beside pi-web] failed:"$'\n'"$(cat "$beside/out.log")"
 cmp -s "$beside/bin/pi-web" "$beside/before" || fail "[beside pi-web] the program was replaced"
 [[ ! -e "$beside/.config" ]] || fail "[beside pi-web] set up a service or its settings"

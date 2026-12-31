@@ -8,8 +8,8 @@ import {
   installProgram,
   isInstallerDenied,
   isOlderRelease,
-  isReplacedByPiWeb,
   packageSource,
+  registerOnce,
 } from '../../.pi/extensions/lib/program.ts';
 
 let root: string;
@@ -110,6 +110,43 @@ describe('installProgram', () => {
   });
 });
 
+describe('/pi-web install', () => {
+  it.each([
+    ['answers', 401, 'Open it with /web'],
+    ['does not answer', 0, 'does not answer. Try /pi-web start'],
+  ])('says so when pi-web %s afterwards', async (_name, status, message) => {
+    // The version of the package that this extension is in is not known here, so the
+    // program gap is given.
+    vi.resetModules();
+    vi.doMock('../../.pi/extensions/lib/program.ts', async (original) => ({
+      ...(await original<object>()),
+      findProgramGap: async () => ({ wanted: '0.0.1-beta.49', installed: '' }),
+      installProgram: async () => {},
+    }));
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      if (!status) throw new TypeError('refused');
+      return new Response('', { status });
+    }));
+    mkdirSync(join(root, 'pi-web'));
+    writeFileSync(join(root, 'pi-web', 'pi-web-state.json'), JSON.stringify({ pid: process.pid, host: '127.0.0.1', port: '4321' }));
+    const commands: Record<string, any> = {};
+    const notify = vi.fn();
+    try {
+      (await import('../../.pi/extensions/pi-web.ts')).default({
+        exec: fakePi().exec,
+        on: vi.fn(),
+        registerFlag: vi.fn(),
+        registerCommand: (name: string, command: any) => (commands[name] = command),
+      } as any);
+      await commands['pi-web'].handler('install', { mode: 'tui', hasUI: true, ui: { notify } });
+    } finally {
+      vi.doUnmock('../../.pi/extensions/lib/program.ts');
+      vi.resetModules();
+    }
+    expect(notify.mock.calls.at(-1)![0]).toContain(message);
+  });
+});
+
 describe('/pi-web update', () => {
   async function update(options: Parameters<typeof fakePi>[0]) {
     const pi = fakePi(options);
@@ -159,18 +196,12 @@ describe('/pi-web update', () => {
 
 describe('the package @ygncode/pi-remote', () => {
   let remoteRoot: string;
-  let project: string;
 
   beforeEach(() => {
     remoteRoot = join(root, 'npm', 'node_modules', '@ygncode', 'pi-remote');
-    project = join(root, 'project');
     mkdirSync(remoteRoot);
-    mkdirSync(join(project, '.pi'), { recursive: true });
     writeFileSync(join(remoteRoot, 'package.json'), '{"version":"0.0.1-beta.49"}');
   });
-
-  const settings = (folder: string, ...packages: unknown[]) =>
-    writeFileSync(join(folder, 'settings.json'), JSON.stringify({ packages }));
 
   it('is what an update of it installs', () => {
     expect(packageSource(remoteRoot)).toBe('npm:@ygncode/pi-remote@beta');
@@ -185,91 +216,91 @@ describe('the package @ygncode/pi-remote', () => {
     expect(isInstallerDenied(packageRoot)).toBe(false);
   });
 
-  /** A pi-web in this folder, as pi or the user puts it there. */
-  const putPiWeb = (folder: string) => {
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(join(folder, 'package.json'), '{"name":"@ygncode/pi-web","version":"0.0.1-beta.49"}');
-  };
+  /** pi's API and what was registered. pi takes handlers that come during an event from the next one on. */
+  function fakeApi(commands: string[] = [], tools: string[] = []) {
+    const handlers: Record<string, any[]> = {};
+    const flags: string[] = [];
+    const api = {
+      on: (name: string, handler: any) => void (handlers[name] ??= []).push(handler),
+      registerFlag: (name: string) => void flags.push(name),
+      registerCommand: (name: string) => void commands.push(name),
+      registerTool: ({ name }: { name: string }) => void tools.push(name),
+      getCommands: () => commands.map((name) => ({ name, source: 'extension' })),
+      getAllTools: () => tools.map((name) => ({ name })),
+      exec: vi.fn(async () => ({ stdout: '', stderr: '', code: 1 })),
+    };
+    const start = async (ctx: object = {}) => {
+      for (const handler of [...(handlers.session_start ?? [])]) await handler({ reason: 'startup' }, ctx);
+    };
+    return { api: api as any, handlers, flags, commands, tools, start };
+  }
 
-  it.each([
-    ['alone', 'npm:@ygncode/pi-remote@beta', false],
-    ['with pi-web', 'npm:@ygncode/pi-web@beta', true],
-    ['with pi-web without a version', 'npm:@ygncode/pi-web', true],
-    ['with a pi-web that has only its skills off', { source: 'npm:@ygncode/pi-web@beta', skills: [] }, true],
-    ['with a pi-web whose extensions are off', { source: 'npm:@ygncode/pi-web', extensions: [] }, false],
-    ['with a pattern that may match nothing', { source: 'npm:@ygncode/pi-web', extensions: ['x.ts'] }, false],
-    ['with a space in the source', 'npm: @ygncode/pi-web', true],
-    ['with one that is off by a pattern', { source: 'npm:@ygncode/pi-web', extensions: ['!**/*'] }, false],
-    ['with a pi-web that is not loaded', { source: 'npm:@ygncode/pi-web', autoload: false }, false],
-    ['with a package of a similar name', 'npm:@ygncode/pi-web-x', false],
-    ['with pi-web from git', 'git:github.com/ygncode/pi-web@v0.0.1', true],
-    ['with pi-web from git over https', 'https://github.com/ygncode/pi-web.git', true],
-    ['with pi-web from git over ssh', 'git:git@github.com:ygncode/pi-web', true],
-    ['with a checkout of pi-web', './checkout', true],
-    ['with another folder', './project', false],
-  ])('%s: replaced by pi-web is %s', (_name, entry, replaced) => {
-    putPiWeb(packageRoot);
-    putPiWeb(join(root, 'git', 'github.com', 'ygncode', 'pi-web'));
-    putPiWeb(join(root, 'checkout'));
-    settings(root, 'npm:@ygncode/pi-remote@beta', entry);
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(replaced);
-    expect(isReplacedByPiWeb(packageRoot, project)).toBe(false);
+  it('registers after everything is loaded, and its own start still runs', async () => {
+    const pi = fakeApi();
+    const started = vi.fn();
+    const register = vi.fn((api: any) => {
+      api.registerFlag('flag');
+      api.registerCommand('pi-web');
+      api.on('session_start', started);
+    });
+    registerOnce(pi.api, register, () => pi.commands.includes('pi-web'), undefined, remoteRoot);
+    expect(register).not.toHaveBeenCalled();
+    await pi.start({ mode: 'tui' });
+    expect(started).toHaveBeenCalledExactlyOnceWith({ reason: 'startup' }, { mode: 'tui' });
+    expect([pi.commands, pi.flags]).toEqual([['pi-web'], []]);
+    await pi.start();
+    expect(register).toHaveBeenCalledOnce();
+    expect(started).toHaveBeenCalledTimes(2);
   });
 
-  it('does its work while pi-web is not installed', () => {
-    settings(root, 'npm:@ygncode/pi-web');
-    rmSync(packageRoot, { recursive: true });
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(false);
+  it('pi-web does not wait', () => {
+    const register = vi.fn();
+    const pi = fakeApi();
+    registerOnce(pi.api, register, () => true, undefined, packageRoot);
+    expect(register).toHaveBeenCalledExactlyOnceWith(pi.api);
   });
 
-  // Whether pi loads what a project names depends on the user's trust, which is not known yet.
-  it('does its work when only a project names pi-web', () => {
-    settings(join(project, '.pi'), 'npm:@ygncode/pi-web');
-    putPiWeb(join(project, '.pi', 'npm', 'node_modules', '@ygncode', 'pi-web'));
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(false);
-  });
-
-  it.each([
-    [{ source: 'npm:@ygncode/pi-web', extensions: [] }, false],
-    [{ source: 'npm:@ygncode/pi-web', autoload: false, extensions: ['!**/*'] }, false],
-    ['npm:@ygncode/pi-web', true],
-    [{ source: 'npm:other', extensions: [] }, true],
-  ])('with pi-web of the user and %j in the project: %s', (entry, replaced) => {
-    putPiWeb(packageRoot);
-    settings(root, 'npm:@ygncode/pi-web');
-    settings(join(project, '.pi'), entry);
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(replaced);
-  });
-
-  it.each(['', 'not json', '{}', '{"packages":[null]}'])('works with the settings %j', (content) => {
-    writeFileSync(join(root, 'settings.json'), content);
-    expect(isReplacedByPiWeb(remoteRoot, project)).toBe(false);
-  });
-
-  it.each(['tui', 'rpc'])('registers nothing beside pi-web but a notice (%s)', async (mode) => {
+  async function loadAsRemote(pi: ReturnType<typeof fakeApi>, mode: string) {
     const argv = process.argv;
     process.argv = ['pi', '--mode', mode];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
     vi.resetModules();
-    vi.doMock('../../.pi/extensions/lib/program.ts', async (original) => ({
-      ...(await original<object>()),
-      isReplacedByPiWeb: () => true,
-    }));
-    const handlers: Record<string, any> = {};
-    // Anything else that an extension calls is missing here, and throws.
-    const pi = { on: (name: string, handler: any) => (handlers[name] = handler) } as any;
+    vi.doMock('../../.pi/extensions/lib/program.ts', async (original) => {
+      const actual = await original<typeof import('../../.pi/extensions/lib/program.ts')>();
+      return {
+        ...actual,
+        registerOnce: (...args: Parameters<typeof registerOnce>) =>
+          actual.registerOnce(args[0], args[1], args[2], args[3], remoteRoot),
+      };
+    });
+    const ui = { notify: vi.fn(), setStatus: vi.fn() };
     try {
-      (await import('../../.pi/extensions/pi-web.ts')).default(pi);
-      (await import('../../.pi/extensions/pi-ask.ts')).default(pi);
+      (await import('../../.pi/extensions/pi-web.ts')).default(pi.api);
+      (await import('../../.pi/extensions/pi-ask.ts')).default(pi.api);
+      expect([pi.flags, Object.keys(pi.handlers)]).toEqual([[], ['session_start']]);
+      await pi.start({ mode, ui, sessionManager: { getSessionFile: () => undefined } });
     } finally {
       process.argv = argv;
       vi.doUnmock('../../.pi/extensions/lib/program.ts');
       vi.resetModules();
     }
-    expect(Object.keys(handlers)).toEqual(['session_start']);
-    const ui = { notify: vi.fn(), setStatus: vi.fn() };
-    handlers.session_start({}, { mode, ui });
+    return ui;
+  }
+
+  it.each(['tui', 'rpc'])('beside pi-web it registers nothing and says so (%s)', async (mode) => {
+    const pi = fakeApi(['pi-web'], ['pi_web_ask_user_question']);
+    const ui = await loadAsRemote(pi, mode);
+    expect([pi.commands, pi.tools]).toEqual([['pi-web'], ['pi_web_ask_user_question']]);
+    expect(Object.keys(pi.handlers)).toEqual(['session_start']);
     const shown = mode === 'rpc' ? ui.setStatus.mock.calls[0][1] : ui.notify.mock.calls[0][0];
     expect(shown).toContain('pi remove npm:@ygncode/pi-remote');
+  });
+
+  it('alone it has the commands and tools', async () => {
+    const pi = fakeApi();
+    await loadAsRemote(pi, 'rpc');
+    expect(pi.commands).toEqual(expect.arrayContaining(['pi-web', 'web', 'remote', 'refresh']));
+    expect(pi.tools).toContain('pi_web_ask_user_question');
   });
 });
 

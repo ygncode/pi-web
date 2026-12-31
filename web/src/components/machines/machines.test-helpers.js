@@ -26,6 +26,8 @@ export function resetMachines() {
     machines: [],
     workspaceName: '',
     namesNotice: false,
+    liveTime: null,
+    isOverLimit: false,
     displayNotice: null,
     deletion: null,
     loaded: false,

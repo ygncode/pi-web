@@ -38,11 +38,15 @@ type piRPCWorker struct {
 	steersSent []chat.Request
 	queued     []queuedSteer
 	// unanswered and givenUp are messages pi has not answered, see sentPrompt.
-	unanswered           []*sentPrompt
-	givenUp              []*sentPrompt
-	promptHolds          int // see holdPrompts
-	promptsFree          chan struct{}
-	stops                int
+	unanswered  []*sentPrompt
+	givenUp     []*sentPrompt
+	promptHolds int // see holdPrompts
+	promptsFree chan struct{}
+	stops       int
+	isRebuilt   bool // see rebuild
+	// shownUnsure are messages that the user has back already, with a warning, while pi
+	// may still have them in its queue. See giveUp in rebuild.go.
+	shownUnsure          []string
 	settledRuns          int
 	runSource            string // see RunSource
 	runSince             time.Time
@@ -51,7 +55,7 @@ type piRPCWorker struct {
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
 	copySink             func(workers.CopyOutcome, []int64)
-	idPrefix             string  // no other worker has it, also not after a restart of pi-web
+	idPrefix             string // no other worker has it, also not after a restart of pi-web
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -309,20 +313,8 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 			w.mu.Unlock()
 			return workers.ErrStartStopped
 		}
-		w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
-		w.noteSourceLocked(chat.Source, !streaming)
-		if streaming {
-			w.steersSent = append(w.steersSent, chat)
-		} else if len(w.givenUp) == 0 {
-			w.steersSent = nil
-		}
 		// Before pi has it, so that a Stop knows of it.
-		sent.answer = make(chan response, 1)
-		w.pending[id] = sent.answer
-		w.unanswered = append(w.unanswered, sent)
-		if chat.CopyID != 0 && !slices.Contains(w.copies, chat.CopyID) {
-			w.copies = append(w.copies, chat.CopyID)
-		}
+		w.noteSentLocked(sent, streaming)
 		w.mu.Unlock()
 		w.writeMu.Lock()
 		defer w.writeMu.Unlock()
@@ -343,7 +335,29 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 	if errors.Is(err, workers.ErrStartStopped) {
 		return err
 	}
-	_, err, isMine := w.awaitPrompt(ctx, id, sent)
+	return w.finishPrompt(ctx, sent, streaming)
+}
+
+func (w *piRPCWorker) noteSentLocked(sent *sentPrompt, streaming bool) {
+	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+	w.noteSourceLocked(sent.request.Source, !streaming)
+	if streaming {
+		w.steersSent = append(w.steersSent, sent.request)
+	} else if len(w.givenUp) == 0 {
+		w.steersSent = nil
+	}
+	sent.answer = make(chan response, 1)
+	w.pending[sent.id] = sent.answer
+	w.unanswered = append(w.unanswered, sent)
+	if copyID := sent.request.CopyID; copyID != 0 && !slices.Contains(w.copies, copyID) {
+		w.copies = append(w.copies, copyID)
+	}
+}
+
+// finishPrompt waits for pi's answer to a message.
+func (w *piRPCWorker) finishPrompt(ctx context.Context, sent *sentPrompt, streaming bool) error {
+	chat := sent.request
+	_, err, isMine := w.awaitPrompt(ctx, sent.id, sent)
 	if !isMine {
 		return nil
 	}

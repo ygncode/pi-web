@@ -578,6 +578,65 @@ service_agent_dir() {
   printf '%s\n' "${dir:-${HOME}/.pi/agent}"
 }
 
+# ── Is it running? ───────────────────────────────────────────────────
+# pi-web writes this file once it has its port.
+state_value() {
+  sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p" "$(service_agent_dir)/pi-web/pi-web-state.json" 2>/dev/null || true
+}
+
+# Whether the version that was just installed answers. Asking for a token is an answer.
+answers() {
+  local version host port status=0
+  version="$(state_value version)" host="$(state_value host)" port="$(state_value port)"
+  # Versions before beta.57 do not write theirs.
+  if [[ -z "$port" || ( -n "$version" && "$version" != "$1" ) ]]; then return 1; fi
+  case "$host" in "" | 0.0.0.0 | ::) host=127.0.0.1 ;; *:*) host="[${host}]" ;; esac
+  if command -v curl &>/dev/null; then
+    curl -s --noproxy '*' --max-time 3 -o /dev/null "http://${host}:${port}/" || return 1
+  else
+    wget -q --no-proxy --timeout=3 --tries=1 -O /dev/null "http://${host}:${port}/" || status=$?
+    # 6 and 8: it answered, but wants a token or has another error.
+    [[ "$status" == 0 || "$status" == 6 || "$status" == 8 ]]
+  fi
+}
+
+# Asking Tailscale can take pi-web 12 seconds before it has its port.
+wait_until_it_answers() {
+  local waited=0
+  until answers "$1"; do
+    if (( waited >= ${PI_WEB_READY_WAIT:-30} )); then return 1; fi
+    waited=$((waited + 1))
+    sleep 1
+  done
+}
+
+# Not an error for npm: that would take the package away again.
+report_result() {
+  local tag="$1" log
+  if [[ "$(uname -s)" == Linux ]] && ! systemctl --user show-environment &>/dev/null; then
+    warn "pi-web ${tag} is installed, but nothing starts it on this computer: systemd does not run for this user."
+    warn "Start it with: ${BINARY}"
+    return
+  fi
+  info "Waiting for pi-web to answer..."
+  if wait_until_it_answers "$tag"; then
+    info "Done! pi-web ${tag} is ready."
+    return
+  fi
+  warn "pi-web ${tag} is installed, but it does not answer yet."
+  if [[ "$(uname -s)" == Darwin ]]; then
+    warn "To see why: tail /tmp/pi-web.error.log"
+    return
+  fi
+  # Only what pi-web said, not systemd.
+  log="$(journalctl --user "_SYSTEMD_USER_UNIT=${SYSTEMD_UNIT}" --since "-2min" -n 5 -o cat --no-pager 2>/dev/null || true)"
+  if [[ -n "$log" ]]; then
+    warn "It says:"
+    printf '%s\n' "$log" | sed 's/^/    /' >&2
+  fi
+  warn "To see more: journalctl --user -u ${SYSTEMD_UNIT} -n 50"
+}
+
 # ── Main ────────────────────────────────────────────────────────────
 main() {
   echo ""
@@ -661,7 +720,7 @@ main() {
   stopped_service=""
 
   report_website_keys "$previous_agent_dir"
-  info "Done! pi-web ${tag} is ready."
+  report_result "$tag"
   echo ""
 }
 

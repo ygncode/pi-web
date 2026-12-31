@@ -1,14 +1,19 @@
 import { getJSON } from './api.js';
 import { pageMachineId } from './view-machine.svelte.js';
 
-// The hub's machines, from GET /api/machines (always the hub's own API). namesNotice and
-// displayNotice come only from the piremotecontrol website, see MachineNamesNotice.svelte.
+// The hub's machines, from GET /api/machines (always the hub's own API). namesNotice,
+// displayNotice (MachineNamesNotice.svelte) and liveTime (LiveTimeNotice.svelte) come only
+// from the piremotecontrol website.
 export const machinesStore = $state({
   self: { name: '' },
   machines: [],
   // '' until somebody named it (WorkspaceSettings.svelte).
   workspaceName: '',
   namesNotice: false,
+  // { state, usedHours, hours, pauseHours, until }
+  liveTime: null,
+  // Said on the line of a machine, also by a website that sends no liveTime.
+  isOverLimit: false,
   displayNotice: null, // null: this website lets no computer change how it looks
   deletion: null, // DeletionNotice.svelte, also only from the website
   loaded: false,
@@ -20,12 +25,13 @@ export const addMachineSheet = $state({ open: false });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
-    const { self, machines, workspace, namesNotice, displayNotice, deletion } =
+    const { self, machines, workspace, namesNotice, displayNotice, liveTime, deletion } =
       await fetchMachines();
     machinesStore.self = self;
     machinesStore.machines = machines;
     machinesStore.workspaceName = workspace?.name || '';
     machinesStore.namesNotice = namesNotice === true;
+    machinesStore.liveTime = liveTime || null;
     machinesStore.displayNotice = displayNotice ?? null;
     machinesStore.deletion = deletion ?? null;
     machinesStore.loaded = true;
