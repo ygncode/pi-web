@@ -45,6 +45,7 @@
   // With less room than this, the project list hides while a wide tab is open.
   const MIN_WIDE_WIDTH = 480;
   const MIN_CONTENT_WIDTH = 320;
+  const RESIZERS_WIDTH = 12; // two of --sidebar-resizer-width
   const DEFAULT_WIDTH_PX = 320; // double-click reset width
   const TAB_PANES = ['steps', 'scratchpad', 'notes', 'artifacts', 'files', 'preview'];
   const NARROW_QUERY = '(max-width: 900px)';
@@ -244,7 +245,8 @@
     let hidesList = false;
     const makeRoom = () => {
       const list = document.getElementById('sidebar')?.getBoundingClientRect().width || 0;
-      if (!list || window.innerWidth - list - MIN_CONTENT_WIDTH >= MIN_WIDE_WIDTH) return;
+      const room = window.innerWidth - list - RESIZERS_WIDTH - MIN_CONTENT_WIDTH;
+      if (!list || room >= MIN_WIDE_WIDTH) return;
       // Not saved, so that the list comes back.
       hidesList = true;
       setSidebarCollapsed(true);

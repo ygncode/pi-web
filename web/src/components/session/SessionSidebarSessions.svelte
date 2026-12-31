@@ -31,7 +31,7 @@
   import { askAndRenameSession, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
   import MachineLabel from '../machines/MachineLabel.svelte';
   import MachineSwitcher from '../machines/MachineSwitcher.svelte';
-  import { listedMachines } from '../machines/machine-entries.js';
+  import { hasSeveralMachines, listedMachines } from '../machines/machine-entries.js';
   import RowMenu from './RowMenu.svelte';
 
   let {
@@ -104,6 +104,9 @@
   const pageStart = $derived(totalSessions && sessions.length ? pageIndex * pageSize + 1 : 0);
   const pageEnd = $derived(pageStart ? pageStart + sessions.length - 1 : 0);
   const hasPreviousPage = $derived(pageIndex > 0);
+  const pageStatus = $derived(
+    t('session.sessionsPageStatus', { start: pageStart, end: pageEnd, total: totalSessions }),
+  );
   const hasNextPage = $derived((pageIndex + 1) * pageSize < totalSessions);
 
   const dateBucketKeys = {
@@ -468,12 +471,13 @@
   {/if}
 </div>
 <div class="tree-status sidebar-session-status" id="sidebar-session-status">
-  <span>
-    {t('session.sessionsPageStatus', {
-      start: pageStart,
-      end: pageEnd,
-      total: totalSessions,
-    })}
+  <span title={pageStatus}>
+    {#if hasSeveralMachines()}
+      <span aria-hidden="true">{pageStart}–{pageEnd} / {totalSessions}</span>
+      <span class="sr-only">{pageStatus}</span>
+    {:else}
+      {pageStatus}
+    {/if}
   </span>
   <MachineSwitcher />
   <span class="sidebar-session-pagination">

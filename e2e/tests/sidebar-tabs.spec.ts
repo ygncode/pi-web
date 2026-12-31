@@ -3,6 +3,8 @@ import { openSidebar } from "../lib/machines";
 import { expect, openFixtureSession, test } from "../lib/test";
 
 const LOCALES = ["en", "de", "es", "fil", "fr", "id", "ja", "km", "lo", "ms", "my", "th", "vi", "zh"];
+/** Their three names need more room than the default width has. */
+const LONG_NAMES = ["fil", "ja", "my"];
 
 // The service worker would answer before page.route() sees the request.
 test.use({ serviceWorkers: "block" });
@@ -46,7 +48,7 @@ test("the sidebar tabs fit at narrow and default widths in every language", asyn
             overlaps: boxes.some(({ left }, i) => i > 0 && left < boxes[i - 1].right - 0.5),
           };
         });
-      }, [240, 360, 380, 400]);
+      }, [240, 280, 360, 380, 400]);
       for (const { width, visibleNameCount, ...state } of states) {
         const scenario = `${locale}, ${width}px, tab ${index}`;
         expect(state, scenario).toEqual({
@@ -55,12 +57,47 @@ test("the sidebar tabs fit at narrow and default widths in every language", asyn
           isOutside: false,
           overlaps: false,
         });
-        if (width === 240 || width === 400) {
-          expect(visibleNameCount, scenario).toBe(width === 400 ? 3 : 1);
-        }
+        const namesFit = width === 400 || (width >= 280 && !LONG_NAMES.includes(locale));
+        expect(visibleNameCount, scenario).toBe(namesFit ? 3 : 1);
       }
     }
     await expect(page.locator(".sidebar-tab").first()).toHaveAccessibleName(/\S/);
+  }
+});
+
+test("a long name of a custom language is cut and moves no button out", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 900, "there the sidebar covers the page");
+  await openFixtureSession(page, "demo");
+  for (const index of [0, 1, 2]) {
+    await page.locator(".sidebar-tab").nth(index).click();
+    const states = await page.locator(".sidebar-tabbar").evaluate((bar) => {
+      document.documentElement.lang = "en-XA";
+      const label = bar.querySelector<HTMLElement>(".sidebar-tab.active > span")!;
+      const name = label.textContent;
+      label.textContent = "A long translation of the open sidebar tab, longer than the bar";
+      const states = [240, 280, 400].map((width) => {
+        document.documentElement.style.setProperty("--sidebar-width", `${width}px`);
+        const right = bar.getBoundingClientRect().right;
+        return {
+          width,
+          isCut: label.scrollWidth > label.clientWidth,
+          isOutside: [...bar.querySelectorAll("button")].some(
+            (button) => button.getBoundingClientRect().right > right,
+          ),
+          isHideButtonWhole: bar.querySelector<HTMLElement>("#hide-sidebar")!.offsetWidth >= 28,
+        };
+      });
+      label.textContent = name;
+      return states;
+    });
+    expect(states, `tab ${index}`).toEqual(
+      [240, 280, 400].map((width) => ({
+        width,
+        isCut: true,
+        isOutside: false,
+        isHideButtonWhole: true,
+      })),
+    );
   }
 });
 

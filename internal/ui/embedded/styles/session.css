@@ -583,7 +583,7 @@
 
     :root {
       --line-height: 18px; /* 12px font * 1.5 */
-      --sidebar-width: 400px;
+      --sidebar-width: 280px;
       --sidebar-min-width: 240px;
       --sidebar-max-width: 840px;
       --sidebar-resizer-width: 6px;
@@ -1893,6 +1893,18 @@
         clip-path: inset(50%);
       }
     }
+    /* From the default sidebar width on, all names fit without the icons, but not in
+       Filipino, Japanese and Burmese. */
+    @container (min-width: 260px) and (max-width: 380px) {
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab { flex: 0 1 auto; padding: 0 6px; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > svg { display: none; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+      }
+    }
     .sidebar-tab:focus-visible,
     .sidebar-session-row:focus-visible {
       outline: 1px solid var(--accent);
@@ -3009,6 +3021,8 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* Only numbers there, which say nothing when cut. */
+    .sidebar-session-status:has(> .session-header-machine) > span:first-child { flex-shrink: 0; }
     .tree-status > .session-header-machine {
       margin-left: auto;
     }
@@ -5198,9 +5212,10 @@
       #sidebar {
         position: fixed;
         left: 0;
-        width: min(var(--sidebar-width), 100vw);
-        min-width: min(var(--sidebar-width), 100vw);
-        max-width: min(var(--sidebar-width), 100vw);
+        /* It covers the page, so the width dragged on a wide window is not for it. */
+        width: min(400px, 100vw);
+        min-width: 0;
+        max-width: none;
         top: 0;
         bottom: 0;
         height: 100vh;
@@ -9410,8 +9425,13 @@
     body.right-sidebar-wide .right-sidebar {
       flex: var(--right-sidebar-wide-flex, 1 1 0);
       width: auto;
-      min-width: 0;
+      /* MIN_WIDE_WIDTH in RightSidebar.svelte, or what the chat and the list leave. */
+      min-width: min(480px, calc(100vw - var(--sidebar-width) - 2 * var(--sidebar-resizer-width) - 320px));
       max-width: none;
+    }
+    /* Without the list there is always room for it. */
+    @media (min-width: 901px) {
+      body.sidebar-collapsed.right-sidebar-wide .right-sidebar { min-width: 480px; }
     }
     body.right-sidebar-expanded.right-sidebar-wide .right-sidebar {
       width: 100vw !important;

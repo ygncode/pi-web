@@ -84,6 +84,8 @@ apply. iPad portrait exercises mobile, iPad landscape exercises desktop.
 Some tests intentionally use `test.skip()` guards rather than running redundant
 or conflicting cases across every project:
 
+- `left-side-width.spec.ts` drags the edge of the left sidebar on desktop layouts, and checks
+  the width of the drawer on mobile layouts.
 - `right-side-width.spec.ts` drags the edge of the right sidebar on desktop layouts; the
   mobile drawer has none.
 - `mobile-layout.spec.ts` selects the mobile or desktop case for each project's
