@@ -14,6 +14,7 @@ These were on this list and are part of pi-web now:
 | **Git diff** (part of [#47](https://github.com/ygncode/pi-web/issues/47)) | See uncommitted working-tree changes in the session diff modal, with review comments. |
 | **Files** (part of [#47](https://github.com/ygncode/pi-web/issues/47)) | Browse and read the project's files in the panel on the right. |
 | **`/compact`** ([#41](https://github.com/ygncode/pi-web/issues/41)) | Compact a long conversation from the context popover or by typing `/compact`, no terminal needed. |
+| **Customizable shortcuts** ([#43](https://github.com/ygncode/pi-web/issues/43)) | Choose [your own keys](keyboard-shortcuts.md#change-a-shortcut) for most shortcuts in Settings. |
 
 ## Next up
 
@@ -21,12 +22,6 @@ These were on this list and are part of pi-web now:
 |---|---|---|
 | [#50](https://github.com/ygncode/pi-web/issues/50) | **Telegram & Discord bots** | Chat with pi through Telegram or Discord — for a personal assistant on the go. |
 | [#49](https://github.com/ygncode/pi-web/issues/49) | **Usage insights** | Cross-session token tracking, cost estimation, and analytics — beyond the per-session breakdown in the session menu. |
-
-## Planned
-
-| # | Feature | What it does |
-|---|---|---|
-| [#43](https://github.com/ygncode/pi-web/issues/43) | **Customizable shortcuts** | Remap every keyboard shortcut to match your muscle memory. |
 
 ## The goal
 
