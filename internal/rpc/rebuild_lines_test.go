@@ -54,3 +54,65 @@ func TestKnowsTheLineTypesOfTheInstalledPi(t *testing.T) {
 		}
 	}
 }
+
+func TestALineFromPiWithAMissingField(t *testing.T) {
+	answer := func(command, rest string) string {
+		return `{"type":"response","id":"req-AAAA-5","command":"` + command + `",` + rest + `}`
+	}
+	message := func(content string) string {
+		return `{"type":"message_end","message":{"role":"user"` + content + `}}`
+	}
+	for _, tc := range []struct {
+		line string
+		want bool
+	}{
+		{answer("clear_queue", `"success":true,"data":{"steering":[],"followUp":[]}`), true},
+		{answer("clear_queue", `"success":true,"data":{"followUp":[]}`), false},
+		{answer("clear_queue", `"success":true,"data":{"steering":[]}`), false},
+		{answer("clear_queue", `"success":true,"data":null`), false},
+		{answer("clear_queue", `"success":true`), false},
+		{answer("clear_queue", `"success":false,"error":"x"`), true},
+		{answer("clear_queue", `"success":false`), false},
+		{answer("", `"success":true`), false},
+
+		{answer("bash", `"success":true,"data":{"output":"","cancelled":true}`), true},
+		{answer("bash", `"success":true,"data":{"cancelled":false}`), false},
+		{answer("bash", `"success":true,"data":{"output":""}`), false},
+		{answer("bash", `"success":true`), false},
+
+		{answer("compact", `"success":true,"data":{"firstKeptEntryId":"a","tokensBefore":1}`), true},
+		{answer("compact", `"success":true,"data":{"tokensBefore":1}`), false},
+		{answer("compact", `"success":true,"data":{"firstKeptEntryId":"a"}`), false},
+		{answer("compact", `"success":true`), false},
+
+		{answer("prompt", `"success":true`), true},
+		{answer("set_session_name", `"success":true`), true},
+
+		{message(`,"content":"hi"`), true},
+		{message(`,"content":[{"type":"text","text":"hi"},{"type":"image","data":"QUJD"}]`), true},
+		{message(`,"content":[]`), true},
+		{message(``), false},
+		{message(`,"content":null`), false},
+		{message(`,"content":5`), false},
+		{message(`,"content":[{"type":"text"}]`), false},
+		{message(`,"content":[{"text":"hi"}]`), false},
+		{`{"type":"message_end","message":{"content":"hi"}}`, false},
+
+		{`{"type":"compaction_end","reason":"threshold","aborted":false,"result":{"firstKeptEntryId":"a","tokensBefore":1}}`, true},
+		{`{"type":"compaction_end","reason":"threshold","aborted":false,"result":{"tokensBefore":1}}`, false},
+		{`{"type":"compaction_end","reason":"threshold","aborted":true}`, true},
+		{`{"type":"compaction_end","reason":"threshold","aborted":false,"errorMessage":"x"}`, true},
+		{`{"type":"compaction_end","reason":"threshold","aborted":false}`, false},
+		{`{"type":"compaction_end","reason":"threshold","errorMessage":"x"}`, false},
+
+		{`{"type":"extension_ui_request","method":"setStatus","statusKey":"a"}`, true},
+		{`{"type":"extension_ui_request","method":"setStatus","statusText":"x"}`, false},
+		{`{"type":"extension_ui_request","method":"setWidget","widgetKey":"a"}`, true},
+		{`{"type":"extension_ui_request","method":"setWidget","widgetLines":[]}`, false},
+		{`{"type":"bash_execution_update","delta":"x"}`, true},
+	} {
+		if got := isKnownFromPi(tc.line); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.line, got, tc.want)
+		}
+	}
+}
