@@ -210,6 +210,30 @@ func TestInboxTellsOfAMessageThatPiDidNotGet(t *testing.T) {
 	}
 }
 
+func TestARunThatNeverBeganIsForgotten(t *testing.T) {
+	s := newTestServer(t)
+	s.chatSender = &fakeSender{}
+	began := sessionRun{beganAt: 1}
+	s.runs = map[string]sessionRun{"stopped.jsonl": began, "runs.jsonl": began, "again.jsonl": began}
+	s.lastKnown["runs.jsonl"] = struct{}{}
+	idle := s.sweepRuns(nil)
+	if len(s.runs) != 3 {
+		t.Fatalf("after one look: %v", s.runs)
+	}
+	s.runsMu.Lock()
+	s.runs["again.jsonl"] = sessionRun{beganAt: 2}
+	s.runsMu.Unlock()
+	s.sweepRuns(idle)
+	if _, ok := s.takeRun("stopped.jsonl"); ok {
+		t.Error("the run that never began is still there")
+	}
+	for _, id := range []string{"runs.jsonl", "again.jsonl"} {
+		if _, ok := s.takeRun(id); !ok {
+			t.Errorf("%s is forgotten", id)
+		}
+	}
+}
+
 func TestInboxQuestionStaysRead(t *testing.T) {
 	s := newTestServer(t)
 	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")

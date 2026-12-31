@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -100,6 +101,34 @@ func (s *Server) takeRun(sessionID string) (run sessionRun, ok bool) {
 	run, ok = s.runs[sessionID]
 	delete(s.runs, sessionID)
 	return run, ok
+}
+
+// sweepRuns forgets runs of pi-web that never became one, such as when the user stopped
+// the message before pi had started: no end is told of them. idle has those that were idle
+// in the sweep before; it returns the new ones.
+func (s *Server) sweepRuns(idle map[string]sessionRun) map[string]sessionRun {
+	s.runsMu.Lock()
+	runs := maps.Clone(s.runs)
+	s.runsMu.Unlock()
+	next := map[string]sessionRun{}
+	for sessionID, run := range runs {
+		s.lastKnownMu.Lock()
+		_, isRunning := s.lastKnown[sessionID]
+		s.lastKnownMu.Unlock()
+		if isRunning || s.piWebRunsSession(sessionID) {
+			continue
+		}
+		if before, wasIdle := idle[sessionID]; !wasIdle || before != run {
+			next[sessionID] = run
+			continue
+		}
+		s.runsMu.Lock()
+		if s.runs[sessionID] == run {
+			delete(s.runs, sessionID)
+		}
+		s.runsMu.Unlock()
+	}
+	return next
 }
 
 // noteSendFailed is for a message that pi-web accepted and pi did not answer. When no run
