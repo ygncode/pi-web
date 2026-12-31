@@ -239,7 +239,18 @@ func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			keeper, _ := startKeeper(t, nil)
-			startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour}).Close()
+			sh := startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour})
+			// Closed at once, the keeper can take it for one that pi-web never got.
+			_, _ = sh.Write([]byte("echo $((40+2))\r"))
+			buf := make([]byte, 1024)
+			for got := ""; !strings.Contains(got, "42"); {
+				n, err := sh.Read(buf)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got += string(buf[:n])
+			}
+			sh.Close()
 			r, slow := startRelay(t, keeper)
 			slow.timeout = 5 * time.Second
 			m := piWeb(t, slow)

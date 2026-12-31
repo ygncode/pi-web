@@ -495,9 +495,7 @@ func (h *heldShell) receive(conn net.Conn, clock keeperClock) {
 				return
 			}
 			h.mu.Lock()
-			if !h.isPastLocked(clock) {
-				h.extendLocked(clock, left)
-			}
+			h.extendLocked(clock, left)
 			h.mu.Unlock()
 		case frameInput:
 			select {
