@@ -206,7 +206,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString("<meta name=\"theme-color\" content=\"" + template.HTMLEscapeString(ThemeBackground(theme)) + "\">\n")
 	b.WriteString("<meta name=\"mobile-web-app-capable\" content=\"yes\">\n")
 	b.WriteString("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n")
-	b.WriteString("<meta name=\"apple-mobile-web-app-title\" content=\"Pi Web\">\n")
+	b.WriteString("<meta name=\"apple-mobile-web-app-title\" content=\"" + appName + "\">\n")
 	b.WriteString("<meta name=\"pi-web-theme\" content=\"")
 	b.WriteString(template.HTMLEscapeString(theme))
 	b.WriteString("\">\n")

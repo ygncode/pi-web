@@ -287,6 +287,9 @@ that the push service has nowhere to deliver what it still keeps. A device that 
 
 ### Install as an app
 
+The app is called "Pi Web", and "Pi Remote Control" on the piremotecontrol website: `serviceAppName` in `service_shell.go`,
+for the manifest, the home screen (`apple-mobile-web-app-title`) and the page titles, which read that tag.
+
 Settings → Notifications has one row for it, and nothing asks anywhere else
 (`web/src/shared/install-app.svelte.js`). It is there only where the row can help: not in the installed app, and not on a
 plain `http://` address, where notifications do not work either.

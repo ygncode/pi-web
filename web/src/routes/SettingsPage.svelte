@@ -29,7 +29,7 @@
     machineStartUrl,
     viewedMachineName,
   } from '../components/machines/machine-entries.js';
-  import { claimTitle } from '../shared/document-title.js';
+  import { claimTitle, withAppName } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
   import { SHORTCUTS_KEY } from '../shared/keybindings.js';
   import { navigate } from '../shared/navigation.js';
@@ -228,7 +228,7 @@
   }
 
   onMount(() => {
-    const pageTitle = claimTitle(`${t('settings.title')} — Pi Web`);
+    const pageTitle = claimTitle(withAppName(t('settings.title')));
 
     try {
       const ref = document.referrer;
