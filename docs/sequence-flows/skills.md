@@ -135,6 +135,18 @@ the worker. With `--wait` the CLI records the entry count first, then polls
 idle and has grown, and prints the last assistant text of the new entries.
 `--queue` posts to `/api/chat/queue` instead.
 
+**Messages from a session.** Inside a session (`PI_SESSION_FILE` is set) the CLI puts a line
+before the message: `[From the session "NAME" (UUID), not from the user]`. pi reads it as
+text, and the page shows it as a label (`session-sender.js`). Titles leave it out
+(`internal/sessions/sender.go`). `session new --message` and `queue add` do the same. The CLI and
+not the server writes it, so it also works with the queue and with other machines, whatever
+their version.
+
+- A skill gets the line after its arguments, or pi would not see the command.
+- `/compact`, `/reload` and commands of extensions go without it: they run a program and their arguments must not change. What counts as one is decided exactly as the server and pi do; anything else is text for the model.
+- Prompt templates are refused: pi would make the line one of their arguments, or drop it.
+- **It prevents mix-ups and proves nothing.** Any program with the user's rights can call `/api/chat` itself, leave the line out, or name another session. Instructions of a schedule have no line either.
+
 ## Guard rails
 
 `session delete`, `project delete`, `theme remove`, `machine remove`,

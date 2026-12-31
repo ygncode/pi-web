@@ -200,6 +200,7 @@ export default {
   'session.resizeTree': 'Sitzungsbaum-Seitenleiste anpassen',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Nachricht kopieren',
+  'session.fromSession': 'Aus der Sitzung „{name}“, nicht von dir',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

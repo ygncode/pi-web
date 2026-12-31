@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': '调整会话树侧边栏大小',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': '复制消息',
+  'session.fromSession': '来自会话“{name}”，而非由你发送',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

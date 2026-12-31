@@ -3546,6 +3546,14 @@
       word-wrap: break-word;
     }
 
+    .user-message.from-session { border-left-color: var(--muted); }
+    .message-sender {
+      margin-bottom: 8px;
+      color: var(--text-quiet);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     .assistant-message {
       padding: 0;
       position: relative;

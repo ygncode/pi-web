@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ប្ដូរទំហំរបារមែកធាងវគ្គ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ចម្លងសារ',
+  'session.fromSession': 'ពីវគ្គ “{name}” មិនមែនពីអ្នកទេ',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

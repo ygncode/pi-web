@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ปรับขนาดแถบแผนผังเซสชัน',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'คัดลอกข้อความ',
+  'session.fromSession': 'จากเซสชัน “{name}” ไม่ใช่จากคุณ',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

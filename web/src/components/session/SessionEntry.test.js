@@ -9,6 +9,18 @@ function model(entries = []) {
 }
 
 describe('SessionEntry', () => {
+  it('shows that a message came from another session', () => {
+    const content = '[From the session "Release" (019e-ab), not from the user]\n\nhello';
+    const entry = { id: 'u', type: 'message', message: { role: 'user', content } };
+    const { container } = render(SessionEntry, { props: { entry } });
+    const node = container.querySelector('#entry-u');
+    expect(node).toHaveClass('from-session');
+    expect(node.querySelector('.message-sender').textContent.trim()).toBe(
+      'From the session “Release”, not from you',
+    );
+    expect(node.querySelector('.markdown-content').textContent.trim()).toBe('hello');
+  });
+
   it('renders a user message with its text under an entry anchor', () => {
     const entry = { id: 'u', type: 'message', message: { role: 'user', content: 'hello' } };
     const { container } = render(SessionEntry, { props: { entry, model: model([entry]) } });

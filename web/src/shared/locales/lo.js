@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ປ່ຽນຂະໜາດແຖບແຜນຜັງເຊດຊັນ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ຄັດລອກຂໍ້ຄວາມ',
+  'session.fromSession': 'ຈາກເຊດຊັນ “{name}”, ບໍ່ແມ່ນຈາກທ່ານ',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',

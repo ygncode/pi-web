@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'Thay đổi kích thước thanh cây phiên',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Sao chép tin nhắn',
+  'session.fromSession': 'Từ phiên “{name}”, không phải từ bạn',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
