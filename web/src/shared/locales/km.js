@@ -842,6 +842,7 @@ export default {
   'settings.notifications': 'ការជូនដំណឹង',
   'settings.notifyReady': 'ជូនដំណឹងពេលការឆ្លើយតបរួចរាល់',
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
+  'settings.notifyUnsupported': 'កម្មវិធីរុករកនេះមិនអាចបង្ហាញការជូនដំណឹងបានទេ។',
   'settings.notifyAllMachines':
     'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

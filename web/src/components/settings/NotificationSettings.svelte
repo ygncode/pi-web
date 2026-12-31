@@ -34,8 +34,12 @@
     sounds = data.sounds || sounds;
   });
 
-  async function handleNotifyToggle(checked) {
-    if (!checked) {
+  // Safari on an iPhone or iPad has them only in the installed app.
+  const canNotify = !!window.Notification;
+
+  // One setting for all devices, so it is saved only for what the user got.
+  async function handleNotifyToggle(box) {
+    if (!box.checked) {
       setDoneNotifyEnabled(false, { storage: localStorage });
       await unregisterPushSubscription({
         windowImpl: window,
@@ -45,11 +49,13 @@
       return;
     }
     const permission = await requestNotifyPermission({ windowImpl: window });
-    const granted = permission === 'granted';
-    setDoneNotifyEnabled(granted, { storage: localStorage });
-    if (granted)
-      await registerPushSubscription({ windowImpl: window, fetchImpl: window.fetch.bind(window) });
-    onSave(notifyKey, granted ? 'true' : 'false');
+    if (permission !== 'granted') {
+      box.checked = false;
+      return;
+    }
+    setDoneNotifyEnabled(true, { storage: localStorage });
+    await registerPushSubscription({ windowImpl: window, fetchImpl: window.fetch.bind(window) });
+    onSave(notifyKey, 'true');
   }
 
   function handleSound(value) {
@@ -64,19 +70,20 @@
   <div class="settings-row">
     <div class="settings-row-label">
       <span class="name">{t('settings.notifyReady')}</span><span class="hint"
-        >{t('settings.notifyReadyHint')}</span
+        >{t(canNotify ? 'settings.notifyReadyHint' : 'settings.notifyUnsupported')}</span
       >
-      {#if machinesStore.machines.length}
+      {#if canNotify && machinesStore.machines.length}
         <span class="hint">{t('settings.notifyAllMachines')}</span>
       {/if}
     </div>
-    <div class="settings-control">
+    <div class="settings-control" class:settings-row-disabled={!canNotify}>
       <label class="settings-toggle"
         ><input
           type="checkbox"
           data-setting={notifyKey}
-          checked={notify}
-          onchange={(e) => handleNotifyToggle(e.currentTarget.checked)}
+          checked={canNotify && notify}
+          disabled={!canNotify}
+          onchange={(e) => handleNotifyToggle(e.currentTarget)}
         /><span class="slider"></span></label
       >
     </div>

@@ -863,6 +863,7 @@ export default {
   'settings.notifyReady': 'Avisar cuando una respuesta esté lista',
   'settings.notifyReadyHint':
     'Reproduce un sonido y muestra una notificación cuando el chat termina.',
+  'settings.notifyUnsupported': 'Este navegador no puede mostrar notificaciones.',
   'settings.notifyAllMachines':
     'Abarca todas tus máquinas. Las notificaciones de las demás indican el nombre de la máquina.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

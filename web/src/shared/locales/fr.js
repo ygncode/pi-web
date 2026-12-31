@@ -873,6 +873,7 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Avertir quand une réponse est prête',
   'settings.notifyReadyHint': 'Émet un son et affiche une notification à la fin du chat.',
+  'settings.notifyUnsupported': 'Ce navigateur ne peut pas afficher de notifications.',
   'settings.notifyAllMachines':
     'Couvre toutes vos machines. Les notifications provenant des autres indiquent le nom de la machine.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

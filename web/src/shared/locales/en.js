@@ -841,6 +841,7 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyUnsupported': 'This browser cannot show notifications.',
   'settings.notifyAllMachines':
     'Covers all your machines. Notifications from the others name the machine.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

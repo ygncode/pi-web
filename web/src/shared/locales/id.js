@@ -855,6 +855,7 @@ export default {
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
+  'settings.notifyUnsupported': 'Browser ini tidak dapat menampilkan notifikasi.',
   'settings.notifyAllMachines':
     'Mencakup semua mesin Anda. Notifikasi dari mesin lain mencantumkan nama mesinnya.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
