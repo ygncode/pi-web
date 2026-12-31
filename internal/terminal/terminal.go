@@ -5,6 +5,8 @@ package terminal
 import (
 	"crypto/rand"
 	"errors"
+	"fmt"
+	"net"
 	"os"
 	"slices"
 	"sort"
@@ -73,6 +75,9 @@ type Manager struct {
 	terminals map[string]*Terminal
 	onChange  func()
 	running   sync.WaitGroup
+	// keeper holds the shells, so that they survive a restart of pi-web. Without one
+	// they are children of pi-web.
+	keeper *KeeperClient
 
 	// website: the piremotecontrol website may use terminals here.
 	website bool
@@ -92,7 +97,9 @@ func (m *Manager) SetOn(on bool) {
 	m.on = on && !m.closed
 	var ending []*Terminal
 	if !on {
-		ending = m.takeLocked(func(*Terminal) bool { return true })
+		// Those of a keeper go on when only pi-web ends. Their pages must not hear of an
+		// end: the next pi-web shows them again.
+		ending = m.takeLocked(func(t *Terminal) bool { return !m.closed || !t.isKept() })
 	}
 	m.mu.Unlock()
 	m.endAll(ending)
@@ -176,7 +183,57 @@ func (m *Manager) onForLocked(owner string) bool {
 // after sudo.
 func visible(t *Terminal, owner string) bool { return owner == "" || t.Owner != "" }
 
-// Close ends every terminal and waits for them.
+// UseKeeper makes new terminals of this computer survive a restart of pi-web, and shows
+// those again that went on without it. Call it before any page can connect, and only in
+// the one pi-web of this agent folder. The website's stay children of pi-web: at each
+// start it is not known yet whose account they are for.
+func (m *Manager) UseKeeper(keeper *KeeperClient) error {
+	kept, err := keeper.list()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.keeper = keeper
+	if err != nil {
+		var unreachable *net.OpError
+		if errors.As(err, &unreachable) && unreachable.Op == "dial" {
+			return nil // none runs
+		}
+		return err
+	}
+	var failed []error
+	for _, each := range kept {
+		sh, backlog, err := keeper.attach(each.ID)
+		if err != nil {
+			failed = append(failed, err)
+			continue
+		}
+		t := newTerminal(each.Info, sh, each.Cols, each.Rows)
+		// Before a page connects: it answers what programs ask, but not in old output.
+		t.history.write(backlog)
+		m.runLocked(t)
+	}
+	return errors.Join(failed...)
+}
+
+func (t *Terminal) isKept() bool {
+	_, isKept := t.shell.(*keptShell)
+	return isKept
+}
+
+// EndingWithPiWeb lists the terminals that a restart of pi-web ends.
+func (m *Manager) EndingWithPiWeb() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ids := []string{}
+	for id, t := range m.terminals {
+		if !t.isKept() {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+// Close ends the terminals that no keeper holds, and waits for them.
 func (m *Manager) Close() {
 	m.mu.Lock()
 	m.closed = true
@@ -243,12 +300,31 @@ func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
 		number++
 	}
 	cols, rows = clampSize(cols, rows)
-	sh, err := startShell(dir, environment(os.Environ()), cols, rows)
+	info := Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now(), Owner: owner}
+	sh, err := m.startShellLocked(info, cols, rows)
 	if err != nil {
 		return nil, err
 	}
-	t := &Terminal{
-		Info:    Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now(), Owner: owner},
+	t := newTerminal(info, sh, cols, rows)
+	m.runLocked(t)
+	return t, nil
+}
+
+func (m *Manager) startShellLocked(info Info, cols, rows int) (shell, error) {
+	env := environment(os.Environ())
+	if m.keeper != nil && info.Owner == "" {
+		sh, err := m.keeper.start(Kept{Info: info, Cols: cols, Rows: rows}, env)
+		if err == nil {
+			return sh, nil
+		}
+		fmt.Fprintf(os.Stderr, "terminal: this one ends with pi-web: %v\n", err)
+	}
+	return startShell(info.Dir, env, cols, rows)
+}
+
+func newTerminal(info Info, sh shell, cols, rows int) *Terminal {
+	return &Terminal{
+		Info:    info,
 		shell:   sh,
 		cols:    cols,
 		rows:    rows,
@@ -256,14 +332,19 @@ func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
 		input:   make(chan []byte, inputQueue),
 		done:    make(chan struct{}),
 	}
+}
+
+func (m *Manager) runLocked(t *Terminal) {
 	m.terminals[t.ID] = t
-	m.running.Add(1)
-	go func() {
-		defer m.running.Done()
+	run := func() {
 		t.run()
 		m.forget(t)
-	}()
-	return t, nil
+	}
+	if t.isKept() {
+		go run() // Close does not wait for it
+		return
+	}
+	m.running.Go(run)
 }
 
 func (m *Manager) forget(t *Terminal) {
@@ -359,17 +440,29 @@ type Terminal struct {
 }
 
 func (t *Terminal) run() {
+	code := runShell(t.shell, t.input, t.done, func(output []byte) {
+		t.mu.Lock()
+		t.history.write(output)
+		t.wakeAll()
+		t.mu.Unlock()
+	})
+	t.mu.Lock()
+	t.exited, t.ended, t.code = true, time.Now(), code
+	t.wakeAll()
+	t.mu.Unlock()
+}
+
+// runShell passes input on to a shell, and its output to write, until the shell has ended
+// and everything it wrote was passed on. done is closed once the shell itself has ended.
+func runShell(sh shell, input <-chan []byte, done chan struct{}, write func(output []byte)) (code int) {
 	drained := make(chan struct{})
 	go func() {
 		defer close(drained)
 		buf := make([]byte, 32<<10)
 		for {
-			n, err := t.shell.Read(buf)
+			n, err := sh.Read(buf)
 			if n > 0 {
-				t.mu.Lock()
-				t.history.write(buf[:n])
-				t.wakeAll()
-				t.mu.Unlock()
+				write(buf[:n])
 			}
 			if err != nil {
 				return
@@ -379,27 +472,23 @@ func (t *Terminal) run() {
 	go func() {
 		for {
 			select {
-			case data := <-t.input:
-				_, _ = t.shell.Write(data)
-			case <-t.done:
+			case data := <-input:
+				_, _ = sh.Write(data)
+			case <-done:
 				return
 			}
 		}
 	}()
 
-	code := t.shell.Wait()
-	close(t.done)
+	code = sh.Wait()
+	close(done)
 	select {
 	case <-drained:
 	case <-time.After(drainTime):
 	}
-	_ = t.shell.Close()
+	_ = sh.Close()
 	<-drained
-
-	t.mu.Lock()
-	t.exited, t.ended, t.code = true, time.Now(), code
-	t.wakeAll()
-	t.mu.Unlock()
+	return code
 }
 
 func (t *Terminal) wakeAll() {

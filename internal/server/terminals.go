@@ -29,15 +29,24 @@ func (s *Server) syncTerminalSetting() {
 	s.terminals.SetOn(value == "true")
 }
 
-// openTerminals is never nil: that would mean unknown, see machines.Process.
-func (s *Server) openTerminals() []string {
-	ids := []string{}
-	if s.terminals != nil {
-		for _, info := range s.terminals.List("") {
-			ids = append(ids, info.ID)
-		}
+// terminalsEndingWithPiWeb are those that a restart ends, see terminal.Keeper. It is never
+// nil: that would mean unknown, see machines.Process.
+func (s *Server) terminalsEndingWithPiWeb() []string {
+	if s.terminals == nil {
+		return []string{}
 	}
-	return ids
+	return s.terminals.EndingWithPiWeb()
+}
+
+// UseTerminalKeeper is for the one regular pi-web of this agent folder, before it serves.
+func (s *Server) UseTerminalKeeper(keeper *terminal.KeeperClient) error {
+	if s.terminals == nil {
+		return nil
+	}
+	err := s.terminals.UseKeeper(keeper)
+	// Somebody can have turned them off while no pi-web ran.
+	s.syncTerminalSetting()
+	return err
 }
 
 func (s *Server) notifyTerminalsChanged() {

@@ -1,0 +1,167 @@
+package terminal
+
+import (
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"sync"
+	"time"
+)
+
+// keeperTimeout is for a request. A keeper that does not answer must not hold up pi-web.
+const keeperTimeout = 5 * time.Second
+
+// KeeperClient reaches the keeper from pi-web.
+type KeeperClient struct {
+	Socket string
+	// Launch starts a keeper and returns once it listens.
+	Launch func() error
+}
+
+func (c *KeeperClient) ask(request keeperRequest) (net.Conn, keeperAnswer, error) {
+	var answer keeperAnswer
+	conn, err := net.DialTimeout("unix", c.Socket, keeperTimeout)
+	if err != nil {
+		return nil, answer, err
+	}
+	_ = conn.SetDeadline(time.Now().Add(keeperTimeout))
+	err = writeJSONFrame(conn, frameRequest, request)
+	var kind byte
+	var payload []byte
+	if err == nil {
+		kind, payload, err = readFrame(conn)
+	}
+	if err == nil && kind != frameAnswer {
+		err = errors.New("the keeper gave no answer")
+	}
+	if err == nil {
+		err = json.Unmarshal(payload, &answer)
+	}
+	if err == nil && answer.Error != "" {
+		err = errors.New(answer.Error)
+	}
+	if err != nil {
+		conn.Close()
+		return nil, answer, err
+	}
+	return conn, answer, nil
+}
+
+func (c *KeeperClient) list() ([]Kept, error) {
+	conn, answer, err := c.ask(keeperRequest{Op: "list"})
+	if err != nil {
+		return nil, err
+	}
+	conn.Close()
+	return answer.Kept, nil
+}
+
+func (c *KeeperClient) start(kept Kept, env []string) (shell, error) {
+	request := keeperRequest{Op: "start", Kept: kept, Env: env}
+	conn, _, err := c.ask(request)
+	var unreachable *net.OpError
+	if errors.As(err, &unreachable) && unreachable.Op == "dial" {
+		if err := c.Launch(); err != nil {
+			return nil, fmt.Errorf("the keeper did not start: %w", err)
+		}
+		conn, _, err = c.ask(request)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return newKeptShell(conn), nil
+}
+
+// attach returns a shell that went on without pi-web, and what it wrote.
+func (c *KeeperClient) attach(id string) (sh shell, backlog []byte, err error) {
+	conn, answer, err := c.ask(keeperRequest{Op: "attach", Kept: Kept{Info: Info{ID: id}}})
+	if err != nil {
+		return nil, nil, err
+	}
+	for len(backlog) < answer.Backlog {
+		kind, output, err := readFrame(conn)
+		if err == nil && kind != frameOutput {
+			err = errors.New("the keeper did not give what the terminal wrote")
+		}
+		if err != nil {
+			conn.Close()
+			return nil, nil, err
+		}
+		backlog = append(backlog, output...)
+	}
+	return newKeptShell(conn), backlog, nil
+}
+
+// keptShell is a shell that a keeper holds. It ends for pi-web when the connection does.
+type keptShell struct {
+	conn    net.Conn
+	writeMu sync.Mutex
+	rest    []byte
+	exited  chan struct{}
+	once    sync.Once
+	code    int
+}
+
+func newKeptShell(conn net.Conn) *keptShell {
+	_ = conn.SetDeadline(time.Time{})
+	return &keptShell{conn: conn, exited: make(chan struct{}), code: -1}
+}
+
+func (s *keptShell) end() { s.once.Do(func() { close(s.exited) }) }
+
+func (s *keptShell) Read(p []byte) (int, error) {
+	for len(s.rest) == 0 {
+		kind, payload, err := readFrame(s.conn)
+		if err != nil {
+			s.end()
+			return 0, err
+		}
+		switch {
+		case kind == frameOutput:
+			s.rest = payload
+		case kind == frameExit && len(payload) == 4:
+			s.code = int(int32(binary.BigEndian.Uint32(payload)))
+			s.end()
+			return 0, io.EOF
+		}
+	}
+	n := copy(p, s.rest)
+	s.rest = s.rest[n:]
+	return n, nil
+}
+
+func (s *keptShell) send(kind byte, payload []byte) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	return writeFrame(s.conn, kind, payload)
+}
+
+func (s *keptShell) Write(p []byte) (int, error) { return len(p), s.send(frameInput, p) }
+
+func (s *keptShell) Resize(cols, rows int) error {
+	payload, err := json.Marshal(keeperSize{cols, rows})
+	if err != nil {
+		return err
+	}
+	return s.send(frameResize, payload)
+}
+
+// End leaves the grace to the keeper, which kills what is left.
+func (s *keptShell) End(grace time.Duration, ended <-chan struct{}) {
+	_ = s.send(frameEnd, nil)
+	select {
+	case <-ended:
+	case <-time.After(2 * grace):
+		_ = s.Close()
+	}
+}
+
+func (s *keptShell) Wait() int {
+	<-s.exited
+	return s.code
+}
+
+func (s *keptShell) Close() error { return s.conn.Close() }

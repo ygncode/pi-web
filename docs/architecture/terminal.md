@@ -11,10 +11,30 @@ TerminalView.svelte ──WebSocket──> terminal.Manager ──pty / ConPTY�
 
 ## Rules
 
-- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops: a restart or update ends every shell. The update window says how many. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
+- **A shell belongs to the server, not to a page.** Hiding the panel, leaving the session or losing the network does not end it. It ends with `exit`, "End terminal", turning the setting off, or when pi-web stops, unless [a keeper](#the-keeper) holds it. The update window says how many a restart ends. Jobs started with `nohup` or `setsid` survive "End terminal", as in other terminals; a service manager may still stop them with pi-web.
 - **pi does not see it.** Text gets into a session only when the user selects it and presses "Add to chat", which adds a quote to the message box.
 - **This computer only.** The machine proxy does not forward `/api/terminals`, and the page offers no terminal on another machine's session. The piremotecontrol website may use terminals that were started through it, unless the user turned that off on this computer, see [remote-control.md](remote-control.md#terminals). A headless pi-web has no terminal.
 - Terminals are listed by folder: the sessions of one project share them. At most `terminal.Limit` (8) run at once.
+
+## The keeper
+
+Where a systemd service runs pi-web, the shells of this computer's own pages belong to a small process of their own, the keeper. They go on while pi-web restarts, updates or crashes, and the page connects to the same terminal again.
+
+```
+pi-web.service            terminal.Manager ── kept_shell.go
+                                                  │ keeper/1.sock, only for this user
+pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of output of each
+```
+
+- **It passes bytes on and knows nothing of pages, limits or settings.** That stays in pi-web. One connection belongs to one shell.
+- **Start:** with the first terminal, through `systemd-run --user`, because systemd ends every process of a service with it (`launchKeeper` in `internal/app/keeper.go`). It runs from a file name of its own, which is deleted again: `install.sh` ends every process that has pi-web's path in its command.
+- **End:** 10 seconds after its last shell, so that the next one is of the installed version. **Without any pi-web it ends its shells after 10 minutes.** So `systemctl --user stop pi-web` does not end them at once.
+- **At its start pi-web takes all shells back before a page can connect** (`UseKeeper`), with everything they wrote. Then the setting applies: turned off meanwhile ends them. Only the regular pi-web that has the state file's lock does this.
+- **When pi-web stops it lets go,** without telling the pages of an end.
+- **No keeper, no harm:** if it cannot start, the terminal is a child of pi-web as without one, and the log says so. That is also so on macOS, on Windows, for a pi-web started by hand, and for terminals of the piremotecontrol website: `internal/remote` ends those at every start, because they must not pass to another account.
+- If the keeper itself ends, its terminals end.
+- **Its protocol must stay compatible.** A keeper of the version before can still hold shells after an update, and after going back (`terminal.KeeperProtocol`). What cannot stay compatible needs a new number, and pi-web then has to know both.
+- Whoever reaches the socket has a shell as this user. Its folder has mode 0700, the socket 0600. The shell's environment, which can have keys, goes over the socket and is in no argument and no file.
 
 ## API
 
@@ -89,6 +109,6 @@ every program in it.
 
 ## Tests
 
-`internal/terminal/`, `internal/server/terminals_test.go` (also a real shell, and on
+`internal/terminal/` (`keeper_test.go` with real shells and a pi-web that is cut off), `internal/server/terminals_test.go` (also a real shell, and on
 Windows CI), `internal/auth/own_page_test.go`, `web/src/session/terminal/` and
 `e2e/tests/terminal.spec.ts`. macOS is compiled but has no automated run.
