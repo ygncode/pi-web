@@ -13,6 +13,7 @@
   import { cleanVersion } from '../../shared/version.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { canUpdate, MachineUpdates, updateWarning } from './machine-updates.svelte.js';
+  import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import MachineForm from './MachineForm.svelte';
 
   let { onSaved, openPage = navigate, reload = () => window.location.reload() } = $props();
@@ -217,6 +218,7 @@
       {@render updateButton('', machinesStore.self?.name || t('machines.thisMachine'))}
     </div>
   </div>
+  <AutoUpdateSetting name={machinesStore.self?.name || t('machines.thisMachine')} {onSaved} />
 
   {#each machinesStore.machines as machine (machine.id)}
     <div class="settings-row" data-machine-row={machine.id}>

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func piWeb() string { return "@ygncode/pi-web" }
@@ -160,5 +161,31 @@ func TestCheckAsksForThePackageThatIsInstalled(t *testing.T) {
 	name = "@ygncode/pi-remote" // installed since
 	if info, err := c.Check(context.Background()); err != nil || !info.HasUpdate {
 		t.Errorf("%+v, %v", info, err)
+	}
+}
+
+func TestCheckTellsWhenAReleaseCameOutAndWhetherItWasWithdrawn(t *testing.T) {
+	at := time.Date(2026, 12, 31, 10, 37, 2, 478e6, time.UTC)
+	for name, tc := range map[string]struct {
+		more      string
+		at        time.Time
+		withdrawn bool
+	}{
+		"as npm sends it":     {`"time":{"0.0.1-beta.24":"2026-01-01T00:00:00.000Z","0.0.1-beta.25":"2026-12-31T10:37:02.478Z"},"versions":{"0.0.1-beta.25":{}}`, at, false},
+		"deprecated":          {`"time":{"0.0.1-beta.25":"2026-12-31T10:37:02.478Z"},"versions":{"0.0.1-beta.25":{"deprecated":"broken"}}`, at, true},
+		"another one is":      {`"time":{"0.0.1-beta.25":"2026-12-31T10:37:02.478Z"},"versions":{"0.0.1-beta.24":{"deprecated":"broken"}}`, at, false},
+		"not any more":        {`"time":{"0.0.1-beta.25":"2026-12-31T10:37:02.478Z"},"versions":{"0.0.1-beta.25":{"deprecated":""}}`, at, false},
+		"a time that is none": {`"time":{"0.0.1-beta.25":"soon"}`, time.Time{}, false},
+	} {
+		npm := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(`{"dist-tags":{"beta":"0.0.1-beta.25"},` + tc.more + `}`))
+		}))
+		c := New("0.0.1-beta.24", piWeb)
+		c.npmURL, c.githubAPI = npm.URL+"/", npm.URL
+		info, err := c.Check(t.Context())
+		npm.Close()
+		if err != nil || !info.HasUpdate || !info.ReleasedAt.Equal(tc.at) || info.Withdrawn != tc.withdrawn {
+			t.Errorf("%s: %+v, %v", name, info, err)
+		}
 	}
 }

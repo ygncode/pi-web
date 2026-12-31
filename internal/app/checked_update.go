@@ -96,7 +96,7 @@ func canCheckUpdates() (bool, error) {
 func piSettingsPath() string { return filepath.Join(agentdir.Path(), "settings.json") }
 
 func installChecked(ctx context.Context, program string) error {
-	update, err := prepareUpdate(ctx, program, "")
+	update, err := prepareUpdate(ctx, program, "", "")
 	if err != nil || update == nil {
 		return err
 	}
@@ -124,7 +124,9 @@ func (u *preparedUpdate) exchange() error {
 // prepareUpdate downloads and checks the version wanted, or the newest release for
 // "". A version that is wanted is that of the installed program, which must be the
 // published one and stays. It returns nil when everything is installed already.
-func prepareUpdate(ctx context.Context, program, wanted string) (update *preparedUpdate, err error) {
+//
+// only is for "": the newest release has to be this one, or nothing is downloaded.
+func prepareUpdate(ctx context.Context, program, wanted, only string) (update *preparedUpdate, err error) {
 	if err := settleUpdates(""); err != nil {
 		return nil, err
 	}
@@ -191,6 +193,9 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 	}
 	if wanted != "" && version != wanted {
 		return nil, fmt.Errorf("npm offers %s instead of %s", version, wanted)
+	}
+	if only != "" && version != strings.TrimPrefix(only, "v") {
+		return nil, fmt.Errorf("%w: npm offers %s instead of %s", server.ErrOtherRelease, version, only)
 	}
 	u.version = "v" + version
 	installed := programVersion(ctx, program)

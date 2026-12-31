@@ -61,6 +61,8 @@ type frame struct {
 	Terminals []string `json:"terminals,omitempty"`
 	// Update: which form of /api/self-update this pi-web knows, in hello.
 	Update int `json:"update,omitempty"`
+	// AutoUpdate: the same of /api/auto-update.
+	AutoUpdate int `json:"autoUpdate,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`

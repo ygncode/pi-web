@@ -1659,8 +1659,53 @@ export default {
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
+  'machines.updateResult.other_release':
+    '更新されませんでした: そのマシンの npm が提供しているリリースは、想定されたものと異なります。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': '自動的に更新',
+  'autoUpdate.titleOn': '{name} の pi-web を自動的に更新',
+  'autoUpdate.hint':
+    '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
+  'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
+  'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
+  'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
+  'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
+  'autoUpdate.saveFailed': '変更できませんでした: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Windows では利用できません。新しいバージョンが起動しない場合に、pi-web を元のバージョンに戻せないためです。',
+  'autoUpdate.problem.noService':
+    '利用できません。このコンピューターでは pi-web が手動で起動されており、更新後に再起動する仕組みがないためです。サービスとして設定するには、pi で /pi-web install を実行してください。',
+  'autoUpdate.problem.pinned':
+    '利用できません。pi の設定で pi-web のバージョンが固定されているためです。変更するには、このコンピューターの pi で /pi-web update を一度実行してください。',
+  'autoUpdate.problem.npmCommand':
+    '利用できません。このコンピューターでは、pi が npm 以外のパッケージマネージャーを使用しているためです。',
+  'autoUpdate.problem.installedElsewhere':
+    '利用できません。このコンピューターでは、pi-web が独自のフォルダーに置かれているためです。インストールしたときと同じ方法で更新してください。',
+  'autoUpdate.problem.devBuild': '開発ビルドでは利用できません。',
+  'autoUpdate.problem.other':
+    'このコンピューターでは利用できません。理由を確認するには、pi で /pi-web update を実行してください。',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web が {version} に自動更新されました',
+  'autoUpdate.doneWhen': '何も実行されていない間に、{when} にインストールされました。',
+  'autoUpdate.whatIsNew': '新機能',
+  'autoUpdate.failed': 'pi-web を {version} に自動更新できませんでした',
+  'autoUpdate.tooSlow': 'ダウンロードに 5 分以上かかったため、中止されました。',
+  'autoUpdate.blocked':
+    '以前の更新が完了していないか、確認が必要なファイルが残っています。pi-web を再起動してから、手動で更新してください。',
+  'autoUpdate.neverQuiet':
+    '3 晩にわたり、更新の準備が整う前にこのコンピューターで何かの実行が始まりました。',
+  'autoUpdate.otherRelease':
+    'このコンピューターの npm は別のリリースを提供しています。たとえば、.npmrc の設定が原因の場合があります。',
+  'autoUpdate.triedAgain':
+    '{current} は引き続き動作します。同じリリースの更新は、最大 3 晩まで試行されます。',
+  'autoUpdate.notTriedAgain':
+    'このリリースへの自動更新は再試行されません。次のリリースでは自動更新が試行されます。',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

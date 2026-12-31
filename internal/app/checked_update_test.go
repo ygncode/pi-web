@@ -280,6 +280,25 @@ func TestAnUpdateWithoutANewVersionOfItsPackageChangesNothing(t *testing.T) {
 	}
 }
 
+// An automatic update names the release that it looked at.
+func TestAnUpdateToOneReleaseTakesNoOther(t *testing.T) {
+	box := newUpdateBox(t, "npm:@ygncode/pi-remote@beta") // npm has 1.2.3
+	before := box.state(t)
+	for _, only := range []string{"1.2.4", "1.2.2", "v1.2"} {
+		if update, err := prepareUpdate(t.Context(), box.program, "", only); update != nil || !errors.Is(err, server.ErrOtherRelease) {
+			t.Errorf("%s: %v", only, err)
+		}
+	}
+	box.isAsBefore(t, before)
+	if calls, _ := os.ReadFile(box.log); strings.Contains(string(calls), "npm ci") {
+		t.Errorf("calls: %s", calls)
+	}
+	update, err := prepareUpdate(t.Context(), box.program, "", "1.2.3")
+	if err != nil || update == nil || update.version != "v1.2.3" || update.name != box.name {
+		t.Fatalf("%+v, %v", update, err)
+	}
+}
+
 func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 	t.Helper()
 	after := b.state(t)
@@ -297,7 +316,7 @@ func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 
 func (b updateBox) prepare(t *testing.T) *preparedUpdate {
 	t.Helper()
-	update, err := prepareUpdate(t.Context(), b.program, "")
+	update, err := prepareUpdate(t.Context(), b.program, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

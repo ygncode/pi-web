@@ -1668,8 +1668,53 @@ export default {
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
+  'machines.updateResult.other_release':
+    'Hindi na-update: ibang release ang iniaalok ng npm sa machine na iyon kaysa sa inaasahan.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Awtomatikong mag-update',
+  'autoUpdate.titleOn': 'Awtomatikong i-update ang pi-web sa {name}',
+  'autoUpdate.hint':
+    'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
+  'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
+  'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
+  'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
+  'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
+  'autoUpdate.saveFailed': 'Hindi nabago: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Hindi available sa Windows, dahil hindi makakabalik ang pi-web sa dating bersyon doon kapag hindi nagsimula ang bagong bersyon.',
+  'autoUpdate.problem.noService':
+    'Hindi available, dahil mano-manong sinimulan ang pi-web sa computer na ito: walang magsisimula rito ulit pagkatapos ng update. Patakbuhin ang /pi-web install sa pi para i-set up ito bilang serbisyo.',
+  'autoUpdate.problem.pinned':
+    'Hindi available, dahil pinapanatili ng mga setting ng pi ang pi-web sa iisang bersyon. Patakbuhin nang isang beses ang /pi-web update sa pi sa computer na ito para baguhin iyon.',
+  'autoUpdate.problem.npmCommand':
+    'Hindi available, dahil ibang package manager at hindi npm ang ginagamit ng pi sa computer na ito.',
+  'autoUpdate.problem.installedElsewhere':
+    'Hindi available, dahil nasa sarili nitong folder ang pi-web sa computer na ito. I-update ito sa paraang ginamit sa pag-install nito.',
+  'autoUpdate.problem.devBuild': 'Hindi available para sa development build.',
+  'autoUpdate.problem.other':
+    'Hindi available sa computer na ito. Patakbuhin ang /pi-web update sa pi para makita kung bakit.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'Nag-update ang pi-web sa {version} nang kusa',
+  'autoUpdate.doneWhen': 'Na-install noong {when}, habang walang tumatakbo.',
+  'autoUpdate.whatIsNew': 'Ano ang bago',
+  'autoUpdate.failed': 'Hindi na-update ng pi-web ang sarili nito sa {version}',
+  'autoUpdate.tooSlow': 'Tumagal nang mahigit 5 minuto ang pag-download kaya itinigil ito.',
+  'autoUpdate.blocked':
+    'Hindi pa tapos ang isang naunang update, o nag-iwan ito ng mga file na kailangang tingnan ng isang tao. I-restart ang pi-web, pagkatapos ay i-update ito nang mano-mano.',
+  'autoUpdate.neverQuiet':
+    'Sa 3 gabi, may nagsimulang tumakbo sa computer bago naging handa ang update.',
+  'autoUpdate.otherRelease':
+    'Ibang release ang iniaalok ng npm sa computer na ito, halimbawa dahil sa isang setting sa .npmrc.',
+  'autoUpdate.triedAgain':
+    'Patuloy na tumatakbo ang {current}. Hanggang 3 gabi lang sinusubukan ang parehong release.',
+  'autoUpdate.notTriedAgain':
+    'Hindi na awtomatikong susubukan ulit ang release na ito. Ang susunod ay susubukan.',
+  'autoUpdate.ok': 'OK',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

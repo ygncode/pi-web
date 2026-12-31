@@ -1,6 +1,6 @@
 ---
 name: pi-web
-description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; change the default model for new sessions; manage the chat queue, annotations or diff review comments; check, update or restart pi-web; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", list, add or remove those machines, or tell how busy they are (CPU, memory, free disk space). Slash command /skill:pi-web.
+description: Control pi-web from a session through its local API. Use when the user wants to list, find, read, create, rename, fork, clone, archive, delete or download sessions; send a prompt to another session or start one in another project; add, hide or remove projects; create or manage schedules, cron jobs and reminders; read or write the project notes (scratchpad); change pi-web settings such as theme, language, fonts or notifications; create, edit, remove or switch color themes; switch a session's model or thinking level; change the default model for new sessions; manage the chat queue, annotations or diff review comments; check, update or restart pi-web, or let it update itself; or do any of this on the user's other machines, such as "start a session on pirc" or "what is running on all my machines", list, add or remove those machines, or tell how busy they are (CPU, memory, free disk space). Slash command /skill:pi-web.
 ---
 
 # pi-web
@@ -246,12 +246,14 @@ pi-web-ctl server check-update --machine all     # versions, updates, running se
 pi-web-ctl server update --machine NAME --yes    # one machine; `this` is this computer
 pi-web-ctl server update --machine all --yes     # the others first, this one last; stops at a failure
 pi-web-ctl server update-status                  # how the last update went, or how far it is
+pi-web-ctl server auto-update [on|off]           # whether this computer updates pi-web itself at night
 ```
 
 - Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals (`openTerminals`; left out when the pi-web there does not report them). Programs that pi started in the background may end too: `backgroundJobs` is the number of those that are to wake pi, left out when none is known, and there can be others. Check first, tell the user which machines, sessions and how many terminals are affected and pass on every `note`, then ask.
 - With sessions running or terminals open it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` and `--end-terminals ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
 - It waits until each machine is back and reports the new version, which takes minutes. Run it with a timeout of at least 10 minutes. Report every machine's `result` and `note`, and what is in `skipped`.
 - Updating this computer can end your own session, if pi-web runs it. Tell the user before, and that Settings → Machines or `server update-status` shows the results.
+- `server auto-update` is off unless the user switched it on. Never switch it on unless the user asked for exactly that; say before that pi-web then restarts by itself between 02:00 and 05:00 of the computer's time, once nothing has run for 30 minutes. It is only for this computer: for another one, run it there. `problem` is why it does nothing here (`no_service`: started by hand, `platform`: Windows, `pinned`: pi's settings name a version), `last` how the last automatic update went.
 - `server update --yes` without `--machine` only installs the update on this computer; it needs `server restart --yes` afterwards.
 
 ## Rules
