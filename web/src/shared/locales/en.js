@@ -1610,6 +1610,8 @@ export default {
   'machines.updateResult.interrupted':
     'The update was interrupted because this pi-web stopped. Check for updates to see the version there.',
   'machines.updateResult.not_started': 'Not updated, because an earlier machine failed.',
+  'machines.updateResult.other_release':
+    'Not updated: npm on that machine offers another release than expected.',
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
 
@@ -1619,8 +1621,10 @@ export default {
   'autoUpdate.titleOn': 'Update pi-web on {name} automatically',
   'autoUpdate.hint':
     'Between {from} and {until} at night, if this computer is on and nothing has run on it for {minutes} minutes. A new release waits {hours} hours first.',
-  'autoUpdate.onFromHere': 'Switched on here on {when}.',
+  'autoUpdate.onFromHere': 'Switched on at this computer on {when}.',
   'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
+  'autoUpdate.offFromHere': 'Switched off at this computer on {when}.',
+  'autoUpdate.offFromWebsite': 'Switched off from the website on {when}.',
   'autoUpdate.saveFailed': 'Not changed: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1644,6 +1648,10 @@ export default {
   'autoUpdate.tooSlow': 'The download took longer than 5 minutes and was stopped.',
   'autoUpdate.blocked':
     'An earlier update is not finished, or left files that somebody has to look at. Restart pi-web, then update it by hand.',
+  'autoUpdate.neverQuiet':
+    'On 3 nights, something started to run on the computer before the update was ready.',
+  'autoUpdate.otherRelease':
+    'npm on this computer offers another release, for example because of a setting in .npmrc.',
   'autoUpdate.triedAgain':
     '{current} keeps running. The same release is tried on 3 nights at most.',
   'autoUpdate.notTriedAgain': 'This release is not tried again automatically. The next one is.',

@@ -11,11 +11,11 @@ All of this has to be true. The numbers are constants at the top of the file.
 | | |
 |---|---|
 | Time | From 02:00, the computer's own time. Nothing begins after 04:45 |
-| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal; no known background job; no session file that changed. What happened before pi-web started is unknown and counts as work |
+| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. What happened before pi-web started is unknown and counts as work |
 | Schedules | None is due within 15 minutes: one that is missed during a restart is skipped |
 | Release | The newest of the channel, newer than what runs, **out for 12 hours** by npm's time, not deprecated there, and not in `update-refused.json` |
 
-It looks every 10 minutes. The version that was looked at is the only one that is installed (`only` in `prepareUpdate`): if npm has another one by the time of the download, nothing happens (`ErrOtherRelease`). The switch, the time without work and the schedules are looked at again right before the restart, after minutes of downloading; if one changed, the old version is put back.
+It looks every 10 minutes. The version that was looked at is the only one that is installed (`only` in `prepareUpdate`): if npm has another one by the time of the download, nothing happens (`ErrOtherRelease`). npm, the switch, the time without work and the schedules are looked at again right before the restart, after minutes of downloading; if one changed, or npm does not answer, the old version is put back.
 
 A computer that is off or asleep during these hours is not updated, and neither is one that is never idle for 30 minutes, for example with a schedule every ten minutes.
 
@@ -23,12 +23,14 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 - **Stopping it for everybody:** see [releasing.md](../dev/releasing.md#stop-a-bad-release).
 - **It does not start:** the computer goes back and never tries this release again by itself.
-- **It cannot be installed** (network, disk, signature check): tried on 3 nights at most. The night is written down before the update begins, so a pi-web that ends halfway does not try all night.
+- **It cannot be installed** (network, disk, signature check): once a night, on 3 nights at most.
+- **It does not come to it** (something begins to run during each download, npm does not answer, or npm on this computer offers another release than the registry, as with a mirror or a minimum age in `.npmrc`): 3 tries a night, on 3 nights at most. Then it is told, and the next release begins anew.
+- Every try is written down before it begins and never taken back, so a pi-web that ends halfway does not try without an end either.
 - **Not covered:** a release that starts but has a fault nobody notices in 12 hours. No computer reports faults.
 
 ## What is kept
 
-`~/.pi/agent/pi-web/auto-update.json`, mode 0600: `on`, `changedAt`, `changedBy` (`here` or `website`), the nights of the current release, and `last`, the last update that did something or failed. A missing or damaged file means off. An update that did not take place because work began, or because it was switched off, is not kept: nothing was changed.
+`~/.pi/agent/pi-web/auto-update.json`, mode 0600: `on`, `changedAt`, `changedBy` (`here` or `website`), the tries of the current release, and `last`, the last update that did something or failed. A missing or damaged file means off. An update that did not take place because it was switched off, or because the release was withdrawn, is not kept: nothing was changed.
 
 `machine-update.json` has `automatic: true` for such an update, and the process after the restart copies its result into `last` (`keepAutoUpdateResult`).
 
@@ -46,4 +48,4 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 **A hub cannot use it** (not in `forwardedPaths`). `pi-web-ctl server auto-update` does, for this computer.
 
-**The website can**, through its line. The computer says `autoUpdate: 1` in `hello`, beside `update: 1`; an older website ignores that. The answer over the line has no output of npm. **The computer cannot tell who clicked on the website:** a taken-over one could switch it on. That gives it less than `/api/self-update`, which starts an update at once. The page here shows that it was switched on from the website, and when.
+**The website can**, through its line. The computer says `autoUpdate: 1` in `hello`, beside `update: 1`; an older website ignores that. The answer over the line has no output of npm. **The computer cannot tell who clicked on the website:** a taken-over one could switch it on. That gives it less than `/api/self-update`, which starts an update at once. It could also switch it off, or close the notice. The page here shows the last change, when it was and that it came from the website. **Disconnecting changes nothing:** a switch that the website turned on stays on until somebody turns it off here.

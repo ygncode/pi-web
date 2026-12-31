@@ -1679,6 +1679,8 @@ export default {
   'machines.updateResult.interrupted':
     'La mise à jour a été interrompue parce que ce pi-web s’est arrêté. Recherchez les mises à jour pour voir la version installée là-bas.',
   'machines.updateResult.not_started': 'Non mis à jour, car une machine précédente a échoué.',
+  'machines.updateResult.other_release':
+    'Pas de mise à jour : npm sur cette machine propose une autre version que celle attendue.',
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
 
@@ -1688,8 +1690,10 @@ export default {
   'autoUpdate.titleOn': 'Mettre à jour pi-web automatiquement sur {name}',
   'autoUpdate.hint':
     'La nuit entre {from} et {until}, si cet ordinateur est allumé et que rien ne s’y est exécuté depuis {minutes} minutes. Une nouvelle version attend d’abord {hours} heures.',
-  'autoUpdate.onFromHere': 'Activé ici le {when}.',
+  'autoUpdate.onFromHere': 'Activé sur cet ordinateur le {when}.',
   'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
+  'autoUpdate.offFromHere': 'Désactivé sur cet ordinateur le {when}.',
+  'autoUpdate.offFromWebsite': 'Désactivé depuis le site web le {when}.',
   'autoUpdate.saveFailed': 'Non modifié : {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1713,6 +1717,10 @@ export default {
   'autoUpdate.tooSlow': 'Le téléchargement a duré plus de 5 minutes et a été arrêté.',
   'autoUpdate.blocked':
     'Une mise à jour précédente n’est pas terminée ou a laissé des fichiers que quelqu’un doit examiner. Redémarrez pi-web, puis mettez-le à jour manuellement.',
+  'autoUpdate.neverQuiet':
+    'Pendant 3 nuits, quelque chose a commencé à s’exécuter sur l’ordinateur avant que la mise à jour ne soit prête.',
+  'autoUpdate.otherRelease':
+    'npm propose une autre version sur cet ordinateur, par exemple à cause d’un paramètre dans .npmrc.',
   'autoUpdate.triedAgain':
     '{current} continue de fonctionner. La même version est essayée pendant 3 nuits au maximum.',
   'autoUpdate.notTriedAgain':

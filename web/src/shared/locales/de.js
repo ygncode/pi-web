@@ -1677,6 +1677,8 @@ export default {
     'Das Update wurde unterbrochen, weil dieses pi-web beendet wurde. Suche nach Updates, um die dortige Version zu sehen.',
   'machines.updateResult.not_started':
     'Nicht aktualisiert, weil ein vorheriger Rechner fehlgeschlagen ist.',
+  'machines.updateResult.other_release':
+    'Nicht aktualisiert: npm auf dem betreffenden Rechner bietet eine andere Version an als erwartet.',
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
 
@@ -1686,8 +1688,10 @@ export default {
   'autoUpdate.titleOn': 'pi-web auf {name} automatisch aktualisieren',
   'autoUpdate.hint':
     'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
-  'autoUpdate.onFromHere': 'Hier eingeschaltet am {when}.',
+  'autoUpdate.onFromHere': 'An diesem Computer eingeschaltet am {when}.',
   'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
+  'autoUpdate.offFromHere': 'An diesem Computer ausgeschaltet am {when}.',
+  'autoUpdate.offFromWebsite': 'Über die Website ausgeschaltet am {when}.',
   'autoUpdate.saveFailed': 'Nicht geändert: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1711,6 +1715,10 @@ export default {
   'autoUpdate.tooSlow': 'Der Download dauerte länger als 5 Minuten und wurde abgebrochen.',
   'autoUpdate.blocked':
     'Ein früheres Update ist nicht abgeschlossen oder hat Dateien hinterlassen, die sich jemand ansehen muss. Starte pi-web neu und aktualisiere es dann von Hand.',
+  'autoUpdate.neverQuiet':
+    'In 3 Nächten wurde auf dem Computer etwas gestartet, bevor das Update bereit war.',
+  'autoUpdate.otherRelease':
+    'npm bietet auf diesem Computer eine andere Version an, zum Beispiel wegen einer Einstellung in .npmrc.',
   'autoUpdate.triedAgain':
     '{current} läuft weiter. Dieselbe Version wird in höchstens 3 Nächten versucht.',
   'autoUpdate.notTriedAgain':

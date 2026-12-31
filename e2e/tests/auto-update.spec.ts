@@ -43,7 +43,7 @@ test("automatic updates are switched on for this computer, and stay on", async (
   expect(sent).toEqual([{ on: true }]);
   await page.reload();
   await expect(input).toBeChecked();
-  await expect(row).toContainText("Switched on here on");
+  await expect(row).toContainText("Switched on at this computer on");
 });
 
 test("a pi-web without a service says why it cannot update itself", async ({ page }) => {

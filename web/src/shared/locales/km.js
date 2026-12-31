@@ -1629,6 +1629,8 @@ export default {
   'machines.updateResult.interrupted':
     'ការអាប់ដេតត្រូវបានរំខាន ដោយសារ pi-web នេះបានឈប់ដំណើរការ។ ពិនិត្យរកការអាប់ដេត ដើម្បីមើលជំនាន់ដែលនៅទីនោះ។',
   'machines.updateResult.not_started': 'មិនបានអាប់ដេតទេ ដោយសារម៉ាស៊ីនមុននេះបានបរាជ័យ។',
+  'machines.updateResult.other_release':
+    'មិនបានធ្វើបច្ចុប្បន្នភាពទេ៖ npm នៅលើម៉ាស៊ីននោះផ្តល់កំណែចេញផ្សាយផ្សេងពីអ្វីដែលបានរំពឹងទុក។',
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
 
@@ -1638,8 +1640,10 @@ export default {
   'autoUpdate.titleOn': 'ធ្វើបច្ចុប្បន្នភាព pi-web លើ {name} ដោយស្វ័យប្រវត្តិ',
   'autoUpdate.hint':
     'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
-  'autoUpdate.onFromHere': 'បានបើកពីទីនេះនៅ {when}។',
+  'autoUpdate.onFromHere': 'បានបើកនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.offFromHere': 'បានបិទនៅលើកុំព្យូទ័រនេះនៅ {when}។',
+  'autoUpdate.offFromWebsite': 'បានបិទពីគេហទំព័រនៅ {when}។',
   'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1663,6 +1667,10 @@ export default {
   'autoUpdate.tooSlow': 'ការទាញយកចំណាយពេលលើសពី 5 នាទី ហើយត្រូវបានបញ្ឈប់។',
   'autoUpdate.blocked':
     'ការធ្វើបច្ចុប្បន្នភាពមុនមិនទាន់ចប់ ឬបានបន្សល់ទុកឯកសារដែលត្រូវការឱ្យនរណាម្នាក់ពិនិត្យមើល។ សូមចាប់ផ្តើម pi-web ឡើងវិញ រួចធ្វើបច្ចុប្បន្នភាពវាដោយដៃ។',
+  'autoUpdate.neverQuiet':
+    'ក្នុងរយៈពេល 3 យប់ មានអ្វីមួយបានចាប់ផ្តើមដំណើរការលើកុំព្យូទ័រ មុនពេលបច្ចុប្បន្នភាពរួចរាល់។',
+  'autoUpdate.otherRelease':
+    'npm លើកុំព្យូទ័រនេះផ្តល់កំណែចេញផ្សេង ឧទាហរណ៍ ដោយសារការកំណត់ក្នុង .npmrc។',
   'autoUpdate.triedAgain':
     '{current} បន្តដំណើរការ។ កំណែចេញដដែលនេះត្រូវបានសាកល្បងយ៉ាងច្រើនបំផុត 3 យប់។',
   'autoUpdate.notTriedAgain':

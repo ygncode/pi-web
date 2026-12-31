@@ -91,6 +91,7 @@ done
 
 - Deprecating alone stops the automatic updates. The tags also take it away from the Update button and from `pi install`. No pi-web goes back to an older version by itself.
 - After 12 hours, computers have it already. Release a fixed version; it also has to wait 12 hours, and people can install it at once by hand.
+- This helps against our own mistakes, not against somebody who has the npm account: he can move the tag to any signed release of ours, also a bad one, and take the note away. He cannot publish a program of his own, because the proof needs our release workflow.
 - To take the note back: `npm deprecate "$package@BAD" ""`.
 
 ## Try the scripts without a release

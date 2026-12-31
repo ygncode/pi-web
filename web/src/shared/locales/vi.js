@@ -1636,6 +1636,8 @@ export default {
   'machines.updateResult.interrupted':
     'Quá trình cập nhật bị gián đoạn vì pi-web này đã dừng. Kiểm tra bản cập nhật để xem phiên bản ở đó.',
   'machines.updateResult.not_started': 'Không cập nhật vì một máy trước đó đã thất bại.',
+  'machines.updateResult.other_release':
+    'Chưa cập nhật: npm trên máy đó cung cấp một bản phát hành khác với dự kiến.',
   'machines.updateLost':
     'pi-web này không hoạt động trở lại. Hãy khởi động nó trên máy của nó, rồi tải lại trang.',
 
@@ -1645,8 +1647,10 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
-  'autoUpdate.onFromHere': 'Đã bật tại đây vào {when}.',
+  'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
+  'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
+  'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1670,6 +1674,10 @@ export default {
   'autoUpdate.tooSlow': 'Quá trình tải xuống mất hơn 5 phút và đã bị dừng.',
   'autoUpdate.blocked':
     'Một lần cập nhật trước chưa hoàn tất, hoặc đã để lại các tệp cần có người kiểm tra. Hãy khởi động lại pi-web, rồi cập nhật thủ công.',
+  'autoUpdate.neverQuiet':
+    'Trong 3 đêm, đã có tác vụ bắt đầu chạy trên máy tính trước khi bản cập nhật sẵn sàng.',
+  'autoUpdate.otherRelease':
+    'npm trên máy tính này cung cấp một bản phát hành khác, chẳng hạn do một thiết lập trong .npmrc.',
   'autoUpdate.triedAgain':
     '{current} vẫn tiếp tục chạy. Cùng một bản phát hành được thử tối đa trong 3 đêm.',
   'autoUpdate.notTriedAgain':

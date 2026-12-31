@@ -63,10 +63,10 @@
           })}</span
         >
       {/if}
-      {#if status.on && status.changedAt}
+      {#if status.changedAt}
         <span class="hint" data-auto-update-changed
           >{t(
-            status.changedBy === 'website' ? 'autoUpdate.onFromWebsite' : 'autoUpdate.onFromHere',
+            `autoUpdate.${status.on ? 'on' : 'off'}From${status.changedBy === 'website' ? 'Website' : 'Here'}`,
             {
               when: formatWhen(status.changedAt),
             },
