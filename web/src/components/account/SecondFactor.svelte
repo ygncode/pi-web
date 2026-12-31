@@ -219,6 +219,7 @@
 {#snippet codeForm({ submit, label, hint, button, numeric })}
   <form class="two-step-form" onsubmit={submit}>
     <label for="two-step-code">{label}</label>
+    <p class="hint" id="two-step-hint">{hint}</p>
     <div class="two-step-field">
       <input
         id="two-step-code"
@@ -242,7 +243,6 @@
         }}>{t('common.cancel')}</button
       >
     </div>
-    <p class="hint" id="two-step-hint">{hint}</p>
   </form>
 {/snippet}
 
@@ -271,7 +271,7 @@
           <div>
             <button
               type="button"
-              class="settings-link"
+              class="two-step-text-button"
               data-two-step-resend
               disabled={busy}
               onclick={() => run(sendEmailCode)}>{t('twoStep.resend')}</button

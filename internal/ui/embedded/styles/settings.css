@@ -898,11 +898,27 @@ form.settings-row.settings-preview-add {
 }
 .two-step-form label {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
     color: var(--text);
 }
 .two-step-form .hint {
-    margin-top: 8px;
+    margin-bottom: 8px;
+}
+.two-step-text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+.two-step .settings-row:not(.settings-row-stacked) {
+    flex-wrap: wrap;
+}
+.two-step .settings-row:not(.settings-row-stacked) .settings-row-label {
+    flex: 1 1 18rem;
 }
 .two-step-field {
     display: flex;
@@ -935,6 +951,7 @@ form.settings-row.settings-preview-add {
 }
 @media (max-width: 900px), (pointer: coarse) {
     .two-step-field input,
+    .two-step-text-button,
     .two-step .btn-primary {
         min-height: 44px;
     }
