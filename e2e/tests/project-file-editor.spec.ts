@@ -170,3 +170,21 @@ test("keeps the line being typed above an on-screen keyboard", async ({ page, se
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+test("a file can be renamed right after it was saved", async ({ page, sessionsDir }, info) => {
+  await withEditor(page, sessionsDir, info, async ({ pane, editor, field, save, file }) => {
+    await field.fill("saved before the new name\n");
+    await save.click();
+    await expect(editor.getByText("Saved to disk")).toBeVisible();
+    await editor.getByRole("button", { name: /^Close/ }).first().click();
+    await pane.getByRole("button", { name: "Manage", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: "Manage" });
+    await sheet.getByRole("button", { name: "Rename", exact: true }).click();
+    await sheet.getByLabel("Rename").fill("path.txt");
+    await sheet.getByRole("button", { name: "Rename", exact: true }).click();
+    await expect(pane.getByRole("heading", { name: "path.txt" })).toBeVisible();
+    expect(readFileSync(file.replace("trail.txt", "path.txt"), "utf8")).toBe(
+      "saved before the new name\r\n",
+    );
+  });
+});
