@@ -153,7 +153,7 @@ function sayNotSaved(answer) {
 // localStorage already holds the values. A save that fails is sent again, or an older one
 // that did arrive would stay. The server takes a repeat only in place of such an older one
 // of this page, never over what somebody else saved meanwhile.
-async function postSettingsInBackground(url, settings) {
+async function postSettingsInBackground(url, settings, quiet) {
   if (!syncFetch) return;
   const change = nextSettingsChange();
   const nameOf = (key) => `${url} ${key}`;
@@ -165,7 +165,10 @@ async function postSettingsInBackground(url, settings) {
       const response = await postSettings(url, body, { keepalive: true });
       // Read to its end: Chrome may otherwise never count the request as finished.
       const answer = await response?.text?.();
-      if (response?.status >= 400 && response.status < 500) sayNotSaved(answer);
+      const isRefused = response?.status >= 400 && response.status < 500;
+      // A server that does not know `repeat` answers it with 400. The save before may have
+      // arrived all the same, so nobody knows.
+      if (isRefused && !quiet && !(body.repeat && response.status === 400)) sayNotSaved(answer);
       if (!(response?.status >= 500)) return;
     } catch {
       // No answer.
@@ -182,7 +185,8 @@ async function postSettingsInBackground(url, settings) {
 
 /**
  * Write a single server-backed setting: update the localStorage cache and push
- * it to the server. Unknown keys are written locally but not synced.
+ * it to the server. Unknown keys are written locally but not synced. `quiet`: a refused
+ * save is not said, because the user changed nothing.
  */
 export function writeSetting(key, value, options) {
   writeSettings({ [key]: value }, options);
@@ -222,7 +226,7 @@ export async function writeSettingAsync(
  */
 export function writeSettings(
   values,
-  { storage = defaultStorage(), machineId = pageMachineId() } = {},
+  { storage = defaultStorage(), machineId = pageMachineId(), quiet = false } = {},
 ) {
   const byUrl = new Map();
   for (const [key, value] of Object.entries(values || {})) {
@@ -238,7 +242,7 @@ export function writeSettings(
       byUrl.get(url)[key] = str;
     }
   }
-  for (const [url, settings] of byUrl) void postSettingsInBackground(url, settings);
+  for (const [url, settings] of byUrl) void postSettingsInBackground(url, settings, quiet);
 }
 
 export function applySettingsFromServer(

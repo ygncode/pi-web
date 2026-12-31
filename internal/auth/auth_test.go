@@ -189,8 +189,7 @@ func TestAuthRejectsBrowserWithHTMLPrompt(t *testing.T) {
 
 func TestAuthRedirectsBrowserWithWrongQueryToken(t *testing.T) {
 	// When a token is in the query and it's wrong, the browser prompt is
-	// served. The "Invalid token" text is in the HTML (hidden until JS
-	// detects ?error=1).
+	// served, and says so.
 	a := New("secret")
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/?token=nope", nil)
@@ -202,6 +201,42 @@ func TestAuthRedirectsBrowserWithWrongQueryToken(t *testing.T) {
 	body := rec.Body.String()
 	if !strings.Contains(body, "Invalid access token") {
 		t.Fatal("expected error message text in HTML prompt")
+	}
+}
+
+func TestTokenPageRunsOnlyItsOwnScripts(t *testing.T) {
+	a := New("secret")
+	open := func(url string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, url, nil)
+		req.Header.Set("Accept", "text/html")
+		a.Wrap(okHandler)(rec, req)
+		return rec
+	}
+	nonceOf := func(rec *httptest.ResponseRecorder) string {
+		policy := rec.Header().Get("Content-Security-Policy")
+		_, rest, _ := strings.Cut(policy, "script-src 'nonce-")
+		nonce, _, _ := strings.Cut(rest, "'")
+		if len(nonce) < 20 || !strings.HasPrefix(policy, "default-src 'none'") || !strings.Contains(policy, "form-action 'self'") {
+			t.Fatalf("policy = %q", policy)
+		}
+		return nonce
+	}
+	first, second := open("/session?id=a"), open("/session?id=a&error=1")
+	nonce := nonceOf(first)
+	if nonce == nonceOf(second) {
+		t.Error("the nonce is used twice")
+	}
+	body := first.Body.String()
+	if strings.Count(body, "<script") != strings.Count(body, `<script nonce="`+nonce+`"`) {
+		t.Error("a script without the nonce")
+	}
+	// The browser would send "Origin: null" with the form, which is refused.
+	if got := first.Header().Get("Referrer-Policy"); got != "" {
+		t.Errorf("Referrer-Policy = %q", got)
+	}
+	if strings.Contains(body, "Invalid access token") || !strings.Contains(second.Body.String(), "Invalid access token") {
+		t.Error("the page says that the token was wrong at the wrong time")
 	}
 }
 

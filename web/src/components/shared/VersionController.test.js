@@ -135,7 +135,10 @@ describe('what an update stops', () => {
 
   const updateButton = () => screen.getByRole('button', { name: 'Update & Restart' });
   const restartButton = () => screen.getByRole('button', { name: 'Restart' });
-  const notice = () => document.querySelector('.version-update-notice').textContent.trim();
+  const BACKGROUND = 'Programs that pi started in the background may end too.';
+  // What it says besides the sentence that is always there.
+  const notice = () =>
+    document.querySelector('.version-update-notice').textContent.replace(BACKGROUND, '').trim();
 
   async function openWindow() {
     render(VersionController, { props: { fetchImpl } });
@@ -146,16 +149,17 @@ describe('what an update stops', () => {
     await waitFor(() => expect(updateButton()).toBeEnabled());
   }
 
-  it('says nothing with one machine and nothing running', async () => {
+  it('says only that background programs may end with one machine and nothing running', async () => {
     await openWindow();
     expect(notice()).toBe('');
+    expect(updateButton()).toHaveAccessibleDescription(BACKGROUND);
   });
 
   it('counts the running sessions, without a name when there is one machine', async () => {
     running = ['a', 'b'];
     await openWindow();
     expect(notice()).toBe('Running sessions that will be stopped: 2.');
-    expect(updateButton()).toHaveAccessibleDescription(notice());
+    expect(updateButton()).toHaveAccessibleDescription(expect.stringContaining(notice()));
   });
 
   it('names this pi-web when there are several machines', async () => {
@@ -274,7 +278,7 @@ describe('what an update stops', () => {
     terminals = ['t1', 't2', 't3'];
     await openWindow();
     expect(notice()).toBe('Open terminals that will be ended: 3.');
-    expect(updateButton()).toHaveAccessibleDescription(notice());
+    expect(updateButton()).toHaveAccessibleDescription(expect.stringContaining(notice()));
 
     running = ['a'];
     await fireEvent.click(screen.getByRole('button', { name: 'Later' }));

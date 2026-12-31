@@ -67,9 +67,12 @@ it('says it for a website that only sends the limit on the line', () => {
   expect(notice().dataset.liveTime).toBe('over');
 });
 
-it('waits for the notice about names, which has the same place', () => {
-  told('paused', 180);
-  machinesStore.namesNotice = true;
-  render(LiveTimeNotice);
-  expect(notice()).toBeNull();
-});
+it.each(['namesNotice', 'displayNotice'])(
+  'waits for the notice with the same place: %s',
+  (name) => {
+    told('paused', 180);
+    machinesStore[name] = true;
+    render(LiveTimeNotice);
+    expect(notice()).toBeNull();
+  },
+);

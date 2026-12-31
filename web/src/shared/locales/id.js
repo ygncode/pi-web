@@ -449,7 +449,8 @@ export default {
     'Sistem file ini tidak mendukung tindakan tersebut secara aman.',
   'projectFiles.actionsOff': 'Pengeditan di File dinonaktifkan di mesin ini.',
   'projectFiles.actionUnconfirmed':
-    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan. Daftar ini menampilkan apa yang ada sekarang.',
+    'Tidak ada jawaban yang jelas, jadi tidak diketahui apakah tindakan itu sudah dilakukan.',
+  'projectFiles.actionUnconfirmedList': 'Daftar ini menampilkan apa yang ada saat ini.',
   'projectFiles.finishEntryDraft':
     'Simpan atau buang draf Anda di sini sebelum mengganti nama atau menghapus item ini.',
   'projectFiles.action-create-file': '{path} dibuat',
@@ -1124,6 +1125,61 @@ export default {
     'Semoga setahun ke depan penuh dengan karya yang baik dan istirahat yang cukup.',
   'greeting.dismissHint': 'Tekan tombol apa saja atau ketuk untuk melanjutkan',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Masuk',
+  'signIn.token.lead':
+    'Untuk melihat token, ketik {command} di pi pada komputer yang menjalankan pi-web.',
+  'signIn.token.label': 'Token akses',
+  'signIn.token.wrong': 'Token akses tidak valid.',
+  'signIn.token.submit': 'Lanjutkan',
+  'signIn.email.title': 'Masuk',
+  'signIn.email.lead':
+    'Gunakan pi di komputer Anda dari browser apa pun. Masuk dengan kode email, tanpa kata sandi.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Kirim kode',
+  'signIn.email.sending': 'Mengirim…',
+  'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.note':
+    'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
+  'signIn.email.privacy': 'Detail privasi',
+  'signIn.email.failed': 'Tidak berhasil. Coba lagi.',
+  'signIn.email.offline': 'Tidak dapat terhubung. Coba lagi.',
+  'signIn.email.error.invalid_email': 'Masukkan alamat email yang valid.',
+  'signIn.email.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.title': 'Periksa email Anda',
+  'signIn.code.lead': 'Jika kode dapat dikirim, kode akan dikirim ke {email}.',
+  'signIn.code.label': 'Kode dari email',
+  'signIn.code.hint': 'Gunakan di browser ini dalam 10 menit.',
+  'signIn.code.submit': 'Masuk',
+  'signIn.code.checking': 'Sedang masuk…',
+  'signIn.code.resend': 'Kirim ulang kode',
+  'signIn.code.resent': 'Jika kode baru dapat dikirim, kode akan segera tiba.',
+  'signIn.code.otherAddress': 'Gunakan alamat lain',
+  'signIn.code.error.wrong_code': 'Kode salah atau sudah kedaluwarsa. Minta kode baru.',
+  'signIn.code.error.too_many': 'Terlalu banyak percobaan. Tunggu sebentar.',
+  'signIn.code.error.blocked': 'Akun ini tidak dapat masuk.',
+  'signIn.code.error.sign_up_closed': 'Pendaftaran belum dibuka.',
+  'signIn.code.error.too_many_accounts':
+    'Terlalu banyak akun baru dari jaringan ini hari ini. Coba lagi besok.',
+  'signIn.code.error.sign_up_failed': 'Pendaftaran ini tidak dapat diselesaikan. Coba lagi nanti.',
+  'signIn.second.title': 'Satu kode lagi',
+  'signIn.second.lead':
+    'Akun Anda menggunakan proses masuk dua langkah. Masukkan 6 digit yang sekarang ditampilkan aplikasi autentikator Anda.',
+  'signIn.second.label': 'Kode dari aplikasi, atau kode pemulihan',
+  'signIn.second.hint':
+    'Tidak ada ponsel di dekat Anda? Setiap kode pemulihan dapat digunakan satu kali.',
+  'signIn.second.submit': 'Masuk',
+  'signIn.second.restart': 'Mulai lagi',
+  'signIn.second.error.wrong_code':
+    'Kode salah atau sudah digunakan. Jika terus gagal, atur waktu ponsel Anda ke otomatis.',
+  'signIn.second.error.used_code': 'Kode tersebut sudah digunakan. Tunggu kode berikutnya.',
+  'signIn.second.error.second_expired':
+    'Proses masuk ini sudah kedaluwarsa. Mulai lagi dengan kode email baru.',
+  'signIn.second.error.app_limit':
+    'Terlalu banyak kode aplikasi yang salah hari ini. Gunakan kode pemulihan, atau coba lagi besok.',
+  'signIn.second.error.app_unavailable':
+    'Kode aplikasi tidak dapat diperiksa saat ini. Gunakan kode pemulihan.',
+
   // ── Workspace ──
   'workspace.title': 'Ruang kerja',
   'workspace.name': 'Nama',
@@ -1221,6 +1277,34 @@ export default {
   'service.namesTitle': 'Komputer Anda yang terhubung dapat melihat nama satu sama lain',
   'service.names':
     'Agar pi dapat menjawab “mesin apa saja yang saya miliki?”, setiap komputer yang terhubung dapat meminta nama komputer-komputer Anda dan apakah komputer tersebut sedang online kepada situs web ini. Komputer itu tidak mendapatkan informasi lain tentangnya dan tidak dapat menggunakannya. Sebelum Anda mengonfirmasi ini, tidak ada nama yang diberikan. Jika Anda tidak menginginkannya untuk suatu komputer, hapus komputer tersebut terlebih dahulu.',
+  'service.namesAndDisplayTitle':
+    'Apa yang dapat dilakukan pi di komputer Anda yang terhubung di sini',
+  'service.displayTitle':
+    'pi di komputer Anda yang terhubung dapat mengubah tampilan situs web ini',
+  'service.display':
+    'Agar Anda dapat meminta pi untuk “gunakan tema gelap”, pi di setiap komputer yang terhubung dapat membaca dan mengubah tema, bahasa, dan font Anda di sini serta apa yang ditampilkan di chat, dan membuat temanya sendiri. pi tidak dapat melihat atau mengubah tema dan font yang Anda tambahkan sendiri. Setiap perubahan ditampilkan di sini, dengan Urungkan. Sebelum Anda mengonfirmasi ini, tidak ada yang dapat dibaca atau diubah.',
+  'service.displayOff':
+    'Ini aktif untuk setiap komputer. Anda dapat mematikannya untuk masing-masing komputer, juga sebelum Anda mengonfirmasi: {place}.',
+  'service.displayAllowed': 'pi di {name} boleh mengubah tampilan situs web ini',
+  'service.displayAllowedHint':
+    'Tema, bahasa, font, dan apa yang ditampilkan di chat. Komputer yang Anda hapus lalu tambahkan kembali akan dimulai dengan opsi ini aktif.',
+  'service.displayAdd':
+    'pi di sana juga boleh mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, termasuk yang pernah Anda hapus sebelumnya. Anda dapat mematikannya di daftar ini setelahnya.',
+  'service.changesTitle': 'pi mengubah tampilan situs web ini',
+  'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
+  'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',
+  'service.changeThemeChanged': 'pi di {machines} mengubah warna temanya “{theme}”.',
+  'service.changeThemeRemoved': 'pi di {machines} menghapus temanya “{theme}”.',
+  'service.changeDefault': 'bawaan',
+  'service.changeOn': 'aktif',
+  'service.changeOff': 'nonaktif',
+  'service.changeUndo': 'Urungkan',
+  'service.changeKeep': 'Pertahankan dan akhiri Urungkan',
+  'service.changeNoUndo': 'Ini tidak dapat diurungkan sekarang.',
+  'service.changeFailed': 'Itu tidak berhasil. Lihat daftarnya dan coba lagi.',
+  'service.changesShowAll': 'Tampilkan semua ({count})',
+  'service.changesMore':
+    'Ada {count} lagi. Perubahan tersebut akan muncul saat Anda menutup beberapa di antara ini.',
   'service.namesConfirm': 'Saya mengerti',
   'service.namesFailed': 'Gagal disimpan. Coba lagi.',
   'service.liveTimeNearTitle': 'Sebagian besar waktu langsung bulan ini sudah terpakai',
@@ -1339,6 +1423,8 @@ export default {
   'machines.confirmOrder':
     'Dengan urutan ini: {names}. Jika salah satu gagal, sisanya tidak diperbarui.',
   'machines.confirmRestart': 'pi-web dimulai ulang setelah pembaruan.',
+  'machines.confirmBackground':
+    'Program yang dijalankan pi di latar belakang mungkin juga akan berhenti.',
   'machines.confirmSessions': 'Sesi berjalan yang akan dihentikan di {name}: {count}.',
   'machines.confirmTerminals': 'Terminal terbuka yang akan diakhiri di {name}: {count}.',
   'machines.confirmNoService':

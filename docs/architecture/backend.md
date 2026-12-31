@@ -32,7 +32,7 @@ pi-web/
 │   │   ├── app_script.go       # SPA Vite module URL path + script tag
 │   │   ├── session_page.go     # Session page data prep (bootstrap base64 + CSS)
 │   │   ├── live_page.go        # Shared live document head + theme/font providers
-│   │   ├── auth_page.go        # Auth/token entry page
+│   │   ├── signin_page.go      # Sign-in page: pi-web's token, and the website's steps
 │   │   ├── pwa.go              # PWA routes: manifest, sw.js, icons, css, cat.webm
 │   │   └── embedded/     # Embedded HTML/CSS/assets (shells, styles)
 │   ├── auth/
@@ -344,7 +344,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/sessions` | GET | `handleApiSessions` | JSON list of session summaries |
 | `/api/session-index` | GET | `handleApiSessionIndex` | Snapshot behind the live session lists: `{epoch, seq, sessions, projects, filterEnabled}` |
 | `/api/chat` | POST | `handleChat` | Send chat message (multipart) |
-| `/api/chat/cancel` | POST | `handleCancelChat` | Abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
+| `/api/chat/cancel` | POST | `handleCancelChat` | Refuse the messages named by `unanswered=<sendId>` if they arrive later (`409 {stopped: true}` from `/api/chat`, see `stopped_sends.go`), and abort the pi-web worker's run or manual compaction, or a shell command when nothing else runs; `409 {external: true}` when the session is running outside pi-web (e.g. a terminal pi), leaving its status file alone; `409 {compacting: true}` when this pi cannot cancel a compaction |
 | `/api/compact` | POST | `handleCompact` | Start a manual context compaction (optional `{customInstructions}`): `202` once accepted, `409 {reason: running\|compacting\|external}` when the session is busy. See [compaction.md](../sequence-flows/compaction.md) |
 | `/api/bash` | POST | `handleBash` | Run a shell command (`{command, excludeFromContext}`): `202` once accepted, `409 {reason: bash\|compacting\|external}`. See [user-commands.md](../sequence-flows/user-commands.md) |
 | `/api/bash/stop` | POST | `handleStopBash` | Stop that command, not the response |
@@ -353,7 +353,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/set-model` | POST | `handleSetModel` | Change model for session |
 | `/api/set-thinking-level` | POST | `handleSetThinkingLevel` | Change thinking level |
 | `/api/models` | GET | `handleAvailableModels` | List available AI models |
-| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
+| `/api/worker-status` | GET | `handleWorkerStatus` | Get worker state for session; `arrived` names those of the messages in `send=<sendId>` that the server has got, for a page whose answer was lost; `external: true` when it is running but not through a pi-web worker; `extensionStatuses` lists the worker's `ctx.ui.setStatus` lines; `compaction` is the compaction in progress or how the last one ended, `lastCompacted` the last successful one; `startError` is why the scheduled run that created the session never started; `sendError` is why pi did not take the last message, until the next one; `bash` lists the shell commands that are not in the session file yet, and `bashOnly` is true when nothing else runs |
 | `/api/extension-status/dismiss` | POST | `handleDismissExtensionStatus` | Hide one extension status line (`{key}`) or all of them (`{}`) until its text changes |
 | `/api/commands` | GET | `handleCommands` | List slash commands exposed by the session worker |
 | `/metrics` | GET | `handleMetricsPage` | Worker metrics dashboard (self-contained HTML) |

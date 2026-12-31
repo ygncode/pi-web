@@ -5,6 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -61,7 +65,7 @@ func TestLivePagesLinkUserThemes(t *testing.T) {
 		t.Fatal(err)
 	}
 	var gate bytes.Buffer
-	if err := RenderAuthPrompt(&gate, ""); err != nil {
+	if err := RenderTokenPage(&gate, "", false, "n"); err != nil {
 		t.Fatal(err)
 	}
 	for page, html := range map[string]string{"app shell": shell.String(), "login gate": gate.String()} {
@@ -105,7 +109,7 @@ func renderShell(t *testing.T) string {
 func renderLoginGate(t *testing.T, cookieTheme string) string {
 	t.Helper()
 	var gate bytes.Buffer
-	if err := RenderAuthPrompt(&gate, cookieTheme); err != nil {
+	if err := RenderTokenPage(&gate, cookieTheme, false, "n"); err != nil {
 		t.Fatal(err)
 	}
 	return gate.String()
@@ -228,5 +232,21 @@ func TestManifestHasTheThemeOnlyForWhoIsSignedIn(t *testing.T) {
 func BenchmarkThemeBackground(b *testing.B) {
 	for b.Loop() {
 		ThemeBackground("2027-new-year")
+	}
+}
+
+func TestSkillListsTheThemeTokens(t *testing.T) {
+	skill, err := os.ReadFile(filepath.Join("..", "..", ".pi", "skills", "pi-web", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, list, _ := strings.Cut(string(skill), "Color tokens, by what they paint:")
+	list, _, _ = strings.Cut(list, "Keep body text at")
+	var listed []string
+	for _, match := range regexp.MustCompile("`(--[^`]+)`").FindAllStringSubmatch(list, -1) {
+		listed = append(listed, match[1])
+	}
+	if !slices.Equal(listed, ThemeTokens) {
+		t.Errorf("SKILL.md lists %v, ThemeTokens has %v", listed, ThemeTokens)
 	}
 }

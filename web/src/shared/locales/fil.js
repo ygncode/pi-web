@@ -453,7 +453,8 @@ export default {
     'Hindi ligtas na sinusuportahan ng filesystem na ito ang pagkilos.',
   'projectFiles.actionsOff': 'Naka-off ang pag-edit sa Mga File sa machine na ito.',
   'projectFiles.actionUnconfirmed':
-    'Walang malinaw na sagot na bumalik, kaya hindi alam kung nagawa iyon. Ipinapakita ng listahan kung ano ang naroon ngayon.',
+    'Walang malinaw na sagot na natanggap, kaya hindi alam kung nagawa iyon.',
+  'projectFiles.actionUnconfirmedList': 'Ipinapakita ng listahan kung ano ang naroon ngayon.',
   'projectFiles.finishEntryDraft':
     'I-save o i-discard ang iyong mga draft dito bago palitan ang pangalan ng item na ito o i-delete ito.',
   'projectFiles.action-create-file': 'Nagawa ang {path}',
@@ -1137,6 +1138,61 @@ export default {
     'Hangad namin sa iyo ang isang taon ng mahusay na trabaho at mahusay na pahinga.',
   'greeting.dismissHint': 'Pindutin ang kahit anong key o i-tap para magpatuloy',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Mag-sign in',
+  'signIn.token.lead':
+    'Para makita ang token, i-type ang {command} sa pi sa computer na nagpapatakbo ng pi-web.',
+  'signIn.token.label': 'Token sa pag-access',
+  'signIn.token.wrong': 'Hindi valid ang access token.',
+  'signIn.token.submit': 'Magpatuloy',
+  'signIn.email.title': 'Mag-sign in',
+  'signIn.email.lead':
+    'Gamitin ang pi sa iyong mga computer mula sa anumang browser. Mag-sign in gamit ang code sa email, hindi kailangan ng password.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Ipadala ang code',
+  'signIn.email.sending': 'Ipinapadala…',
+  'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.note':
+    'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
+  'signIn.email.privacy': 'Mga detalye sa privacy',
+  'signIn.email.failed': 'Hindi iyon gumana. Subukan muli.',
+  'signIn.email.offline': 'Hindi makakonekta. Subukan muli.',
+  'signIn.email.error.invalid_email': 'Maglagay ng valid na email address.',
+  'signIn.email.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.title': 'Tingnan ang iyong email',
+  'signIn.code.lead': 'Kung may maipapadalang code, mapupunta ito sa {email}.',
+  'signIn.code.label': 'Code mula sa email',
+  'signIn.code.hint': 'Gamitin ito sa browser na ito sa loob ng 10 minuto.',
+  'signIn.code.submit': 'Mag-sign in',
+  'signIn.code.checking': 'Nagsa-sign in…',
+  'signIn.code.resend': 'Ipadala muli ang code',
+  'signIn.code.resent': 'Kung may maipapadalang bagong code, darating ito sa ilang sandali.',
+  'signIn.code.otherAddress': 'Gumamit ng ibang address',
+  'signIn.code.error.wrong_code': 'Mali ang code na iyon, o nag-expire na ito. Humingi ng bago.',
+  'signIn.code.error.too_many': 'Masyadong maraming pagsubok. Maghintay ng isang minuto.',
+  'signIn.code.error.blocked': 'Hindi makakapag-sign in ang account na ito.',
+  'signIn.code.error.sign_up_closed': 'Hindi pa bukas ang pag-sign up.',
+  'signIn.code.error.too_many_accounts':
+    'Masyadong maraming bagong account mula sa network na ito ngayong araw. Subukan muli bukas.',
+  'signIn.code.error.sign_up_failed': 'Hindi natapos ang pag-sign up na ito. Subukan muli mamaya.',
+  'signIn.second.title': 'Isa pang code',
+  'signIn.second.lead':
+    'May two-step sign-in ang iyong account. Ilagay ang 6 na digit na ipinapakita ngayon ng iyong authenticator app.',
+  'signIn.second.label': 'Code mula sa app, o recovery code',
+  'signIn.second.hint':
+    'Wala sa iyo ang telepono mo? Isang beses lang magagamit ang bawat recovery code.',
+  'signIn.second.submit': 'Mag-sign in',
+  'signIn.second.restart': 'Magsimula muli',
+  'signIn.second.error.wrong_code':
+    'Mali ang code na iyon, o nagamit na ito. Kung patuloy itong hindi gumagana, itakda sa awtomatiko ang oras ng iyong telepono.',
+  'signIn.second.error.used_code': 'Nagamit na ang code na iyon. Hintayin ang susunod.',
+  'signIn.second.error.second_expired':
+    'Nag-expire na ang pag-sign in na ito. Magsimula muli gamit ang bagong code sa email.',
+  'signIn.second.error.app_limit':
+    'Masyadong maraming maling code mula sa app ngayong araw. Gumamit ng recovery code, o subukan muli bukas.',
+  'signIn.second.error.app_unavailable':
+    'Hindi masuri ang mga code mula sa app sa ngayon. Gumamit ng recovery code.',
+
   // ── Workspace ──
   'workspace.title': 'Lugar ng Trabaho',
   'workspace.name': 'Pangalan',
@@ -1232,6 +1288,35 @@ export default {
   'service.namesTitle': 'Makikita ng mga nakakonekta mong computer ang pangalan ng isa’t isa',
   'service.names':
     'Para masagot ng pi ang “anong mga machine ang mayroon ako?”, maaaring hingin ng bawat nakakonektang computer sa website na ito ang mga pangalan ng mga computer mo at kung online ang mga ito. Wala na itong ibang makukuha tungkol sa mga iyon at hindi nito magagamit ang mga iyon. Hangga’t hindi mo ito kinukumpirma, walang ibibigay na pangalan. Kung ayaw mo nito para sa isang computer, alisin muna ang computer na iyon.',
+  'service.namesAndDisplayTitle': 'Ano ang magagawa rito ng pi sa mga nakakonekta mong computer',
+  'service.displayTitle':
+    'Maaaring baguhin ng pi sa mga nakakonekta mong computer ang hitsura ng website na ito',
+  'service.display':
+    'Para mahiling mo sa pi na “gamitin ang dark theme”, maaaring basahin at baguhin ng pi sa bawat nakakonektang computer ang theme, wika at mga font mo rito at kung ano ang ipinapakita ng chat, at gumawa ng sarili nitong mga theme. Hindi nito makikita o mababago ang mga theme at font na ikaw mismo ang nagdagdag. Ipinapakita rito ang bawat pagbabago, na may I-undo. Hangga’t hindi mo ito kinukumpirma, walang mababasa o mababago.',
+  'service.displayOff':
+    'Naka-on ito para sa bawat computer. Maaari mo itong i-off para sa bawat isa, kahit bago ka magkumpirma: {place}.',
+  'service.displayAllowed': 'Maaaring baguhin ng pi sa {name} ang hitsura ng website na ito',
+  'service.displayAllowedHint':
+    'Theme, wika, mga font at kung ano ang ipinapakita ng chat. Kapag inalis mo ang isang computer at idinagdag ulit, naka-on ito sa simula.',
+  'service.displayAdd':
+    'Maaari ring baguhin ng pi roon ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idinaragdag mo, pati sa inalis mo na dati. Maaari mo itong i-off sa listahang ito pagkatapos.',
+  'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
+  'service.changeSetting':
+    'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
+  'service.changeThemeAdded': 'Idinagdag ng pi sa {machines} ang theme na “{theme}”.',
+  'service.changeThemeChanged':
+    'Binago ng pi sa {machines} ang mga kulay ng theme nitong “{theme}”.',
+  'service.changeThemeRemoved': 'Inalis ng pi sa {machines} ang theme nitong “{theme}”.',
+  'service.changeDefault': 'ang default',
+  'service.changeOn': 'naka-on',
+  'service.changeOff': 'naka-off',
+  'service.changeUndo': 'I-undo',
+  'service.changeKeep': 'Panatilihin ito at tapusin ang I-undo',
+  'service.changeNoUndo': 'Hindi na ito maa-undo ngayon.',
+  'service.changeFailed': 'Hindi iyon gumana. Tingnan ang listahan at subukan ulit.',
+  'service.changesShowAll': 'Ipakita lahat ({count})',
+  'service.changesMore':
+    'May {count} pa. Lalabas ang mga iyon kapag isinara mo ang ilan sa mga ito.',
   'service.namesConfirm': 'Nauunawaan ko',
   'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
   'service.liveTimeNearTitle': 'Nagamit na ang karamihan sa live time ngayong buwan',
@@ -1349,6 +1434,8 @@ export default {
   'machines.confirmOrder':
     'Sa ganitong pagkakasunod-sunod: {names}. Kapag may isang pumalya, hindi na ia-update ang iba pa.',
   'machines.confirmRestart': 'Magre-restart ang pi-web pagkatapos ng update.',
+  'machines.confirmBackground':
+    'Maaaring magsara rin ang mga program na sinimulan ng pi sa background.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
   'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
   'machines.confirmNoService':

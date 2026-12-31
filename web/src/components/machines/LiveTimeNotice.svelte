@@ -26,6 +26,7 @@
     state in texts &&
       read !== step &&
       !machinesStore.namesNotice &&
+      machinesStore.displayNotice !== true &&
       untoldTerminals(machinesStore.machines).length === 0,
   );
   const values = $derived({

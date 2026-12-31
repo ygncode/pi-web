@@ -455,7 +455,8 @@ export default {
     'Dieses Dateisystem unterstützt die Aktion nicht auf sichere Weise.',
   'projectFiles.actionsOff': 'Das Bearbeiten unter „Dateien“ ist auf diesem Rechner deaktiviert.',
   'projectFiles.actionUnconfirmed':
-    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde. Die Liste zeigt den aktuellen Stand.',
+    'Es kam keine eindeutige Antwort zurück, daher ist nicht bekannt, ob die Aktion ausgeführt wurde.',
+  'projectFiles.actionUnconfirmedList': 'Die Liste zeigt, was jetzt vorhanden ist.',
   'projectFiles.finishEntryDraft':
     'Speichere oder verwirf deine Entwürfe hier, bevor du dieses Element umbenennst oder löschst.',
   'projectFiles.action-create-file': '{path} erstellt',
@@ -1142,6 +1143,61 @@ export default {
   'greeting.newYear.message': 'Wir wünschen dir ein Jahr voller guter Arbeit und guter Erholung.',
   'greeting.dismissHint': 'Drücke eine beliebige Taste oder tippe, um fortzufahren',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Anmelden',
+  'signIn.token.lead':
+    'Um das Token zu sehen, gib {command} in pi auf dem Computer ein, auf dem pi-web läuft.',
+  'signIn.token.label': 'Zugriffstoken',
+  'signIn.token.wrong': 'Ungültiges Zugriffstoken.',
+  'signIn.token.submit': 'Weiter',
+  'signIn.email.title': 'Anmelden',
+  'signIn.email.lead':
+    'Nutze pi auf deinen Computern von jedem Browser aus. Melde dich mit einem E-Mail-Code an, ganz ohne Passwort.',
+  'signIn.email.label': 'E-Mail',
+  'signIn.email.send': 'Code senden',
+  'signIn.email.sending': 'Wird gesendet…',
+  'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
+  'signIn.email.note':
+    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
+  'signIn.email.privacy': 'Details zum Datenschutz',
+  'signIn.email.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
+  'signIn.email.offline': 'Verbindung fehlgeschlagen. Versuche es erneut.',
+  'signIn.email.error.invalid_email': 'Gib eine gültige E-Mail-Adresse ein.',
+  'signIn.email.error.too_many': 'Zu viele Versuche. Warte eine Minute.',
+  'signIn.code.title': 'Prüfe deine E-Mails',
+  'signIn.code.lead': 'Wenn ein Code gesendet werden kann, geht er an {email}.',
+  'signIn.code.label': 'Code aus der E-Mail',
+  'signIn.code.hint': 'Verwende ihn innerhalb von 10 Minuten in diesem Browser.',
+  'signIn.code.submit': 'Anmelden',
+  'signIn.code.checking': 'Anmeldung läuft…',
+  'signIn.code.resend': 'Code erneut senden',
+  'signIn.code.resent': 'Wenn ein neuer Code gesendet werden kann, kommt er in Kürze an.',
+  'signIn.code.otherAddress': 'Andere Adresse verwenden',
+  'signIn.code.error.wrong_code': 'Dieser Code ist falsch oder abgelaufen. Fordere einen neuen an.',
+  'signIn.code.error.too_many': 'Zu viele Versuche. Warte eine Minute.',
+  'signIn.code.error.blocked': 'Mit diesem Konto ist keine Anmeldung möglich.',
+  'signIn.code.error.sign_up_closed': 'Die Registrierung ist noch nicht geöffnet.',
+  'signIn.code.error.too_many_accounts':
+    'Heute wurden zu viele neue Konten aus diesem Netzwerk erstellt. Versuche es morgen erneut.',
+  'signIn.code.error.sign_up_failed':
+    'Diese Registrierung konnte nicht abgeschlossen werden. Versuche es später erneut.',
+  'signIn.second.title': 'Noch ein Code',
+  'signIn.second.lead':
+    'Für dein Konto ist die Anmeldung in zwei Schritten aktiv. Gib die 6 Ziffern ein, die deine Authenticator-App jetzt anzeigt.',
+  'signIn.second.label': 'Code aus der App oder ein Wiederherstellungscode',
+  'signIn.second.hint': 'Kein Handy zur Hand? Jeder Wiederherstellungscode funktioniert einmal.',
+  'signIn.second.submit': 'Anmelden',
+  'signIn.second.restart': 'Neu beginnen',
+  'signIn.second.error.wrong_code':
+    'Dieser Code ist falsch oder wurde bereits verwendet. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
+  'signIn.second.error.used_code': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
+  'signIn.second.error.second_expired':
+    'Diese Anmeldung ist abgelaufen. Beginne mit einem neuen E-Mail-Code von vorn.',
+  'signIn.second.error.app_limit':
+    'Heute wurden zu viele falsche App-Codes eingegeben. Verwende einen Wiederherstellungscode oder versuche es morgen erneut.',
+  'signIn.second.error.app_unavailable':
+    'App-Codes können derzeit nicht geprüft werden. Verwende einen Wiederherstellungscode.',
+
   // ── Workspace ──
   'workspace.title': 'Arbeitsbereich',
   'workspace.name': 'Name',
@@ -1237,6 +1293,35 @@ export default {
   'service.namesTitle': 'Deine verbundenen Computer können gegenseitig ihre Namen sehen',
   'service.names':
     'Damit pi die Frage „Welche Rechner habe ich?“ beantworten kann, darf jeder verbundene Computer diese Website nach den Namen deiner Computer fragen und danach, ob sie online sind. Mehr erfährt er nicht über sie, und er kann sie nicht verwenden. Bevor du dies bestätigst, werden keine Namen herausgegeben. Wenn du das für einen Computer nicht möchtest, entferne diesen Computer zuerst.',
+  'service.namesAndDisplayTitle': 'Was pi auf deinen verbundenen Computern hier tun kann',
+  'service.displayTitle':
+    'pi auf deinen verbundenen Computern kann das Aussehen dieser Website ändern',
+  'service.display':
+    'Damit du pi um „Verwende das dunkle Theme“ bitten kannst, darf pi auf jedem verbundenen Computer dein Theme, deine Sprache und deine Schriftarten hier sowie das, was der Chat anzeigt, lesen und ändern und eigene Themes erstellen. Themes und Schriftarten, die du selbst hinzugefügt hast, kann es weder sehen noch ändern. Jede Änderung wird hier angezeigt, mit „Rückgängig“. Bevor du dies bestätigst, kann nichts gelesen oder geändert werden.',
+  'service.displayOff':
+    'Dies ist für jeden Computer eingeschaltet. Du kannst es für jeden einzeln ausschalten, auch bevor du bestätigst: {place}.',
+  'service.displayAllowed': 'pi auf {name} darf das Aussehen dieser Website ändern',
+  'service.displayAllowedHint':
+    'Theme, Sprache, Schriftarten und was der Chat anzeigt. Bei einem Computer, den du entfernst und erneut hinzufügst, ist dies zunächst eingeschaltet.',
+  'service.displayAdd':
+    'pi darf dort auch das Aussehen dieser Website ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in dieser Liste ausschalten.',
+  'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
+  'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
+  'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',
+  'service.changeThemeChanged':
+    'pi auf {machines} hat die Farben seines Themes „{theme}“ geändert.',
+  'service.changeThemeRemoved': 'pi auf {machines} hat sein Theme „{theme}“ entfernt.',
+  'service.changeDefault': 'Standard',
+  'service.changeOn': 'an',
+  'service.changeOff': 'aus',
+  'service.changeUndo': 'Rückgängig',
+  'service.changeKeep': 'Behalten und „Rückgängig“ beenden',
+  'service.changeNoUndo': 'Dies kann jetzt nicht rückgängig gemacht werden.',
+  'service.changeFailed':
+    'Das hat nicht funktioniert. Sieh dir die Liste an und versuche es erneut.',
+  'service.changesShowAll': 'Alle anzeigen ({count})',
+  'service.changesMore':
+    'Es gibt {count} weitere. Sie erscheinen, wenn du einige von diesen schließt.',
   'service.namesConfirm': 'Verstanden',
   'service.namesFailed': 'Das wurde nicht gespeichert. Versuche es erneut.',
   'service.liveTimeNearTitle': 'Der Großteil der Live-Zeit dieses Monats ist verbraucht',
@@ -1356,6 +1441,8 @@ export default {
   'machines.confirmOrder':
     'In dieser Reihenfolge: {names}. Wenn einer fehlschlägt, werden die übrigen nicht aktualisiert.',
   'machines.confirmRestart': 'pi-web wird nach dem Update neu gestartet.',
+  'machines.confirmBackground':
+    'Programme, die pi im Hintergrund gestartet hat, werden möglicherweise ebenfalls beendet.',
   'machines.confirmSessions': 'Laufende Sitzungen, die auf {name} beendet werden: {count}.',
   'machines.confirmTerminals': 'Offene Terminals, die auf {name} beendet werden: {count}.',
   'machines.confirmNoService':

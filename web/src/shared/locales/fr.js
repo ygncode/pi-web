@@ -456,7 +456,8 @@ export default {
     'Ce système de fichiers ne prend pas en charge cette action de manière sûre.',
   'projectFiles.actionsOff': 'La modification dans Fichiers est désactivée sur cette machine.',
   'projectFiles.actionUnconfirmed':
-    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée. La liste montre ce qui s’y trouve maintenant.',
+    'Aucune réponse claire n’a été reçue, on ne sait donc pas si l’opération a été effectuée.',
+  'projectFiles.actionUnconfirmedList': 'La liste montre ce qui s’y trouve maintenant.',
   'projectFiles.finishEntryDraft':
     'Enregistrez ou abandonnez vos brouillons ici avant de renommer ou de supprimer cet élément.',
   'projectFiles.action-create-file': '{path} créé',
@@ -1145,6 +1146,62 @@ export default {
   'greeting.newYear.message': 'Nous vous souhaitons une année de beau travail et de bon repos.',
   'greeting.dismissHint': 'Appuyez sur une touche ou touchez l’écran pour continuer',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Se connecter',
+  'signIn.token.lead':
+    'Pour voir le jeton, saisissez {command} dans pi sur l’ordinateur qui exécute pi-web.',
+  'signIn.token.label': 'Jeton d’accès',
+  'signIn.token.wrong': 'Jeton d’accès non valide.',
+  'signIn.token.submit': 'Continuer',
+  'signIn.email.title': 'Se connecter',
+  'signIn.email.lead':
+    'Utilisez pi sur vos ordinateurs depuis n’importe quel navigateur. Connectez-vous avec un code reçu par e-mail, sans mot de passe.',
+  'signIn.email.label': 'E-mail',
+  'signIn.email.send': 'Envoyer le code',
+  'signIn.email.sending': 'Envoi…',
+  'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
+  'signIn.email.note':
+    'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
+  'signIn.email.privacy': 'Détails sur la confidentialité',
+  'signIn.email.failed': 'Cela n’a pas fonctionné. Réessayez.',
+  'signIn.email.offline': 'Connexion impossible. Réessayez.',
+  'signIn.email.error.invalid_email': 'Saisissez une adresse e-mail valide.',
+  'signIn.email.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.title': 'Consultez vos e-mails',
+  'signIn.code.lead': 'Si un code peut être envoyé, il le sera à {email}.',
+  'signIn.code.label': 'Code reçu par e-mail',
+  'signIn.code.hint': 'Utilisez-le dans ce navigateur dans les 10 minutes.',
+  'signIn.code.submit': 'Se connecter',
+  'signIn.code.checking': 'Connexion…',
+  'signIn.code.resend': 'Renvoyer un code',
+  'signIn.code.resent': 'Si un nouveau code peut être envoyé, il arrivera sous peu.',
+  'signIn.code.otherAddress': 'Utiliser une autre adresse',
+  'signIn.code.error.wrong_code': 'Ce code est incorrect ou a expiré. Demandez-en un nouveau.',
+  'signIn.code.error.too_many': 'Trop de tentatives. Patientez une minute.',
+  'signIn.code.error.blocked': 'Ce compte ne peut pas se connecter.',
+  'signIn.code.error.sign_up_closed': 'Les inscriptions ne sont pas encore ouvertes.',
+  'signIn.code.error.too_many_accounts':
+    'Trop de nouveaux comptes depuis ce réseau aujourd’hui. Réessayez demain.',
+  'signIn.code.error.sign_up_failed':
+    'Cette inscription n’a pas pu être finalisée. Réessayez plus tard.',
+  'signIn.second.title': 'Encore un code',
+  'signIn.second.lead':
+    'Votre compte utilise la connexion en deux étapes. Saisissez les 6 chiffres affichés en ce moment par votre application d’authentification.',
+  'signIn.second.label': 'Code de l’application ou code de récupération',
+  'signIn.second.hint':
+    'Pas de téléphone sous la main ? Chaque code de récupération fonctionne une seule fois.',
+  'signIn.second.submit': 'Se connecter',
+  'signIn.second.restart': 'Recommencer',
+  'signIn.second.error.wrong_code':
+    'Ce code est incorrect ou a déjà été utilisé. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
+  'signIn.second.error.used_code': 'Ce code a déjà été utilisé. Attendez le suivant.',
+  'signIn.second.error.second_expired':
+    'Cette connexion a expiré. Recommencez avec un nouveau code reçu par e-mail.',
+  'signIn.second.error.app_limit':
+    'Trop de codes d’application incorrects aujourd’hui. Utilisez un code de récupération ou réessayez demain.',
+  'signIn.second.error.app_unavailable':
+    'Les codes d’application ne peuvent pas être vérifiés pour le moment. Utilisez un code de récupération.',
+
   // ── Workspace ──
   'workspace.title': 'Espace de travail',
   'workspace.name': 'Nom',
@@ -1240,6 +1297,34 @@ export default {
   'service.namesTitle': 'Vos ordinateurs connectés peuvent voir les noms des autres',
   'service.names':
     "Pour que pi puisse répondre à « quelles machines ai-je ? », chaque ordinateur connecté peut demander à ce site web les noms de vos ordinateurs et s'ils sont en ligne. Il n'obtient rien d'autre à leur sujet et ne peut pas les utiliser. Tant que vous n'avez pas confirmé ceci, aucun nom n'est communiqué. Si vous ne voulez pas de cela pour un ordinateur, retirez d'abord cet ordinateur.",
+  'service.namesAndDisplayTitle': 'Ce que pi sur vos ordinateurs connectés peut faire ici',
+  'service.displayTitle':
+    "pi sur vos ordinateurs connectés peut modifier l'apparence de ce site web",
+  'service.display':
+    "Pour que vous puissiez demander à pi « utilise le thème sombre », pi sur chaque ordinateur connecté peut lire et modifier ici votre thème, votre langue, vos polices et ce que le chat affiche, et créer ses propres thèmes. Il ne peut ni voir ni modifier les thèmes et les polices que vous avez ajoutés vous-même. Chaque modification est affichée ici, avec Annuler. Tant que vous n'avez pas confirmé ceci, rien ne peut être lu ni modifié.",
+  'service.displayOff':
+    "Ceci est activé pour tous les ordinateurs. Vous pouvez le désactiver pour chacun d'eux, même avant de confirmer : {place}.",
+  'service.displayAllowed': "pi sur {name} peut modifier l'apparence de ce site web",
+  'service.displayAllowedHint':
+    "Thème, langue, polices et ce que le chat affiche. Si vous retirez un ordinateur puis l'ajoutez de nouveau, ceci y est activé au départ.",
+  'service.displayAdd':
+    "pi sur cette machine peut aussi modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez ensuite le désactiver dans cette liste.",
+  'service.changesTitle': "pi a modifié l'apparence de ce site web",
+  'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
+  'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',
+  'service.changeThemeChanged':
+    'pi sur {machines} a modifié les couleurs de son thème « {theme} ».',
+  'service.changeThemeRemoved': 'pi sur {machines} a supprimé son thème « {theme} ».',
+  'service.changeDefault': 'valeur par défaut',
+  'service.changeOn': 'activé',
+  'service.changeOff': 'désactivé',
+  'service.changeUndo': 'Annuler',
+  'service.changeKeep': 'Conserver et ne plus pouvoir annuler',
+  'service.changeNoUndo': 'Ceci ne peut plus être annulé.',
+  'service.changeFailed': "Cela n'a pas fonctionné. Consultez la liste et réessayez.",
+  'service.changesShowAll': 'Tout afficher ({count})',
+  'service.changesMore':
+    'Il y en a {count} de plus. Elles apparaissent lorsque vous fermez certaines de celles-ci.',
   'service.namesConfirm': "J'ai compris",
   'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
   'service.liveTimeNearTitle': 'La majeure partie du temps en direct de ce mois est utilisée',
@@ -1358,6 +1443,8 @@ export default {
   'machines.confirmOrder':
     'Dans cet ordre : {names}. En cas d’échec sur l’une d’elles, les suivantes ne sont pas mises à jour.',
   'machines.confirmRestart': 'pi-web redémarre après la mise à jour.',
+  'machines.confirmBackground':
+    'Les programmes que pi a lancés en arrière-plan peuvent aussi s’arrêter.',
   'machines.confirmSessions': 'Sessions en cours qui seront arrêtées sur {name} : {count}.',
   'machines.confirmTerminals': 'Terminaux ouverts qui seront fermés sur {name} : {count}.',
   'machines.confirmNoService':

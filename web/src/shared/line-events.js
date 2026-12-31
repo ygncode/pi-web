@@ -17,6 +17,10 @@ import { setWebsiteTerminal } from '../session/terminal/terminal-panel.svelte.js
 const HIDDEN_UNSUB_MS = 60_000;
 const HIDDEN_CLOSE_MS = 5 * 60_000;
 const PING_MS = 25_000;
+/** While the machines are paused: how often the page asks whether that is over. */
+const PAUSE_ASK_MS = 60 * 60_000;
+/** While no connection opens: how often the list is asked whether that is a pause. */
+const WHY_ASK_MS = 5 * 60_000;
 const MACHINE_PATH = /^\/m\/([a-z0-9-]+)\/events$/;
 const ALL_MACHINES_PATH = '/api/machines/events';
 /** What a hub passes on from machines other than the page's (machine_events.go). */
@@ -24,6 +28,23 @@ const MACHINE_EVENTS = new Set(['status-snapshot', 'status-delta', 'session-inde
 
 export function isServiceMode(documentImpl = globalThis.document) {
   return documentImpl?.querySelector?.('meta[name="pi-web-service"]')?.content === '1';
+}
+
+/** On the window: the website's settings, themes or their changes are to be read again. */
+export const ACCOUNT_CHANGED = 'pi:account-changed';
+
+let accountTimer = null;
+
+// Every machine's socket says it; once is enough.
+function accountChanged(windowImpl) {
+  clearTimeout(accountTimer);
+  accountTimer = setTimeout(() => windowImpl.dispatchEvent(new Event(ACCOUNT_CHANGED)), 200);
+}
+
+/** How long the website still refuses every connection to a machine; 0 when it does not. */
+function pauseLeft(now = Date.now()) {
+  const { state, until } = machinesStore.liveTime ?? {};
+  return state === 'paused' ? Math.max(0, (until ?? Infinity) - now) : 0;
 }
 
 /** One socket per machine, shared by every LineEventSource of that machine. */
@@ -38,7 +59,9 @@ class MachineSocket {
     this.retryTimer = null;
     this.pingTimer = null;
     this.hiddenTimers = [];
+    this.wasOpen = false;
     this.parked = false; // closed because the page was hidden for long
+    this.askedWhyAt = 0; // when the list was asked why no connection opens
     this.onVisibility = () => this.visibilityChanged();
     env.documentImpl?.addEventListener?.('visibilitychange', this.onVisibility);
   }
@@ -76,12 +99,21 @@ class MachineSocket {
   connect() {
     const { windowImpl, WebSocketImpl } = this.env;
     clearTimeout(this.retryTimer);
+    if (pauseLeft()) {
+      // Not longer than an hour: the pause can be ended earlier.
+      this.retryTimer = setTimeout(() => this.askAndConnect(), Math.min(pauseLeft(), PAUSE_ASK_MS));
+      return;
+    }
     const url = new URL(`/m/${this.machineId}/live`, windowImpl.location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = (this.ws = new WebSocketImpl(url.toString()));
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.retry = 0;
+      this.askedWhyAt = 0;
+      // It may have been said while there was no connection.
+      if (this.wasOpen) accountChanged(windowImpl);
+      this.wasOpen = true;
       for (const source of this.sources) {
         if (!this.hiddenLong || source.topic === '__all__') this.sub(source);
       }
@@ -111,17 +143,32 @@ class MachineSocket {
       this.setOnline(false);
       for (const source of this.sources) source.lost();
       if (this.sources.size === 0 || this.parked) return;
-      // Signed out, or the machines are paused: going on would only be refused again.
+      // Signed out: going on would only be refused again.
       if (event.code === 4012) return;
-      if (event.code === 4004) return void refreshMachines();
       const delay = Math.min(30_000, 1000 * 2 ** this.retry) * (0.5 + Math.random());
       this.retry += 1;
+      // The browser does not say why a connection was refused, the list does: paused.
+      // Beside the next try, which must not wait for an answer that never comes.
+      if (Date.now() - this.askedWhyAt >= WHY_ASK_MS) {
+        this.askedWhyAt = Date.now();
+        refreshMachines();
+      }
       this.retryTimer = setTimeout(() => this.connect(), delay);
     };
   }
 
+  async askAndConnect() {
+    clearTimeout(this.retryTimer);
+    await refreshMachines();
+    if (!this.ws && !this.parked && this.sources.size) this.connect();
+  }
+
   receive(frame) {
     if (frame.type === 'pong') return;
+    if (frame.t === 'account') {
+      accountChanged(this.env.windowImpl);
+      return;
+    }
     if (frame.t === 'line') {
       this.setOnline(!!frame.online);
       // Kept while the machine is away: an open terminal connects again.
@@ -181,9 +228,11 @@ class MachineSocket {
     this.hiddenLong = false;
     if (this.parked) {
       this.parked = false;
-      if (this.sources.size) this.connect();
+      if (pauseLeft()) this.askAndConnect();
+      else if (this.sources.size) this.connect();
       return;
     }
+    if (pauseLeft() && !this.ws && this.sources.size) return void this.askAndConnect();
     if (wasHidden && this.ws?.readyState === 1) {
       for (const source of this.sources) {
         if (source.subscribed) continue;

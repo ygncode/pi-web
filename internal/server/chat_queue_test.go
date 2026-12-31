@@ -28,7 +28,7 @@ func newQueueTestDB(t *testing.T) *sql.DB {
 		chatqueue.ItemsTableDDL,
 		chatqueue.ItemsSessionIndexDDL,
 		chatqueue.ImagesTableDDL,
-		chatqueue.StoppedTableDDL, chatqueue.UnsureTableDDL, chatqueue.SentTableDDL,
+		chatqueue.StoppedTableDDL, chatqueue.UnsureTableDDL, chatqueue.SentTableDDL, chatqueue.SourceTableDDL,
 		chatqueue.StateTableDDL,
 	} {
 		if _, err := db.Exec(stmt); err != nil {
@@ -197,4 +197,3 @@ func TestChatQueueRejectsMissingPositionOnDelete(t *testing.T) {
 		t.Fatalf("want 400, got %d", w.Code)
 	}
 }
-

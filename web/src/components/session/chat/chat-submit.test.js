@@ -619,11 +619,57 @@ describe('chat submit', () => {
     cancelButton.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(cancelChat).toHaveBeenCalledWith('s1', { signal: expect.any(AbortSignal) });
+    expect(cancelChat).toHaveBeenCalledWith('s1', {
+      signal: expect.any(AbortSignal),
+      unanswered: [],
+    });
     expect(setStatus).toHaveBeenCalledWith('cancelling', 'running');
     expect(setStatus).toHaveBeenCalledWith('idle', '');
     expect(refresh).toHaveBeenCalled();
     expect(cancelButton.disabled).toBe(false);
+  });
+
+  it('puts a message back that the server refused after a Stop', async () => {
+    const { dom, form, textarea, sendButton, cancelButton } = setupDom();
+    textarea.value = 'hello';
+    let answer;
+    const sendChat = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+    const cancelChat = vi.fn(async () => new Response('{}', { status: 200 }));
+    const returnDraft = vi.fn();
+    const trackDelivery = vi.fn(() => vi.fn());
+    const refresh = vi.fn();
+    const submission = setupChatSubmission({
+      windowImpl: dom.window,
+      form,
+      textarea,
+      sendButton,
+      cancelButton,
+      attachments: createAttachments({ message: 'hello' }),
+      chatApi: { sendChat, cancelChat },
+      sessionId: 's1',
+      sendInTurn: (request) => request('send-1'),
+      holdBackSends: () => ['send-1'],
+      returnDraft,
+      trackDelivery,
+      FormDataImpl: dom.window.FormData,
+      CustomEventImpl: dom.window.CustomEvent,
+    });
+    submission.setRefreshWorkerStatus(refresh);
+
+    const sending = submission.submitDraft();
+    expect(sendChat.mock.calls[0][1].get('sendId')).toBe('send-1');
+    cancelButton.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(cancelChat.mock.calls[0][1].unanswered).toEqual(['send-1']);
+    expect(returnDraft).not.toHaveBeenCalled();
+
+    refresh.mockClear();
+    answer(new Response('{"error":"stopped","stopped":true}', { status: 409 }));
+    await sending;
+    expect(returnDraft).toHaveBeenCalledTimes(1);
+    expect(returnDraft.mock.calls[0][0].text).toBe('hello');
+    expect(trackDelivery.mock.results[0].value).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalled();
   });
 
   it('explains instead of cancelling a run that pi-web does not own', async () => {

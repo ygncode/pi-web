@@ -102,6 +102,27 @@ describe('line events', () => {
     source.close();
   });
 
+  it('says once that the account changed, also after the connection was gone', () => {
+    const { dom, LineEventSource } = setup();
+    const changed = vi.fn();
+    dom.window.addEventListener('pi:account-changed', changed);
+    const a = new LineEventSource('/m/abc/events?id=s1');
+    const b = new LineEventSource('/m/def/events?id=__all__');
+    for (const socket of FakeSocket.all) socket.open();
+    vi.advanceTimersByTime(1000);
+    expect(changed).not.toHaveBeenCalled(); // The page has just loaded.
+    for (const socket of FakeSocket.all) socket.receive({ t: 'account' });
+    vi.advanceTimersByTime(1000);
+    expect(changed).toHaveBeenCalledTimes(1);
+    FakeSocket.all[0].onclose({ code: 1006 });
+    vi.advanceTimersByTime(2000);
+    FakeSocket.all[2].open();
+    vi.advanceTimersByTime(1000);
+    expect(changed).toHaveBeenCalledTimes(2);
+    a.close();
+    b.close();
+  });
+
   it('puts live text together and hands on whole previews', () => {
     const { LineEventSource } = setup();
     const source = new LineEventSource('/m/abc/events?id=s1');
@@ -376,20 +397,109 @@ describe('the busy-time limit', () => {
     vi.unstubAllGlobals();
   });
 
-  it('does not connect again when the machines are paused', async () => {
-    vi.stubGlobal('fetch', async () =>
-      Response.json({ self: null, machines: [], liveTime: { state: 'paused' } }),
-    );
-    const { LineEventSource } = setup();
-    const source = new LineEventSource('/m/abc/events?id=s1');
-    FakeSocket.all[0].open();
-    vi.useFakeTimers();
-    FakeSocket.all[0].onclose({ code: 4004 });
-    await vi.advanceTimersByTimeAsync(120_000);
-    vi.useRealTimers();
-    expect(FakeSocket.all).toHaveLength(1);
-    expect(machinesStore.liveTime).toEqual({ state: 'paused' });
-    source.close();
-    vi.unstubAllGlobals();
+  describe('a pause', () => {
+    const NOW = Date.UTC(2027, 0, 20);
+    const until = Date.UTC(2027, 1, 1);
+    let isPaused, asked;
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW });
+      isPaused = true;
+      asked = 0;
+      machinesStore.liveTime = null;
+      vi.stubGlobal('fetch', async () => {
+        asked++;
+        const paused = isPaused ? { liveTime: { state: 'paused', until } } : {};
+        return Response.json({ self: null, machines: [], ...paused });
+      });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      machinesStore.liveTime = null;
+    });
+    /** A website that refuses while paused: the browser only says 1006. */
+    const refuseNew = async (ms) => {
+      const seen = new Set();
+      for (let at = 0; at < ms; at += 1000) {
+        await vi.advanceTimersByTimeAsync(1000);
+        for (const socket of FakeSocket.all) {
+          if (seen.has(socket)) continue;
+          seen.add(socket);
+          if (isPaused) socket.onclose({ code: 1006 });
+        }
+      }
+    };
+
+    it('a page opened meanwhile stops connecting, and asks once an hour', async () => {
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(10 * 60_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBe(1);
+      const other = new LineEventSource('/m/abc/events?id=s2');
+      await refuseNew(3 * 3600_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBeLessThanOrEqual(5); // and once for the second source
+      source.close();
+      other.close();
+    });
+
+    it('a page that was open does the same, and goes on by itself when it is over', async () => {
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      FakeSocket.all[0].open();
+      FakeSocket.all[0].onclose({ code: 4004 });
+      await refuseNew(20 * 60_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      isPaused = false;
+      await vi.advanceTimersByTimeAsync(3600_000);
+      expect(FakeSocket.all).toHaveLength(2);
+      source.close();
+    });
+
+    it('asks again when the page is shown again', async () => {
+      const { LineEventSource, hide, show } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(60_000);
+      for (const hiddenFor of [10_000, 10 * 60_000]) {
+        const before = FakeSocket.all.length;
+        hide();
+        await vi.advanceTimersByTimeAsync(hiddenFor);
+        isPaused = false;
+        show();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(FakeSocket.all).toHaveLength(before + 1);
+        isPaused = true;
+        FakeSocket.all.at(-1).onclose({ code: 1006 });
+        await refuseNew(10 * 60_000); // it learns of the new pause meanwhile
+      }
+      source.close();
+    });
+
+    it('without an end it asks once an hour too', async () => {
+      vi.stubGlobal('fetch', async () => {
+        asked++;
+        return Response.json({ self: null, machines: [], liveTime: { state: 'paused' } });
+      });
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(2.5 * 3600_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBe(3);
+      source.close();
+    });
+
+    it('a website that is only out of reach is tried as before, also when the list never answers', async () => {
+      vi.stubGlobal('fetch', () => {
+        asked++;
+        return new Promise(() => {});
+      });
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(10 * 60_000);
+      expect(FakeSocket.all.length).toBeGreaterThan(12);
+      expect(asked).toBeLessThanOrEqual(3);
+      source.close();
+    });
   });
 });

@@ -9,6 +9,8 @@ export function setupWorkerStatusPolling({
   machineId,
   setStatus = () => {},
   setStatusStale = () => {},
+  unansweredSends = () => [],
+  noteArrivedSends = () => {},
   setModelLabel = () => {},
   setThinkingLabel = () => {},
   updateContextUsage = () => {},
@@ -58,13 +60,15 @@ export function setupWorkerStatusPolling({
     }
     inflight = true;
     try {
-      const response = await chatApi?.getWorkerStatus?.(sessionId);
+      const sends = unansweredSends();
+      const response = await chatApi?.getWorkerStatus?.(sessionId, { sends });
       // The hub answers for a machine it cannot reach. The composer keeps the last
       // state, so that Enter still queues during a run.
       setStatusStale(!response?.ok);
       if (!response?.ok) return;
       const data = await response.json();
       if (disposed) return;
+      noteArrivedSends(sends, data.arrived);
       const apiModelLabel = data.model
         ? data.model + (data.modelProvider ? ' @ ' + data.modelProvider : '')
         : '';
