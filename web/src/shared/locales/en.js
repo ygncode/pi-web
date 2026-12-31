@@ -457,6 +457,8 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.edit': 'Edit',
+  'scratchpad.preview': 'Preview',
   'scratchpad.replaced':
     'An older pi-web page or pi-web-ctl overwrote text in these notes. The text was kept.',
   'scratchpad.replacedFailed': 'It could not be loaded. Try again.',
@@ -841,8 +843,23 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyUnsupported': 'This browser cannot show notifications.',
+  'settings.notifyBlocked': 'This browser blocks notifications from this address.',
+  'settings.notifyOffTitle': 'Turn off notifications on all devices?',
+  'settings.notifyOffMessage':
+    'All your devices share this setting. To turn it on again, use a browser that allows notifications.',
+  'settings.notifyOffConfirm': 'Turn off',
   'settings.notifyAllMachines':
     'Covers all your machines. Notifications from the others name the machine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Install as an app',
+  'settings.installAppHint': 'Its own icon and window, without the bars of the browser.',
+  'settings.installAppButton': 'Install',
+  'settings.installAppShareMenu':
+    'Tap Share, then “Add to Home Screen”. On an iPhone or iPad, notifications work only in the app: turn them on there.',
+  'settings.installAppFileMenu':
+    'In Safari, open the File menu and choose “Add to Dock” (macOS 14 or newer).',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 

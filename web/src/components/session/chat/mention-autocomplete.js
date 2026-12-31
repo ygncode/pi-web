@@ -3,6 +3,8 @@
 // GET /api/files. Filtering, ranking, and bounds live on the server; this module
 // anchors the trigger, debounces requests, and inserts the chosen path.
 
+import { createRedrawAfterPress } from './redraw-after-press.js';
+
 export function parseAtTrigger(text, caret) {
   if (typeof text !== 'string') return null;
   if (caret == null) caret = text.length;
@@ -106,12 +108,16 @@ export function setupMentionAutocomplete({
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('files error'))))
       .then((data) => {
         if (seq !== reqSeq || !isOpen()) return;
-        renderFiles(data.files || [], false);
+        redrawAfterPress.redraw(() => {
+          if (seq === reqSeq && isOpen()) renderFiles(data.files || [], false);
+        });
       })
       .catch((err) => {
         if (err && err.name === 'AbortError') return;
         if (seq !== reqSeq || !isOpen()) return;
-        renderFiles([], false);
+        redrawAfterPress.redraw(() => {
+          if (seq === reqSeq && isOpen()) renderFiles([], false);
+        });
       });
   }
 
@@ -185,6 +191,9 @@ export function setupMentionAutocomplete({
     insert(item.dataset.insert || '', item.dataset.isdir === '1');
   });
 
+  // After the listener above, which makes the choice.
+  const redrawAfterPress = createRedrawAfterPress(list, { documentImpl });
+
   const onDocumentClick = (event) => {
     if (isOpen() && !popup.contains(event.target) && event.target !== textarea) close();
   };
@@ -198,6 +207,7 @@ export function setupMentionAutocomplete({
     refresh,
     dispose: () => {
       close();
+      redrawAfterPress.dispose();
       documentImpl.removeEventListener('click', onDocumentClick);
     },
   };

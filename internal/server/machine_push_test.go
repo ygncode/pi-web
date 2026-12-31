@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -42,6 +43,12 @@ func readablePushes(t *testing.T) (*PushManager, <-chan map[string]string) {
 		payload, err := decryptPush(key, secret, body)
 		if err != nil {
 			t.Errorf("push: %v", err)
+		}
+		if got := r.Header.Get("TTL"); got != "14400" {
+			t.Errorf("TTL = %q, want 4 hours", got)
+		}
+		if _, err := strconv.ParseInt(payload["endedAt"], 10, 64); err != nil {
+			t.Errorf("endedAt: %v", err)
 		}
 		w.WriteHeader(http.StatusCreated)
 		received <- payload
@@ -94,11 +101,24 @@ func expectPush(t *testing.T, pushes <-chan map[string]string, want map[string]s
 	t.Helper()
 	select {
 	case got := <-pushes:
+		delete(got, "endedAt")
 		if !maps.Equal(got, want) {
 			t.Fatalf("push = %v, want %v", got, want)
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatalf("no push, want %v", want)
+	}
+}
+
+func TestAPushSaysWhenTheRunEnded(t *testing.T) {
+	push, pushes := readablePushes(t)
+	push.NotifyDone("a.jsonl")
+	push.NotifyMachineDone(machines.Machine{ID: "pirc"}, runEnd{SessionID: "b.jsonl", AgeMs: 180_000})
+	for _, want := range []time.Duration{0, 3 * time.Minute} {
+		endedAt, _ := strconv.ParseInt((<-pushes)["endedAt"], 10, 64)
+		if age := time.Since(time.UnixMilli(endedAt)); age < want || age > want+10*time.Second {
+			t.Errorf("ended %v ago, want %v", age, want)
+		}
 	}
 }
 

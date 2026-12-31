@@ -463,6 +463,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis catatan proyek, papan coret, tugas...',
   'sidebar.resizeScratchpad': 'Ubah ukuran bilah papan coret',
+  'scratchpad.edit': 'Edit',
+  'scratchpad.preview': 'Pratinjau',
   'scratchpad.replaced':
     'Halaman pi-web versi lama atau pi-web-ctl menimpa teks di catatan ini. Teks tersebut tetap disimpan.',
   'scratchpad.replacedFailed': 'Teks tidak dapat dimuat. Coba lagi.',
@@ -855,8 +857,23 @@ export default {
   'settings.notifications': 'Notifikasi',
   'settings.notifyReady': 'Beri tahu saat respons siap',
   'settings.notifyReadyHint': 'Memutar suara dan menampilkan notifikasi saat obrolan selesai.',
+  'settings.notifyUnsupported': 'Browser ini tidak dapat menampilkan notifikasi.',
+  'settings.notifyBlocked': 'Browser ini memblokir notifikasi dari alamat ini.',
+  'settings.notifyOffTitle': 'Matikan notifikasi di semua perangkat?',
+  'settings.notifyOffMessage':
+    'Semua perangkat Anda berbagi pengaturan ini. Untuk menyalakannya lagi, gunakan browser yang mengizinkan notifikasi.',
+  'settings.notifyOffConfirm': 'Matikan',
   'settings.notifyAllMachines':
     'Mencakup semua mesin Anda. Notifikasi dari mesin lain mencantumkan nama mesinnya.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Instal sebagai aplikasi',
+  'settings.installAppHint': 'Ikon dan jendela tersendiri, tanpa bilah-bilah browser.',
+  'settings.installAppButton': 'Instal',
+  'settings.installAppShareMenu':
+    'Ketuk Bagikan, lalu “Tambah ke Layar Utama”. Di iPhone atau iPad, notifikasi hanya berfungsi di aplikasi: aktifkan di sana.',
+  'settings.installAppFileMenu':
+    'Di Safari, buka menu File dan pilih “Tambahkan ke Dock” (macOS 14 atau lebih baru).',
   'settings.doneSound': 'Suara selesai',
   'settings.doneSoundHint': 'Suara yang diputar saat respons siap.',
 

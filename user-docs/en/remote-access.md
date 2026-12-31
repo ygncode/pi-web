@@ -122,7 +122,7 @@ Turning off website terminals does not stop someone with access to your account 
 
 **Whoever is signed in to your account can start an update of every connected computer,** also of one you connected earlier. There is no setting that turns this off. If you do not want it, [disconnect the computer](#disconnect-a-computer).
 
-**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page warns you, but does not say which ones are running, and **Update when they are finished** does not wait for them.
+**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page warns you about that. If the computer has beta.60 or newer, **Update when they are finished** also waits for background jobs that are to wake pi when they finish. pi-web knows only those that an extension of pi reports, and only while pi is open for them, at most two hours after its last answer. It does not wait for other programs.
 
 The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and checks that pi-web's own release process built it. If that check fails or cannot be made, nothing is installed. This does not limit somebody who has your account: they can run commands there through chat anyway.
 

@@ -264,6 +264,8 @@ PC". A scheduled run has its own and is not counted.
 - A tap opens the newest and starts the count again. So does dismissing it: before counting, the service worker looks whether the notification is still there. Not every browser reports a dismissal.
 - Looking at a session takes it out of the count; `done-cue.js` reports it with `pi-session-seen`. With the last one the notification goes away.
 - At most one sound in 30 seconds per device, over all notifications. In between, the text changes silently. The page's own sound is left out after one of a notification, but not after another of its own: someone who chats quickly still hears each answer.
+- The push service keeps a push for 4 hours (`pushTTL` in `push.go`, `TTL_SECONDS` in the website's `push.ts`) for a device that is offline or asleep. It covers a flight or a meeting, but not a night. More than 5 minutes after the end (`endedAt` in the payload), the text says when that was, in the device's own style: "Response ready · 14:05". The system itself shows only when the notification arrived. With several, it is the time of the one that came last.
+- While an iPhone or iPad is offline, Apple keeps only one notification per app, usually the latest. The count can then be too low; the sessions list is right.
 - The browser stops the service worker after seconds without work, so the counted sessions, the time of the last sound and the translated texts are in the cache `pi-notifications` (`web/src/shared/notification-state.js`). The service worker has no localStorage and no locale files.
 
 | Browser | A notification with the same tag |
@@ -274,6 +276,29 @@ PC". A scheduled run has its own and is not counted.
 
 Without `renotify`, looking at a session leaves the shown count as it is until the next push,
 because the new text would pop up while the user is in the app.
+
+**The switch** in Settings is one setting for all devices. A browser that has no notifications (Safari on an
+iPhone or iPad outside the installed app) shows it off and disabled, whatever the setting is. Turning it on without getting
+permission changes nothing. A browser that blocks notifications says so. Turning it off in a browser without permission asks
+first, because it takes the notifications only from the other devices.
+
+**Signing out** on the website (Settings → Account) first ends this browser's push subscription, for at most 3 seconds, so
+that the push service has nowhere to deliver what it still keeps. A device that is signed out from another browser can still show such a push.
+
+### Install as an app
+
+Settings → Notifications has one row for it, and nothing asks anywhere else
+(`web/src/shared/install-app.svelte.js`). It is there only where the row can help: not in the installed app, and not on a
+plain `http://` address, where notifications do not work either.
+
+| Browser | The row |
+|---|---|
+| Chrome and Edge, once they offer it (`beforeinstallprompt`) | **Install** button, which opens the browser's own question. The browser's own bar on Android is not shown |
+| iPhone, iPad | Share → Add to Home Screen, and that notifications work only from there |
+| Safari on a Mac | File → Add to Dock |
+| Others | None |
+
+A Safari tab cannot tell whether the app is installed already, so there the row stays.
 
 ### Focus when a session opens
 
@@ -306,6 +331,7 @@ Code that creates an empty session and opens it uses `openNewSession()`, which m
 | PWA manifest | `internal/ui/embedded/assets/manifest.webmanifest` | `/manifest.webmanifest` |
 | Service worker | `internal/ui/embedded/assets/sw.js` | `/sw.js` |
 | Icons | `internal/ui/embedded/assets/icon.svg` etc. | `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg` |
+| Icons for phones, drawn from the two by `scripts/build-icons.mjs` | `internal/ui/embedded/assets/*.png` | `/apple-touch-icon.png`; `/icon-192.png`, `/icon-512.png` and the two `/icon-maskable-*.png` in the manifest; `/badge-96.png` for Android's status bar |
 | Sound assets | `internal/ui/embedded/assets/cat.webm` | `/cat.webm` |
 | User sound assets | `~/.pi/agent/pi-web/assets/*.mp3` | `/sounds/*.mp3` |
 

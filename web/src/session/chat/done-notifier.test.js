@@ -1,9 +1,10 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   notifyDone,
   setupAppBadgeClearing,
   clearAppBadge,
   DONE_NOTIFY_STORAGE_KEY,
+  renewPushSubscription,
 } from './done-notifier.js';
 
 function makeStorage(enabled = true) {
@@ -214,5 +215,26 @@ describe('setupAppBadgeClearing', () => {
 
     listeners['focus']();
     expect(badge.cleared).toBe(1);
+  });
+});
+
+describe('renewPushSubscription', () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['true', ['/api/push/vapid', '/api/push/subscribe']],
+    ['false', []],
+  ])('with the setting %s asks for %j', async (setting, asked) => {
+    localStorage.setItem('pi-share:v1:notify-on-done', setting);
+    const fetchImpl = vi.fn(async () => ({ ok: true, json: async () => ({ publicKey: 'AAAA' }) }));
+    vi.stubGlobal('fetch', fetchImpl);
+    const pushManager = { getSubscription: async () => ({ endpoint: 'https://push.test/1' }) };
+    const navigator = { serviceWorker: { ready: Promise.resolve({ pushManager }) } };
+    renewPushSubscription({ windowImpl: { navigator, PushManager: class {} } });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(asked);
   });
 });

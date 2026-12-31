@@ -232,6 +232,8 @@ hub. A service worker from before this existed therefore opens the app and not a
 machine's session with the same id. If the machine is offline when the notification is
 tapped, the page says so and opens the session once it is back.
 
+`endedAt` is when the run ended, by the hub's clock in milliseconds, for a push that comes late.
+
 **On screen.** A device shows no notification for the session its user is looking at, on that
 machine: see [Done sound and notification](frontend.md#done-sound-and-notification).
 
@@ -320,7 +322,7 @@ prefetches that session; on another machine only once the pointer rests or press
 
 While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
 sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
-its draft survives. The Settings and Schedules pages are hidden in the same way. The page
+its draft survives, and the chat box or the terminal gets the focus back. The Settings and Schedules pages are hidden in the same way. The page
 asks again every 5 seconds. When the merged stream reports the machine online during a
 check, it asks again: the first answer may be from before, so it can neither bring the
 notice back nor take it away.

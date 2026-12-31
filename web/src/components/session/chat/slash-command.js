@@ -8,6 +8,7 @@
 // in a file path, never opens the palette.
 
 import { t } from '../../../shared/i18n.js';
+import { createRedrawAfterPress } from './redraw-after-press.js';
 
 const SOURCE_ORDER = ['pi-web', 'prompt', 'skill'];
 const SOURCE_LABELS = {
@@ -178,7 +179,12 @@ export function setupSlashCommands({
         .finally(() => {
           loaded = true;
           loading = false;
-          if (isOpen()) render();
+          redrawAfterPress.redraw(() => {
+            if (!isOpen()) return;
+            const chosen = items()[list.dataset.activeIndex]?.dataset.insert;
+            render();
+            setActive([...items()].findIndex((item) => item.dataset.insert === chosen));
+          });
         });
     }
   }
@@ -255,6 +261,9 @@ export function setupSlashCommands({
     insert(item.dataset.insert || '');
   });
 
+  // After the listener above, which makes the choice.
+  const redrawAfterPress = createRedrawAfterPress(list, { documentImpl });
+
   const onDocumentClick = (event) => {
     if (isOpen() && !popup.contains(event.target) && event.target !== textarea) close();
   };
@@ -271,6 +280,7 @@ export function setupSlashCommands({
       loaded = false;
     },
     dispose: () => {
+      redrawAfterPress.dispose();
       documentImpl.removeEventListener('click', onDocumentClick);
     },
   };

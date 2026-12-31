@@ -467,6 +467,8 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.edit': 'I-edit',
+  'scratchpad.preview': 'I-preview',
   'scratchpad.replaced':
     'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
   'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
@@ -865,8 +867,24 @@ export default {
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
+  'settings.notifyUnsupported': 'Hindi makapagpakita ng mga notification ang browser na ito.',
+  'settings.notifyBlocked':
+    'Hinaharangan ng browser na ito ang mga notification mula sa address na ito.',
+  'settings.notifyOffTitle': 'I-off ang mga notification sa lahat ng device?',
+  'settings.notifyOffMessage':
+    'Iisa ang setting na ito para sa lahat ng iyong device. Para i-on itong muli, gumamit ng browser na nagpapahintulot ng mga notification.',
+  'settings.notifyOffConfirm': 'I-off',
   'settings.notifyAllMachines':
     'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'I-install bilang app',
+  'settings.installAppHint': 'May sarili nitong icon at window, nang wala ang mga bar ng browser.',
+  'settings.installAppButton': 'I-install',
+  'settings.installAppShareMenu':
+    'I-tap ang Share, pagkatapos ay ang “Add to Home Screen”. Sa iPhone o iPad, sa app lang gumagana ang mga notification: doon mo i-on ang mga ito.',
+  'settings.installAppFileMenu':
+    'Sa Safari, buksan ang File menu at piliin ang “Add to Dock” (macOS 14 o mas bago).',
   'settings.doneSound': 'Tunog ng pagkatapos',
   'settings.doneSoundHint': 'Tunog na pinapatugtog kapag handa na ang tugon.',
 

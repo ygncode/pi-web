@@ -465,6 +465,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis nota peringkat projek, papan conteng, tugasan...',
   'sidebar.resizeScratchpad': 'Ubah saiz bar papan conteng',
+  'scratchpad.edit': 'Sunting',
+  'scratchpad.preview': 'Pratonton',
   'scratchpad.replaced':
     'Halaman pi-web versi lama atau pi-web-ctl telah menulis ganti teks dalam nota ini. Teks tersebut telah disimpan.',
   'scratchpad.replacedFailed': 'Teks tidak dapat dimuatkan. Cuba lagi.',
@@ -858,8 +860,23 @@ export default {
   'settings.notifyReady': 'Beritahu apabila respons sedia',
   'settings.notifyReadyHint':
     'Memainkan bunyi dan menunjukkan pemberitahuan apabila sembang selesai.',
+  'settings.notifyUnsupported': 'Pelayar ini tidak dapat memaparkan pemberitahuan.',
+  'settings.notifyBlocked': 'Pelayar ini menyekat pemberitahuan daripada alamat ini.',
+  'settings.notifyOffTitle': 'Matikan pemberitahuan pada semua peranti?',
+  'settings.notifyOffMessage':
+    'Semua peranti anda berkongsi tetapan ini. Untuk menghidupkannya semula, gunakan pelayar yang membenarkan pemberitahuan.',
+  'settings.notifyOffConfirm': 'Matikan',
   'settings.notifyAllMachines':
     'Meliputi semua mesin anda. Pemberitahuan daripada mesin lain menyatakan nama mesin tersebut.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Pasang sebagai aplikasi',
+  'settings.installAppHint': 'Ikon dan tetingkapnya sendiri, tanpa bar pelayar.',
+  'settings.installAppButton': 'Pasang',
+  'settings.installAppShareMenu':
+    'Ketik Kongsi, kemudian “Tambah ke Skrin Utama”. Pada iPhone atau iPad, pemberitahuan hanya berfungsi dalam aplikasi: hidupkannya di sana.',
+  'settings.installAppFileMenu':
+    'Dalam Safari, buka menu Fail dan pilih “Tambah ke Dock” (macOS 14 atau lebih baharu).',
   'settings.doneSound': 'Bunyi selesai',
   'settings.doneSoundHint': 'Bunyi yang dimainkan apabila respons sedia.',
 

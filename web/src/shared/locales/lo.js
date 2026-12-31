@@ -453,6 +453,8 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.edit': 'ແກ້ໄຂ',
+  'scratchpad.preview': 'ເບິ່ງຕົວຢ່າງ',
   'scratchpad.replaced':
     'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
   'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
@@ -836,8 +838,23 @@ export default {
   'settings.notifications': 'ການແຈ້ງເຕືອນ',
   'settings.notifyReady': 'ແຈ້ງເຕືອນເມື່ອການຕອບສະໜອງພ້ອມ',
   'settings.notifyReadyHint': 'ຫຼິ້ນສຽງ ແລະ ສະແດງການແຈ້ງເຕືອນເມື່ອການສົນທະນາສຳເລັດ.',
+  'settings.notifyUnsupported': 'ບຣາວເຊີນີ້ບໍ່ສາມາດສະແດງການແຈ້ງເຕືອນໄດ້.',
+  'settings.notifyBlocked': 'ບຣາວເຊີນີ້ບລັອກການແຈ້ງເຕືອນຈາກທີ່ຢູ່ນີ້.',
+  'settings.notifyOffTitle': 'ປິດການແຈ້ງເຕືອນໃນທຸກອຸປະກອນບໍ?',
+  'settings.notifyOffMessage':
+    'ທຸກອຸປະກອນຂອງທ່ານໃຊ້ການຕັ້ງຄ່ານີ້ຮ່ວມກັນ. ເພື່ອເປີດມັນຄືນ, ໃຫ້ໃຊ້ບຣາວເຊີທີ່ອະນຸຍາດການແຈ້ງເຕືອນ.',
+  'settings.notifyOffConfirm': 'ປິດ',
   'settings.notifyAllMachines':
     'ຄອບຄຸມທຸກເຄື່ອງຂອງທ່ານ. ການແຈ້ງເຕືອນຈາກເຄື່ອງອື່ນຈະລະບຸຊື່ເຄື່ອງນັ້ນ.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ຕິດຕັ້ງເປັນແອັບ',
+  'settings.installAppHint': 'ມີໄອຄອນ ແລະ ໜ້າຕ່າງຂອງຕົນເອງ, ໂດຍບໍ່ມີແຖບຕ່າງໆຂອງບຣາວເຊີ.',
+  'settings.installAppButton': 'ຕິດຕັ້ງ',
+  'settings.installAppShareMenu':
+    'ແຕະ ແບ່ງປັນ, ຈາກນັ້ນແຕະ “ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ” (Add to Home Screen). ໃນ iPhone ຫຼື iPad, ການແຈ້ງເຕືອນໃຊ້ໄດ້ສະເພາະໃນແອັບເທົ່ານັ້ນ: ໃຫ້ເປີດການແຈ້ງເຕືອນຢູ່ໃນແອັບ.',
+  'settings.installAppFileMenu':
+    'ໃນ Safari, ເປີດເມນູ File ແລ້ວເລືອກ “Add to Dock” (macOS 14 ຫຼື ໃໝ່ກວ່າ).',
   'settings.doneSound': 'ສຽງສຳເລັດ',
   'settings.doneSoundHint': 'ສຽງທີ່ຫຼິ້ນເມື່ອການຕອບສະໜອງພ້ອມ.',
 

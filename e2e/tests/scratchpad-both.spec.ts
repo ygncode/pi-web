@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { lowDensityInWebKit } from "../lib/density";
-import { collapseScratchpad, expect, test } from "../lib/test";
+import { collapseScratchpad, editNotes, expect, test } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
 // The user types in the notes while pi, or another window, changes them.
@@ -55,6 +55,7 @@ test.beforeEach(async ({ page, sessionsDir }, testInfo) => {
   await replace(page, START);
   await open(page);
   await expect(textarea(page)).toHaveValue(START);
+  await editNotes(page);
 });
 
 test("changes of different lines are merged while the user goes on typing", async ({ page }) => {
@@ -89,6 +90,7 @@ test("a line that both changed is there twice, and the notes say so", async ({ p
   // Every load starts with the sidebar closed here.
   await page.locator("#toggle-right-sidebar-btn").click();
   await expect(conflict(page)).toBeVisible();
+  await editNotes(page);
   await textarea(page).fill("milk\nrye bread\neggs");
   await expect(conflict(page)).toBeHidden();
   await expect.poll(() => stored(page)).toBe("milk\nrye bread\neggs");
@@ -178,6 +180,7 @@ test("two windows keep what was typed in both", async ({ page, context }) => {
   const other = await context.newPage();
   await open(other);
   await expect(textarea(other)).toHaveValue(START);
+  await editNotes(other);
   await textarea(page).fill(`${START}\nfrom the first`);
   await textarea(other).fill(`from the second\n${START}`);
   const both = `from the second\n${START}\nfrom the first`;

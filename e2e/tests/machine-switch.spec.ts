@@ -686,6 +686,7 @@ test.describe("switching machine in place", () => {
         await page.locator("#toggle-right-sidebar-btn").click();
         const textarea = page.locator("#scratchpad-textarea");
         await expect(textarea).toHaveValue(`${from} notes`);
+        await page.locator("#scratchpad-mode").click();
         await textarea.fill(`${from} notes, and more`);
         await push(page, sessionPath(to));
         await expectOpen(page, to);

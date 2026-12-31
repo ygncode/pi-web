@@ -464,6 +464,8 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.edit': '編集',
+  'scratchpad.preview': 'プレビュー',
   'scratchpad.replaced':
     '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
   'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',
@@ -858,8 +860,23 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyUnsupported': 'このブラウザでは通知を表示できません。',
+  'settings.notifyBlocked': 'このブラウザは、このアドレスからの通知をブロックしています。',
+  'settings.notifyOffTitle': 'すべてのデバイスで通知をオフにしますか？',
+  'settings.notifyOffMessage':
+    'この設定はすべてのデバイスで共有されます。もう一度オンにするには、通知を許可しているブラウザを使用してください。',
+  'settings.notifyOffConfirm': 'オフにする',
   'settings.notifyAllMachines':
     'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'アプリとしてインストール',
+  'settings.installAppHint': '専用のアイコンとウィンドウで開き、ブラウザのバーは表示されません。',
+  'settings.installAppButton': 'インストール',
+  'settings.installAppShareMenu':
+    '共有をタップし、「ホーム画面に追加」を選択します。iPhone や iPad では、通知はアプリ内でのみ機能します。アプリ側でオンにしてください。',
+  'settings.installAppFileMenu':
+    'Safari で「ファイル」メニューを開き、「Dockに追加」を選択します(macOS 14 以降)。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 

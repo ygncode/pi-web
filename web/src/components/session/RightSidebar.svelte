@@ -1,6 +1,6 @@
 <script>
-  import { onMount, untrack } from 'svelte';
-  import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
+  import { flushSync, onMount, untrack } from 'svelte';
+  import { icon, CircleHelp, Eye, Maximize2, Pencil, X } from '../../shared/icons.js';
   import { shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
@@ -8,7 +8,9 @@
   import ProjectFiles from './ProjectFiles.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import AnnotationLayer from './AnnotationLayer.svelte';
+  import ScratchpadPreview from './ScratchpadPreview.svelte';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { hasMarks } from './notes-merge.js';
   import { createScratchpadController } from './right-sidebar-scratchpad.js';
   import { machineGeneration } from '../../shared/machine-generation.svelte.js';
   import { loadJSON, saveJSON } from '../../shared/storage.js';
@@ -86,7 +88,36 @@
     } catch {}
   }
 
-  let notesHaveConflict = $state(false);
+  // A copy for the preview and the notices: the text itself is what the textarea holds.
+  let notes = $state(untrack(() => scratchpad));
+  // The marks are in the notes, so the notice is also there after a reload and in
+  // another window, until the user has removed them.
+  const notesHaveConflict = $derived(hasMarks(notes));
+  // Text that arrives from elsewhere must not take the textarea away from the user.
+  let notesEditing = $state(false);
+  const notesPreviewed = $derived(!notesEditing && notes.trim() !== '');
+
+  function setNotesEditing(editing) {
+    const textarea = document.getElementById('scratchpad-textarea');
+    const shown = () => (notesPreviewed ? document.getElementById('scratchpad-preview') : textarea);
+    const scrollable = (el) => el.scrollHeight - el.clientHeight;
+    const from = shown();
+    const position = from.scrollTop / Math.max(1, scrollable(from));
+    // Now, because a phone opens its keyboard only for a focus during the tap.
+    flushSync(() => (notesEditing = editing));
+    const to = shown();
+    if (editing) textarea.focus({ preventScroll: true });
+    to.scrollTop = position * scrollable(to);
+  }
+
+  // Like typing that character, so it is merged and saved in the same way.
+  function toggleTask(text, { at, mark }) {
+    const textarea = document.getElementById('scratchpad-textarea');
+    if (textarea.value !== text) return false;
+    textarea.setRangeText(mark, at, at + 1, 'preserve');
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
 
   // Texts that an older page or pi-web-ctl overwrote. The user has seen those up to
   // `seenReplaced`, on this device.
@@ -293,7 +324,7 @@
       statusEl,
       fetchImpl: fetch,
       isCurrent: () => machineGeneration(machineId) === generation,
-      onConflictChange: (hasConflict) => (notesHaveConflict = hasConflict),
+      onTextChange: (text) => (notes = text),
       onReplaced: (id) => (lastReplaced = id),
     });
     fetchReplaced = scratchpadController.fetchReplaced;
@@ -626,9 +657,18 @@
           </div>
         </div>
       {/if}
+      {#if notesPreviewed}
+        <ScratchpadPreview text={notes} onToggleTask={toggleTask} />
+      {/if}
       <textarea
         id="scratchpad-textarea"
         class="scratchpad-textarea"
+        hidden={notesPreviewed}
+        onfocus={() => (notesEditing = true)}
+        onblur={({ target }) => {
+          // Not when only another window came to the front.
+          if (document.activeElement !== target) notesEditing &&= notes.trim() !== '';
+        }}
         placeholder={t('sidebar.scratchpadPlaceholder')}>{scratchpad}</textarea
       >
     </div>
@@ -660,6 +700,17 @@
     </div>
   </div>
   <div class="right-sidebar-footer" hidden={activeTab === 'files'}>
+    {#if activeTab === 'scratchpad' && notes.trim()}
+      <button
+        type="button"
+        id="scratchpad-mode"
+        class="scratchpad-mode"
+        onclick={() => setNotesEditing(notesPreviewed)}
+        >{@html icon(notesPreviewed ? Pencil : Eye, { size: 14 })}{notesPreviewed
+          ? t('scratchpad.edit')
+          : t('scratchpad.preview')}</button
+      >
+    {/if}
     <!-- Its "Saved" must not seem to be about a note. -->
     <span
       id="scratchpad-status"

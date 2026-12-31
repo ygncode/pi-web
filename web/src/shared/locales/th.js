@@ -454,6 +454,8 @@ export default {
   'sidebar.hidePanel': 'ซ่อนแผง',
   'sidebar.scratchpadPlaceholder': 'เขียนบันทึกระดับโปรเจกต์ สมุดทด งาน...',
   'sidebar.resizeScratchpad': 'ปรับขนาดแถบสมุดทด',
+  'scratchpad.edit': 'แก้ไข',
+  'scratchpad.preview': 'ดูตัวอย่าง',
   'scratchpad.replaced':
     'หน้า pi-web หรือ pi-web-ctl เวอร์ชันเก่าได้เขียนทับข้อความในบันทึกนี้ ข้อความเดิมถูกเก็บไว้แล้ว',
   'scratchpad.replacedFailed': 'โหลดข้อความไม่สำเร็จ ลองอีกครั้ง',
@@ -835,8 +837,23 @@ export default {
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
+  'settings.notifyUnsupported': 'เบราว์เซอร์นี้ไม่สามารถแสดงการแจ้งเตือนได้',
+  'settings.notifyBlocked': 'เบราว์เซอร์นี้บล็อกการแจ้งเตือนจากที่อยู่นี้',
+  'settings.notifyOffTitle': 'ปิดการแจ้งเตือนบนอุปกรณ์ทั้งหมดหรือไม่?',
+  'settings.notifyOffMessage':
+    'อุปกรณ์ทั้งหมดของคุณใช้การตั้งค่านี้ร่วมกัน หากต้องการเปิดอีกครั้ง ให้ใช้เบราว์เซอร์ที่อนุญาตการแจ้งเตือน',
+  'settings.notifyOffConfirm': 'ปิด',
   'settings.notifyAllMachines':
     'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ติดตั้งเป็นแอป',
+  'settings.installAppHint': 'มีไอคอนและหน้าต่างของตัวเอง โดยไม่มีแถบต่าง ๆ ของเบราว์เซอร์',
+  'settings.installAppButton': 'ติดตั้ง',
+  'settings.installAppShareMenu':
+    'แตะ “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” บน iPhone หรือ iPad การแจ้งเตือนจะทำงานเฉพาะในแอปเท่านั้น โปรดเปิดการแจ้งเตือนในแอป',
+  'settings.installAppFileMenu':
+    'ใน Safari ให้เปิดเมนู “ไฟล์” แล้วเลือก “เพิ่มไปยัง Dock” (macOS 14 ขึ้นไป)',
   'settings.doneSound': 'เสียงเสร็จสิ้น',
   'settings.doneSoundHint': 'เสียงที่เล่นเมื่อการตอบพร้อม',
 

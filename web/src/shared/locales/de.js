@@ -469,6 +469,8 @@ export default {
   'sidebar.hidePanel': 'Panel ausblenden',
   'sidebar.scratchpadPlaceholder': 'Schreibe projektbezogene Notizen, Notizblock, Aufgaben...',
   'sidebar.resizeScratchpad': 'Notizblock-Seitenleiste anpassen',
+  'scratchpad.edit': 'Bearbeiten',
+  'scratchpad.preview': 'Vorschau',
   'scratchpad.replaced':
     'Eine ältere pi-web-Seite oder pi-web-ctl hat Text in diesen Notizen überschrieben. Der Text wurde aufbewahrt.',
   'scratchpad.replacedFailed': 'Er konnte nicht geladen werden. Versuche es erneut.',
@@ -871,8 +873,23 @@ export default {
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
+  'settings.notifyUnsupported': 'Dieser Browser kann keine Benachrichtigungen anzeigen.',
+  'settings.notifyBlocked': 'Dieser Browser blockiert Benachrichtigungen von dieser Adresse.',
+  'settings.notifyOffTitle': 'Benachrichtigungen auf allen Geräten ausschalten?',
+  'settings.notifyOffMessage':
+    'Alle deine Geräte teilen sich diese Einstellung. Um sie wieder einzuschalten, verwende einen Browser, der Benachrichtigungen zulässt.',
+  'settings.notifyOffConfirm': 'Ausschalten',
   'settings.notifyAllMachines':
     'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Als App installieren',
+  'settings.installAppHint': 'Eigenes Symbol und eigenes Fenster, ohne die Leisten des Browsers.',
+  'settings.installAppButton': 'Installieren',
+  'settings.installAppShareMenu':
+    'Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Auf einem iPhone oder iPad funktionieren Benachrichtigungen nur in der App: Aktiviere sie dort.',
+  'settings.installAppFileMenu':
+    'Öffne in Safari das Menü „Ablage“ und wähle „Zum Dock hinzufügen“ (macOS 14 oder neuer).',
   'settings.doneSound': 'Fertig-Ton',
   'settings.doneSoundHint': 'Ton, der abgespielt wird, wenn eine Antwort bereit ist.',
 

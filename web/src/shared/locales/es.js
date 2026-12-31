@@ -465,6 +465,8 @@ export default {
   'sidebar.hidePanel': 'Ocultar panel',
   'sidebar.scratchpadPlaceholder': 'Escribe notas del proyecto, bloc de notas, tareas...',
   'sidebar.resizeScratchpad': 'Redimensionar la barra del bloc de notas',
+  'scratchpad.edit': 'Editar',
+  'scratchpad.preview': 'Vista previa',
   'scratchpad.replaced':
     'Una página de pi-web antigua o pi-web-ctl sobrescribió texto en estas notas. El texto se conservó.',
   'scratchpad.replacedFailed': 'No se pudo cargar. Inténtalo de nuevo.',
@@ -863,8 +865,23 @@ export default {
   'settings.notifyReady': 'Avisar cuando una respuesta esté lista',
   'settings.notifyReadyHint':
     'Reproduce un sonido y muestra una notificación cuando el chat termina.',
+  'settings.notifyUnsupported': 'Este navegador no puede mostrar notificaciones.',
+  'settings.notifyBlocked': 'Este navegador bloquea las notificaciones de esta dirección.',
+  'settings.notifyOffTitle': '¿Desactivar las notificaciones en todos los dispositivos?',
+  'settings.notifyOffMessage':
+    'Todos tus dispositivos comparten este ajuste. Para volver a activarlo, usa un navegador que permita las notificaciones.',
+  'settings.notifyOffConfirm': 'Desactivar',
   'settings.notifyAllMachines':
     'Abarca todas tus máquinas. Las notificaciones de las demás indican el nombre de la máquina.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Instalar como aplicación',
+  'settings.installAppHint': 'Con su propio icono y ventana, sin las barras del navegador.',
+  'settings.installAppButton': 'Instalar',
+  'settings.installAppShareMenu':
+    'Toca Compartir y luego “Añadir a pantalla de inicio”. En un iPhone o iPad, las notificaciones solo funcionan en la aplicación: actívalas allí.',
+  'settings.installAppFileMenu':
+    'En Safari, abre el menú Archivo y elige “Añadir al Dock” (macOS 14 o posterior).',
   'settings.doneSound': 'Sonido de finalización',
   'settings.doneSoundHint': 'Sonido reproducido cuando una respuesta está lista.',
 
