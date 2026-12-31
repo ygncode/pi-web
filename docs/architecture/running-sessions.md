@@ -49,7 +49,7 @@ The extension asks pi-web whether it runs a session before a pi in a terminal wr
 
 ## What an update says
 
-The question before an update names only what ends. `survives_restart` in `/api/metrics` says of each session whether it goes on, also to a hub and to the piremotecontrol website. An older hub does not know the word and names them all the same.
+The question before an update names only what ends, and the website's "when nothing runs" waits only for that. An [automatic update](auto-update.md) waits for everything that runs, also for what goes on. `survives_restart` in `/api/metrics` says of each session whether it goes on, also to a hub and to the piremotecontrol website. An older hub does not know the word and names them all the same.
 
 ## Going back to a version from before this
 
