@@ -835,6 +835,7 @@ export default {
   'settings.notifications': 'การแจ้งเตือน',
   'settings.notifyReady': 'แจ้งเตือนเมื่อการตอบพร้อม',
   'settings.notifyReadyHint': 'เล่นเสียงและแสดงการแจ้งเตือนเมื่อแชทเสร็จ',
+  'settings.notifyUnsupported': 'เบราว์เซอร์นี้ไม่สามารถแสดงการแจ้งเตือนได้',
   'settings.notifyAllMachines':
     'ครอบคลุมทุกเครื่องของคุณ การแจ้งเตือนจากเครื่องอื่นจะระบุชื่อเครื่อง',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu

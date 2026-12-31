@@ -277,6 +277,10 @@ PC". A scheduled run has its own and is not counted.
 Without `renotify`, looking at a session leaves the shown count as it is until the next push,
 because the new text would pop up while the user is in the app.
 
+**The switch** in Settings is one setting for all devices. A browser that has no notifications (Safari on an
+iPhone or iPad outside the installed app) shows it off and disabled, whatever the setting is. Where the user or the browser
+refuses permission it goes back, and nothing is saved.
+
 ### Install as an app
 
 Settings → Notifications has one row for it, and nothing asks anywhere else

@@ -865,6 +865,7 @@ export default {
   'settings.notifyReady': 'Mag-notify kapag handa na ang tugon',
   'settings.notifyReadyHint':
     'Nagpapatugtog ng tunog at nagpapakita ng notification kapag tapos na ang chat.',
+  'settings.notifyUnsupported': 'Hindi makapagpakita ng mga notification ang browser na ito.',
   'settings.notifyAllMachines':
     'Saklaw ang lahat ng iyong machine. Nakasaad ang pangalan ng machine sa mga notification mula sa iba.',
   // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
