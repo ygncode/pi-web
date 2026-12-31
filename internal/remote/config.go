@@ -76,8 +76,12 @@ func terminalPreference(configPath string) (allowed bool, revision string) {
 func allowTerminal(configPath string, allowed bool) error {
 	path := terminalOffPath(configPath)
 	if allowed {
-		if err := os.Rename(path, terminalRevisionPath(configPath)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		revision := terminalRevisionPath(configPath)
+		if err := os.Rename(path, revision); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
+		}
+		if !TerminalAllowed(configPath) {
+			return fmt.Errorf("the terminal is still off; check %s and %s", path, revision)
 		}
 		return nil
 	}

@@ -102,9 +102,9 @@ func NewManager(onChange func()) *Manager {
 // SetOn applies the terminal setting and the persisted revision of its last off.
 func (m *Manager) SetOn(on bool, offRevision int64) {
 	m.mu.Lock()
-	if !m.closed && offRevision < m.offRevision {
+	if on && offRevision < m.offRevision {
 		m.mu.Unlock()
-		return // Overtaken by a newer settings read.
+		return // An older read may turn it off, but cannot turn it on.
 	}
 	revoked := m.isDecided && offRevision > m.offRevision
 	isNew := !m.isDecided || m.on != (on && !m.closed) || revoked
@@ -115,7 +115,7 @@ func (m *Manager) SetOn(on bool, offRevision int64) {
 		// Kept shells go on when only pi-web ends.
 		ending = m.takeLocked(func(t *Terminal) bool { return !t.isKept() })
 	} else {
-		m.offRevision = offRevision
+		m.offRevision = max(m.offRevision, offRevision)
 		if !on || revoked {
 			ending = m.takeLocked(func(*Terminal) bool { return true })
 			m.noneReturnsLocked()

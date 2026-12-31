@@ -371,6 +371,28 @@ func TestAChoiceThatCannotBeReadCountsAsOff(t *testing.T) {
 	}
 }
 
+func TestTerminalOnDoesNotReportSuccessWhenTheRevisionCannotBeRead(t *testing.T) {
+	dir := t.TempDir()
+	path := ConfigPath(dir)
+	revision := terminalRevisionPath(path)
+	// A directory in place of the file makes the read fail even as root.
+	if err := os.MkdirAll(revision, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	args := []string{"terminal", "on"}
+	dirs := AgentDirs{Default: dir}
+	if code := Command(args, dirs, nil, &stdout, &stderr); code != 1 || TerminalAllowed(path) || stdout.Len() != 0 || !strings.Contains(stderr.String(), "the terminal is still off") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	if err := os.Remove(revision); err != nil {
+		t.Fatal(err)
+	}
+	if code := Command(args, dirs, nil, &stdout, &stderr); code != 0 || !TerminalAllowed(path) {
+		t.Fatalf("without the unreadable revision: exit %d, stderr %q", code, stderr.String())
+	}
+}
+
 func TestTheWebsiteHasNoTerminalWhileThisComputersOwnIsOff(t *testing.T) {
 	_, machine, line, _ := startTerminalLine(t, true)
 	startShell(t, machine, browser)

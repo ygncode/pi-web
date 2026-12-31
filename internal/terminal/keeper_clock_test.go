@@ -328,6 +328,29 @@ func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 	}
 }
 
+func TestOffWinsEvenFromAnOlderSettingsRevision(t *testing.T) {
+	t.Setenv("SHELL", "/bin/sh")
+	m := NewManager(func() {})
+	t.Cleanup(m.Close)
+	m.SetOn(true, 5)
+	m.AllowWebsite(true)
+	startIn(t, m, "")
+	startIn(t, m, "one")
+
+	m.SetOn(false, 2)
+	if m.OnFor("") || len(m.List("")) != 0 {
+		t.Error("an off from an older revision left the terminals on")
+	}
+	m.SetOn(true, 2)
+	if m.OnFor("") {
+		t.Error("an on from an older revision turned the terminals back on")
+	}
+	m.SetOn(true, 5)
+	if !m.OnFor("") {
+		t.Error("the current revision could not turn the terminals back on")
+	}
+}
+
 func TestOffAndOnAgainEndsAShellThatWaits(t *testing.T) {
 	for _, isConnected := range []bool{false, true} {
 		keeper, _ := startKeeper(t, nil)
