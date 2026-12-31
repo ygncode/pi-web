@@ -185,6 +185,8 @@
     await tick();
     backdropEl?.addEventListener('click', onBackdrop);
     requestAnimationFrame(() => {
+      // Closed again already, for example with a quick Escape.
+      if (!open) return;
       shown = true;
       // Focus the panel itself (tabindex=-1, outline:none) rather than the
       // first focusable control. Focusing a button shows :focus-visible after
