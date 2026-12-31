@@ -1,8 +1,8 @@
 <script>
   // One per-machine section for one machine. The page remounts it for another
   // machine or section, so nothing typed or loaded can carry over.
-  // `settings` are the page's own, and `onConfirmed` puts what its machine has saved
-  // there. Another machine's settings are loaded here, away from the page's cache.
+  // `ownValues` are those of the page's own machine. They belong to the page, so that a
+  // save goes on when the section is left. Another machine's settings are loaded here.
   import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { refreshMachines } from '../../shared/machines-store.svelte.js';
@@ -19,7 +19,7 @@
   import SessionTitleSettings from './SessionTitleSettings.svelte';
   import DiffReviewSettings from './DiffReviewSettings.svelte';
 
-  let { section, machine, settings, onConfirmed, onSaving, onSaved } = $props();
+  let { section, machine, ownValues, onSaving, onSaved } = $props();
 
   const { id, current } = untrack(() => machine);
   const name = $derived(machine.name);
@@ -33,21 +33,12 @@
   // A machine without a usable model stays editable: a default may fix that.
   const unavailable = $derived(['offline', 'unauthorized', 'outdated'].includes(machine.status));
 
-  const values = createConfirmedValues(
-    async (key, value) => {
-      await saveMachineSetting(key, value, id);
-      if (current) onConfirmed(key, value);
-    },
-    { onSaved: savedHere },
-  );
-  if (current) {
-    values.load(untrack(() => settings));
-    // Changed elsewhere, or the page has loaded them again.
-    $effect.pre(() => {
-      const latest = settings;
-      untrack(() => values.load(latest));
-    });
-  }
+  const values = current
+    ? untrack(() => ownValues)
+    : createConfirmedValues((key, value) => saveMachineSetting(key, value, id), {
+        machineName: () => name,
+        onSaved: savedHere,
+      });
   $effect(() => {
     onSaving(values.saving);
     return () => onSaving(false);
@@ -55,6 +46,8 @@
   let loaded = $state(untrack(() => current || !usesSettings));
   let loadError = $state('');
   let checking = $state(false);
+  const showsForm = $derived(usesSettings && !unavailable && !loadError && loaded);
+  $effect(() => (showsForm ? values.watch() : undefined));
 
   const form = $derived({
     settings: values.values,

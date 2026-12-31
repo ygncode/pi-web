@@ -44,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   settleConfirm(false);
+  q('#settings-not-saved')?.remove();
   resetMachines();
   vi.unstubAllGlobals();
 });
@@ -239,6 +240,119 @@ it('remembers a value that is confirmed after the section was left', async () =>
   await waitFor(() => expect(cached('')).toBe('false'));
   await fireEvent.click(q('[data-settings-nav="machineOptions"]'));
   expect(setting(TERMINAL).checked).toBe(false);
+});
+
+it('does not say "Saved" beside the error of the last of two quick changes', async () => {
+  const answers = [];
+  handlers['/api/settings'] = (body) => {
+    if (!body) return jsonResponse({ settings: { [TERMINAL]: 'true' } });
+    const answer = deferred();
+    answers.push((reply) => answer.resolve(reply ?? jsonResponse(body)));
+    return answer.promise;
+  };
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  await waitFor(() => expect(answers).toHaveLength(1));
+  await fireEvent.click(setting(TERMINAL));
+  answers[0]();
+  await waitFor(() => expect(answers).toHaveLength(2));
+  answers[1](jsonResponse({ error: 'disk full' }, 500));
+  await waitFor(() => expect(q('[data-settings-machine-save-error]')).not.toBeNull());
+  expect(q('[data-settings-saved].visible')).toBeNull();
+  expect(setting(TERMINAL).checked).toBe(false);
+});
+
+it('keeps the error of one setting while another one is still being saved', async () => {
+  const slow = deferred();
+  handlers['/api/settings'] = (body) => {
+    if (!body) return jsonResponse({ settings: { [TERMINAL]: 'true', [BTW]: 'false' } });
+    return TERMINAL in body.settings ? jsonResponse({ error: 'disk full' }, 500) : slow.promise;
+  };
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  await fireEvent.click(setting(BTW));
+  await waitFor(() => expect(q('[data-settings-machine-save-error]')).not.toBeNull());
+  slow.resolve(jsonResponse({ settings: { [BTW]: 'true' } }));
+  await waitFor(() => expect(q('[data-settings-saving]')).toBeNull());
+  expect(setting(BTW).checked).toBe(true);
+  expect(q('[data-settings-machine-save-error]')).not.toBeNull();
+  expect(q('[data-settings-saved].visible')).toBeNull();
+});
+
+it.each([
+  ['this machine', '/settings?section=machineOptions', '/api/settings', 'mini'],
+  [
+    'another machine',
+    '/settings?section=machineOptions&machine=pirc',
+    '/m/pirc/api/settings',
+    'Pi RC',
+  ],
+])('says that %s did not save after the section was left', async (_, page, api, name) => {
+  const slow = deferred();
+  handlers[api] = (body) =>
+    body?.settings ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open(page);
+  await waitFor(() => expect(setting(TERMINAL)?.checked).toBe(true));
+  await fireEvent.click(setting(TERMINAL));
+  await fireEvent.click(q('[data-settings-nav="language"]'));
+  slow.resolve(jsonResponse({ error: 'disk full' }, 500));
+  const toast = () => q('#settings-not-saved');
+  await waitFor(() => expect(toast()?.textContent).toBe(`Could not save on ${name}: disk full`));
+  expect(toast().getAttribute('role')).toBe('alert');
+  await fireEvent.click(q('[data-settings-nav="machineOptions"]'));
+  await waitFor(() => expect(setting(TERMINAL)?.checked).toBe(true));
+});
+
+it('shows a save that goes on when the user comes back to the section', async () => {
+  const slow = deferred();
+  handlers['/api/settings'] = (body) =>
+    body ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  await fireEvent.click(q('[data-settings-nav="language"]'));
+  await fireEvent.click(q('[data-settings-nav="machineOptions"]'));
+  expect(setting(TERMINAL).checked).toBe(false);
+  expect(q('[data-settings-saving]')).not.toBeNull();
+  await fireEvent.click(setting(TERMINAL));
+  expect(posts).toHaveLength(1);
+  slow.resolve(jsonResponse({ settings: { [TERMINAL]: 'false' } }));
+  await waitFor(() => expect(posts).toHaveLength(2));
+});
+
+it.each([
+  ['a change made elsewhere after ours', ['false', 'true'], 'true'],
+  ['our own value over news from before our save', ['true'], 'false'],
+])('keeps %s when the answer comes last', async (_, news, expected) => {
+  const streams = [];
+  vi.stubGlobal(
+    'EventSource',
+    class extends EventTarget {
+      constructor() {
+        super();
+        streams.push(this);
+      }
+      close() {}
+    },
+  );
+  const slow = deferred();
+  handlers['/api/settings'] = (body) =>
+    body ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  for (const value of news) {
+    const data = JSON.stringify({ settings: { [TERMINAL]: value } });
+    for (const stream of streams) stream.dispatchEvent(new MessageEvent('settings', { data }));
+    expect(cached('')).toBe(value);
+  }
+  expect(setting(TERMINAL).checked).toBe(false);
+  slow.resolve(jsonResponse({ settings: { [TERMINAL]: 'false' } }));
+  await waitFor(() => expect(q('[data-settings-saving]')).toBeNull());
+  expect(cached('')).toBe(expected);
+  expect(String(setting(TERMINAL).checked)).toBe(expected);
 });
 
 it('sends a change that still waits when the page is closed', async () => {

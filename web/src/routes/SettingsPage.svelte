@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import AboutSettings from '../components/settings/AboutSettings.svelte';
   import AccountSettings from '../components/settings/AccountSettings.svelte';
   import AppearanceSettings from '../components/settings/AppearanceSettings.svelte';
@@ -25,6 +25,7 @@
     hasSeveralMachines,
     machineEntries,
     machineStartUrl,
+    viewedMachineName,
   } from '../components/machines/machine-entries.js';
   import { claimTitle } from '../shared/document-title.js';
   import { t } from '../shared/i18n.js';
@@ -33,7 +34,12 @@
   import { pageUrl, routePath } from '../shared/machine.js';
   import { viewMachine } from '../shared/view-machine.svelte.js';
   import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
-  import { loadSettings, persistSetting } from '../settings/settings-support.js';
+  import { createConfirmedValues } from '../settings/confirmed-values.svelte.js';
+  import {
+    loadSettings,
+    persistSetting,
+    saveMachineSetting,
+  } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
   import { applySettingsFromServer, readStoredSettings } from '../shared/settings-store.js';
@@ -182,14 +188,20 @@
     shortcutsLoad = 'loading';
     const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
     settings = { ...settings, ...loaded };
+    ownValues.load(settings);
     shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';
   }
 
-  // The page's own machine has saved it.
-  function keepMachineSetting(key, value) {
-    settings = { ...settings, [key]: value };
-    applySettingsFromServer({ [key]: value }, { storage: localStorage, machineId: ownId });
-  }
+  // What the page's own machine owns.
+  const ownValues = createConfirmedValues((key, value) => saveMachineSetting(key, value, ownId), {
+    machineName: () => viewedMachineName(ownId),
+    onSaved: flashSaved,
+    onConfirmed(key, value) {
+      settings = { ...settings, [key]: value };
+      applySettingsFromServer({ [key]: value }, { storage: localStorage, machineId: ownId });
+    },
+  });
+  ownValues.load(untrack(() => settings));
 
   function showSaving(isSaving) {
     saving = isSaving;
@@ -244,7 +256,9 @@
           documentImpl: document,
           windowImpl: window,
         });
-        if (next) settings = { ...settings, ...next };
+        if (!next) return;
+        settings = { ...settings, ...next };
+        ownValues.load(settings);
       },
     });
     try {
@@ -357,8 +371,7 @@
           <MachineSection
             section={activeSection}
             {machine}
-            {settings}
-            onConfirmed={keepMachineSetting}
+            {ownValues}
             onSaving={showSaving}
             onSaved={flashSaved}
           />

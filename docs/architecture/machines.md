@@ -383,7 +383,7 @@ place of an older change of the same page, so it never undoes what another page,
 
 - Per-machine sections have a machine chooser at the top. It starts on the page's own machine; another choice is kept in the URL (`?section=mcpServers&machine=pirc`, empty for the hub).
 - `MachineSection.svelte` shows a section for one machine and is mounted again for another one, so nothing typed or loaded carries over. Another machine's values are never written to this page's cache.
-- What a machine owns is confirmed by it, also on the page's own machine: the switch moves at once, the page says "Saving…", and "Saved" only after the answer. After an error the switch goes back.
+- What a machine owns is confirmed by it, also on the page's own machine: the switch moves at once, the page says "Saving…", and "Saved" only after the answer. After an error the switch goes back; a section that was left says it in a toast. The page keeps the values of its own machine (`confirmed-values.svelte.js`), so a save goes on when the section is left.
 - With one machine there is no chooser, group heading or machine label.
 - API helpers for these sections take `machineId`.
 - **A form never saves one machine's values on another.** Replies that arrive after switching machine are ignored.
