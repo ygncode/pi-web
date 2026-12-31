@@ -467,6 +467,8 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.edit': 'I-edit',
+  'scratchpad.preview': 'I-preview',
   'scratchpad.replaced':
     'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
   'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',

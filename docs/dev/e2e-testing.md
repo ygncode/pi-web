@@ -523,7 +523,7 @@ of that kind in a listed spec gets `{ tag: REAL_DENSITY }`.
 | `machine-settings`, `machine-update` | Which machine is changed | |
 | `machine-switch` | Nothing crosses between machines | Scroll positions of the sidebar and of a long session |
 | `open-focus` | Which element has the focus | |
-| `schedule-run-now`, `scratchpad-moves`, `session-links` | What is started, saved and opened | A link scrolls to its entry |
+| `schedule-run-now`, `scratchpad-moves`, `scratchpad-preview`, `session-links` | What is started, saved and opened | A link scrolls to its entry; the Edit button is large enough |
 | `steer-queue` | Order and state of the queue | The panel is as wide as the composer |
 | `user-commands` | What runs, and its states | No sideways scrolling, buttons large enough to tap |
 

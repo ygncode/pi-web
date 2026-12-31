@@ -457,6 +457,8 @@ export default {
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
   'sidebar.scratchpadPlaceholder': 'សរសេរកំណត់ចំណាំកម្រិតគម្រោង ក្រដាសព្រាង កិច្ចការ...',
   'sidebar.resizeScratchpad': 'ប្ដូរទំហំរបារក្រដាសព្រាង',
+  'scratchpad.edit': 'កែសម្រួល',
+  'scratchpad.preview': 'មើលជាមុន',
   'scratchpad.replaced':
     'ទំព័រ pi-web ជំនាន់ចាស់ ឬ pi-web-ctl បានសរសេរជាន់លើអត្ថបទនៅក្នុងកំណត់ចំណាំទាំងនេះ។ អត្ថបទនោះត្រូវបានរក្សាទុក។',
   'scratchpad.replacedFailed': 'មិនអាចផ្ទុកវាបានទេ។ សូមព្យាយាមម្ដងទៀត។',

@@ -461,6 +461,8 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.edit': 'Chỉnh sửa',
+  'scratchpad.preview': 'Xem trước',
   'scratchpad.replaced':
     'Một trang pi-web cũ hơn hoặc pi-web-ctl đã ghi đè văn bản trong ghi chú này. Văn bản đó đã được giữ lại.',
   'scratchpad.replacedFailed': 'Không thể tải văn bản đó. Hãy thử lại.',
