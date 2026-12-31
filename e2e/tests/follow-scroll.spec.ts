@@ -279,6 +279,51 @@ test.describe("the reply after sending", () => {
     }
   });
 
+  test("the reply is followed when the queue panel goes away just as it lands", async ({ page, sessionsDir }, testInfo) => {
+    // A message sent just before the last run is over shows as a row above the message box
+    // until its own run ends. The chat gets higher then, and the browser moves the page up.
+    // Here a block of that height goes away right before the reply is put on the page, so
+    // the browser has not told yet that it moved it. In real sending that is by chance.
+    await page.addInitScript(() => {
+      const realFetch = window.fetch;
+      window.fetch = async (input, init) => {
+        const response = await realFetch(input, init);
+        const { pathname } = new URL(input instanceof Request ? input.url : input, location.href);
+        if (pathname !== "/api/session" || !response.ok) return response;
+        const text = await response.text();
+        const data = JSON.parse(text);
+        // Reading a real body would take until after the next frame.
+        const json = async () => {
+          const panel = document.getElementById("e2e-queue-panel");
+          if (panel && data.entries?.at(-1)?.message?.role === "assistant") {
+            panel.remove();
+            (window as any).__wentAway = ((window as any).__wentAway || 0) + 1;
+          }
+          return data;
+        };
+        return Object.assign(new Response(text, response), { json });
+      };
+    });
+    await openAtEnd(page, sessionsDir, testInfo);
+    for (const [index, word] of ["First", "Second", "Third"].entries()) {
+      const roomTaken = await page.evaluate(() => {
+        const content = document.getElementById("content")!;
+        const before = content.clientHeight;
+        const panel = document.createElement("div");
+        panel.id = "e2e-queue-panel";
+        panel.style.height = "130px";
+        document.getElementById("pi-chat-composer")!.prepend(panel);
+        return before - content.clientHeight;
+      });
+      expect(roomTaken).toBeGreaterThan(100);
+      await sendMessage(page, `${word} question. ${"lorem ".repeat(130)}`);
+      const reply = page.locator('#messages [id^="entry-"]', { hasText: `Stub reply: ${word} question.` });
+      await expect(reply).toBeInViewport({ timeout: 15_000 });
+      await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+      expect(await page.evaluate(() => (window as any).__wentAway)).toBe(index + 1);
+    }
+  });
+
   test("a jump further down during the glide to the end stays there", async ({ page, sessionsDir }, testInfo) => {
     const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
     const content = page.locator("#content");
