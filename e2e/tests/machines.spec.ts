@@ -339,10 +339,29 @@ test.describe("two machines", () => {
     });
     await expect(unavailable(page, "machine_offline")).toHaveCount(0, { timeout: 20_000 });
     await expect(draft).toHaveValue("not sent yet");
+    await expect(draft).toBeFocused();
     await page.locator("#pi-chat-send").click();
     await expect(page.locator("#messages")).toContainText("Stub reply: not sent yet", {
       timeout: 20_000,
     });
+  });
+
+  test("after an outage the focus stays where the user has put it", async ({ page }) => {
+    await addRemote(machines);
+    await openRemoteSession(page);
+    await page.locator("#pi-chat-message").focus();
+    const port = Number(new URL(machines.remote.baseURL).port);
+    await stopServerAndWait(machines.remote);
+    await expect(unavailable(page, "machine_offline")).toBeVisible({ timeout: 15_000 });
+    await openSidebar(page);
+    const search = page.locator("#sidebar input[type=search]").first();
+    await search.focus();
+    machines.remote = await launchServer(machines.remote.agentDir, port, {
+      token: REMOTE_TOKEN,
+      env: REMOTE_ENV,
+    });
+    await expect(unavailable(page, "machine_offline")).toHaveCount(0, { timeout: 20_000 });
+    await expect(search).toBeFocused();
   });
 
   test("hub and machine settings stay on their own server", async ({ page }) => {

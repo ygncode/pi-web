@@ -268,6 +268,20 @@
       window.removeEventListener('keydown', onKey, { capture: true });
     };
   });
+
+  // Hiding the page takes the focus from the chat box or the terminal, and what is
+  // typed after a short outage would go elsewhere.
+  let beforeOutage = null;
+  $effect.pre(() => {
+    if (unavailable) beforeOutage ??= { machineId, element: document.activeElement };
+  });
+  $effect(() => {
+    if (unavailable || !beforeOutage) return;
+    const { element, machineId: machineBefore } = beforeOutage;
+    beforeOutage = null;
+    if (machineBefore === machineId && document.activeElement === document.body)
+      element?.focus({ preventScroll: true });
+  });
 </script>
 
 <svelte:window onfocus={rememberIfVisible} />
