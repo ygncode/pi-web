@@ -807,6 +807,15 @@ export default {
   'settings.notifyReady': '响应就绪时通知',
   'settings.notifyReadyHint': '聊天完成时播放声音并显示通知。',
   'settings.notifyAllMachines': '涵盖你的所有机器。来自其他机器的通知会注明机器名称。',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': '安装为应用',
+  'settings.installAppHint': '拥有独立的图标和窗口，不显示浏览器的工具栏。',
+  'settings.installAppButton': '安装',
+  'settings.installAppShareMenu':
+    '轻点“共享”，然后选择“添加到主屏幕”。在 iPhone 或 iPad 上，通知仅在应用中有效：请在应用中开启通知。',
+  'settings.installAppFileMenu':
+    '在 Safari 浏览器中，打开“文件”菜单并选择“添加到程序坞”（macOS 14 或更高版本）。',
   'settings.doneSound': '完成提示音',
   'settings.doneSoundHint': '响应就绪时播放的声音。',
 

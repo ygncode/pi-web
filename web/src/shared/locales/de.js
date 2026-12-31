@@ -873,6 +873,15 @@ export default {
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
   'settings.notifyAllMachines':
     'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Als App installieren',
+  'settings.installAppHint': 'Eigenes Symbol und eigenes Fenster, ohne die Leisten des Browsers.',
+  'settings.installAppButton': 'Installieren',
+  'settings.installAppShareMenu':
+    'Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Auf einem iPhone oder iPad funktionieren Benachrichtigungen nur in der App: Aktiviere sie dort.',
+  'settings.installAppFileMenu':
+    'Öffne in Safari das Menü „Ablage“ und wähle „Zum Dock hinzufügen“ (macOS 14 oder neuer).',
   'settings.doneSound': 'Fertig-Ton',
   'settings.doneSoundHint': 'Ton, der abgespielt wird, wenn eine Antwort bereit ist.',
 

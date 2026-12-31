@@ -843,6 +843,15 @@ export default {
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
   'settings.notifyAllMachines':
     'Covers all your machines. Notifications from the others name the machine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Install as an app',
+  'settings.installAppHint': 'Its own icon and window, without the bars of the browser.',
+  'settings.installAppButton': 'Install',
+  'settings.installAppShareMenu':
+    'Tap Share, then “Add to Home Screen”. On an iPhone or iPad, notifications work only in the app: turn them on there.',
+  'settings.installAppFileMenu':
+    'In Safari, open the File menu and choose “Add to Dock” (macOS 14 or newer).',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 

@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { openStartSession, opensStartSession } from './routes/start-session.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
+import { watchInstallOffer } from './shared/install-app.svelte.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
 import { createLineEventSource, isServiceMode } from './shared/line-events.js';
 
@@ -22,6 +23,7 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   if (isServiceMode()) window.EventSource = createLineEventSource();
   applySettingsBoot();
   saveNotificationTexts();
+  watchInstallOffer();
   const mountOnPage = () => {
     try {
       mountApp({ target: appTarget });

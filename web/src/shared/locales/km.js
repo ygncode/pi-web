@@ -844,6 +844,15 @@ export default {
   'settings.notifyReadyHint': 'ចាក់សំឡេង និងបង្ហាញការជូនដំណឹងពេលការជជែកបញ្ចប់។',
   'settings.notifyAllMachines':
     'គ្របដណ្ដប់ម៉ាស៊ីនទាំងអស់របស់អ្នក។ ការជូនដំណឹងពីម៉ាស៊ីនផ្សេងទៀតនឹងបង្ហាញឈ្មោះម៉ាស៊ីននោះ។',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'ដំឡើងជាកម្មវិធី',
+  'settings.installAppHint': 'មានរូបតំណាង និងបង្អួចផ្ទាល់ខ្លួន ដោយគ្មានរបាររបស់កម្មវិធីរុករក។',
+  'settings.installAppButton': 'ដំឡើង',
+  'settings.installAppShareMenu':
+    'ចុច “ចែករំលែក” រួចជ្រើសរើស “បន្ថែមទៅអេក្រង់ដើម” (Add to Home Screen)។ នៅលើ iPhone ឬ iPad ការជូនដំណឹងដំណើរការតែនៅក្នុងកម្មវិធីប៉ុណ្ណោះ៖ សូមបើកវានៅទីនោះ។',
+  'settings.installAppFileMenu':
+    'នៅក្នុង Safari សូមបើកម៉ឺនុយ File រួចជ្រើសរើស “Add to Dock” (macOS 14 ឬថ្មីជាងនេះ)។',
   'settings.doneSound': 'សំឡេងបញ្ចប់',
   'settings.doneSoundHint': 'សំឡេងដែលចាក់ពេលការឆ្លើយតបរួចរាល់។',
 

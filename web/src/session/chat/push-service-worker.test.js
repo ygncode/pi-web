@@ -291,6 +291,38 @@ describe('push service worker notifications', () => {
       expect(worker.notifications.at(-1).options.renotify).toBe(true);
     });
 
+    describe('a push that comes late', () => {
+      const ended = (payload, minutesAgo) => ({
+        ...payload,
+        endedAt: String(Date.now() - minutesAgo * 60000),
+      });
+      const clock = (minutesAgo) =>
+        new Date(Date.now() - minutesAgo * 60000).toLocaleTimeString([], {
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+
+      it('says when the run ended', async () => {
+        const worker = loadServiceWorker();
+        await push(worker, ended(own('a'), 4));
+        expect(texts(worker)).toEqual(['Response ready']);
+        await push(worker, ended(own('b'), 200));
+        await push(worker, ended(nightly, 90));
+        expect(texts(worker)).toEqual([`2 responses ready · ${clock(200)}`, `Done · ${clock(90)}`]);
+        await push(worker, ended(own('c'), 0));
+        expect(texts(worker)).toEqual([`Done · ${clock(90)}`, '3 responses ready']);
+      });
+
+      it('counts several that arrive together, with one sound', async () => {
+        const worker = loadServiceWorker();
+        await Promise.all(
+          [200, 120, 30].map((minutes, i) => push(worker, ended(onPC(`s${i}`), minutes))),
+        );
+        expect(texts(worker)).toEqual([`3 responses ready on Office PC · ${clock(30)}`]);
+        expect(worker.notifications.filter(({ options }) => !options.silent)).toHaveLength(1);
+      });
+    });
+
     it('is silent right after a sound of the page', async () => {
       const worker = loadServiceWorker();
       worker.caches.save('sound', { at: Date.now(), byPage: true });

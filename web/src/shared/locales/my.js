@@ -870,6 +870,15 @@ export default {
   'settings.notifyReadyHint': 'ချတ်ပြီးဆုံးသောအခါ အသံဖွင့်၍ အကြောင်းကြားချက် ပြသသည်။',
   'settings.notifyAllMachines':
     'သင့်စက်အားလုံးအတွက် အကျုံးဝင်သည်။ အခြားစက်များမှ အသိပေးချက်များတွင် စက်အမည်ကို ဖော်ပြထားသည်။',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'အက်ပ်အဖြစ် ထည့်သွင်းရန်',
+  'settings.installAppHint': 'ဘရောက်ဇာ၏ ဘားများ မပါဘဲ ကိုယ်ပိုင် အိုင်ကွန်နှင့် ဝင်းဒိုး ရှိသည်။',
+  'settings.installAppButton': 'ထည့်သွင်းရန်',
+  'settings.installAppShareMenu':
+    'Share ကို နှိပ်ပြီး “Add to Home Screen” ကို ရွေးပါ။ iPhone သို့မဟုတ် iPad တွင် အသိပေးချက်များသည် အက်ပ်ထဲတွင်သာ အလုပ်လုပ်သည်၊ ထိုနေရာတွင် ဖွင့်ပါ။',
+  'settings.installAppFileMenu':
+    'Safari တွင် File မီနူးကို ဖွင့်ပြီး “Add to Dock” ကို ရွေးပါ (macOS 14 သို့မဟုတ် ပိုသစ်သော ဗားရှင်း)။',
   'settings.doneSound': 'ပြီးဆုံး အသံ',
   'settings.doneSoundHint': 'တုံ့ပြန်မှု အသင့်ဖြစ်သောအခါ ဖွင့်သော အသံ။',
 
