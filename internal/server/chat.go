@@ -578,9 +578,12 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	size := s.fileSize[sessionID]
 	own, ownWrite := s.ownWrite[sessionID]
 	s.fileModMu.RUnlock()
-	// A later write in the same modtime tick changes the size, so it still
-	// counts as activity even when the modtime matches pi-web's own write.
-	if !ok || mod.IsZero() || (ownWrite && mod.Equal(own.mod) && size == own.size) {
+	if !ok || mod.IsZero() {
+		return false
+	}
+	// Before pi-web's own write: the watcher has not seen that one yet. A later write
+	// in the same modtime tick makes the file longer, so it still counts as activity.
+	if ownWrite && (mod.Before(own.mod) || mod.Equal(own.mod) && size <= own.size) {
 		return false
 	}
 	return s.now().Sub(mod) <= recentSessionActivityWindow
