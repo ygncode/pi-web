@@ -337,7 +337,8 @@ func (r *rebuild) giveUp(lines []recordedLine) rebuilt {
 	return rebuilt{isDoubtful: true, bash: r.openBash()}
 }
 
-// findOpenBash looks through all lines, because pi does not say that a command runs.
+// findOpenBash looks through all lines, because pi does not say that a command runs. When
+// only the line with its answer is missing, the session stays busy until the user stops it.
 func (r *rebuild) findOpenBash(lines []recordedLine) {
 	var last struct {
 		ID, Type, Command  string

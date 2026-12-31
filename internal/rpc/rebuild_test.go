@@ -185,7 +185,7 @@ func TestAStopCutInTheMiddleLosesNoMessage(t *testing.T) {
 		`< {"type":"queue_update","steering":["second"]}`, queued,
 		`> {"id":"req-AAAA-5-stop","type":"clear_queue"}`,
 		`< {"type":"queue_update","steering":[]}`,
-		`< {"type":"response","id":"req-AAAA-5-stop","command":"clear_queue","success":true,"data":{"steering":["second"]}}`,
+		`< {"type":"response","id":"req-AAAA-5-stop","command":"clear_queue","success":true,"data":{"steering":["second"],"followUp":[]}}`,
 		`> {"id":"req-AAAA-6","type":"abort"}`,
 		`< {"type":"agent_settled"}`,
 	}
@@ -550,4 +550,21 @@ func TestADoubtfulRebuildWaitsForACompaction(t *testing.T) {
 			t.Fatalf("afterwards: %s", state)
 		}
 	})
+}
+
+func TestAStopWithoutItsListLeavesNoMessageWithoutAnOutcome(t *testing.T) {
+	for _, data := range []string{``, `,"data":{"followUp":[]}`} {
+		outcomes := map[int64][]workers.CopyOutcome{}
+		w := newRebuildWorker(outcomes)
+		got := rebuildAll(w, lines(
+			sentFirst, started, runBegins, firstDone, sentSecond,
+			`< {"type":"queue_update","steering":["second"]}`,
+			`< {"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":true,"data":{"disposition":"queued"}}`,
+			`> {"id":"req-AAAA-5-stop","type":"clear_queue"}`,
+			`< {"type":"response","id":"req-AAAA-5-stop","command":"clear_queue","success":true`+data+`}`,
+		), map[int64]string{2: "second"}, &keptMessages{})
+		if want := map[int64][]workers.CopyOutcome{2: {workers.CopyUnsure}}; !got.isDoubtful || !reflect.DeepEqual(outcomes, want) {
+			t.Errorf("answer with %q: doubtful %v, copies = %v, want %v", data, got.isDoubtful, outcomes, want)
+		}
+	}
 }
