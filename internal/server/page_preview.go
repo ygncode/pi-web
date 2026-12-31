@@ -127,8 +127,9 @@ func (s *Server) handlePagePreview(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "This preview is closed. Open it again in pi-web.", http.StatusNotFound)
 		return
 	}
-	// Fonts, modules and fetch() of an origin of its own need this. Other websites have a
-	// name for their origin, so their scripts cannot read an answer.
+	// Fonts, modules and fetch() of an origin of its own need this. An ordinary
+	// website has a name for its origin and cannot read an answer; a sandboxed frame of one
+	// can, if it has the key.
 	header.Set("Access-Control-Allow-Origin", "null")
 	s.servePageFile(&pageWriter{ResponseWriter: w, mediaType: files.PageType(rel)}, r, preview, r.Method, rel)
 }

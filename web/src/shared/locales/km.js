@@ -1080,6 +1080,8 @@ export default {
   'artifact.runPreview': 'ដំណើរការមើលជាមុន',
   'artifact.showSource': 'បង្ហាញ source',
   'artifact.reload': 'ផ្ទុកឯកសារម្ដងទៀត',
+  'artifact.pageEnded': 'ទំព័រនេះត្រូវបានបិទបន្ទាប់ពីមួយរយៈ ហើយមិនអាចផ្ទុកឯកសាររបស់វាបានទៀតទេ។',
+  'artifact.openAgain': 'បើកម្ដងទៀត',
   'artifact.emptyHidden':
     '{count} {noun} ត្រូវបានលាក់ដោយតម្រងរបស់អ្នក — កែតម្រូវក្នុង <a href="/settings">ការកំណត់</a>។',
   'artifact.emptyNone': 'មិនទាន់មានអាទីហ្វាក់ក្នុង session នេះទេ។',

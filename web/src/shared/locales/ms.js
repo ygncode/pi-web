@@ -1097,6 +1097,9 @@ export default {
   'artifact.runPreview': 'Jalankan pratonton',
   'artifact.showSource': 'Tunjukkan sumber',
   'artifact.reload': 'Muatkan fail semula',
+  'artifact.pageEnded':
+    'Halaman ini telah ditutup selepas beberapa ketika dan tidak lagi dapat memuatkan failnya.',
+  'artifact.openAgain': 'Buka semula',
   'artifact.emptyHidden':
     '{count} {noun} disembunyikan oleh penapis anda — laraskan di <a href="/settings">Tetapan</a>.',
   'artifact.emptyNone': 'Belum ada artifak dalam sesi ini.',

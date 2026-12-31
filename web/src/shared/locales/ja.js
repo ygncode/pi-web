@@ -1098,6 +1098,9 @@ export default {
   'artifact.runPreview': 'プレビューを実行',
   'artifact.showSource': 'ソースを表示',
   'artifact.reload': 'ファイルを再読み込み',
+  'artifact.pageEnded':
+    'このページはしばらく時間が経過したため閉じられ、ファイルを読み込めなくなりました。',
+  'artifact.openAgain': 'もう一度開く',
   'artifact.emptyHidden':
     '{count} 件の{noun}がフィルターで非表示です — <a href="/settings">設定</a>で調整できます。',
   'artifact.emptyNone': 'このセッションにはまだアーティファクトがありません。',

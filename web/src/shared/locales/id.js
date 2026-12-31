@@ -1095,6 +1095,9 @@ export default {
   'artifact.runPreview': 'Jalankan pratinjau',
   'artifact.showSource': 'Tampilkan sumber',
   'artifact.reload': 'Muat ulang file',
+  'artifact.pageEnded':
+    'Halaman ini ditutup setelah beberapa waktu dan tidak dapat lagi memuat file-filenya.',
+  'artifact.openAgain': 'Buka lagi',
   'artifact.emptyHidden':
     '{count} {noun} disembunyikan oleh filter Anda — sesuaikan di <a href="/settings">Pengaturan</a>.',
   'artifact.emptyNone': 'Belum ada artefak di sesi ini.',

@@ -1069,6 +1069,8 @@ export default {
   'artifact.runPreview': 'เรียกใช้ตัวอย่าง',
   'artifact.showSource': 'แสดงซอร์ส',
   'artifact.reload': 'โหลดไฟล์อีกครั้ง',
+  'artifact.pageEnded': 'หน้านี้ถูกปิดหลังจากผ่านไประยะหนึ่ง และไม่สามารถโหลดไฟล์ของหน้าได้อีก',
+  'artifact.openAgain': 'เปิดอีกครั้ง',
   'artifact.emptyHidden':
     '{count} {noun} ถูกซ่อนโดยตัวกรองของคุณ — ปรับได้ใน <a href="/settings">การตั้งค่า</a>',
   'artifact.emptyNone': 'ยังไม่มีอาร์ติแฟกต์ในเซสชันนี้',

@@ -254,6 +254,37 @@ describe('ArtifactPanel', () => {
     vi.unstubAllGlobals();
   });
 
+  it('says when the page has ended, and opens it again', async () => {
+    let opened = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, options) => {
+        if (!String(url).includes('/api/page-preview')) return new Response('<h1>x</h1>');
+        if (JSON.parse(options.body).renew)
+          return Response.json({ error: 'page unavailable' }, { status: 404 });
+        opened += 1;
+        return Response.json({ url: `/page/key${opened}/page.html` });
+      }),
+    );
+    const panel = renderPanel({ sessionId: 's.jsonl', cwd: '/work' });
+    panel.setArtifacts([arts[1]]);
+    await tick();
+    document.querySelector('[data-artifact-id="a2"]').click();
+    await vi.waitFor(() => expect(document.querySelector('iframe')).not.toBeNull());
+    expect(document.querySelector('.artifact-ended')).toBeNull();
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(document.querySelector('.artifact-ended')).not.toBeNull());
+    expect(document.querySelector('iframe').getAttribute('src')).toBe('/page/key1/page.html');
+
+    document.querySelector('.artifact-ended button').click();
+    await vi.waitFor(() =>
+      expect(document.querySelector('iframe').getAttribute('src')).toBe('/page/key2/page.html'),
+    );
+    expect(document.querySelector('.artifact-ended')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('opens a file no tool call wrote, and falls back to the locked frame', async () => {
     vi.stubGlobal(
       'fetch',

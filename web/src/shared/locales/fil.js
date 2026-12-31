@@ -1111,6 +1111,9 @@ export default {
   'artifact.runPreview': 'Patakbuhin ang preview',
   'artifact.showSource': 'Ipakita ang source',
   'artifact.reload': 'I-load muli ang file',
+  'artifact.pageEnded':
+    'Isinara ang page na ito pagkalipas ng ilang panahon at hindi na nito mai-load ang mga file nito.',
+  'artifact.openAgain': 'Buksan muli',
   'artifact.emptyHidden':
     '{count} {noun} ang itinago ng iyong filter — ayusin sa <a href="/settings">Settings</a>.',
   'artifact.emptyNone': 'Wala pang artifact sa session na ito.',

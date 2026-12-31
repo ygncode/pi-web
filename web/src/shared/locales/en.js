@@ -1076,6 +1076,8 @@ export default {
   'artifact.runPreview': 'Run preview',
   'artifact.showSource': 'Show source',
   'artifact.reload': 'Load the file again',
+  'artifact.pageEnded': 'This page was closed after a while and can no longer load its files.',
+  'artifact.openAgain': 'Open again',
   'artifact.emptyHidden':
     '{count} {noun} hidden by your filter — adjust in <a href="/settings">Settings</a>.',
   'artifact.emptyNone': 'No artifacts in this session yet.',
