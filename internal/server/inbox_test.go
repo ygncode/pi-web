@@ -138,7 +138,7 @@ func at(line string, when time.Time) string {
 }
 
 func TestInboxTellsOnlyOfTheRunThatEnded(t *testing.T) {
-	began := time.Now()
+	began := time.Now().Truncate(time.Second).Add(500 * time.Millisecond)
 	before, after := began.Add(-time.Minute), began.Add(time.Second)
 	own, outside := sessionRun{beganAt: began.UnixMilli()}, sessionRun{beganAt: began.UnixMilli(), outside: true}
 	for _, tt := range []struct {
@@ -149,6 +149,8 @@ func TestInboxTellsOnlyOfTheRunThatEnded(t *testing.T) {
 	}{
 		{"pi ended before it wrote the message", []string{at(answerLine, before)}, own, inboxNoAnswer},
 		{"pi answered", []string{at(answerLine, before), at(userLine("two"), after), at(strings.Replace(answerLine, "a1", "a2", 1), after)}, own, inboxFinished},
+		{"pi-web wrote a title right after", []string{at(userLine("two"), after), at(answerLine, after),
+			`{"type":"session_info","timestamp":"` + began.Truncate(time.Second).UTC().Format(time.RFC3339) + `","name":"Two"}`}, own, inboxFinished},
 		{"an extension went on without a message", []string{at(answerLine, before), at(strings.Replace(answerLine, "a1", "a2", 1), after)}, own, inboxFinished},
 		{"only the file of an old session was touched", []string{at(answerLine, before)}, outside, ""},
 		{"a terminal's pi waits for a tool", []string{at(answerLine, before), at(userLine("two"), after)}, outside, ""},

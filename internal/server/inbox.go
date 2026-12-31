@@ -245,7 +245,8 @@ func (s *Server) isBtwSession(sessionID string) bool {
 // to an older run. pi can end before it has written even the message.
 func lastRunEnd(entries []map[string]any, beganAt int64) inboxEntry {
 	for i := len(entries) - 1; i >= 0; i-- {
-		if isOlder(entries[i], beganAt) {
+		// Only messages: pi-web writes its own lines, such as a title, with whole seconds.
+		if entries[i]["type"] == "message" && isOlder(entries[i], beganAt) {
 			break
 		}
 		id, _ := entries[i]["id"].(string)
