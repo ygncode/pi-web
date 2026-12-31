@@ -15,6 +15,9 @@ var manifestJSON string
 // manifestColor is the color in the embedded manifest, for no theme in particular.
 const manifestColor = "#0e0e13"
 
+// appName is the name in the embedded manifest.
+const appName = "Pi Web"
+
 //go:embed embedded/assets/sw.js
 var swJS string
 
@@ -117,7 +120,7 @@ func iconFiles() map[string][]byte {
 // for the piremotecontrol website.
 func StaticFiles() map[string][]byte {
 	files := map[string][]byte{
-		"manifest.webmanifest": []byte(manifestJSON),
+		"manifest.webmanifest": []byte(strings.ReplaceAll(manifestJSON, `"`+appName+`"`, `"`+serviceAppName+`"`)),
 		"sw.js":                []byte(swJS),
 		"icon.svg":             []byte(iconSVG),
 		"icon-maskable.svg":    []byte(iconMaskableSVG),

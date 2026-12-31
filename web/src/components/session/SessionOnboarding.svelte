@@ -57,7 +57,7 @@
   }
 
   onMount(() => {
-    const pageTitle = claimTitle('Pi Web');
+    const pageTitle = claimTitle();
     fetchRecent(machineId)
       .then((response) => (recent = (response?.locations || []).slice(0, 10)))
       .catch(() => {});

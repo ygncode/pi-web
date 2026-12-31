@@ -2,7 +2,7 @@
   // In place of the content of a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
   // `compact` is the notice above the message box of a chat that stays readable.
-  import { claimTitle } from '../../shared/document-title.js';
+  import { claimTitle, withAppName } from '../../shared/document-title.js';
   import { CircleAlert, icon } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
@@ -47,7 +47,7 @@
 
   $effect(() => {
     if (compact) return;
-    const pageTitle = claimTitle(`${title} — Pi Web`, { covers: true });
+    const pageTitle = claimTitle(withAppName(title), { covers: true });
     return pageTitle.release;
   });
 </script>

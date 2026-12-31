@@ -5,6 +5,10 @@ import (
 	"html/template"
 )
 
+// What the website's installed app is called, instead of pi-web's appName. The page
+// takes the name for its titles from the apple-mobile-web-app-title tag.
+const serviceAppName = "Pi Remote Control"
+
 // Placeholders in the service shell, filled in by the piremotecontrol website
 // for each signed-in account. Each is a whole attribute value or element, so
 // the website escapes what it inserts and never parses HTML.
@@ -39,6 +43,8 @@ func RenderServiceShell(w *bytes.Buffer) error {
 	}
 	html := page.Bytes()
 	html = bytes.Replace(html, []byte(`<html lang="en">`), []byte(`<html lang="`+ServiceLangPlaceholder+`">`), 1)
+	html = bytes.Replace(html, []byte("<title>pi-web</title>"), []byte("<title>"+serviceAppName+"</title>"), 1)
+	html = bytes.Replace(html, []byte(`app-title" content="`+appName+`">`), []byte(`app-title" content="`+serviceAppName+`">`), 1)
 	html = bytes.Replace(html, []byte(`<meta name="theme-color" content="`+template.HTMLEscapeString(ThemeBackground(ServiceThemePlaceholder))+`">`),
 		[]byte(`<meta name="theme-color" content="`+ServiceThemeColorPlaceholder+`">`), 1)
 	html = bytes.Replace(html, []byte("</head>"), []byte(`<meta name="pi-web-service" content="1">`+"\n"+ServiceHeadPlaceholder+"\n</head>"), 1)

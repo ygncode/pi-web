@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { claimTitle } from './document-title.js';
+import { claimTitle, withAppName } from './document-title.js';
 
 it('names the newest view, whichever order the old ones leave in', () => {
   const hub = claimTitle('Hub');
@@ -12,6 +12,16 @@ it('names the newest view, whichever order the old ones leave in', () => {
   remote.set('Renamed');
   expect(document.title).toBe('Renamed');
   remote.release();
+});
+
+it('is the name of the app the page belongs to, which is another one on the website', () => {
+  document.head.innerHTML = '<meta name="apple-mobile-web-app-title" content="Pi Remote Control">';
+  const view = claimTitle();
+  expect(document.title).toBe('Pi Remote Control');
+  expect(withAppName('Settings')).toBe('Settings — Pi Remote Control');
+  document.head.innerHTML = '';
+  expect(withAppName('Settings')).toBe('Settings — Pi Web');
+  view.release();
 });
 
 it('a covering view keeps the title until it goes', () => {
