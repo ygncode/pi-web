@@ -138,12 +138,13 @@ describe('confirming', () => {
   });
 
   it('names the open terminals, and sends exactly those', async () => {
-    versions[1] = { ...versions[1], openTerminals: ['T1', 'T2'] };
+    versions[1] = { ...versions[1], openTerminals: ['T1', 'T2'], backgroundJobs: 3 };
     await open();
     await fireEvent.click(updateButton('pirc'));
     await waitFor(() =>
       expect(message()).toContain('Open terminals that will be ended on Pi RC: 2.'),
     );
+    expect(message()).toContain('Background jobs that may end on Pi RC: 3.');
     expect(message()).not.toContain('Running sessions');
     expect(message()).toContain('Programs that pi started in the background may end too.');
     expect(confirmRequest.current.danger).toBeTruthy();

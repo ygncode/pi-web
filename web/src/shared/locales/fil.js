@@ -709,6 +709,9 @@ export default {
   'composer.draftImagesLost': 'Mga larawang hindi napanatili: {count}. Ilakip muli ang mga ito.',
 
   // ── Settings ──
+  'settings.notSaved': 'Hindi ito na-save. Ang browser na ito lang ang gumagamit nito sa ngayon.',
+  'settings.tooManyChanges':
+    'Hindi ito na-save: masyadong maraming pagbabago ngayong araw. Ang browser na ito lang ang gumagamit nito sa ngayon. Subukan ulit bukas.',
   'settings.title': 'Mga Setting',
   'settings.appearance': 'Hitsura',
   'settings.theme': 'Tema',
@@ -1097,6 +1100,7 @@ export default {
   'version.sessionsUnknown':
     'Hindi masuri kung may mga tumatakbong session. Ihihinto ang anumang tumatakbo.',
   'version.terminalsEnded': 'Mga bukas na terminal na isasara: {count}.',
+  'version.jobsMayEnd': 'Mga background job na maaaring mahinto: {count}.',
   'version.terminalsUnknown':
     'Hindi masuri kung may mga bukas na terminal. Isasara ang anumang nakabukas.',
   'version.terminalOpened':
@@ -1325,8 +1329,19 @@ export default {
     'May {count} pa. Lalabas ang mga iyon kapag isinara mo ang ilan sa mga ito.',
   'service.namesConfirm': 'Nauunawaan ko',
   'service.namesFailed': 'Hindi iyon na-save. Subukan ulit.',
-  'service.limitReached':
-    'Naubos na ng account na ito ang busy time nito para sa buwang ito. Lalabas na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.liveTimeNearTitle': 'Nagamit na ang karamihan sa live time ngayong buwan',
+  'service.liveTimeNear':
+    '{used} sa {hours} oras. Pagkatapos nito, ipapakita ang mga sagot kapag tapos na, hindi salita por salita. Magsisimula ulit ang mga oras sa {date}.',
+  'service.liveTimeOverTitle': 'Ubos na ang live time ngayong buwan',
+  'service.liveTimeOver':
+    'Ipinapakita na ngayon ang mga sagot kapag tapos na, hindi salita por salita. Gumagana pa rin ang pagpapadala, pagbabasa at paghinto.',
+  'service.liveTimePausingTitle': 'Malapit nang i-pause dito ang iyong mga machine',
+  'service.liveTimePausing':
+    '{used} oras ng live time ang nagamit na. Pagdating sa {pause} oras, hindi maaabot ng website na ito ang iyong mga machine hanggang {date}. Patuloy na tatakbo roon ang pi, mga session, mga schedule at ang pi-web mismo.',
+  'service.liveTimePausedTitle': 'Naka-pause dito ang iyong mga machine hanggang {date}',
+  'service.liveTimePaused':
+    'Gumamit ang mga ito ng live time na lampas na lampas sa {hours} oras bawat buwan, kaya hindi maaabot ng website na ito ang mga ito hanggang sa petsang iyon. Patuloy na tatakbo roon ang pi, mga session, mga schedule at ang pi-web mismo. Maaari ka pa ring mag-sign in, magbago ng mga setting at mag-alis ng machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Nakabukas ang machine na ito sa napakaraming tab o device. Huminto na sa pag-update ang page na ito; i-reload ito para magamit ang machine dito.',
   'service.updatesTitle': 'Maaaring i-update ng website na ito ang pi-web sa mga computer mo',
@@ -1347,6 +1362,7 @@ export default {
   'service.updateSessions': 'Mga sagot na tumatakbo sa: {names}',
   'service.unnamedSession': 'session na walang pangalan',
   'service.updateTerminals': 'Mga bukas na terminal: {count}',
+  'service.updateJobs': 'Mga background job: {count}',
   'service.updateWaits': 'Mag-a-update kapag wala nang tumatakbo roon, sa loob ng 24 na oras.',
   'service.updateCancelWait': 'Huwag i-update',
   'service.updateNotIdle': 'Hindi na-update: may tumatakbo roon sa loob ng 24 na oras.',
@@ -1435,6 +1451,7 @@ export default {
     'Maaaring magsara rin ang mga program na sinimulan ng pi sa background.',
   'machines.confirmSessions': 'Mga tumatakbong session na ihihinto sa {name}: {count}.',
   'machines.confirmTerminals': 'Mga bukas na terminal na tatapusin sa {name}: {count}.',
+  'machines.confirmJobs': 'Mga background job na maaaring mahinto sa {name}: {count}.',
   'machines.confirmNoService':
     'Walang service na nagpapatakbo ng pi-web sa {names}. Mai-install ang update, pero ikaw mismo ang kailangang mag-restart ng pi-web doon.',
   'machines.confirmServiceUnknown':

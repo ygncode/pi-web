@@ -14,10 +14,13 @@ type jobWorker struct {
 	announced int
 }
 
-func (w *jobWorker) RunsBackgroundJob() bool { return w.hasJob }
-func (w *jobWorker) PID() int                { return 1 }
-func (w *jobWorker) StartedAt() time.Time    { return time.Time{} }
-func (w *jobWorker) AnnounceIdle()           { w.announced++ }
+func (w *jobWorker) BackgroundJobs() int {
+	if w.hasJob {
+		return 2
+	}
+	return 0
+}
+func (w *jobWorker) AnnounceIdle() { w.announced++ }
 
 func TestABackgroundJobKeepsAnIdleWorkerForAtMostTwoHours(t *testing.T) {
 	for name, tc := range map[string]struct {
@@ -41,8 +44,8 @@ func TestABackgroundJobKeepsAnIdleWorkerForAtMostTwoHours(t *testing.T) {
 				}
 			}
 			send()
-			if got := manager.Snapshot()[0].KeptForJob; got != tc.hasJob {
-				t.Errorf("kept for a job: %v", got)
+			if got := manager.Snapshot()[0].BackgroundJobs; (got == 2) != tc.hasJob {
+				t.Errorf("%d background jobs", got)
 			}
 			manager.reapOnce(time.Now())
 			if w.closed != tc.closed {

@@ -10,6 +10,7 @@
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
   import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
+  import LiveTimeNotice from './components/machines/LiveTimeNotice.svelte';
   import TerminalNotice from './components/machines/TerminalNotice.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
@@ -413,6 +414,7 @@
 {#if isServiceMode()}
   <TerminalNotice />
   <MachineNamesNotice />
+  <LiveTimeNotice />
   <DisplayChanges />
 {/if}
 <SeasonalGreeting />

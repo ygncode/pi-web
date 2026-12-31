@@ -666,6 +666,8 @@ export default {
   'composer.draftImagesLost': '未能保留的图片:{count}。请重新添加。',
 
   // ── Settings ──
+  'settings.notSaved': '此项未保存。目前仅在此浏览器中生效。',
+  'settings.tooManyChanges': '此项未保存：今天的更改次数过多。目前仅在此浏览器中生效。请明天再试。',
   'settings.title': '设置',
   'settings.appearance': '外观',
   'settings.theme': '主题',
@@ -1023,6 +1025,7 @@ export default {
   'version.sessionsStopped': '将被停止的运行中会话：{count}。',
   'version.sessionsUnknown': '无法检查运行中的会话。任何正在运行的会话都将被停止。',
   'version.terminalsEnded': '将被结束的已打开终端：{count}。',
+  'version.jobsMayEnd': '可能会结束的后台任务：{count}。',
   'version.terminalsUnknown': '无法检查已打开的终端。任何已打开的终端都将被结束。',
   'version.terminalOpened': '未更新：期间有终端被打开。再次更新将结束该终端。',
   'version.installedTerminalOpened':
@@ -1228,8 +1231,19 @@ export default {
   'service.changesMore': '还有 {count} 项。关闭其中一些后，它们就会显示出来。',
   'service.namesConfirm': '我已了解',
   'service.namesFailed': '未能保存。请重试。',
-  'service.limitReached':
-    '此账户本月的忙碌时长已用完。现在回答会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.liveTimeNearTitle': '本月的实时时长已用掉大部分',
+  'service.liveTimeNear':
+    '已使用 {used} 小时，共 {hours} 小时。用完后，回答将在完成后一次性显示，而不是逐字显示。时长将于 {date} 重新计算。',
+  'service.liveTimeOverTitle': '本月的实时时长已用完',
+  'service.liveTimeOver':
+    '回答现在会在完成后一次性显示，而不是逐字显示。发送、阅读和停止功能仍可正常使用。',
+  'service.liveTimePausingTitle': '你的机器即将在此处暂停',
+  'service.liveTimePausing':
+    '已使用 {used} 小时的实时时长。达到 {pause} 小时后，此网站将无法连接你的机器，直到 {date}。pi、会话、定时任务和 pi-web 本身会继续在这些机器上运行。',
+  'service.liveTimePausedTitle': '你的机器已在此处暂停，直到 {date}',
+  'service.liveTimePaused':
+    '这些机器使用的实时时长远超每月 {hours} 小时，因此在那之前此网站无法连接它们。pi、会话、定时任务和 pi-web 本身会继续在这些机器上运行。你仍然可以登录、更改设置和移除机器。',
+  'service.liveTimeOk': '确定',
   'service.pagesFull':
     '此机器在过多的标签页或设备中打开。本页面已停止更新；如需在此处使用，请重新加载页面。',
   'service.updatesTitle': '本网站可以更新您电脑上的 pi-web',
@@ -1250,6 +1264,7 @@ export default {
   'service.updateSessions': '正在运行回答的会话：{names}',
   'service.unnamedSession': '未命名会话',
   'service.updateTerminals': '打开的终端：{count}',
+  'service.updateJobs': '后台任务：{count}',
   'service.updateWaits': '将在该机器上没有任何内容运行时更新，最多等待 24 小时。',
   'service.updateCancelWait': '不更新',
   'service.updateNotIdle': '未更新：该机器上 24 小时内一直有内容在运行。',
@@ -1332,6 +1347,7 @@ export default {
   'machines.confirmBackground': '由 pi 在后台启动的程序也可能会终止。',
   'machines.confirmSessions': '{name} 上将被停止的运行中会话数：{count}。',
   'machines.confirmTerminals': '{name} 上将被结束的已打开终端：{count} 个。',
+  'machines.confirmJobs': '{name} 上可能会结束的后台任务：{count}。',
   'machines.confirmNoService':
     '{names} 上没有运行 pi-web 的服务。更新会被安装，但你需要自行在那里重启 pi-web。',
   'machines.confirmServiceUnknown':

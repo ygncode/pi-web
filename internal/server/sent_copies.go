@@ -82,7 +82,7 @@ func (s *Server) settleCopiesOfEnded() {
 }
 
 func (s *Server) settleCopies(sessionID string, outcome workers.CopyOutcome, ids []int64) {
-	s.settleCopiesOf(s.chatQueue.Owner, sessionID, outcome, ids, true)
+	s.settleCopiesOf(s.chatQueue.Owner, sessionID, outcome, ids, outcome != workers.CopyUnsure)
 }
 
 // settleCopiesOf deletes the copies of messages that are in the session, and shows the

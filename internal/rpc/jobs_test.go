@@ -29,36 +29,37 @@ func TestOnlyALivingChildOfPiCountsAsABackgroundJob(t *testing.T) {
 	}
 	names := func(pid string) string { return fmt.Sprintf(`,"widgetLines":[%q]`, pid) }
 
-	if w.RunsBackgroundJob() {
+	if w.BackgroundJobs() != 0 {
 		t.Error("counts a job that nobody named")
 	}
 	for name, tc := range map[string]struct {
 		lines string
-		want  bool
+		want  int
 	}{
-		"a child":             {names(own), true},
-		"a child among other": {`,"widgetLines":["x","-1","99999999999","` + own + `"]`, true},
-		"none":                {``, false},
-		"an empty list":       {`,"widgetLines":[]`, false},
-		"not a list":          {`,"widgetLines":"` + own + `"`, false},
-		"another program":     {names(strconv.Itoa(os.Getppid())), false},
-		"pi itself":           {names(strconv.Itoa(os.Getpid())), false},
+		"a child":             {names(own), 1},
+		"a child among other": {`,"widgetLines":["x","-1","99999999999","` + own + `"]`, 1},
+		"a child named twice": {`,"widgetLines":["` + own + `","` + own + `"]`, 1},
+		"none":                {``, 0},
+		"an empty list":       {`,"widgetLines":[]`, 0},
+		"not a list":          {`,"widgetLines":"` + own + `"`, 0},
+		"another program":     {names(strconv.Itoa(os.Getppid())), 0},
+		"pi itself":           {names(strconv.Itoa(os.Getpid())), 0},
 	} {
 		say(names(own)) // each list replaces the one before
 		say(tc.lines)
-		if got := w.RunsBackgroundJob(); got != tc.want {
-			t.Errorf("%s: %v", name, got)
+		if got := w.BackgroundJobs(); got != tc.want {
+			t.Errorf("%s: %d", name, got)
 		}
 	}
 
 	say(names(own))
 	w.handleRPCLine(`{"type":"extension_ui_request","id":"x","method":"setWidget","widgetKey":"other"}`)
-	if !w.RunsBackgroundJob() {
+	if w.BackgroundJobs() != 1 {
 		t.Error("another widget took the job away")
 	}
 	_ = job.Process.Kill()
 	_ = job.Wait()
-	if w.RunsBackgroundJob() {
+	if w.BackgroundJobs() != 0 {
 		t.Error("counts a job that has ended, although nobody said so")
 	}
 }

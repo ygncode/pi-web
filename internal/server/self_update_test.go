@@ -12,11 +12,13 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/updater"
+	"pi-web/internal/workers"
 )
 
 // selfUpdateBox is a pi-web whose updates are watched, with a stand-in for the app.
@@ -359,6 +361,51 @@ func TestSelfUpdateWaitsUntilNothingRuns(t *testing.T) {
 	eventually(t, "the update", func() bool { state, result := box.job(t); return state == updateDone && result == resultInstallFailed })
 	if box.installed() != 1 {
 		t.Errorf("%d installs", box.installed())
+	}
+}
+
+// jobSender has an idle session with background jobs.
+type jobSender struct {
+	*fakeSender
+	jobs *atomic.Int32
+}
+
+func (s jobSender) Snapshot() []workers.WorkerSnapshot {
+	return []workers.WorkerSnapshot{{SessionID: "idle.jsonl", State: workers.WorkerStateIdle, BackgroundJobs: int(s.jobs.Load())}}
+}
+
+func TestSelfUpdateWaitsForBackgroundJobsOnlyWhenAskedTo(t *testing.T) {
+	var jobs atomic.Int32
+	jobs.Store(2)
+	box := newSelfUpdateBox(t, func(d *Deps) { d.ChatSender = jobSender{&fakeSender{}, &jobs} })
+	if _, answer := box.ask(t, http.MethodGet, ""); answer["backgroundJobs"] != 2.0 {
+		t.Errorf("answer %v", answer)
+	}
+	// One that starts during the update counts too.
+	box.onInstall = func() {
+		if box.installed() == 1 {
+			jobs.Store(1)
+		}
+	}
+	box.ask(t, http.MethodPost, `{"when":"idle"}`)
+	time.Sleep(50 * time.Millisecond)
+	if state, _ := box.job(t); state != updateWaiting || box.installed() != 0 {
+		t.Fatalf("state %s after %d installs", state, box.installed())
+	}
+	jobs.Store(0)
+	eventually(t, "the first try", func() bool { return box.installed() == 1 && !box.machineUpdate.active() })
+	time.Sleep(50 * time.Millisecond)
+	if state, _ := box.job(t); state != updateWaiting || box.installed() != 1 {
+		t.Fatalf("state %s after %d installs", state, box.installed())
+	}
+	box.ask(t, http.MethodPost, `{"when":"now"}`)
+	eventually(t, "the update now", func() bool { state, _ := box.job(t); return state == updateDone })
+	if box.installed() != 2 {
+		t.Errorf("%d installs", box.installed())
+	}
+	jobs.Store(0)
+	if _, answer := box.ask(t, http.MethodGet, ""); answer["backgroundJobs"] != nil {
+		t.Errorf("without a job: %v", answer["backgroundJobs"])
 	}
 }
 

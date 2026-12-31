@@ -708,6 +708,9 @@ export default {
     'Imágenes que no se pudieron conservar: {count}. Adjúntalas de nuevo.',
 
   // ── Settings ──
+  'settings.notSaved': 'Esto no se ha guardado. Por ahora solo lo usa este navegador.',
+  'settings.tooManyChanges':
+    'Esto no se ha guardado: demasiados cambios hoy. Por ahora solo lo usa este navegador. Inténtalo de nuevo mañana.',
   'settings.title': 'Ajustes',
   'settings.appearance': 'Apariencia',
   'settings.theme': 'Tema',
@@ -1093,6 +1096,7 @@ export default {
   'version.sessionsUnknown':
     'No se pudo comprobar si hay sesiones en ejecución. Las que estén en ejecución se detendrán.',
   'version.terminalsEnded': 'Terminales abiertas que se cerrarán: {count}.',
+  'version.jobsMayEnd': 'Tareas en segundo plano que podrían finalizar: {count}.',
   'version.terminalsUnknown':
     'No se pudo comprobar si hay terminales abiertas. Las que estén abiertas se cerrarán.',
   'version.terminalOpened':
@@ -1316,8 +1320,19 @@ export default {
   'service.changesMore': 'Hay {count} más. Aparecerán cuando cierres algunos de estos.',
   'service.namesConfirm': 'Entendido',
   'service.namesFailed': 'No se ha guardado. Inténtalo de nuevo.',
-  'service.limitReached':
-    'Esta cuenta ha agotado su tiempo de actividad de este mes. Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.liveTimeNearTitle': 'Ya se ha usado la mayor parte del tiempo en vivo de este mes',
+  'service.liveTimeNear':
+    '{used} de {hours} horas. Después, las respuestas se muestran cuando están terminadas, no palabra por palabra. Las horas vuelven a empezar el {date}.',
+  'service.liveTimeOverTitle': 'Se ha agotado el tiempo en vivo de este mes',
+  'service.liveTimeOver':
+    'Ahora las respuestas se muestran cuando están terminadas, no palabra por palabra. Enviar, leer y detener siguen funcionando.',
+  'service.liveTimePausingTitle': 'Tus máquinas se pausarán aquí pronto',
+  'service.liveTimePausing':
+    'Se han usado {used} horas de tiempo en vivo. Al llegar a {pause} horas, este sitio web no podrá conectar con tus máquinas hasta el {date}. pi, las sesiones, las programaciones y el propio pi-web siguen funcionando en ellas.',
+  'service.liveTimePausedTitle': 'Tus máquinas están en pausa aquí hasta el {date}',
+  'service.liveTimePaused':
+    'Han usado mucho más tiempo en vivo que las {hours} horas al mes, así que este sitio web no puede conectar con ellas hasta entonces. pi, las sesiones, las programaciones y el propio pi-web siguen funcionando en ellas. Aún puedes iniciar sesión, cambiar los ajustes y eliminar una máquina.',
+  'service.liveTimeOk': 'Aceptar',
   'service.pagesFull':
     'Esta máquina está abierta en demasiadas pestañas o dispositivos. Esta página ha dejado de actualizarse; recárgala para usar la máquina aquí.',
   'service.updatesTitle': 'Este sitio web puede actualizar pi-web en tus ordenadores',
@@ -1338,6 +1353,7 @@ export default {
   'service.updateSessions': 'Respuestas en curso en: {names}',
   'service.unnamedSession': 'sesión sin nombre',
   'service.updateTerminals': 'Terminales abiertas: {count}',
+  'service.updateJobs': 'Tareas en segundo plano: {count}',
   'service.updateWaits':
     'Se actualizará cuando ya no se ejecute nada allí, en un plazo de 24 horas.',
   'service.updateCancelWait': 'No actualizar',
@@ -1426,6 +1442,7 @@ export default {
     'Los programas que pi inició en segundo plano también podrían cerrarse.',
   'machines.confirmSessions': 'Sesiones en ejecución que se detendrán en {name}: {count}.',
   'machines.confirmTerminals': 'Terminales abiertos que se cerrarán en {name}: {count}.',
+  'machines.confirmJobs': 'Tareas en segundo plano que podrían finalizar en {name}: {count}.',
   'machines.confirmNoService':
     'Ningún servicio ejecuta pi-web en {names}. La actualización se instala, pero tienes que reiniciar pi-web allí tú mismo.',
   'machines.confirmServiceUnknown':

@@ -303,8 +303,13 @@ func TestAbortCancelsACompactionStillWaitingForItsWorker(t *testing.T) {
 		t.Fatal(err)
 	}
 	close(spawn)
-	if outcome := <-done; outcome.State != CompactionCancelled {
-		t.Fatalf("outcome = %+v, want cancelled", outcome)
+	select {
+	case outcome := <-done:
+		if outcome.State != CompactionCancelled {
+			t.Fatalf("outcome = %+v, want cancelled", outcome)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the compaction runs although it was stopped")
 	}
 	if status := manager.Status("a.jsonl"); status.State != WorkerStateIdle {
 		t.Fatalf("status = %+v, want idle", status)
@@ -346,4 +351,26 @@ func TestCompactingWorkerIsNotReaped(t *testing.T) {
 	}
 	worker.release <- Compaction{State: CompactionDone}
 	<-done
+}
+
+func TestAbortCancelsACompactionBeforeItsTaskRuns(t *testing.T) {
+	worker := newCompactingWorker()
+	manager := NewManagerWithTTL(func(string, string) (ChatWorker, error) { return worker, nil }, 0)
+	run, err := manager.StartCompaction("a.jsonl", "/tmp/a.jsonl", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.Abort(context.Background(), "a.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan Compaction, 1)
+	go func() { done <- run(context.Background()) }()
+	select {
+	case outcome := <-done:
+		if outcome.State != CompactionCancelled {
+			t.Fatalf("outcome = %+v, want cancelled", outcome)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the compaction runs although it was stopped")
+	}
 }
