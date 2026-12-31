@@ -27,10 +27,10 @@ func startWith(t *testing.T, command string) (*Manager, *Terminal, int) {
 	t.Setenv("SHELL", "/bin/sh")
 	t.Setenv("HOME", t.TempDir())
 	m := NewManager(func() {})
-	m.SetOn(true)
+	m.SetOn(true, 0)
 	t.Cleanup(m.Close)
 	dir := t.TempDir()
-	term, err := m.start("", dir, 80, 24)
+	term, err := m.start(t.Context(), "", dir, 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}

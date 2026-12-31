@@ -80,6 +80,7 @@ stop_service() {
   local service
   for service in ${SERVICES[@]+"${SERVICES[@]}"}; do
     service_is_ours "$service" || continue
+    stopped=1
     if [[ "$(uname -s)" == "Linux" ]]; then
       systemctl --user stop "$service" 2>/dev/null || true
     else
@@ -89,6 +90,22 @@ stop_service() {
   # Only the program itself, not every command that mentions its path.
   pkill -f "^${BINARY}( |\$)" 2>/dev/null || true
   sleep 1
+  if [[ -n "${stopped:-}" ]]; then end_terminals "$(service_agent_dir)"; fi
+}
+
+# Terminals belong to a process of their own, so that they survive a restart of pi-web
+# (internal/app/keeper.go). Its command ends with agent dir $1. Not that of another pi-web.
+end_terminals() {
+  local pattern second
+  if used_by_another "$1"; then return 0; fi
+  pattern=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$1")\$"
+  pkill -u "$(id -u)" -f -- "$pattern" 2>/dev/null || return 0
+  info "Ended the open terminals of pi-web."
+  # Its programs have 2 seconds to end.
+  for second in {1..5}; do
+    pgrep -u "$(id -u)" -f -- "$pattern" >/dev/null 2>&1 || break
+    sleep 1
+  done
 }
 
 # ── Remove the website's key ───────────────────────────────────────

@@ -156,7 +156,7 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 			WatchedFiles:   watched,
 		},
 		Workers:   []workerMetrics{},
-		Terminals: s.openTerminals(),
+		Terminals: s.terminalsEndingWithPiWeb(),
 	}
 
 	snaps := s.workerSnapshots()

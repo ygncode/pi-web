@@ -60,6 +60,7 @@ func (l *line) mayUseTerminal(f frame) bool {
 		return false
 	}
 	l.owners.until(f.Who, until)
+	l.machine.NoteWebsiteSignIn(f.Who, until)
 	return true
 }
 

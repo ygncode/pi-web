@@ -618,9 +618,13 @@ func (m *untouchedMachine) AllowWebsiteTerminals(allowed bool) {
 		m.t.Error("allowed the website a terminal")
 	}
 }
-func (m *untouchedMachine) EndWebsiteTerminals(string, bool) {}
-func (m *untouchedMachine) EndWebsiteUpdateWait()            {}
-func (m *untouchedMachine) WebsiteTerminalOwners() []string  { return nil }
+func (m *untouchedMachine) EndWebsiteTerminals(string, bool)    {}
+func (m *untouchedMachine) WebsiteConnects(string)              {}
+func (m *untouchedMachine) ConfirmWebsite([]string, bool)       {}
+func (m *untouchedMachine) WebsiteAnswered()                    {}
+func (m *untouchedMachine) NoteWebsiteSignIn(string, time.Time) {}
+func (m *untouchedMachine) EndWebsiteUpdateWait()               {}
+func (m *untouchedMachine) WebsiteTerminalOwners() []string     { return nil }
 func (m *untouchedMachine) ServeWebsiteTerminal(context.Context, string, url.Values, terminal.Conn) error {
 	m.t.Error("served a terminal")
 	return nil

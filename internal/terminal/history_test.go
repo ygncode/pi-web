@@ -141,12 +141,12 @@ func TestEnvironmentHasNoToken(t *testing.T) {
 
 func TestManagerStartsNothingWhileOff(t *testing.T) {
 	m := NewManager(func() {})
-	if _, err := m.Start("", t.TempDir(), 80, 24); err != ErrOff {
+	if _, err := m.Start(t.Context(), "", t.TempDir(), 80, 24); err != ErrOff {
 		t.Fatal(err)
 	}
 	m.Close()
-	m.SetOn(true) // A request that arrives during shutdown.
-	if _, err := m.Start("", t.TempDir(), 80, 24); err != ErrOff {
+	m.SetOn(true, 0) // A request that arrives during shutdown.
+	if _, err := m.Start(t.Context(), "", t.TempDir(), 80, 24); err != ErrOff {
 		t.Fatal(err)
 	}
 }
