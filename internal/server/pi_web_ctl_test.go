@@ -134,9 +134,12 @@ func TestQueuedMessageKeepsItsSenderAfterARestart(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		t.Cleanup(s.Shutdown) // also when newPiWebCtl skips
 		mux := http.NewServeMux()
 		s.Register(mux)
-		return s, httptest.NewServer(mux)
+		srv := httptest.NewServer(mux)
+		t.Cleanup(srv.Close)
+		return s, srv
 	}
 
 	before, srv := start(&fakeSender{}, true)
@@ -146,10 +149,8 @@ func TestQueuedMessageKeepsItsSenderAfterARestart(t *testing.T) {
 	before.Shutdown()
 
 	sender := &fakeSender{}
-	after, srv := start(sender, false)
+	after, _ := start(sender, false)
 	after.StartBackgroundJobs()
-	defer after.Shutdown()
-	defer srv.Close()
 	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(50 * time.Millisecond) {
 		sender.mu.Lock()
 		message := sender.chat.Message
