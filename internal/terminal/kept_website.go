@@ -13,8 +13,6 @@ import (
 
 // keptForWebsite is guarded by Manager.mu.
 type keptForWebsite struct {
-	// offRevision comes from the settings database and survives pi-web's restart.
-	offRevision int64
 	// enrollment is the connection of this computer now, "" without one.
 	enrollment string
 	// isDecided: it is known whether there is one. Before that nothing ends.

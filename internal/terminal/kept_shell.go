@@ -94,9 +94,11 @@ func (c *KeeperClient) stay() (gone <-chan struct{}, leave func(), err error) {
 	return ended, func() { conn.Close() }, nil
 }
 
-// startWebsite is start for a shell of the website. A keeper from before those would never
-// end it, so that one is not asked.
-func (c *KeeperClient) startWebsite(kept Kept, env []string) (*keptShell, error) {
+// startSupported checks that an older keeper can honor this shell's metadata.
+func (c *KeeperClient) startSupported(kept Kept, env []string) (*keptShell, error) {
+	if kept.Kind == keptOwn && kept.LocalOffRevision == 0 {
+		return c.start(kept, env)
+	}
 	ask := func() (keeperAnswer, error) {
 		conn, answer, err := c.ask(keeperRequest{Op: "list"})
 		if err == nil {
@@ -114,8 +116,11 @@ func (c *KeeperClient) startWebsite(kept Kept, env []string) (*keptShell, error)
 	if err != nil {
 		return nil, err
 	}
-	if !answer.Website {
+	if kept.Kind == keptWebsite && !answer.Website {
 		return nil, errors.New("the keeper that runs is from before terminals of the website")
+	}
+	if kept.Kind == keptOwn && !answer.LocalOffRevision {
+		return nil, errors.New("the keeper that runs does not know the local terminal revision")
 	}
 	return c.start(kept, env)
 }

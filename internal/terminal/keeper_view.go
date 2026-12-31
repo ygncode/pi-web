@@ -119,9 +119,7 @@ func (v *keeperView) compare() (isThere bool, err error) {
 		_, isStarting := m.starting[each.ID]
 		isShown := m.terminals[each.ID] != nil || isStarting
 		switch {
-		case !m.on || v.ended[each.ID]:
-			ending = append(ending, each)
-		case each.Kind == keptWebsite && (each.Website == nil || each.Website.OffRevision != m.kept.offRevision):
+		case !m.on || v.ended[each.ID] || each.offRevision() != m.offRevision:
 			ending = append(ending, each)
 		case each.Kind == keptOwn && !isShown:
 			taking = append(taking, each)
@@ -175,7 +173,7 @@ func (v *keeperView) take(kept Kept, isAllowed func() bool) error {
 	// Before a page connects: it answers what programs ask, but not in old output.
 	t.history.write(backlog)
 	m.mu.Lock()
-	isWanted := isAllowed() && !m.closed && !v.ended[kept.ID] && m.terminals[kept.ID] == nil
+	isWanted := isAllowed() && !m.closed && kept.offRevision() == m.offRevision && !v.ended[kept.ID] && m.terminals[kept.ID] == nil
 	if isWanted {
 		m.runLocked(t)
 	}

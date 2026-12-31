@@ -361,6 +361,82 @@ func TestAShellOfTheWebsiteEndsWhenItIsTurnedOffMeanwhile(t *testing.T) {
 	}
 }
 
+func TestWebsiteTerminalOffSurvivesReenableAndRestart(t *testing.T) {
+	for _, during := range []bool{false, true} {
+		name := "while pi-web is stopped"
+		if during {
+			name = "while the keeper is unreachable"
+		}
+		t.Run(name, func(t *testing.T) {
+			c, w, shell := before(t)
+			<-w.auth
+			acceptHello := func() (*lineEnd, frame) {
+				line, hello := w.acceptHello()
+				<-w.auth
+				return line, hello
+			}
+			set := func(on bool) {
+				t.Helper()
+				if err := allowTerminal(c.path, on); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if !during {
+				set(false)
+				set(true)
+			} else {
+				p := c.startPiWeb()
+				line, _ := acceptHello()
+				line.ready([]string{"one"})
+				waitFor(t, "the shell to return", func() bool { return len(p.List("one")) == 1 })
+
+				socket := c.keeper.Socket
+				if err := os.Rename(socket, socket+"-away"); err != nil {
+					t.Fatal(err)
+				}
+				defer os.Remove(socket + "-away")
+				set(false)
+				line, hello := acceptHello()
+				if hello.Terminal == nil || *hello.Terminal {
+					t.Fatal("the website's terminal was not turned off")
+				}
+				line.ready([]string{})
+				set(true)
+				line, _ = acceptHello()
+				line.ready([]string{})
+				p.stop()
+				if err := os.Rename(socket+"-away", socket); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if !shell.runs() {
+				t.Fatal("the keeper learned of the off before the restart")
+			}
+			p := c.startPiWeb()
+			line, hello := acceptHello()
+			if len(hello.Terminals) != 0 {
+				t.Errorf("hello names a revoked browser: %v", hello.Terminals)
+			}
+			line.ready([]string{"one"})
+			if list := line.list(50, "one"); list != "[]" {
+				t.Errorf("restored a shell ended by the website switch: %s", list)
+			}
+			waitFor(t, "end in the keeper", shell.hasEnded)
+
+			newShell := c.open(p, line, "one")
+			set(true) // Idempotent: no off in between.
+			p.stop()
+			p = c.startPiWeb()
+			line, _ = acceptHello()
+			line.ready([]string{"one"})
+			if list := line.list(51, "one"); !strings.Contains(list, newShell.id) {
+				t.Errorf("did not restore the shell from after re-enabling: %s", list)
+			}
+		})
+	}
+}
+
 func TestNobodySeesAShellWhileTheWebsiteIsSilent(t *testing.T) {
 	c, _, shell := before(t)
 	p := c.startPiWeb()

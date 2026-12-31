@@ -125,7 +125,7 @@ func (c *Client) Run(ctx context.Context) {
 	defer grace.Stop()
 	last, isStart := "", true
 	for ctx.Err() == nil {
-		stamp, terminalAllowed := readStamp(c.configPath)
+		stamp, terminalAllowed, terminalRevision := readStamp(c.configPath)
 		if stamp != last || isStart {
 			// Turned off, disconnected, or another website or account, also while
 			// there was no line: the shells of before must not go over to it. At the
@@ -146,7 +146,11 @@ func (c *Client) Run(ctx context.Context) {
 			c.waitForConfig(ctx, stamp, 0)
 			continue
 		}
-		c.machine.WebsiteConnects(config.Enrollment())
+		shellEnrollment := config.Enrollment()
+		if terminalRevision != "" {
+			shellEnrollment += ":" + terminalRevision
+		}
+		c.machine.WebsiteConnects(shellEnrollment)
 		started := time.Now()
 		result := c.connectOnce(ctx, config, stamp, terminalAllowed)
 		if ctx.Err() != nil {

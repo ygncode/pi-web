@@ -195,8 +195,11 @@ either of them.
 
 **The choice is a file of its own,** `remote-terminal-off` beside `remote.json`. It exists while
 the terminal is off, and holds after a restart, an update, a disconnect and connecting again.
-When it cannot be told whether it is there, the terminal is off. The running pi-web notices it
-as it notices a new key, and connects again.
+When it cannot be told whether it is there, the terminal is off. Turning it on moves the
+marker to `remote-terminal-revision` instead of deleting it. The keeper uses its revision
+along with the enrollment, so a shell revoked by off cannot return, even if both commands
+ran while pi-web was down. The running pi-web notices a change as it notices a new key,
+and connects again.
 
 **Off prevents accidents. It is no protection from somebody who has the account or controls
 the website:** chat runs commands as the same user, and one of them can turn it on again. Who

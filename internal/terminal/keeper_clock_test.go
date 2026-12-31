@@ -40,7 +40,7 @@ func startKeeperAt(t *testing.T) (*KeeperClient, *fakeClock) {
 
 func startForWebsite(t *testing.T, keeper *KeeperClient, id string, left KeptLeft) *keptShell {
 	t.Helper()
-	sh, err := keeper.startWebsite(Kept{Info: Info{ID: id, Dir: t.TempDir()}, Kind: keptWebsite,
+	sh, err := keeper.startSupported(Kept{Info: Info{ID: id, Dir: t.TempDir()}, Kind: keptWebsite,
 		Website: &KeptWebsite{Enrollment: "here", Owner: "one", KeptLeft: left}}, os.Environ())
 	if err != nil {
 		t.Fatal(err)
@@ -232,14 +232,23 @@ func TestAKeeperRefusesAShellOfNobodyKnowsWhom(t *testing.T) {
 func TestAnOlderKeeperGetsNoShellOfTheWebsite(t *testing.T) {
 	keeper, _ := startKeeper(t, nil)
 	older := &KeeperClient{Socket: startOlderKeeper(t, keeper.Socket), Launch: keeper.Launch}
-	_, err := older.startWebsite(Kept{Info: Info{ID: "x", Dir: t.TempDir()}, Kind: keptWebsite,
+	_, err := older.startSupported(Kept{Info: Info{ID: "x", Dir: t.TempDir()}, Kind: keptWebsite,
 		Website: &KeptWebsite{Enrollment: "here", Owner: "one", KeptLeft: KeptLeft{LineLeft: time.Minute, SignInLeft: time.Minute}}}, os.Environ())
 	if err == nil || !strings.Contains(err.Error(), "from before") || !holds(t, keeper, 0)() {
 		t.Errorf("err = %v", err)
 	}
 }
 
-// startOlderKeeper answers as one that does not know the word "Website".
+func TestAnOlderKeeperGetsNoLocalShellAfterOff(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	older := &KeeperClient{Socket: startOlderKeeper(t, keeper.Socket), Launch: keeper.Launch}
+	_, err := older.startSupported(Kept{Info: Info{ID: "x", Dir: t.TempDir()}, Kind: keptOwn, LocalOffRevision: 1}, os.Environ())
+	if err == nil || !strings.Contains(err.Error(), "does not know the local terminal revision") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+// startOlderKeeper answers without either of the terminal capabilities.
 func startOlderKeeper(t *testing.T, socket string) string {
 	t.Helper()
 	listener, err := net.Listen("unix", socket+"o")

@@ -84,6 +84,8 @@ type Manager struct {
 	// they are children of pi-web.
 	keeper *keeperView
 
+	// offRevision comes from the settings database and survives pi-web's restart.
+	offRevision int64
 	// website: the piremotecontrol website may use terminals here.
 	website bool
 	// signedOut are owners that may start nothing any more. A request of theirs
@@ -100,11 +102,11 @@ func NewManager(onChange func()) *Manager {
 // SetOn applies the terminal setting and the persisted revision of its last off.
 func (m *Manager) SetOn(on bool, offRevision int64) {
 	m.mu.Lock()
-	if !m.closed && offRevision < m.kept.offRevision {
+	if !m.closed && offRevision < m.offRevision {
 		m.mu.Unlock()
 		return // Overtaken by a newer settings read.
 	}
-	revoked := m.isDecided && offRevision > m.kept.offRevision
+	revoked := m.isDecided && offRevision > m.offRevision
 	isNew := !m.isDecided || m.on != (on && !m.closed) || revoked
 	m.on, m.isDecided = on && !m.closed, true
 	keeper := m.keeper
@@ -113,9 +115,9 @@ func (m *Manager) SetOn(on bool, offRevision int64) {
 		// Kept shells go on when only pi-web ends.
 		ending = m.takeLocked(func(t *Terminal) bool { return !t.isKept() })
 	} else {
-		m.kept.offRevision = offRevision
+		m.offRevision = offRevision
 		if !on || revoked {
-			ending = m.takeLocked(func(t *Terminal) bool { return !on || t.Owner != "" })
+			ending = m.takeLocked(func(*Terminal) bool { return true })
 			m.noneReturnsLocked()
 		}
 	}
@@ -304,7 +306,7 @@ func (m *Manager) start(ctx context.Context, owner, dir string, cols, rows int) 
 	var ending []*Terminal
 	// Turned off meanwhile, or the website's line that asked has ended: whoever has the
 	// next one could be somebody else, and the website was not asked about this browser.
-	if !m.onForLocked(owner) || owner != "" && (ctx.Err() != nil || offRevision != m.kept.offRevision) {
+	if !m.onForLocked(owner) || offRevision != m.offRevision || owner != "" && ctx.Err() != nil {
 		ending = m.takeLocked(func(other *Terminal) bool { return other == t })
 	}
 	m.mu.Unlock()
@@ -353,7 +355,7 @@ func (m *Manager) reserve(owner, dir string) (Info, int64, error) {
 	}
 	info := Info{ID: rand.Text(), Number: number, Dir: dir, Started: time.Now(), Owner: owner}
 	m.starting[info.ID] = info
-	return info, m.kept.offRevision, nil
+	return info, m.offRevision, nil
 }
 
 func (m *Manager) startShell(info Info, cols, rows int, offRevision int64) (shell, error) {
@@ -363,11 +365,11 @@ func (m *Manager) startShell(info Info, cols, rows int, offRevision int64) (shel
 	m.mu.Unlock()
 	website, isKept := m.websiteToKeep(info.Owner, offRevision)
 	if keeper != nil && isKept {
-		kept, start := Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows}, keeper.client.start
+		kept := Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows, LocalOffRevision: offRevision}
 		if website != nil {
-			kept.Kind, kept.Website, start = keptWebsite, website, keeper.client.startWebsite
+			kept.Kind, kept.Website, kept.LocalOffRevision = keptWebsite, website, 0
 		}
-		sh, err := start(kept, env)
+		sh, err := keeper.client.startSupported(kept, env)
 		keeper.look()
 		if err == nil {
 			return sh, nil

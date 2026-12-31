@@ -74,6 +74,15 @@ type Kept struct {
 	Kind       string
 	Cols, Rows int
 	Website    *KeptWebsite `json:",omitempty"`
+	// LocalOffRevision is for shells of this computer's own pages.
+	LocalOffRevision int64 `json:",omitempty"`
+}
+
+func (k Kept) offRevision() int64 {
+	if k.Website != nil {
+		return k.Website.OffRevision
+	}
+	return k.LocalOffRevision
 }
 
 // KeptWebsite says for whom a shell of the website is. Info.Owner does not travel.
@@ -97,6 +106,8 @@ type keeperAnswer struct {
 	// Website: this keeper ends the shells of the website in time. One from before that
 	// does not know the word.
 	Website bool
+	// LocalOffRevision: this keeper preserves the revision of shells opened locally.
+	LocalOffRevision bool
 	// Backlog is how many bytes of output come first that are not new.
 	Backlog int
 }
@@ -293,7 +304,7 @@ func (k *Keeper) serve(conn net.Conn) {
 	}
 	switch request.Op {
 	case "list":
-		_ = answer(keeperAnswer{Kept: k.list(), Website: true}, nil)
+		_ = answer(keeperAnswer{Kept: k.list(), Website: true, LocalOffRevision: true}, nil)
 	case "stay":
 		defer k.hasPiWeb()()
 		if answer(keeperAnswer{}, nil) == nil {

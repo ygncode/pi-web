@@ -13,7 +13,7 @@ import (
 	"pi-web/internal/terminal"
 )
 
-func TestWebsiteTerminalOffSurvivesRestartBeforeKeeperReconciliation(t *testing.T) {
+func TestTerminalOffSurvivesRestartBeforeKeeperReconciliation(t *testing.T) {
 	t.Setenv("SHELL", "/bin/sh")
 	for _, toggledOff := range []bool{false, true} {
 		name := "normal restart"
@@ -63,7 +63,11 @@ func TestWebsiteTerminalOffSurvivesRestartBeforeKeeperReconciliation(t *testing.
 			before.ConfirmWebsite(nil, true)
 			before.AllowWebsite(true)
 			before.NoteWebsiteSignIn("one", time.Now().Add(time.Hour))
-			shell, err := before.Start(t.Context(), "one", t.TempDir(), 80, 24)
+			websiteShell, err := before.Start(t.Context(), "one", t.TempDir(), 80, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			localShell, err := before.Start(t.Context(), "", t.TempDir(), 80, 24)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -83,12 +87,13 @@ func TestWebsiteTerminalOffSurvivesRestartBeforeKeeperReconciliation(t *testing.
 			after.ConfirmWebsite([]string{"one"}, true)
 			after.AllowWebsite(true)
 			list := after.List("one")
+			localList := after.List("")
 			if toggledOff {
-				if len(list) != 0 {
-					t.Fatalf("restored a terminal ended by off: %v", list)
+				if len(localList) != 0 || len(list) != 0 {
+					t.Fatalf("restored a terminal ended by off: local %v, website %v", localList, list)
 				}
-			} else if len(list) != 1 || list[0].ID != shell.ID {
-				t.Fatalf("did not restore the untouched terminal: %v", list)
+			} else if len(list) != 1 || list[0].ID != websiteShell.ID || len(localList) != 2 || localList[1].ID != localShell.ID {
+				t.Fatalf("did not restore the untouched terminals: local %v, website %v", localList, list)
 			}
 		})
 	}
