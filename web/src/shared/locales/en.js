@@ -443,7 +443,8 @@ export default {
   'projectFiles.actionUnsupported': 'This filesystem does not support the action safely.',
   'projectFiles.actionsOff': 'Editing in Files is off on this machine.',
   'projectFiles.actionUnconfirmed':
-    'No clear answer came back, so it is not known whether that was done. The list shows what is there now.',
+    'No clear answer came back, so it is not known whether that was done.',
+  'projectFiles.actionUnconfirmedList': 'The list shows what is there now.',
   'projectFiles.finishEntryDraft':
     'Save or discard your drafts here before renaming or deleting this item.',
   'projectFiles.action-create-file': 'Created {path}',
@@ -1101,6 +1102,58 @@ export default {
   'greeting.newYear.message': 'Wishing you a year of good work and good rest.',
   'greeting.dismissHint': 'Press any key or tap to continue',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'Sign in',
+  'signIn.token.lead': 'To see the token, type {command} in pi on the computer that runs pi-web.',
+  'signIn.token.label': 'Access token',
+  'signIn.token.wrong': 'Invalid access token.',
+  'signIn.token.submit': 'Continue',
+  'signIn.email.title': 'Sign in',
+  'signIn.email.lead':
+    'Use pi on your computers from any browser. Sign in with an email code, no password needed.',
+  'signIn.email.label': 'Email',
+  'signIn.email.send': 'Send code',
+  'signIn.email.sending': 'Sending…',
+  'signIn.email.newHere': 'New here? These steps also create your account.',
+  'signIn.email.note':
+    'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
+  'signIn.email.privacy': 'Privacy details',
+  'signIn.email.failed': 'That did not work. Try again.',
+  'signIn.email.offline': 'Could not connect. Try again.',
+  'signIn.email.error.invalid_email': 'Enter a valid email address.',
+  'signIn.email.error.too_many': 'Too many tries. Wait a minute.',
+  'signIn.code.title': 'Check your email',
+  'signIn.code.lead': 'If a code can be sent, it will go to {email}.',
+  'signIn.code.label': 'Code from the email',
+  'signIn.code.hint': 'Use it in this browser within 10 minutes.',
+  'signIn.code.submit': 'Sign in',
+  'signIn.code.checking': 'Signing in…',
+  'signIn.code.resend': 'Send code again',
+  'signIn.code.resent': 'If a new code can be sent, it will arrive shortly.',
+  'signIn.code.otherAddress': 'Use another address',
+  'signIn.code.error.wrong_code': 'That code is not right, or it expired. Ask for a new one.',
+  'signIn.code.error.too_many': 'Too many tries. Wait a minute.',
+  'signIn.code.error.blocked': 'This account cannot sign in.',
+  'signIn.code.error.sign_up_closed': 'Sign-up is not open yet.',
+  'signIn.code.error.too_many_accounts':
+    'Too many new accounts from this network today. Try again tomorrow.',
+  'signIn.code.error.sign_up_failed': 'This sign-up could not be finished. Try again later.',
+  'signIn.second.title': 'One more code',
+  'signIn.second.lead':
+    'Your account has two-step sign-in. Enter the 6 digits your authenticator app shows now.',
+  'signIn.second.label': 'Code from the app, or a recovery code',
+  'signIn.second.hint': 'No phone at hand? Each recovery code works once.',
+  'signIn.second.submit': 'Sign in',
+  'signIn.second.restart': 'Start again',
+  'signIn.second.error.wrong_code':
+    'That code is not right, or it was used already. If it keeps failing, set your phone’s time to automatic.',
+  'signIn.second.error.used_code': 'That code was used already. Wait for the next one.',
+  'signIn.second.error.second_expired': 'This sign-in expired. Start again with a new email code.',
+  'signIn.second.error.app_limit':
+    'Too many wrong app codes today. Use a recovery code, or try again tomorrow.',
+  'signIn.second.error.app_unavailable':
+    'App codes cannot be checked at the moment. Use a recovery code.',
+
   // ── Workspace ──
   'workspace.title': 'Workspace',
   'workspace.name': 'Name',
@@ -1196,6 +1249,31 @@ export default {
   'service.namesTitle': 'Your connected computers can see each other’s names',
   'service.names':
     'So that pi can answer “which machines do I have?”, each connected computer may ask this website for the names of your computers and whether they are online. It gets nothing else about them and cannot use them. Before you confirm this, no names are given out. If you do not want it for a computer, remove that computer first.',
+  'service.namesAndDisplayTitle': 'What pi on your connected computers can do here',
+  'service.displayTitle': 'pi on your connected computers can change how this website looks',
+  'service.display':
+    'So that you can ask pi for “use the dark theme”, pi on each connected computer may read and change your theme, language and fonts here and what the chat shows, and make themes of its own. It cannot see or change themes and fonts you added yourself. Each change is shown here, with Undo. Before you confirm this, nothing can be read or changed.',
+  'service.displayOff':
+    'This is on for every computer. You can turn it off for each one, also before you confirm: {place}.',
+  'service.displayAllowed': 'pi on {name} may change how this website looks',
+  'service.displayAllowedHint':
+    'Theme, language, fonts and what the chat shows. A computer that you remove and add again starts with this on.',
+  'service.displayAdd':
+    'pi there may also change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in this list afterwards.',
+  'service.changesTitle': 'pi changed how this website looks',
+  'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
+  'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',
+  'service.changeThemeChanged': 'pi on {machines} changed the colors of its theme “{theme}”.',
+  'service.changeThemeRemoved': 'pi on {machines} removed its theme “{theme}”.',
+  'service.changeDefault': 'the default',
+  'service.changeOn': 'on',
+  'service.changeOff': 'off',
+  'service.changeUndo': 'Undo',
+  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeNoUndo': 'This cannot be undone now.',
+  'service.changeFailed': 'That did not work. Look at the list and try again.',
+  'service.changesShowAll': 'Show all ({count})',
+  'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
   'service.limitReached':

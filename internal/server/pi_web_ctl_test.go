@@ -73,6 +73,16 @@ func (c piWebCtl) json(args ...string) map[string]any {
 	return payload
 }
 
+// fails returns what the command prints when it is refused.
+func (c piWebCtl) fails(args ...string) string {
+	c.t.Helper()
+	out, err := c.run(args...)
+	if err == nil {
+		c.t.Errorf("pi-web-ctl %s was not refused: %s", strings.Join(args, " "), out)
+	}
+	return out
+}
+
 // newPiWebCtl returns the CLI set up for the pi-web at serverURL, running inside
 // the session at sessionFile.
 func newPiWebCtl(t *testing.T, agentDir, serverURL, token, workDir, sessionFile string) piWebCtl {

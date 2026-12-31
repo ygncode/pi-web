@@ -97,6 +97,8 @@ type Item struct {
 	// Images is filled only when an item is taken off the queue (PopHead /
 	// Take); listings carry just ImageCount so image data never rides along.
 	Images []chat.Image `json:"-"`
+	// Source is chat.Request.Source, filled in like Images.
+	Source string `json:"-"`
 }
 
 // Snapshot is the full state returned to the browser: the ordered items plus
@@ -197,7 +199,7 @@ func (s *Store) isPaused(sessionID string) (bool, error) {
 // are attached (the same rule as chat.ParseRequest). Images are stored in
 // order; ErrQueuedImagesTooLarge is returned when they would push the
 // session's queued image data past MaxQueuedImageBytes.
-func (s *Store) Add(sessionID, message, displayText string, images []chat.Image) (Item, error) {
+func (s *Store) Add(sessionID, message, displayText string, images []chat.Image, source string) (Item, error) {
 	if sessionID == "" {
 		return Item{}, errors.New("sessionID is required")
 	}
@@ -224,7 +226,7 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 			return Item{}, ErrQueuedImagesTooLarge
 		}
 	}
-	item, err := s.insert(tx, sessionID, message, displayText, images)
+	item, err := s.insert(tx, sessionID, message, displayText, images, source)
 	if err != nil {
 		return Item{}, err
 	}
@@ -234,7 +236,7 @@ func (s *Store) Add(sessionID, message, displayText string, images []chat.Image)
 	return item, nil
 }
 
-func (s *Store) insert(tx *sql.Tx, sessionID, message, displayText string, images []chat.Image) (Item, error) {
+func (s *Store) insert(tx *sql.Tx, sessionID, message, displayText string, images []chat.Image, source string) (Item, error) {
 	if displayText == "" {
 		displayText = message
 	}
@@ -276,6 +278,11 @@ func (s *Store) insert(tx *sql.Tx, sessionID, message, displayText string, image
 			sessionID, next, idx, img.MimeType, img.Data,
 		); err != nil {
 			return Item{}, fmt.Errorf("insert image: %w", err)
+		}
+	}
+	if source != "" {
+		if err := insertSource(tx, sessionID, next, source); err != nil {
+			return Item{}, err
 		}
 	}
 	return Item{
@@ -336,6 +343,21 @@ func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 		sessionID, position,
 	); err != nil {
 		return fmt.Errorf("delete sent mark: %w", err)
+	}
+	if _, err := tx.Exec(
+		`DELETE FROM chat_queue_source WHERE session_id = ? AND position = ?`,
+		sessionID, position,
+	); err != nil {
+		return fmt.Errorf("delete source: %w", err)
+	}
+	return nil
+}
+
+func insertSource(tx *sql.Tx, sessionID string, position int64, source string) error {
+	if _, err := tx.Exec(
+		`INSERT INTO chat_queue_source (session_id, position, source) VALUES (?, ?, ?)`, sessionID, position, source,
+	); err != nil {
+		return fmt.Errorf("insert source: %w", err)
 	}
 	return nil
 }
@@ -407,6 +429,10 @@ func (s *Store) read(sessionID, selectItem string, finish func(*sql.Tx, Item) er
 		return Item{}, false, fmt.Errorf("close images: %w", err)
 	}
 	item.ImageCount = len(item.Images)
+	err = tx.QueryRow(`SELECT source FROM chat_queue_source WHERE session_id = ? AND position = ?`, sessionID, item.Position).Scan(&item.Source)
+	if err != nil && err != sql.ErrNoRows {
+		return Item{}, false, fmt.Errorf("query source: %w", err)
+	}
 	if err := finish(tx, item); err != nil {
 		return Item{}, false, err
 	}
@@ -442,6 +468,11 @@ func (s *Store) Restore(item Item) error {
 			item.SessionID, item.Position, idx, img.MimeType, img.Data,
 		); err != nil {
 			return fmt.Errorf("restore image: %w", err)
+		}
+	}
+	if item.Source != "" {
+		if err := insertSource(tx, item.SessionID, item.Position, item.Source); err != nil {
+			return err
 		}
 	}
 	return tx.Commit()
@@ -484,7 +515,7 @@ func (s *Store) hold(sessionID string, requests []chat.Request, unsure bool) ([]
 		item := Item{SessionID: sessionID, Position: request.CopyID, Message: request.Message, DisplayText: request.Message, ImageCount: len(request.Images)}
 		wasCopy, err := stopSent(tx, sessionID, request.CopyID, unsure)
 		if err == nil && !wasCopy {
-			if item, err = s.insert(tx, sessionID, request.Message, request.Message, request.Images); err == nil {
+			if item, err = s.insert(tx, sessionID, request.Message, request.Message, request.Images, request.Source); err == nil {
 				err = markStopped(tx, sessionID, item.Position, unsure)
 			}
 		}
@@ -571,6 +602,9 @@ func (s *Store) Clear(sessionID string) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_sent WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear sent marks: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM chat_queue_source WHERE session_id = ?`, sessionID); err != nil {
+		return fmt.Errorf("delete sources: %w", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM chat_queue_state WHERE session_id = ?`, sessionID); err != nil {
 		return fmt.Errorf("clear state: %w", err)

@@ -1,5 +1,5 @@
 // export-web writes what the piremotecontrol website serves of pi-web: the
-// built frontend, the shell with placeholders, the static files of the pages,
+// built frontend, the shell and the sign-in page with placeholders, the static files of the pages,
 // and contract.json with the proxy's rules. Run it after `make build`:
 //
 //	go run ./cmd/export-web OUT_DIR
@@ -73,6 +73,20 @@ func export(out string) error {
 			return err
 		}
 	}
+	texts, err := fs.ReadFile(dist, frontend.SignInTexts)
+	if err != nil {
+		return err
+	}
+	if err := ui.SetSignInTexts(texts); err != nil {
+		return err
+	}
+	var signIn bytes.Buffer
+	if err := ui.RenderServiceSignIn(&signIn); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(out, "signin.html"), signIn.Bytes(), 0o644); err != nil {
+		return err
+	}
 	var shell bytes.Buffer
 	if err := ui.RenderServiceShell(&shell); err != nil {
 		return err
@@ -89,7 +103,8 @@ func export(out string) error {
 		ArtifactPolicy   string            `json:"artifactPolicy"`
 		HubSettings      map[string]string `json:"hubSettings"`
 		FontKeywords     map[string]string `json:"fontKeywords"`
-	}{Contract: machines.ProxyContract(), BuiltinThemes: slices.Clone(ui.BuiltinThemes), ThemeBackgrounds: map[string]string{}}
+		ThemeTokens      []string          `json:"themeTokens"`
+	}{Contract: machines.ProxyContract(), BuiltinThemes: slices.Clone(ui.BuiltinThemes), ThemeBackgrounds: map[string]string{}, ThemeTokens: slices.Clone(ui.ThemeTokens)}
 	contract.ArtifactPreview, contract.ArtifactPolicy = server.ArtifactPreview()
 	contract.HubSettings = server.HubSettingDefaults()
 	// The stacks of the named fonts; a raw family name is checked by the website

@@ -78,7 +78,7 @@ func (b *selfUpdateBox) ask(t *testing.T, method, body string) (int, map[string]
 	t.Helper()
 	r := httptest.NewRequest(method, "/api/self-update", strings.NewReader(body))
 	w := httptest.NewRecorder()
-	b.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context())))
+	b.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 	var answer map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
 		t.Fatalf("%s: %d %q", method, w.Code, w.Body)
@@ -122,7 +122,7 @@ func TestSelfUpdateTakesNoVersionAddressOrCommand(t *testing.T) {
 	}
 	r := httptest.NewRequest(http.MethodPost, "/api/self-update?version=1", strings.NewReader(`{"when":"now"}`))
 	w := httptest.NewRecorder()
-	box.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context())))
+	box.mux.ServeHTTP(w, r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("with a query: %d", w.Code)
 	}
@@ -432,7 +432,7 @@ func TestWaitsAskedForAtOnceCanAllBeEnded(t *testing.T) {
 		for range 6 {
 			all.Go(func() {
 				r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"idle"}`))
-				box.mux.ServeHTTP(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context())))
+				box.mux.ServeHTTP(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context(), "website:test")))
 			})
 		}
 		all.Wait()
@@ -451,7 +451,7 @@ func TestARequestOfALineThatIsGoneStartsNothing(t *testing.T) {
 	for _, when := range []string{whenNow, whenFinished} {
 		box := newSelfUpdateBox(t, nil)
 		box.ask(t, http.MethodGet, "")
-		line, disconnect := context.WithCancel(auth.WithRemoteLine(t.Context()))
+		line, disconnect := context.WithCancel(auth.WithRemoteLine(t.Context(), "website:test"))
 		disconnect()
 		box.EndWebsiteUpdateWait()
 		r := httptest.NewRequest(http.MethodPost, "/api/self-update", strings.NewReader(`{"when":"`+when+`"}`))

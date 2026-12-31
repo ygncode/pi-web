@@ -109,6 +109,7 @@ type Server struct {
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	copiesMu              sync.Mutex // see settleCopiesOf
+	stoppedSends          stoppedSends
 	owner                 *ownerlock.Owner
 	push                  *PushManager
 	runEnds               *runEnds
@@ -396,6 +397,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
 		{"chat_queue_unsure table", chatqueue.UnsureTableDDL},
 		{"chat_queue_sent table", chatqueue.SentTableDDL},
+		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -529,7 +531,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
 	mux.HandleFunc("/api/default-model", s.getPostHandler(s.handleGetDefaultModel, s.handleSaveDefaultModel))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
+	mux.HandleFunc("/api/ui", s.auth.Wrap(s.handleChosenUI))
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
+	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
+	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

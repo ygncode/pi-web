@@ -168,7 +168,7 @@ func TestOnlyTheOwnerOrItsSuccessorSettlesCopies(t *testing.T) {
 	if _, err := first.addCopy(id, resolved.Path, chat.Request{Message: "waits in pi"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := first.chatQueue.Add(id, "queued", "", nil); err != nil {
+	if _, err := first.chatQueue.Add(id, "queued", "", nil, ""); err != nil {
 		t.Fatal(err)
 	}
 

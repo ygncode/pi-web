@@ -89,6 +89,23 @@ describe('createAppEvents', () => {
       win.document.fire('visibilitychange');
     };
 
+    it('loads again when the website says that the account changed', async () => {
+      win.document.documentElement = { dataset: { theme: 'sea' } };
+      const onThemes = vi.fn();
+      const onSettings = vi.fn();
+      listen('themes', onThemes);
+      listen('settings', onSettings);
+      win.fire('pi:account-changed');
+      // The colors of the theme in use may be other ones.
+      await vi.waitFor(() =>
+        expect(onThemes).toHaveBeenCalledWith(expect.objectContaining({ changed: 'sea' })),
+      );
+      await vi.waitFor(() => expect(onSettings).toHaveBeenCalledTimes(1));
+      show();
+      await vi.waitFor(() => expect(onThemes).toHaveBeenCalledTimes(2));
+      expect(onThemes.mock.calls[1][0].changed).toBeUndefined();
+    });
+
     it('opens one stream, to the machine, and never to the hub', () => {
       const onScratchpad = vi.fn();
       listen('settings', (payload) => applyRemoteSettings(payload));

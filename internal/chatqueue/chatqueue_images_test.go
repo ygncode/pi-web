@@ -39,7 +39,7 @@ func TestAddWithImagesListsCountOnly(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newTestStore(t)
-			added, err := s.Add("sess", tc.message, "", tc.images)
+			added, err := s.Add("sess", tc.message, "", tc.images, "")
 			if tc.wantErr != nil {
 				if !errors.Is(err, tc.wantErr) {
 					t.Fatalf("Add err=%v want %v", err, tc.wantErr)
@@ -75,10 +75,10 @@ func TestAddWithImagesListsCountOnly(t *testing.T) {
 func TestPopHeadReturnsImagesInOrder(t *testing.T) {
 	s := newTestStore(t)
 	want := []chat.Image{img("first"), {Type: "image", Data: "second", MimeType: "image/jpeg"}, img("third")}
-	if _, err := s.Add("sess", "with images", "", want); err != nil {
+	if _, err := s.Add("sess", "with images", "", want, ""); err != nil {
 		t.Fatalf("Add: %v", err)
 	}
-	if _, err := s.Add("sess", "text", "", nil); err != nil {
+	if _, err := s.Add("sess", "text", "", nil, ""); err != nil {
 		t.Fatalf("Add text: %v", err)
 	}
 	item, ok, err := s.PopHead("sess")
@@ -107,12 +107,12 @@ func TestImagesDeletedWithItemInEveryPath(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newTestStore(t)
-			item, err := s.Add("sess", "m", "", []chat.Image{img("a"), img("b")})
+			item, err := s.Add("sess", "m", "", []chat.Image{img("a"), img("b")}, "")
 			if err != nil {
 				t.Fatalf("Add: %v", err)
 			}
 			// A neighbour in another session must be untouched.
-			if _, err := s.Add("other", "o", "", []chat.Image{img("c")}); err != nil {
+			if _, err := s.Add("other", "o", "", []chat.Image{img("c")}, ""); err != nil {
 				t.Fatalf("Add other: %v", err)
 			}
 			if err := tc.remove(s, item.Position); err != nil {
@@ -137,9 +137,9 @@ func TestImagesDeletedWithItemInEveryPath(t *testing.T) {
 
 func TestTakeByPosition(t *testing.T) {
 	s := newTestStore(t)
-	s.Add("sess", "a", "", nil)
-	b, _ := s.Add("sess", "b", "shown b", []chat.Image{img("b1")})
-	s.Add("sess", "c", "", nil)
+	s.Add("sess", "a", "", nil, "")
+	b, _ := s.Add("sess", "b", "shown b", []chat.Image{img("b1")}, "")
+	s.Add("sess", "c", "", nil, "")
 
 	item, ok, err := s.Take("sess", b.Position)
 	if err != nil || !ok {
@@ -163,7 +163,7 @@ func TestTakeIsAtomicOnFailure(t *testing.T) {
 	for _, name := range []string{"PopHead", "Take"} {
 		t.Run(name, func(t *testing.T) {
 			s := newTestStore(t)
-			item, _ := s.Add("sess", "m", "", []chat.Image{img("a"), img("b")})
+			item, _ := s.Add("sess", "m", "", []chat.Image{img("a"), img("b")}, "")
 			if _, err := s.db.Exec(`CREATE TRIGGER fail_delete BEFORE DELETE ON chat_queue_items
 				BEGIN SELECT RAISE(ABORT, 'boom'); END`); err != nil {
 				t.Fatal(err)
@@ -191,7 +191,7 @@ func TestConcurrentPopHeadDeliversEachItemOnce(t *testing.T) {
 	s := newTestStore(t)
 	const n = 20
 	for i := 0; i < n; i++ {
-		if _, err := s.Add("sess", fmt.Sprintf("m%d", i), "", []chat.Image{img(fmt.Sprintf("i%d", i))}); err != nil {
+		if _, err := s.Add("sess", fmt.Sprintf("m%d", i), "", []chat.Image{img(fmt.Sprintf("i%d", i))}, ""); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -237,23 +237,23 @@ func TestConcurrentPopHeadDeliversEachItemOnce(t *testing.T) {
 func TestQueuedImageBytesCap(t *testing.T) {
 	s := newTestStore(t)
 	s.MaxQueuedImageBytes = 10
-	if _, err := s.Add("sess", "a", "", []chat.Image{img("123456")}); err != nil {
+	if _, err := s.Add("sess", "a", "", []chat.Image{img("123456")}, ""); err != nil {
 		t.Fatalf("first add: %v", err)
 	}
-	if _, err := s.Add("sess", "b", "", []chat.Image{img("12345")}); !errors.Is(err, ErrQueuedImagesTooLarge) {
+	if _, err := s.Add("sess", "b", "", []chat.Image{img("12345")}, ""); !errors.Is(err, ErrQueuedImagesTooLarge) {
 		t.Fatalf("over-cap add err=%v want ErrQueuedImagesTooLarge", err)
 	}
-	if _, err := s.Add("sess", "text is not capped", "", nil); err != nil {
+	if _, err := s.Add("sess", "text is not capped", "", nil, ""); err != nil {
 		t.Fatalf("text add: %v", err)
 	}
-	if _, err := s.Add("other", "c", "", []chat.Image{img("1234567890")}); err != nil {
+	if _, err := s.Add("other", "c", "", []chat.Image{img("1234567890")}, ""); err != nil {
 		t.Fatalf("cap is per session: %v", err)
 	}
 	// Draining frees budget.
 	if _, _, err := s.PopHead("sess"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Add("sess", "d", "", []chat.Image{img("1234567890")}); err != nil {
+	if _, err := s.Add("sess", "d", "", []chat.Image{img("1234567890")}, ""); err != nil {
 		t.Fatalf("add after drain: %v", err)
 	}
 	snap, _ := s.List("sess")
@@ -264,11 +264,11 @@ func TestQueuedImageBytesCap(t *testing.T) {
 
 func TestPositionsMonotonicWithImages(t *testing.T) {
 	s := newTestStore(t)
-	a, _ := s.Add("sess", "a", "", []chat.Image{img("x")})
+	a, _ := s.Add("sess", "a", "", []chat.Image{img("x")}, "")
 	s.PopHead("sess")
-	b, _ := s.Add("sess", "", "", []chat.Image{img("y")})
+	b, _ := s.Add("sess", "", "", []chat.Image{img("y")}, "")
 	s.Remove("sess", b.Position)
-	c, _ := s.Add("sess", "c", "", nil)
+	c, _ := s.Add("sess", "c", "", nil, "")
 	if !(a.Position < b.Position && b.Position < c.Position) {
 		t.Fatalf("positions not monotonic: %d %d %d", a.Position, b.Position, c.Position)
 	}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
@@ -383,6 +384,13 @@ func registerWebAssets(mux *http.ServeMux, srv *server.Server, middleware *auth.
 
 	ui.RegisterPWAHandlers(mux, preview.SignedInBy(middleware))
 	dfs := web.DistFS()
+	texts, err := fs.ReadFile(dfs, frontend.SignInTexts)
+	if err == nil {
+		err = ui.SetSignInTexts(texts)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "WARNING: the sign-in page is only in English: %v\n", err)
+	}
 	if scripts, err := frontend.LoadScripts(dfs, frontend.AppEntry); err == nil {
 		for _, script := range scripts {
 			if script.Entry == frontend.AppEntry {

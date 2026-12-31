@@ -208,7 +208,7 @@
   // Shows what is there now instead of guessing what became of it.
   function unconfirmedAction(action) {
     const isCreating = action.startsWith('create-');
-    actionNotice = { key: 'projectFiles.actionUnconfirmed', path: '' };
+    actionNotice = { key: 'projectFiles.actionUnconfirmed', path: '', isUnconfirmed: true };
     if (!isCreating) {
       if (selected) folder = selected.path.slice(0, Math.max(0, selected.path.lastIndexOf('/')));
       else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
@@ -257,6 +257,9 @@
   {#if actionNotice}
     <p class="project-files-status" role="status">
       {t(actionNotice.key, { path: actionNotice.path })}
+      {#if actionNotice.isUnconfirmed && listing && !selected}
+        {t('projectFiles.actionUnconfirmedList')}
+      {/if}
     </p>
   {/if}
   {#if selected}
