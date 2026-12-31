@@ -50,7 +50,7 @@ func piWeb(t *testing.T, keeper *KeeperClient) *Manager {
 	t.Helper()
 	m := NewManager(func() {})
 	m.UseKeeper(keeper)
-	m.SetOn(true)
+	m.SetOn(true, 0)
 	if err := m.TakeBack(); err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +176,7 @@ func TestPiWebLetsGoWhenItStops(t *testing.T) {
 func TestEndingAKeptTerminal(t *testing.T) {
 	for name, end := range map[string]func(m *Manager, id string){
 		"by the page":    func(m *Manager, id string) { _ = m.End("", id) },
-		"by the setting": func(m *Manager, _ string) { m.SetOn(false) },
+		"by the setting": func(m *Manager, _ string) { m.SetOn(false, 0) },
 	} {
 		t.Run(name, func(t *testing.T) {
 			keeper, _ := startKeeper(t, nil)
@@ -354,16 +354,16 @@ func TestAShellWhoseConnectionBreaksIsShownAgain(t *testing.T) {
 		defer m.mu.Unlock()
 		return m.terminals[term.ID] != nil && m.terminals[term.ID] != term && m.terminals[other.ID] == other
 	})
-	m.SetOn(false)
+	m.SetOn(false, 0)
 	waitFor(t, "end of all", holds(t, keeper, 0))
 }
 
 func TestOffEndsWhatPiWebDoesNotShow(t *testing.T) {
 	for name, whatHappens := range map[string]func(m *Manager, r *relay){
-		"the connections break first": func(m *Manager, r *relay) { cut(m); m.SetOn(false) },
+		"the connections break first": func(m *Manager, r *relay) { cut(m); m.SetOn(false, 0) },
 		"the keeper answers only later": func(m *Manager, r *relay) {
 			r.hold(true)
-			m.SetOn(false)
+			m.SetOn(false, 0)
 			time.Sleep(3 * relayTimeout)
 			r.hold(false)
 		},
@@ -394,7 +394,7 @@ func TestTurnedOffWhilePiWebWasDownOrTheKeeperIsSlow(t *testing.T) {
 				m := NewManager(func() {})
 				t.Cleanup(m.Close)
 				m.UseKeeper(client)
-				m.SetOn(on)
+				m.SetOn(on, 0)
 				if err := m.TakeBack(); (err != nil) != isSlow {
 					t.Fatal(err)
 				}
@@ -429,7 +429,7 @@ func TestAKeptShellWaitsForTheSetting(t *testing.T) {
 	if !holds(t, keeper, 1)() {
 		t.Fatal("ended before the setting is known")
 	}
-	m.SetOn(true)
+	m.SetOn(true, 0)
 	waitFor(t, "the terminal", func() bool { return len(m.List("")) == 1 })
 }
 
@@ -557,7 +557,7 @@ func TestTheListAnswersWhileAKeeperStarts(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Error("the list waits for the keeper")
 	}
-	m.SetOn(false)
+	m.SetOn(false, 0)
 	close(launched)
 	if term := <-done; term != nil {
 		t.Error("started although it was turned off meanwhile")

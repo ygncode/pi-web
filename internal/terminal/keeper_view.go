@@ -121,6 +121,8 @@ func (v *keeperView) compare() (isThere bool, err error) {
 		switch {
 		case !m.on || v.ended[each.ID]:
 			ending = append(ending, each)
+		case each.Kind == keptWebsite && (each.Website == nil || each.Website.OffRevision != m.kept.offRevision):
+			ending = append(ending, each)
 		case each.Kind == keptOwn && !isShown:
 			taking = append(taking, each)
 		case each.Kind == keptOwn || each.Kind == keptWebsite && isShown:

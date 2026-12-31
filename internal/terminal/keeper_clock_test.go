@@ -264,8 +264,8 @@ func startOlderKeeper(t *testing.T, socket string) string {
 func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 	for name, happens := range map[string]func(m *Manager){
 		"signed out":                 func(m *Manager) { m.EndOwned("one", true) },
-		"off and on again":           func(m *Manager) { m.SetOn(false); m.SetOn(true) },
-		"the terminal is turned off": func(m *Manager) { m.SetOn(false) },
+		"off and on again":           func(m *Manager) { m.SetOn(false, 0); m.SetOn(true, 0) },
+		"the terminal is turned off": func(m *Manager) { m.SetOn(false, 0) },
 		"the website is turned off":  func(m *Manager) { m.AllowWebsite(false) },
 		"another connection by now":  func(m *Manager) { m.WebsiteConnects("elsewhere") },
 		"nothing, and it is shown":   func(*Manager) {},
@@ -326,8 +326,8 @@ func TestOffAndOnAgainEndsAShellThatWaits(t *testing.T) {
 		if isConnected {
 			m.WebsiteConnects("here")
 		}
-		m.SetOn(false)
-		m.SetOn(true)
+		m.SetOn(false, 0)
+		m.SetOn(true, 0)
 		if !isConnected {
 			m.WebsiteConnects("here")
 		}

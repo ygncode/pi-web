@@ -80,8 +80,9 @@ type Kept struct {
 type KeptWebsite struct {
 	// Enrollment names the connection of this computer, see remote.Config.Enrollment. It
 	// has no key in it.
-	Enrollment string
-	Owner      string
+	Enrollment  string
+	Owner       string
+	OffRevision int64 // The terminal must not have been turned off since this shell started.
 	KeptLeft
 }
 

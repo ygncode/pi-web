@@ -393,6 +393,16 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) storeSetting(key, value string) error {
+	if key == settingTerminalEnabled && value != "true" {
+		// Save the revocation with the switch, not after the keeper answers.
+		now := time.Now()
+		_, err := s.db.Exec(`INSERT INTO settings (key, value, updated_at)
+			VALUES (?, ?, ?), (?, '1', ?)
+			ON CONFLICT(key) DO UPDATE SET
+				value=CASE WHEN excluded.key = ? THEN CAST(settings.value AS INTEGER) + 1 ELSE excluded.value END,
+				updated_at=excluded.updated_at`, key, value, now, terminalOffRevisionKey, now, terminalOffRevisionKey)
+		return err
+	}
 	_, err := s.db.Exec(`INSERT INTO settings (key, value, updated_at)
 		VALUES (?, ?, ?)
 		ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`,

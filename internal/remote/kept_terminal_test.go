@@ -86,7 +86,7 @@ func (c *computer) startPiWeb() *runningPiWeb {
 		_ = json.NewEncoder(w).Encode(machine.List(auth.WebsiteTerminalOwner(r.Context())))
 	})
 	machine.UseKeeper(c.keeper)
-	machine.SetOn(!c.off)
+	machine.SetOn(!c.off, 0)
 	if err := machine.TakeBack(); err != nil {
 		c.t.Fatal(err)
 	}
@@ -355,7 +355,7 @@ func TestAShellOfTheWebsiteEndsWhenItIsTurnedOffMeanwhile(t *testing.T) {
 			p := c.startPiWeb()
 			w.acceptHello()
 			turnOff(c)
-			p.SetOn(!c.off)
+			p.SetOn(!c.off, 0)
 			waitFor(t, "end without any answer", shell.hasEnded)
 		})
 	}
@@ -465,7 +465,7 @@ func TestTheTimeOfAShellMovesOnOnlyWhenTheWebsiteAnswers(t *testing.T) {
 	pingInterval = 50 * time.Millisecond
 	t.Cleanup(func() { pingInterval = before })
 	machine := &answeredMachine{fakeMachine: newFakeMachine(nil)}
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	w := newWebsite(t)
 	path := ConfigPath(t.TempDir())
 	if err := SaveConfig(path, testConfig(w.server.URL)); err != nil {

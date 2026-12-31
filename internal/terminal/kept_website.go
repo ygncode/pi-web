@@ -13,6 +13,8 @@ import (
 
 // keptForWebsite is guarded by Manager.mu.
 type keptForWebsite struct {
+	// offRevision comes from the settings database and survives pi-web's restart.
+	offRevision int64
 	// enrollment is the connection of this computer now, "" without one.
 	enrollment string
 	// isDecided: it is known whether there is one. Before that nothing ends.
@@ -134,7 +136,7 @@ func (m *Manager) ConfirmWebsite(owners []string, hasAnswer bool) {
 
 // websiteToKeep is what the keeper needs for a terminal of owner. isKept is false when it
 // has to be a child of pi-web, because it could not come back.
-func (m *Manager) websiteToKeep(owner string) (website *KeptWebsite, isKept bool) {
+func (m *Manager) websiteToKeep(owner string, offRevision int64) (website *KeptWebsite, isKept bool) {
 	if owner == "" {
 		return nil, true
 	}
@@ -144,7 +146,7 @@ func (m *Manager) websiteToKeep(owner string) (website *KeptWebsite, isKept bool
 	if m.kept.enrollment == "" || !m.kept.confirms || signIn <= 0 {
 		return nil, false
 	}
-	return &KeptWebsite{Enrollment: m.kept.enrollment, Owner: owner, KeptLeft: KeptLeft{LineLeft: keeperAlone, SignInLeft: signIn}}, true
+	return &KeptWebsite{Enrollment: m.kept.enrollment, Owner: owner, OffRevision: offRevision, KeptLeft: KeptLeft{LineLeft: keeperAlone, SignInLeft: signIn}}, true
 }
 
 // WebsiteAnswered is called whenever the website has just answered over the line. Without

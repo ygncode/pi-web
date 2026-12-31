@@ -32,7 +32,7 @@ func startTerminalLine(t *testing.T, allowed bool) (*website, *fakeMachine, *lin
 	machine := newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("owner=" + auth.WebsiteTerminalOwner(r.Context())))
 	}))
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	w := newWebsite(t)
 	path := ConfigPath(t.TempDir())
@@ -374,7 +374,7 @@ func TestAChoiceThatCannotBeReadCountsAsOff(t *testing.T) {
 func TestTheWebsiteHasNoTerminalWhileThisComputersOwnIsOff(t *testing.T) {
 	_, machine, line, _ := startTerminalLine(t, true)
 	startShell(t, machine, browser)
-	machine.SetOn(false)
+	machine.SetOn(false, 0)
 	if machine.OnFor(browser) || len(machine.List("")) != 0 {
 		t.Fatal("still there")
 	}
@@ -541,7 +541,7 @@ func TestShellsDoNotGoOverToAnotherWebsite(t *testing.T) {
 func TestAChoiceThatChangedWhileConnectingIsNotMissed(t *testing.T) {
 	path := ConfigPath(t.TempDir())
 	machine := newFakeMachine(http.NotFoundHandler())
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	w := newWebsite(t)
 	upgrade := w.server.Config.Handler
@@ -607,7 +607,7 @@ func TestOffActsWhileATryHangs(t *testing.T) {
 	})
 	t.Setenv("SHELL", "/bin/sh")
 	machine := newFakeMachine(http.NotFoundHandler())
-	machine.SetOn(true)
+	machine.SetOn(true, 0)
 	t.Cleanup(machine.Close)
 	path := startClient(t, w, machine)
 	line := w.accept()

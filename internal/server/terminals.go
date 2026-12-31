@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"net/http"
 	"net/url"
@@ -12,22 +11,25 @@ import (
 	"pi-web/internal/terminal"
 )
 
+const terminalOffRevisionKey = "terminal.offRevision"
+
 // syncTerminalSetting is also called before each request, because another
 // process (the development server) can change the setting in the same database.
 func (s *Server) syncTerminalSetting() {
-	if s.terminals == nil {
+	if s.terminals == nil || s.db == nil {
 		return
 	}
 	var value string
-	err := s.db.QueryRow("SELECT value FROM settings WHERE key = ?", settingTerminalEnabled).Scan(&value)
-	if errors.Is(err, sql.ErrNoRows) {
-		value = settingDefaults[settingTerminalEnabled]
-	} else if err != nil {
+	var offRevision int64
+	err := s.db.QueryRow(`SELECT COALESCE((SELECT value FROM settings WHERE key = ?), ?),
+		COALESCE((SELECT value FROM settings WHERE key = ?), '0')`,
+		settingTerminalEnabled, settingDefaults[settingTerminalEnabled], terminalOffRevisionKey).Scan(&value, &offRevision)
+	if err != nil {
 		// Unlike getSetting, never assume the default: it is on, and somebody may
 		// have turned it off. The terminal stays as it was, which is off at first.
 		return
 	}
-	s.terminals.SetOn(value == "true")
+	s.terminals.SetOn(value == "true", offRevision)
 }
 
 // terminalsEndingWithPiWeb are those that a restart ends, see terminal.Keeper. It is never

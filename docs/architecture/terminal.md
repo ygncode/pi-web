@@ -54,6 +54,7 @@ pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of o
 | The line comes back without a restart | Every shell of the website that `ready` does not name ends. An older website says nothing, and they go on as before there was a keeper |
 
 - **It ends 10 minutes after the website last answered, and with the sign-in of its browser.** Without a line a sign-out cannot reach this computer. The keeper sees to it by itself, also while pi-web is down, hangs or starts again and again. pi-web tells it only how much time is left: after `ready` and after each answered ping.
+- **Turning terminals off stays final across a restart,** even if they are turned back on before the keeper hears about it. The off setting and its new revision are saved together. A kept website shell must match that revision before it can be named in `hello` or restored.
 - **Two clocks,** and the first that says so counts: `CLOCK_BOOTTIME`, which also runs while the computer sleeps and cannot be set, and the wall clock. The keeper looks before it passes on input or output. An end that has come is final.
 - With a website that does not send `terminals`, such a shell is a child of pi-web as before, and the question before an update names it.
 - **People who use pi as the same user of one computer are not kept apart by this:** a program in one session can reach the keeper. `who` protects the pages only.
