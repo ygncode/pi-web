@@ -199,6 +199,45 @@ func TestAPiThatDiesAloneIsNoRestart(t *testing.T) {
 	}
 }
 
+// The queue sends its next message as soon as the session is idle, and pi-web still waits
+// for news of a stop then.
+func TestTheNextMessageDoesNotChangeHowARunEnded(t *testing.T) {
+	const id = "s.jsonl"
+	const failedLine = `{"type":"message","id":"e1","message":{"role":"assistant","stopReason":"error","errorMessage":"overloaded","content":[]}}`
+	for _, tt := range []struct {
+		name        string
+		nextAnswers bool
+		kind, entry string
+	}{
+		{"the next run goes on", false, inboxFailed, "e1"},
+		{"the next run has ended too", true, inboxFinished, "a1"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := writeSessionFile(t, dir, "p", id)
+			s, sender := ranServer(t, dir, id)
+			s.stopNewsWait = 500 * time.Millisecond
+			end := func(line string) {
+				addLines(t, path, at(line, time.Now()))
+				sender.statuses.Delete(id)
+				s.recomputeAndBroadcastStatus(id)
+				time.Sleep(50 * time.Millisecond) // it has read the end, and waits
+			}
+			end(failedLine)
+			sender.statuses.Store(id, respondingStatus)
+			s.recomputeAndBroadcastStatus(id)
+			addLines(t, path, at(userLine("next"), time.Now()))
+			if tt.nextAnswers {
+				end(answerLine)
+			}
+			time.Sleep(time.Second)
+			if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != tt.kind || got[0].EntryID != tt.entry {
+				t.Fatalf("entries = %+v, want %s of %s", got, tt.kind, tt.entry)
+			}
+		})
+	}
+}
+
 // What was never a response is not cut off.
 func TestOnlyResponsesAreCutOff(t *testing.T) {
 	const id = "s.jsonl"

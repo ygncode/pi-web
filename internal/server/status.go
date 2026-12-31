@@ -142,12 +142,13 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.startTask(func(ctx context.Context) {
-			if s.isCutOff(ctx, sessionID, run) {
+			end := s.endOfRun(sessionID, run)
+			if s.isCutOff(ctx, end) {
 				return
 			}
 			startError := s.scheduleStartError(sessionID)
 			neverStarted := startError != ""
-			s.noteInInbox(sessionID, name, startError, run)
+			s.noteInInbox(end, name, startError)
 			s.removeRunRow(run)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
@@ -155,19 +156,16 @@ func (s *Server) notifyResponseDone(sessionID string) {
 		return
 	}
 	s.startTask(func(ctx context.Context) {
-		// Writing the file of a new session counts as running for a moment.
-		if s.cache != nil {
-			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
-				if !s.isCutOff(ctx, sessionID, run) {
-					s.removeRunRow(run)
-				}
-				return
-			}
-		}
-		if s.isCutOff(ctx, sessionID, run) {
+		end := s.endOfRun(sessionID, run)
+		if s.isCutOff(ctx, end) {
 			return
 		}
-		s.noteInInbox(sessionID, "", "", run)
+		// Writing the file of a new session counts as running for a moment.
+		if end.entries != nil && !hasMessage(end.entries) {
+			s.removeRunRow(run)
+			return
+		}
+		s.noteInInbox(end, "", "")
 		s.removeRunRow(run)
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)

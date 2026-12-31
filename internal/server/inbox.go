@@ -150,44 +150,76 @@ func (s *Server) noteSendFailed(ctx context.Context, sessionID string, err error
 		return
 	}
 	run, isOpen := s.takeRun(sessionID)
-	if isOpen && s.isCutOff(ctx, sessionID, run) {
+	end := s.endOfRun(sessionID, run)
+	if isOpen && s.isCutOff(ctx, end) {
 		return
 	}
 	defer s.removeRunRow(run)
 	var unsent *workers.NotHandedOver
 	switch {
 	case errors.As(err, &unsent):
-		s.noteInInbox(sessionID, "", workers.ForBrowser(err), run)
+		s.noteInInbox(end, "", workers.ForBrowser(err))
 	case isOpen:
-		s.noteInInbox(sessionID, "", "", run)
+		s.noteInInbox(end, "", "")
 	}
+}
+
+// endedRun is what the session said when its run ended. The next message can be in the
+// session a moment later, so read it at once, before any waiting.
+type endedRun struct {
+	sessionRun
+	sessionID string
+	entries   []map[string]any
+	number    int64 // of later ends it is higher
+	stopAsked bool
+	byUser    bool // who asked for the stop
+}
+
+func (s *Server) endOfRun(sessionID string, run sessionRun) endedRun {
+	end := endedRun{sessionRun: run, sessionID: sessionID, number: s.lastEndNumber.Add(1)}
+	if byUser, asked := s.stopAsked.LoadAndDelete(sessionID); asked {
+		end.stopAsked, end.byUser = true, byUser.(bool)
+	}
+	if s.cache != nil {
+		if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil {
+			end.entries = resolved.Session.Entries
+		}
+	}
+	return end
 }
 
 // noteInInbox keeps how the run of the session ended. startError is why a schedule's
 // run did not start, or why pi did not get the message.
-func (s *Server) noteInInbox(sessionID, schedule, startError string, run sessionRun) {
-	if s.db == nil || s.cache == nil || s.isBtwSession(sessionID) {
+func (s *Server) noteInInbox(end endedRun, schedule, startError string) {
+	sessionID := end.sessionID
+	if s.db == nil || end.entries == nil || s.isBtwSession(sessionID) {
 		return
 	}
-	resolved, err := s.cache.Resolve(s.sessionsDir, sessionID)
-	if err != nil {
-		return
+	s.inboxMu.Lock()
+	defer s.inboxMu.Unlock()
+	if s.notedEnds[sessionID] > end.number {
+		return // a later run has ended meanwhile
 	}
-	entry := lastRunEnd(resolved.Session.Entries, run.beganAt)
-	byUser, stopAsked := s.stopAsked.LoadAndDelete(sessionID)
-	if stopAsked && entry.Kind == inboxNoAnswer {
+	if s.notedEnds == nil {
+		s.notedEnds = make(map[string]int64)
+	}
+	s.notedEnds[sessionID] = end.number
+
+	var err error
+	entry := lastRunEnd(end.entries, end.beganAt)
+	if end.stopAsked && entry.Kind == inboxNoAnswer {
 		entry.Kind = inboxStopped // before pi has written that
 	}
 	// pi writes that a run was stopped, but not by whom. Without a session that asked
 	// for it, it was the user, here or in a terminal.
-	isNews := entry.Kind != inboxStopped || byUser == false
+	isNews := entry.Kind != inboxStopped || end.stopAsked && !end.byUser
 	if startError != "" {
 		entry, isNews = inboxEntry{Kind: inboxNotStarted, Text: startError}, true
 	}
-	if run.outside && entry.Kind == inboxNoAnswer {
+	if end.outside && entry.Kind == inboxNoAnswer {
 		return // It may just think or wait for a tool.
 	}
-	if question, isOpen := openQuestion(resolved.Session.Entries); isOpen {
+	if question, isOpen := openQuestion(end.entries); isOpen {
 		// A later run that went wrong makes it unread again. Otherwise the same question is
 		// no news, however often messages of other sessions end a run.
 		wentWrong := isNews && entry.Kind != inboxFinished && entry.EntryID != question.EntryID

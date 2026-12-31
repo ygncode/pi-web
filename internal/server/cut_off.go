@@ -143,15 +143,8 @@ func (s *Server) noteOwnerEnd(statement, how string) {
 
 // isCutOff reports whether the run ended because pi-web is ending. Then its row stays for
 // the next pi-web. Only an end that looks like it waits for the news.
-func (s *Server) isCutOff(ctx context.Context, sessionID string, run sessionRun) bool {
-	if _, asked := s.stopAsked.Load(sessionID); asked || run.row == 0 {
-		return false
-	}
-	resolved, err := s.cache.Resolve(s.sessionsDir, sessionID)
-	if err != nil {
-		return false
-	}
-	if kind := lastRunEnd(resolved.Session.Entries, run.beganAt).Kind; kind == inboxFinished {
+func (s *Server) isCutOff(ctx context.Context, end endedRun) bool {
+	if end.stopAsked || end.row == 0 || lastRunEnd(end.entries, end.beganAt).Kind == inboxFinished {
 		return false
 	}
 	select {
@@ -237,7 +230,7 @@ func (s *Server) noteEndOfOwner(owner string, runs []leftRun) error {
 		end := lastRunEnd(resolved.Session.Entries, run.beganAt)
 		if end.Kind == inboxFinished {
 			// It was done, only pi-web had no time to say so.
-			s.noteInInbox(run.sessionID, schedule, "", sessionRun{beganAt: run.beganAt})
+			s.noteInInbox(s.endOfRun(run.sessionID, sessionRun{beganAt: run.beganAt}), schedule, "")
 			continue
 		}
 		cutOff = append(cutOff, cutOffSession{SessionID: run.sessionID, EntryID: end.EntryID, Schedule: schedule})

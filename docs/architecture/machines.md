@@ -274,8 +274,9 @@ entry with `sessions`, no `sessionId`, and in `text` how pi-web ended:
 
 - `cut_off` needs the user: it has no age limit, and the 50 newest are kept. Where it is not certain that he did it, it is `cut_off`.
 - A session leaves the entry when it works again, in pi-web or in a terminal whose pi has pi-web's extension. The entry goes with its last session. It starts nothing by itself; messages that waited in the queue are sent after a restart as before.
-- A service often stops the pis together with pi-web, and pi-web can see that before its own signal. So an end without an answer waits 2 seconds for it (`isCutOff`).
-- A pi that outlives its pi-web holds the lock. Nothing is said about its run until it has ended too.
+- A service often stops the pis together with pi-web, and pi-web can see that before its own signal. So an end without an answer waits 2 seconds for it (`isCutOff`). What it says is read before the wait, and it never replaces a later end.
+- A pi that outlives its pi-web holds the lock. Nothing is said about its run until it has ended too. Not on Windows: there the lock belongs to pi-web alone, so such a run can be told as cut off while it goes on.
+- `/api/restart` does not look at the sessions again. One that starts between the page's last look and the restart is `restarted` too, although the page did not name it.
 - Not told: a run in a terminal, a btw chat, a compaction and a `!` command.
 
 **A machine is not trusted with this:** the page must limit how many entries it takes from one, and cut `project`, which is the path as it is, show all of it as plain text, and build links itself. The text of a reply passes through the website when a page there asks for it, as an open session does.

@@ -151,12 +151,16 @@ type Server struct {
 	localCLIKey           string
 	// Session id → whether the user asked to stop its run, or another session did. Until
 	// the end is in the inbox or something else begins to run.
-	stopAsked    sync.Map
-	runs         map[string]sessionRun // session id → the run that goes on
-	runsMu       sync.Mutex
-	ending       chan struct{} // closed when pi-web is told to end
-	endingOnce   sync.Once
-	stopNewsWait time.Duration
+	stopAsked sync.Map
+	runs      map[string]sessionRun // session id → the run that goes on
+	runsMu    sync.Mutex
+	// Session id → the number of the end that the inbox has.
+	notedEnds     map[string]int64
+	inboxMu       sync.Mutex
+	lastEndNumber atomic.Int64
+	ending        chan struct{} // closed when pi-web is told to end
+	endingOnce    sync.Once
+	stopNewsWait  time.Duration
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
