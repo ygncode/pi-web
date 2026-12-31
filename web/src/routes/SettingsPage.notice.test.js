@@ -1,54 +1,52 @@
-// On the piremotecontrol website, on a phone: the notice about names and display
-// settings must not cover the menu, which leads to the switch it speaks of.
-import { afterEach, expect, it, vi } from 'vitest';
+// On the piremotecontrol website: its notices must not cover what is in Settings.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { jsonResponse, pirc, resetMachines } from '../components/machines/machines.test-helpers.js';
-import MachineNamesNotice from '../components/machines/MachineNamesNotice.svelte';
 import SettingsPage from './SettingsPage.svelte';
 
-const notices = () => [...document.querySelectorAll('[data-machine-names]')];
-const floating = () => notices().filter((notice) => notice.matches('.terminal-new'));
+const q = (selector) => document.querySelector(selector);
+const inPage = (notice) => q(`.website-notices ${notice}`);
+const isBefore = (first, second) =>
+  first.compareDocumentPosition(second) === Node.DOCUMENT_POSITION_FOLLOWING;
 
+beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
   resetMachines();
-  document.head.querySelector('meta[name="pi-web-service"]')?.remove();
+  q('meta[name="pi-web-service"]')?.remove();
   vi.unstubAllGlobals();
   window.history.replaceState({}, '', '/');
 });
 
-function open({ phone }) {
+it.each([true, false])('has them between the menu and the section, phone: %s', async (phone) => {
   document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
   vi.stubGlobal('matchMedia', () => ({
     matches: phone,
     addEventListener() {},
     removeEventListener() {},
   }));
+  const machines = [{ ...pirc, id: `new-${phone}`, terminal: true }];
   vi.stubGlobal('fetch', async (url) =>
     jsonResponse(
       String(url) === '/api/machines'
-        ? { self: null, machines: [pirc], namesNotice: true, displayNotice: true }
+        ? { self: null, machines, namesNotice: true, displayNotice: true }
         : {},
     ),
   );
   window.history.replaceState({}, '', '/settings');
-  render(MachineNamesNotice); // the one of App.svelte
   render(SettingsPage);
-}
-
-it('is below the menu on a phone, and floats over a section', async () => {
-  open({ phone: true });
-  await waitFor(() => expect(notices()).toHaveLength(1));
-  expect(floating()).toHaveLength(0);
-  const menu = document.querySelector('.settings-sidebar');
-  expect(menu.compareDocumentPosition(notices()[0])).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  await fireEvent.click(document.querySelector('[data-settings-nav="language"]'));
-  await waitFor(() => expect(floating()).toHaveLength(1));
-  expect(notices()).toHaveLength(1);
+  await waitFor(() => expect(inPage('[data-terminal-new]')).not.toBeNull());
+  expect(q('[data-machine-names]')).toBeNull();
+  await fireEvent.click(inPage('[data-terminal-new] button'));
+  await waitFor(() => expect(inPage('[data-machine-names]')).not.toBeNull());
+  expect(isBefore(q('.settings-sidebar'), q('[data-machine-names]'))).toBe(true);
+  expect(isBefore(q('[data-machine-names]'), q('.settings-pane'))).toBe(true);
+  await fireEvent.click(q('[data-settings-nav="language"]'));
+  expect(document.querySelectorAll('[data-machine-names]')).toHaveLength(1);
 });
 
-it('floats beside the menu on a larger screen', async () => {
-  open({ phone: false });
-  await waitFor(() => expect(floating()).toHaveLength(1));
-  expect(notices()).toHaveLength(1);
+it('has none on a pi-web of its own', () => {
+  vi.stubGlobal('fetch', async () => jsonResponse({}));
+  render(SettingsPage);
+  expect(q('.website-notices')).toBeNull();
 });

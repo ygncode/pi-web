@@ -6,7 +6,7 @@
   import ArtifactSettings from '../components/settings/ArtifactSettings.svelte';
   import CatGatekeeperSettings from '../components/settings/CatGatekeeperSettings.svelte';
   import LanguageSettings from '../components/settings/LanguageSettings.svelte';
-  import MachineNamesNotice from '../components/machines/MachineNamesNotice.svelte';
+  import WebsiteNotices from '../components/machines/WebsiteNotices.svelte';
   import MachinesSettings from '../components/machines/MachinesSettings.svelte';
   import ServiceMachines from '../components/machines/ServiceMachines.svelte';
   import { isServiceMode } from '../shared/line-events.js';
@@ -292,8 +292,8 @@
       {/each}
     {/each}
   </nav>
-  {#if isServiceMode() && isMobile && !mobileShowingPane}
-    <MachineNamesNotice inPage />
+  {#if isServiceMode()}
+    <div class="website-notices"><WebsiteNotices /></div>
   {/if}
 
   <div class="settings-pane">

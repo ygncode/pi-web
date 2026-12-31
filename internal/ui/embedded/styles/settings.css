@@ -883,19 +883,18 @@ form.settings-row.settings-preview-add {
 .display-changes button:disabled {
     opacity: 0.6;
 }
-.service-notice-text p {
-    margin: 0 0 8px;
-}
 /* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
+    /* Not over the message box. */
+    --below: calc(var(--pi-chat-composer-height, 0px) + var(--pi-terminal-height, 0px) + 16px);
     position: fixed;
     right: 16px;
-    bottom: 16px;
+    bottom: var(--below);
     z-index: 1000;
     display: grid;
     gap: 8px;
     width: min(420px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    max-height: max(160px, calc(100dvh - var(--below) - 64px));
     overflow: auto;
     padding: 16px;
     border-radius: 8px;
@@ -906,11 +905,28 @@ form.settings-row.settings-preview-add {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12);
 }
 @media (max-width: 900px) {
-    /* Not over the message box. */
     .terminal-new {
         top: 64px;
         bottom: auto;
-        max-height: calc(100dvh - 80px);
+    }
+}
+.website-notices {
+    padding: 20px 32px 0;
+}
+.website-notices:not(:has(.terminal-new)) {
+    display: none;
+}
+.website-notices .terminal-new {
+    position: static;
+    box-sizing: border-box;
+    width: auto;
+    max-height: none;
+    border: 1px solid var(--dim);
+    box-shadow: none;
+}
+@media (max-width: 760px) {
+    .website-notices {
+        padding: 16px 14px 0;
     }
 }
 .terminal-new h2 {

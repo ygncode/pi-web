@@ -10,9 +10,7 @@
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
   import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import DeletionNotice from './components/account/DeletionNotice.svelte';
-  import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
-  import LiveTimeNotice from './components/machines/LiveTimeNotice.svelte';
-  import TerminalNotice from './components/machines/TerminalNotice.svelte';
+  import WebsiteNotices from './components/machines/WebsiteNotices.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { machineErrorFromProbe } from './shared/api.js';
@@ -413,9 +411,7 @@
 <ConfirmDialog />
 <AddMachineSheet />
 {#if isServiceMode()}
-  <TerminalNotice />
-  <MachineNamesNotice />
-  <LiveTimeNotice />
+  {#if route !== '/settings'}<WebsiteNotices />{/if}
   <DisplayChanges />
   <DeletionNotice />
 {/if}
