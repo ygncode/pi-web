@@ -146,7 +146,7 @@ their version.
 - `/compact`, `/reload` and commands of extensions go without it: they run a program and their arguments must not change. What counts as one is decided exactly as the server and pi do; anything else is text for the model.
 - Prompt templates are refused with an error: pi would make the line one of their arguments, or drop it.
 - The line says who sent the message and nothing about its content. When the user takes such a message from the queue into the composer, or copies it, the line stays behind: he sends it himself then.
-- **It prevents mix-ups and proves nothing.** Any program with the user's rights can call `/api/chat` itself, leave the line out, or name another session. Instructions of a schedule have no line either.
+- **It prevents mix-ups and proves nothing.** Any program with the user's rights can call `/api/chat` itself, leave the line out, or name another session. An older `pi-web-ctl` writes none. So a message without it is no proof that the user wrote it. Instructions of a schedule have no line either.
 
 ## Guard rails
 
