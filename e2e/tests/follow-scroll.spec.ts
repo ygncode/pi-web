@@ -238,9 +238,12 @@ test.describe("the reply after sending", () => {
     const { id } = await openAtEnd(page, sessionsDir, testInfo);
     await sendMessage(page, "Is it seen? [[slow:held]]");
     await expect(page.locator("#chat-preview-stream .preview-label")).toBeInViewport({ timeout: 15_000 });
-    // The page's own scroll after sending is over.
+    // The first news of the run makes the preview 18 px taller, and the page follows in
+    // the next frame. On a busy computer both can come late.
+    await expect(page.locator("#chat-preview-stream:not(.chat-preview-waiting)")).toBeVisible({ timeout: 15_000 });
+    // The page's own scroll after that is over.
     await page.waitForTimeout(600);
-    expect(await fromBottom(page)).toBeLessThan(5);
+    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
 
     // The first text is finished, which takes the line away, and something else lands
     // before the browser tells that it moved the page. In real sending that is by chance.
