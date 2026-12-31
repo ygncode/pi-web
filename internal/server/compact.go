@@ -120,6 +120,10 @@ func (s *Server) noteRunningKind(sessionID string) {
 		}
 	}
 	s.lastKnownMu.Lock()
+	if s.withoutResponse[sessionID] {
+		// A Stop so far was for the compaction or shell command.
+		s.stopAsked.Delete(sessionID)
+	}
 	delete(s.withoutResponse, sessionID)
 	s.lastKnownMu.Unlock()
 }

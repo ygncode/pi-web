@@ -101,6 +101,7 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 		return
 	}
 	if now {
+		s.stopAsked.Delete(sessionID) // it was for something before
 		s.lastKnown[sessionID] = struct{}{}
 	} else {
 		delete(s.lastKnown, sessionID)

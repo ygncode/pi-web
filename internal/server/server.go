@@ -147,7 +147,9 @@ type Server struct {
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
 	localCLIKey           string
-	stoppedByUser         sync.Map // sessions whose run was asked to stop, until it is in the inbox
+	// Session id → whether the user asked to stop its run, or another session did. Until
+	// the end is in the inbox or something else begins to run.
+	stopAsked sync.Map
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.

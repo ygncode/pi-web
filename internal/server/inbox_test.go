@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"pi-web/internal/workers"
 )
 
 const (
@@ -139,6 +141,121 @@ func TestInboxQuestionStaysRead(t *testing.T) {
 	s.noteInInbox("s.jsonl", "", "")
 	if got := inboxOf(t, s); len(got) != 1 || !got[0].Read || got[0].ID != 1 {
 		t.Fatalf("entries = %+v, want the question as it was", got)
+	}
+}
+
+func TestInboxQuestionIsUnreadAfterALaterFailure(t *testing.T) {
+	for name, line := range map[string]string{
+		"failed":    `{"type":"message","id":"e1","message":{"role":"assistant","stopReason":"error","errorMessage":"overloaded","content":[]}}`,
+		"no answer": `{"type":"custom","id":"x1"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newTestServer(t)
+			path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
+			addLines(t, path, questionLine)
+			s.noteInInbox("s.jsonl", "", "")
+			markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
+			addLines(t, path, userLine(`[Sent by the session (019e-ab)]`+"\n\nHurry"), line)
+			s.noteInInbox("s.jsonl", "", "")
+			if got := inboxOf(t, s); len(got) != 1 || got[0].Read || got[0].Kind != inboxQuestion {
+				t.Fatalf("entries = %+v, want the question unread again", got)
+			}
+		})
+	}
+}
+
+// What may hide an end is only a Stop of the user, for exactly that run. Every end goes
+// the real way through status.go.
+func TestInboxStopHidesOnlyItsOwnRun(t *testing.T) {
+	const id = "s.jsonl"
+	const abortedLine = `{"type":"message","id":"x1","message":{"role":"assistant","stopReason":"aborted","content":[]}}`
+	responding := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m"}
+	compacting := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m",
+		Compaction: &workers.Compaction{State: workers.CompactionRunning, Reason: workers.CompactionReasonManual}}
+	bashOnly := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m", BashOnly: true}
+	idle := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m"}
+
+	tests := []struct {
+		name string
+		run  func(status func(workers.WorkerStatus), stop func(string), write func(string))
+		want string // "" is no entry
+	}{
+		{"the user stops the run", func(status func(workers.WorkerStatus), stop func(string), _ func(string)) {
+			status(responding)
+			stop("")
+			status(idle)
+		}, ""},
+		{"a session stops the run", func(status func(workers.WorkerStatus), stop func(string), _ func(string)) {
+			status(responding)
+			stop("&by=session")
+			status(idle)
+		}, inboxStopped},
+		{"a session stops the run, as pi writes it", func(status func(workers.WorkerStatus), stop func(string), write func(string)) {
+			status(responding)
+			stop("&by=session")
+			write(abortedLine)
+			status(idle)
+		}, inboxStopped},
+		{"stopped in a terminal", func(status func(workers.WorkerStatus), _ func(string), write func(string)) {
+			status(responding)
+			write(abortedLine)
+			status(idle)
+		}, ""},
+		{"a compaction was stopped before", func(status func(workers.WorkerStatus), stop func(string), _ func(string)) {
+			status(compacting)
+			stop("")
+			status(idle)
+			status(responding)
+			status(idle)
+		}, inboxNoAnswer},
+		{"a shell command was stopped, the run began beside it", func(status func(workers.WorkerStatus), stop func(string), _ func(string)) {
+			status(bashOnly)
+			stop("")
+			status(responding)
+			status(idle)
+		}, inboxNoAnswer},
+		{"stopped while nothing ran", func(status func(workers.WorkerStatus), stop func(string), _ func(string)) {
+			stop("")
+			status(responding)
+			status(idle)
+		}, inboxNoAnswer},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := newTestServer(t)
+			s.disableBackgroundJobs = false
+			sender := &fakeSender{status: idle}
+			s.chatSender = sender
+			path := writeSessionFile(t, s.sessionsDir, "p", id)
+			addLines(t, path, answerLine)
+			s.noteInInbox(id, "", "")
+			older := inboxOf(t, s)[0].ID
+			addLines(t, path, userLine("publish"))
+
+			tt.run(func(status workers.WorkerStatus) {
+				if status.Compaction != nil || status.BashOnly {
+					s.markWithoutResponse(id)
+				}
+				sender.status = status
+				s.recomputeAndBroadcastStatus(id)
+			}, func(query string) {
+				w := httptest.NewRecorder()
+				s.handleCancelChat(w, httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id="+id+query, nil))
+				if w.Code != http.StatusOK {
+					t.Fatalf("stop = %d %s", w.Code, w.Body)
+				}
+			}, func(line string) { addLines(t, path, line) })
+
+			for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+				got := inboxOf(t, s)
+				if tt.want == "" && len(got) == 0 || len(got) == 1 && got[0].ID != older && got[0].Kind == tt.want {
+					return
+				}
+				if time.Now().After(deadline) {
+					t.Fatalf("entries = %+v, want kind %q", got, tt.want)
+				}
+			}
+		})
 	}
 }
 

@@ -24,6 +24,7 @@ const (
 	inboxNotStarted = "not_started" // a schedule's run
 	inboxFinished   = "finished"
 	inboxNoAnswer   = "no_answer" // such as when pi ended in the middle
+	inboxStopped    = "stopped"   // by another session
 
 	maxInboxEntries   = 500
 	maxInboxQuestions = 200
@@ -70,20 +71,32 @@ func (s *Server) noteInInbox(sessionID, schedule, startError string) {
 	if err != nil {
 		return
 	}
-	entry, ok := inboxEntryOf(resolved.Session.Entries)
-	// Stop can come before pi has written that it was stopped.
-	if _, wasStopped := s.stoppedByUser.LoadAndDelete(sessionID); wasStopped && entry.Kind == inboxNoAnswer {
-		ok = false
+	entry := lastRunEnd(resolved.Session.Entries)
+	byUser, stopAsked := s.stopAsked.LoadAndDelete(sessionID)
+	if stopAsked && entry.Kind == inboxNoAnswer {
+		entry.Kind = inboxStopped // before pi has written that
 	}
+	// pi writes that a run was stopped, but not by whom. Without a session that asked
+	// for it, it was the user, here or in a terminal.
+	isNews := entry.Kind != inboxStopped || byUser == false
 	if startError != "" {
-		entry, ok = inboxEntry{Kind: inboxNotStarted, Text: startError}, true
+		entry, isNews = inboxEntry{Kind: inboxNotStarted, Text: startError}, true
 	}
-	if !ok {
-		// The user stopped it, so an older end is no news either.
-		_, err = s.db.Exec(`DELETE FROM inbox WHERE session_id = ?`, sessionID)
-	} else if entry.Kind != inboxQuestion || !s.hasInboxQuestion(sessionID, entry.EntryID) {
+	if question, isOpen := openQuestion(resolved.Session.Entries); isOpen {
+		// A later run that went wrong makes it unread again. Otherwise the same question is
+		// no news, however often messages of other sessions end a run.
+		wentWrong := isNews && entry.Kind != inboxFinished && entry.EntryID != question.EntryID
+		entry, isNews = question, true
+		if !wentWrong && s.hasInboxQuestion(sessionID, question.EntryID) {
+			return
+		}
+	}
+	if isNews {
 		_, err = s.db.Exec(`INSERT OR REPLACE INTO inbox (session_id, kind, entry_id, text, schedule, ended_at) VALUES (?, ?, ?, ?, ?, ?)`,
 			sessionID, entry.Kind, entry.EntryID, inboxText(entry.Text), inboxText(schedule), s.now().UnixMilli())
+	} else {
+		// An older end is no news either.
+		_, err = s.db.Exec(`DELETE FROM inbox WHERE session_id = ?`, sessionID)
 	}
 	if err == nil {
 		// An unanswered question has no age limit. Beyond maxInboxQuestions the oldest
@@ -125,8 +138,6 @@ func (s *Server) broadcastInbox() {
 	}
 }
 
-// hasInboxQuestion: the same question is no news, however often other sessions' messages
-// end a run meanwhile. It stays read.
 func (s *Server) hasInboxQuestion(sessionID, entryID string) bool {
 	var one int
 	return s.db.QueryRow(`SELECT 1 FROM inbox WHERE session_id = ? AND entry_id = ? AND kind = ?`, sessionID, entryID, inboxQuestion).Scan(&one) == nil
@@ -137,17 +148,13 @@ func (s *Server) isBtwSession(sessionID string) bool {
 	return s.db.QueryRow(`SELECT 1 FROM btw_sessions WHERE btw_id = ?`, sessionID).Scan(&one) == nil
 }
 
-// inboxEntryOf returns kind, text and entry id for the end of a run. ok is false when the
-// user stopped it. Only what follows the last message of the user counts: an older answer
-// belongs to an older run.
-func inboxEntryOf(entries []map[string]any) (entry inboxEntry, ok bool) {
-	if question, found := openQuestion(entries); found {
-		return question, true
-	}
+// lastRunEnd returns kind, text and entry id for the end of a run. Only what follows the
+// last message of the user counts: an older answer belongs to an older run.
+func lastRunEnd(entries []map[string]any) inboxEntry {
 	for i := len(entries) - 1; i >= 0; i-- {
 		id, _ := entries[i]["id"].(string)
 		if messageOf(entries[i], "user") != nil {
-			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}, true
+			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}
 		}
 		message := messageOf(entries[i], "assistant")
 		if message == nil {
@@ -155,16 +162,16 @@ func inboxEntryOf(entries []map[string]any) (entry inboxEntry, ok bool) {
 		}
 		switch message["stopReason"] {
 		case "aborted":
-			return inboxEntry{}, false
+			return inboxEntry{Kind: inboxStopped, EntryID: id}
 		case "error":
 			text, _ := message["errorMessage"].(string)
-			return inboxEntry{Kind: inboxFailed, EntryID: id, Text: text}, true
+			return inboxEntry{Kind: inboxFailed, EntryID: id, Text: text}
 		case "toolUse":
-			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}, true
+			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}
 		}
-		return inboxEntry{Kind: inboxFinished, EntryID: id, Text: messageText(message)}, true
+		return inboxEntry{Kind: inboxFinished, EntryID: id, Text: messageText(message)}
 	}
-	return inboxEntry{Kind: inboxNoAnswer}, true
+	return inboxEntry{Kind: inboxNoAnswer}
 }
 
 // openQuestion finds a question that the user has not answered. A message from another

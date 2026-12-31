@@ -1190,7 +1190,9 @@ def cmd_session_send(client, args):
 
 def cmd_session_cancel(client, args):
     sid = resolve_session(client, args.target)
-    emit(client.request("POST", _query("/api/chat/cancel", id=sid), {}))
+    # Then the user finds it in the inbox: he did not stop it himself.
+    by = "session" if (client.env.get("PI_SESSION_FILE") or "").strip() else None
+    emit(client.request("POST", _query("/api/chat/cancel", id=sid, by=by), {}))
 
 
 def cmd_session_compact(client, args):

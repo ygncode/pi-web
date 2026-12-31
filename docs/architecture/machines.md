@@ -243,8 +243,9 @@ No page shows it yet. Each machine keeps how the last run of each session ended
 (`server/inbox.go`), so that a page can join the lists of all machines and "read" is the same on
 every device. Nothing of it is kept on a hub or the website.
 
-- It is written where a run's end is told to push and hubs (`notifyResponseDone`), one row per session: `finished`, `failed`, `not_started` (a schedule), `no_answer` (nothing or an open tool call after the last message, such as when pi ended in the middle) or `question`. One the user stopped, and a btw chat, have none.
+- It is written where a run's end is told to push and hubs (`notifyResponseDone`), one row per session: `finished`, `failed`, `not_started` (a schedule), `no_answer` (nothing or an open tool call after the last message, such as when pi ended in the middle, `stopped` (another session did it with `pi-web-ctl session cancel`) or `question`. One the user stopped, and a btw chat, have none. An older `pi-web-ctl` does not say that a session asked, so its Stop counts as the user's.
 - `question` is a call of the question tool without an answer. A message that another session sent with `pi-web-ctl` does not count as one. A question in ordinary text is `finished`.
+- An open question that was read becomes unread again when a later run of its session goes wrong.
 - `GET /api/inbox` answers `{entries: [{id, sessionId, name, project, kind, entryId, text, schedule, endedAt, read, running}]}`, the newest first. `text` is one line of at most 200 characters, always to be shown as plain text.
 - `POST /api/inbox` takes `{ids, read}`, at most 700 ids. Each end gets a new `id`, so an end that the user has not seen stays unread.
 - The event `inbox` in `__all__` has `{unread, questions}`, numbers only.
