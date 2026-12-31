@@ -42,11 +42,12 @@ for (const width of [390, 320]) {
     for (const section of ["appearance", "language"]) {
       await page.locator(`[data-settings-nav="${section}"]`).click();
       await expect(page).toHaveURL(new RegExp(`section=${section}`));
-      await page.goBack();
+      await page.goto("/settings");
+      await expect(page.locator("[data-deletion]")).toBeVisible();
     }
     await page.locator("[data-deletion-toggle]").click();
-    const nav = page.locator('[data-settings-nav="appearance"]');
-    await nav.click();
+    await expect(page.locator("[data-deletion] p").first()).toBeVisible();
+    await page.locator('[data-settings-nav="appearance"]').click();
     await expect(page).toHaveURL(/section=appearance/);
   });
 }
