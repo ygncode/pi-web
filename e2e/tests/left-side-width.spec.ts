@@ -27,7 +27,10 @@ test("the left side starts narrow, keeps a dragged width, and a double-click res
   await expect.poll(width).toBe(280);
 });
 
-test("the drawer is as wide as before, also after turning an iPad", async ({ page }) => {
+test("the drawer has its own width, whatever was dragged, also after turning an iPad", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("pi-share:v1:sidebar-width", "280"));
   await openFixtureSession(page, "demo");
   test.skip(!(await isMobileLayout(page)), "only mobile layouts have a drawer");
   const { width, height } = page.viewportSize()!;

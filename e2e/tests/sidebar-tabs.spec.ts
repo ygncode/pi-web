@@ -65,6 +65,42 @@ test("the sidebar tabs fit at narrow and default widths in every language", asyn
   }
 });
 
+test("a long name of a custom language is cut and moves no button out", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 900, "there the sidebar covers the page");
+  await openFixtureSession(page, "demo");
+  for (const index of [0, 1, 2]) {
+    await page.locator(".sidebar-tab").nth(index).click();
+    const states = await page.locator(".sidebar-tabbar").evaluate((bar) => {
+      document.documentElement.lang = "en-XA";
+      const label = bar.querySelector<HTMLElement>(".sidebar-tab.active > span")!;
+      const name = label.textContent;
+      label.textContent = "A long translation of the open sidebar tab, longer than the bar";
+      const states = [240, 280, 400].map((width) => {
+        document.documentElement.style.setProperty("--sidebar-width", `${width}px`);
+        const right = bar.getBoundingClientRect().right;
+        return {
+          width,
+          isCut: label.scrollWidth > label.clientWidth,
+          isOutside: [...bar.querySelectorAll("button")].some(
+            (button) => button.getBoundingClientRect().right > right,
+          ),
+          isHideButtonWhole: bar.querySelector<HTMLElement>("#hide-sidebar")!.offsetWidth >= 28,
+        };
+      });
+      label.textContent = name;
+      return states;
+    });
+    expect(states, `tab ${index}`).toEqual(
+      [240, 280, 400].map((width) => ({
+        width,
+        isCut: true,
+        isOutside: false,
+        isHideButtonWhole: true,
+      })),
+    );
+  }
+});
+
 test("the sidebar is easy to hit with a finger", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "projects"));
   await openFixtureSession(page, "demo");

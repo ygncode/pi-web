@@ -1897,7 +1897,6 @@
        Filipino, Japanese and Burmese. */
     @container (min-width: 260px) and (max-width: 380px) {
       #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab { flex: 0 1 auto; padding: 0 6px; }
-      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab.active { flex-shrink: 0; }
       #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > svg { display: none; }
       #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > span {
         position: static;
@@ -5171,9 +5170,6 @@
 
 
     @media (max-width: 900px) {
-      /* The drawer covers the page instead of taking room from it. */
-      :root { --sidebar-width: 400px; }
-
       html.pi-session-page, body.pi-session-page {
         height: 100%;
       }
@@ -5216,9 +5212,10 @@
       #sidebar {
         position: fixed;
         left: 0;
-        width: min(var(--sidebar-width), 100vw);
-        min-width: min(var(--sidebar-width), 100vw);
-        max-width: min(var(--sidebar-width), 100vw);
+        /* It covers the page, so the width dragged on a wide window is not for it. */
+        width: min(400px, 100vw);
+        min-width: 0;
+        max-width: none;
         top: 0;
         bottom: 0;
         height: 100vh;
