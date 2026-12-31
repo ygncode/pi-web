@@ -322,7 +322,7 @@ prefetches that session; on another machine only once the pointer rests or press
 
 While a machine cannot be used, `MachineUnavailable` takes the place of the session. The
 sidebar and machine menu stay usable, and the open session stays mounted but hidden, so
-its draft survives. The Settings and Schedules pages are hidden in the same way. The page
+its draft survives, and the chat box or the terminal gets the focus back. The Settings and Schedules pages are hidden in the same way. The page
 asks again every 5 seconds. When the merged stream reports the machine online during a
 check, it asks again: the first answer may be from before, so it can neither bring the
 notice back nor take it away.
