@@ -73,6 +73,8 @@ pi-web/
 │   │   ├── command.go          # The only way pi-web runs git
 │   │   └── git.go              # git branch info, rename, PR URL detection
 │   ├── terminal/               # Shells for the browser, see terminal.md
+│   ├── pikeeper/               # Process that holds the pis while pi-web restarts, see running-sessions.md
+│   ├── boottime/               # A clock that nobody can set
 │   │   ├── terminal.go         # Manager and Terminal: start, list, end
 │   │   ├── viewer.go           # What each open page still has to get
 │   │   ├── history.go          # The newest output

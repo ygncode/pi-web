@@ -18,6 +18,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/frontend"
+	"pi-web/internal/pikeeper"
 	"pi-web/internal/preview"
 	"pi-web/internal/remote"
 	"pi-web/internal/rpc"
@@ -128,39 +129,25 @@ func Main(version string) {
 	versionChecker := updater.New(version, installedPackageName)
 
 	var srv *server.Server
-	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
-		var ownerFile *os.File
-		if srv != nil {
-			ownerFile = srv.OwnerFile()
+	var pis *pikeeper.Client // before the first request, see keepPis
+	sinksOf := func(sessionID string) rpc.WorkerSinks {
+		return rpc.WorkerSinks{
+			SessionID:  sessionID,
+			OwnerFile:  srv.OwnerFile(),
+			Stream:     func(preview rpc.StreamPreview) { srv.BroadcastChatPreview(sessionID, preview) },
+			Run:        func(event rpc.RunEvent) { srv.BroadcastRunEvent(sessionID, event) },
+			Compaction: func(compaction workers.Compaction) { srv.BroadcastCompaction(sessionID, compaction) },
+			Bash:       func(commands []workers.BashCommand) { srv.BroadcastBash(sessionID, commands) },
+			Copies: func(owner string, outcome workers.CopyOutcome, ids []int64, settled func()) {
+				srv.SettleCopies(sessionID, owner, outcome, ids, settled)
+			},
+			Keeper:    pis,
+			GiveCopy:  func(owner string, id int64) error { return srv.GiveCopy(sessionID, owner, id) },
+			OwnerGone: srv.ReleaseOwner,
 		}
-		return rpc.NewPiWorkerWithStream(sessionPath, rpc.WorkerSinks{
-			OwnerFile: ownerFile,
-			Stream: func(preview rpc.StreamPreview) {
-				if srv != nil {
-					srv.BroadcastChatPreview(sessionID, preview)
-				}
-			},
-			Run: func(event rpc.RunEvent) {
-				if srv != nil {
-					srv.BroadcastRunEvent(sessionID, event)
-				}
-			},
-			Compaction: func(compaction workers.Compaction) {
-				if srv != nil {
-					srv.BroadcastCompaction(sessionID, compaction)
-				}
-			},
-			Bash: func(commands []workers.BashCommand) {
-				if srv != nil {
-					srv.BroadcastBash(sessionID, commands)
-				}
-			},
-			Copies: func(outcome workers.CopyOutcome, ids []int64) {
-				if srv != nil {
-					srv.SettleCopies(sessionID, outcome, ids)
-				}
-			},
-		})
+	}
+	manager := workers.NewManager(func(sessionID, sessionPath string) (workers.ChatWorker, error) {
+		return rpc.NewPiWorkerWithStream(sessionPath, sinksOf(sessionID))
 	})
 	var srvErr error
 	srv, srvErr = server.New(server.Deps{
@@ -295,6 +282,15 @@ func Main(version string) {
 			fmt.Fprintf(os.Stderr, "terminals end with this pi-web: %v\n", err)
 		}
 	}
+	if !developmentMode {
+		var err error
+		if pis, err = keepPis(agentDir); err != nil {
+			fmt.Fprintf(os.Stderr, "running sessions end with this pi-web: %v\n", err)
+		}
+	}
+	if pis != nil {
+		takeOverPis(pis, manager.HoldStarts, func(running []pikeeper.Pi) { srv.TakeOverPis(running, piAdopter{pis, sinksOf}) })
+	}
 	if updateProblem == nil {
 		srv.StartBackgroundJobs()
 	} else {
@@ -346,6 +342,7 @@ func Main(version string) {
 	go func() {
 		sig := <-signals
 		fmt.Fprintf(os.Stderr, "shutting down: received %s\n", sig)
+		manager.Leave()
 		cancelCtx()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()

@@ -240,7 +240,8 @@ so until the next message, command or compaction (`jobLeft` in `/api/worker-stat
 Closing kills only pi. A job is left behind: it cannot wake the session any more, and
 usually ends as soon as it prints something, because nobody reads its output.
 
-**A restart of pi-web ends every pi, and nobody is told about its jobs.** The notice is gone
+**A restart of pi-web** leaves a pi with a job alone where [a keeper](../architecture/running-sessions.md)
+holds it; the two hours go on counting. **Elsewhere it ends every pi, and nobody is told about its jobs.** The notice is gone
 too, because it is only in memory. Under systemd the jobs end with pi-web, also those left
 behind before: systemd stops everything that the service started (`KillMode=control-group`).
 Started by hand, pi-web ends only the pis, and their jobs are left behind as above.
@@ -330,6 +331,7 @@ pause/resume, and per-row delete / send-now / edit actions.
 - **Who may settle a copy.** Only the pi-web that sent the message, or another one once that
   pi-web and all its pis have ended (`internal/ownerlock`): each pi-web locks a file in
   `pi-web/owners/`, its pis inherit it, and the system releases it with the last of them.
+  A pi in [a keeper](../architecture/running-sessions.md#messages-on-their-way) has a lock of its own.
   Until then another pi-web shows the message with the warning. On Windows pis cannot hold
   the lock, so there the warning stays.
 - A page that opens also shows the messages pi holds already (`waiting` in

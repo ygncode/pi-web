@@ -165,6 +165,14 @@ type Manager struct {
 	failedBash map[string]BashCommand
 	lastBashID map[string]string
 
+	// expected are sessions whose pi is about to be adopted, left those whose pi goes on
+	// without this pi-web. See adopt.go.
+	expected map[string]*createCall
+	left     map[string]bool
+	isEnding bool
+	// startsHeld is closed when new pis may start, nil when they may. See HoldStarts.
+	startsHeld chan struct{}
+
 	idleTTL    time.Duration
 	reaperStop chan struct{}
 	reaperDone chan struct{}
@@ -209,6 +217,8 @@ func NewManagerWithTTL(factory Factory, ttl time.Duration) *Manager {
 		failedSend:       make(map[string]string),
 		leftJob:          make(map[string]bool),
 		lastBashID:       make(map[string]string),
+		expected:         make(map[string]*createCall),
+		left:             make(map[string]bool),
 		idleTTL:          ttl,
 		reaperStop:       make(chan struct{}),
 		reaperDone:       make(chan struct{}),
@@ -577,7 +587,7 @@ func (m *Manager) startingLocked(sessionID string) bool {
 
 func (m *Manager) workerStatus(sessionID string) WorkerStatus {
 	m.mu.Lock()
-	pending := m.pendingSends[sessionID] > 0
+	pending := m.pendingSends[sessionID] > 0 || m.left[sessionID] || m.expected[sessionID] != nil
 	worker := m.workers[sessionID]
 	m.mu.Unlock()
 	if worker == nil {
@@ -841,6 +851,10 @@ func (m *Manager) StartCompaction(sessionID, sessionPath, customInstructions str
 		m.mu.Lock()
 		delete(m.compacting, sessionID)
 		delete(m.cancelCompaction, sessionID)
+		if m.left[sessionID] {
+			m.mu.Unlock()
+			return Compaction{State: CompactionRunning, Reason: CompactionReasonManual, StartedAt: started}
+		}
 		m.lastCompaction[sessionID] = outcome
 		if outcome.State == CompactionDone {
 			m.lastCompacted[sessionID] = outcome
@@ -967,6 +981,7 @@ func (m *Manager) Reload(ctx context.Context, sessionID, sessionPath string) err
 }
 
 func (m *Manager) Close() error {
+	m.Leave() // those that got something to do meanwhile
 	select {
 	case <-m.reaperStop:
 		// already closed
@@ -1012,6 +1027,15 @@ func (m *Manager) workerFor(sessionID, sessionPath string) (ChatWorker, error) {
 				continue // only held, see withSessionFile
 			}
 			return call.worker, nil
+		}
+		if m.isEnding {
+			m.mu.Unlock()
+			return nil, errEnding
+		}
+		if held := m.startsHeld; held != nil {
+			m.mu.Unlock()
+			<-held
+			continue
 		}
 		call := &createCall{done: make(chan struct{})}
 		m.creating[sessionID] = call

@@ -312,7 +312,7 @@ func TestDrainerSendsQueuedImages(t *testing.T) {
 		t.Fatalf("still listed: %+v, %v", snap, err)
 	}
 	// The copy stays until pi has used the message.
-	s.settleCopies(id, workers.CopyUsed, nil)
+	s.settleCopiesOf(s.chatQueue.Owner, id, workers.CopyUsed, nil, workers.CopyUsed != workers.CopyUnsure)
 	var orphans int
 	s.db.QueryRow(`SELECT COUNT(*) FROM chat_queue_images`).Scan(&orphans)
 	if orphans != 0 {

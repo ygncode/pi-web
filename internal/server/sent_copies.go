@@ -39,11 +39,38 @@ func (s *Server) addCopy(sessionID, sessionPath string, message chat.Request) (c
 	return message, err
 }
 
-// SettleCopies is called by the pi that was given the messages.
-func (s *Server) SettleCopies(sessionID string, outcome workers.CopyOutcome, ids []int64) {
+// SettleCopies is called by the worker of the pi that was given the messages. owner is
+// empty for a pi that is a child of this pi-web. settled is called once it is saved.
+func (s *Server) SettleCopies(sessionID, owner string, outcome workers.CopyOutcome, ids []int64, settled func()) {
+	if s.chatQueue == nil {
+		settled()
+		return
+	}
+	if owner == "" {
+		owner = s.chatQueue.Owner
+	}
+	// When pi-web is ending, the next one does it.
+	s.startTask(func(context.Context) {
+		s.settleCopiesOf(owner, sessionID, outcome, ids, outcome != workers.CopyUnsure)
+		settled()
+	})
+}
+
+// GiveCopy is called right before the pi with that owner lock gets the message.
+func (s *Server) GiveCopy(sessionID, owner string, id int64) error {
+	if s.chatQueue == nil {
+		return nil
+	}
+	return s.chatQueue.GiveSent(sessionID, id, owner)
+}
+
+// ReleaseOwner is called when that pi has ended and its worker has reported everything.
+func (s *Server) ReleaseOwner(owner string) {
 	if s.chatQueue != nil {
-		// When pi-web is ending, the next one does it.
-		s.startTask(func(context.Context) { s.settleCopies(sessionID, outcome, ids) })
+		s.chatQueue.ReleaseOwner(owner)
+	}
+	if s.owner != nil {
+		s.owner.RemoveEnded(func(id string) bool { return id != owner })
 	}
 }
 
@@ -79,10 +106,6 @@ func (s *Server) settleCopiesOfEnded() {
 			s.settleCopiesOf(owner, sessionID, workers.CopyLost, nil, isCertain)
 		}
 	}
-}
-
-func (s *Server) settleCopies(sessionID string, outcome workers.CopyOutcome, ids []int64) {
-	s.settleCopiesOf(s.chatQueue.Owner, sessionID, outcome, ids, outcome != workers.CopyUnsure)
 }
 
 // settleCopiesOf deletes the copies of messages that are in the session, and shows the

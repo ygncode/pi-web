@@ -81,7 +81,7 @@ func TestCopiesAreComparedWithTheSessionFile(t *testing.T) {
 				t.Fatalf("a copy is listed: %+v, %v", snap, err)
 			}
 			write(tc.written)
-			c.settleCopies(c.id, tc.outcome, nil)
+			c.settleCopiesOf(c.chatQueue.Owner, c.id, tc.outcome, nil, tc.outcome != workers.CopyUnsure)
 			snap, err := c.chatQueue.List(c.id)
 			if err != nil {
 				t.Fatal(err)
@@ -124,8 +124,8 @@ func TestWrittenCopyLeavesAnEqualOneWaiting(t *testing.T) {
 	}
 	fmt.Fprintln(file, `{"type":"message","id":"x","message":{"role":"user","content":"same"}}`)
 	file.Close()
-	c.settleCopies(c.id, workers.CopyWritten, ids[:1])
-	c.settleCopies(c.id, workers.CopyLost, nil)
+	c.settleCopiesOf(c.chatQueue.Owner, c.id, workers.CopyWritten, ids[:1], workers.CopyWritten != workers.CopyUnsure)
+	c.settleCopiesOf(c.chatQueue.Owner, c.id, workers.CopyLost, nil, workers.CopyLost != workers.CopyUnsure)
 	snap, err := c.chatQueue.List(c.id)
 	if err != nil || len(snap.Items) != 1 || snap.Items[0].Position != ids[1] || !snap.Items[0].Stopped {
 		t.Fatalf("queue = %+v, %v", snap, err)
