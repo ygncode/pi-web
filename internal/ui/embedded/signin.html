@@ -50,6 +50,29 @@ with en.js. data-slot marks what stands for a {placeholder} of the text. */ -}}
     <button type="submit" class="primary" data-t="signIn.second.submit">Sign in</button>
     <div class="actions">
       <button type="button" class="link" id="restart" data-t="signIn.second.restart">Start again</button>
+      <button type="button" class="link" id="lost-both" data-t="signIn.second.lostBoth" hidden>I lost both</button>
+    </div>
+    <p class="hint" id="second-deletion" role="status"></p>
+  </form>
+  <form id="over-step" method="post" hidden>
+    <div id="over-ask">
+      <h1 data-t="signIn.over.title">Start over</h1>
+      <p class="lead" data-t="signIn.over.lead">Without the app and without a recovery code nobody can let you in. You can have the account deleted and sign up again with the same address.</p>
+      <p data-t="signIn.over.lost">Your settings, themes and the connections of your computers are lost. Your sessions stay on your computers.</p>
+      <p data-t="signIn.over.when">It is deleted after 7 days. We write to you before that.</p>
+      <p data-t="signIn.over.first">If somebody else turned two-step sign-in on: first run <code data-slot="command">pi-web remote disconnect</code> on your computers and change the password of your mailbox.</p>
+    </div>
+    <div id="over-asked" hidden>
+      <h1 id="over-date"></h1>
+      <p class="lead" data-t="signIn.over.asked">You asked for it in this browser. We write to you before that day. After it you can sign up again with the same address.</p>
+      <p data-t="signIn.over.keepBrowser">Only here you can always stop it. Do not delete the cookies of this browser until then.</p>
+      <p id="over-others" data-t="signIn.over.others" hidden>Another browser asked, too. Your request stands by itself.</p>
+    </div>
+    <p class="error" id="over-error" role="alert"></p>
+    <button type="submit" class="primary" id="over-submit" data-t="signIn.over.submit">Delete my account in 7 days</button>
+    <button type="button" class="primary" id="over-withdraw" data-t="signIn.over.withdraw" hidden>Do not delete</button>
+    <div class="actions">
+      <button type="button" class="link" id="over-back" data-t="signIn.over.back">Back</button>
     </div>
   </form>
 {{- else}}
@@ -71,7 +94,7 @@ with en.js. data-slot marks what stands for a {placeholder} of the text. */ -}}
     <span class="when-open" data-t="signIn.email.newHere">New here? These steps also create your account.</span>
     <span class="when-closed" data-t="signIn.email.byInvitation">New accounts are by invitation for now.</span>
   </p>
-  <p><span data-t="signIn.email.note">Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.</span> <a href="/privacy" data-t="signIn.email.privacy">Privacy details</a></p>
+  <p><span data-t="signIn.email.note">Your sessions stay on your computers. What you see passes through this site, but we do not store any session.</span> <a href="/privacy" data-t="signIn.email.privacy">Privacy details</a></p>
 </footer>
 {{- end}}
 </main>

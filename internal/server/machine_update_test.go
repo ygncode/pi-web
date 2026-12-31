@@ -386,6 +386,23 @@ func TestMachineUpdateHubGoesLastAndSurvivesItsRestart(t *testing.T) {
 	}
 }
 
+func TestAnInstallThatTakesTooLongSaysSo(t *testing.T) {
+	before := downloadLimit
+	downloadLimit = 20 * time.Millisecond
+	t.Cleanup(func() { downloadLimit = before })
+	hub := newUpdateHub(t, func(d *Deps) {
+		d.RunInstall = func(ctx context.Context) error { <-ctx.Done(); return context.Cause(ctx) }
+	}, nil)
+	code, answer := callHub(t, hub.mux, http.MethodPost, "/api/update", "")
+	if text, _ := answer["error"].(string); code != http.StatusInternalServerError || !strings.Contains(text, "longer than 5 minutes") {
+		t.Errorf("%d %v", code, answer)
+	}
+	hub.begin(t, `{"machines":[{"id":""}]}`)
+	if _, run := hub.finish(t); run.Machines[0].Result != resultTooSlow || run.Machines[0].Error != "" || run.Machines[0].Installed {
+		t.Errorf("%+v", run.Machines[0])
+	}
+}
+
 func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 	sender := func(ids ...string) func(*Deps) {
 		return func(d *Deps) { d.ChatSender = runningSender{&fakeSender{}, func() []string { return ids }} }
@@ -400,6 +417,7 @@ func TestMachineUpdateOfTheHubIsWatched(t *testing.T) {
 		{"install fails", nil, func(func(string) error) error { return errors.New("npm broke") }, resultInstallFailed},
 		{"no restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), errors.New("went back")) }, resultInstallFailed},
 		{"an earlier update is in the way", nil, func(func(string) error) error { return fmt.Errorf("%w: see a folder", ErrUpdateBlocked) }, resultBlocked},
+		{"the download takes too long", nil, func(func(string) error) error { return ErrUpdateTooSlow }, resultTooSlow},
 		{"nobody watches the restart", nil, func(agreed func(string) error) error { return errors.Join(agreed(newRelease), ErrUpdatePending) }, resultNotRestarted},
 		{"a session runs before", sender("mine.jsonl"), nil, resultSessionsRunning},
 	} {

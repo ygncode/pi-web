@@ -159,6 +159,7 @@ For each machine, with this pi-web always last:
 | `offline`, `unauthorized`, `unsupported`, `removed`, `dev_build`, `check_failed` | Nothing was installed. `unauthorized` can also come after the restart | No |
 | `sessions_running`, `terminal_opened` | See step 2 and 4; `installed` tells them apart | No |
 | `blocked` | Only for the hub itself: an earlier update is not finished, or left files that somebody has to look at. Nothing was changed; `error` names them | |
+| `too_slow` | Only for the hub itself: downloading and checking the update took more than 5 minutes. It still runs the old version. Another machine says it in the `error` of `install_failed` | No |
 | `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
 | `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
 | `rolled_back` | Only for the hub itself: the new version did not start, and the one from before is back. See [Watched updates](../sequence-flows/server-startup.md#watched-updates) | |
@@ -230,6 +231,8 @@ more per minute; the rest are dropped.
 hub. A service worker from before this existed therefore opens the app and not another
 machine's session with the same id. If the machine is offline when the notification is
 tapped, the page says so and opens the session once it is back.
+
+`endedAt` is when the run ended, by the hub's clock in milliseconds, for a push that comes late.
 
 **On screen.** A device shows no notification for the session its user is looking at, on that
 machine: see [Done sound and notification](frontend.md#done-sound-and-notification).

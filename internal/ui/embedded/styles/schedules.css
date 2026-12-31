@@ -7,7 +7,7 @@
 .schedules-page {
   max-width: 880px;
   margin: 0 auto;
-  padding: calc(52px + env(safe-area-inset-top) + 24px) 20px 80px;
+  padding: calc(52px + env(safe-area-inset-top) + 24px + var(--deletion-space, 0px)) 20px 80px;
 }
 
 /* The panel is also shown inside Settings, where it has its own New button. */
@@ -446,7 +446,7 @@
 
 @media (max-width: 900px) {
   .schedules-page {
-    padding: calc(52px + env(safe-area-inset-top) + 16px) 14px 96px;
+    padding: calc(52px + env(safe-area-inset-top) + 16px + var(--deletion-space, 0px)) 14px 96px;
   }
   .schedules-panel .run-time {
     min-width: 0;

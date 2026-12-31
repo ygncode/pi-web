@@ -55,7 +55,8 @@ const (
 	resultOldVersion      = "old_version"
 	resultRolledBack      = "rolled_back" // the new version did not start, the old one is back
 	resultInterrupted     = "interrupted"
-	resultBlocked         = "blocked" // see ErrUpdateBlocked
+	resultBlocked         = "blocked"  // see ErrUpdateBlocked
+	resultTooSlow         = "too_slow" // see ErrUpdateTooSlow
 	resultNotStarted      = "not_started"
 )
 
@@ -343,7 +344,9 @@ func (t thisPiWeb) Install(ctx context.Context) error {
 	if t.s.runInstall == nil {
 		return machines.ErrUnsupported
 	}
-	if err := t.s.installUpdate(ctx); err != nil {
+	if err := t.s.installUpdate(ctx); errors.Is(err, ErrUpdateTooSlow) {
+		return err
+	} else if err != nil {
 		return machines.NewRefusedError(err.Error())
 	}
 	return nil
@@ -468,6 +471,8 @@ func updateErrorResult(err error, refused string) string {
 		return resultUnauthorized
 	case errors.Is(err, machines.ErrUnsupported):
 		return resultUnsupported
+	case errors.Is(err, ErrUpdateTooSlow):
+		return resultTooSlow
 	}
 	return refused
 }
@@ -735,6 +740,8 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 		status.Result, status.Installed = resultNotRestarted, true
 	case errors.Is(err, ErrUpdateBlocked):
 		status.Result = resultBlocked
+	case errors.Is(err, ErrUpdateTooSlow):
+		status.Result, status.Error = resultTooSlow, "" // the result says it all
 	}
 }
 

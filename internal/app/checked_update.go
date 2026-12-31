@@ -146,6 +146,7 @@ func prepareUpdate(ctx context.Context, program, wanted string) (update *prepare
 		if update == nil {
 			_ = os.RemoveAll(dir)
 		}
+		err = nameTimeLimit(ctx, err)
 	}()
 	settings, err := readIfThere(piSettingsPath())
 	if err != nil {

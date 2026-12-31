@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -193,6 +194,12 @@ func (f *fakeWebsite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"settings": map[string]string{"pi-web-theme": "nord"}})
 }
 
+func (f *fakeWebsite) refuseWith(code string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refuse = code
+}
+
 func (f *fakeWebsite) took() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -214,7 +221,6 @@ func TestPiWebCtlChangesThePagesTheUserIsUsing(t *testing.T) {
 	ctl := newPiWebCtl(t, s.agentDir, srv.URL, hubToken, t.TempDir(), "")
 	here := func() string { return s.getSetting("pi-web-theme", "") }
 	early := time.Now().Add(-time.Minute)
-	key := s.localCLIKey
 
 	// Not connected: there is only this pi-web, as ever.
 	if got := ctl.json("theme", "use", "dracula"); got["ui"] != nil || here() != "dracula" {
@@ -227,11 +233,6 @@ func TestPiWebCtlChangesThePagesTheUserIsUsing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	// Without the private key nobody is told, and nothing is guessed.
-	s.localCLIKey = ""
-	ctl.fails("theme", "use", "nord")
-	s.localCLIKey = key
 
 	// Not known, a hub, an earlier connection, a program from an earlier run: nobody guesses.
 	for name, set := range map[string]func(){
@@ -283,13 +284,36 @@ func TestPiWebCtlChangesThePagesTheUserIsUsing(t *testing.T) {
 	}
 
 	// Refused there: nothing is changed here instead.
-	website.refuse = "display_limit"
+	website.refuseWith("display_limit")
 	if out := ctl.fails("theme", "use", "nord"); !strings.Contains(out, "limit for changes") || here() != "dark" {
 		t.Errorf("%s, here %q", out, here())
 	}
 	ctl.json("theme", "use", "light", "--ui", "this")
 	if here() != "light" {
 		t.Errorf("--ui this: here %q", here())
+	}
+}
+
+// A pi-web that could not make its private key tells nobody and guesses nothing, also
+// when a file from an earlier pi-web is still there.
+func TestWithoutThePrivateKeyNothingIsChanged(t *testing.T) {
+	s, srv := startPiWeb(t, hubToken, &runsSender{})
+	website := &fakeWebsite{}
+	connectToWebsite(t, s, website.ServeHTTP)
+	ctl := newPiWebCtl(t, s.agentDir, srv.URL, hubToken, t.TempDir(), "")
+	before := s.getSetting("pi-web-theme", "")
+	for _, key := range []string{"", strings.Repeat("a", 64)} {
+		if key != "" {
+			if err := os.WriteFile(filepath.Join(s.agentDir, "pi-web", "local-cli-key"), []byte(key), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if out := ctl.fails("theme", "use", "nord"); !strings.Contains(out, "could not show that it runs on this computer") {
+			t.Errorf("key file %q: %s", key, out)
+		}
+	}
+	if took := website.took(); s.getSetting("pi-web-theme", "") != before || len(took) != 0 {
+		t.Errorf("here %q, website took %v", s.getSetting("pi-web-theme", ""), took)
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -31,6 +32,11 @@ type PushManager struct {
 	// onChange, if set, runs after a browser was added or removed.
 	onChange func()
 }
+
+// How long the push service keeps a notification for a device that is offline or
+// asleep. Long enough for a flight, a meeting or an empty battery. Shorter than a
+// night, so that the morning does not begin with what ended the evening before.
+const pushTTL = 4 * time.Hour
 
 type pushSub struct {
 	Endpoint string `json:"endpoint"`
@@ -218,7 +224,7 @@ func (m *PushManager) NotifyDone(sessionID string) {
 		"sessionId": sessionID,
 		"title":     "pi session",
 		"body":      "Response ready",
-	})
+	}, 0)
 }
 
 // NotifyScheduleDone sends a schedule-specific push when a scheduled run
@@ -235,7 +241,7 @@ func (m *PushManager) NotifyScheduleDone(scheduleName, sessionID string, neverSt
 		"sessionId": sessionID,
 		"title":     title,
 		"body":      scheduleDoneBody(neverStarted),
-	})
+	}, 0)
 }
 
 func scheduleDoneBody(neverStarted bool) string {
@@ -262,12 +268,12 @@ func (m *PushManager) NotifyMachineDone(machine machines.Machine, end runEnd) {
 		payload["title"] = end.Schedule
 		payload["body"] = scheduleDoneBody(end.NeverStarted) + " on " + machine.Name
 	}
-	m.notify(payload)
+	m.notify(payload, time.Duration(end.AgeMs)*time.Millisecond)
 }
 
-// notify marshals payload and sends it to every registered subscription. Failed
+// notify adds when the run ended, `age` ago, marshals payload and sends it to every registered subscription. Failed
 // endpoints (gone / 410) are pruned. Best-effort: errors are logged to stderr.
-func (m *PushManager) notify(payload map[string]string) {
+func (m *PushManager) notify(payload map[string]string, age time.Duration) {
 	if m == nil {
 		return
 	}
@@ -285,6 +291,7 @@ func (m *PushManager) notify(payload map[string]string) {
 	subj := m.subject
 	m.mu.Unlock()
 
+	payload["endedAt"] = strconv.FormatInt(time.Now().Add(-age).UnixMilli(), 10)
 	payloadBytes, _ := json.Marshal(payload)
 
 	var stale []string
@@ -298,7 +305,7 @@ func (m *PushManager) notify(payload map[string]string) {
 			Subscriber:      subj,
 			VAPIDPublicKey:  pub,
 			VAPIDPrivateKey: priv,
-			TTL:             60,
+			TTL:             int(pushTTL.Seconds()),
 		})
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "push send failed: %v\n", err)

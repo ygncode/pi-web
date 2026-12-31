@@ -419,6 +419,7 @@ func TestADisconnectEndsAHandshakeTheWebsiteNeverAnswers(t *testing.T) {
 				ended <- struct{}{}
 			}))
 			t.Cleanup(site.Close)
+			t.Cleanup(site.CloseClientConnections) // before Close, which would wait for them without a limit
 			path := filepath.Join(t.TempDir(), "remote.json")
 			if err := SaveConfig(path, testConfig(site.URL)); err != nil {
 				t.Fatal(err)

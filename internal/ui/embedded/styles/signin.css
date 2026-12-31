@@ -30,6 +30,7 @@ button:disabled { opacity: .75; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; column-gap: .75rem; margin-top: .375rem; }
 button.link { padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: .2em; }
+#over-ask p + p, #over-asked p + p { margin-top: .75rem; }
 .hint, footer { color: var(--text-soft); font-size: .875rem; }
 .hint:not(:empty), .error:not(:empty) { margin: .5rem 0 0; }
 .error { color: var(--error); font-size: .875rem; }

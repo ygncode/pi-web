@@ -841,8 +841,18 @@ export default {
   'settings.notifications': 'Notifications',
   'settings.notifyReady': 'Notify when a response is ready',
   'settings.notifyReadyHint': 'Plays a sound and shows a notification when chat completes.',
+  'settings.notifyUnsupported': 'This browser cannot show notifications.',
   'settings.notifyAllMachines':
     'Covers all your machines. Notifications from the others name the machine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Install as an app',
+  'settings.installAppHint': 'Its own icon and window, without the bars of the browser.',
+  'settings.installAppButton': 'Install',
+  'settings.installAppShareMenu':
+    'Tap Share, then “Add to Home Screen”. On an iPhone or iPad, notifications work only in the app: turn them on there.',
+  'settings.installAppFileMenu':
+    'In Safari, open the File menu and choose “Add to Dock” (macOS 14 or newer).',
   'settings.doneSound': 'Done sound',
   'settings.doneSoundHint': 'Sound played when a response is ready.',
 
@@ -1127,7 +1137,7 @@ export default {
   'signIn.email.newHere': 'New here? These steps also create your account.',
   'signIn.email.byInvitation': 'New accounts are by invitation for now.',
   'signIn.email.note':
-    'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
+    'Your sessions stay on your computers. What you see passes through this site, but we do not store any session.',
   'signIn.email.privacy': 'Privacy details',
   'signIn.email.failed': 'That did not work. Try again.',
   'signIn.email.offline': 'Could not connect. Try again.',
@@ -1148,6 +1158,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Sign-up is not open yet.',
   'signIn.code.error.too_many_accounts':
     'Too many new accounts from this network today. Try again tomorrow.',
+  'signIn.code.error.no_more_accounts':
+    'Your code was right, but no more new accounts can be made today. Try again tomorrow.',
   'signIn.code.error.sign_up_failed': 'This sign-up could not be finished. Try again later.',
   'signIn.second.title': 'One more code',
   'signIn.second.lead':
@@ -1156,6 +1168,30 @@ export default {
   'signIn.second.hint': 'No phone at hand? Each recovery code works once.',
   'signIn.second.submit': 'Sign in',
   'signIn.second.restart': 'Start again',
+  'signIn.second.lostBoth': 'I lost both',
+  'signIn.over.title': 'Start over',
+  'signIn.over.lead':
+    'Without the app and without a recovery code nobody can let you in. You can have the account deleted and sign up again with the same address.',
+  'signIn.over.lost':
+    'Your settings, themes and the connections of your computers are lost. Your sessions stay on your computers.',
+  'signIn.over.when': 'It is deleted after 7 days. We write to you before that.',
+  'signIn.over.first':
+    'If somebody else turned two-step sign-in on: first run {command} on your computers and change the password of your mailbox.',
+  'signIn.over.submit': 'Delete my account in 7 days',
+  'signIn.over.asking': 'Asking…',
+  'signIn.over.date': 'Your account will be deleted on {date}',
+  'signIn.over.asked':
+    'You asked for it in this browser. We write to you before that day. After it you can sign up again with the same address.',
+  'signIn.over.keepBrowser':
+    'Only here you can always stop it. Do not delete the cookies of this browser until then.',
+  'signIn.over.others': 'Another browser asked, too. Your request stands by itself.',
+  'signIn.over.withdraw': 'Do not delete',
+  'signIn.over.withdrawing': 'Stopping…',
+  'signIn.over.back': 'Back',
+  'signIn.over.unknown':
+    'The website did not answer, so it is not known whether your account will be deleted. Try again.',
+  'signIn.over.error.start_over_wait':
+    'Somebody signed in kept this account a short time ago. Try again in a week.',
   'signIn.second.error.wrong_code':
     'That code is not right, or it was used already. If it keeps failing, set your phone’s time to automatic.',
   'signIn.second.error.used_code': 'That code was used already. Wait for the next one.',
@@ -1212,7 +1248,7 @@ export default {
   'twoStep.offHint':
     'After the code from your email, also ask for a code from an authenticator app on your phone. Somebody who can read your email then still cannot sign in.',
   'twoStep.lostHint':
-    'You also get ten recovery codes. Without the app and without a recovery code nobody can let you in, also not by email.',
+    'You also get ten recovery codes. Without the app and without a recovery code nobody can let you in, also not by email. You can then only have the account deleted and start over.',
   'twoStep.setUp': 'Set up',
   'twoStep.on': 'On',
   'twoStep.onHint': 'Signing in needs the code from your email and one from your app.',
@@ -1249,6 +1285,8 @@ export default {
   'twoStep.confirmHint': 'This signs out all your other devices. Your computers stay connected.',
   'twoStep.turnOn': 'Turn on',
   'twoStep.useThisApp': 'Use this app',
+  'twoStep.firstWeek':
+    'For 7 days after turning it on, somebody who can read your email can still have this account deleted, though not get into it. If you are not sure who can, change the password of your mailbox first.',
   'twoStep.codesTitle': 'Save your recovery codes now',
   'twoStep.codesHint':
     'Each one signs you in once without your phone, after the code from your email.',
@@ -1274,6 +1312,21 @@ export default {
   'twoStep.setupExpired': 'This took too long, or too many codes were wrong. Start again.',
   'twoStep.tooManyChanges': 'Too many changes today. Try again tomorrow.',
   'twoStep.proofLimit': 'Too many wrong codes today. Sign out and sign in again to change this.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'This account will be deleted on {date}',
+  'deletion.details': 'Details',
+  'deletion.less': 'Show less',
+  'deletion.why':
+    'Somebody who can read your email asked to start over. Settings, themes and the connections of your computers go with the account. Your sessions stay on your computers.',
+  'deletion.firm':
+    'Two-step sign-in was on for less than a week then, so only the browser that asked can stop this.',
+  'deletion.mine': 'You asked for it in this browser.',
+  'deletion.notYou':
+    'If you did not ask: somebody can read your email. Change the password of your mailbox now, and copy your own themes from Settings if you want to keep them.',
+  'deletion.keep': 'Keep my account',
+  'deletion.withdraw': 'Do not delete',
+  'deletion.failed': 'That did not work. Try again.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'This pi-web',
@@ -1504,6 +1557,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} is installed, but pi-web was not restarted: a terminal was opened there meanwhile. Update again to end it.',
   'machines.updateResult.install_failed': 'The update could not be installed.',
+  'machines.updateResult.too_slow':
+    'Not updated: the download took longer than 5 minutes and was stopped. The version from before keeps running. Try again.',
   'machines.updateResult.connection_lost':
     'The connection was lost during the update. The new version may be installed, but pi-web was not restarted.',
   'machines.updateResult.restart_failed': '{version} is installed, but the restart failed.',

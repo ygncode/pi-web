@@ -142,6 +142,7 @@ func TestMachineEventsReportAnOfflineMachineAndItsReturn(t *testing.T) {
 func TestMachineEventsAreNotBlockedByASilentMachine(t *testing.T) {
 	stuck := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }))
 	defer stuck.Close()
+	defer stuck.CloseClientConnections() // Close alone would wait for them without a limit
 	hub, hubSrv := startHub(t, stuck.URL)
 	_, workSrv := startPiWeb(t, remoteToken, nil)
 	if _, err := hub.machines.Save(machines.Machine{Name: "work", URL: workSrv.URL, Token: remoteToken}); err != nil {

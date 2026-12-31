@@ -36,7 +36,6 @@ const (
 
 	watcherStartLimit = 10 * time.Second
 	watcherLockWait   = 2 * time.Second
-	prepareLimit      = 5 * time.Minute
 	// readyLimit is for all of it: the end of the old version, the restart, and the
 	// start of the new one.
 	readyLimit = 2 * time.Minute
@@ -71,7 +70,7 @@ func installWatched(ctx context.Context, agreed func(version string) error) erro
 	if service == "" {
 		return errors.New("no service runs this pi-web, so nothing would start it again")
 	}
-	prepareCtx, cancel := context.WithTimeout(ctx, prepareLimit)
+	prepareCtx, cancel := server.WithDownloadLimit(ctx)
 	defer cancel()
 	update, err := prepareUpdate(prepareCtx, program, "")
 	if err != nil {

@@ -71,3 +71,17 @@ it.each([
   await waitFor(() => expect(notice()).toBeNull());
   expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(told.map((w) => `/api/machines/${w}`));
 });
+
+it('is part of the page in Settings → Machines, and floats again after it', async () => {
+  machinesStore.namesNotice = true;
+  machinesStore.displayNotice = true;
+  const all = () => document.querySelectorAll('[data-machine-names]');
+  render(MachineNamesNotice);
+  expect(notice().classList.contains('terminal-new')).toBe(true);
+  const page = render(MachineNamesNotice, { inPage: true });
+  await waitFor(() => expect(all()).toHaveLength(1));
+  expect(notice().classList.contains('terminal-new')).toBe(false);
+  expect(notice().textContent).toMatch(/names.*turn it off for each one/s);
+  page.unmount();
+  await waitFor(() => expect(notice()?.classList.contains('terminal-new')).toBe(true));
+});

@@ -425,7 +425,7 @@ PWA / static asset routes (registered outside `Server.Register`):
 
 | Route | Source |
 |-------|--------|
-| `/manifest.webmanifest`, `/sw.js`, `/icon.svg`, `/icon-maskable.svg`, `/pi-logo.svg`, `/cat.webm` | `internal/ui/pwa.go` (embedded assets; the manifest has the theme's colors for whoever is signed in) |
+| `/manifest.webmanifest`, `/sw.js`, `/icon.svg`, `/icon-maskable.svg`, the PNG icons, `/pi-logo.svg`, `/cat.webm` | `internal/ui/pwa.go` (embedded assets; the manifest has the theme's colors for whoever is signed in) |
 | `/static/assets/app-*.js`, `/static/assets/...` | Embedded Vite SPA bundle and chunks (`internal/app/app.go` + `internal/frontend`) |
 
 ## Large sessions

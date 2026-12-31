@@ -66,7 +66,7 @@ export function showDoneNotification({
       ? t('notification.responseOnMachineOne', { machine: machineName })
       : t('notification.responseOne');
     const tag = machineId ? `pi-session-done-${machineId}` : 'pi-session-done';
-    const n = new N(title, { body, icon: '/icon.svg', tag });
+    const n = new N(title, { body, icon: '/icon-192.png', tag });
     n.onclick = () => {
       try {
         windowImpl.focus();

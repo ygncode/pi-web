@@ -99,11 +99,12 @@ func TestProxyErrorResponses(t *testing.T) {
 				}
 			}))
 			defer remote.Close()
+			target := remote.URL
 			if tt.status == 0 {
-				remote.Close()
+				target = "http://127.0.0.1:1"
 			}
 			rec := httptest.NewRecorder()
-			proxyTo(t, remote.URL).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
+			proxyTo(t, target).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
 			var payload struct{ Code, Error string }
 			if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil || rec.Code != tt.wantStatus || payload.Code != tt.code || payload.Error == "" {
 				t.Fatalf("status=%d body=%q, want %d with code %q", rec.Code, rec.Body, tt.wantStatus, tt.code)

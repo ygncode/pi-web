@@ -2,7 +2,8 @@ package ui
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -22,6 +23,11 @@ var iconSVG string
 
 //go:embed embedded/assets/icon-maskable.svg
 var iconMaskableSVG string
+
+// Made from the two above by scripts/build-icons.mjs, for phones, which want images.
+//
+//go:embed embedded/assets/*.png
+var iconPNGs embed.FS
 
 //go:embed embedded/assets/pi-logo.svg
 var piLogoSVG string
@@ -79,6 +85,13 @@ func RegisterPWAHandlers(mux *http.ServeMux, signedIn func(*http.Request) bool) 
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		_, _ = w.Write([]byte(iconMaskableSVG))
 	})
+	for name, png := range iconFiles() {
+		mux.HandleFunc("/"+name, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			_, _ = w.Write(png)
+		})
+	}
 	mux.HandleFunc("/pi-logo.svg", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
@@ -91,10 +104,19 @@ func RegisterPWAHandlers(mux *http.ServeMux, signedIn func(*http.Request) bool) 
 	})
 }
 
+func iconFiles() map[string][]byte {
+	files := map[string][]byte{}
+	entries, _ := iconPNGs.ReadDir("embedded/assets")
+	for _, entry := range entries {
+		files[entry.Name()], _ = iconPNGs.ReadFile("embedded/assets/" + entry.Name())
+	}
+	return files
+}
+
 // StaticFiles are the files of the pages that every pi-web serves the same way,
 // for the piremotecontrol website.
 func StaticFiles() map[string][]byte {
-	return map[string][]byte{
+	files := map[string][]byte{
 		"manifest.webmanifest": []byte(manifestJSON),
 		"sw.js":                []byte(swJS),
 		"icon.svg":             []byte(iconSVG),
@@ -102,4 +124,6 @@ func StaticFiles() map[string][]byte {
 		"pi-logo.svg":          []byte(piLogoSVG),
 		"cat.webm":             catWebm,
 	}
+	maps.Copy(files, iconFiles())
+	return files
 }

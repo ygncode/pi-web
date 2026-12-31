@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { jsonResponse } from '../machines/machines.test-helpers.js';
 import AccountSettings from './AccountSettings.svelte';
@@ -90,6 +90,41 @@ it('goes to the sign-in page after signing out, and when this browser is signed 
   answers['GET /api/account'] = () => jsonResponse({ error: 'unauthorized' }, 401);
   render(AccountSettings, { fetchImpl, leave });
   await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+});
+
+describe('signing out with notifications on', () => {
+  const steps = () =>
+    fetchImpl.mock.calls.map(([url]) => url).filter((url) => /push|signout/.test(url));
+  const serviceWorker = (ready) =>
+    Object.defineProperty(navigator, 'serviceWorker', { value: { ready }, configurable: true });
+  afterEach(() => {
+    delete navigator.serviceWorker;
+    vi.useRealTimers();
+  });
+
+  it('ends the subscription first, so that nothing on its way is shown afterwards', async () => {
+    const unsubscribe = vi.fn(async () => {
+      expect(steps()).toEqual([]);
+      return true;
+    });
+    const subscription = { endpoint: 'https://push.example.test/1', unsubscribe };
+    serviceWorker(Promise.resolve({ pushManager: { getSubscription: async () => subscription } }));
+    await open();
+    await fireEvent.click(document.querySelector('[data-account-signout]'));
+    await waitFor(() => expect(leave).toHaveBeenCalledWith('/signin'));
+    expect(unsubscribe).toHaveBeenCalledOnce();
+    expect(steps()).toEqual(['/api/push/unsubscribe', '/auth/signout']);
+  });
+
+  it('signs out also when the browser does not answer', async () => {
+    serviceWorker(new Promise(() => {}));
+    await open();
+    vi.useFakeTimers();
+    await fireEvent.click(document.querySelector('[data-account-signout]'));
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(steps()).toEqual(['/auth/signout']);
+    expect(leave).toHaveBeenCalledWith('/signin');
+  });
 });
 
 it('leaves when this browser was signed out from elsewhere meanwhile', async () => {

@@ -183,7 +183,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 		b.WriteByte('\n')
 	}
 	b.WriteString("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">\n")
-	b.WriteString("<link rel=\"apple-touch-icon\" href=\"/icon.svg\">\n")
+	b.WriteString("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">\n")
 	// With credentials, so that the manifest can have the theme of whoever is signed in.
 	b.WriteString("<link rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\">\n")
 	b.WriteString("<meta name=\"theme-color\" content=\"" + template.HTMLEscapeString(ThemeBackground(theme)) + "\">\n")

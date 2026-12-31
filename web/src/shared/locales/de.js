@@ -871,8 +871,18 @@ export default {
   'settings.notifyReady': 'Benachrichtigen, wenn eine Antwort bereit ist',
   'settings.notifyReadyHint':
     'Spielt einen Ton ab und zeigt eine Benachrichtigung, wenn der Chat fertig ist.',
+  'settings.notifyUnsupported': 'Dieser Browser kann keine Benachrichtigungen anzeigen.',
   'settings.notifyAllMachines':
     'Gilt für alle deine Maschinen. Benachrichtigungen von den anderen nennen die jeweilige Maschine.',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'Als App installieren',
+  'settings.installAppHint': 'Eigenes Symbol und eigenes Fenster, ohne die Leisten des Browsers.',
+  'settings.installAppButton': 'Installieren',
+  'settings.installAppShareMenu':
+    'Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Auf einem iPhone oder iPad funktionieren Benachrichtigungen nur in der App: Aktiviere sie dort.',
+  'settings.installAppFileMenu':
+    'Öffne in Safari das Menü „Ablage“ und wähle „Zum Dock hinzufügen“ (macOS 14 oder neuer).',
   'settings.doneSound': 'Fertig-Ton',
   'settings.doneSoundHint': 'Ton, der abgespielt wird, wenn eine Antwort bereit ist.',
 
@@ -1167,7 +1177,7 @@ export default {
   'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
   'signIn.email.byInvitation': 'Neue Konten gibt es vorerst nur auf Einladung.',
   'signIn.email.note':
-    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
+    'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, wird über diese Website übertragen, aber wir speichern keine Sitzungen.',
   'signIn.email.privacy': 'Details zum Datenschutz',
   'signIn.email.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
   'signIn.email.offline': 'Verbindung fehlgeschlagen. Versuche es erneut.',
@@ -1188,6 +1198,8 @@ export default {
   'signIn.code.error.sign_up_closed': 'Die Registrierung ist noch nicht geöffnet.',
   'signIn.code.error.too_many_accounts':
     'Heute wurden zu viele neue Konten aus diesem Netzwerk erstellt. Versuche es morgen erneut.',
+  'signIn.code.error.no_more_accounts':
+    'Dein Code war richtig, aber heute können keine weiteren neuen Konten erstellt werden. Versuche es morgen erneut.',
   'signIn.code.error.sign_up_failed':
     'Diese Registrierung konnte nicht abgeschlossen werden. Versuche es später erneut.',
   'signIn.second.title': 'Noch ein Code',
@@ -1197,6 +1209,31 @@ export default {
   'signIn.second.hint': 'Kein Handy zur Hand? Jeder Wiederherstellungscode funktioniert einmal.',
   'signIn.second.submit': 'Anmelden',
   'signIn.second.restart': 'Neu beginnen',
+  'signIn.second.lostBoth': 'Ich habe beides verloren',
+  'signIn.over.title': 'Neu anfangen',
+  'signIn.over.lead':
+    'Ohne die App und ohne Wiederherstellungscode kann dich niemand hineinlassen. Du kannst das Konto löschen lassen und dich mit derselben Adresse neu registrieren.',
+  'signIn.over.lost':
+    'Deine Einstellungen, Themes und die Verbindungen deiner Computer gehen verloren. Deine Sitzungen bleiben auf deinen Computern.',
+  'signIn.over.when': 'Es wird nach 7 Tagen gelöscht. Vorher schreiben wir dir.',
+  'signIn.over.first':
+    'Falls jemand anderes die Anmeldung in zwei Schritten eingeschaltet hat: Führe zuerst {command} auf deinen Computern aus und ändere das Passwort deines Postfachs.',
+  'signIn.over.submit': 'Mein Konto in 7 Tagen löschen',
+  'signIn.over.asking': 'Wird angefordert…',
+  'signIn.over.date': 'Dein Konto wird am {date} gelöscht',
+  'signIn.over.asked':
+    'Du hast das in diesem Browser angefordert. Wir schreiben dir vor diesem Tag. Danach kannst du dich mit derselben Adresse neu registrieren.',
+  'signIn.over.keepBrowser':
+    'Nur hier kannst du es jederzeit stoppen. Lösche bis dahin nicht die Cookies dieses Browsers.',
+  'signIn.over.others':
+    'Auch ein anderer Browser hat es angefordert. Deine Anforderung gilt unabhängig davon.',
+  'signIn.over.withdraw': 'Nicht löschen',
+  'signIn.over.withdrawing': 'Wird gestoppt…',
+  'signIn.over.back': 'Zurück',
+  'signIn.over.unknown':
+    'Die Website hat nicht geantwortet, daher ist nicht bekannt, ob dein Konto gelöscht wird. Versuche es erneut.',
+  'signIn.over.error.start_over_wait':
+    'Jemand, der angemeldet war, hat dieses Konto vor Kurzem behalten. Versuche es in einer Woche erneut.',
   'signIn.second.error.wrong_code':
     'Dieser Code ist falsch oder wurde bereits verwendet. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
   'signIn.second.error.used_code': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
@@ -1254,7 +1291,7 @@ export default {
   'twoStep.offHint':
     'Nach dem Code aus deiner E-Mail wird zusätzlich ein Code aus einer Authenticator-App auf deinem Handy abgefragt. Wer deine E-Mails lesen kann, kann sich dann trotzdem nicht anmelden.',
   'twoStep.lostHint':
-    'Du erhältst außerdem zehn Wiederherstellungscodes. Ohne die App und ohne Wiederherstellungscode kann dir niemand Zugang verschaffen, auch nicht per E-Mail.',
+    'Du bekommst außerdem zehn Wiederherstellungscodes. Ohne die App und ohne Wiederherstellungscode kann dich niemand hineinlassen, auch nicht per E-Mail. Du kannst dann nur noch das Konto löschen lassen und neu anfangen.',
   'twoStep.setUp': 'Einrichten',
   'twoStep.on': 'Ein',
   'twoStep.onHint': 'Zum Anmelden brauchst du den Code aus deiner E-Mail und einen aus deiner App.',
@@ -1292,6 +1329,8 @@ export default {
     'Dadurch werden alle deine anderen Geräte abgemeldet. Deine Computer bleiben verbunden.',
   'twoStep.turnOn': 'Einschalten',
   'twoStep.useThisApp': 'Diese App verwenden',
+  'twoStep.firstWeek':
+    'In den ersten 7 Tagen nach dem Einschalten kann jemand, der deine E-Mails lesen kann, dieses Konto noch löschen lassen, aber nicht darauf zugreifen. Wenn du nicht sicher bist, wer das kann, ändere zuerst das Passwort deines Postfachs.',
   'twoStep.codesTitle': 'Speichere jetzt deine Wiederherstellungscodes',
   'twoStep.codesHint':
     'Mit jedem kannst du dich einmal ohne dein Handy anmelden, nach dem Code aus deiner E-Mail.',
@@ -1321,6 +1360,21 @@ export default {
   'twoStep.tooManyChanges': 'Zu viele Änderungen heute. Versuche es morgen erneut.',
   'twoStep.proofLimit':
     'Zu viele falsche Codes heute. Melde dich ab und wieder an, um dies zu ändern.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Dieses Konto wird am {date} gelöscht',
+  'deletion.details': 'Details',
+  'deletion.less': 'Weniger anzeigen',
+  'deletion.why':
+    'Jemand, der deine E-Mails lesen kann, hat einen Neuanfang angefordert. Einstellungen, Themes und die Verbindungen deiner Computer werden mit dem Konto gelöscht. Deine Sitzungen bleiben auf deinen Computern.',
+  'deletion.firm':
+    'Die Anmeldung in zwei Schritten war zu diesem Zeitpunkt weniger als eine Woche eingeschaltet, daher kann nur der Browser, der es angefordert hat, dies stoppen.',
+  'deletion.mine': 'Du hast das in diesem Browser angefordert.',
+  'deletion.notYou':
+    'Falls du das nicht angefordert hast: Jemand kann deine E-Mails lesen. Ändere jetzt das Passwort deines Postfachs und kopiere deine eigenen Themes aus den Einstellungen, wenn du sie behalten möchtest.',
+  'deletion.keep': 'Mein Konto behalten',
+  'deletion.withdraw': 'Nicht löschen',
+  'deletion.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Dieses pi-web',
@@ -1562,6 +1616,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
   'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
+  'machines.updateResult.too_slow':
+    'Nicht aktualisiert: Der Download hat länger als 5 Minuten gedauert und wurde abgebrochen. Die bisherige Version läuft weiter. Versuche es erneut.',
   'machines.updateResult.connection_lost':
     'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',
   'machines.updateResult.restart_failed':

@@ -65,7 +65,7 @@ func (s *Server) installUpdate(ctx context.Context) error {
 }
 
 func (s *Server) installLocked(ctx context.Context) error {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	ctx, cancel := WithDownloadLimit(ctx)
 	defer cancel()
 	return s.runInstall(ctx)
 }

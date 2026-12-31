@@ -29,6 +29,7 @@ beforeEach(() => {
   props = {
     email: 'me@example.test',
     leave: vi.fn(),
+    stillWorkingMs: 0,
     onSignedOutOthers: vi.fn(),
     fetchImpl: vi.fn(async (url, { method, body }) => {
       calls.push([`${method} ${url}`, body && JSON.parse(body)]);
@@ -274,6 +275,19 @@ describe('when an answer is lost', () => {
     await click('[data-two-step-start]');
     await type('123456');
     await waitFor(() => expect(alert()).toMatch(/Two-step sign-in is on/));
+  });
+
+  it('does not say Off while the website is still working on it', async () => {
+    answers[`POST ${BASE}/confirm`] = lose['the connection'];
+    props.stillWorkingMs = 60;
+    await open();
+    await click('[data-two-step-start]');
+    await type('123456');
+    await waitFor(() => expect(q('[data-two-step-unknown]')).not.toBeNull());
+    expect(q('[data-two-step-off-state]')).toBeNull();
+    status = { ...status, on: true, recoveryLeft: 10, proof: 'second' };
+    await waitFor(() => expect(q('[data-two-step-on]')).not.toBeNull());
+    expect(alert()).toMatch(/Two-step sign-in is on/);
   });
 
   it('never says Off while it is not known, and looks again', async () => {

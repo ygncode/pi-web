@@ -858,8 +858,18 @@ export default {
   'settings.notifications': '通知',
   'settings.notifyReady': '応答が準備できたら通知',
   'settings.notifyReadyHint': 'チャットが完了すると音を鳴らし、通知を表示します。',
+  'settings.notifyUnsupported': 'このブラウザでは通知を表示できません。',
   'settings.notifyAllMachines':
     'すべてのマシンが対象です。ほかのマシンからの通知には、そのマシン名が表示されます。',
+  // Adding pi-web to the home screen or dock of the device. In quotes: names of menu
+  // entries of iOS and of Safari on a Mac; use the ones Apple uses in the language.
+  'settings.installApp': 'アプリとしてインストール',
+  'settings.installAppHint': '専用のアイコンとウィンドウで開き、ブラウザのバーは表示されません。',
+  'settings.installAppButton': 'インストール',
+  'settings.installAppShareMenu':
+    '共有をタップし、「ホーム画面に追加」を選択します。iPhone や iPad では、通知はアプリ内でのみ機能します。アプリ側でオンにしてください。',
+  'settings.installAppFileMenu':
+    'Safari で「ファイル」メニューを開き、「Dockに追加」を選択します(macOS 14 以降)。',
   'settings.doneSound': '完了音',
   'settings.doneSoundHint': '応答が準備できたときに鳴る音。',
 
@@ -1149,7 +1159,7 @@ export default {
   'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
   'signIn.email.byInvitation': '現在、新規アカウントの作成は招待制です。',
   'signIn.email.note':
-    'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
+    'セッションは自分のコンピューターに残ります。表示される内容はこのサイトを経由しますが、セッションが保存されることは一切ありません。',
   'signIn.email.privacy': 'プライバシーの詳細',
   'signIn.email.failed': 'うまくいきませんでした。もう一度お試しください。',
   'signIn.email.offline': '接続できませんでした。もう一度お試しください。',
@@ -1171,6 +1181,8 @@ export default {
   'signIn.code.error.sign_up_closed': '新規登録はまだ受け付けていません。',
   'signIn.code.error.too_many_accounts':
     '本日、このネットワークから作成された新規アカウントが多すぎます。明日もう一度お試しください。',
+  'signIn.code.error.no_more_accounts':
+    'コードは正しいですが、本日はこれ以上新規アカウントを作成できません。明日もう一度お試しください。',
   'signIn.code.error.sign_up_failed': '登録を完了できませんでした。後でもう一度お試しください。',
   'signIn.second.title': 'もう 1 つコードが必要です',
   'signIn.second.lead':
@@ -1180,6 +1192,31 @@ export default {
     'スマートフォンが手元にない場合は、リカバリーコードを使えます。各コードは 1 回限り有効です。',
   'signIn.second.submit': 'サインイン',
   'signIn.second.restart': '最初からやり直す',
+  'signIn.second.lostBoth': '両方とも失くしました',
+  'signIn.over.title': '最初からやり直す',
+  'signIn.over.lead':
+    'アプリもリカバリーコードもない場合、誰もあなたをサインインさせることはできません。アカウントの削除を依頼し、同じメールアドレスで登録し直すことができます。',
+  'signIn.over.lost':
+    '設定、テーマ、コンピューターの接続は失われます。セッションはお使いのコンピューターに残ります。',
+  'signIn.over.when': 'アカウントは 7 日後に削除されます。その前にメールでお知らせします。',
+  'signIn.over.first':
+    'ほかの誰かが 2 段階サインインを有効にした場合は、まずお使いのコンピューターで {command} を実行し、メールボックスのパスワードを変更してください。',
+  'signIn.over.submit': '7 日後にアカウントを削除',
+  'signIn.over.asking': '依頼中…',
+  'signIn.over.date': 'アカウントは {date} に削除されます',
+  'signIn.over.asked':
+    'このブラウザーで削除を依頼しました。その日までにメールでお知らせします。削除後は、同じメールアドレスで登録し直せます。',
+  'signIn.over.keepBrowser':
+    'いつでも取り消せるのは、このブラウザーだけです。それまでこのブラウザーの Cookie を削除しないでください。',
+  'signIn.over.others':
+    '別のブラウザーからも依頼がありました。あなたの依頼はそれとは別に有効です。',
+  'signIn.over.withdraw': '削除しない',
+  'signIn.over.withdrawing': '取り消し中…',
+  'signIn.over.back': '戻る',
+  'signIn.over.unknown':
+    'ウェブサイトから応答がなかったため、アカウントが削除されるかどうかは不明です。もう一度お試しください。',
+  'signIn.over.error.start_over_wait':
+    'サインイン中の誰かが、少し前にこのアカウントを残すことを選びました。1 週間後にもう一度お試しください。',
   'signIn.second.error.wrong_code':
     'コードが正しくないか、すでに使用されています。何度も失敗する場合は、スマートフォンの時刻を自動設定にしてください。',
   'signIn.second.error.used_code':
@@ -1238,7 +1275,7 @@ export default {
   'twoStep.offHint':
     'メールで届くコードに加えて、スマートフォンの認証アプリのコードも求めます。これにより、メールを読める人がいてもサインインはできません。',
   'twoStep.lostHint':
-    'リカバリーコードも10個発行されます。アプリもリカバリーコードもない場合、メールを含め、どのような方法でもサインインできるようにすることは誰にもできません。',
+    'リカバリーコードも 10 個発行されます。アプリもリカバリーコードもない場合、メールを使っても、誰もあなたをサインインさせることはできません。その場合は、アカウントを削除して最初からやり直すしかありません。',
   'twoStep.setUp': '設定',
   'twoStep.on': 'オン',
   'twoStep.onHint': 'サインインには、メールで届くコードとアプリのコードが必要です。',
@@ -1277,6 +1314,8 @@ export default {
     '他のすべてのデバイスからサインアウトします。コンピューターの接続は維持されます。',
   'twoStep.turnOn': 'オンにする',
   'twoStep.useThisApp': 'このアプリを使う',
+  'twoStep.firstWeek':
+    '有効にしてから 7 日間は、あなたのメールを読める人がこのアカウントを削除させることがまだ可能です。ただし、アカウントに入ることはできません。誰が読めるかはっきりしない場合は、先にメールボックスのパスワードを変更してください。',
   'twoStep.codesTitle': 'リカバリーコードを今すぐ保存してください',
   'twoStep.codesHint':
     '各コードは、メールで届くコードを入力した後、スマートフォンなしで1回サインインするために使えます。',
@@ -1307,6 +1346,21 @@ export default {
   'twoStep.tooManyChanges': '本日の変更回数が多すぎます。明日もう一度お試しください。',
   'twoStep.proofLimit':
     '本日は間違ったコードの入力が多すぎます。この設定を変更するには、サインアウトしてからもう一度サインインしてください。',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'このアカウントは {date} に削除されます',
+  'deletion.details': '詳細',
+  'deletion.less': '表示を減らす',
+  'deletion.why':
+    'あなたのメールを読める誰かが、最初からやり直すことを依頼しました。設定、テーマ、コンピューターの接続はアカウントとともに削除されます。セッションはお使いのコンピューターに残ります。',
+  'deletion.firm':
+    'その時点で 2 段階サインインを有効にしてから 1 週間経っていなかったため、取り消せるのは依頼したブラウザーだけです。',
+  'deletion.mine': 'このブラウザーで依頼しました。',
+  'deletion.notYou':
+    '依頼した覚えがない場合は、誰かがあなたのメールを読める状態です。今すぐメールボックスのパスワードを変更し、自作のテーマを残したい場合は設定からコピーしてください。',
+  'deletion.keep': 'アカウントを残す',
+  'deletion.withdraw': '削除しない',
+  'deletion.failed': 'うまくいきませんでした。もう一度お試しください。',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'この pi-web',
@@ -1547,6 +1601,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} はインストールされましたが、pi-web は再起動されませんでした: その間に、そのマシンでターミナルが開かれました。終了するには、もう一度更新してください。',
   'machines.updateResult.install_failed': 'アップデートをインストールできませんでした。',
+  'machines.updateResult.too_slow':
+    '更新されませんでした: ダウンロードに 5 分以上かかったため中止しました。以前のバージョンが引き続き動作しています。もう一度お試しください。',
   'machines.updateResult.connection_lost':
     'アップデート中に接続が失われました。新しいバージョンはインストールされている可能性がありますが、pi-web は再起動されていません。',
   'machines.updateResult.restart_failed':

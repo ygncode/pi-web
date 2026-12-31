@@ -1488,6 +1488,7 @@ UPDATE_RESULTS = {
     "`installed` says whether the new version is installed",
     "blocked": "an earlier update is not finished, or left files that somebody has to look at; `error` names them",
     "install_failed": "the update could not be installed",
+    "too_slow": "not updated: the download took longer than 5 minutes and was stopped; the version from before keeps running; try again",
     "connection_lost": "the connection was lost; the new version may be installed, but pi-web was not restarted",
     "restart_failed": "installed, but the restart failed",
     "not_restarted": "installed, but pi-web did not restart and still runs the old version",
