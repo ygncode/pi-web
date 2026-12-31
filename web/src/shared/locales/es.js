@@ -1142,6 +1142,7 @@ export default {
   'signIn.email.send': 'Enviar código',
   'signIn.email.sending': 'Enviando…',
   'signIn.email.newHere': '¿Es tu primera vez aquí? Estos pasos también crean tu cuenta.',
+  'signIn.email.byInvitation': 'Por ahora, las cuentas nuevas son solo por invitación.',
   'signIn.email.note':
     'Tus sesiones permanecen en tus ordenadores. Lo que ves pasa por este sitio, que podría leerlo, pero no lo almacena.',
   'signIn.email.privacy': 'Detalles de privacidad',

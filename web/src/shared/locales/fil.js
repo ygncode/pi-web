@@ -1149,6 +1149,8 @@ export default {
   'signIn.email.send': 'Ipadala ang code',
   'signIn.email.sending': 'Ipinapadala…',
   'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.byInvitation':
+    'Sa pamamagitan ng imbitasyon lang muna ang mga bagong account sa ngayon.',
   'signIn.email.note':
     'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
   'signIn.email.privacy': 'Mga detalye sa privacy',
