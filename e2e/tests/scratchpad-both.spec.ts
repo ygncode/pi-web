@@ -27,6 +27,17 @@ const replace = async (page: Page, content: string) => {
   expect(saved.ok(), await saved.text()).toBe(true);
 };
 
+/** Holds back what the page saves until the returned function is called. */
+async function holdSaves(page: Page) {
+  let letGo = () => {};
+  const released = new Promise<void>((resolve) => (letGo = resolve));
+  await page.route("**/api/scratchpad", async (route) => {
+    await released;
+    await route.fallback();
+  });
+  return letGo;
+}
+
 async function open(page: Page) {
   await collapseScratchpad(page);
   await page.goto(path);
@@ -47,11 +58,13 @@ test.beforeEach(async ({ page, sessionsDir }, testInfo) => {
 });
 
 test("changes of different lines are merged while the user goes on typing", async ({ page }) => {
+  const letSavesGo = await holdSaves(page);
   await textarea(page).focus();
   await page.keyboard.press("ControlOrMeta+End");
   await page.keyboard.type(", twelve");
   // pi read the notes before that and saves now.
   await replace(page, "tea\n" + START);
+  letSavesGo();
   await page.keyboard.type(" of them");
   const both = "tea\nmilk\nbread\neggs, twelve of them";
   await expect(textarea(page)).toHaveValue(both);
@@ -64,8 +77,10 @@ test("changes of different lines are merged while the user goes on typing", asyn
 });
 
 test("a line that both changed is there twice, and the notes say so", async ({ page }) => {
+  const letSavesGo = await holdSaves(page);
   await textarea(page).fill("milk\nrye bread\neggs");
   await replace(page, "milk\nwhite bread\neggs");
+  letSavesGo();
   await expect(conflict(page)).toBeVisible();
   await expect(textarea(page)).toHaveValue(/rye bread[^]*white bread/);
   await expect.poll(() => stored(page)).toMatch(/rye bread[^]*white bread/);
