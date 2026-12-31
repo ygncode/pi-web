@@ -194,6 +194,12 @@ func (f *fakeWebsite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"settings": map[string]string{"pi-web-theme": "nord"}})
 }
 
+func (f *fakeWebsite) refuseWith(code string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refuse = code
+}
+
 func (f *fakeWebsite) took() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -278,7 +284,7 @@ func TestPiWebCtlChangesThePagesTheUserIsUsing(t *testing.T) {
 	}
 
 	// Refused there: nothing is changed here instead.
-	website.refuse = "display_limit"
+	website.refuseWith("display_limit")
 	if out := ctl.fails("theme", "use", "nord"); !strings.Contains(out, "limit for changes") || here() != "dark" {
 		t.Errorf("%s, here %q", out, here())
 	}
