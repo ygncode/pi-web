@@ -10,6 +10,8 @@ import { onDestroy } from 'svelte';
 export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
   let shown = $state.raw({});
   let error = $state('');
+  // The keys whose latest value has no answer yet.
+  let unanswered = $state.raw([]);
   let confirmed = {};
   let queue = Promise.resolve();
   let active = true;
@@ -19,6 +21,7 @@ export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
   const sendWaiting = () => {
     for (const [key, value] of Object.entries(waiting)) {
       delete waiting[key];
+      unanswered = unanswered.filter((other) => other !== key);
       send(key, value).catch(() => {});
     }
   };
@@ -37,15 +40,21 @@ export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
     get error() {
       return error;
     },
+    get saving() {
+      return unanswered.length > 0;
+    },
+    // Also while something is being saved: what the user just chose stays.
     load(values) {
       confirmed = { ...values };
-      shown = { ...values };
+      const chosen = unanswered.map((key) => [key, shown[key]]);
+      shown = { ...values, ...Object.fromEntries(chosen) };
     },
     save(key, value) {
       const id = (latestSave[key] || 0) + 1;
       latestSave[key] = id;
       shown = { ...shown, [key]: value };
       error = '';
+      if (!unanswered.includes(key)) unanswered = [...unanswered, key];
       waiting[key] = value;
       queue = queue.then(async () => {
         // Changed again meanwhile, or sent when the page was closed.
@@ -62,6 +71,7 @@ export function createConfirmedValues(send, { onSaved = () => {} } = {}) {
         if (!failure) onSaved();
         // A newer value for the same key decides the outcome.
         if (latestSave[key] !== id) return;
+        unanswered = unanswered.filter((other) => other !== key);
         if (failure) error = failure;
         shown = { ...shown, [key]: confirmed[key] };
       });

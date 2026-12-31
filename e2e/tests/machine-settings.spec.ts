@@ -33,6 +33,8 @@ type Machine = "hub" | "remote";
 const HUB_MODEL = "hub-model";
 const REMOTE_MODEL = "remote-model";
 const AUTO_TITLE = "pi-web:v1:auto-title:enabled";
+// Shared by all machines, so the hub keeps it.
+const ACTIVITY = "pi-web:v1:toggle:activity";
 const TERMINAL_LIVE = "pi-web:v1:terminal-live:enabled";
 const PER_MACHINE_SECTIONS = ["defaultModel", "mcpServers", "sessionTitles", "machineOptions"];
 
@@ -133,17 +135,18 @@ test.describe("settings of several machines", () => {
     }
   }
 
+  const isSave = (request: Request) =>
+    request.method() === "POST" && request.url().endsWith("/api/settings");
+
   for (const machine of ["hub", "remote"] as const) {
     test(`the last of two quick changes wins, on a page of the ${machine}`, async ({ page }) => {
-      const saved = async () => (await dataOf(machine)).settings[AUTO_TITLE];
       const pageUrl = machine === "hub" ? hubUrl : remoteUrl;
-      await page.goto(pageUrl("/settings?section=sessionTitles"));
-      const box = toggle(page, AUTO_TITLE);
+      await page.goto(pageUrl("/settings?section=sessionDisplay"));
+      const saved = async () => (await dataOf("hub")).settings[ACTIVITY];
+      const box = toggle(page, ACTIVITY);
       await expect(box).toBeAttached();
       await expect(box).toBeChecked({ checked: (await saved()) === "true" });
       const before = await saved();
-      const isSave = (request: Request) =>
-        request.method() === "POST" && request.url().endsWith("/api/settings");
       const first = await hold(page, isSave, "request");
       const second = page.waitForResponse((response) => isSave(response.request()));
       await box.evaluate((input: HTMLInputElement) => {
@@ -153,6 +156,36 @@ test.describe("settings of several machines", () => {
       await first.arrived;
       await second;
       await first.release();
+      expect(await saved()).toBe(before);
+      await expect(box).toBeChecked({ checked: before === "true" });
+    });
+
+    test(`"Saved" waits for the ${machine} on its own page, and the last change wins`, async ({
+      page,
+    }) => {
+      const pageUrl = machine === "hub" ? hubUrl : remoteUrl;
+      await page.goto(pageUrl("/settings?section=sessionTitles"));
+      const saved = async () => (await dataOf(machine)).settings[AUTO_TITLE];
+      const box = toggle(page, AUTO_TITLE);
+      await expect(box).toBeAttached();
+      await expect(box).toBeChecked({ checked: (await saved()) === "true" });
+      const before = await saved();
+      let saves = 0;
+      page.on("request", (request) => {
+        if (isSave(request)) saves += 1;
+      });
+      const first = await hold(page, isSave, "request");
+      await box.dispatchEvent("click");
+      await first.arrived;
+      await expect(box).toBeChecked({ checked: before !== "true" });
+      await box.dispatchEvent("click");
+      // The switch shows the last choice at once, but nothing is called saved yet.
+      await expect(box).toBeChecked({ checked: before === "true" });
+      await expect(page.locator("[data-settings-saving]")).toBeVisible();
+      await expect(page.locator("[data-settings-saved]")).toHaveCount(0);
+      await first.release();
+      await expect(page.locator("[data-settings-saved]")).toHaveClass(/visible/);
+      expect(saves).toBe(2);
       expect(await saved()).toBe(before);
       await expect(box).toBeChecked({ checked: before === "true" });
     });

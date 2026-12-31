@@ -36,7 +36,7 @@
   import { loadSettings, persistSetting } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
   import { applyRemoteSettings } from '../shared/settings-live.js';
-  import { readStoredSettings } from '../shared/settings-store.js';
+  import { applySettingsFromServer, readStoredSettings } from '../shared/settings-store.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
   // The router builds this page again for another machine.
@@ -55,6 +55,7 @@
   let shortcutsLoad = $state('loading');
   let savedVisible = $state(false);
   let savedTimer = null;
+  let saving = $state(false);
 
   const sharedSections = [
     { id: 'appearance', labelKey: 'settings.appearance' },
@@ -182,6 +183,18 @@
     const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
     settings = { ...settings, ...loaded };
     shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';
+  }
+
+  // The page's own machine has saved it.
+  function keepMachineSetting(key, value) {
+    settings = { ...settings, [key]: value };
+    applySettingsFromServer({ [key]: value }, { storage: localStorage, machineId: ownId });
+  }
+
+  function showSaving(isSaving) {
+    saving = isSaving;
+    // An earlier "Saved" must not come back after a failure.
+    if (isSaving) savedVisible = false;
   }
 
   function saveSetting(key, value) {
@@ -345,7 +358,8 @@
             section={activeSection}
             {machine}
             {settings}
-            onSave={saveSetting}
+            onConfirmed={keepMachineSetting}
+            onSaving={showSaving}
             onSaved={flashSaved}
           />
         {/key}
@@ -355,7 +369,13 @@
     {/if}
   </div>
 
-  <div class="settings-saved-hint" class:visible={savedVisible} data-settings-saved>
-    {t('common.saved')}
-  </div>
+  {#if saving}
+    <div class="settings-saved-hint visible" role="status" data-settings-saving>
+      {t('schedules.saving')}
+    </div>
+  {:else}
+    <div class="settings-saved-hint" class:visible={savedVisible} data-settings-saved>
+      {t('common.saved')}
+    </div>
+  {/if}
 </div>

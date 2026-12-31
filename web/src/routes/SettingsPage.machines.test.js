@@ -4,10 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { jsonResponse, pirc, resetMachines } from '../components/machines/machines.test-helpers.js';
 import { confirmRequest, settleConfirm } from '../shared/confirm-dialog.svelte.js';
+import { settingStorageKey } from '../shared/settings-store.js';
 import SettingsPage from './SettingsPage.svelte';
 
 const TITLES = 'pi-web:v1:auto-title:enabled';
 const TERMINAL = 'pi-web:v1:terminal-live:enabled';
+const BTW = 'pi-web:v1:show-btw-in-index';
 const q = (selector) => document.querySelector(selector);
 const radio = (id) => q(`[data-settings-machine="${id}"]`);
 const setting = (key) => q(`[data-setting="${key}"]`);
@@ -140,6 +142,103 @@ it.each([
     ),
   );
   expect(setting(TERMINAL).checked).toBe(true);
+});
+
+const OWN = [
+  ['this machine', '', '/settings', '/api/settings'],
+  ["the machine in the page's address", 'pirc', '/m/pirc/settings', '/m/pirc/api/settings'],
+];
+const cached = (id) => localStorage.getItem(settingStorageKey(TERMINAL, id));
+
+it.each(OWN)('says "Saved" on %s only after the answer', async (_, id, page, api) => {
+  const slow = deferred();
+  handlers[api] = (body) =>
+    body?.settings ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open(`${page}?section=machineOptions`);
+  await waitFor(() => expect(cached(id)).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  expect(setting(TERMINAL).checked).toBe(false);
+  expect(setting(TERMINAL).disabled).toBe(false);
+  await waitFor(() => expect(q('[data-settings-saving]')).not.toBeNull());
+  expect(q('[data-settings-saved]')).toBeNull();
+  expect(cached(id)).toBe('true');
+  slow.resolve(jsonResponse({ settings: { [TERMINAL]: 'false' } }));
+  await waitFor(() => expect(q('[data-settings-saved].visible')).not.toBeNull());
+  expect(q('[data-settings-saving]')).toBeNull();
+  expect(setting(TERMINAL).checked).toBe(false);
+  expect(cached(id)).toBe('false');
+});
+
+it.each(OWN)('puts the switch of %s back when it is not saved', async (_, id, page, api) => {
+  let refuses = false;
+  handlers[api] = (body) => {
+    if (body && refuses) return jsonResponse({ error: 'disk full' }, 500);
+    return jsonResponse({ settings: { [TERMINAL]: 'true', ...body?.settings } });
+  };
+  open(`${page}?section=machineOptions`);
+  await waitFor(() => expect(cached(id)).toBe('true'));
+  // Its "Saved" is still there when the next one fails.
+  await fireEvent.click(setting(TERMINAL));
+  await waitFor(() => expect(q('[data-settings-saved].visible')).not.toBeNull());
+  refuses = true;
+  await fireEvent.click(setting(TERMINAL));
+  await waitFor(() =>
+    expect(q('[data-settings-machine-save-error]')?.textContent).toContain('disk full'),
+  );
+  expect(q('[data-settings-saved].visible')).toBeNull();
+  expect(setting(TERMINAL).checked).toBe(false);
+  expect(cached(id)).toBe('false');
+});
+
+it('keeps what was just chosen when the settings are loaded meanwhile', async () => {
+  const load = deferred();
+  const save = deferred();
+  handlers['/api/settings'] = (body) => (body ? save.promise : load.promise);
+  open('/settings?section=machineOptions');
+  await fireEvent.click(setting(TERMINAL));
+  load.resolve(jsonResponse({ settings: { [TERMINAL]: 'true', [BTW]: 'true' } }));
+  await waitFor(() => expect(setting(BTW).checked).toBe(true));
+  expect(setting(TERMINAL).checked).toBe(false);
+  save.resolve(jsonResponse({ error: 'disk full' }, 500));
+  await waitFor(() => expect(setting(TERMINAL).checked).toBe(true));
+});
+
+it('sends quick changes one after another and keeps the last', async () => {
+  const answers = [];
+  handlers['/api/settings'] = (body) => {
+    if (!body) return jsonResponse({ settings: { [TERMINAL]: 'true' } });
+    const answer = deferred();
+    answers.push(() => answer.resolve(jsonResponse(body)));
+    return answer.promise;
+  };
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  await waitFor(() => expect(answers).toHaveLength(1));
+  await fireEvent.click(setting(TERMINAL));
+  answers[0]();
+  await waitFor(() => expect(answers).toHaveLength(2));
+  expect(setting(TERMINAL).checked).toBe(true);
+  expect(q('[data-settings-saving]')).not.toBeNull();
+  answers[1]();
+  await waitFor(() => expect(q('[data-settings-saved].visible')).not.toBeNull());
+  expect(setting(TERMINAL).checked).toBe(true);
+  expect(cached('')).toBe('true');
+});
+
+it('remembers a value that is confirmed after the section was left', async () => {
+  const slow = deferred();
+  handlers['/api/settings'] = (body) =>
+    body ? slow.promise : jsonResponse({ settings: { [TERMINAL]: 'true' } });
+  open('/settings?section=machineOptions');
+  await waitFor(() => expect(cached('')).toBe('true'));
+  await fireEvent.click(setting(TERMINAL));
+  await fireEvent.click(q('[data-settings-nav="language"]'));
+  expect(q('[data-settings-saving]')).toBeNull();
+  slow.resolve(jsonResponse({ settings: { [TERMINAL]: 'false' } }));
+  await waitFor(() => expect(cached('')).toBe('false'));
+  await fireEvent.click(q('[data-settings-nav="machineOptions"]'));
+  expect(setting(TERMINAL).checked).toBe(false);
 });
 
 it('sends a change that still waits when the page is closed', async () => {
