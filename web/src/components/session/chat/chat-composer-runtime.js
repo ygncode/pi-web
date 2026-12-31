@@ -320,7 +320,7 @@ export function runChatComposer({
       removeQueued: async (position) => queueApi?.remove(position),
       trackDelivery,
       startSendCommand: startSendingCommand,
-      returnDraft: (unsent) => returnDraft(draftOwner, unsent),
+      returnDraft: (unsent, options) => returnDraft(draftOwner, unsent, options),
       FormDataImpl: FormData,
       CustomEventImpl: CustomEvent,
     });

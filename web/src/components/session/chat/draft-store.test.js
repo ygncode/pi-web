@@ -11,6 +11,10 @@ vi.mock('./draft-db.js', () => {
       keys()
         .filter(([machine, session]) => machine === machineId && session === sessionId)
         .reverse(),
+    readCopies: async (machineId, sessionId) =>
+      keys()
+        .filter(([machine, session]) => machine === machineId && session === sessionId)
+        .flatMap((key) => device.drafts.get(JSON.stringify(key)).copies || []),
     readDraft: async (key) => {
       const draft = device.drafts.get(JSON.stringify(key));
       return draft && { draft, images: device.images.get(JSON.stringify(key)) || [] };
@@ -24,6 +28,7 @@ vi.mock('./draft-db.js', () => {
         if (images) device.images.set(id, images);
         if (!draft) device.images.delete(id);
       }
+      return true;
     },
     rescueUnfinishedWrites: () => {},
     deleteDrafts: async (matches) => {
@@ -742,5 +747,46 @@ describe('text that starts with "!"', () => {
     await settle();
     expect(textarea.value).toBe('!git push');
     expect(seen).toMatchObject(want);
+  });
+});
+
+describe('copies on the server', () => {
+  const copies = ['["one",3,"stopped"]'];
+
+  it('are named in the same step as their text, also by the next window', async () => {
+    const store = await openWindow();
+    openComposer(store);
+    expect(await store.returnDraft(owner, { text: 'stopped' }, { copies })).toBe(true);
+    expect([...device.drafts.values()]).toMatchObject([{ text: 'stopped', copies }]);
+    await store.kill();
+    const next = await openWindow();
+    const composer = openComposer(next);
+    await settle();
+    expect(composer.text).toBe('stopped');
+    expect(next.ownCopies(owner)).toEqual(copies);
+    expect(await next.copiesOnDevice(owner)).toEqual(new Set(copies));
+  });
+
+  it('stay named when the text is gone from the box, until they are forgotten', async () => {
+    const store = await openWindow();
+    const composer = openComposer(store);
+    await store.returnDraft(owner, { text: 'stopped' }, { copies });
+    composer.type('');
+    await settle();
+    expect([...device.drafts.values()]).toMatchObject([{ text: '', copies }]);
+    store.forgetCopies(owner, copies);
+    await settle();
+    expect(device.drafts.size).toBe(0);
+  });
+
+  it('are not named when an image cannot be stored', async () => {
+    const store = await openWindow();
+    openComposer(store);
+    const tooLarge = file('large.png');
+    Object.defineProperty(tooLarge, 'size', { value: 33 * 1024 * 1024 });
+    const draft = { text: 'stopped', files: [tooLarge] };
+    expect(await store.returnDraft(owner, draft, { copies })).toBe(false);
+    expect(await store.copiesOnDevice(owner)).toEqual(new Set());
+    expect(store.ownCopies(owner)).toEqual([]);
   });
 });

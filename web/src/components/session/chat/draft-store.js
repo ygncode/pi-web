@@ -12,6 +12,7 @@
 import {
   deleteDrafts,
   listDraftKeys,
+  readCopies,
   readDraft,
   rescueUnfinishedWrites,
   writeDrafts,
@@ -24,6 +25,8 @@ const SAVE_DELAY_MS = 300;
 const WINDOW_GONE_TIMEOUT_MS = 5000;
 // How long a send waits, see sendInTurn(). Usually it is some ms.
 const MAX_WAIT_MS = 1000;
+// Reads wait for the writes before them.
+const MAX_COPIES_WAIT_MS = 3000;
 // The server takes no larger message.
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 
@@ -77,6 +80,9 @@ function recordOf(owner) {
       unansweredSends: new Set(),
       isStored: false,
       storedFiles: [],
+      // Names of copies on the server whose text is in the draft, see stopped-copies.js.
+      copies: new Set(),
+      areImagesStored: true,
       sends: new Set(),
       obsoleteKeys: [],
     });
@@ -100,10 +106,11 @@ function imagesOf(files) {
 
 function toStored(
   { text = '', files = [], textAttachments = [], isCommand = false, mayHaveRun = false },
-  sent,
+  { sent, copies = [] } = {},
 ) {
   const imageCount = files.length;
-  return { text, textAttachments, imageCount, isCommand, mayHaveRun, sent, savedAt: Date.now() };
+  const savedAt = Date.now();
+  return { text, textAttachments, imageCount, isCommand, mayHaveRun, sent, copies, savedAt };
 }
 
 // `content` without the messages in front of it that failed without an answer: they
@@ -173,18 +180,22 @@ function save(owner, { isLeaving = false } = {}) {
     send.isStored = !unread.length;
     changes.push({
       key: send.dbKey,
-      draft: toStored(send.draft, send.sent),
+      draft: toStored(send.draft, { sent: send.sent }),
       images: bytesOf(send.draft.files || []),
     });
   }
-  if (!isEmpty(content)) {
+  record.areImagesStored = bytesOf(files).length === files.length;
+  // Also without a text: it may be sent or deleted before the copies are.
+  const copies = record.areImagesStored ? [...record.copies] : [];
+  const isKept = !isEmpty(content) || copies.length > 0;
+  if (isKept) {
     changes.push({
       key: record.dbKey,
-      draft: toStored(content),
+      draft: toStored(content, { copies }),
       images: filesChanged ? bytesOf(files) : undefined,
     });
   } else if (record.isStored) changes.push({ key: record.dbKey });
-  record.isStored = !isEmpty(content);
+  record.isStored = isKept;
   record.storedFiles = unread.length ? [] : files.slice();
   if (!changes.length) return undefined;
   record.saving = writeDrafts(changes);
@@ -234,10 +245,12 @@ async function takeOverDrafts(owner, composer) {
           const stored = await readDraft(key);
           if (!stored) return;
           const { text, textAttachments, imageCount, isCommand, mayHaveRun, sent } = stored.draft;
+          const hasContent = !isEmpty({ text, textAttachments }) || imageCount > 0;
           const wasDelivered = !!sent && (await composer.wasDelivered(sent));
           if (!isOpen()) return;
           recordOf(owner).obsoleteKeys.push(key);
-          if (!wasDelivered) {
+          for (const name of stored.draft.copies || []) recordOf(owner).copies.add(name);
+          if (!wasDelivered && hasContent) {
             const files = stored.images.map((image) => {
               const file = new File([image.bytes], image.name, image);
               imageBytes.set(file, image);
@@ -274,16 +287,38 @@ function aboutReturned(owner, { onlyNew = false } = {}) {
 
 /**
  * Puts `draft` in front of what the session's composer holds, open or not. Resolves to
- * whether it is stored on the device.
+ * whether it is stored on the device with all its images. `copies` are the names of its
+ * copies on the server, kept in the same step.
  */
-export async function returnDraft(owner, draft) {
+export async function returnDraft(owner, draft, { copies = [] } = {}) {
+  const record = recordOf(owner);
+  for (const name of copies) record.copies.add(name);
   if (!isEmpty(draft)) {
     const key = keyOf(owner);
     const composer = openComposers.get(key);
     if (composer) composer.receive(draft, aboutReturned(owner, { onlyNew: true }));
     else drafts.set(key, mergeDrafts(draft, drafts.get(key) || {}));
   }
-  return !!(await save(owner));
+  const isStored = !!(await save(owner)) && record.areImagesStored;
+  if (!isStored) for (const name of copies) record.copies.delete(name);
+  return isStored;
+}
+
+export const ownCopies = (owner) => [...recordOf(owner).copies];
+
+/** The names in all drafts of the session on this device, also those of other windows. */
+export async function copiesOnDevice({ machineId, sessionId }) {
+  let names = [];
+  const read = readCopies(machineId, sessionId).then((found) => (names = found));
+  await atMost(MAX_COPIES_WAIT_MS, read);
+  return new Set(names);
+}
+
+/** For copies that are no longer on the server. */
+export function forgetCopies(owner, names) {
+  if (!names.length) return;
+  for (const name of names) recordOf(owner).copies.delete(name);
+  void save(owner);
 }
 
 /**

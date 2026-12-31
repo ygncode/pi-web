@@ -4,6 +4,7 @@ import { addDraftToComposer } from './draft-store.js';
 import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
 import { stoppedSteersDraft } from './steer-queue.js';
+import { copyName } from './stopped-copies.js';
 import { createWaitingStop } from './waiting-stop.js';
 import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
@@ -68,7 +69,10 @@ export function setupChatSubmission({
   // The server keeps them in the queue, as pi has forgotten them. Only what is safe on
   // this device may go there.
   async function takeBack(steers) {
-    if (!(await returnDraft(stoppedSteersDraft(steers)))) return;
+    const copies = steers
+      .filter(({ position }) => position)
+      .map((steer) => copyName(sessionId, steer));
+    if (!(await returnDraft(stoppedSteersDraft(steers), { copies }))) return;
     for (const { position } of steers) {
       if (position) await removeQueued(position).catch(() => {});
     }
