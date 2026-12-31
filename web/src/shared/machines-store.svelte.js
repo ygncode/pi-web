@@ -14,6 +14,7 @@ export const machinesStore = $state({
   liveTime: null,
   // Said on the line of a machine, also by a website that sends no liveTime.
   isOverLimit: false,
+  liveTimeRead: '', // which notice about it was closed, until the page is loaded again
   displayNotice: null, // null: this website lets no computer change how it looks
   deletion: null, // DeletionNotice.svelte, also only from the website
   loaded: false,

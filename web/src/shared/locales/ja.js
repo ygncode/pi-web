@@ -1422,6 +1422,9 @@ export default {
   'service.emptyTitle': 'マシンはまだありません',
   'service.empty':
     'マシンを追加しましょう。追加したいマシンでコマンドを 1 つ実行すると、ここに表示されます。',
+  'service.machineNeeded':
+    'これらの設定とスケジュールはマシンごとのものです。先にマシンを追加してください。',
+  'service.chooseMachine': 'マシンを選択してください。',
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',

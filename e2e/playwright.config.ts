@@ -2,13 +2,6 @@ import { defineConfig, devices } from "@playwright/test";
 
 const isCI = !!process.env.CI;
 
-// Temporary, since 2026-12-30: to find why clicks sometimes hang for 20 to 30 seconds in
-// WebKit. Records every first try and keeps the ones that fail, without page snapshots,
-// which cost the most time. To remove: revert the commit that added this.
-const webkitTrace = isCI
-  ? ({ trace: { mode: "retain-on-first-failure", snapshots: false } } as const)
-  : {};
-
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -26,11 +19,11 @@ export default defineConfig({
   projects: [
     { name: "Desktop Chrome", use: { ...devices["Desktop Chrome"] } },
     { name: "Desktop Firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "Desktop Safari", use: { ...devices["Desktop Safari"], ...webkitTrace } },
+    { name: "Desktop Safari", use: { ...devices["Desktop Safari"] } },
     { name: "Mobile Chrome", use: { ...devices["Pixel 5"] } },
-    { name: "Mobile Safari", use: { ...devices["iPhone 13"], ...webkitTrace } },
+    { name: "Mobile Safari", use: { ...devices["iPhone 13"] } },
     // iPad portrait (810px) -> mobile layout; landscape (~1080px) -> desktop layout.
-    { name: "iPad", use: { ...devices["iPad (gen 7)"], ...webkitTrace } },
-    { name: "iPad landscape", use: { ...devices["iPad (gen 7) landscape"], ...webkitTrace } },
+    { name: "iPad", use: { ...devices["iPad (gen 7)"] } },
+    { name: "iPad landscape", use: { ...devices["iPad (gen 7) landscape"] } },
   ],
 });

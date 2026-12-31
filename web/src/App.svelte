@@ -411,7 +411,8 @@
 <ConfirmDialog />
 <AddMachineSheet />
 {#if isServiceMode()}
-  {#if route !== '/settings'}<WebsiteNotices />{/if}
+  <!-- Settings has them in the page. -->
+  {#if route !== '/settings' || !machineReady || machineErrorCode}<WebsiteNotices />{/if}
   <DisplayChanges />
   <DeletionNotice />
 {/if}

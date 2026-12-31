@@ -1432,6 +1432,9 @@ export default {
     'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
   'service.emptyTitle': 'Wala pang machine',
   'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
+  'service.machineNeeded':
+    'Ang mga setting at iskedyul na ito ay para sa isang machine. Magdagdag muna ng isa.',
+  'service.chooseMachine': 'Pumili ng machine.',
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',

@@ -885,8 +885,7 @@ form.settings-row.settings-preview-add {
 }
 /* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
-    /* Not over the message box. */
-    --below: calc(var(--pi-chat-composer-height, 0px) + var(--pi-terminal-height, 0px) + 16px);
+    --below: 16px;
     position: fixed;
     right: 16px;
     bottom: var(--below);
@@ -909,6 +908,10 @@ form.settings-row.settings-preview-add {
         top: 64px;
         bottom: auto;
     }
+}
+body.pi-session-page .terminal-new {
+    /* Not over the message box. */
+    --below: calc(var(--pi-chat-composer-height, 0px) + var(--pi-terminal-height, 0px) + 16px);
 }
 .website-notices {
     padding: 20px 32px 0;

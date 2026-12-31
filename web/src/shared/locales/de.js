@@ -1437,6 +1437,9 @@ export default {
     'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
   'service.emptyTitle': 'Noch kein Rechner',
   'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
+  'service.machineNeeded':
+    'Diese Einstellungen und Zeitpläne gehören zu einem Rechner. Füge zuerst einen hinzu.',
+  'service.chooseMachine': 'Wähle einen Rechner aus.',
   'service.runThis': 'Führe dies auf dem Rechner aus',
   'service.runThisHint':
     'Dort in einem Terminal, als dein normaler Benutzer. Der Code funktioniert einmal und ist 10 Minuten gültig.',

@@ -1319,6 +1319,8 @@ export default {
     '任何能使用您此处账户的人，都可以在这些电脑上运行命令。您看到的内容会经过本网站传输，但本网站不会存储任何内容。',
   'service.emptyTitle': '还没有机器',
   'service.empty': '添加一台：在该机器上运行一条命令，它就会出现在这里。',
+  'service.machineNeeded': '这些设置和定时任务属于某台机器。请先添加一台。',
+  'service.chooseMachine': '请选择一台机器。',
   'service.runThis': '在该机器上运行此命令',
   'service.runThisHint':
     '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',
