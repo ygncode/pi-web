@@ -91,13 +91,13 @@ func keepTerminals(srv *server.Server, agentDir string) error {
 	})
 }
 
-// keepPis is the same for the sessions that run. It returns nil where pis end with pi-web.
+// keepPis is the same for the sessions that run. It returns nil where no keeper can be.
+// Whether a service runs pi-web counts only for starting one: a keeper that is there has
+// pis of an earlier pi-web, also when this one was started by hand or the service manager
+// does not answer now.
 func keepPis(agentDir string) (*pikeeper.Client, error) {
 	if runtime.GOOS != "linux" {
 		return nil, nil
-	}
-	if isService, err := runsAsService(); err != nil || !isService {
-		return nil, err
 	}
 	socket, err := keeperSocket(agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
 	if err != nil {
@@ -105,8 +105,17 @@ func keepPis(agentDir string) (*pikeeper.Client, error) {
 	}
 	return &pikeeper.Client{
 		Socket: socket,
-		Launch: func() error { return launchKeeper(startedFrom, socket, agentDir, "Running sessions") },
-		Stays:  true,
+		Launch: func() error {
+			isService, err := runsAsService()
+			if err != nil {
+				return fmt.Errorf("the service manager does not answer: %w", err)
+			}
+			if !isService {
+				return pikeeper.ErrNotWanted
+			}
+			return launchKeeper(startedFrom, socket, agentDir, "Running sessions")
+		},
+		Stays: true,
 	}, nil
 }
 

@@ -282,7 +282,9 @@ func (w *piRPCWorker) start(program string, sinks WorkerSinks) error {
 		if notStarted := new(pikeeper.NotStarted); !errors.As(err, &notStarted) {
 			return err // it may hold a pi of this session, and two must not write to it
 		}
-		fmt.Fprintf(os.Stderr, "pi ends with this pi-web: %v\n", err)
+		if !errors.Is(err, pikeeper.ErrNotWanted) {
+			fmt.Fprintf(os.Stderr, "pi ends with this pi-web: %v\n", err)
+		}
 	}
 	cmd := exec.Command(program, arguments...)
 	cmd.Dir = dir

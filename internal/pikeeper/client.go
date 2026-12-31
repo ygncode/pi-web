@@ -19,7 +19,7 @@ const leaveLimit = time.Second
 // Client reaches the keeper from pi-web.
 type Client struct {
 	Socket string
-	// Launch starts a keeper and returns once it listens.
+	// Launch starts a keeper and returns once it listens, or ErrNotWanted.
 	Launch func() error
 	// Stays tells the keeper that a pi-web is there, for as long as this one runs.
 	Stays bool
@@ -39,7 +39,9 @@ func (c *Client) ask(asked request, limit time.Duration) (net.Conn, *json.Decode
 	if err = send(conn, asked); err == nil {
 		err = decoder.Decode(&answered)
 	}
-	if err == nil && answered.Error != "" {
+	if err == nil && answered.Error == ErrUnknown.Error() {
+		err = ErrUnknown
+	} else if err == nil && answered.Error != "" {
 		err = errors.New(answered.Error)
 	}
 	if err != nil {
@@ -133,6 +135,12 @@ func (c *Client) Start(what Start) (*Process, error) {
 	return &Process{Pi: answered.Pi, client: c, conn: conn, decoder: decoder}, nil
 }
 
+// ErrNotWanted: pis end with this pi-web, unless a keeper is there already.
+var ErrNotWanted = errors.New("no service runs pi-web")
+
+// ErrUnknown: that pi has ended.
+var ErrUnknown = errors.New("the keeper has no such pi")
+
 // NotStarted: there is no keeper, and none can be started. No pi of the session can run in
 // one, so pi-web may start its own.
 type NotStarted struct{ Err error }
@@ -225,9 +233,10 @@ func (p *Process) Write(text []byte) (int, error) {
 	return len(text), nil
 }
 
-// Drop says that the lines up to number are needed no more. note is for the next pi-web.
+// Drop says that the lines up to number are needed no more, for the session file that is
+// there now. note is for the next pi-web.
 func (p *Process) Drop(number uint64, note json.RawMessage) {
-	_ = p.send(toKeeper{Drop: number, Note: note})
+	_ = p.send(toKeeper{Drop: number, Session: fileID(p.SessionPath), Note: note})
 }
 
 // Leave lets the pi go on without this pi-web. It waits only a moment for a line that is

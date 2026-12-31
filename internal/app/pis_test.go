@@ -3,9 +3,12 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"net"
+	"os"
 	"path/filepath"
+	"runtime"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -31,6 +34,7 @@ func TestSessionsWaitForAKeeperThatDoesNotAnswer(t *testing.T) {
 				if err != nil {
 					return
 				}
+				_, _ = conn.Read(make([]byte, 1024))
 				if asked.Add(1) > 3 && recovers {
 					_, _ = conn.Write([]byte(`{"Pis":[{"ID":"a"}]}` + "\n"))
 				}
@@ -61,5 +65,58 @@ func TestSessionsWaitForAKeeperThatDoesNotAnswer(t *testing.T) {
 		func(running []pikeeper.Pi) { taken = len(running) == 0 })
 	if !taken {
 		t.Error("without a keeper")
+	}
+}
+
+// Whether a service runs pi-web decides only about starting a keeper.
+func TestAKeeperThatIsThereIsAskedWhateverTheServiceManagerSays(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("there is no keeper")
+	}
+	short, err := os.MkdirTemp("", "run")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(short) })
+	t.Setenv("XDG_RUNTIME_DIR", short)
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	for name, tc := range map[string]struct {
+		script string
+		want   error
+	}{
+		"it fails":        {"exit 1", pikeeper.ErrNotWanted},
+		"started by hand": {"echo 1", pikeeper.ErrNotWanted},
+		"it is slow":      {"exec /bin/sleep 5", context.DeadlineExceeded},
+	} {
+		if err := os.WriteFile(filepath.Join(bin, "systemctl"), []byte("#!/bin/sh\n"+tc.script+"\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		keeper, err := keepPis(t.TempDir())
+		if err != nil || keeper == nil {
+			t.Fatalf("%s: %v, %v", name, keeper, err)
+		}
+		if err := keeper.Launch(); !errors.Is(err, tc.want) {
+			t.Errorf("%s: started one: %v", name, err)
+		}
+		listener, err := net.Listen("unix", keeper.Socket)
+		if err != nil {
+			t.Fatal(err)
+		}
+		go func() {
+			for {
+				conn, err := listener.Accept()
+				if err != nil {
+					return
+				}
+				_, _ = conn.Read(make([]byte, 1024))
+				_, _ = conn.Write([]byte(`{"Pis":[{"ID":"a"}]}` + "\n"))
+				conn.Close()
+			}
+		}()
+		if running, err := keeper.List(); err != nil || len(running) != 1 {
+			t.Errorf("%s: %v, %v", name, running, err)
+		}
+		listener.Close()
 	}
 }

@@ -24,8 +24,8 @@ type leaver interface {
 	Leave() bool
 }
 
-// errEnding refuses new work once Leave was called.
-var errEnding = errors.New("pi-web is restarting; send it again in a moment")
+// ErrEnding refuses new work once Leave was called. pi has not got it.
+var ErrEnding = errors.New("pi-web is restarting; send it again in a moment")
 
 // Expect says that a pi of these sessions may still run and is about to be adopted. Until
 // then they report running, and what is sent to them waits.

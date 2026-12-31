@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"time"
@@ -13,6 +14,11 @@ import (
 // takeOverLimit is how long the start of pi-web waits for the pis of an earlier one. A
 // version that does not answer in time would be taken for one that does not start.
 var takeOverLimit = 10 * time.Second
+
+var (
+	adoptAgain  = 2 * time.Second
+	adoptGiveUp = time.Minute
+)
 
 // adoptAtOnce limits the memory: the lines of a long run can be large.
 const adoptAtOnce = 2
@@ -71,6 +77,15 @@ func (s *Server) TakeOverPis(pis []pikeeper.Pi, from PiAdopter) {
 
 func (s *Server) takeOverPi(manager adopter, pi pikeeper.Pi, from PiAdopter) {
 	adopted, err := s.adoptPi(pi, from)
+	// In doubt it goes on, and its session shows as running.
+	for deadline := time.Now().Add(adoptGiveUp); errors.As(err, new(notAttached)) && time.Now().Before(deadline); {
+		select {
+		case <-s.stopCh:
+			return // the next pi-web tries it
+		case <-time.After(adoptAgain):
+		}
+		adopted, err = s.adoptPi(pi, from)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "the running pi of %s ends: %v\n", pi.SessionID, err)
 	}
@@ -117,5 +132,12 @@ func (s *Server) adoptPi(pi pikeeper.Pi, from PiAdopter) (workers.Adoption, erro
 			copies[c.Position] = c.Message
 		}
 	}
-	return from.Adopt(pi, copies, stoppedSteerKeeper{s, pi.SessionID, make(chan []stoppedSteer, 1)})
+	adopted, err := from.Adopt(pi, copies, stoppedSteerKeeper{s, pi.SessionID, make(chan []stoppedSteer, 1)})
+	if err != nil && !errors.Is(err, pikeeper.ErrUnknown) {
+		err = notAttached{err}
+	}
+	return adopted, err
 }
+
+// notAttached: the keeper has the pi, but did not hand it over.
+type notAttached struct{ error }

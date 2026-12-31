@@ -54,7 +54,7 @@ func (m *Manager) withSessionFile(sessionID string, withoutPi func() error, with
 		}
 		if m.left[sessionID] {
 			m.mu.Unlock()
-			return errEnding // its pi still writes to the file
+			return ErrEnding // its pi still writes to the file
 		}
 		if worker := m.workers[sessionID]; worker != nil && worker.Status().State != WorkerStateError {
 			m.mu.Unlock()

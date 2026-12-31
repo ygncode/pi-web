@@ -174,7 +174,7 @@ func (k *Keeper) serve(conn net.Conn) {
 		_ = send(conn, answer{})
 	case "start", "attach":
 		defer k.hasPiWeb()()
-		pi, err := k.held(asked.ID), errUnknown
+		pi, err := k.held(asked.ID), ErrUnknown
 		if asked.Op == "start" {
 			pi, err = k.start(asked.Start)
 		}
@@ -187,8 +187,6 @@ func (k *Keeper) serve(conn net.Conn) {
 		refuse(errors.New("unknown request"))
 	}
 }
-
-var errUnknown = errors.New("the keeper has no such pi")
 
 func (k *Keeper) list() []Pi {
 	k.mu.Lock()
@@ -415,7 +413,9 @@ func (p *heldPi) give(from *connection, text string) bool {
 	return true
 }
 
-func (p *heldPi) drop(from *connection, number uint64, note json.RawMessage) {
+// session is the file that pi-web meant. If another one is there by now, what came before
+// it is lost.
+func (p *heldPi) drop(from *connection, number uint64, session string, note json.RawMessage) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.conn != from {
@@ -423,7 +423,10 @@ func (p *heldPi) drop(from *connection, number uint64, note json.RawMessage) {
 	}
 	p.record.drop(number)
 	p.note, p.noteAt = note, boottime.Now()
-	if !p.record.isBroken && p.session != nil && !p.hasSameSessionLocked() {
+	if session != fileID(p.SessionPath) {
+		p.record.lose()
+		p.note = nil
+	} else if !p.record.isBroken && p.session != nil && !p.hasSameSessionLocked() {
 		// pi-web knows of it: from here on the file that is there now counts.
 		p.session.Close()
 		p.session, _ = os.Open(p.SessionPath)
@@ -513,7 +516,7 @@ func (p *heldPi) receive(from *connection, decoder *json.Decoder) {
 			return
 		}
 		if message.Drop > 0 {
-			p.drop(from, message.Drop, message.Note)
+			p.drop(from, message.Drop, message.Session, message.Note)
 		}
 	}
 }

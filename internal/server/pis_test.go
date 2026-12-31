@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -102,6 +103,7 @@ func TestAMessageWaitsForAPiThatIsTakenOverSlowly(t *testing.T) {
 }
 
 func TestPisThatAreNotTakenOverEnd(t *testing.T) {
+	fastTries(t)
 	for name, tc := range map[string]struct {
 		change func(pi *pikeeper.Pi)
 		adopt  func() (workers.Adoption, error)
@@ -291,5 +293,60 @@ func TestAMessageWhoseCopyDidNotGoOverComesBack(t *testing.T) {
 	snap, err := c.chatQueue.List(c.id)
 	if err != nil || len(snap.Items) != 1 || snap.Items[0].Message != "not lost" || !snap.Items[0].Stopped {
 		t.Errorf("the user sees %+v, %v", snap.Items, err)
+	}
+}
+
+// fastTries is for pis that the keeper does not hand over.
+func fastTries(t *testing.T) {
+	again, giveUp := adoptAgain, adoptGiveUp
+	adoptAgain, adoptGiveUp = 10*time.Millisecond, 300*time.Millisecond
+	t.Cleanup(func() { adoptAgain, adoptGiveUp = again, giveUp })
+}
+
+func TestAPiThatIsNotHandedOverIsTriedAgain(t *testing.T) {
+	fastTries(t)
+	c := newCompactServer(t)
+	var tries atomic.Int32
+	from := &stubAdopter{adopt: func(pikeeper.Pi) (workers.Adoption, error) {
+		if tries.Add(1) < 4 {
+			return workers.Adoption{}, errors.New("i/o timeout")
+		}
+		return workers.Adoption{Worker: c.pi}, nil
+	}}
+	c.TakeOverPis([]pikeeper.Pi{c.runningPi(t)}, from)
+	if tries.Load() != 4 || len(from.ended) != 0 {
+		t.Errorf("%d tries, ended %v", tries.Load(), from.ended)
+	}
+
+	// One that has ended by itself is not waited for.
+	c = newCompactServer(t)
+	var asked atomic.Int32
+	c.TakeOverPis([]pikeeper.Pi{c.runningPi(t)}, &stubAdopter{adopt: func(pikeeper.Pi) (workers.Adoption, error) {
+		asked.Add(1)
+		return workers.Adoption{}, pikeeper.ErrUnknown
+	}})
+	if asked.Load() != 1 {
+		t.Errorf("%d tries for a pi that is gone", asked.Load())
+	}
+}
+
+func TestAMessageWhoseTurnComesWhilePiWebEndsKeepsItsPlace(t *testing.T) {
+	for _, isQueued := range []bool{true, false} {
+		c := newCompactServer(t)
+		c.chatSender.(*workers.Manager).Leave()
+		if isQueued {
+			if _, err := c.chatQueue.Add(c.id, "next", "next", nil, ""); err != nil {
+				t.Fatal(err)
+			}
+			c.queueDrainer.drainSession(c.id)
+		} else if code, got := c.chat(t, "next"); code != http.StatusAccepted {
+			t.Fatalf("chat = %d %v", code, got)
+		}
+		time.Sleep(200 * time.Millisecond)
+		c.queueDrainer.stop()
+		eventually(t, "the message in the queue", func() bool {
+			snap, err := c.chatQueue.List(c.id)
+			return err == nil && len(snap.Items) == 1 && snap.Items[0].Message == "next" && !snap.Items[0].Stopped
+		})
 	}
 }

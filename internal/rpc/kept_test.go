@@ -408,6 +408,7 @@ func TestAnIdlePiWithABackgroundJobSurvivesARestart(t *testing.T) {
 	h.until("the job", func() bool { return w.BackgroundJobs() == 1 })
 	h.until("quiet", func() bool { return !isRunning(w) })
 	used := w.lastActive.Load()
+	time.Sleep(time.Second)
 	for range 3 {
 		if !w.Leave() {
 			t.Fatal("did not leave a pi with a job")
@@ -421,7 +422,7 @@ func TestAnIdlePiWithABackgroundJobSurvivesARestart(t *testing.T) {
 		if statuses := w.Status().ExtensionStatuses; len(statuses) != 1 || statuses[0].Text != "a status" {
 			t.Errorf("statuses %v", statuses)
 		}
-		if moved := time.Duration(w.lastActive.Load() - used); moved.Abs() > 10*time.Millisecond {
+		if moved := time.Duration(w.lastActive.Load() - used); moved.Abs() > 500*time.Millisecond {
 			t.Errorf("the time of the last use moved by %v", moved)
 		}
 		h.until("the answer of get_state", func() bool { return w.Status().Model == "m" })

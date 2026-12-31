@@ -113,8 +113,10 @@ type fromKeeper struct {
 type toKeeper struct {
 	Text *string `json:",omitempty"` // a line for pi
 	// Drop: the lines up to this number are needed no more. Note replaces the one before.
-	Drop uint64          `json:",omitempty"`
-	Note json.RawMessage `json:",omitempty"`
+	// Session is the fileID of the session that pi-web saw then: it can arrive late.
+	Drop    uint64          `json:",omitempty"`
+	Session string          `json:",omitempty"`
+	Note    json.RawMessage `json:",omitempty"`
 }
 
 func encode(value any) []byte {

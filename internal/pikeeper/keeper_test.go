@@ -416,6 +416,25 @@ func TestLinesGoWithTheirSession(t *testing.T) {
 	})
 }
 
+// It is still under way when the session is written anew.
+func TestALateDropIsForTheFileThatItMeant(t *testing.T) {
+	p := newPlace(t, nil)
+	process := p.start(echoes)
+	line := p.expect(process, "ready")
+	held := p.keeper.held(process.ID)
+	held.mu.Lock()
+	process.Drop(line.Number, []byte(`{"a":1}`))
+	time.Sleep(50 * time.Millisecond)
+	process.Leave()
+	if err := errors.Join(os.WriteFile(p.session+"n", []byte("{}\n"), 0o600), os.Rename(p.session+"n", p.session)); err != nil {
+		t.Fatal(err)
+	}
+	held.mu.Unlock()
+	if _, handover, _ := p.attach(process.ID); !handover.AreLost || len(handover.Note) > 0 && string(handover.Note) != "null" {
+		t.Errorf("%+v", handover)
+	}
+}
+
 func TestLinesHaveNoName(t *testing.T) {
 	p := newPlace(t, nil)
 	process := p.start(echoes)

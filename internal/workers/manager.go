@@ -1031,7 +1031,7 @@ func (m *Manager) workerFor(sessionID, sessionPath string) (ChatWorker, error) {
 		}
 		if m.isEnding {
 			m.mu.Unlock()
-			return nil, errEnding
+			return nil, ErrEnding
 		}
 		if held := m.startsHeld; held != nil {
 			m.mu.Unlock()

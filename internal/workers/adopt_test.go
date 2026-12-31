@@ -65,7 +65,7 @@ func TestWhatRunsGoesOnWithoutPiWeb(t *testing.T) {
 		t.Errorf("shown as %q: somebody would be told that it has ended", state)
 	}
 	// Neither a second pi nor pi-web itself may write to the session now.
-	if err := m.Send(t.Context(), "s", "/s", chat.Request{Message: "late"}); !errors.Is(err, errEnding) {
+	if err := m.Send(t.Context(), "s", "/s", chat.Request{Message: "late"}); !errors.Is(err, ErrEnding) {
 		t.Errorf("a message: %v", err)
 	}
 	wrote := false
