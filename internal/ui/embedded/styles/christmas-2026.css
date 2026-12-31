@@ -105,7 +105,10 @@
 
 /* Falling snow, behind the messages */
 [data-theme="christmas-2026"] .content-container { background: radial-gradient(ellipse at 50% 0, #1d4034, var(--body-bg) 65%); }
-[data-theme="christmas-2026"] #content { background: transparent; }
+[data-theme="christmas-2026"] #content {
+    background: transparent;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 48px); /* below what hangs there */
+}
 [data-theme="christmas-2026"] .content-container::before {
     content: ""; position: absolute; inset: -400px 0 0; z-index: -1; pointer-events: none; opacity: .5;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='125' cy='160' r='1.3' opacity='0.57'/%3E%3Ccircle cx='84' cy='51' r='1.3' opacity='0.57'/%3E%3Ccircle cx='153' cy='35' r='1.5' opacity='0.65'/%3E%3Ccircle cx='146' cy='93' r='2.4' opacity='0.49'/%3E%3Ccircle cx='18' cy='333' r='2.3' opacity='0.79'/%3E%3Ccircle cx='104' cy='89' r='1.6' opacity='0.69'/%3E%3Ccircle cx='379' cy='195' r='1.3' opacity='0.68'/%3E%3Ccircle cx='348' cy='203' r='1.9' opacity='0.45'/%3E%3Ccircle cx='247' cy='148' r='1.3' opacity='0.86'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='123' cy='161' r='0.7' opacity='0.43'/%3E%3Ccircle cx='178' cy='6' r='0.7' opacity='0.61'/%3E%3Ccircle cx='159' cy='25' r='0.7' opacity='0.87'/%3E%3Ccircle cx='184' cy='15' r='0.9' opacity='0.44'/%3E%3Ccircle cx='120' cy='190' r='0.8' opacity='0.44'/%3E%3Ccircle cx='18' cy='33' r='0.6' opacity='0.83'/%3E%3Ccircle cx='156' cy='21' r='1.0' opacity='0.56'/%3E%3Ccircle cx='31' cy='79' r='0.6' opacity='0.47'/%3E%3Ccircle cx='112' cy='27' r='1.0' opacity='0.85'/%3E%3Ccircle cx='106' cy='76' r='0.7' opacity='0.37'/%3E%3Ccircle cx='186' cy='6' r='1.0' opacity='0.38'/%3E%3Ccircle cx='101' cy='130' r='0.6' opacity='0.48'/%3E%3Ccircle cx='193' cy='33' r='1.1' opacity='0.35'/%3E%3Ccircle cx='153' cy='55' r='1.0' opacity='0.46'/%3E%3C/g%3E%3C/svg%3E");

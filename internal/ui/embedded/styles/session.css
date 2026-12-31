@@ -2935,11 +2935,12 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      /* Lift the lit reading column above the darker chrome so it reads as a
-         raised panel, especially when framed by both sidebars. */
+      /* A sheet on the frame, like the code in the Diff window. */
       position: relative;
       z-index: 1;
-      box-shadow: 0 0 22px rgba(0, 0, 0, 0.13);
+      box-shadow: 0 0 0 1px var(--sheet-line);
+      background: var(--chat-bg);
+      border-radius: 10px 10px 0 0;
     }
 
     /* Main content — scrolls independently within #app's fixed height */
@@ -2948,12 +2949,11 @@
       min-width: 0;
       min-height: 0;
       overflow-y: auto;
-      padding: calc(52px + 8px) calc(var(--line-height) * 2) var(--line-height);
+      padding: 24px calc(var(--line-height) * 2) var(--line-height);
       display: flex;
       flex-direction: column;
       align-items: center;
-      /* The lit reading column on top of the chrome #app shell. */
-      background: var(--body-bg);
+      background: var(--chat-bg);
     }
 
     /* Gets the focus when a session opens on a touch screen (open-focus.js). */
@@ -2964,11 +2964,13 @@
       max-width: 760px;
     }
 
+    :is(.session-header-title, .activity-line, .pi-chat-toolbar, .pi-git-bar, .pi-queue-panel):is(:lang(my), :lang(km), :lang(lo), :lang(th)) { line-height: 25px; }
+
     /* Help bar */
     .help-bar {
-      font-size: 11px;
-      color: var(--warning);
-      margin-bottom: var(--line-height);
+      font-size: 12px;
+      color: var(--text-quiet);
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2989,11 +2991,15 @@
 
     .header-toggle-btn,
     .download-json-btn {
-      font-size: 10px;
-      padding: 2px 8px;
-      background: var(--container-bg);
-      border: 1px solid var(--border);
-      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      border: 1px solid transparent;
+      border-radius: 7px;
       color: var(--text);
       cursor: pointer;
       font-family: inherit;
@@ -3001,14 +3007,13 @@
 
     .header-toggle-btn:hover,
     .download-json-btn:hover {
-      background: var(--hover);
-      border-color: var(--borderAccent);
+      background: color-mix(in srgb, var(--text) 11%, transparent);
     }
 
+    .header-toggle-btn[hidden] { display: none; }
     .header-toggle-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--body-bg);
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     }
 
     /* Set on the "Tool output" button by syncToggleButtons when tool calls are
@@ -3112,9 +3117,10 @@
       height: 52px;
       padding: 0 18px;
       background: color-mix(in srgb, var(--chrome-bg) 92%, transparent);
-      border-bottom: 1px solid var(--pi-menu-border);
+      border-bottom: 1px solid transparent;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
+      font-family: var(--font-interface);
     }
 
     /* Standalone (installed PWA without WCO) keeps the normal browser header
@@ -3158,7 +3164,7 @@
       color: var(--text);
       text-decoration: none;
       font: inherit;
-      font-size: 12px;
+      font-size: 13px;
       flex-shrink: 0;
     }
 
@@ -3182,8 +3188,8 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -3215,44 +3221,46 @@
       align-items: center;
       justify-content: center;
       background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 0;
+      color: var(--text-quiet);
+      border: 0;
+      border-radius: 7px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: color 0.12s, background 0.12s, border-color 0.12s;
+      transition: color 0.12s, background 0.12s;
+      position: relative;
     }
 
     .session-header-actions:hover,
     .session-header-actions:active,
     .session-header-actions[aria-expanded="true"] {
       color: var(--text);
-      background: var(--pi-menu-bg);
-      border-color: var(--pi-menu-border);
+      background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 
     .session-header-new,
     .session-header-projects,
     .session-header-machine {
-      height: 24px;
-      padding: 0 9px 0 7px;
-      font-size: 11px;
+      height: 28px;
+      padding: 0 10px 0 8px;
+      font-size: 13px;
       font-weight: 500;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      border-radius: 4px;
+      gap: 5px;
+      border-radius: 7px;
       cursor: pointer;
       flex-shrink: 0;
       margin-right: 8px;
+      position: relative;
     }
 
     .session-header-new {
       background: var(--accent);
       color: var(--bg);
-      border: 1px solid var(--accent);
+      border: 0;
       transition: opacity 0.12s;
+      font-weight: 600;
     }
 
     .session-header-new span[aria-hidden] {
@@ -3267,11 +3275,11 @@
 
     .session-header-projects,
     .session-header-machine {
-      background: color-mix(in srgb, var(--surface) 54%, transparent);
-      color: var(--muted);
-      border: 1px solid color-mix(in srgb, var(--dim) 76%, transparent);
+      background: transparent;
+      color: var(--text-quiet);
+      border: 0;
       text-decoration: none;
-      transition: color 0.12s, background 0.12s, border-color 0.12s;
+      transition: color 0.12s, background 0.12s;
     }
 
     /* Sits in the left group, which already supplies its own gap. */
@@ -3283,7 +3291,6 @@
     .session-header-projects-icon {
       display: inline-flex;
       align-items: center;
-      color: var(--accent);
     }
 
     .session-header-projects:hover,
@@ -3292,8 +3299,7 @@
     .session-header-machine:active,
     .session-header-machine[aria-expanded="true"] {
       color: var(--text);
-      background: var(--pi-menu-bg);
-      border-color: var(--pi-menu-border);
+      background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 
     .session-header-machine {
@@ -3456,6 +3462,16 @@
       }
     }
 
+    /* The bar keeps its size; only the area that takes a tap grows. */
+    @media (pointer: coarse) {
+      .session-header-bar :is(.session-header-actions, .session-header-new, .session-header-projects)::after {
+        content: '';
+        position: absolute;
+        inset: -8px -4px;
+      }
+      .session-header-right .session-header-actions::after { inset: -6px 0; }
+    }
+
     .working-dots::after {
       content: '';
       display: inline-block;
@@ -3467,42 +3483,43 @@
     /* Header (in-message session metadata card; scoped so it does not
        collide with the index page's .header bar in the shared SPA stylesheet) */
     #header-container .header {
-      background: var(--container-bg);
-      border-radius: 4px;
-      padding: var(--line-height);
+      background: none;
+      border-radius: 0;
+      padding: 0 var(--line-height) var(--line-height);
       margin-bottom: var(--line-height);
       /* Neutralize the index page's .header bar styles that leak through the
          shared SPA stylesheet; this in-message card is not a sticky bar. */
       position: static;
       top: auto;
       z-index: auto;
-      border-bottom: 0;
+      border-bottom: 1px solid var(--sheet-line);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
 
     #header-container .header h1 {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--borderAccent);
-      margin-bottom: var(--line-height);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
     }
 
     #header-container .header-info {
       display: flex;
       flex-direction: column;
-      gap: 0;
-      font-size: 11px;
+      gap: 2px;
+      font-size: 12px;
     }
 
     .info-item {
-      color: var(--muted);
+      color: var(--text-quiet);
       display: flex;
       align-items: baseline;
     }
 
     .info-label {
-      font-weight: 600;
+      font-weight: 400;
       margin-right: 8px;
       min-width: 100px;
     }
@@ -3518,6 +3535,7 @@
       flex-direction: column;
       gap: var(--line-height);
       min-width: 0;
+      --reading-line: calc(var(--font-content-size) * 1.5);
     }
 
     /* The reactive <SessionContent> wraps the conversation entries in
@@ -3530,17 +3548,19 @@
     }
 
     .message-timestamp {
-      font-size: 10px;
-      color: var(--muted);
+      font-size: 11px;
+      color: var(--text-quiet);
       opacity: 1;
     }
 
     .user-message {
       background: var(--userMessageBg);
       color: var(--userMessageText);
-      padding: var(--line-height);
-      border-radius: 4px;
-      border-left: 3px solid var(--accent);
+      padding: 12px var(--line-height) 12px calc(var(--line-height) - 3px);
+      --action-top: 12px;
+      --slot-end: 0px;
+      border-radius: 10px;
+      border-left: 3px solid transparent;
       position: relative;
       overflow-wrap: break-word;
       word-wrap: break-word;
@@ -3552,14 +3572,16 @@
     }
 
     .chat-pending-user {
-      opacity: 0.88;
-      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      opacity: 0.75;
     }
 
     .chat-preview-stream {
       color: var(--text);
       opacity: 0.92;
     }
+
+    /* As high as the row the time gets in the finished answer, so that nothing moves. */
+    .chat-preview-stream .assistant-text { padding-top: var(--reading-line); }
 
     .chat-preview-waiting .message-content:empty {
       display: none;
@@ -3675,6 +3697,8 @@
       justify-content: center;
       z-index: 10;
     }
+
+    .user-message .message-timestamp { color: color-mix(in srgb, var(--userMessageText) 85%, var(--userMessageBg)); }
 
     .user-message:hover .copy-link-btn,
     .assistant-message:hover .copy-link-btn,
@@ -3833,7 +3857,7 @@
     /* Tool execution */
     .tool-execution {
       padding: var(--line-height);
-      border-radius: 4px;
+      border-radius: 10px;
     }
 
     /* Placeholder shown in place of a tool call when the "show tool calls"
@@ -3870,8 +3894,8 @@
       max-width: 100%;
       padding: 3px 8px;
       border: 1px solid transparent;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--selectedBg) 40%, transparent);
+      border-radius: 7px;
+      background: transparent;
       color: color-mix(in srgb, var(--muted) 40%, var(--text));
       font: inherit;
       line-height: var(--line-height);
@@ -3896,54 +3920,54 @@
     .activity[data-live] {
       margin-inline: calc(var(--line-height) - 9px);
       padding-inline: 0;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--selectedBg) 40%, transparent);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--text) 5%, transparent);
     }
 
     /* Short texts between runs: the time needs no row of its own. It stands in a
        slot at the end of the first line, which the text leaves free. The slot has
        room for the buttons that take its place, so they cover nothing. */
-    .assistant-message[data-hides-steps] {
+    :is(.assistant-message[data-hides-steps], .user-message) {
       --action-width: 20px;
       --action-gap: 2px;
       display: flow-root;
     }
-    .assistant-message[data-hides-steps] > .message-timestamp:has(+ .assistant-text) {
+    :is(.assistant-message[data-hides-steps], .user-message) > .message-timestamp:has(+ .markdown-content) {
       float: right;
       box-sizing: border-box;
       min-width: calc(4 * var(--action-width) + 3 * var(--action-gap));
-      height: var(--line-height);
-      margin-inline: 12px var(--line-height);
+      height: var(--reading-line);
+      margin-inline: 12px var(--slot-end, var(--line-height));
       padding: 0;
-      line-height: var(--line-height);
+      line-height: var(--reading-line);
       text-align: end;
       white-space: nowrap;
     }
     /* These would be squeezed beside the time. */
-    .assistant-message[data-hides-steps] > .message-timestamp + .assistant-text > :is(pre, table):first-child {
+    :is(.assistant-message[data-hides-steps], .user-message) > .message-timestamp + .markdown-content > :is(pre, table):first-child {
       clear: right;
     }
-    .assistant-message[data-hides-steps] > button {
+    :is(.assistant-message[data-hides-steps], .user-message) > button {
       --actions-after: 0;
-      top: 0;
+      top: var(--action-top, 0);
       right: calc(var(--line-height) + var(--actions-after) * (var(--action-width) + var(--action-gap)));
       width: var(--action-width);
-      height: var(--line-height);
+      height: var(--reading-line);
       padding: 0;
     }
-    .assistant-message[data-hides-steps] > .copy-message-btn { --actions-after: 1; }
-    .assistant-message[data-hides-steps] > .label-btn { --actions-after: 2; }
-    .assistant-message[data-hides-steps] > .fork-btn { --actions-after: 3; }
-    .assistant-message[data-hides-steps]:has(> button:focus-visible) > button { opacity: 1; }
-    .assistant-message[data-hides-steps]:is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .assistant-text) {
+    :is(.assistant-message[data-hides-steps], .user-message) > .copy-message-btn { --actions-after: 1; }
+    :is(.assistant-message[data-hides-steps], .user-message) > .label-btn { --actions-after: 2; }
+    :is(.assistant-message[data-hides-steps], .user-message) > .fork-btn { --actions-after: 3; }
+    :is(.assistant-message[data-hides-steps], .user-message):has(> button:focus-visible) > button { opacity: 1; }
+    :is(.assistant-message[data-hides-steps], .user-message):is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .markdown-content) {
       visibility: hidden;
     }
     @media (hover: none) {
-      .assistant-message[data-hides-steps] { --action-width: 24px; }
+      :is(.assistant-message[data-hides-steps], .user-message) { --action-width: 24px; }
       /* A first tap shows the buttons and must not press one of them; see also
          onEntryAction() in session-content-runtime.js. */
-      .assistant-message[data-hides-steps]:not(:hover) > button { pointer-events: none; }
-      .assistant-message[data-hides-steps] > button::after {
+      :is(.assistant-message[data-hides-steps], .user-message):not(:hover) > button { pointer-events: none; }
+      :is(.assistant-message[data-hides-steps], .user-message) > button::after {
         content: '';
         position: absolute;
         inset: -8px -1px;
@@ -3955,8 +3979,8 @@
     .activity-line > *,
     .step-toggle > * { pointer-events: none; }
 
-    .activity .activity-line:hover { background: color-mix(in srgb, var(--selectedBg) 70%, transparent); }
-    .activity-line[aria-expanded="true"] { border-color: var(--accent); }
+    .activity .activity-line:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+    .activity .activity-line[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); }
 
     .activity-line:focus-visible,
     .step-toggle:focus-visible {
@@ -4240,7 +4264,7 @@
       gap: 8px;
       min-width: 0;
       padding: var(--line-height);
-      border-radius: 4px;
+      border-radius: 10px;
       overflow-wrap: anywhere;
       /* --toolOutput alone is too faint on the colored backgrounds. */
       --command-text: color-mix(in srgb, var(--toolOutput) 55%, var(--text));
@@ -4567,19 +4591,19 @@
     /* Model change */
     .model-change {
       padding: 0 var(--line-height);
-      color: var(--muted);
-      font-size: 11px;
+      color: var(--text-quiet);
+      font-size: 12px;
     }
 
     .model-name {
-      color: var(--borderAccent);
-      font-weight: bold;
+      color: var(--text);
+      font-weight: 500;
     }
 
     /* Compaction / Branch Summary - matches customMessage colors from TUI */
     .compaction {
       background: var(--customMessageBg);
-      border-radius: 4px;
+      border-radius: 10px;
       padding: var(--line-height);
       cursor: pointer;
     }
@@ -4612,7 +4636,7 @@
     .system-prompt {
       background: var(--customMessageBg);
       padding: var(--line-height);
-      border-radius: 4px;
+      border-radius: 10px;
       margin-bottom: var(--line-height);
     }
 
@@ -4748,7 +4772,7 @@
       background: var(--customMessageBg);
       color: var(--customMessageText);
       padding: var(--line-height);
-      border-radius: 4px;
+      border-radius: 10px;
     }
 
     .hook-type {
@@ -4760,7 +4784,7 @@
     .branch-summary {
       background: var(--customMessageBg);
       padding: var(--line-height);
-      border-radius: 4px;
+      border-radius: 10px;
     }
 
     .branch-summary-header {
@@ -4770,10 +4794,13 @@
 
     /* Error */
     .error-text {
-      color: var(--error);
-      padding: 0 var(--line-height);
+      color: color-mix(in srgb, var(--error) 50%, var(--text));
+      padding: 8px 12px;
       overflow-wrap: break-word;
       word-wrap: break-word;
+      margin: 0 6px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--error) 10%, transparent);
     }
     .tool-error {
       color: var(--error);
@@ -4822,96 +4849,94 @@
       min-width: 0;
       font-family: var(--font-content);
       font-size: var(--font-content-size);
+      line-height: var(--reading-line, 1.5);
     }
 
-    /* Markdown headings */
-    .markdown-content h1,
-    .markdown-content h2,
-    .markdown-content h3,
-    .markdown-content h4,
-    .markdown-content h5,
-    .markdown-content h6 {
-      color: var(--mdHeading);
-      margin: var(--line-height) 0 0 0;
-      font-weight: bold;
+    .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+      color: var(--text);
+      margin: 20px 0 6px;
+      font-size: 1em;
+      font-weight: 650;
+      line-height: 1.4;
     }
-
-    .markdown-content h1 { font-size: 1em; }
-    .markdown-content h2 { font-size: 1em; }
-    .markdown-content h3 { font-size: 1em; }
-    .markdown-content h4 { font-size: 1em; }
-    .markdown-content h5 { font-size: 1em; }
-    .markdown-content h6 { font-size: 1em; }
+    .markdown-content h1 { font-size: 1.3em; }
+    .markdown-content h2 { font-size: 1.15em; }
+    .markdown-content > :first-child { margin-top: 0; }
+    .markdown-content > :last-child { margin-bottom: 0; }
     .markdown-content p { margin: 0; }
-    .markdown-content p + p { margin-top: var(--line-height); }
+    .markdown-content p + p { margin-top: 12px; }
 
     .markdown-content a {
-      color: var(--mdLink);
+      color: color-mix(in srgb, var(--mdLink) 70%, var(--text));
       text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .markdown-content code {
-      background: rgba(128, 128, 128, 0.2);
-      color: var(--mdCode);
-      padding: 0 4px;
-      border-radius: 3px;
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+      color: color-mix(in srgb, var(--mdCode) 55%, var(--text));
+      padding: 1px 5px;
+      border-radius: 5px;
       font-family: var(--font-code);
       overflow-wrap: break-word;
     }
 
     .markdown-content pre {
-      background: transparent;
-      margin: var(--line-height) 0;
+      background: var(--chat-code-bg);
+      margin: 12px 0;
       overflow-x: auto;
       max-width: 100%;
       box-sizing: border-box;
+      padding: 10px 14px;
+      border-radius: 8px;
     }
 
     .markdown-content pre code {
       display: block;
       background: none;
       color: var(--text);
+      padding: 0;
     }
 
     .markdown-content blockquote {
-      border-left: 3px solid var(--mdQuoteBorder);
-      padding-left: var(--line-height);
-      margin: var(--line-height) 0;
-      color: var(--mdQuote);
-      font-style: italic;
+      border-left: 2px solid color-mix(in srgb, var(--text) 25%, transparent);
+      padding-left: 14px;
+      margin: 12px 0;
+      color: var(--text);
     }
 
     .markdown-content ul,
     .markdown-content ol {
-      margin: var(--line-height) 0;
-      padding-left: calc(var(--line-height) * 2);
+      margin: 10px 0;
+      padding-left: 26px;
     }
 
     .markdown-content li { margin: 0; }
-    .markdown-content li::marker { color: var(--mdListBullet); }
+    .markdown-content li + li { margin-top: 3px; }
+    .markdown-content li::marker { color: var(--text-quiet); }
 
     .markdown-content hr {
       border: none;
-      border-top: 1px solid var(--mdHr);
-      margin: var(--line-height) 0;
+      border-top: 1px solid var(--sheet-line);
+      margin: 16px 0;
     }
 
     .markdown-content table {
       border-collapse: collapse;
-      margin: 0.5em 0;
+      margin: 12px 0;
       width: 100%;
     }
 
     .markdown-content th,
     .markdown-content td {
-      border: 1px solid var(--mdCodeBlockBorder);
-      padding: 6px 10px;
+      border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+      padding: 6px 16px 6px 0;
       text-align: left;
     }
 
     .markdown-content th {
-      background: rgba(128, 128, 128, 0.1);
-      font-weight: bold;
+      color: var(--text-quiet);
+      font-weight: 600;
     }
 
     .markdown-content img {
@@ -5090,7 +5115,7 @@
 
       #content {
         min-height: 0;
-        padding: calc(52px + env(safe-area-inset-top) + 8px) 16px var(--line-height);
+        padding: calc(20px + env(safe-area-inset-top)) 16px var(--line-height);
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
       }
@@ -5105,6 +5130,8 @@
       }
 
 
+
+      .content-container { border-radius: 0; }
 
       .session-header-bar {
         /* Grow the bar by the safe-area inset. Without this, box-sizing:
@@ -5228,11 +5255,9 @@
       width: 100%;
       box-sizing: border-box;
       display: block;
-      padding: 14px 14px 0;
-      /* Share the reading column's surface so there's no hard seam between the
-         message stream and the composer — the shell card below is the only
-         visible frame. */
-      background: var(--body-bg);
+      padding: 8px 14px 0;
+      background: var(--chat-bg);
+      font-family: var(--font-interface);
     }
 
     /* Git branch + Create PR row — a full-bleed footer dock anchored to the
@@ -5241,7 +5266,7 @@
        column from below the way the sidebars frame it from the sides. */
     .pi-git-bar {
       width: auto;
-      margin: 14px -14px 0;
+      margin: 6px -14px 0;
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -5249,9 +5274,9 @@
       gap: 10px;
       min-height: var(--session-footer-h);
       padding: 0 16px env(safe-area-inset-bottom);
-      font-size: 11px;
-      background: var(--chrome-bg);
-      border-top: 1px solid var(--dim);
+      font-size: 12px;
+      background: transparent;
+      border-top: 0;
     }
     .pi-git-bar[hidden] { display: none; }
 
@@ -5260,7 +5285,7 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
-      color: var(--muted);
+      color: var(--text-quiet);
     }
     /* display:inline-flex above would otherwise defeat the [hidden] attribute
        (equal specificity, author rule wins) — restore hiding for non-git cwds. */
@@ -5331,7 +5356,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      color: var(--muted);
+      color: var(--text-quiet);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -5340,26 +5365,27 @@
     .pi-git-pr {
       position: relative;
       flex-shrink: 0;
+      display: flex;
     }
+    .pi-git-pr[hidden] { display: none; }
     .pi-git-pr-button {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 11px;
-      font-size: 11px;
+      padding: 2px 10px;
+      font-size: 12px;
       font-family: inherit;
-      background: transparent;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
       color: var(--text-soft);
-      border: 1px solid var(--dim);
-      border-radius: 5px;
+      border: 1px solid transparent;
+      border-radius: 7px;
       cursor: pointer;
       transition: color 0.15s, background 0.15s, border-color 0.15s;
     }
     .pi-git-pr-button:hover,
     .pi-git-pr-button[aria-expanded="true"] {
       color: var(--text);
-      background: var(--hover);
-      border-color: var(--borderMuted);
+      background: color-mix(in srgb, var(--text) 11%, transparent);
     }
 
     .pi-git-pr-menu {
@@ -5411,8 +5437,18 @@
       border-left: 0;
       padding-left: 7px;
       padding-right: 7px;
+      margin-left: 1px;
     }
     .pi-git-caret[hidden] { display: none; }
+    /* Room for the names of the branch and the model. */
+    @media (max-width: 600px) {
+      .pi-git-bar, .pi-git-pr-button { font-size: 11px; }
+      .pi-git-bar { gap: 6px; }
+      .pi-git-right { gap: 6px; }
+      .pi-git-pr-button { padding-inline: 8px; }
+      .pi-git-caret { padding-inline: 6px; }
+      .pi-chat-shell .pi-chat-toolbar-left { gap: 2px; }
+    }
 
     /* ── btw floating window ── */
     .pi-btw-window {
@@ -5656,17 +5692,17 @@
       min-width: 0;
       box-sizing: border-box;
       overflow: visible;
-      background: var(--input-bg);
-      border: 1px solid var(--dim);
-      border-radius: 10px;
+      background: color-mix(in srgb, var(--text) 3%, var(--chat-bg));
+      border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+      border-radius: 12px;
       position: relative;
       padding: 3px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      box-shadow: none;
       transition: border-color 0.15s, box-shadow 0.2s;
     }
     .pi-chat-shell:focus-within {
-      border-color: color-mix(in srgb, var(--accent) 60%, var(--dim));
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      border-color: color-mix(in srgb, var(--accent) 65%, var(--dim));
+      box-shadow: none;
     }
 
     .pi-chat-shell.command-mode { border-color: var(--bashMode); }
@@ -5874,21 +5910,22 @@
     #pi-chat-message {
       display: block;
       width: 100%;
-      min-height: 92px;
+      min-height: 76px;
       max-height: 260px;
-      height: 92px;
+      height: 76px;
       resize: none;
       overflow-y: auto;
-      font-family: inherit;
-      font-size: 12px;
-      line-height: var(--line-height);
+      font-family: var(--font-content);
+      font-size: var(--font-content-size);
+      line-height: calc(var(--font-content-size) * 1.5);
       background: transparent;
       color: var(--text);
       border: 0;
-      padding: 10px 38px 10px 12px;
+      padding: 6px 38px 8px 12px;
       outline: none;
       transition: min-height 0.2s ease, max-height 0.2s ease;
     }
+    #pi-chat-message::placeholder { color: var(--text-quiet); opacity: 1; }
 
     .pi-chat-shell.expanded #pi-chat-message {
       min-height: min(56vh, 520px);
@@ -5923,11 +5960,11 @@
       align-items: center;
       justify-content: center;
       background: transparent;
-      color: var(--muted);
+      color: var(--text-quiet);
       border: 1px solid transparent;
-      border-radius: 5px;
+      border-radius: 7px;
       cursor: pointer;
-      opacity: 0.55;
+      opacity: 0.8;
       transition: opacity 0.15s, color 0.15s, background 0.15s, border-color 0.15s;
     }
     .pi-chat-shell:hover .pi-chat-expand-button,
@@ -5959,17 +5996,15 @@
       align-items: center;
       gap: 8px;
       overflow: hidden;
-      padding: 4px 6px;
+      padding: 2px 6px 4px;
       background: transparent;
-      border-top: 1px solid color-mix(in srgb, var(--dim) 55%, transparent);
+      border-top: 0;
     }
     .pi-chat-cwd-bar {
       padding: 5px 38px 4px 9px;
       min-height: 24px;
       font-size: 10.5px;
-      border-top: none;
     }
-    .pi-chat-cwd { color: var(--muted); opacity: 0.85; }
     /* Beside a machine name the hint gives way instead of wrapping. */
     .pi-chat-machine ~ .pi-chat-focus-shortcut {
       min-width: 0;
@@ -6009,20 +6044,19 @@
       font-family: inherit;
       font-size: 11px;
       background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--dim);
-      border-radius: 4px;
+      color: var(--text-quiet);
+      border: 1px solid transparent;
+      border-radius: 7px;
       cursor: pointer;
     }
 
-    .pi-chat-icon-button { width: 27px; padding: 0; flex-shrink: 0; }
+    .pi-chat-icon-button { width: 28px; height: 28px; padding: 0; flex-shrink: 0; }
     .pi-chat-photo-button { display: inline-flex; align-items: center; justify-content: center; }
-    .pi-chat-photo-button svg { width: 15px; height: 15px; fill: currentColor; }
+    .pi-chat-photo-button svg { width: 16px; height: 16px; }
 
     .pi-chat-icon-button:hover, .pi-chat-remove:hover {
       color: var(--text);
-      border-color: var(--borderMuted);
-      background: var(--selectedBg);
+      background: color-mix(in srgb, var(--text) 9%, transparent);
     }
 
     .pi-chat-icon-button:disabled {
@@ -6241,18 +6275,18 @@
     .pi-queue-panel {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
       max-width: 760px;
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
       box-sizing: border-box;
-      padding: 10px 12px 8px;
-      border: 1px solid var(--dim);
-      border-radius: 8px;
-      background: var(--container-bg);
-      font-size: 12px;
+      padding: 8px 10px;
+      border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--text) 3%, var(--chat-bg));
+      font-size: 13px;
       outline: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      box-shadow: none;
     }
 
     .pi-queue-header {
@@ -6260,7 +6294,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      color: var(--muted);
+      color: var(--text-quiet);
     }
 
     .pi-queue-status-label {
@@ -6269,8 +6303,7 @@
     }
 
     .pi-queue-status-saved {
-      color: var(--muted);
-      font-style: italic;
+      color: var(--text-quiet);
       cursor: help;
     }
 
@@ -6283,12 +6316,13 @@
       align-items: center;
       gap: 5px;
       padding: 3px 9px;
-      border: 1px solid var(--dim);
-      border-radius: 5px;
-      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
       color: var(--text);
       cursor: pointer;
-      font-size: 11px;
+      font-size: 12px;
+      font-family: inherit;
     }
 
     .pi-queue-toggle:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -6315,8 +6349,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 8px;
-      border-radius: 5px;
+      padding: 3px 6px;
+      border-radius: 7px;
       cursor: pointer;
       color: var(--text);
     }
@@ -6329,7 +6363,7 @@
     .pi-queue-item-icon {
       display: inline-flex;
       align-items: center;
-      color: var(--muted);
+      color: var(--text-quiet);
       flex-shrink: 0;
     }
 
@@ -6372,13 +6406,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 24px;
+      height: 24px;
       border: none;
       background: transparent;
-      color: var(--muted);
+      color: var(--text-quiet);
       cursor: pointer;
-      border-radius: 4px;
+      border-radius: 6px;
       flex-shrink: 0;
     }
 
@@ -6391,9 +6425,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      padding-top: 6px;
-      border-top: 1px solid color-mix(in srgb, var(--dim) 60%, transparent);
-      color: var(--muted);
+      padding-top: 2px;
+      border-top: 0;
+      color: var(--text-quiet);
       font-size: 11px;
     }
 
@@ -6411,12 +6445,16 @@
       justify-content: center;
       min-width: 18px;
       padding: 1px 5px;
-      border: 1px solid var(--dim);
+      border: 0;
       border-radius: 3px;
       background: color-mix(in srgb, var(--text) 5%, transparent);
       color: var(--text);
       font-family: inherit;
       font-size: 10px;
+    }
+    /* Also with a keyboard that has a trackpad, as for an iPad, this does not match. */
+    @media not all and (any-pointer: fine) {
+      .pi-queue-shortcuts { display: none; }
     }
     .pi-chat-attachments {
       display: flex;
@@ -6613,7 +6651,7 @@
     }
 
     .pi-chat-cwd {
-      color: var(--muted);
+      color: var(--text-quiet);
       font-size: 11px;
       white-space: nowrap;
       overflow: hidden;
@@ -6631,22 +6669,23 @@
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--muted);
-      font-size: 11px;
+      color: var(--text-quiet);
+      font-size: 12px;
       white-space: nowrap;
     }
-    .pi-chat-status.error { color: var(--error); }
-    .pi-chat-status.running { color: var(--success); }
+    /* The theme's colours alone are too weak for small text in some themes. */
+    .pi-chat-status.error { color: color-mix(in srgb, var(--error) 55%, var(--text)); }
+    .pi-chat-status.running { color: color-mix(in srgb, var(--success) 60%, var(--text)); }
 
     .pi-chat-model-label {
       background: none;
       border: none;
-      color: var(--muted);
-      font-size: 11px;
+      color: var(--text-quiet);
+      font-size: 12px;
       font-family: inherit;
       cursor: pointer;
-      padding: 1px 4px;
-      border-radius: 3px;
+      padding: 4px 6px;
+      border-radius: 6px;
       flex: 1;
       min-width: 0;
       text-align: left;
@@ -6656,27 +6695,27 @@
       transition: background 0.1s, color 0.1s;
     }
 
-    .pi-chat-model-label:hover { background: var(--selected-bg, #3a3a4a); color: var(--text); }
+    .pi-chat-model-label:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 
     .pi-chat-thinking-label {
       background: none;
       border: none;
-      font-size: 11px;
+      font-size: 12px;
       font-family: inherit;
       cursor: pointer;
-      padding: 1px 6px;
-      border-radius: 3px;
+      padding: 4px 6px;
+      border-radius: 6px;
       flex-shrink: 0;
       white-space: nowrap;
       transition: background 0.1s, color 0.1s;
     }
-    .pi-chat-thinking-label:hover { background: var(--selected-bg, #3a3a4a); }
-    .pi-chat-thinking-label.thinking-off { color: var(--thinkingOff); }
-    .pi-chat-thinking-label.thinking-minimal { color: var(--thinkingMinimal); }
-    .pi-chat-thinking-label.thinking-low { color: var(--thinkingLow); }
-    .pi-chat-thinking-label.thinking-medium { color: var(--thinkingMedium); }
-    .pi-chat-thinking-label.thinking-high { color: var(--thinkingHigh); }
-    .pi-chat-thinking-label.thinking-xhigh { color: var(--thinkingXhigh); }
+    .pi-chat-thinking-label:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+    .pi-chat-thinking-label.thinking-off { color: color-mix(in srgb, var(--thinkingOff) 55%, var(--text)); }
+    .pi-chat-thinking-label.thinking-minimal { color: color-mix(in srgb, var(--thinkingMinimal) 55%, var(--text)); }
+    .pi-chat-thinking-label.thinking-low { color: color-mix(in srgb, var(--thinkingLow) 55%, var(--text)); }
+    .pi-chat-thinking-label.thinking-medium { color: color-mix(in srgb, var(--thinkingMedium) 55%, var(--text)); }
+    .pi-chat-thinking-label.thinking-high { color: color-mix(in srgb, var(--thinkingHigh) 55%, var(--text)); }
+    .pi-chat-thinking-label.thinking-xhigh { color: color-mix(in srgb, var(--thinkingXhigh) 55%, var(--text)); }
 
     .pi-chat-thinking-popup {
       position: fixed;
@@ -6770,14 +6809,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--body-bg);
+      background: var(--chat-bg);
       color: var(--text);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
       border-radius: 50%;
       cursor: pointer;
       opacity: 0;
       transition: opacity 0.2s, transform 0.2s, background-color 0.2s, border-color 0.2s;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
 
     .follow-button:hover {
@@ -8066,9 +8105,8 @@
     /* Focus shortcut text */
     .pi-chat-focus-shortcut {
       margin-left: auto;
-      color: var(--muted);
-      opacity: 0.65;
-      font-size: 10.5px;
+      color: var(--text-quiet);
+      font-size: 11px;
       pointer-events: none;
       user-select: none;
     }
@@ -8268,14 +8306,14 @@
       align-items: center;
       gap: 6px;
       padding: 2px 7px 2px 6px;
-      background: color-mix(in srgb, var(--dim) 35%, transparent);
-      border: 1px solid color-mix(in srgb, var(--dim) 50%, transparent);
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      border: 1px solid transparent;
       border-radius: 12px;
-      font-size: 10px;
+      font-size: 11px;
       font-family: inherit;
-      color: var(--muted);
+      color: var(--text-quiet);
       flex-shrink: 0;
-      height: 20px;
+      height: 22px;
       box-sizing: border-box;
       transition: all 0.2s ease;
       user-select: none;
@@ -8313,8 +8351,8 @@
        pressed text node was replaced, so the button itself takes the press. */
     .pi-chat-context-usage .pi-context-text {
       pointer-events: none;
-      font-weight: 600;
-      font-size: 9.5px;
+      font-weight: 500;
+      font-size: 11px;
       line-height: 1;
     }
 

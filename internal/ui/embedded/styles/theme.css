@@ -54,6 +54,10 @@
     /* The sheet that code lies on, and the only kind of line on it. */
     --sheet-bg: color-mix(in srgb, var(--body-bg) 97%, #fff);
     --sheet-line: color-mix(in srgb, var(--text) 9%, transparent);
+    /* The sheet of the chat. Only Light has one that is lighter than the page: on a
+       lighter sheet, the bright text of a dark theme would lose contrast. */
+    --chat-bg: var(--body-bg);
+    --chat-code-bg: var(--frame-bg);
 
     /* Added and removed lines in the diff, and the changed words in them. */
     --diff-added-bg: color-mix(in srgb, #2ea043 18%, var(--sheet-bg));
@@ -184,6 +188,8 @@
     --border-accent: #496f69;
     --danger: #b23b42;
     --sheet-bg: color-mix(in srgb, var(--body-bg) 25%, #fff);
+    --chat-bg: var(--sheet-bg);
+    --chat-code-bg: var(--body-bg);
     --frame-bg: color-mix(in srgb, var(--body-bg) 97%, #000);
 
     --pi-menu-bg: var(--surface);
