@@ -457,6 +457,12 @@ export default {
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
   'sidebar.scratchpadPlaceholder': 'សរសេរកំណត់ចំណាំកម្រិតគម្រោង ក្រដាសព្រាង កិច្ចការ...',
   'sidebar.resizeScratchpad': 'ប្ដូរទំហំរបារក្រដាសព្រាង',
+  'scratchpad.replaced':
+    'ទំព័រ pi-web ជំនាន់ចាស់ ឬ pi-web-ctl បានសរសេរជាន់លើអត្ថបទនៅក្នុងកំណត់ចំណាំទាំងនេះ។ អត្ថបទនោះត្រូវបានរក្សាទុក។',
+  'scratchpad.replacedFailed': 'មិនអាចផ្ទុកវាបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'scratchpad.showReplaced': 'បង្ហាញអត្ថបទ',
+  'scratchpad.conflict':
+    'កំណត់ចំណាំទាំងនេះត្រូវបានកែប្រែនៅទីនេះ និងនៅកន្លែងផ្សេងក្នុងពេលតែមួយ។ អត្ថបទទាំងពីរមាននៅទីនោះ នៅចន្លោះសញ្ញាសម្គាល់។ សូមរក្សាទុកអ្វីដែលអ្នកចង់បាន ហើយលុបសញ្ញាសម្គាល់ចេញ។',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1120,6 +1126,7 @@ export default {
   'signIn.email.send': 'ផ្ញើលេខកូដ',
   'signIn.email.sending': 'កំពុងផ្ញើ…',
   'signIn.email.newHere': 'ទើបប្រើលើកដំបូងមែនទេ? ជំហានទាំងនេះក៏បង្កើតគណនីរបស់អ្នកផងដែរ។',
+  'signIn.email.byInvitation': 'បច្ចុប្បន្ននេះ គណនីថ្មីអាចបង្កើតបានតែតាមរយៈការអញ្ជើញប៉ុណ្ណោះ។',
   'signIn.email.note':
     'សម័យរបស់អ្នកនៅតែស្ថិតក្នុងកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ដែលអាចអានវាបាន ប៉ុន្តែមិនរក្សាទុកវាទេ។',
   'signIn.email.privacy': 'ព័ត៌មានលម្អិតអំពីឯកជនភាព',

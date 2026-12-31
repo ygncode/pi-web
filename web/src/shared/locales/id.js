@@ -463,6 +463,12 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis catatan proyek, papan coret, tugas...',
   'sidebar.resizeScratchpad': 'Ubah ukuran bilah papan coret',
+  'scratchpad.replaced':
+    'Halaman pi-web versi lama atau pi-web-ctl menimpa teks di catatan ini. Teks tersebut tetap disimpan.',
+  'scratchpad.replacedFailed': 'Teks tidak dapat dimuat. Coba lagi.',
+  'scratchpad.showReplaced': 'Tampilkan teks',
+  'scratchpad.conflict':
+    'Catatan ini diubah di sini dan di tempat lain pada saat yang sama. Kedua teks ada di sana, di antara tanda. Simpan yang Anda inginkan dan hapus tandanya.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1137,6 +1143,7 @@ export default {
   'signIn.email.send': 'Kirim kode',
   'signIn.email.sending': 'Mengirim…',
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan membuat akun Anda.',
+  'signIn.email.byInvitation': 'Untuk saat ini, akun baru hanya melalui undangan.',
   'signIn.email.note':
     'Sesi Anda tetap berada di komputer Anda. Apa yang Anda lihat melewati situs ini, yang dapat membacanya tetapi tidak menyimpannya.',
   'signIn.email.privacy': 'Detail privasi',

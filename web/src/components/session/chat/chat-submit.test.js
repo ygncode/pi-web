@@ -364,7 +364,7 @@ describe('chat submit', () => {
       const c = setupCompact({ draft });
       await c.submission.submitDraft();
 
-      expect(c.requestCompaction).toHaveBeenCalledWith(instructions);
+      expect(c.requestCompaction).toHaveBeenCalledWith(instructions, '');
       // Never to the model, and no pending bubble showing "/compact" as a message.
       expect(c.sendChat).not.toHaveBeenCalled();
       expect(c.sent).not.toHaveBeenCalled();
@@ -392,7 +392,7 @@ describe('chat submit', () => {
       const c = setupCompact({ draft: '' });
       expect(await c.submission.sendChatMessage('/compact keep the plan', [])).toBe(true);
 
-      expect(c.requestCompaction).toHaveBeenCalledWith('keep the plan');
+      expect(c.requestCompaction).toHaveBeenCalledWith('keep the plan', '');
       expect(c.sendChat).not.toHaveBeenCalled();
       expect(c.sent).not.toHaveBeenCalled();
     });
@@ -401,7 +401,7 @@ describe('chat submit', () => {
       const c = setupCompact({ draft: '/compact', running: true, compacted: false });
       await c.submission.submitDraft({ steer: true });
 
-      expect(c.requestCompaction).toHaveBeenCalledWith('');
+      expect(c.requestCompaction).toHaveBeenCalledWith('', '');
       expect(c.sendChat).not.toHaveBeenCalled();
       expect(c.textarea.value).toBe('/compact');
     });

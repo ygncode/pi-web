@@ -465,6 +465,12 @@ export default {
   'sidebar.hidePanel': 'Ocultar panel',
   'sidebar.scratchpadPlaceholder': 'Escribe notas del proyecto, bloc de notas, tareas...',
   'sidebar.resizeScratchpad': 'Redimensionar la barra del bloc de notas',
+  'scratchpad.replaced':
+    'Una página de pi-web antigua o pi-web-ctl sobrescribió texto en estas notas. El texto se conservó.',
+  'scratchpad.replacedFailed': 'No se pudo cargar. Inténtalo de nuevo.',
+  'scratchpad.showReplaced': 'Mostrar el texto',
+  'scratchpad.conflict':
+    'Estas notas se modificaron aquí y en otro lugar al mismo tiempo. Ambos textos están ahí, entre marcas. Conserva lo que quieras y elimina las marcas.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1143,6 +1149,7 @@ export default {
   'signIn.email.send': 'Enviar código',
   'signIn.email.sending': 'Enviando…',
   'signIn.email.newHere': '¿Es tu primera vez aquí? Estos pasos también crean tu cuenta.',
+  'signIn.email.byInvitation': 'Por ahora, las cuentas nuevas son solo por invitación.',
   'signIn.email.note':
     'Tus sesiones permanecen en tus ordenadores. Lo que ves pasa por este sitio, que podría leerlo, pero no lo almacena.',
   'signIn.email.privacy': 'Detalles de privacidad',

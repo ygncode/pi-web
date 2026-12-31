@@ -213,7 +213,8 @@ and serves the shared data, but does not run scheduling, queue draining,
 auto-titling, or push-delivery side effects.
 
 On `New`, the server opens (and migrates) a SQLite database at
-`~/.pi/agent/pi-web.sqlite` with twelve tables: `scratchpads` (per project path),
+`~/.pi/agent/pi-web.sqlite` with, among others, these tables (all are in `initDB`): `scratchpads` (per project path),
+`scratchpads_replaced` (texts that a save without a version replaced),
 `settings` (server-backed user settings key/value), `project_prefs` (which
 projects are enabled), `app_settings` (the project-filter master switch, default
 off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
@@ -376,7 +377,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |
 | `/api/diff/explain` | POST | `handleDiffExplain` | Explain one bounded visible diff excerpt with the session model or the machine’s Explain model setting; only called by an explicit user action |
 | `/api/diff/reviews` | GET/POST/DELETE | `handleReviewComments` | Per-session diff review comments for the diff modal (SQLite) |
-| `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite) |
+| `/api/scratchpad` | GET/POST | `handleGetScratchpad` / `handleSaveScratchpad` | Per-project scratchpad (SQLite). A save with an old `version` is refused with 409, see [data-flow.md](data-flow.md#data-flow-scratchpad-notes) |
 | `/api/annotations` | GET/POST/DELETE | `handleAnnotations` | Per-session review annotations; mutations broadcast an `annotations` SSE snapshot (SQLite) |
 | `/api/settings` | GET/POST | `handleGetSettings` / `handleSaveSettings` | Server-backed user settings (SQLite) |
 | `/api/default-model` | GET/POST | `handleGetDefaultModel` / `handleSaveDefaultModel` | The model and thinking level pi starts new sessions with, in `<agentDir>/settings.json`: `{provider, modelId, thinkingLevel}`, `''` for what is not set. See [Default model](#default-model) |

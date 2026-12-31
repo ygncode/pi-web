@@ -453,6 +453,12 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.replaced':
+    'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
+  'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
+  'scratchpad.showReplaced': 'ສະແດງຂໍ້ຄວາມ',
+  'scratchpad.conflict':
+    'ບັນທຶກເຫຼົ່ານີ້ຖືກປ່ຽນແປງຢູ່ບ່ອນນີ້ ແລະ ບ່ອນອື່ນໃນເວລາດຽວກັນ. ຂໍ້ຄວາມທັງສອງຍັງຢູ່ ໂດຍຢູ່ລະຫວ່າງເຄື່ອງໝາຍ. ຮັກສາສ່ວນທີ່ທ່ານຕ້ອງການໄວ້ ແລ້ວລຶບເຄື່ອງໝາຍອອກ.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1112,6 +1118,7 @@ export default {
   'signIn.email.send': 'ສົ່ງລະຫັດ',
   'signIn.email.sending': 'ກຳລັງສົ່ງ…',
   'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
+  'signIn.email.byInvitation': 'ຕອນນີ້ການສ້າງບັນຊີໃໝ່ຕ້ອງໄດ້ຮັບຄຳເຊີນເທົ່ານັ້ນ.',
   'signIn.email.note':
     'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
   'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',

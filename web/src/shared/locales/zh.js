@@ -444,6 +444,12 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.replaced':
+    '旧版 pi-web 页面或 pi-web-ctl 覆盖了这些笔记中的文本。被覆盖的文本已保留。',
+  'scratchpad.replacedFailed': '无法加载该文本。请重试。',
+  'scratchpad.showReplaced': '显示该文本',
+  'scratchpad.conflict':
+    '这些笔记在此处和其他地方同时被修改。两份文本都已保留，并用标记隔开。请保留你需要的内容，并删除这些标记。',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1067,6 +1073,7 @@ export default {
   'signIn.email.send': '发送验证码',
   'signIn.email.sending': '正在发送…',
   'signIn.email.newHere': '第一次使用？按同样的步骤操作即可创建账户。',
+  'signIn.email.byInvitation': '目前仅限受邀用户创建新账户。',
   'signIn.email.note':
     '你的会话保留在你自己的电脑上。你看到的内容会经过本网站，本网站有能力读取这些内容，但不会存储。',
   'signIn.email.privacy': '隐私详情',

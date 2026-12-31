@@ -467,6 +467,12 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.replaced':
+    'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
+  'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
+  'scratchpad.showReplaced': 'Ipakita ang teksto',
+  'scratchpad.conflict':
+    'Sabay na binago ang mga talang ito dito at sa ibang lugar. Nariyan ang parehong teksto, sa pagitan ng mga marka. Panatilihin ang gusto mo at alisin ang mga marka.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1150,6 +1156,8 @@ export default {
   'signIn.email.send': 'Ipadala ang code',
   'signIn.email.sending': 'Ipinapadala…',
   'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.byInvitation':
+    'Sa pamamagitan ng imbitasyon lang muna ang mga bagong account sa ngayon.',
   'signIn.email.note':
     'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
   'signIn.email.privacy': 'Mga detalye sa privacy',

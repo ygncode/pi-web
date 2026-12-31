@@ -461,6 +461,12 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.replaced':
+    'Một trang pi-web cũ hơn hoặc pi-web-ctl đã ghi đè văn bản trong ghi chú này. Văn bản đó đã được giữ lại.',
+  'scratchpad.replacedFailed': 'Không thể tải văn bản đó. Hãy thử lại.',
+  'scratchpad.showReplaced': 'Hiện văn bản',
+  'scratchpad.conflict':
+    'Ghi chú này đã được thay đổi cùng lúc ở đây và ở nơi khác. Cả hai văn bản đều có trong đó, nằm giữa các dấu phân cách. Hãy giữ lại phần bạn muốn và xóa các dấu phân cách.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1126,6 +1132,7 @@ export default {
   'signIn.email.send': 'Gửi mã',
   'signIn.email.sending': 'Đang gửi…',
   'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
+  'signIn.email.byInvitation': 'Hiện tại, chỉ có thể tạo tài khoản mới khi được mời.',
   'signIn.email.note':
     'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
   'signIn.email.privacy': 'Chi tiết về quyền riêng tư',
