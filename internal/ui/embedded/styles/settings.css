@@ -300,6 +300,112 @@
   }
 }
 
+/* Keyboard shortcuts */
+.settings-shortcuts-intro,
+.settings-shortcuts-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+.settings-shortcuts-intro {
+  padding: 0 18px 4px;
+}
+.settings-shortcuts-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 24px 18px 4px;
+  color: var(--text);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.settings-shortcuts-group h3 span {
+  color: var(--muted);
+  font-size: 0.86em;
+  font-weight: 400;
+}
+.settings-shortcuts .settings-row {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 7px;
+  border-top: 0;
+}
+.settings-shortcuts .settings-row-label {
+  min-width: 0;
+}
+.settings-shortcuts .settings-row-label .name {
+  font-size: 1em;
+}
+.settings-shortcut-problem {
+  color: var(--danger, #e06c75);
+  font-size: 0.9em;
+}
+.settings-shortcut-control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.settings-shortcut-keys,
+.settings-shortcut-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.settings-shortcut-keys {
+  min-width: 128px;
+  padding: 0 10px;
+  border-color: var(--dim);
+  background: var(--input-bg, var(--surface-2));
+}
+.settings-shortcut-reset {
+  width: 34px;
+  padding: 0;
+  color: var(--muted);
+}
+.settings-shortcut-keys:hover,
+.settings-shortcut-reset:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.settings-shortcut-keys.recording {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.settings-shortcuts-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--dim);
+}
+.settings-shortcuts-footer p {
+  flex: 1 1 240px;
+}
+@media (pointer: coarse) {
+  .settings-shortcut-keys,
+  .settings-shortcut-reset {
+    min-height: 44px;
+  }
+  .settings-shortcut-reset {
+    width: 44px;
+  }
+}
+
 /* Custom-language editor (stacked row: full-width textarea + actions). */
 .settings-row-stacked {
   flex-direction: column;

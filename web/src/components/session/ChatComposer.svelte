@@ -1,5 +1,6 @@
 <script module>
   import { t } from '../../shared/i18n.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { runChatComposer } from './chat/chat-composer-runtime.js';
   // runChatComposer is the live-only DOM/runtime glue (used by onMount below).
   // Re-exported so existing imports and tests can reach it via this module.
@@ -166,7 +167,9 @@
             >{t('machines.runningOn', { name: machineName })}</span
           >{/if}<span class="pi-chat-cwd" title={t('composer.copyPath')} data-cwd={cwd}
           >cwd: {cwd}</span
-        ><span class="pi-chat-focus-shortcut">{t('composer.focusShortcut')}</span>
+        ><span class="pi-chat-focus-shortcut"
+          >{t('composer.focusShortcut', { key: shortcutLabel('focus-composer') })}</span
+        >
       </div>{/if}
     {#if !chatAvailable}<div class="pi-chat-disabled-notice">{chatDisabledReason}</div>{/if}
     <div aria-live="polite">

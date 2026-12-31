@@ -157,8 +157,8 @@ export default {
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
   'session.activityView': 'Aktivität',
-  'session.activityViewTitle': 'Aktivitätsansicht ein- oder ausschalten (A)',
-  'session.activityViewHelp': 'A Aktivitätsansicht ein/aus',
+  'session.activityViewTitle': 'Aktivitätsansicht ein- oder ausschalten ({key})',
+  'session.activityViewHelp': '{key} Aktivitätsansicht ein/aus',
   'session.loading': 'Sitzung wird geladen…',
   'session.notFound': 'Sitzung nicht gefunden',
   'session.loadFailed': 'Sitzung konnte nicht geladen werden',
@@ -609,7 +609,7 @@ export default {
   'composer.switchEffort': 'Aufwand wechseln',
   'composer.modelPlaceholder': 'Modell',
   'composer.copyPath': 'Klicken, um den Pfad zu kopieren',
-  'composer.focusShortcut': 'Umschalt + i zum Fokussieren',
+  'composer.focusShortcut': '{key} zum Fokussieren',
   'composer.cancelRunning': 'Laufende Antwort abbrechen',
   'composer.cancelExternalRun':
     'Diese Sitzung läuft außerhalb von pi-web (zum Beispiel in einem Terminal). Beende sie dort.',
@@ -1022,6 +1022,30 @@ export default {
   'shortcuts.noteOutsideInput': 'Außerhalb der Eingabe',
   'shortcuts.noteInsideInput': 'Innerhalb der Eingabe',
   'shortcuts.noteInSearch': 'In der Sitzungssuche',
+  'shortcuts.openSettings': 'Einstellungen öffnen',
+  'shortcuts.catToggles': 'Ein- und ausblenden',
+  'shortcuts.toggleActivity': 'Aktivitätsansicht ein- oder ausschalten',
+  'shortcuts.toggleThinking': 'Denkprozess ein- oder ausblenden',
+  'shortcuts.toggleTools': 'Tool-Aufrufe ein- oder ausblenden',
+  'shortcuts.toggleToolOutputs': 'Tool-Ausgabe aus- oder einklappen',
+  'shortcuts.settingsHint':
+    'Wählen Sie ein Tastenkürzel und drücken Sie dann die neuen Tasten auf einer Tastatur. Esc bricht ab.',
+  'shortcuts.pressKeys': 'Tasten drücken…',
+  'shortcuts.change': '{action}: {keys}. Tastenkürzel ändern',
+  'shortcuts.reset': '{action}: auf {keys} zurücksetzen',
+  'shortcuts.resetTo': 'Auf {keys} zurücksetzen',
+  'shortcuts.resetAll': 'Alle Tastenkürzel zurücksetzen',
+  'shortcuts.resetAllTitle': 'Alle Tastenkürzel zurücksetzen?',
+  'shortcuts.resetAllMessage':
+    'Jedes geänderte Tastenkürzel wird auf seinen Standard zurückgesetzt.',
+  'shortcuts.taken': '{keys} wird bereits für „{action}“ verwendet.',
+  'shortcuts.reserved': '{keys} wird für etwas anderes benötigt. Wähle andere Tasten.',
+  'shortcuts.needsCommand':
+    'Halte {key} gedrückt und drücke einen Buchstaben, eine Zahl oder ein Zeichen.',
+  'shortcuts.needsSingleKey':
+    'Drücke einen Buchstaben, eine Zahl oder ein Zeichen, ohne Ctrl, ⌘ oder Alt.',
+  'shortcuts.browserKeys':
+    'Manche Browser behalten Tasten wie {example} für sich. Wenn ein Tastenkürzel nichts bewirkt, wähle andere Tasten.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR erstellen',

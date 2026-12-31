@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
-  'session.activityViewTitle': 'I-on o i-off ang view ng aktibidad (A)',
-  'session.activityViewHelp': 'A i-on/i-off ang view ng aktibidad',
+  'session.activityViewTitle': 'I-on o i-off ang view ng aktibidad ({key})',
+  'session.activityViewHelp': '{key} i-on/i-off ang view ng aktibidad',
   'session.loading': 'Naglo-load ng session…',
   'session.notFound': 'Hindi nahanap ang session',
   'session.loadFailed': 'Nabigong i-load ang session',
@@ -608,7 +608,7 @@ export default {
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',
   'composer.copyPath': 'I-click para kopyahin ang path',
-  'composer.focusShortcut': 'Shift + i para mag-focus',
+  'composer.focusShortcut': '{key} para mag-focus',
   'composer.cancelRunning': 'Kanselahin ang tumatakbong tugon',
   'composer.cancelExternalRun':
     'Ang session na ito ay tumatakbo sa labas ng pi-web (halimbawa sa isang terminal). Ihinto ito doon.',
@@ -1017,6 +1017,29 @@ export default {
   'shortcuts.noteOutsideInput': 'Labas ng input',
   'shortcuts.noteInsideInput': 'Loob ng input',
   'shortcuts.noteInSearch': 'Sa paghahanap ng session',
+  'shortcuts.openSettings': 'Buksan ang mga setting',
+  'shortcuts.catToggles': 'Ipakita at itago',
+  'shortcuts.toggleActivity': 'I-on o i-off ang view ng aktibidad',
+  'shortcuts.toggleThinking': 'Ipakita o itago ang pag-iisip',
+  'shortcuts.toggleTools': 'Ipakita o itago ang mga tool call',
+  'shortcuts.toggleToolOutputs': 'I-expand o i-collapse ang output ng tool',
+  'shortcuts.settingsHint':
+    'Pumili ng shortcut, pagkatapos ay pindutin ang mga bagong key sa keyboard. Kinakansela ito ng Escape.',
+  'shortcuts.pressKeys': 'Pindutin ang mga key…',
+  'shortcuts.change': '{action}: {keys}. Baguhin ang shortcut',
+  'shortcuts.reset': '{action}: i-reset sa {keys}',
+  'shortcuts.resetTo': 'I-reset sa {keys}',
+  'shortcuts.resetAll': 'I-reset ang lahat ng shortcut',
+  'shortcuts.resetAllTitle': 'I-reset ang lahat ng shortcut?',
+  'shortcuts.resetAllMessage': 'Babalik sa default ang bawat shortcut na binago mo.',
+  'shortcuts.taken': 'Ginagamit na ang {keys} para sa “{action}”.',
+  'shortcuts.reserved': 'Kailangan ang {keys} para sa ibang bagay. Pumili ng ibang mga key.',
+  'shortcuts.needsCommand':
+    'Pindutin nang matagal ang {key} at pumindot ng titik, numero o simbolo.',
+  'shortcuts.needsSingleKey':
+    'Pumindot ng isang titik, numero o simbolo, nang walang Ctrl, ⌘ o Alt.',
+  'shortcuts.browserKeys':
+    'Inilalaan ng ilang browser para sa sarili nila ang mga key gaya ng {example}. Kung walang nangyayari sa isang shortcut, pumili ng ibang mga key.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Gumawa ng PR',

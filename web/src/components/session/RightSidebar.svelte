@@ -1,6 +1,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { icon, CircleHelp, Maximize2, X } from '../../shared/icons.js';
+  import { shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
   import PreviewPanel from './PreviewPanel.svelte';
@@ -561,7 +562,7 @@
       <button
         id="close-right-sidebar"
         class="right-sidebar-btn"
-        title={`${t('sidebar.hidePanel')} (⌘⇧N)`}
+        title={`${t('sidebar.hidePanel')} (${shortcutLabel('toggle-scratchpad')})`}
         onclick={collapseSidebar}>{@html icon(X, { size: 15 })}</button
       >
     </div>

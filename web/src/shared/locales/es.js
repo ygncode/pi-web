@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'Alternar bloc de notas',
   'session.actions': 'Acciones de sesión',
   'session.activityView': 'Actividad',
-  'session.activityViewTitle': 'Activar o desactivar la vista de actividad (A)',
-  'session.activityViewHelp': 'A activar/desactivar vista de actividad',
+  'session.activityViewTitle': 'Activar o desactivar la vista de actividad ({key})',
+  'session.activityViewHelp': '{key} activar/desactivar vista de actividad',
   'session.loading': 'Cargando sesión…',
   'session.notFound': 'Sesión no encontrada',
   'session.loadFailed': 'Error al cargar la sesión',
@@ -606,7 +606,7 @@ export default {
   'composer.switchEffort': 'Cambiar esfuerzo',
   'composer.modelPlaceholder': 'Modelo',
   'composer.copyPath': 'Clic para copiar la ruta',
-  'composer.focusShortcut': 'Mayús + i para enfocar',
+  'composer.focusShortcut': '{key} para enfocar',
   'composer.cancelRunning': 'Cancelar respuesta en curso',
   'composer.cancelExternalRun':
     'Esta sesión se está ejecutando fuera de pi-web (por ejemplo, en una terminal). Detenla allí.',
@@ -1013,6 +1013,28 @@ export default {
   'shortcuts.noteOutsideInput': 'Fuera del campo',
   'shortcuts.noteInsideInput': 'Dentro del campo',
   'shortcuts.noteInSearch': 'En la búsqueda de sesiones',
+  'shortcuts.openSettings': 'Abrir ajustes',
+  'shortcuts.catToggles': 'Mostrar y ocultar',
+  'shortcuts.toggleActivity': 'Activar o desactivar la vista de actividad',
+  'shortcuts.toggleThinking': 'Mostrar u ocultar el razonamiento',
+  'shortcuts.toggleTools': 'Mostrar u ocultar las llamadas a herramientas',
+  'shortcuts.toggleToolOutputs': 'Expandir o contraer la salida de herramientas',
+  'shortcuts.settingsHint':
+    'Elige un atajo y luego pulsa las nuevas teclas en un teclado. Escape cancela.',
+  'shortcuts.pressKeys': 'Pulsa las teclas…',
+  'shortcuts.change': '{action}: {keys}. Cambiar atajo',
+  'shortcuts.reset': '{action}: restablecer a {keys}',
+  'shortcuts.resetTo': 'Restablecer a {keys}',
+  'shortcuts.resetAll': 'Restablecer todos los atajos',
+  'shortcuts.resetAllTitle': '¿Restablecer todos los atajos?',
+  'shortcuts.resetAllMessage':
+    'Todos los atajos que hayas cambiado volverán a su valor predeterminado.',
+  'shortcuts.taken': '{keys} ya se usa para “{action}”.',
+  'shortcuts.reserved': '{keys} se necesita para otra función. Elige otras teclas.',
+  'shortcuts.needsCommand': 'Mantén pulsada {key} y pulsa una letra, un número o un signo.',
+  'shortcuts.needsSingleKey': 'Pulsa una sola letra, número o signo, sin Ctrl, ⌘ ni Alt.',
+  'shortcuts.browserKeys':
+    'Algunos navegadores se reservan teclas como {example}. Si un atajo no hace nada, elige otras teclas.',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'Crear PR',

@@ -16,6 +16,7 @@
   import PreviewSettings from '../components/settings/PreviewSettings.svelte';
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
+  import ShortcutsSettings from '../components/settings/ShortcutsSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import ThisPiWebSettings from '../components/settings/ThisPiWebSettings.svelte';
   import WorkspaceSettings from '../components/settings/WorkspaceSettings.svelte';
@@ -56,6 +57,7 @@
     { id: 'language', labelKey: 'settings.language' },
     { id: 'sessionsList', labelKey: 'settings.sessionsList' },
     { id: 'sessionDisplay', labelKey: 'settings.sessionDisplay' },
+    { id: 'shortcuts', labelKey: 'shortcuts.title' },
     { id: 'artifacts', labelKey: 'settings.artifacts' },
     { id: 'previews', labelKey: 'previews.title' },
     { id: 'terminal', labelKey: 'terminal.title' },
@@ -296,6 +298,8 @@
       <SessionsListSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'sessionDisplay'}
       <SessionDisplayDefaultsSettings {settings} onSave={saveSetting} />
+    {:else if activeSection === 'shortcuts'}
+      <ShortcutsSettings onSave={saveSetting} />
     {:else if activeSection === 'artifacts'}
       <ArtifactSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'previews'}

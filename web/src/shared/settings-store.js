@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { SHORTCUTS_KEY, applyShortcutSetting } from './keybindings.js';
 import { apiUrl } from './machine.js';
 import { nextSettingsChange } from './settings-change.js';
 import { pageMachineId } from './view-machine.svelte.js';
@@ -55,6 +56,7 @@ export const SERVER_SETTING_KEYS = [
   'pi-web:v1:terminal:enabled',
   'pi-web:v1:files:edit',
   'pi-web:v1:touch-focus:enabled',
+  SHORTCUTS_KEY,
   'pi-web:v1:greetings:enabled',
   'pi-web:v1:greetings:seen',
 ];
@@ -236,6 +238,7 @@ export function writeSettings(
     } catch {
       // ignore
     }
+    if (key === SHORTCUTS_KEY) applyShortcutSetting(str);
     if (SERVER_SETTING_KEYS.includes(key)) {
       const url = settingsUrl(key, machineId);
       if (!byUrl.has(url)) byUrl.set(url, {});
@@ -259,6 +262,7 @@ export function applySettingsFromServer(
       }
     }
   }
+  if (settings[SHORTCUTS_KEY] != null) applyShortcutSetting(settings[SHORTCUTS_KEY]);
   return settings;
 }
 

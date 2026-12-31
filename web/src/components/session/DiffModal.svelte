@@ -158,20 +158,20 @@
       : [
           {
             label: t(current && isSeen(current) ? 'diff.markAsNotSeen' : 'diff.markAsSeen'),
-            shortcut: 'S',
+            action: 'diff-toggle-seen',
             onSelect: () => setSeen(current, !isSeen(current)),
           },
         ]),
     {
       label: t('diff.previousFile'),
-      shortcut: 'K',
+      action: 'diff-previous-file',
       divider: true,
       disabled: currentIndex <= 0,
       onSelect: () => goToFile(-1),
     },
     {
       label: t('diff.nextFile'),
-      shortcut: 'J',
+      action: 'diff-next-file',
       disabled: currentIndex >= files.length - 1,
       onSelect: () => goToFile(1),
     },
@@ -722,7 +722,7 @@
       return;
     }
     // Only what the open menu shows, and the focus stays at its button.
-    const item = menuItems.find(({ shortcut }) => shortcut?.toLowerCase() === event.key);
+    const item = menuItems.find((entry) => entry.action === action);
     if (!item || item.disabled) return;
     menu.close();
     item.onSelect();

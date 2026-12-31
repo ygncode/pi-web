@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',
-  'session.activityViewTitle': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ် (A)',
-  'session.activityViewHelp': 'A လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ်',
+  'session.activityViewTitle': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့် သို့မဟုတ် ပိတ် ({key})',
+  'session.activityViewHelp': '{key} လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့်/ပိတ်',
   'session.loading': 'ဆက်ရှင် ဖွင့်နေ…',
   'session.notFound': 'ဆက်ရှင် မတွေ့ပါ',
   'session.loadFailed': 'ဆက်ရှင် ဖွင့်၍မရပါ',
@@ -610,7 +610,7 @@ export default {
   'composer.switchEffort': 'ကြိုးစားမှုအဆင့် ပြောင်း',
   'composer.modelPlaceholder': 'မော်ဒယ်',
   'composer.copyPath': 'လမ်းကြောင်း ကူးယူရန် နှိပ်ပါ',
-  'composer.focusShortcut': 'အာရုံစိုက်ရန် Shift + i',
+  'composer.focusShortcut': 'အာရုံစိုက်ရန် {key}',
   'composer.cancelRunning': 'အလုပ်လုပ်နေသော တုံ့ပြန်မှု ပယ်ဖျက်',
   'composer.cancelExternalRun':
     'ဤ ဆက်ရှင်သည် pi-web အပြင်ဘက်တွင် လည်ပတ်နေသည် (ဥပမာ တာမီနယ်တွင်)။ ထိုနေရာတွင် ရပ်လိုက်ပါ။',
@@ -1017,6 +1017,28 @@ export default {
   'shortcuts.noteOutsideInput': 'ထည့်သွင်းမှု အပြင်',
   'shortcuts.noteInsideInput': 'ထည့်သွင်းမှု အတွင်း',
   'shortcuts.noteInSearch': 'ဆက်ရှင် ရှာဖွေမှုတွင်',
+  'shortcuts.openSettings': 'ဆက်တင်များ ဖွင့်',
+  'shortcuts.catToggles': 'ပြခြင်းနှင့် ဖျောက်ခြင်း',
+  'shortcuts.toggleActivity': 'လုပ်ဆောင်မှု မြင်ကွင်း ဖွင့် သို့မဟုတ် ပိတ်',
+  'shortcuts.toggleThinking': 'စဉ်းစားမှု ပြ သို့မဟုတ် ဖျောက်',
+  'shortcuts.toggleTools': 'တူးလ် ခေါ်ဆိုမှုများ ပြ သို့မဟုတ် ဖျောက်',
+  'shortcuts.toggleToolOutputs': 'တူးလ် ရလဒ် ဖြန့် သို့မဟုတ် ခေါက်',
+  'shortcuts.settingsHint':
+    'ဖြတ်လမ်းခလုတ်တစ်ခုကို ရွေးပြီး ကီးဘုတ်ပေါ်တွင် ခလုတ်အသစ်များကို နှိပ်ပါ။ Escape နှိပ်လျှင် ပယ်ဖျက်သည်။',
+  'shortcuts.pressKeys': 'ခလုတ်များ နှိပ်ပါ…',
+  'shortcuts.change': '{action}: {keys}။ ဖြတ်လမ်းခလုတ် ပြောင်း',
+  'shortcuts.reset': '{action}: {keys} သို့ ပြန်သတ်မှတ်',
+  'shortcuts.resetTo': '{keys} သို့ ပြန်သတ်မှတ်',
+  'shortcuts.resetAll': 'ဖြတ်လမ်းခလုတ်အားလုံး ပြန်သတ်မှတ်',
+  'shortcuts.resetAllTitle': 'ဖြတ်လမ်းခလုတ်အားလုံး ပြန်သတ်မှတ်မလား?',
+  'shortcuts.resetAllMessage': 'သင်ပြောင်းထားသော ဖြတ်လမ်းခလုတ်တိုင်း မူလအတိုင်း ပြန်ဖြစ်သွားပါမည်။',
+  'shortcuts.taken': '{keys} ကို “{action}” အတွက် အသုံးပြုထားပြီးဖြစ်သည်။',
+  'shortcuts.reserved': '{keys} ကို အခြားအရာအတွက် လိုအပ်သည်။ အခြားခလုတ်များ ရွေးပါ။',
+  'shortcuts.needsCommand': '{key} ကို ဖိထားပြီး စာလုံး၊ ဂဏန်း သို့မဟုတ် သင်္ကေတတစ်ခု နှိပ်ပါ။',
+  'shortcuts.needsSingleKey':
+    'Ctrl, ⌘ သို့မဟုတ် Alt မပါဘဲ စာလုံး၊ ဂဏန်း သို့မဟုတ် သင်္ကေတတစ်ခု နှိပ်ပါ။',
+  'shortcuts.browserKeys':
+    'အချို့ဘရောက်ဇာများသည် {example} ကဲ့သို့သော ခလုတ်များကို ၎င်းတို့အတွက် သီးသန့်ထားသည်။ ဖြတ်လမ်းခလုတ်တစ်ခု အလုပ်မလုပ်ပါက အခြားခလုတ်များ ရွေးပါ။',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR ဖန်တီး',

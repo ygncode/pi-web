@@ -158,8 +158,8 @@ export default {
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',
-  'session.activityViewTitle': 'アクティビティ表示のオン/オフを切り替え (A)',
-  'session.activityViewHelp': 'A アクティビティ表示のオン/オフ',
+  'session.activityViewTitle': 'アクティビティ表示のオン/オフを切り替え ({key})',
+  'session.activityViewHelp': '{key} アクティビティ表示のオン/オフ',
   'session.loading': 'セッションを読み込み中…',
   'session.notFound': 'セッションが見つかりません',
   'session.loadFailed': 'セッションの読み込みに失敗しました',
@@ -603,7 +603,7 @@ export default {
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',
   'composer.copyPath': 'クリックしてパスをコピー',
-  'composer.focusShortcut': 'Shift + i でフォーカス',
+  'composer.focusShortcut': '{key} でフォーカス',
   'composer.cancelRunning': '実行中の応答をキャンセル',
   'composer.cancelExternalRun':
     'このセッションは pi-web の外（たとえばターミナル）で実行中です。そちらで停止してください。',
@@ -1007,6 +1007,28 @@ export default {
   'shortcuts.noteOutsideInput': '入力欄の外',
   'shortcuts.noteInsideInput': '入力欄の中',
   'shortcuts.noteInSearch': 'セッション検索内',
+  'shortcuts.openSettings': '設定を開く',
+  'shortcuts.catToggles': '表示と非表示',
+  'shortcuts.toggleActivity': 'アクティビティ表示のオン/オフを切り替え',
+  'shortcuts.toggleThinking': '思考を表示/非表示',
+  'shortcuts.toggleTools': 'ツール呼び出しを表示/非表示',
+  'shortcuts.toggleToolOutputs': 'ツール出力を展開/折りたたむ',
+  'shortcuts.settingsHint':
+    'ショートカットを選択し、キーボードで新しいキーを押してください。Escape でキャンセルします。',
+  'shortcuts.pressKeys': 'キーを押してください…',
+  'shortcuts.change': '{action}: {keys}。ショートカットを変更',
+  'shortcuts.reset': '{action}: {keys} にリセット',
+  'shortcuts.resetTo': '{keys} にリセット',
+  'shortcuts.resetAll': 'すべてのショートカットをリセット',
+  'shortcuts.resetAllTitle': 'すべてのショートカットをリセットしますか？',
+  'shortcuts.resetAllMessage': '変更したショートカットはすべてデフォルトに戻ります。',
+  'shortcuts.taken': '{keys} はすでに「{action}」で使用されています。',
+  'shortcuts.reserved': '{keys} は別の用途で必要です。他のキーを選んでください。',
+  'shortcuts.needsCommand': '{key} を押しながら、文字、数字、または記号のキーを押してください。',
+  'shortcuts.needsSingleKey':
+    'Ctrl、⌘、Alt を使わずに、文字、数字、または記号のキーを 1 つ押してください。',
+  'shortcuts.browserKeys':
+    '一部のブラウザーは {example} などのキーを独自に使用します。ショートカットが機能しない場合は、他のキーを選んでください。',
 
   // ── Git footer (branch + PR actions) ──
   'git.createPr': 'PR を作成',

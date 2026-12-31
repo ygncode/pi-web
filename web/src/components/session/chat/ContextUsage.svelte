@@ -1,5 +1,6 @@
 <script>
   import { t } from '../../../shared/i18n.js';
+  import { ariaShortcut, shortcutLabel } from '../../../shared/keybindings.js';
   import { icon, Loader, X } from '../../../shared/icons.js';
 
   let { popover = false, compaction = null } = $props();
@@ -91,7 +92,7 @@
           class="pi-popover-compact"
           class:busy={compacting}
           aria-disabled={compactBlocked}
-          aria-keyshortcuts="Control+L"
+          aria-keyshortcuts={ariaShortcut('compact-context')}
           aria-describedby={compaction.blockedHint ? 'pi-chat-compact-hint' : undefined}
         >
           {#if compacting}{@html icon(Loader, { size: 12, class: 'spinner' })}{/if}
@@ -99,7 +100,7 @@
             >{compacting ? t('composer.compacting') : t('composer.compact')}</span
           >
           {#if !compacting && !compactBlocked}<kbd class="pi-popover-compact-key" aria-hidden="true"
-              >Ctrl+L</kbd
+              >{shortcutLabel('compact-context')}</kbd
             >{/if}
         </button>
         {#if compaction.blockedHint}
