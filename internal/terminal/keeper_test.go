@@ -3,6 +3,7 @@
 package terminal
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -564,5 +565,89 @@ func TestTheListAnswersWhileAKeeperStarts(t *testing.T) {
 	}
 	if list := m.EndingWithPiWeb(); len(list) != 0 {
 		t.Errorf("left: %v", list)
+	}
+}
+
+// slowConn is a connection of pi-web on which the keeper is slow to read: what arrived is
+// there only after a moment, and not once the keeper has closed it.
+type slowConn struct {
+	net.Conn
+	arrives   time.Duration
+	frames    bytes.Reader
+	closed    chan struct{}
+	closeOnce sync.Once
+	writeErr  error
+	writes    atomic.Int32 // that still work
+}
+
+func newSlowConn(arrives time.Duration, writeErr error, kinds ...byte) *slowConn {
+	var frames bytes.Buffer
+	for _, kind := range kinds {
+		_ = writeFrame(&frames, kind, nil)
+	}
+	return &slowConn{arrives: arrives, frames: *bytes.NewReader(frames.Bytes()), closed: make(chan struct{}), writeErr: writeErr}
+}
+
+func (c *slowConn) Read(p []byte) (int, error) {
+	select {
+	case <-c.closed:
+		return 0, net.ErrClosed
+	case <-time.After(c.arrives):
+	}
+	return c.frames.Read(p)
+}
+func (c *slowConn) Write(p []byte) (int, error) {
+	if c.writes.Add(-1) >= 0 {
+		return len(p), nil
+	}
+	return len(p), c.writeErr
+}
+func (c *slowConn) Close() error { c.closeOnce.Do(func() { close(c.closed) }); return nil }
+
+// The start of a terminal and the end of pi-web can come so close together that the keeper
+// has not read yet that pi-web knows the terminal.
+func TestATerminalOpenedRightBeforeARestartIsNotLost(t *testing.T) {
+	broken := errors.New("broken pipe")
+	afterTheAnswer := newSlowConn(300*time.Millisecond, broken, frameKnown)
+	afterTheAnswer.writes.Store(1) // the answer
+	for name, tc := range map[string]struct {
+		first *slowConn
+		next  bool // the next pi-web takes it at once
+		lives bool
+	}{
+		"the next pi-web is faster":            {newSlowConn(time.Hour, nil, frameKnown), true, true},
+		"the shell writes when pi-web is gone": {newSlowConn(100*time.Millisecond, broken, frameKnown), false, true},
+		"the shell writes after the answer":    {afterTheAnswer, false, true},
+		"pi-web gave up its start":             {newSlowConn(50*time.Millisecond, nil), false, false},
+		"it gave up while the shell writes":    {newSlowConn(50*time.Millisecond, broken), false, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SHELL", "/bin/sh")
+			t.Setenv("HOME", t.TempDir())
+			k := NewKeeper(func() bool { return false })
+			held, err := k.held(keeperRequest{Op: "start", Kept: Kept{Info: Info{ID: "x", Dir: t.TempDir()}, Kind: keptOwn, Cols: 80, Rows: 24}, Env: os.Environ()})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { k.mu.Lock(); k.endLocked(held); k.mu.Unlock(); k.running.Wait() })
+			serve := func(conn *slowConn, isAttached bool) {
+				defer conn.Close() // as Serve does
+				k.show(held, conn, isAttached)
+			}
+			go serve(tc.first, false)
+			time.Sleep(20 * time.Millisecond)
+			if tc.next {
+				go serve(newSlowConn(time.Hour, nil), true)
+			}
+			isEnding := func() bool { held.mu.Lock(); defer held.mu.Unlock(); return held.ending }
+			if !tc.lives {
+				waitFor(t, "its end", isEnding)
+				return
+			}
+			time.Sleep(700 * time.Millisecond)
+			if isEnding() {
+				t.Error("the keeper ended a terminal that pi-web knows")
+			}
+		})
 	}
 }
