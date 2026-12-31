@@ -3,6 +3,7 @@ package server
 import (
 	"crypto/rand"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/url"
 	"path"
@@ -10,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"pi-web/internal/files"
 	"pi-web/internal/machines"
 )
 
@@ -22,6 +24,14 @@ const (
 // pagePreviewPolicy gives a page an origin of its own, in the frame and in a tab: its
 // scripts run and load what they want, but have no part in pi-web.
 const pagePreviewPolicy = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+
+// PagePreview returns the policy of such pages and the types of their files by
+// extension, for the piremotecontrol website, which serves them the same way.
+func PagePreview() (policy string, types map[string]string) {
+	types = files.MediaTypesByExtension()
+	maps.Copy(types, pageTypes)
+	return pagePreviewPolicy, types
+}
 
 // pagePreview is an HTML file whose folder can be read with the key in its address.
 type pagePreview struct {

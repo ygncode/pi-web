@@ -26,14 +26,9 @@ const texts = (message) =>
     ? [message.content]
     : (message.content || []).filter((block) => block?.type === 'text').map((block) => block.text);
 
-const mentionsByText = new Map();
-const MAX_REMEMBERED = 2000;
-
 /** The files Markdown names, as { name, isLink }. Pictures in it show in their place. */
 export function mentionedFiles(text) {
   if (!text || !nameHasFile(text)) return [];
-  const known = mentionsByText.get(text);
-  if (known) return known;
   const found = new Map();
   const embedded = new Set();
   const add = (name, isLink = false) => {
@@ -49,13 +44,10 @@ export function mentionedFiles(text) {
     } else if (token.type === 'text' && !token.tokens)
       filesInText(token.text).forEach((name) => add(name));
   });
-  const mentions = [...found.values()].filter(
+  return [...found.values()].filter(
     ({ name }, index, all) =>
       !embedded.has(name) && !all.slice(0, index).some((other) => isSameFile(other.name, name)),
   );
-  if (mentionsByText.size >= MAX_REMEMBERED) mentionsByText.clear();
-  mentionsByText.set(text, mentions);
-  return mentions;
 }
 
 const milliseconds = (value) => (typeof value === 'number' ? value : Date.parse(value));
@@ -90,112 +82,120 @@ function picturesOf(call, resultEntry) {
   if (!Array.isArray(content)) return [];
   const args = call.arguments || {};
   const name = call.name === 'read' ? String(args.path ?? args.file_path ?? '') : '';
-  return content
-    .filter((block) => block?.type === 'image')
-    .map((image, index) => ({
-      name,
-      id: `${resultEntry.id}:${index}`,
-      image,
-      entryId: resultEntry.id,
-    }));
+  // Its place and not the picture: that one is replaced when it is loaded.
+  return content.flatMap((block, at) =>
+    block?.type === 'image'
+      ? [{ name, id: `${resultEntry.id}:${at}`, content, at, entryId: resultEntry.id }]
+      : [],
+  );
 }
 
-/**
- * Groups of files as { id, entryIds, atEnd, turn, files }; they show below the first of
- * `entryIds` that is in the chat. A file is { name, paths,
- * isLink } when a message names it, has `since` and `until` when a command may have made
- * it, and `image` when the picture is in the session itself. `folders` tells where the
- * turn of an entry worked, and `turns` which one it is, for the pictures in its Markdown.
- */
-export function chatFiles(path, { withResultPictures = true } = {}) {
+function filesOfTurn(entries, withResultPictures) {
+  const id = entries[0].id;
   const groups = [];
   const folders = new Map();
-  const turns = new Map();
-  const newTurn = (id) => ({
-    id,
-    entryIds: [],
-    made: [],
-    pictures: [],
-    named: [],
-    folders: [],
-    calls: new Map(),
-  });
-  let turn = newTurn('');
+  const calls = new Map();
+  const made = [];
+  const pictures = [];
+  const named = [];
+  let worked = [];
 
-  const endTurn = () => {
-    const isNamed = ({ name }) => name && turn.named.some((other) => isSameFile(other.name, name));
-    // The last one counts: a file made again shows as it is now.
-    const made = turn.made.filter(
-      (file, index) =>
-        !isNamed(file) && !turn.made.slice(index + 1).some((later) => later.name === file.name),
-    );
-    const pictures = turn.pictures.filter((picture) => !isNamed(picture));
-    const files = [...(withResultPictures ? pictures : []), ...made];
-    if (files.length)
-      groups.push({
-        id: `end:${turn.id}`,
-        entryIds: turn.entryIds.toReversed(),
-        atEnd: true,
-        turn: turn.id,
-        files,
-      });
-    for (const file of turn.named)
-      file.copy = turn.pictures.findLast(({ name }) => name && isSameFile(name, file.name));
-  };
-
-  for (const entry of path) {
-    const message = entry?.type === 'message' ? entry.message : null;
-    if (!message) continue;
-    if (message.role === 'user') {
-      endTurn();
-      turn = newTurn(entry.id);
-    }
-    turn.id ||= entry.id;
-    turn.entryIds.push(entry.id);
-    turns.set(entry.id, turn.id);
+  for (const entry of entries) {
+    const { message } = entry;
     if (message.role === 'toolResult') {
-      const asked = turn.calls.get(message.toolCallId);
+      const asked = calls.get(message.toolCallId);
       if (!asked) continue;
-      turn.made.push(...madeBy(asked.call, asked.entry, entry));
-      turn.pictures.push(...picturesOf(asked.call, entry));
+      made.push(...madeBy(asked.call, asked.entry, entry));
+      pictures.push(...picturesOf(asked.call, entry));
       continue;
     }
     if (message.role !== 'user' && message.role !== 'assistant') continue;
-    folders.set(entry.id, turn.folders);
+    folders.set(entry.id, worked);
     const files = texts(message)
       .flatMap(mentionedFiles)
       .map((file) => {
         // Of several files with this name, the one this turn worked on is meant.
-        const worked = turn.made
+        const known = made
           .filter(({ name }) => isAbsolute(name) && isSameFile(name, file.name))
           .map(({ name }) => name);
-        const paths = [...worked.reverse(), ...candidates(file.name, turn.folders)];
+        const paths = [...known.reverse(), ...candidates(file.name, worked)];
         return { ...file, paths: [...new Set(paths)].slice(0, MAX_FOLDERS + 1) };
       });
-    turn.named.push(...files);
+    named.push(...files);
     if (files.length)
-      groups.push({
-        id: `in:${entry.id}`,
-        entryIds: [entry.id],
-        atEnd: false,
-        turn: turn.id,
-        files,
-      });
+      groups.push({ id: `in:${entry.id}`, entryIds: [entry.id], atEnd: false, turn: id, files });
     for (const block of Array.isArray(message.content) ? message.content : []) {
       if (block?.type !== 'toolCall') continue;
-      turn.calls.set(block.id, { call: block, entry });
-      const worked = foldersOf(block.arguments?.command);
-      if (worked.length)
-        turn.folders = [...new Set([...worked, ...turn.folders])].slice(0, MAX_FOLDERS);
+      calls.set(block.id, { call: block, entry });
+      const next = foldersOf(block.arguments?.command);
+      if (next.length) worked = [...new Set([...next, ...worked])].slice(0, MAX_FOLDERS);
     }
   }
-  endTurn();
+
+  const isNamed = ({ name }) => name && named.some((other) => isSameFile(other.name, name));
+  // The last one counts: a file made again shows as it is now.
+  const lastMade = new Map(made.map((file) => [file.name, file]));
+  const files = [
+    ...(withResultPictures ? pictures.filter((picture) => !isNamed(picture)) : []),
+    ...made.filter((file) => lastMade.get(file.name) === file && !isNamed(file)),
+  ];
+  if (files.length) {
+    const entryIds = entries.map((entry) => entry.id).reverse();
+    groups.push({ id: `end:${id}`, entryIds, atEnd: true, turn: id, files });
+  }
+  for (const file of named)
+    file.copy = pictures.findLast(({ name }) => name && isSameFile(name, file.name));
+  return { groups, folders };
+}
+
+// By the first entry of a turn. A long session has thousands of entries, and each new
+// one changes only the last turn.
+const knownTurns = new WeakMap();
+
+function cachedTurn(entries, withResultPictures) {
+  const known = knownTurns.get(entries[0]);
+  if (
+    known?.withResultPictures === withResultPictures &&
+    known.entries.length === entries.length &&
+    known.entries.every((entry, index) => entry === entries[index])
+  )
+    return known.found;
+  const found = filesOfTurn(entries, withResultPictures);
+  knownTurns.set(entries[0], { entries, withResultPictures, found });
+  return found;
+}
+
+/**
+ * Groups of files as { id, entryIds, atEnd, turn, files }; they show below the first of
+ * `entryIds` that is in the chat. A file is { name, paths, isLink } when a message names
+ * it, has `since` and `until` when a command may have made it, and `content[at]` when
+ * the picture is in the session itself. `folders` tells where the turn of an entry worked,
+ * and `turns` which one it is, for the pictures in its Markdown.
+ */
+export function chatFiles(path, { withResultPictures = true } = {}) {
+  const all = [];
+  for (const entry of path) {
+    if (entry?.type !== 'message' || !entry.message) continue;
+    if (!all.length || entry.message.role === 'user') all.push([]);
+    all.at(-1).push(entry);
+  }
+  const groups = [];
+  const folders = new Map();
+  const turns = new Map();
+  for (const entries of all) {
+    const found = cachedTurn(entries, withResultPictures);
+    groups.push(...found.groups);
+    for (const [id, worked] of found.folders) folders.set(id, worked);
+    for (const { id } of entries) turns.set(id, entries[0].id);
+  }
   return { groups, folders, turns };
 }
 
 const signature = ({ files }) =>
   JSON.stringify(
-    files.map(({ image, copy, ...file }) => [file, image?.omitted, copy?.id, copy?.image.omitted]),
+    files.map(({ id, name, paths, since, until, version, isLink, copy }) =>
+      id ? id : [name, paths, since, until, version, isLink, copy?.id],
+    ),
   );
 
 /** `next`, with every unchanged group of `previous` kept, so that only changed ones ask again. */
@@ -203,7 +203,7 @@ export function keepUnchangedGroups(previous, next) {
   const byId = new Map(previous.map((group) => [group.id, group]));
   return next.map((group) => {
     const before = byId.get(group.id);
-    return before && signature(before) === signature(group)
+    return before && before !== group && signature(before) === signature(group)
       ? { ...group, files: before.files }
       : group;
   });

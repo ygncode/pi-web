@@ -233,7 +233,7 @@ test("a link to a message near the end, but not the newest, stays there", async 
   }
 });
 
-test("pictures of steps load when opened, those of the user are there", async ({ page, sessionsDir }, testInfo) => {
+test("pictures of results load after the page, those of the user are there", async ({ page, sessionsDir }, testInfo) => {
   const session = longSession(10);
   const image = { type: "image", mimeType: "image/png", data: PNG };
   const mine = session.user("Look at this.");
@@ -245,17 +245,12 @@ test("pictures of steps load when opened, those of the user are there", async ({
   const name = uniqueSessionName(testInfo, "pictures");
   const id = writeIdleSession(sessionsDir, name, session.entries);
 
-  const replies: string[] = [];
-  page.on("request", (request) => {
-    if (new URL(request.url()).pathname === "/api/session") replies.push(request.url());
-  });
+  // It shows at the end of the turn too, so it is asked for at once.
+  const picture = await hold(page, (request) => param(request, "count") === "1");
   await open(page, id);
   const width = (selector: string) =>
     page.locator(selector).evaluate((element: HTMLImageElement) => element.naturalWidth);
   await expect.poll(() => width(`#entry-${mine} img`)).toBe(640);
-  expect(replies.filter((url) => url.includes("count=1&"))).toEqual([]);
-
-  const picture = await hold(page, (request) => param(request, "count") === "1");
   await openSteps(page);
   await toggle(steps(page).first()).click();
   await picture.arrived;

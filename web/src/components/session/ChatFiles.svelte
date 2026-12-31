@@ -32,7 +32,7 @@
     const { files } = group;
     void Promise.all(
       files.map(async (file) => {
-        if (file.image) return [keyOf(file), null];
+        if (file.content) return [keyOf(file), null];
         const { paths, since, until } = file;
         return [keyOf(file), await findFile({ machineId, sessionId, paths, since, until })];
       }),
@@ -54,7 +54,7 @@
       const key = keyOf(file);
       if (!found.has(key)) continue;
       const info = found.get(key);
-      const picture = file.image ? file : file.copy;
+      const picture = file.content ? file : file.copy;
       if (info?.state === 'ok' && !failed.includes(key)) {
         if (seen.includes(info.fullPath)) continue;
         seen.push(info.fullPath);
@@ -108,7 +108,11 @@
                 class="zoomable"
                 data-name={name}
                 alt={name}
-                use:resultImage={{ image: picture.image, entryId: picture.entryId, name }}
+                use:resultImage={{
+                  image: picture.content[picture.at],
+                  entryId: picture.entryId,
+                  name,
+                }}
               /></button
             >
           {/if}

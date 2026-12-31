@@ -60,10 +60,11 @@ The result:
   modal ("changes made through other shell commands … may show an older version
   … check the file on disk").
 
-This is intentional: pi-web is a read-only transcript viewer and does **not**
-read the working directory (the files may differ or not exist when viewing an old
-or exported session), so the transcript's structured calls are the only ground
-truth.
+The list comes from the transcript alone. **HTML, SVG and Markdown files are read from
+the disk** when they are selected, wherever they are, so they show what is there now; the
+text of the transcript is what remains when the file is gone. Other files show the
+transcript's text. A file that no tool call wrote joins the list when the user opens it from
+[the chat](./chat-files.md), as does one that the filter hides.
 
 ### Descriptor shape
 
@@ -100,15 +101,17 @@ on the Artifacts tab.
 
 ## Preview (Source ⇄ Preview), and its security model
 
-Previewable artifacts carry a `previewType`. The toggle defaults to **Source**
-(click-to-run — nothing executes on load):
+Previewable artifacts carry a `previewType`. Picking one, in the list or in the chat, shows
+the preview. Markdown is also rendered when it is only the first of the list; HTML and SVG
+then show their source, so nothing runs by itself:
 
 | `previewType` | How it renders |
 |---------------|----------------|
 | `markdown` | rendered inline via the app's sanitizing markdown parser (strips raw HTML) — no iframe |
-| `html` / `svg` | executed in a **sandboxed `<iframe>`** |
+| `html`, on the disk | runs as a page with the files beside it, see [chat-files.md](./chat-files.md#html-pages) |
+| `html` in a code block or gone from the disk, `svg` | executed in the **locked `<iframe>`** below |
 
-The HTML/SVG iframe is the load-bearing security boundary:
+The locked iframe is the load-bearing security boundary for text without a file:
 
 - `sandbox="allow-scripts"` **without** `allow-same-origin` → unique opaque
   origin: no access to the parent DOM, cookies, `localStorage`, or `PI_WEB_TOKEN`.

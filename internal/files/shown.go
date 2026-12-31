@@ -8,6 +8,7 @@ import (
 	_ "image/png"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -65,16 +66,20 @@ var shownTypes = map[string]shownType{
 	".markdown": {"markdown", "text/plain"},
 }
 
-// MediaTypes are the types of pictures, video and sound that the chat shows.
-func MediaTypes() []string {
-	var types []string
-	for _, shown := range shownTypes {
+// MediaTypesByExtension are the types of pictures, video and sound that the chat shows.
+func MediaTypesByExtension() map[string]string {
+	types := map[string]string{}
+	for ext, shown := range shownTypes {
 		if shown.mediaType != "text/plain" {
-			types = append(types, shown.mediaType)
+			types[ext] = shown.mediaType
 		}
 	}
-	slices.Sort(types)
-	return slices.Compact(types)
+	return types
+}
+
+// MediaTypes are the same types, each once.
+func MediaTypes() []string {
+	return slices.Compact(slices.Sorted(maps.Values(MediaTypesByExtension())))
 }
 
 // MediaType is the type of a picture, video or sound with this extension, or "".

@@ -1463,7 +1463,16 @@
       flex-shrink: 0;
     }
 
+    /* On a phone the list above names the file already. */
+    .artifact-view { container-type: inline-size; }
+    @container (max-width: 380px) {
+      .artifact-view-title { display: none; }
+    }
+
     .artifact-action {
+      display: flex;
+      align-items: center;
+      min-height: 26px;
       padding: 3px 8px;
       font-family: inherit;
       font-size: 11px;
@@ -5077,6 +5086,8 @@
       align-items: flex-start;
       gap: 8px;
       margin: 8px 0;
+      /* In line with the text of an answer. */
+      padding: 0 var(--line-height);
     }
     .chat-files.empty { margin: 0; }
 
