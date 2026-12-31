@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ปรับขนาดแถบแผนผังเซสชัน',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'คัดลอกข้อความ',
+  'session.fromSession': 'ส่งโดยเซสชัน “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -453,6 +454,12 @@ export default {
   'sidebar.hidePanel': 'ซ่อนแผง',
   'sidebar.scratchpadPlaceholder': 'เขียนบันทึกระดับโปรเจกต์ สมุดทด งาน...',
   'sidebar.resizeScratchpad': 'ปรับขนาดแถบสมุดทด',
+  'scratchpad.replaced':
+    'หน้า pi-web หรือ pi-web-ctl เวอร์ชันเก่าได้เขียนทับข้อความในบันทึกนี้ ข้อความเดิมถูกเก็บไว้แล้ว',
+  'scratchpad.replacedFailed': 'โหลดข้อความไม่สำเร็จ ลองอีกครั้ง',
+  'scratchpad.showReplaced': 'แสดงข้อความ',
+  'scratchpad.conflict':
+    'บันทึกนี้ถูกแก้ไขทั้งที่นี่และที่อื่นในเวลาเดียวกัน ข้อความทั้งสองฉบับอยู่ในนี้โดยมีเครื่องหมายคั่นไว้ เก็บส่วนที่ต้องการแล้วลบเครื่องหมายออก',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1109,6 +1116,7 @@ export default {
   'signIn.email.send': 'ส่งรหัส',
   'signIn.email.sending': 'กำลังส่ง…',
   'signIn.email.newHere': 'เพิ่งเคยใช้ใช่ไหม ขั้นตอนเหล่านี้จะสร้างบัญชีให้คุณด้วย',
+  'signIn.email.byInvitation': 'ขณะนี้เปิดให้สร้างบัญชีใหม่เฉพาะผู้ได้รับเชิญเท่านั้น',
   'signIn.email.note':
     'เซสชันของคุณจะอยู่บนคอมพิวเตอร์ของคุณเท่านั้น สิ่งที่คุณเห็นจะส่งผ่านเว็บไซต์นี้ ซึ่งสามารถอ่านข้อมูลได้แต่ไม่จัดเก็บไว้',
   'signIn.email.privacy': 'รายละเอียดความเป็นส่วนตัว',
@@ -1376,6 +1384,8 @@ export default {
     'ก่อนหน้านี้ {version} เริ่มทำงานบนเครื่องนั้นไม่สำเร็จ ให้อัปเดตบนเครื่องนั้นโดยตรง หรือรอรุ่นถัดไป',
   'service.updateRefused.tooOften': 'ลองหลายครั้งเกินไป โปรดรอหนึ่งชั่วโมง',
   'service.updateRefused.busy': 'pi-web บนเครื่องนั้นกำลังอัปเดตหรือรีสตาร์ทอยู่แล้ว',
+  'service.updateRefused.notSaved':
+    'ยังไม่ได้เริ่ม: pi-web บนเครื่องนั้นบันทึกข้อมูลการอัปเดตไม่ได้ ดิสก์อาจเต็ม หรือเขียนลงในโฟลเดอร์ของ pi-web ไม่ได้ ให้ตรวจสอบที่เครื่องนั้น แล้วลองอีกครั้ง',
   'service.updateRefused.other': 'อัปเดตจากที่นี่ไม่ได้ ให้รัน /pi-web update ใน pi บนเครื่องนั้น',
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':

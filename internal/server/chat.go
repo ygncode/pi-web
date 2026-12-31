@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"pi-web/internal/chat"
@@ -29,7 +30,7 @@ type ChatSender interface {
 	// StartBash reserves the session for a shell command and returns the
 	// function that runs it to its end (see workers.Manager).
 	StartBash(sessionID, sessionPath string, request workers.BashCommand) (started workers.BashCommand, run func(context.Context) workers.BashCommand, err error)
-	StopBash(sessionID string)
+	StopBash(sessionID, commandID string)
 	// StartCompaction reserves the session for a manual compaction and
 	// returns the function that runs it to the end (see workers.Manager).
 	StartCompaction(sessionID, sessionPath, customInstructions string) (run func(context.Context) workers.Compaction, err error)
@@ -260,6 +261,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
+	unanswered := r.URL.Query()["unanswered"]
+	s.stoppedSends.add(unanswered)
+	// A command among them that has started already. A message has no command's id.
+	for _, id := range unanswered {
+		if id != "" {
+			s.chatSender.StopBash(resolved.Session.ID, id)
+		}
+	}
 	// A run pi-web does not own cannot be aborted from here. Report that
 	// instead of claiming success, and leave the other process's status file.
 	if s.runsOutsidePiWeb(resolved.Session.ID) {
@@ -269,7 +278,6 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	s.stoppedSends.add(r.URL.Query()["unanswered"])
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {
@@ -576,11 +584,14 @@ func (s *Server) hasRecentSessionActivity(sessionID string) bool {
 	s.fileModMu.RLock()
 	mod, ok := s.fileMod[sessionID]
 	size := s.fileSize[sessionID]
-	own, ownWrite := s.ownWrite[sessionID]
+	own := s.ownWrite[sessionID]
 	s.fileModMu.RUnlock()
+	if !ok || mod.IsZero() {
+		return false
+	}
 	// A later write in the same modtime tick changes the size, so it still
 	// counts as activity even when the modtime matches pi-web's own write.
-	if !ok || mod.IsZero() || (ownWrite && mod.Equal(own.mod) && size == own.size) {
+	if slices.ContainsFunc(own[:], func(stamp fileStamp) bool { return mod.Equal(stamp.mod) && size == stamp.size }) {
 		return false
 	}
 	return s.now().Sub(mod) <= recentSessionActivityWindow

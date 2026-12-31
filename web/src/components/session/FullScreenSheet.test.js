@@ -120,6 +120,19 @@ describe('the focus after closing', () => {
     expect(document.activeElement).toBe(before);
   });
 
+  it('goes back too when the sheet closes before its first frame', async () => {
+    const children = createRawSnippet(() => ({ render: () => '<p>Text</p>' }));
+    const props = { open: true, title: 'Sheet', children };
+    const { rerender } = render(FullScreenSheet, props);
+    await tick();
+    await tick();
+    await rerender({ ...props, open: false });
+    frames[0]();
+    await tick();
+    expect(document.activeElement).toBe(before);
+    expect(document.querySelector('[role="dialog"]').classList.contains('open')).toBe(false);
+  });
+
   it('stays where the user put it while the sheet slides away', async () => {
     const { close } = await openThenClose();
     await close();

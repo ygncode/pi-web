@@ -136,6 +136,8 @@
     const mobilePanel = document.getElementById('mobile-command-panel');
     if (!menuBtn) return;
 
+    // The frames and timers below ask this, because the menu may be opened or closed
+    // again before they run.
     let open = false;
     let unmounted = false;
     const isStillHere = () => !unmounted && addressNamesSession({ sessionId, machineId });
@@ -148,6 +150,7 @@
       mobileBackdrop.style.display = '';
       mobilePanel.style.display = '';
       requestAnimationFrame(() => {
+        if (!open) return;
         mobileBackdrop.classList.add('open');
         mobilePanel.classList.add('open');
       });
@@ -157,7 +160,7 @@
       mobileBackdrop.classList.remove('open');
       mobilePanel.classList.remove('open');
       setTimeout(() => {
-        if (!mobilePanel.classList.contains('open')) {
+        if (!open) {
           mobileBackdrop.style.display = 'none';
           mobilePanel.style.display = 'none';
         }
@@ -166,13 +169,13 @@
     const openDesktopPopover = () => {
       if (!desktopPopover) return;
       desktopPopover.style.display = '';
-      requestAnimationFrame(() => desktopPopover.classList.add('open'));
+      requestAnimationFrame(() => desktopPopover.classList.toggle('open', open));
     };
     const closeDesktopPopover = () => {
       if (!desktopPopover) return;
       desktopPopover.classList.remove('open');
       setTimeout(() => {
-        if (!desktopPopover.classList.contains('open')) desktopPopover.style.display = 'none';
+        if (!open) desktopPopover.style.display = 'none';
       }, DESKTOP_POPOVER_CLOSE_MS);
     };
 

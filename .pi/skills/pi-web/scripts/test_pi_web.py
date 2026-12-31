@@ -409,6 +409,61 @@ class RoutedClientTestCase(unittest.TestCase):
         return [c for c in self.calls if c[0] == method and path_part in c[1]]
 
 
+class TestNotesVersions(RoutedClientTestCase):
+    # The version of "a", as scratchpad_test.go has it.
+    VERSION_OF_A = "ca978112ca1bbdca"
+
+    def replace(self, *argv):
+        return self.run_cli("notes", "replace", "--project", "/p", "--text", "new", *argv)
+
+    def test_read_prints_the_version(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": "from the server"}
+        self.assertEqual(json.loads(self.run_cli("notes", "read", "--project", "/p"))["version"], "from the server")
+        # An older pi-web sends none.
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a"}
+        self.assertEqual(json.loads(self.run_cli("notes", "read", "--project", "/p"))["version"], self.VERSION_OF_A)
+
+    def test_replace_passes_the_version_on(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": self.VERSION_OF_A}
+        self.replace("--version", self.VERSION_OF_A)
+        (post,) = self.sent("POST", "/api/scratchpad")
+        self.assertEqual(
+            json.loads(post[2]),
+            {"project": "/p", "content": "new", "mode": "replace", "version": self.VERSION_OF_A},
+        )
+
+    def test_replace_refuses_an_old_or_missing_version(self):
+        # Without versions in the answer: an older pi-web, which would overwrite.
+        self.routes[("GET", "/api/scratchpad")] = {"content": "changed by the user"}
+        for argv, want in (((), "needs --version"), (("--version", self.VERSION_OF_A), "nothing was saved")):
+            with self.subTest(argv=argv):
+                with self.assertRaises(pi_web.CtlError) as ctx:
+                    self.replace(*argv)
+                self.assertIn(want, str(ctx.exception))
+                self.assertIn("notes read", str(ctx.exception))
+        self.assertEqual(self.sent("POST", "/api/scratchpad"), [])
+
+    def test_replace_that_the_server_refuses(self):
+        def refuse():
+            raise FakeHTTPError(409, json.dumps({"error": "the notes have changed", "content": "newer"}))
+
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": self.VERSION_OF_A}
+        self.routes[("POST", "/api/scratchpad")] = refuse
+        with self.assertRaises(pi_web.CtlError) as ctx:
+            self.replace("--version", self.VERSION_OF_A)
+        self.assertIn("the notes have changed", str(ctx.exception))
+        self.assertIn("notes read", str(ctx.exception))
+
+    def test_replaced_texts(self):
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a", "version": "v", "replaced": [{"content": "old"}]}
+        got = json.loads(self.run_cli("notes", "read", "--project", "/p", "--replaced"))
+        self.assertEqual(got["replaced"], [{"content": "old"}])
+        self.assertIn("replaced=1", self.calls[-1][1])
+        self.routes[("GET", "/api/scratchpad")] = {"content": "a"}
+        with self.assertRaises(pi_web.CtlError):
+            self.run_cli("notes", "read", "--project", "/p", "--replaced")
+
+
 class TestSessionResolution(RoutedClientTestCase):
     def test_current_uses_session_file_env(self):
         self.assertEqual(pi_web.resolve_session(self.client, "current"), "2026-01-01T00-00-00.000Z_cur.jsonl")
@@ -526,7 +581,7 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog"})
         self.assertEqual(json.loads(self.sent("POST", "/api/set-model")[0][2]), {"provider": "a", "modelId": "b"})
         chat = self.sent("POST", "/api/chat")[0]
-        self.assertIn(b'name="message"\r\n\r\ngo\r\n', chat[2])
+        self.assertIn(b'name="message"\r\n\r\n[Sent by the session (cur)]\n\ngo\r\n', chat[2])
         self.assertEqual(out["name"], "Blog")
         self.assertTrue(out["sent"])
         self.assertIn("/session?id=", out["url"])
@@ -538,6 +593,56 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertTrue(call[3]["Content-type"].startswith("multipart/form-data"))
         self.assertEqual(out["status"], "queued")
         self.assertEqual(self.sent("GET", "/api/worker-status"), [])
+
+    def message_sent(self, *argv, path="/api/chat?"):
+        self.calls.clear()
+        self.run_cli("session", "send", self.SID, *argv)
+        (call,) = self.sent("POST", path)
+        return call[2].decode().split('name="message"\r\n\r\n', 1)[1].split("\r\n--", 1)[0]
+
+    def test_message_names_the_session_it_came_from(self):
+        self.routes[("GET", "/api/session")] = {"name": 'Release "2.4"]\nnow', "total": 0}
+        mark = '[Sent by the session "Release 2.4now" (cur)]'
+        self.assertEqual(self.message_sent("--message", "hello"), f"{mark}\n\nhello")
+        self.assertEqual(self.message_sent("--message", "hi", "--queue", path="/api/chat/queue"), f"{mark}\n\nhi")
+
+        self.routes[("GET", "/api/session")] = {"total": 0}
+        self.assertEqual(self.message_sent("--message", "x"), "[Sent by the session (cur)]\n\nx")
+
+        del self.env["PI_SESSION_FILE"]
+        self.assertEqual(self.message_sent("--message", "from a terminal"), "from a terminal")
+
+    def test_only_real_commands_go_without_the_line_before_them(self):
+        mark = "[Sent by the session (cur)]"
+        self.routes[("GET", "/api/session")] = {"total": 0}
+        self.routes[("GET", "/api/commands")] = {"workerReady": True, "commands": [
+            {"name": "skill:review", "source": "skill"}, {"name": "fix", "source": "prompt"},
+            {"name": "deploy", "source": "extension"}]}
+        for text, expected in {
+            "/skill:review the diff": f"/skill:review the diff\n\n{mark}",
+            "/skill:review": f"/skill:review {mark}",
+            "/deploy now": "/deploy now",
+            "/deploy": "/deploy",
+            "/compact": "/compact",
+            "/compact\nkeep the plan": "/compact\nkeep the plan",
+            "/reload": "/reload",
+            **{text: f"{mark}\n\n{text}" for text in (
+                "/", "/unknown thing", "/reload now: publish", "/reload\npublish", "/compacted", "/ compact publish",
+                "/compact\x1cpublish", "/ deploy publish", "/deploy\npublish", "/skill:review\npublish")},
+        }.items():
+            with self.subTest(text=text):
+                self.assertEqual(self.message_sent("--message", text), expected)
+
+        for text in ("/fix", "/fix the bug", "/fix\nthe bug"):
+            with self.subTest(text=text), self.assertRaisesRegex(pi_web.CtlError, "/fix is a prompt template"):
+                self.message_sent("--message", text)
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        with self.assertRaisesRegex(pi_web.CtlError, f"{self.SID} was created, but its message was not sent.*template"):
+            self.run_cli("session", "new", "--project", self.tmp.name, "--message", "/fix")
+        self.routes[("GET", "/api/commands")] = {"workerReady": False, "commands": []}
+        with self.assertRaisesRegex(pi_web.CtlError, "nothing was sent"):
+            self.message_sent("--message", "/deploy now")
+        self.assertEqual(self.sent("POST", "/api/chat"), [])
 
     def test_compact_posts_to_its_own_endpoint(self):
         self.routes[("POST", "/api/compact")] = {"ok": True, "status": "compacting"}
@@ -563,7 +668,7 @@ class TestSessionCommands(RoutedClientTestCase):
 
     def test_send_wait_returns_reply_once_idle(self):
         states = iter(["running", "running", "idle", "idle"])
-        totals = iter([2, 2, 3, 5, 5])
+        totals = iter([9, 2, 2, 3, 5, 5])  # the first is for the name of this session
         reply = {"message": {"role": "assistant", "content": [{"type": "text", "text": "done!"}]}}
         windows = []
 

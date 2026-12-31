@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'I-resize ang sidebar ng session tree',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Kopyahin ang mensahe',
+  'session.fromSession': 'Ipinadala ng session na “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -466,6 +467,12 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.replaced':
+    'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
+  'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
+  'scratchpad.showReplaced': 'Ipakita ang teksto',
+  'scratchpad.conflict':
+    'Sabay na binago ang mga talang ito dito at sa ibang lugar. Nariyan ang parehong teksto, sa pagitan ng mga marka. Panatilihin ang gusto mo at alisin ang mga marka.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1149,6 +1156,8 @@ export default {
   'signIn.email.send': 'Ipadala ang code',
   'signIn.email.sending': 'Ipinapadala…',
   'signIn.email.newHere': 'Bago ka rito? Gagawin din ng mga hakbang na ito ang iyong account.',
+  'signIn.email.byInvitation':
+    'Sa pamamagitan ng imbitasyon lang muna ang mga bagong account sa ngayon.',
   'signIn.email.note':
     'Nananatili ang iyong mga session sa iyong mga computer. Dumadaan sa site na ito ang nakikita mo; kaya nitong basahin iyon pero hindi nito iniimbak.',
   'signIn.email.privacy': 'Mga detalye sa privacy',
@@ -1427,6 +1436,8 @@ export default {
     'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
   'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
   'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.notSaved':
+    'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',

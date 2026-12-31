@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/chat"
@@ -34,7 +35,8 @@ func (r replyingSender) Send(ctx context.Context, sessionID, sessionPath string,
 	r.mu.Lock()
 	r.chat = req
 	r.mu.Unlock()
-	reply := `{"type":"message","id":"bbbbbbbb","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","message":{"role":"assistant","content":[{"type":"text","text":"echo: ` + req.Message + `"}]}}` + "\n"
+	text, _ := json.Marshal("echo: " + req.Message)
+	reply := `{"type":"message","id":"bbbbbbbb","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","message":{"role":"assistant","content":[{"type":"text","text":` + string(text) + `}]}}` + "\n"
 	f, err := os.OpenFile(sessionPath, os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
@@ -42,6 +44,11 @@ func (r replyingSender) Send(ctx context.Context, sessionID, sessionPath string,
 	defer f.Close()
 	_, err = f.WriteString(reply)
 	return err
+}
+
+func isFromSession(message any, text string) bool {
+	got, _ := message.(string)
+	return strings.HasSuffix(got, ")]\n\n"+text)
 }
 
 type piWebCtl struct {
@@ -125,6 +132,48 @@ func newPiWebCtl(t *testing.T, agentDir, serverURL, token, workDir, sessionFile 
 	}
 }
 
+// The queue is on disk, and what waits there is sent by the next pi-web.
+func TestQueuedMessageKeepsItsSenderAfterARestart(t *testing.T) {
+	agentDir := t.TempDir()
+	sessionsDir := filepath.Join(agentDir, "sessions")
+	const target = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
+	path := writeSessionFile(t, sessionsDir, "p", target)
+	start := func(sender *fakeSender, disableBackgroundJobs bool) (*Server, *httptest.Server) {
+		s, err := New(Deps{AgentDir: agentDir, SessionsDir: sessionsDir, Auth: auth.New("s3cret"), ChatSender: sender,
+			Cache: sessions.NewCache(), DisableBackgroundJobs: disableBackgroundJobs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(s.Shutdown) // also when newPiWebCtl skips
+		mux := http.NewServeMux()
+		s.Register(mux)
+		srv := httptest.NewServer(mux)
+		t.Cleanup(srv.Close)
+		return s, srv
+	}
+
+	before, srv := start(&fakeSender{}, true)
+	ctl := newPiWebCtl(t, agentDir, srv.URL, "s3cret", filepath.Join(sessionsDir, "cwd"), path)
+	ctl.json("session", "send", target, "--queue", "--message", "later")
+	srv.Close()
+	before.Shutdown()
+
+	sender := &fakeSender{}
+	after, _ := start(sender, false)
+	after.StartBackgroundJobs()
+	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(50 * time.Millisecond) {
+		sender.mu.Lock()
+		message := sender.chat.Message
+		sender.mu.Unlock()
+		if isFromSession(message, "later") {
+			return
+		}
+		if message != "" || time.Now().After(deadline) {
+			t.Fatalf("after the restart pi got %q", message)
+		}
+	}
+}
+
 // TestPiWebCtlAgainstServer runs the pi-web skill's CLI against a real server,
 // so a handler that changes its request or response shape breaks here instead
 // of in a user's session.
@@ -139,7 +188,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		AgentDir:    agentDir,
 		SessionsDir: sessionsDir,
 		Auth:        auth.New("s3cret"),
-		ChatSender:  replyingSender{&fakeSender{}},
+		ChatSender:  replyingSender{&fakeSender{commandsReady: true}},
 		Cache:       sessions.NewCache(),
 		Models: func(context.Context, bool) (json.RawMessage, error) {
 			return json.RawMessage(`{"models":[{"provider":"anthropic","id":"claude","name":"Claude","reasoning":true}]}`), nil
@@ -192,12 +241,34 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		created := ctl.json("session", "new", "--project", projectDir, "--name", "Chat")
 		id := created["id"].(string)
 		sent := ctl.json("session", "send", id, "--message", "ping", "--wait", "--timeout", "20")
-		if sent["status"] != "done" || sent["reply"] != "echo: ping" {
+		// Other tests here rename this session, so its name is not checked.
+		reply, _ := sent["reply"].(string)
+		if sent["status"] != "done" || !strings.HasPrefix(reply, "echo: [Sent by the session ") ||
+			!strings.HasSuffix(reply, "(11111111-2222-3333-4444-555555555555)]\n\nping") {
 			t.Fatalf("session send --wait = %#v", sent)
 		}
 		out, err := ctl.run("session", "read", id)
-		if err != nil || !strings.Contains(out, "[assistant] echo: ping") {
+		if err != nil || !strings.Contains(out, "[assistant] echo: [Sent by the session ") {
 			t.Fatalf("session read = %q, err %v", out, err)
+		}
+	})
+
+	t.Run("marks what the server does not take for a command", func(t *testing.T) {
+		id := ctl.json("session", "new", "--project", projectDir, "--name", "Commands")["id"].(string)
+		for _, message := range []string{"/reload", "/reload now: publish", "/reload\npublish", "/compact", "/compact\nkeep it", "/compacted", "/ compact publish"} {
+			out, err := ctl.run("queue", "add", id, "--message", message)
+			if err != nil {
+				t.Fatalf("queue add %q = %q, err %v", message, out, err)
+			}
+			var queued struct{ Message string }
+			if err := json.Unmarshal([]byte(out), &queued); err != nil {
+				t.Fatal(err)
+			}
+			_, compacts := chat.CompactCommand(message)
+			isCommand := compacts || chat.IsReloadCommand(message)
+			if isCommand && queued.Message != message || !isCommand && !isFromSession(queued.Message, message) {
+				t.Errorf("%q was sent as %q", message, queued.Message)
+			}
 		}
 	})
 
@@ -205,14 +276,14 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 		queued := ctl.json("queue", "add", "current", "--message", "later")
 		position := strconv.Itoa(int(queued["position"].(float64)))
 		items := ctl.json("queue", "list", "current")["items"].([]any)
-		if len(items) != 1 || items[0].(map[string]any)["message"] != "later" {
+		if len(items) != 1 || !isFromSession(items[0].(map[string]any)["message"], "later") {
 			t.Fatalf("queue list = %#v", items)
 		}
 		if paused := ctl.json("queue", "pause", "current"); paused["paused"] != true {
 			t.Fatalf("queue pause = %#v", paused)
 		}
 		taken := ctl.json("queue", "take", "current", position)
-		if taken["message"] != "later" {
+		if !isFromSession(taken["message"], "later") {
 			t.Fatalf("queue take = %#v", taken)
 		}
 	})
@@ -324,7 +395,7 @@ func TestPiWebCtlAgainstServer(t *testing.T) {
 // TestPiWebCtlOnAnotherMachine runs the CLI against a hub whose machine "pirc"
 // is a second real server.
 func TestPiWebCtlOnAnotherMachine(t *testing.T) {
-	sender := replyingSender{&fakeSender{}}
+	sender := replyingSender{&fakeSender{commandsReady: true}}
 	remote, remoteSrv := startPiWeb(t, remoteToken, sender)
 	hub, hubSrv := startHub(t, remoteSrv.URL)
 	const hubSession = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
@@ -363,7 +434,7 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 			t.Fatal(err)
 		}
 		sent := ctl.json("session", "send", "Far", "--message", "ping", "--image", image, "--wait", "--timeout", "20", "--machine", "pirc")
-		if sent["reply"] != "echo: ping" || sent["url"] != pageURL {
+		if !isFromSession(sent["reply"], "ping") || sent["url"] != pageURL {
 			t.Fatalf("session send --wait = %#v", sent)
 		}
 		sender.mu.Lock()
@@ -380,7 +451,7 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 
 		raw := filepath.Join(t.TempDir(), "far.jsonl")
 		ctl.json("session", "download", id, "--output", raw, "--machine", "pirc")
-		if data, _ := os.ReadFile(raw); !strings.Contains(string(data), "echo: ping") {
+		if data, _ := os.ReadFile(raw); !strings.Contains(string(data), ")]\\n\\nping") {
 			t.Fatalf("download wrote %q", data)
 		}
 	})

@@ -37,3 +37,6 @@ footer { margin-top: 1rem; padding: 0 .25rem; text-align: center; }
 footer p + p { margin-top: .375rem; }
 a { color: var(--accent); text-underline-offset: .2em; }
 [hidden] { display: none !important; }
+/* Whether anyone may make an account on the website. Anything but "open" is closed. */
+main[data-registration='open'] .when-closed,
+main:not([data-registration='open']) .when-open { display: none; }

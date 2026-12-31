@@ -57,7 +57,7 @@ func TestWorkerIsBrokenTheMomentItStopsAWedgedPi(t *testing.T) {
 					outcome, _ := w.Compact(context.Background(), "")
 					done <- outcome
 				}()
-				waitForPending(t, w, "req-4") // after switch_session, get_state, get_state: compact
+				waitForPending(t, w, "req-"+w.idPrefix+"4") // after switch_session, get_state, get_state: compact
 				if err := w.Abort(context.Background()); err != nil {
 					t.Fatalf("abort: %v", err)
 				}

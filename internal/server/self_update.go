@@ -6,8 +6,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"slices"
 	"sync"
 	"time"
@@ -29,7 +31,8 @@ const (
 	refusedTooOften    = "too_often"
 	refusedBusy        = "busy" // another update runs, or pi-web restarts
 	refusedUnsupported = "unsupported"
-	refusedEnded       = "ended" // the line or the wait that asked is gone
+	refusedEnded       = "ended"     // the line or the wait that asked is gone
+	refusedNotSaved    = "not_saved" // its record could not be written, so nothing began
 )
 
 // resultNotIdle: something ran the whole time, so the update never began.
@@ -283,15 +286,31 @@ func (s *Server) refuseSelfUpdate(w http.ResponseWriter, code string) {
 // beginWebsiteUpdate records an update of this pi-web alone. It returns why not.
 // asked ends with what asked for it: the request, and so the line, or the wait.
 func (s *Server) beginWebsiteUpdate(asked context.Context, status machineUpdateStatus) (refused string) {
-	if refused := s.websiteUpdates.start(asked, s.now()); refused != "" {
+	at := s.now()
+	if refused := s.websiteUpdates.start(asked, at); refused != "" {
 		return refused
 	}
 	status.ID, status.Name, status.State = "", "", updateWaiting
-	run := &machineUpdate{StartedAt: s.now(), Website: true, Machines: []machineUpdateStatus{status}}
-	if started, err := s.beginMachineUpdate(run); err != nil || !started {
-		return refusedBusy
+	run := &machineUpdate{StartedAt: at, Website: true, Machines: []machineUpdateStatus{status}}
+	started, err := s.beginMachineUpdate(run)
+	if err == nil && started {
+		return ""
 	}
-	return ""
+	s.websiteUpdates.takeBack(at)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "the update that the website asked for was not started: %v\n", err)
+		return refusedNotSaved
+	}
+	return refusedBusy
+}
+
+// takeBack does not count a start that came to nothing.
+func (u *websiteUpdates) takeBack(at time.Time) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if i := slices.IndexFunc(u.starts, at.Equal); i >= 0 {
+		u.starts = slices.Delete(u.starts, i, i+1)
+	}
 }
 
 func (u *websiteUpdates) mayStart(now time.Time) bool {

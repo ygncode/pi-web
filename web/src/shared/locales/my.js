@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'ဆက်ရှင်သစ်ပင် ဘေးဘားတန်း အရွယ်ပြောင်း',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'မက်ဆေ့ဂျ် ကူးယူ',
+  'session.fromSession': '“{name}” ဆက်ရှင်မှ ပို့ထားသည်',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -468,6 +469,12 @@ export default {
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
   'sidebar.scratchpadPlaceholder': 'ပရောဂျက်အဆင့် မှတ်စုများ၊ မှတ်စုစာရွက်၊ လုပ်စရာများ ရေး...',
   'sidebar.resizeScratchpad': 'မှတ်စုစာရွက် ဘေးဘားတန်း အရွယ်ပြောင်း',
+  'scratchpad.replaced':
+    'pi-web စာမျက်နှာအဟောင်း သို့မဟုတ် pi-web-ctl က ဤမှတ်စုများရှိ စာသားကို ထပ်ရေးခဲ့သည်။ မူလစာသားကို သိမ်းထားသည်။',
+  'scratchpad.replacedFailed': 'စာသားကို ဖွင့်၍မရပါ။ ထပ်စမ်းကြည့်ပါ။',
+  'scratchpad.showReplaced': 'စာသားကို ပြရန်',
+  'scratchpad.conflict':
+    'ဤမှတ်စုများကို ဤနေရာတွင်ရော အခြားနေရာတွင်ပါ တစ်ချိန်တည်း ပြောင်းလဲခဲ့သည်။ စာသားနှစ်ခုစလုံးကို အမှတ်အသားများကြားတွင် ထည့်ထားသည်။ လိုချင်သည့်စာသားကို ချန်ထားပြီး အမှတ်အသားများကို ဖယ်ရှားပါ။',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1148,6 +1155,8 @@ export default {
   'signIn.email.send': 'ကုဒ် ပို့ရန်',
   'signIn.email.sending': 'ပို့နေသည်…',
   'signIn.email.newHere': 'အသစ်လား။ ဤအဆင့်များဖြင့် သင့်အကောင့်ကိုပါ ဖန်တီးပေးပါမည်။',
+  'signIn.email.byInvitation':
+    'လောလောဆယ်တွင် အကောင့်အသစ်များကို ဖိတ်ကြားချက်ဖြင့်သာ ဖွင့်နိုင်ပါသည်။',
   'signIn.email.note':
     'သင့်ဆက်ရှင်များသည် သင့်ကွန်ပျူတာများတွင်သာ ရှိနေပါသည်။ သင်မြင်ရသည့်အရာများသည် ဤဆိုက်ကို ဖြတ်သန်းသွားပြီး ဆိုက်က ဖတ်နိုင်သော်လည်း သိမ်းဆည်းမထားပါ။',
   'signIn.email.privacy': 'ကိုယ်ရေးလုံခြုံမှု အသေးစိတ်',
@@ -1431,6 +1440,8 @@ export default {
   'service.updateRefused.tooOften': 'ကြိုးစားမှု များလွန်းပါသည်။ တစ်နာရီ စောင့်ပါ။',
   'service.updateRefused.busy':
     'ထိုစက်တွင် pi-web ကို အပ်ဒိတ်လုပ်နေခြင်း သို့မဟုတ် ပြန်လည်စတင်နေခြင်း ရှိနှင့်ပြီးဖြစ်သည်။',
+  'service.updateRefused.notSaved':
+    'မစတင်ခဲ့ပါ- ထိုစက်ရှိ pi-web သည် အပ်ဒိတ်မှတ်တမ်းကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ၎င်း၏ disk ပြည့်နေခြင်း သို့မဟုတ် ၎င်း၏ folder တွင် ရေးသား၍မရခြင်း ဖြစ်နိုင်သည်။ ထိုစက်တွင် စစ်ဆေးပြီးမှ ထပ်စမ်းကြည့်ပါ။',
   'service.updateRefused.other':
     'ဤနေရာမှ အပ်ဒိတ်လုပ်၍ မရပါ။ ထိုစက်ရှိ pi တွင် /pi-web update ကို run ပါ။',
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',

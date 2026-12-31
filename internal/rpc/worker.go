@@ -3,6 +3,7 @@ package rpc
 import (
 	"bufio"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -50,6 +51,7 @@ type piRPCWorker struct {
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
 	copySink             func(workers.CopyOutcome, []int64)
+	idPrefix             string  // no other worker has it, also not after a restart of pi-web
 	seq                  atomic.Uint64
 	pending              map[string]chan response
 	currentModel         string
@@ -217,6 +219,7 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	}
 	worker := &piRPCWorker{
 		sessionPath:   sessionPath,
+		idPrefix:      rand.Text() + "-",
 		startedAt:     time.Now(),
 		cmd:           cmd,
 		stdin:         stdin,
@@ -296,6 +299,9 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.restoreModelIfLost(ctx)
 	}
 	id := w.nextID()
+	if chat.CopyID != 0 {
+		id += fmt.Sprintf("-copy-%d", chat.CopyID)
+	}
 	sent := &sentPrompt{id: id, request: chat, answered: make(chan struct{}), givenUp: make(chan struct{})}
 	err := workers.HandOver(ctx, func() error {
 		w.mu.Lock()
@@ -665,7 +671,7 @@ func (w *piRPCWorker) Close() error {
 }
 
 func (w *piRPCWorker) nextID() string {
-	return fmt.Sprintf("req-%d", w.seq.Add(1))
+	return fmt.Sprintf("req-%s%d", w.idPrefix, w.seq.Add(1))
 }
 
 func (w *piRPCWorker) switchSession(ctx context.Context) error {

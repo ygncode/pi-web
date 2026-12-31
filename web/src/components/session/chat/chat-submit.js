@@ -5,7 +5,7 @@ import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
 import { stoppedSteersDraft } from './steer-queue.js';
 import { createWaitingStop } from './waiting-stop.js';
-import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
+import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
 
@@ -52,10 +52,10 @@ export function setupChatSubmission({
   const waitingStop = createWaitingStop({ showWaiting: showStopWaiting });
   let stopCount = 0;
   // After a Stop only the server knows what became of a request that was on its way.
-  async function sendAndCheckStop(request) {
+  async function sendAndCheckStop(request, options) {
     const stopsBefore = stopCount;
     try {
-      return await sendInTurn(request);
+      return await sendInTurn(request, options);
     } finally {
       if (stopCount !== stopsBefore) void refreshWorkerStatus();
     }
@@ -147,12 +147,17 @@ export function setupChatSubmission({
         notify(t('composer.compactNoImages'));
         return false;
       }
-      return sendAndCheckStop(() => requestCompaction(compactCommand.customInstructions)).catch(
-        (error) => {
-          if (error.isHeldBack) return false;
-          throw error;
-        },
-      );
+      try {
+        return await sendAndCheckStop((id) =>
+          requestCompaction(compactCommand.customInstructions, id),
+        );
+      } catch (error) {
+        if (!error.isHeldBack) throw error;
+        notify(t('composer.compactCancelled'));
+        return false;
+      } finally {
+        void refreshWorkerStatus();
+      }
     }
     const body = new FormDataImpl();
     body.set('message', message);
@@ -247,11 +252,22 @@ export function setupChatSubmission({
     let response = null;
     let data = {};
     try {
-      response = await sendAndCheckStop(() => chatApi.runBash(sessionId, { ...command, id }));
+      response = await sendAndCheckStop(
+        () => {
+          // Shows Stop.
+          if (!isRunning()) setStatus(t('command.status'), COMMAND_STATUS_CLASS);
+          return chatApi.runBash(sessionId, { ...command, id });
+        },
+        { id },
+      );
       data = await response.json().catch(() => ({}));
     } catch (error) {
-      if (error.isHeldBack) return 'refused';
+      if (error.isHeldBack) data.stopped = true;
       // No answer.
+    }
+    if (data.stopped) {
+      notify(t('command.stoppedBeforeStart'));
+      return 'refused';
     }
     const isAnswered = response && (response.ok || isRefusal(response, data));
     if (!isAnswered && !(await hasCommandStarted(id))) {
@@ -310,6 +326,7 @@ export function setupChatSubmission({
       autoResizeTextarea();
       updateSendEnabled();
       const outcome = await runCommand(command, id);
+      if (outcome !== 'started') void refreshWorkerStatus();
       const isUnknown = outcome === 'unknown';
       endSend({ mayHaveArrived: isUnknown });
       if (outcome !== 'started') {

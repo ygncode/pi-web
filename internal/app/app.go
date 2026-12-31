@@ -87,17 +87,17 @@ func Main(version string) {
 	developmentMode := os.Getenv(developmentEnvVar) == "1"
 
 	agentDir := agentdir.Path()
+	// Before anything else is written there: that would make a wrong folder.
+	sessionsDir, err := prepareSessionsDir(agentDir, os.Getenv("PI_CODING_AGENT_DIR"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "pi-web cannot start: %v\n", err)
+		os.Exit(1)
+	}
 	if !*headless {
 		if err := seedSoundsDir(agentDir); err != nil {
 			fmt.Fprintf(os.Stderr, "failed to seed sounds directory: %v\n", err)
 		}
 	}
-	sessionsDir := filepath.Join(agentDir, "sessions")
-	if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
-		fmt.Fprintf(os.Stderr, "sessions directory not found: %s\n", sessionsDir)
-		os.Exit(1)
-	}
-
 	bindHost := chooseBindHost(*hostOverride)
 	tokenRequired := token == "" && !isLoopbackHost(bindHost) && !*insecure
 	if tokenRequired {

@@ -230,6 +230,7 @@ describe('one machine', () => {
     ['rolled_back', 'did not start, so the version from before is back'],
     ['not_idle', 'something ran there for 24 hours'],
     ['blocked', 'an earlier update there is not finished'],
+    ['not_saved', 'could not save the record'],
     ['a_new_code', 'cannot be updated from here'],
   ])('says how it ended: %s', async (result, text) => {
     statuses.a = status({ job: done(result) });

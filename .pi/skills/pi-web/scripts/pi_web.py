@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import http.client
 import json
 import mimetypes
@@ -696,9 +697,19 @@ def notes_append_chunk(existing, text):
     return text
 
 
+def _read_notes(client, project, replaced=False):
+    notes = client.request("GET", _query("/api/scratchpad", project=project, replaced="1" if replaced else None))
+    # A pi-web from before versions sends none. The same as scratchpadVersion() in the server.
+    text = notes.get("content") or ""
+    notes.setdefault("version", hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:16])
+    return notes
+
+
 def cmd_notes_read(client, args):
-    project = _project_path(client, args)
-    emit(client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)))
+    notes = _read_notes(client, _project_path(client, args), args.replaced)
+    if args.replaced and "replaced" not in notes:
+        raise CtlError("the pi-web there does not keep replaced notes; update it")
+    emit(notes)
 
 
 def cmd_notes_append(client, args):
@@ -721,13 +732,20 @@ def cmd_notes_append(client, args):
 
 def cmd_notes_replace(client, args):
     project = _project_path(client, args)
-    emit(
-        client.request(
-            "POST",
-            "/api/scratchpad",
-            {"project": project, "content": args.text if args.text is not None else "", "mode": "replace"},
-        )
-    )
+    read_again = "run `notes read` again, put your change into the text it prints, and pass its version"
+    if not args.version:
+        raise CtlError("`notes replace` needs --version, so that it overwrites nothing you have not seen: "
+            "run `notes read`, keep what the user wrote, and pass the version it prints")
+    # Also here, because an older pi-web does not compare versions.
+    if _read_notes(client, project)["version"] != args.version:
+        raise CtlError(f"the notes have changed since version {args.version}; nothing was saved; {read_again}")
+    body = {"project": project, "content": args.text, "mode": "replace", "version": args.version}
+    try:
+        emit(client.request("POST", "/api/scratchpad", body))
+    except CtlError as err:
+        if err.http_status != 409:
+            raise
+        raise CtlError(f"{err}; {read_again}") from err
 
 
 def resolve_setting_key(alias):
@@ -984,7 +1002,53 @@ def _message_text(args):
     return args.message or ""
 
 
-def _chat_form(args):
+def sender_mark(client):
+    """The line that says which session sent a message. "" outside of one."""
+    path = (client.env.get("PI_SESSION_FILE") or "").strip()
+    if not path:
+        return ""
+    sid = os.path.basename(path)
+    here = copy.copy(client)
+    here.machine = None
+    try:
+        name = here.request("GET", _query("/api/session", id=sid, **{"from": 0, "count": 0})).get("name") or ""
+    except CtlError:
+        name = ""
+    # A name is written by pi or the user: it must not end the line or the quotation marks.
+    name = "".join(c for c in name if c.isprintable() and c not in '"[]').strip()[:80].strip()
+    uuid = re.sub(r"[^\w-]", "", sid.removesuffix(".jsonl").rsplit("_", 1)[-1])
+    return f'[Sent by the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid})]'
+
+
+def mark_sender(client, sid, message):
+    """Put sender_mark() before the message. What is a command is decided as the server
+    (internal/chat) and pi do, or text for the model would go without the line."""
+    mark = sender_mark(client)
+    if not mark:
+        return message
+    text = message.strip()
+    if not text.startswith("/"):
+        return f"{mark}\n\n{text}".strip()
+    if text == "/reload" or re.match(r"/compact([ \t\n\v\f\r\x85\xa0]|$)", text):  # Python's \s has more than the server
+        return message
+    known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
+    if not known.get("workerReady"):
+        raise CtlError("pi did not say which commands it has, so nothing was sent; try again, or write it without a command")
+    sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
+    name, _, arguments = text[1:].partition(" ")  # pi ends these names only at a space
+    if sources.get(name) == "extension":
+        return message  # Runs a program; its arguments must stay as they are.
+    if sources.get(name) == "skill":
+        # pi puts the arguments after the skill's text.
+        return f"/{name} {arguments.strip()}\n\n{mark}" if arguments.strip() else f"/{name} {mark}"
+    if sources.get((re.match(r"\S*", text[1:]) or [""])[0]) == "prompt":
+        # The line would become an argument of the template, or be dropped with them.
+        raise CtlError(f"not sent: /{name.split()[0]} is a prompt template, and pi would drop the line that says "
+                       "which session sent it. Send the text of the template instead")
+    return f"{mark}\n\n{text}"
+
+
+def _chat_form(client, sid, args):
     message = _message_text(args)
     files = []
     for path in args.image or []:
@@ -996,7 +1060,7 @@ def _chat_form(args):
         files.append(("images", os.path.basename(path), mime, data))
     if not message.strip() and not files:
         raise CtlError("a message or an image is required (--message, --message-file or --image)")
-    return message, files
+    return mark_sender(client, sid, message), files
 
 
 def _session_total(client, session_id):
@@ -1102,7 +1166,10 @@ def cmd_session_new(client, args):
         level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
         out["thinkingLevel"] = level.get("thinkingLevel")
     if args.message or args.message_file or args.image:
-        message, files = _chat_form(args)
+        try:
+            message, files = _chat_form(client, sid, args)
+        except CtlError as err:
+            raise CtlError(f"the session {sid} was created, but its message was not sent: {err}") from err
         data, content_type = encode_multipart({"message": message}, files)
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
@@ -1116,7 +1183,7 @@ def cmd_session_rename(client, args):
 
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
-    message, files = _chat_form(args)
+    message, files = _chat_form(client, sid, args)
     is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")
@@ -1917,6 +1984,7 @@ def build_parser():
     notes_project_help = "Project path (default: current directory; required on another machine)"
     p = notes_sub.add_parser("read")
     p.add_argument("--project", help=notes_project_help)
+    p.add_argument("--replaced", action="store_true", help="Also the texts that a save without a version replaced, newest first")
     p.set_defaults(func=cmd_notes_read)
     p = notes_sub.add_parser("append")
     p.add_argument("--text", required=True)
@@ -1924,6 +1992,7 @@ def build_parser():
     p.set_defaults(func=cmd_notes_append)
     p = notes_sub.add_parser("replace")
     p.add_argument("--text", required=True)
+    p.add_argument("--version", help="Required: the version `notes read` printed with the text this is based on")
     p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_replace)
 

@@ -15,6 +15,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 	"pi-web/internal/schedules"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -494,6 +496,56 @@ func TestWhatCountsAsARunEnd(t *testing.T) {
 			t.Fatalf("ends = %+v, want only the response", got)
 		}
 	})
+}
+
+// A title is often written right after the first answer.
+func TestATitleRightAfterAnAnswerDoesNotHideItsEnd(t *testing.T) {
+	for name, hasTitleBefore := range map[string]bool{"first title": false, "a later title": true} {
+		t.Run(name, func(t *testing.T) {
+			s, _ := startPiWeb(t, "", nil)
+			s.disableBackgroundJobs = false // only now, so that no watcher runs
+			path := writeSessionFile(t, s.sessionsDir, "test-project", "session.jsonl")
+			title := func(name string) os.FileInfo {
+				t.Helper()
+				if err := sessions.AutoTitleSession(path, name, time.Now); err != nil {
+					t.Fatal(err)
+				}
+				s.noteOwnWrite("session.jsonl", path)
+				info, err := os.Stat(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return info
+			}
+			if hasTitleBefore {
+				title("Before")
+			}
+			// A pi that pi-web did not start: only its file tells that it answers.
+			f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, _ = f.WriteString(`{"type":"message","id":"answer01","parentId":"aaaaaaaa","message":{"role":"assistant","content":"done"}}` + "\n")
+			_ = f.Close()
+			answer, err := os.Stat(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The watcher has recorded the answer, and the title comes before its look
+			// at the status.
+			s.fileModMu.Lock()
+			s.fileMod["session.jsonl"], s.fileSize = answer.ModTime(), map[string]int64{"session.jsonl": answer.Size()}
+			s.fileModMu.Unlock()
+			titled := title("After")
+			s.recomputeAndBroadcastStatus("session.jsonl")
+			s.recordModTime("session.jsonl", titled.ModTime(), titled.Size())
+			s.recomputeAndBroadcastStatus("session.jsonl")
+			s.Shutdown()
+			if ends, _ := s.runEnds.after(0); len(ends) != 1 {
+				t.Fatalf("ends = %+v, want one", ends)
+			}
+		})
+	}
 }
 
 // Writing the file of a session counts as running for a moment, but no response

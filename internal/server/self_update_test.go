@@ -263,6 +263,36 @@ func TestSelfUpdateNeverFallsBackToAnUncheckedInstall(t *testing.T) {
 	}
 }
 
+func TestSelfUpdateThatCannotBeSavedIsNotCounted(t *testing.T) {
+	box := newSelfUpdateBox(t, nil)
+	good := box.machineUpdate.path
+	// No folder can be made below a file, on any system and for any user.
+	box.machineUpdate.path = filepath.Join(filepath.Dir(good), "machines.json", "machine-update.json")
+	for range websiteStartsPerHour + 1 {
+		if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusConflict || answer["code"] != refusedNotSaved {
+			t.Errorf("%d %v", code, answer)
+		}
+	}
+	box.ask(t, http.MethodPost, `{"when":"idle"}`)
+	deadline := time.Now().Add(10 * time.Second)
+	for state, result := box.job(t); state != updateDone || result != refusedNotSaved; state, result = box.job(t) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the wait: %s %s", state, result)
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	if box.installed() != 0 {
+		t.Errorf("%d installs without a record", box.installed())
+	}
+	box.machineUpdate.path = good
+	for i := range websiteStartsPerHour {
+		if code, answer := box.ask(t, http.MethodPost, `{"when":"now"}`); code != http.StatusAccepted {
+			t.Errorf("start %d: %d %v", i, code, answer)
+		}
+		box.finish(t)
+	}
+}
+
 func TestSelfUpdateIsLimited(t *testing.T) {
 	box := newSelfUpdateBox(t, nil)
 	for i := range websiteStartsPerHour {

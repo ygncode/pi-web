@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'Resize session sidebar',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copy message',
+  'session.fromSession': 'Sent by the session “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -456,6 +457,12 @@ export default {
   'sidebar.hidePanel': 'Hide panel',
   'sidebar.scratchpadPlaceholder': 'Write project-level notes, scratchpad, tasks...',
   'sidebar.resizeScratchpad': 'Resize scratchpad sidebar',
+  'scratchpad.replaced':
+    'An older pi-web page or pi-web-ctl overwrote text in these notes. The text was kept.',
+  'scratchpad.replacedFailed': 'It could not be loaded. Try again.',
+  'scratchpad.showReplaced': 'Show the text',
+  'scratchpad.conflict':
+    'These notes were changed here and elsewhere at the same time. Both texts are there, between marks. Keep what you want and remove the marks.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1114,6 +1121,7 @@ export default {
   'signIn.email.send': 'Send code',
   'signIn.email.sending': 'Sending…',
   'signIn.email.newHere': 'New here? These steps also create your account.',
+  'signIn.email.byInvitation': 'New accounts are by invitation for now.',
   'signIn.email.note':
     'Your sessions stay on your computers. What you see passes through this site, which could read it but does not store it.',
   'signIn.email.privacy': 'Privacy details',
@@ -1380,6 +1388,8 @@ export default {
     '{version} did not start there before. Update it on that machine, or wait for the next release.',
   'service.updateRefused.tooOften': 'Too many tries. Wait an hour.',
   'service.updateRefused.busy': 'pi-web is being updated or restarted there already.',
+  'service.updateRefused.notSaved':
+    'Not started: pi-web there could not save the record of the update. Its disk may be full, or its folder cannot be written. Look there, then try again.',
   'service.updateRefused.other':
     'It cannot be updated from here. Run /pi-web update in pi on that machine.',
   'service.confirmRemove': 'Remove {name}?',

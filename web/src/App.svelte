@@ -21,6 +21,7 @@
   import { forgetMachinePrefetches } from './routes/session-prefetch.js';
   import { syncOtherMachines } from './index/other-machines.svelte.js';
   import { keepDraftsOfMachines } from './components/session/chat/draft-store.js';
+  import { keepNotesDraftsOfMachines } from './components/session/notes-drafts.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
   import { latestSessionUrl } from './index/home-view.js';
@@ -219,7 +220,10 @@
       }
     });
     const someAreGone = !knownUrls || [...knownUrls.keys()].some((id) => !urls.has(id));
-    if (someAreGone) void keepDraftsOfMachines([...urls.keys()]);
+    if (someAreGone) {
+      void keepDraftsOfMachines([...urls.keys()]);
+      keepNotesDraftsOfMachines([...urls.keys()]);
+    }
     knownUrls = urls;
   });
 

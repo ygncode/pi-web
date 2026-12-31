@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sync"
 	"time"
@@ -189,7 +190,13 @@ func (u *machineUpdateState) saveLocked() error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), u.path)
+	err = os.Rename(tmp.Name(), u.path)
+	// Windows does not replace a file while another program, such as a virus scanner, reads it.
+	for tries := 0; err != nil && runtime.GOOS == "windows" && tries < 10; tries++ {
+		time.Sleep(20 * time.Millisecond)
+		err = os.Rename(tmp.Name(), u.path)
+	}
+	return err
 }
 
 // ResumeMachineUpdate completes the record of an update that restarted this
