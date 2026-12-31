@@ -1581,8 +1581,6 @@ export default {
   'machines.unknownTitle': 'Mesin tidak ditemui',
   'machines.unknownMessage': 'Ia mungkin telah dialih keluar daripada pi-web ini.',
   'machines.retry': 'Cuba lagi',
-  'machines.offlineChat':
-    'Anda boleh terus membaca dan menulis; penghantaran akan berfungsi sebaik sahaja ia kembali dalam talian.',
   'machines.backToThis': 'Kembali ke mesin ini',
   'machines.openOther': 'Buka {name}',
   'machines.openSettings': 'Buka tetapan mesin',

@@ -1601,8 +1601,6 @@ export default {
   'machines.unknownTitle': 'Rechner nicht gefunden',
   'machines.unknownMessage': 'Möglicherweise wurde er aus diesem pi-web entfernt.',
   'machines.retry': 'Erneut versuchen',
-  'machines.offlineChat':
-    'Sie können weiterhin lesen und schreiben; das Senden funktioniert, sobald das Gerät wieder online ist.',
   'machines.backToThis': 'Zurück zu diesem Rechner',
   'machines.openOther': '{name} öffnen',
   'machines.openSettings': 'Rechnereinstellungen öffnen',

@@ -1541,7 +1541,6 @@ export default {
   'machines.unknownTitle': 'Machine not found',
   'machines.unknownMessage': 'It may have been removed from this pi-web.',
   'machines.retry': 'Try again',
-  'machines.offlineChat': 'You can go on reading and writing; sending works once it is back.',
   'machines.backToThis': 'Back to this machine',
   'machines.openOther': 'Open {name}',
   'machines.openSettings': 'Open machine settings',

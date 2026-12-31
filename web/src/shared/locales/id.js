@@ -1577,8 +1577,6 @@ export default {
   'machines.unknownTitle': 'Mesin tidak ditemukan',
   'machines.unknownMessage': 'Mesin ini mungkin telah dihapus dari pi-web ini.',
   'machines.retry': 'Coba lagi',
-  'machines.offlineChat':
-    'Anda tetap bisa membaca dan menulis; pengiriman akan berfungsi setelah mesin kembali online.',
   'machines.backToThis': 'Kembali ke mesin ini',
   'machines.openOther': 'Buka {name}',
   'machines.openSettings': 'Buka pengaturan mesin',

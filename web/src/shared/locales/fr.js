@@ -1604,8 +1604,6 @@ export default {
   'machines.unknownTitle': 'Machine introuvable',
   'machines.unknownMessage': 'Elle a peut-être été retirée de ce pi-web.',
   'machines.retry': 'Réessayer',
-  'machines.offlineChat':
-    "Vous pouvez continuer à lire et à écrire ; l'envoi fonctionnera dès qu'elle sera de nouveau en ligne.",
   'machines.backToThis': 'Revenir à cette machine',
   'machines.openOther': 'Ouvrir {name}',
   'machines.openSettings': 'Ouvrir les paramètres des machines',

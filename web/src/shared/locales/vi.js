@@ -1565,8 +1565,6 @@ export default {
   'machines.unknownTitle': 'Không tìm thấy máy',
   'machines.unknownMessage': 'Máy có thể đã bị gỡ khỏi pi-web này.',
   'machines.retry': 'Thử lại',
-  'machines.offlineChat':
-    'Bạn vẫn có thể tiếp tục đọc và viết; việc gửi sẽ hoạt động khi máy trực tuyến trở lại.',
   'machines.backToThis': 'Quay lại máy này',
   'machines.openOther': 'Mở {name}',
   'machines.openSettings': 'Mở cài đặt máy',

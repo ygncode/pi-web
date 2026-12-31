@@ -1584,8 +1584,6 @@ export default {
   'machines.unknownTitle': 'Máquina no encontrada',
   'machines.unknownMessage': 'Es posible que se haya quitado de este pi-web.',
   'machines.retry': 'Reintentar',
-  'machines.offlineChat':
-    'Puedes seguir leyendo y escribiendo; podrás enviar cuando vuelva a estar en línea.',
   'machines.backToThis': 'Volver a esta máquina',
   'machines.openOther': 'Abrir {name}',
   'machines.openSettings': 'Abrir ajustes de máquinas',

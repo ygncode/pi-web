@@ -1534,7 +1534,6 @@ export default {
   'machines.unknownTitle': 'ไม่พบเครื่อง',
   'machines.unknownMessage': 'เครื่องนี้อาจถูกนำออกจาก pi-web นี้แล้ว',
   'machines.retry': 'ลองอีกครั้ง',
-  'machines.offlineChat': 'คุณยังอ่านและเขียนต่อได้ การส่งจะใช้งานได้เมื่อเครื่องกลับมาออนไลน์',
   'machines.backToThis': 'กลับไปที่เครื่องนี้',
   'machines.openOther': 'เปิด {name}',
   'machines.openSettings': 'เปิดการตั้งค่าเครื่อง',

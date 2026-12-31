@@ -1585,7 +1585,6 @@ export default {
   'machines.unknownTitle': 'マシンが見つかりません',
   'machines.unknownMessage': 'この pi-web から削除された可能性があります。',
   'machines.retry': '再試行',
-  'machines.offlineChat': '閲覧と入力は続けられます。送信はオンラインに戻ると可能になります。',
   'machines.backToThis': 'このマシンに戻る',
   'machines.openOther': '{name} を開く',
   'machines.openSettings': 'マシン設定を開く',

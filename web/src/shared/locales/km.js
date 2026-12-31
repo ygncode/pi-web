@@ -1557,7 +1557,6 @@ export default {
   'machines.unknownTitle': 'រកមិនឃើញម៉ាស៊ីន',
   'machines.unknownMessage': 'វាប្រហែលជាត្រូវបានដកចេញពី pi-web នេះហើយ។',
   'machines.retry': 'ព្យាយាមម្តងទៀត',
-  'machines.offlineChat': 'អ្នកអាចបន្តអាន និងសរសេរបាន ការផ្ញើនឹងដំណើរការនៅពេលវាត្រឡប់មកវិញ។',
   'machines.backToThis': 'ត្រឡប់ទៅម៉ាស៊ីននេះ',
   'machines.openOther': 'បើក {name}',
   'machines.openSettings': 'បើកការកំណត់ម៉ាស៊ីន',

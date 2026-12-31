@@ -1541,7 +1541,6 @@ export default {
   'machines.unknownTitle': 'ບໍ່ພົບເຄື່ອງ',
   'machines.unknownMessage': 'ມັນອາດຖືກເອົາອອກຈາກ pi-web ນີ້ແລ້ວ.',
   'machines.retry': 'ລອງໃໝ່',
-  'machines.offlineChat': 'ທ່ານສາມາດອ່ານ ແລະ ຂຽນຕໍ່ໄປໄດ້; ການສົ່ງຈະໃຊ້ໄດ້ເມື່ອມັນກັບມາອອນລາຍ.',
   'machines.backToThis': 'ກັບໄປເຄື່ອງນີ້',
   'machines.openOther': 'ເປີດ {name}',
   'machines.openSettings': 'ເປີດການຕັ້ງຄ່າເຄື່ອງ',

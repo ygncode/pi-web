@@ -1599,8 +1599,6 @@ export default {
   'machines.unknownTitle': 'စက်ကို ရှာမတွေ့ပါ',
   'machines.unknownMessage': 'ဤ pi-web မှ ဖယ်ရှားထားခြင်း ဖြစ်နိုင်ပါသည်။',
   'machines.retry': 'ထပ်စမ်းကြည့်ရန်',
-  'machines.offlineChat':
-    'ဆက်လက်ဖတ်ရှုခြင်းနှင့် ရေးသားခြင်း ပြုလုပ်နိုင်သည်။ ၎င်း ပြန်လည်ချိတ်ဆက်မိသည်နှင့် စာပို့နိုင်မည်။',
   'machines.backToThis': 'ဤစက်သို့ ပြန်သွားရန်',
   'machines.openOther': '{name} ကို ဖွင့်ရန်',
   'machines.openSettings': 'စက်ဆက်တင်များကို ဖွင့်ရန်',

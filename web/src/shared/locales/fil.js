@@ -1595,8 +1595,6 @@ export default {
   'machines.unknownTitle': 'Hindi nahanap ang machine',
   'machines.unknownMessage': 'Maaaring inalis na ito sa pi-web na ito.',
   'machines.retry': 'Subukan ulit',
-  'machines.offlineChat':
-    'Maaari kang magpatuloy sa pagbabasa at pagsusulat; gagana ang pagpapadala kapag online na ulit ito.',
   'machines.backToThis': 'Bumalik sa machine na ito',
   'machines.openOther': 'Buksan ang {name}',
   'machines.openSettings': 'Buksan ang mga setting ng machine',

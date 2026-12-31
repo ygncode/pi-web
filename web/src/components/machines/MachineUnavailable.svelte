@@ -64,7 +64,7 @@
     <span class="pi-chat-draft-notice-icon">{@html icon(CircleAlert, { size: 16 })}</span>
     <div>
       <p><strong>{title}</strong></p>
-      <p>{text} {t('machines.offlineChat')}</p>
+      <p>{text}</p>
     </div>
     {@render retryButton('btn-secondary')}
   </div>

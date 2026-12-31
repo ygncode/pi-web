@@ -1473,7 +1473,6 @@ export default {
   'machines.unknownTitle': '未找到机器',
   'machines.unknownMessage': '它可能已从此 pi-web 中移除。',
   'machines.retry': '重试',
-  'machines.offlineChat': '您可以继续阅读和撰写；待其恢复在线后即可发送。',
   'machines.backToThis': '返回本机',
   'machines.openOther': '打开 {name}',
   'machines.openSettings': '打开机器设置',
