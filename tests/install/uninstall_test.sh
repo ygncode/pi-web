@@ -197,6 +197,25 @@ for os in Linux Darwin; do
   ! called " \(gui/[0-9]*/\)\{0,1\}$(basename "$service" .plist)\$" || fail "[$os] touched the other pi-web's own service"
   kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os] the key of the other pi-web is not kept and named"
 
+  # The process that holds the open terminals of pi-web.
+  if [[ "$os" == Linux ]]; then
+    for where in ours "of another pi-web"; do
+      setup "$package_binary"
+      if [[ "$where" == "of another pi-web" ]]; then start "$standalone_binary" pi-web "$state"; fi
+      run
+      if [[ "$where" == "of another pi-web" ]]; then end; fi
+      agent="$home/.pi/agent"
+      pattern="pkill -u $(id -u) -f --  keep [^ ]+\\.sock ${agent//./\\.}\$"
+      if [[ "$where" == ours ]]; then
+        grep -qxF -- "$pattern" "$work/calls.log" || fail "[$where] the terminals go on"
+        [[ "$(grep -nF -- "$stop" "$work/calls.log" | head -1 | cut -d: -f1)" -lt "$(grep -nxF -- "$pattern" "$work/calls.log" | cut -d: -f1)" ]] ||
+          fail "[$where] the terminals end before pi-web, which would show that"
+      else
+        ! grep -qF -- " keep " "$work/calls.log" || fail "[$where] looked for terminals to end"
+      fi
+    done
+  fi
+
   # By hand with a standalone install.
   setup "$standalone_binary"
   touch "$standalone_binary"
