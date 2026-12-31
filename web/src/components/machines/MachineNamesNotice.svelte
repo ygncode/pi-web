@@ -1,12 +1,25 @@
+<script module>
+  // How many are part of a page now. The floating one is not shown then.
+  let inPageCount = $state(0);
+</script>
+
 <script>
   // On the piremotecontrol website, which asks for each once per account: only after
   // this was read can connected computers see the names of the others, and change how the
   // website looks. Who read only the first is told the second alone.
+  // It floats, but is part of Settings → Machines (inPage), which it would cover.
+  import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
   import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
   import { untoldTerminals } from './terminal-told.svelte.js';
 
-  let { fetchImpl = (...args) => fetch(...args) } = $props();
+  let { inPage = false, fetchImpl = (...args) => fetch(...args) } = $props();
+
+  onMount(() => {
+    if (!inPage) return;
+    inPageCount += 1;
+    return () => (inPageCount -= 1);
+  });
 
   let busy = $state(false);
   let failed = $state(false);
@@ -16,7 +29,9 @@
 
   // The notice about terminals has the same place.
   const isShown = $derived(
-    (names || display) && untoldTerminals(machinesStore.machines).length === 0,
+    (names || display) &&
+      untoldTerminals(machinesStore.machines).length === 0 &&
+      (inPage || inPageCount === 0),
   );
 
   async function confirm() {
@@ -38,28 +53,46 @@
   }
 </script>
 
-{#if isShown}
+{#snippet title()}
+  {names && display
+    ? t('service.namesAndDisplayTitle')
+    : names
+      ? t('service.namesTitle')
+      : t('service.displayTitle')}
+{/snippet}
+
+{#snippet text()}
+  {#if names}<p data-names-notice>{t('service.names')}</p>{/if}
+  {#if display}
+    <p data-display-notice>{t('service.display')}</p>
+    <p>
+      {t('service.displayOff', { place: `${t('settings.title')} → ${t('machines.title')}` })}
+    </p>
+  {/if}
+  {#if failed}<p role="alert">{t('service.namesFailed')}</p>{/if}
+{/snippet}
+
+{#if isShown && inPage}
+  <div class="settings-row settings-row-stacked" data-machine-names>
+    <div class="settings-row-label">
+      <span class="name">{@render title()}</span>
+      <div class="hint machine-security-note service-notice-text">{@render text()}</div>
+    </div>
+    <div class="settings-control">
+      <button type="button" class="settings-link" disabled={busy} onclick={confirm}
+        >{t('service.namesConfirm')}</button
+      >
+    </div>
+  </div>
+{:else if isShown}
   <section
     class="terminal-new"
     role="region"
     aria-labelledby="machine-names-title"
     data-machine-names
   >
-    <h2 id="machine-names-title">
-      {names && display
-        ? t('service.namesAndDisplayTitle')
-        : names
-          ? t('service.namesTitle')
-          : t('service.displayTitle')}
-    </h2>
-    {#if names}<p data-names-notice>{t('service.names')}</p>{/if}
-    {#if display}
-      <p data-display-notice>{t('service.display')}</p>
-      <p>
-        {t('service.displayOff', { place: `${t('settings.title')} → ${t('machines.title')}` })}
-      </p>
-    {/if}
-    {#if failed}<p role="alert">{t('service.namesFailed')}</p>{/if}
+    <h2 id="machine-names-title">{@render title()}</h2>
+    {@render text()}
     <button type="button" class="btn-primary" disabled={busy} onclick={confirm}
       >{t('service.namesConfirm')}</button
     >

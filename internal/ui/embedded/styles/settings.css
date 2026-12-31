@@ -761,6 +761,9 @@ form.settings-row.settings-preview-add {
 .display-changes button:disabled {
     opacity: 0.6;
 }
+.service-notice-text p {
+    margin: 0 0 8px;
+}
 /* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
     position: fixed;

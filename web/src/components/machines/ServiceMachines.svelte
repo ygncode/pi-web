@@ -14,6 +14,7 @@
   import { cleanVersion } from '../../shared/version.js';
   import { markTerminalsTold, PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
+  import MachineNamesNotice from './MachineNamesNotice.svelte';
   import {
     knowsUpdates,
     markUpdatesTold,
@@ -265,6 +266,8 @@
       <div class="settings-mcp-status is-error" data-machine-error role="alert">{error}</div>
     {/if}
   </div>
+
+  <MachineNamesNotice inPage {fetchImpl} />
 
   {#if known.length && !told}
     <div class="settings-row settings-row-stacked" data-updates-notice>

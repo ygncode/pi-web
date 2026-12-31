@@ -66,3 +66,26 @@ it('is said before a machine is added', async () => {
     ),
   );
 });
+
+it('has the notice in the list, where it covers nothing', async () => {
+  vi.stubGlobal('fetch', async () =>
+    jsonResponse({
+      self: null,
+      machines: [{ ...pirc, displayAllowed: true }],
+      namesNotice: true,
+      displayNotice: true,
+    }),
+  );
+  const fetchImpl = vi.fn(async () => jsonResponse({ ok: true }));
+  render(ServiceMachines, { fetchImpl, openPage: vi.fn() });
+  await waitFor(() =>
+    expect(document.querySelector('[data-service-machines] [data-machine-names]')).not.toBeNull(),
+  );
+  await fireEvent.click(document.querySelector('[data-machine-names] button'));
+  await waitFor(() =>
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      '/api/machines/names-told',
+      '/api/machines/display-told',
+    ]),
+  );
+});
