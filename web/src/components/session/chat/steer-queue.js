@@ -23,6 +23,7 @@
 // `pi-worker-done` (-> false) events, so the first message of a run is never
 // mistaken for a steer. Runs this page did not start (drained from the queue,
 // or found after a reload) are covered by the event's own `steer` flag.
+import { withoutSender } from '../../../session/render/session-sender.js';
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
@@ -43,7 +44,7 @@ function imagesToFiles(images = [], FileImpl = File) {
 /** What Stop took back from pi: messages for the response that pi had not used yet. */
 export function stoppedSteersDraft(steers) {
   return {
-    text: steers.map(({ message }) => message.replace(/\r\n?/g, '\n')).join('\n\n'),
+    text: steers.map(({ message }) => withoutSender(message.replace(/\r\n?/g, '\n'))).join('\n\n'),
     files: imagesToFiles(steers.flatMap(({ images }) => images || [])),
   };
 }
@@ -212,7 +213,7 @@ export function setupSteerQueue({
     const taken = await takeQueued(focused);
     if (!taken) return;
     // The message, not displayText: that one leaves out quoted text.
-    returnDraft({ text: taken.message || taken.displayText, files: taken.files });
+    returnDraft({ text: withoutSender(taken.message || taken.displayText), files: taken.files });
     textarea?.focus?.();
   }
 

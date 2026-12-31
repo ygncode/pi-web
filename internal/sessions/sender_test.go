@@ -8,9 +8,9 @@ import (
 
 func TestTitlesLeaveOutTheSender(t *testing.T) {
 	for text, want := range map[string]string{
-		`[From the session \"Release [2.4\" (019e-ab), not from the user]\n\nCheck the links`: "Check the links",
-		`[From the session (019e-ab), not from the user]\n\nCheck the links`:                  "Check the links",
-		`Check [From the session (019e-ab), not from the user]`:                               "Check [From the session (019e-ab), not from the user]",
+		`[Sent by the session \"Release [2.4\" (019e-ab)]\n\nCheck the links`: "Check the links",
+		`[Sent by the session (019e-ab)]\n\nCheck the links`:                  "Check the links",
+		`Check [Sent by the session (019e-ab)]`:                               "Check [Sent by the session (019e-ab)]",
 	} {
 		path := filepath.Join(t.TempDir(), "s.jsonl")
 		lines := `{"type":"session","id":"s"}` + "\n" + `{"type":"message","message":{"role":"user","content":"` + text + `"}}` + "\n"
