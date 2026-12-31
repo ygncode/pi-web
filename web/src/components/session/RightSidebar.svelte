@@ -664,7 +664,10 @@
         class="scratchpad-textarea"
         hidden={notesPreviewed}
         onfocus={() => (notesEditing = true)}
-        onblur={() => (notesEditing &&= notes.trim() !== '')}
+        onblur={({ target }) => {
+          // Not when only another window came to the front.
+          if (document.activeElement !== target) notesEditing &&= notes.trim() !== '';
+        }}
         placeholder={t('sidebar.scratchpadPlaceholder')}>{scratchpad}</textarea
       >
     </div>

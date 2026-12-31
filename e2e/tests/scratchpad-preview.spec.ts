@@ -100,6 +100,46 @@ test("a task ticked in the preview is saved, next to what pi writes", async ({ p
   expect(await preview(page).evaluate((el) => el.scrollTop)).toBeCloseTo(position, -1);
 });
 
+// The renderer puts the box in a different place for each of these.
+for (const [how, tasks] of [
+  ["one below the other", "- [ ] one\n- [x] two\n  - [ ] three"],
+  ["with a blank line between them", "- [ ] one\n\n- [x] two\n\n  - [ ] three"],
+  ["with a blank line in one of them", "- [ ] one\n- [x] two\n\n  more\n  - [ ] three"],
+]) {
+  test(`the boxes of tasks ${how} are beside their text`, async ({ page }) => {
+    await write(page, tasks);
+    await open(page);
+    for (const name of ["one", "two", "three"]) {
+      const box = preview(page).getByRole("checkbox", { name: new RegExp(`^${name}`) });
+      const wasTicked = await box.isChecked();
+      // Fails if something else is at that place, or if it is outside the panel.
+      await box.click();
+      await expect(box).toBeChecked({ checked: !wasTicked });
+      const gap = await box.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el.closest("li")!);
+        text.setStartAfter(el);
+        const { left, top, height } = [...text.getClientRects()].find(({ width }) => width > 5)!;
+        const own = el.getBoundingClientRect();
+        const middle = own.top + own.height / 2;
+        return { beside: left - own.right, below: middle - (top + height / 2) };
+      });
+      expect(gap.beside).toBeGreaterThan(0);
+      expect(gap.beside).toBeLessThan(16);
+      expect(Math.abs(gap.below)).toBeLessThan(4);
+    }
+    const bullets = await preview(page)
+      .locator("li")
+      .evaluateAll((items) => items.map((item) => getComputedStyle(item).listStyleType));
+    expect(bullets).toEqual(["none", "none", "none"]);
+    await expect
+      .poll(() => stored(page))
+      .toBe(
+        tasks.replace(/\[(.)\]/g, (_, mark) => (mark === "x" ? "[ ]" : "[x]")),
+      );
+  });
+}
+
 test("the button is large enough for a finger", { tag: REAL_DENSITY }, async ({ page }) => {
   await write(page, "text");
   await open(page);

@@ -284,6 +284,22 @@ describe('RightSidebar scratchpad preview', () => {
     expect(preview().textContent).toContain('again');
   });
 
+  it('stays with a cursor in empty notes while another window is in front', async () => {
+    await open('');
+    textarea().focus();
+    textarea().dispatchEvent(new FocusEvent('blur'));
+    await writeElsewhere('from pi');
+    expect(textarea().hidden).toBe(false);
+  });
+
+  it('shows what others write in empty notes that the user has left', async () => {
+    await open('');
+    textarea().focus();
+    textarea().blur();
+    await writeElsewhere('from pi');
+    expect(textarea().hidden).toBe(true);
+  });
+
   it('ticks a task in the text, saves it and keeps the focus on it', async () => {
     await open('- [ ] milk\n- [x] bread');
     expect(boxes().map((box) => [box.checked, box.disabled, box.ariaLabel])).toEqual([

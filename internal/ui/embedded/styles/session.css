@@ -1201,7 +1201,8 @@
     }
     .scratchpad-preview .markdown-content li { margin: 3px 0; }
     .scratchpad-preview .markdown-content li > :is(ul, ol) { margin: 3px 0; }
-    .scratchpad-preview .markdown-content li:has(> input) {
+    /* With a blank line between the tasks, the box is in a paragraph. */
+    .scratchpad-preview .markdown-content li:has(> input, > p:first-child > input) {
       position: relative;
       list-style: none;
     }
