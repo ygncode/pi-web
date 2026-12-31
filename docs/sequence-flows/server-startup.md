@@ -245,10 +245,10 @@ The pi package holds the extension and an installer for the program (`install.sh
 **In a git checkout the postinstall does nothing** (`scripts/run-lifecycle.mjs`): `npm ci` there would replace and restart the pi-web of whoever works on it. A checkout is a package folder with `.git`. The only exception is a clone that `pi install git:...` makes, and all of this must be true for it:
 
 - `.git` is a folder, not the file of a worktree.
-- npm runs as pi starts it: `npm install --omit=dev --legacy-peer-deps`. `npm ci` and a plain `npm install` do nothing there either.
+- npm runs with the settings that pi gives it: `npm install --omit=dev --legacy-peer-deps`. `npm ci` never installs the program.
 - It is where pi clones to: `git/HOST/OWNER/REPO` or `tmp/extensions/git-HOST/HASH/OWNER/REPO` in the agent folder, or `.pi/git/HOST/OWNER/REPO` in a project.
 
-In doubt nothing is installed. So `pi install git:...` brings no program when pi's `npmCommand` is pnpm, bun or another tool, when `PI_CODING_AGENT_DIR` is a relative path, or when a project's `.pi` is a link to a folder with another name. Whoever types pi's own command in pi's clone does install. A copy of the source without `.git` still runs the installer.
+In doubt nothing is installed. So `pi install git:...` brings no program when pi's `npmCommand` is pnpm, bun or another tool, when `PI_CODING_AGENT_DIR` is a relative path, or when a project's `.pi` is a link to a folder with another name. **A plain `npm install` in pi's clone can still install:** the script sees npm's settings, not who set them. `legacy-peer-deps=true` in an `.npmrc` together with `omit=dev` there, or with `NODE_ENV=production`, looks the same as pi. To work in such a clone, use `npm install --ignore-scripts`. A copy of the source without `.git` still runs the installer.
 
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 

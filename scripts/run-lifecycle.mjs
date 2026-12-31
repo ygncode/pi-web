@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // What pi's package manager passes for a git source: npm install --omit=dev --legacy-peer-deps.
-// npm does not hand on omit when NODE_ENV has the same effect.
+// The same settings from an .npmrc look the same here. npm does not hand on omit when
+// NODE_ENV has the same effect.
 function isInstallOfPi() {
   const { npm_command, npm_config_omit, npm_config_legacy_peer_deps, NODE_ENV } = process.env;
   return (
