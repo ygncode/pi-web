@@ -24,7 +24,11 @@ test.beforeEach(async ({}, info) => {
   machines = await startTwoMachines(`website-settings-${info.workerIndex}`);
   await addRemote(machines);
 });
-test.afterEach(() => removeTwoMachines(machines));
+test.afterEach(async ({ page }) => {
+  // The page may still be asking for the machines, which then fails without the servers.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await removeTwoMachines(machines);
+});
 
 async function actAsWebsite(page: Page, { withMachine = true } = {}) {
   await signIn(page, machines.hub);

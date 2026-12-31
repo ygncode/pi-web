@@ -57,6 +57,12 @@ class FindProblemsTest(unittest.TestCase):
                 found = build_userdocs.find_problems(PAGE, TRANSLATED.replace(old, new))
                 self.assertTrue(any(each.startswith(problem) for each in found), found)
 
+    def test_code_with_a_backtick_inside_ends_where_it_should(self):
+        english = "| `` Ctrl+` `` | Shows the terminal. It is `Ctrl` on macOS too |\n"
+        german = "| `` Ctrl+` `` | Zeigt das Terminal. Auch auf dem Mac ist es `Ctrl` |\n"
+        self.assertEqual(build_userdocs.find_problems(english, german), [])
+        self.assertIn("inline code changed", build_userdocs.find_problems(english, german.replace("Ctrl+`", "Strg+`"))[0])
+
     def test_finds_a_sentence_left_in_english(self):
         found = build_userdocs.find_problems(PAGE, PAGE)
         self.assertTrue(any(each.startswith("left in English") for each in found), found)
