@@ -101,6 +101,36 @@ test("the color follows a change of the theme", async ({ page }) => {
   await expect.poll(() => colors(page)).toMatchObject({ window: "15,15,20,255" });
 });
 
+for (const [theme, bar, body] of [
+  ["own-bar", OWN_BAR, BODY],
+  ["dark", "15,15,20,255", "17,17,22,255"],
+]) {
+  test(`the color follows when the app's title bar is switched on and off, theme ${theme}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const overlay = Object.assign(new EventTarget(), { visible: false });
+      Object.defineProperty(navigator, "windowControlsOverlay", { value: overlay });
+    });
+    const switchTo = (visible: boolean) =>
+      page.evaluate((visible) => {
+        const { windowControlsOverlay } = navigator as unknown as {
+          windowControlsOverlay: EventTarget & { visible: boolean };
+        };
+        windowControlsOverlay.visible = visible;
+        windowControlsOverlay.dispatchEvent(new Event("geometrychange"));
+      }, visible);
+    await open(page, theme, false);
+    await expect(page.locator(".settings-pane")).toBeVisible();
+    await expect(page.locator("#start-logo")).toHaveCount(0);
+    await expect.poll(() => colors(page)).toMatchObject({ window: body, surround: body });
+    await switchTo(true);
+    await expect.poll(() => colors(page)).toMatchObject({ window: bar, surround: bar, bar });
+    await switchTo(false);
+    await expect.poll(() => colors(page)).toMatchObject({ window: body, surround: body });
+  });
+}
+
 test("a browser tab keeps the background of the page", async ({ page }) => {
   await open(page, "own-bar", false);
   await expect(page.locator(".settings-pane")).toBeVisible();

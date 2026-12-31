@@ -164,9 +164,11 @@ const wcoBootScript = `<script>
       color = (isWCO() && chromeColor()) || body;
     }
     document.documentElement.style.backgroundColor = color || map.dark;
-    if(document.body) return;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.content = body || bodyBgs.dark;
+    // As in updateBtn: the start logo covers the page in the color of its background.
+    var logo = document.getElementById('start-logo');
+    var isCovered = !document.body || (logo && !/uncovered|leaving/.test(logo.className));
+    if(meta) meta.content = (isCovered ? body : color) || bodyBgs.dark;
   }
   function sync(){
     document.documentElement.classList.toggle('wco', isWCO());
