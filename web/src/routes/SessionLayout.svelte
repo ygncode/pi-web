@@ -278,7 +278,8 @@
   // typed after a short outage would go elsewhere.
   let beforeOutage = null;
   $effect.pre(() => {
-    if (unavailable && !staysReadable) beforeOutage ??= { machineId, element: document.activeElement };
+    if (unavailable && !staysReadable)
+      beforeOutage ??= { machineId, element: document.activeElement };
   });
   $effect(() => {
     if (unavailable || !beforeOutage) return;
