@@ -304,6 +304,31 @@ async function updateWithTheCLI(binaries, env) {
   check("update-status still knows how it went", status.code === 0 && status.out.match(/"result": "updated"/g)?.length === 2, status.out);
 }
 
+async function whatTheInboxSaysAfterAnUpdate(binaries, env) {
+  console.log("\nThe inbox after an update that stopped a session");
+  for (const [who, headers, kind, how] of [
+    ["the user on the page", (computer) => ({ Origin: computer.url }), "restarted", "user"],
+    ["a program", () => ({}), "cut_off", "request"],
+  ]) {
+    const computer = await new Computer(`inbox-${how}`, binaries.hub, binaries.next, env).start();
+    const busy = await computer.startSession();
+    await waitFor("the session to run", async () => (await computer.api("/api/metrics")).workers.some((w) => w.session_id === busy && w.state === "running"));
+    await computer.api("/api/machines/versions", {});
+    await fetch(`${computer.url}/api/machines/update`, {
+      method: "POST",
+      headers: { "X-Pi-Token": computer.token, "Content-Type": "application/json", ...headers(computer) },
+      body: JSON.stringify({ machines: [{ id: "", stopSessions: [busy], endTerminals: [] }] }),
+    });
+    await waitFor("the new version", async () => (await computer.version()) === NEW);
+    const entries = await waitFor("the entry", async () => {
+      const { entries } = await computer.api("/api/inbox");
+      return entries.length && entries;
+    });
+    check(`updated by ${who}: one entry, ${kind}, with the session`,
+      entries.length === 1 && entries[0].kind === kind && entries[0].text === how && entries[0].sessions.map((s) => s.sessionId).join() === busy, JSON.stringify(entries));
+  }
+}
+
 async function updateWithoutAService(binaries, env) {
   console.log("\nMachines that no service runs");
   const [hub, old, current] = await Promise.all([
@@ -333,7 +358,7 @@ let registry;
 try {
   registry = await startRegistry();
   const binaries = { beta44: release("v0.0.1-beta.44"), beta45: release("v0.0.1-beta.45"), hub: buildAs(HUB), next: buildAs(NEW) };
-  for (const scenario of [updateAllInTheBrowser, updateWithTheCLI, updateWithoutAService]) {
+  for (const scenario of [updateAllInTheBrowser, updateWithTheCLI, whatTheInboxSaysAfterAnUpdate, updateWithoutAService]) {
     await scenario(binaries, registry.env);
   }
 } catch (err) {

@@ -144,16 +144,19 @@ type Server struct {
 	websiteUpdates        websiteUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
-	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
+	mcpConfigMu           sync.Mutex                  // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
 	localCLIKey           string
 	// Session id → whether the user asked to stop its run, or another session did. Until
 	// the end is in the inbox or something else begins to run.
-	stopAsked sync.Map
-	runs      map[string]sessionRun // session id → the run that goes on
-	runsMu    sync.Mutex
+	stopAsked    sync.Map
+	runs         map[string]sessionRun // session id → the run that goes on
+	runsMu       sync.Mutex
+	ending       chan struct{} // closed when pi-web is told to end
+	endingOnce   sync.Once
+	stopNewsWait time.Duration
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
@@ -236,6 +239,8 @@ func New(deps Deps) (*Server, error) {
 		runEnds:               newRunEnds(now),
 		machinePushChange:     make(chan struct{}, 1),
 		stopCh:                make(chan struct{}),
+		ending:                make(chan struct{}),
+		stopNewsWait:          defaultStopNewsWait,
 		taskCtx:               taskCtx,
 		taskCancel:            taskCancel,
 		streamCtx:             streamCtx,
@@ -320,7 +325,11 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
-	s.wg.Add(2)
+	s.wg.Add(3)
+	go func() {
+		defer s.wg.Done()
+		s.noteCutOffRuns(s.stopCh)
+	}()
 	go func() {
 		defer s.wg.Done()
 		others, err := s.chatQueue.OtherOwners()
@@ -388,6 +397,9 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"btw_sessions table", btwSessionsSchema},
 		{"auto_titles table", autoTitlesSchema},
 		{"inbox table", inboxSchema},
+		{"inbox_runs table", inboxRunsSchema},
+		{"inbox_owner_ends table", inboxOwnerEndsSchema},
+		{"inbox_cut_off table", inboxCutOffSchema},
 		{"annotations table", annotationsSchema},
 		{"annotations index", annotationsIndex},
 		{"schedules table", schedules.SchedulesTableDDL},

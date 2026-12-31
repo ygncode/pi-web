@@ -250,13 +250,33 @@ every device. Nothing of it is kept on a hub or the website.
   - `stopped`: another session did it with `pi-web-ctl session cancel`. An older `pi-web-ctl` does not say so, and then it counts as the user's
   - `question`, see below
 - An end counts only when pi wrote it after the run began (`noteRun`). Of a pi in a terminal only `finished`, `failed` and `question` are told: whether it ended without an answer or just thinks cannot be known.
+- Runs that ended with pi-web are one entry for the whole restart, see below.
 - `question` is a call of the question tool without an answer. A message that another session sent with `pi-web-ctl` does not count as one. A question in ordinary text is `finished`.
 - An open question that was read becomes unread again when a later run of its session goes wrong.
 - `GET /api/inbox` answers `{entries: [{id, sessionId, name, project, kind, entryId, text, schedule, endedAt, read, running}]}`, the newest first. `text` is one line of at most 200 characters, always to be shown as plain text.
-- `POST /api/inbox` takes `{ids, read}`, at most 700 ids. Each end gets a new `id`, so an end that the user has not seen stays unread.
-- The event `inbox` in `__all__` has `{unread, questions}`, numbers only.
+- `POST /api/inbox` takes `{ids, read}`, at most 750 ids. Each end gets a new `id`, so an end that the user has not seen stays unread.
+- The event `inbox` in `__all__` has `{unread, questions, cutOff}`, numbers only.
 - Kept: 500 ends for 30 days, and the 200 newest questions without an age limit. Deleting a session deletes its row; an archived session is left out until it is back.
 - An older machine answers 404, an older hub 403.
+
+**Runs cut off by a restart** (`server/cut_off.go`). After a kill nothing can be written, so
+each run of pi-web is in `inbox_runs` before pi gets its message, and is taken off when it has
+ended. A pi-web that starts looks for runs of an earlier one, once that one and all its pis have
+ended (`ownerlock`). A run whose answer is in the session gets its usual entry; the others are one
+entry with `sessions`, no `sessionId`, and in `text` how pi-web ended:
+
+| `kind` | `text` | |
+|---|---|---|
+| `restarted` | `user` | He restarted or updated it on a page of this pi-web or the website, which names the sessions first. News |
+| `cut_off` | `request` | A restart or update asked for by `pi-web-ctl`, a hub or another program. Whether the user wanted it is not known |
+| `cut_off` | `signal` | Stopped from outside: its service, Ctrl+C, the computer going off. By whom is not known |
+| `cut_off` | `unknown` | Nothing was written: a crash, a kill, a power cut |
+
+- `cut_off` needs the user: it has no age limit, and the 50 newest are kept. Where it is not certain that he did it, it is `cut_off`.
+- A session leaves the entry when it works again, in pi-web or in a terminal whose pi has pi-web's extension. The entry goes with its last session. It starts nothing by itself; messages that waited in the queue are sent after a restart as before.
+- A service often stops the pis together with pi-web, and pi-web can see that before its own signal. So an end without an answer waits 2 seconds for it (`isCutOff`).
+- A pi that outlives its pi-web holds the lock. Nothing is said about its run until it has ended too.
+- Not told: a run in a terminal, a btw chat, a compaction and a `!` command.
 
 **A machine is not trusted with this:** the page must limit how many entries it takes from one, and cut `project`, which is the path as it is, show all of it as plain text, and build links itself. The text of a reply passes through the website when a page there asks for it, as an open session does.
 

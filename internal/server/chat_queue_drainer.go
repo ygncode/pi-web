@@ -253,7 +253,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				fmt.Fprintf(os.Stderr,
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
-				d.server.noteSendFailed(sessionID, err)
+				d.server.noteSendFailed(taskCtx, sessionID, err)
 			}
 			sent = err == nil
 		})

@@ -338,6 +338,7 @@ func Main(version string) {
 	go func() {
 		sig := <-signals
 		fmt.Fprintf(os.Stderr, "shutting down: received %s\n", sig)
+		srv.NoteStopSignal()
 		cancelCtx()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()

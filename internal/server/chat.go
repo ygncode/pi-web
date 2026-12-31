@@ -122,7 +122,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		err := send(ctx, keep)
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
-			s.noteSendFailed(sessionID, err)
+			s.noteSendFailed(ctx, sessionID, err)
 		}
 	}) {
 		// Release the place in line without asking pi.

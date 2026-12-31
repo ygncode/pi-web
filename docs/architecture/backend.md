@@ -115,6 +115,7 @@ pi-web/
 │   │   ├── metrics.go          # /metrics + /api/metrics + pprof registration (gopsutil sampler)
 │   │   ├── scratchpad.go       # Per-project scratchpad get/save (SQLite)
 │   │   ├── inbox.go            # How each session's last run ended: kept, read and unread (SQLite)
+│   │   ├── cut_off.go          # Runs that ended with pi-web: one inbox entry for each restart (SQLite)
 │   │   ├── annotations.go      # Per-session review annotations: list/create/delete + SSE snapshot (SQLite)
 │   │   ├── previews.go         # /api/previews: list, switch, open and close previews of running apps
 │   │   ├── preview_frame.go    # /preview-frame: the page that holds the frame with an app

@@ -70,6 +70,8 @@ type machineUpdate struct {
 	// Website is set when the piremotecontrol website asked for it, see
 	// self_update.go. It is then about this pi-web alone.
 	Website bool `json:"website,omitempty"`
+	// ByUser is set when a page asked for it. It is not known who uses pi-web-ctl or a hub.
+	ByUser bool `json:"byUser,omitempty"`
 }
 
 type machineUpdateStatus struct {
@@ -105,6 +107,12 @@ func (u *machineUpdateState) active() bool {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	return u.run != nil && u.run.FinishedAt.IsZero()
+}
+
+func (u *machineUpdateState) askedByUser() bool {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.run != nil && (u.run.ByUser || u.run.Website)
 }
 
 // busy is also true while pi-web restarts by itself.
@@ -489,7 +497,7 @@ func (s *Server) startMachineUpdate(w http.ResponseWriter, r *http.Request) {
 	for _, machine := range list {
 		names[machine.ID] = machine.Name
 	}
-	run := &machineUpdate{StartedAt: s.now()}
+	run := &machineUpdate{StartedAt: s.now(), ByUser: s.fromUserPage(r)}
 	for _, machine := range input.Machines {
 		// A missing id must not mean this pi-web by accident.
 		if machine.ID == nil {
@@ -670,9 +678,15 @@ func (s *Server) updateMachine(ctx context.Context, status *machineUpdateStatus,
 		status.Result, status.Error = resultRestartFailed, err.Error()
 		return
 	}
+	if isThis {
+		s.noteRestartAsked(s.machineUpdate.askedByUser())
+	}
 	err = target.Restart(ctx)
 	if isThis && err == nil {
 		return
+	}
+	if isThis {
+		s.restartNotDone()
 	}
 	// A lost answer does not say whether the restart began, so only an answer
 	// that refuses it is a failure.
@@ -704,11 +718,16 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 		}
 		status.State = updateRestarting
 		// Without the record nobody could tell how the update went.
-		return save()
+		if err := save(); err != nil {
+			return err
+		}
+		s.noteRestartAsked(s.machineUpdate.askedByUser())
+		return nil
 	})
 	if err == nil {
 		return
 	}
+	s.restartNotDone()
 	if status.Result = refused; refused != "" && !errors.Is(err, ErrGoingBackFailed) {
 		return
 	}

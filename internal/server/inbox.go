@@ -29,6 +29,12 @@ const (
 	inboxFinished   = "finished"
 	inboxNoAnswer   = "no_answer" // such as when pi ended in the middle
 	inboxStopped    = "stopped"   // by another session
+	// About a whole restart of pi-web, with its sessions, see cut_off.go. `text` says how
+	// pi-web ended.
+	inboxCutOff    = "cut_off"
+	inboxRestarted = "restarted" // the user did it himself, so it is only news
+
+	maxInboxCutOffs = 50
 
 	maxInboxEntries   = 500
 	maxInboxQuestions = 200
@@ -63,6 +69,8 @@ type inboxEntry struct {
 	Read     bool   `json:"read"`
 	// Running: the session works again, so the entry is about to be replaced.
 	Running bool `json:"running"`
+	// Sessions of an entry about a restart, which has no session of its own.
+	Sessions []cutOffSession `json:"sessions,omitempty"`
 }
 
 // sessionRun is a run that goes on.
@@ -71,6 +79,7 @@ type sessionRun struct {
 	// outside: it is not pi-web's own. A terminal's pi tells no more than that it runs,
 	// and one without pi-web's extension only that its file changes.
 	outside bool
+	row     int64 // in inbox_runs, 0 without one
 }
 
 // How much later than the first line of an outside run pi-web may see that it runs.
@@ -91,6 +100,7 @@ func (s *Server) noteRun(sessionID string) {
 	if s.runs == nil {
 		s.runs = make(map[string]sessionRun)
 	}
+	run.row = s.addRunRow(sessionID, run)
 	s.runs[sessionID] = run
 }
 
@@ -115,7 +125,7 @@ func (s *Server) sweepRuns(idle map[string]sessionRun) map[string]sessionRun {
 		s.lastKnownMu.Lock()
 		_, isRunning := s.lastKnown[sessionID]
 		s.lastKnownMu.Unlock()
-		if isRunning || s.piWebRunsSession(sessionID) {
+		if isRunning || s.piWebRunsSession(sessionID) || s.isEnding() {
 			continue
 		}
 		if before, wasIdle := idle[sessionID]; !wasIdle || before != run {
@@ -125,6 +135,7 @@ func (s *Server) sweepRuns(idle map[string]sessionRun) map[string]sessionRun {
 		s.runsMu.Lock()
 		if s.runs[sessionID] == run {
 			delete(s.runs, sessionID)
+			s.removeRunRow(run)
 		}
 		s.runsMu.Unlock()
 	}
@@ -133,12 +144,16 @@ func (s *Server) sweepRuns(idle map[string]sessionRun) map[string]sessionRun {
 
 // noteSendFailed is for a message that pi-web accepted and pi did not answer. When no run
 // began, nothing else tells of its end.
-func (s *Server) noteSendFailed(sessionID string, err error) {
+func (s *Server) noteSendFailed(ctx context.Context, sessionID string, err error) {
 	if s.disableBackgroundJobs || errors.Is(err, context.Canceled) || errors.Is(err, workers.ErrStartStopped) ||
 		errors.Is(err, workers.ErrCompacting) || s.piWebRunsSession(sessionID) {
 		return
 	}
 	run, isOpen := s.takeRun(sessionID)
+	if isOpen && s.isCutOff(ctx, sessionID, run) {
+		return
+	}
+	defer s.removeRunRow(run)
 	var unsent *workers.NotHandedOver
 	switch {
 	case errors.As(err, &unsent):
@@ -191,12 +206,21 @@ func (s *Server) noteInInbox(sessionID, schedule, startError string, run session
 		_, err = s.db.Exec(`DELETE FROM inbox WHERE session_id = ?`, sessionID)
 	}
 	if err == nil {
-		// An unanswered question has no age limit. Beyond maxInboxQuestions the oldest
-		// are only in their sessions.
-		_, err = s.db.Exec(`DELETE FROM inbox WHERE
-			(kind != ?1 AND (ended_at < ?2 OR id NOT IN (SELECT id FROM inbox WHERE kind != ?1 ORDER BY id DESC LIMIT ?3))) OR
-			(kind = ?1 AND id NOT IN (SELECT id FROM inbox WHERE kind = ?1 ORDER BY id DESC LIMIT ?4))`,
-			inboxQuestion, s.now().Add(-inboxMaxAge).UnixMilli(), maxInboxEntries, maxInboxQuestions)
+		// What needs the user has no age limit, only a number: beyond it the oldest
+		// questions are only in their sessions.
+		for _, limit := range []struct {
+			kind string
+			most int
+		}{{inboxQuestion, maxInboxQuestions}, {inboxCutOff, maxInboxCutOffs}} {
+			if err == nil {
+				_, err = s.db.Exec(`DELETE FROM inbox WHERE kind = ?1 AND id NOT IN (SELECT id FROM inbox WHERE kind = ?1 ORDER BY id DESC LIMIT ?2)`, limit.kind, limit.most)
+			}
+		}
+		if err == nil {
+			_, err = s.db.Exec(`DELETE FROM inbox WHERE kind NOT IN (?1, ?2) AND
+				(ended_at < ?3 OR id NOT IN (SELECT id FROM inbox WHERE kind NOT IN (?1, ?2) ORDER BY id DESC LIMIT ?4))`,
+				inboxQuestion, inboxCutOff, s.now().Add(-inboxMaxAge).UnixMilli(), maxInboxEntries)
+		}
 	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "inbox entry of %s: %v\n", sessionID, err)
@@ -216,13 +240,17 @@ func (s *Server) broadcastInbox() {
 	var counts struct {
 		Unread    int `json:"unread"`
 		Questions int `json:"questions"`
+		CutOff    int `json:"cutOff"`
 	}
 	for _, entry := range entries {
 		if !entry.Read {
 			counts.Unread++
 		}
-		if entry.Kind == inboxQuestion {
+		switch entry.Kind {
+		case inboxQuestion:
 			counts.Questions++
+		case inboxCutOff:
+			counts.CutOff++
 		}
 	}
 	if msg, err := formatSSEJSONEvent(inboxEvent, counts); err == nil {
@@ -381,8 +409,24 @@ func (s *Server) inboxEntries() ([]inboxEntry, error) {
 	for _, file := range files {
 		isThere[filepath.Base(file)] = true
 	}
+	cutOff, err := s.cutOffSessions()
+	if err != nil {
+		return nil, err
+	}
 	entries := make([]inboxEntry, 0, len(kept))
 	for _, entry := range kept {
+		if entry.Kind == inboxCutOff || entry.Kind == inboxRestarted {
+			for _, session := range cutOff[entry.SessionID] {
+				if resolved, err := s.resolveSummary(session.SessionID); isThere[session.SessionID] && err == nil {
+					session.Name, session.Project = inboxText(resolved.Session.Name), resolved.Session.Project
+					entry.Sessions = append(entry.Sessions, session)
+				}
+			}
+			if entry.SessionID = ""; len(entry.Sessions) > 0 {
+				entries = append(entries, entry)
+			}
+			continue
+		}
 		if !isThere[entry.SessionID] {
 			continue
 		}
@@ -445,7 +489,7 @@ func (s *Server) handleReadInbox(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "ids and read are required")
 		return
 	}
-	if len(body.IDs) > maxInboxEntries+maxInboxQuestions {
+	if len(body.IDs) > maxInboxEntries+maxInboxQuestions+maxInboxCutOffs {
 		writeJSONError(w, http.StatusBadRequest, "too many ids")
 		return
 	}

@@ -141,23 +141,34 @@ func (s *Server) notifyResponseDone(sessionID string) {
 		run = sessionRun{beganAt: time.Now().UnixMilli(), outside: true} // told by noteSendFailed
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
-		s.startTask(func(context.Context) {
+		s.startTask(func(ctx context.Context) {
+			if s.isCutOff(ctx, sessionID, run) {
+				return
+			}
 			startError := s.scheduleStartError(sessionID)
 			neverStarted := startError != ""
 			s.noteInInbox(sessionID, name, startError, run)
+			s.removeRunRow(run)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
 		return
 	}
-	s.startTask(func(context.Context) {
+	s.startTask(func(ctx context.Context) {
 		// Writing the file of a new session counts as running for a moment.
 		if s.cache != nil {
 			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
+				if !s.isCutOff(ctx, sessionID, run) {
+					s.removeRunRow(run)
+				}
 				return
 			}
 		}
+		if s.isCutOff(ctx, sessionID, run) {
+			return
+		}
 		s.noteInInbox(sessionID, "", "", run)
+		s.removeRunRow(run)
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})

@@ -199,7 +199,7 @@ func TestInboxTellsOfAMessageThatPiDidNotGet(t *testing.T) {
 			s.chatSender = &fakeSender{}
 			addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), at(answerLine, time.Now().Add(-time.Minute)))
 			s.runs = map[string]sessionRun{"s.jsonl": {beganAt: time.Now().UnixMilli()}}
-			s.noteSendFailed("s.jsonl", tt.err)
+			s.noteSendFailed(t.Context(), "s.jsonl", tt.err)
 			// The end that the status shows afterwards says nothing new.
 			s.notifyResponseDone("s.jsonl")
 			time.Sleep(100 * time.Millisecond)
@@ -393,7 +393,7 @@ func TestInboxReadBelongsToOneEnd(t *testing.T) {
 	}
 	markRead(t, s, `{"ids":[],"read":true}`, http.StatusBadRequest)
 	markRead(t, s, `{"ids":[1]}`, http.StatusBadRequest)
-	markRead(t, s, `{"ids":[1`+strings.Repeat(",1", maxInboxEntries+maxInboxQuestions)+`],"read":true}`, http.StatusBadRequest)
+	markRead(t, s, `{"ids":[1`+strings.Repeat(",1", maxInboxEntries+maxInboxQuestions+maxInboxCutOffs)+`],"read":true}`, http.StatusBadRequest)
 }
 
 func TestInboxTellsPagesOnlyNumbers(t *testing.T) {
@@ -405,7 +405,7 @@ func TestInboxTellsPagesOnlyNumbers(t *testing.T) {
 	s.clientsMu.Unlock()
 	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
-	for _, want := range []string{`{"unread":1,"questions":1}`, `{"unread":0,"questions":1}`} {
+	for _, want := range []string{`{"unread":1,"questions":1,"cutOff":0}`, `{"unread":0,"questions":1,"cutOff":0}`} {
 		got := <-page.ch
 		for !strings.HasPrefix(got, "event: inbox\n") { // the new file is told too
 			got = <-page.ch
