@@ -122,8 +122,8 @@ func (m *Manager) runBash(ctx context.Context, t *turn, sessionID, sessionPath s
 	return runner.Bash(context.WithValue(ctx, turnKey{}, t), command)
 }
 
-// StopBash stops the session's command. A response that runs beside it goes on.
-// StopBash stops the running command, but with a commandID only that one.
+// StopBash stops the session's command, but with a commandID only that one. A response
+// that runs beside it goes on.
 func (m *Manager) StopBash(sessionID, commandID string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
