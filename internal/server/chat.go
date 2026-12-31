@@ -92,7 +92,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			// Before the answer: the browser sends the next one after it.
-			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+			if send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq); startErr == nil {
+				s.noteRun(sessionID)
+			}
 		}
 	})
 	if isStopped {
@@ -107,7 +109,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	if startErr != nil {
 		send = func(_ context.Context, unsent func(error)) error {
 			unsent(startErr)
-			return startErr
+			return &workers.NotHandedOver{Err: startErr}
 		}
 	}
 	keep := func(err error) {
@@ -121,6 +123,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		err := send(ctx, keep)
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
+			s.noteSendFailed(sessionID, err)
 		}
 	}) {
 		// Release the place in line without asking pi.
@@ -278,6 +281,12 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	s.lastKnownMu.Lock()
+	_, isRunning := s.lastKnown[resolved.Session.ID]
+	s.lastKnownMu.Unlock()
+	if isRunning {
+		s.stopAsked.Store(resolved.Session.ID, r.URL.Query().Get("by") != "session")
+	}
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {
@@ -292,6 +301,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		err = s.chatSender.Abort(r.Context(), resolved.Session.ID)
 	}
 	if err != nil {
+		s.stopAsked.Delete(resolved.Session.ID)
 		if errors.Is(err, workers.ErrCompactionNotCancelled) {
 			// pi before 0.85.0: the compaction keeps running. Say so instead
 			// of showing a session that looks stopped.

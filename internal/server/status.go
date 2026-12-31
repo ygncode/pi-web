@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"pi-web/internal/workers"
 )
@@ -101,6 +102,7 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 		return
 	}
 	if now {
+		s.stopAsked.Delete(sessionID) // it was for something before
 		s.lastKnown[sessionID] = struct{}{}
 	} else {
 		delete(s.lastKnown, sessionID)
@@ -134,9 +136,15 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	if s.disableBackgroundJobs {
 		return
 	}
+	run, isKnown := s.takeRun(sessionID)
+	if !isKnown {
+		run = sessionRun{beganAt: time.Now().UnixMilli(), outside: true} // told by noteSendFailed
+	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.startTask(func(context.Context) {
-			neverStarted := s.scheduleStartError(sessionID) != ""
+			startError := s.scheduleStartError(sessionID)
+			neverStarted := startError != ""
+			s.noteInInbox(sessionID, name, startError, run)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
@@ -149,6 +157,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 				return
 			}
 		}
+		s.noteInInbox(sessionID, "", "", run)
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})

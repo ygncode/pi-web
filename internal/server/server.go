@@ -149,6 +149,11 @@ type Server struct {
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
 	localCLIKey           string
+	// Session id → whether the user asked to stop its run, or another session did. Until
+	// the end is in the inbox or something else begins to run.
+	stopAsked sync.Map
+	runs      map[string]sessionRun // session id → the run that goes on
+	runsMu    sync.Mutex
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.
@@ -382,6 +387,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"app_settings table", appSettingsSchema},
 		{"btw_sessions table", btwSessionsSchema},
 		{"auto_titles table", autoTitlesSchema},
+		{"inbox table", inboxSchema},
 		{"annotations table", annotationsSchema},
 		{"annotations index", annotationsIndex},
 		{"schedules table", schedules.SchedulesTableDDL},
@@ -525,6 +531,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/scratchpad", s.getPostHandler(s.handleGetScratchpad, s.handleSaveScratchpad))
 	mux.HandleFunc("/api/chat/queue", s.auth.Wrap(s.handleChatQueue))
 	mux.HandleFunc("/api/chat/queue/take", s.auth.Wrap(s.handleChatQueueTake))
+	mux.HandleFunc("/api/inbox", s.getPostHandler(s.handleGetInbox, s.handleReadInbox))
 	mux.HandleFunc("/api/annotations", s.auth.Wrap(s.handleAnnotations))
 	mux.HandleFunc("/api/settings", s.getPostHandler(s.handleGetSettings, s.handleSaveSettings))
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))

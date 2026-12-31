@@ -44,6 +44,7 @@ var forwardedPaths = map[string]bool{
 	"/api/git/diff":                 true,
 	"/api/git/info":                 true,
 	"/api/git/rename-branch":        true,
+	"/api/inbox":                    true,
 	"/api/label-session":            true,
 	"/api/machine-info":             true,
 	"/api/mcp-servers":              true,
@@ -225,7 +226,7 @@ func methodForwarded(path, method string) bool {
 		return method == http.MethodGet
 	case "/api/project-files":
 		return method == http.MethodGet || method == http.MethodPut
-	case "/api/project-file-actions":
+	case "/api/project-file-actions", "/api/inbox":
 		return method == http.MethodGet || method == http.MethodPost
 	}
 	switch method {

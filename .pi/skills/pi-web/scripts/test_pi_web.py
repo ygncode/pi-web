@@ -656,6 +656,13 @@ class TestSessionCommands(RoutedClientTestCase):
         self.run_cli("session", "compact", self.SID)
         self.assertEqual(json.loads(self.sent("POST", "/api/compact")[1][2]), {"customInstructions": ""})
 
+    def test_cancel_says_when_a_session_asks_for_it(self):
+        self.run_cli("session", "cancel", self.SID)
+        self.assertIn("by=session", self.sent("POST", "/api/chat/cancel")[0][1])
+        del self.env["PI_SESSION_FILE"]
+        self.run_cli("session", "cancel", self.SID)
+        self.assertNotIn("by=", self.sent("POST", "/api/chat/cancel")[1][1])
+
     def test_send_requires_content(self):
         with self.assertRaises(pi_web.CtlError):
             self.run_cli("session", "send", self.SID)
