@@ -95,6 +95,20 @@ func SetFontProvider(fn func() (string, string, string, string, string, string))
 	}
 }
 
+// chromeColorJS is the color of the top bar for a theme that is not built in, or ''.
+// The same as readChromeBg in web/src/shared/theme.js, which says why it is computed.
+const chromeColorJS = `
+  function chromeColor(){
+    try{
+      var root = document.documentElement;
+      root.style.backgroundColor = 'var(--chrome-bg)';
+      var color = getComputedStyle(root).backgroundColor;
+      var mixed = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/.exec(color);
+      if(mixed) return 'rgb(' + mixed.slice(1).map(function(part){ return Math.round(part * 255); }) + ')';
+      return color === 'rgba(0, 0, 0, 0)' ? '' : color;
+    }catch(e){ return ''; }
+  }`
+
 // wcoBootScript toggles a `wco` class on <html> when the PWA is running with
 // Window Controls Overlay so the app can paint its own header into the OS title
 // bar. It runs in <head> before <body> exists (so the class and background are
@@ -111,7 +125,7 @@ func SetFontProvider(fn func() (string, string, string, string, string, string))
 //   3. Colors the title bar like the start logo, for a theme whose color the server
 //      could not read from its stylesheet.
 const wcoBootScript = `<script>
-(function(){
+(function(){` + chromeColorJS + `
   var chromeBgs = {dark:'#0f0f14',light:'#ddddda',nord:'#292f3a',dracula:'#242631','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
   var bodyBgs   = {dark:'#111116',light:'#f6f5f2',nord:'#2e3440',dracula:'#282a36','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
   // Detect WCO via the display-mode media query — the reliable, synchronous
@@ -142,16 +156,17 @@ const wcoBootScript = `<script>
     // follows in <head> and therefore waits for — resolve the active theme.
     if(!document.documentElement.dataset.theme){ document.documentElement.dataset.theme = t; }
     var map = isWCO() ? chromeBgs : bodyBgs;
-    var color = map[t];
+    var color = map[t], body = bodyBgs[t];
     if(!color){
-      // User-defined custom theme: its background lives in /custom-themes.css
-      // as the --body-bg variable rather than this hardcoded map.
-      try{ color = getComputedStyle(document.documentElement).getPropertyValue('--body-bg').trim(); }catch(e){}
+      // User-defined custom theme: its colors live in its stylesheet as
+      // variables rather than in this hardcoded map.
+      try{ body = getComputedStyle(document.documentElement).getPropertyValue('--body-bg').trim(); }catch(e){}
+      color = (isWCO() && chromeColor()) || body;
     }
     document.documentElement.style.backgroundColor = color || map.dark;
     if(document.body) return;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.content = bodyBgs[t] || color || bodyBgs.dark;
+    if(meta) meta.content = body || bodyBgs.dark;
   }
   function sync(){
     document.documentElement.classList.toggle('wco', isWCO());
@@ -253,7 +268,7 @@ func themeBootScript(defaultTheme string) template.HTML {
 		defaultTheme = "dark"
 	}
 	return template.HTML(fmt.Sprintf(`<script>
-(function(){
+(function(){`+chromeColorJS+`
   var STORAGE_KEY = 'pi-web-theme';
   // Built-ins, then the user's themes: one linked stylesheet each (a <style> in
   // exports). Read on every toggle because themes can be added without a reload.
@@ -297,14 +312,17 @@ func themeBootScript(defaultTheme string) template.HTML {
     else if(t === 'christmas-2026') { chromeBg = '#0f1f1a'; bodyBg = '#0f1f1a'; }
     else if(t === '2027-new-year') { chromeBg = '#0b0e23'; bodyBg = '#0b0e23'; }
     else if(t !== 'dark') {
-      // User-defined custom theme: read its background from the loaded
-      // /custom-themes.css (--body-bg) instead of the hardcoded built-ins.
+      // User-defined custom theme: read its colors from its loaded stylesheet
+      // instead of the hardcoded built-ins.
       try{ var cb = getComputedStyle(document.documentElement).getPropertyValue('--body-bg').trim(); if(cb){ chromeBg = cb; bodyBg = cb; } }catch(e){}
+      if(isWCO) chromeBg = chromeColor() || chromeBg;
     }
     var color = isWCO ? chromeBg : bodyBg;
     document.documentElement.style.backgroundColor = color;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) { meta.content = document.getElementById('start-logo') ? bodyBg : color; }
+    // The app can have started already, and the logo be fading out.
+    var logo = document.getElementById('start-logo');
+    if(meta) { meta.content = logo && !/uncovered|leaving/.test(logo.className) ? bodyBg : color; }
   }
   function toggleTheme(){
     var themes = themeList();
