@@ -341,6 +341,9 @@ func (t thisPiWeb) release(info updater.Info) machines.Release {
 func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
 	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds(), Terminals: t.s.terminalsEndingWithPiWeb()}
 	for _, worker := range t.s.workerSnapshots() {
+		if worker.SurvivesRestart {
+			continue
+		}
 		process.BackgroundJobs += worker.BackgroundJobs
 		if worker.State == workers.WorkerStateRunning {
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)

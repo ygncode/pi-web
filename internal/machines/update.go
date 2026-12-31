@@ -126,6 +126,7 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 			SessionID string `json:"session_id"`
 			State     string `json:"state"`
 			Jobs      int    `json:"background_jobs"`
+			Survives  bool   `json:"survives_restart"`
 		} `json:"workers"`
 		Terminals []string `json:"terminals"`
 	}
@@ -142,6 +143,9 @@ func (r Remote) Process(ctx context.Context) (Process, error) {
 		}
 	}
 	for _, worker := range metrics.Workers {
+		if worker.Survives {
+			continue
+		}
 		process.BackgroundJobs += max(0, worker.Jobs)
 		if worker.State == "running" {
 			if !sessionID.MatchString(worker.SessionID) {

@@ -83,6 +83,8 @@ type workerMetrics struct {
 	Zombie     bool    `json:"zombie"`
 	// BackgroundJobs also tells a hub what an update ends.
 	BackgroundJobs int `json:"background_jobs,omitempty"`
+	// SurvivesRestart: an update does not end what this session does.
+	SurvivesRestart bool `json:"survives_restart,omitempty"`
 }
 
 // cpuMark records the last CPU reading for a PID so %CPU can be computed as a
@@ -177,7 +179,8 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 			IdleForS:  sn.IdleForS,
 			Zombie:    sn.State == workers.WorkerStateIdle && sn.IdleForS > workers.DefaultIdleTTL.Seconds() && sn.BackgroundJobs == 0,
 
-			BackgroundJobs: sn.BackgroundJobs,
+			BackgroundJobs:  sn.BackgroundJobs,
+			SurvivesRestart: sn.SurvivesRestart,
 		}
 		if sn.PID > 0 {
 			if smp, err := sampler.Sample(sn.PID); err == nil {
