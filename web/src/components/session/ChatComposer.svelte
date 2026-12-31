@@ -9,7 +9,8 @@
 </script>
 
 <script>
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
+  import { isAtBottom, scrollToBottom } from '../../session/live/live-scroll.js';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
@@ -54,6 +55,9 @@
   const toolbar = new ChatToolbarState();
   $effect.pre(() => {
     toolbar.isOffline = offline;
+    // The notice must not cover the end of the chat.
+    if (!offline || !isAtBottom()) return;
+    void tick().then(() => scrollToBottom(false));
   });
   // Reactive queue panel state — shared with chat-composer-runtime so its
   // steer/queue glue mutates the same items <QueuePanel> renders. The queued
