@@ -310,7 +310,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
 		Terminal: boolPtr(terminalOn), Terminals: c.machine.WebsiteTerminalOwners(),
-		Update: selfUpdateVersion,
+		Update: selfUpdateVersion, AutoUpdate: autoUpdateVersion,
 	})
 	go line.writeLoop()
 
@@ -866,8 +866,15 @@ func (l *line) startRequest(f frame) error {
 // new gets the next number beside it.
 const selfUpdateVersion = 1
 
+// autoUpdateVersion is the form of /api/auto-update, the switch for updates that this
+// pi-web makes by itself.
+const autoUpdateVersion = 1
+
 // isSelfUpdate: not one of machines.ForwardedPath, because a hub has its own way.
 func isSelfUpdate(path, method string) bool {
+	if path == "/api/auto-update" {
+		return method == http.MethodGet || method == http.MethodPost
+	}
 	return path == "/api/self-update" && (method == http.MethodGet || method == http.MethodPost || method == http.MethodDelete)
 }
 

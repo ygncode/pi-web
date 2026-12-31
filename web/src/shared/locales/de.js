@@ -1675,6 +1675,43 @@ export default {
   'machines.updateLost':
     'Dieses pi-web ist nicht zurückgekehrt. Starte es auf seinem Rechner und lade dann die Seite neu.',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Automatisch aktualisieren',
+  'autoUpdate.titleOn': 'pi-web auf {name} automatisch aktualisieren',
+  'autoUpdate.hint':
+    'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
+  'autoUpdate.onFromHere': 'Hier eingeschaltet am {when}.',
+  'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
+  'autoUpdate.saveFailed': 'Nicht geändert: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Unter Windows nicht verfügbar, weil pi-web dort nicht zur vorherigen Version zurückkehren kann, wenn eine neue Version nicht startet.',
+  'autoUpdate.problem.noService':
+    'Nicht verfügbar, weil pi-web auf diesem Computer von Hand gestartet wurde: Nach einem Update würde es nicht wieder gestartet. Führe /pi-web install in pi aus, um es als Dienst einzurichten.',
+  'autoUpdate.problem.pinned':
+    'Nicht verfügbar, weil die Einstellungen von pi pi-web auf eine Version festlegen. Führe auf diesem Computer einmal /pi-web update in pi aus, um das zu ändern.',
+  'autoUpdate.problem.npmCommand':
+    'Nicht verfügbar, weil pi auf diesem Computer einen anderen Paketmanager als npm verwendet.',
+  'autoUpdate.problem.installedElsewhere':
+    'Nicht verfügbar, weil pi-web auf diesem Computer in einem eigenen Ordner liegt. Aktualisiere es auf dem Weg, auf dem es installiert wurde.',
+  'autoUpdate.problem.devBuild': 'Für einen Entwicklungs-Build nicht verfügbar.',
+  'autoUpdate.problem.other':
+    'Auf diesem Computer nicht verfügbar. Führe /pi-web update in pi aus, um den Grund zu sehen.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web hat sich auf {version} aktualisiert',
+  'autoUpdate.doneWhen': 'Installiert am {when}, während nichts lief.',
+  'autoUpdate.whatIsNew': 'Was ist neu',
+  'autoUpdate.failed': 'pi-web konnte sich nicht auf {version} aktualisieren',
+  'autoUpdate.tooSlow': 'Der Download dauerte länger als 5 Minuten und wurde abgebrochen.',
+  'autoUpdate.blocked':
+    'Ein früheres Update ist nicht abgeschlossen oder hat Dateien hinterlassen, die sich jemand ansehen muss. Starte pi-web neu und aktualisiere es dann von Hand.',
+  'autoUpdate.triedAgain':
+    '{current} läuft weiter. Dieselbe Version wird in höchstens 3 Nächten versucht.',
+  'autoUpdate.notTriedAgain':
+    'Diese Version wird nicht noch einmal automatisch versucht, die nächste schon.',
+  'autoUpdate.ok': 'OK',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.

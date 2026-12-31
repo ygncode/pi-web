@@ -427,6 +427,19 @@ asks the script. The release registry is a local server. The checks of a downloa
 (`internal/app/checked_update.go`) are not part of it: `npmCommand` is set there, which
 leaves them out. Not part of `make check` or CI.
 
+## Automatic update check (real update)
+
+`e2e/auto-update/run.sh` lets the program of this checkout update itself to npm's newest
+release, in a container with a systemd of its own (rootless `podman`): off, too young a
+release, a new version that does not start, and the update. npm, the signature check, the
+service and the watcher are real; only the waits are shorter. Run it when
+`auto_update.go`, `watch.go` or `checked_update.go` change:
+
+```bash
+make build && e2e/auto-update/run.sh v0.0.1-beta.60   # the name it gets: a release before the newest
+e2e/auto-update/run.sh v0.0.1-beta.61 pi-remote              # the same with the other package
+```
+
 ## Terminal handoff check (real pi + tmux)
 
 `e2e/terminal-handoff/run.mjs` is a standalone end-to-end check for

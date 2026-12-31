@@ -1609,6 +1609,42 @@ export default {
   'machines.updateLost':
     'This pi-web did not come back. Start it on its machine, then reload the page.',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Update automatically',
+  'autoUpdate.titleOn': 'Update pi-web on {name} automatically',
+  'autoUpdate.hint':
+    'Between {from} and {until} at night, if this computer is on and nothing has run on it for {minutes} minutes. A new release waits {hours} hours first.',
+  'autoUpdate.onFromHere': 'Switched on here on {when}.',
+  'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
+  'autoUpdate.saveFailed': 'Not changed: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Not available on Windows, because pi-web cannot go back there when a new version does not start.',
+  'autoUpdate.problem.noService':
+    'Not available, because pi-web was started by hand on this computer: nothing would start it again after an update. Run /pi-web install in pi to set it up as a service.',
+  'autoUpdate.problem.pinned':
+    'Not available, because pi’s settings keep pi-web at one version. Run /pi-web update in pi on this computer once to change that.',
+  'autoUpdate.problem.npmCommand':
+    'Not available, because pi uses another package manager than npm on this computer.',
+  'autoUpdate.problem.installedElsewhere':
+    'Not available, because pi-web is in a folder of its own on this computer. Update it the way it was installed.',
+  'autoUpdate.problem.devBuild': 'Not available for a development build.',
+  'autoUpdate.problem.other':
+    'Not available on this computer. Run /pi-web update in pi to see why.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web updated itself to {version}',
+  'autoUpdate.doneWhen': 'Installed on {when}, while nothing was running.',
+  'autoUpdate.whatIsNew': 'What is new',
+  'autoUpdate.failed': 'pi-web could not update itself to {version}',
+  'autoUpdate.tooSlow': 'The download took longer than 5 minutes and was stopped.',
+  'autoUpdate.blocked':
+    'An earlier update is not finished, or left files that somebody has to look at. Restart pi-web, then update it by hand.',
+  'autoUpdate.triedAgain':
+    '{current} keeps running. The same release is tried on 3 nights at most.',
+  'autoUpdate.notTriedAgain': 'This release is not tried again automatically. The next one is.',
+  'autoUpdate.ok': 'OK',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.

@@ -1628,6 +1628,43 @@ export default {
   'machines.updateLost':
     'pi-web នេះមិនបានត្រឡប់មកវិញទេ។ សូមចាប់ផ្ដើមវានៅលើម៉ាស៊ីនរបស់វា រួចផ្ទុកទំព័រឡើងវិញ។',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ',
+  'autoUpdate.titleOn': 'ធ្វើបច្ចុប្បន្នភាព pi-web លើ {name} ដោយស្វ័យប្រវត្តិ',
+  'autoUpdate.hint':
+    'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
+  'autoUpdate.onFromHere': 'បានបើកពីទីនេះនៅ {when}។',
+  'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'មិនអាចប្រើបានលើ Windows ទេ ព្រោះនៅទីនោះ pi-web មិនអាចត្រឡប់ទៅកំណែមុនវិញបានទេ នៅពេលកំណែថ្មីមិនចាប់ផ្តើម។',
+  'autoUpdate.problem.noService':
+    'មិនអាចប្រើបានទេ ព្រោះ pi-web ត្រូវបានចាប់ផ្តើមដោយដៃលើកុំព្យូទ័រនេះ៖ គ្មានអ្វីនឹងចាប់ផ្តើមវាឡើងវិញក្រោយពេលធ្វើបច្ចុប្បន្នភាពទេ។ សូមដំណើរការ /pi-web install ក្នុង pi ដើម្បីរៀបចំវាជាសេវាកម្ម។',
+  'autoUpdate.problem.pinned':
+    'មិនអាចប្រើបានទេ ព្រោះការកំណត់របស់ pi រក្សា pi-web ឱ្យនៅកំណែតែមួយ។ សូមដំណើរការ /pi-web update ក្នុង pi លើកុំព្យូទ័រនេះម្តង ដើម្បីផ្លាស់ប្តូរវា។',
+  'autoUpdate.problem.npmCommand':
+    'មិនអាចប្រើបានទេ ព្រោះ pi ប្រើកម្មវិធីគ្រប់គ្រងកញ្ចប់ផ្សេងក្រៅពី npm លើកុំព្យូទ័រនេះ។',
+  'autoUpdate.problem.installedElsewhere':
+    'មិនអាចប្រើបានទេ ព្រោះ pi-web ស្ថិតក្នុងថតដាច់ដោយឡែករបស់វាលើកុំព្យូទ័រនេះ។ សូមធ្វើបច្ចុប្បន្នភាពវាតាមវិធីដែលវាត្រូវបានដំឡើង។',
+  'autoUpdate.problem.devBuild': 'មិនអាចប្រើបានសម្រាប់កំណែអភិវឌ្ឍន៍ទេ។',
+  'autoUpdate.problem.other':
+    'មិនអាចប្រើបានលើកុំព្យូទ័រនេះទេ។ សូមដំណើរការ /pi-web update ក្នុង pi ដើម្បីមើលមូលហេតុ។',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web បានធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version}',
+  'autoUpdate.doneWhen': 'បានដំឡើងនៅ {when} ខណៈពេលគ្មានអ្វីកំពុងដំណើរការ។',
+  'autoUpdate.whatIsNew': 'មានអ្វីថ្មី',
+  'autoUpdate.failed': 'pi-web មិនអាចធ្វើបច្ចុប្បន្នភាពខ្លួនឯងទៅ {version} បានទេ',
+  'autoUpdate.tooSlow': 'ការទាញយកចំណាយពេលលើសពី 5 នាទី ហើយត្រូវបានបញ្ឈប់។',
+  'autoUpdate.blocked':
+    'ការធ្វើបច្ចុប្បន្នភាពមុនមិនទាន់ចប់ ឬបានបន្សល់ទុកឯកសារដែលត្រូវការឱ្យនរណាម្នាក់ពិនិត្យមើល។ សូមចាប់ផ្តើម pi-web ឡើងវិញ រួចធ្វើបច្ចុប្បន្នភាពវាដោយដៃ។',
+  'autoUpdate.triedAgain':
+    '{current} បន្តដំណើរការ។ កំណែចេញដដែលនេះត្រូវបានសាកល្បងយ៉ាងច្រើនបំផុត 3 យប់។',
+  'autoUpdate.notTriedAgain':
+    'កំណែចេញនេះនឹងមិនត្រូវបានសាកល្បងម្តងទៀតដោយស្វ័យប្រវត្តិទេ។ កំណែបន្ទាប់នឹងត្រូវបានសាកល្បង។',
+  'autoUpdate.ok': 'យល់ព្រម',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.

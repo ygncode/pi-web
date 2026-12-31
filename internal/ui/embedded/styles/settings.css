@@ -928,6 +928,38 @@ form.settings-row.settings-preview-add {
 .terminal-new button {
     justify-self: end;
 }
+.auto-update-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 4px;
+}
+/* One group with the computer above it. */
+.auto-update {
+    align-items: flex-start;
+    padding-top: 0;
+    border-top: 0;
+}
+.auto-update .settings-row-label {
+    max-width: 75ch;
+    overflow-wrap: anywhere;
+}
+.auto-update-last {
+    display: grid;
+    gap: 3px;
+    margin-top: 8px;
+}
+.auto-update input:disabled + .slider {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+@media (max-width: 560px) {
+    /* The switch stays beside what it switches. */
+    .auto-update {
+        flex-direction: row;
+    }
+}
 .workspace-value {
   flex-shrink: 0;
 }

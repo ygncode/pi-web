@@ -77,6 +77,22 @@ The job `npm-remote` stopped. The notes of the GitHub release then begin with "N
 
 pi-web goes first on purpose. Most computers have it, and the other way round a fault in the new job would keep the release from all of them.
 
+## Stop a bad release
+
+Computers with [automatic updates](../architecture/auto-update.md) install a release only when it has been out for 12 hours, is the newest of the tag `beta`, and is not deprecated. **Within these 12 hours you can keep it from all of them.** Do it for **both** packages:
+
+```bash
+for package in @ygncode/pi-web @ygncode/pi-remote; do
+  npm deprecate "$package@BAD" "Broken, use another version"
+  npm dist-tag add "$package@GOOD" beta      # the release before it
+  npm dist-tag add "$package@GOOD" latest
+done
+```
+
+- Deprecating alone stops the automatic updates. The tags also take it away from the Update button and from `pi install`. No pi-web goes back to an older version by itself.
+- After 12 hours, computers have it already. Release a fixed version; it also has to wait 12 hours, and people can install it at once by hand.
+- To take the note back: `npm deprecate "$package@BAD" ""`.
+
 ## Try the scripts without a release
 
 It publishes nothing. In a folder with only the six files of a release:

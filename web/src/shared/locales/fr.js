@@ -1677,6 +1677,43 @@ export default {
   'machines.updateLost':
     'Ce pi-web n’est pas revenu. Démarrez-le sur sa machine, puis rechargez la page.',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Mettre à jour automatiquement',
+  'autoUpdate.titleOn': 'Mettre à jour pi-web automatiquement sur {name}',
+  'autoUpdate.hint':
+    'La nuit entre {from} et {until}, si cet ordinateur est allumé et que rien ne s’y est exécuté depuis {minutes} minutes. Une nouvelle version attend d’abord {hours} heures.',
+  'autoUpdate.onFromHere': 'Activé ici le {when}.',
+  'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
+  'autoUpdate.saveFailed': 'Non modifié : {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Non disponible sous Windows, car pi-web ne peut pas y revenir en arrière lorsqu’une nouvelle version ne démarre pas.',
+  'autoUpdate.problem.noService':
+    'Non disponible, car pi-web a été lancé manuellement sur cet ordinateur : rien ne le relancerait après une mise à jour. Exécutez /pi-web install dans pi pour le configurer comme service.',
+  'autoUpdate.problem.pinned':
+    'Non disponible, car les paramètres de pi maintiennent pi-web à une version fixe. Exécutez une fois /pi-web update dans pi sur cet ordinateur pour changer cela.',
+  'autoUpdate.problem.npmCommand':
+    'Non disponible, car pi utilise un autre gestionnaire de paquets que npm sur cet ordinateur.',
+  'autoUpdate.problem.installedElsewhere':
+    'Non disponible, car pi-web se trouve dans son propre dossier sur cet ordinateur. Mettez-le à jour de la même façon qu’il a été installé.',
+  'autoUpdate.problem.devBuild': 'Non disponible pour une version de développement.',
+  'autoUpdate.problem.other':
+    'Non disponible sur cet ordinateur. Exécutez /pi-web update dans pi pour savoir pourquoi.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web s’est mis à jour vers la version {version}',
+  'autoUpdate.doneWhen': 'Installé le {when}, pendant que rien ne s’exécutait.',
+  'autoUpdate.whatIsNew': 'Nouveautés',
+  'autoUpdate.failed': 'pi-web n’a pas pu se mettre à jour vers la version {version}',
+  'autoUpdate.tooSlow': 'Le téléchargement a duré plus de 5 minutes et a été arrêté.',
+  'autoUpdate.blocked':
+    'Une mise à jour précédente n’est pas terminée ou a laissé des fichiers que quelqu’un doit examiner. Redémarrez pi-web, puis mettez-le à jour manuellement.',
+  'autoUpdate.triedAgain':
+    '{current} continue de fonctionner. La même version est essayée pendant 3 nuits au maximum.',
+  'autoUpdate.notTriedAgain':
+    'Cette version ne sera pas réessayée automatiquement. La prochaine le sera.',
+  'autoUpdate.ok': 'OK',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.

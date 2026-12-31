@@ -1,0 +1,524 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"pi-web/internal/auth"
+	"pi-web/internal/schedules"
+	"pi-web/internal/workers"
+)
+
+// quietNight is on this computer's clock, which is not UTC.
+var quietNight = time.Date(2027, 1, 5, 3, 0, 0, 0, time.FixedZone("here", 8*3600))
+
+// autoUpdateBox is a pi-web at night, on which nothing has run for a day.
+type autoUpdateBox struct {
+	*updateHub
+	mu       sync.Mutex
+	at       time.Time
+	latest   string
+	released time.Time
+	note     string // of npm, see Info.Withdrawn
+	offline  bool
+	running  []string
+	jobs     int
+	problem  string
+	installs []string // the versions that were asked for
+	// install is what the app does after the server agreed.
+	install    func(ctx context.Context) error
+	onInstall  func()
+	restarting bool
+}
+
+func newAutoUpdateBox(t *testing.T) *autoUpdateBox {
+	t.Helper()
+	box := &autoUpdateBox{at: quietNight.Add(-24 * time.Hour), latest: newRelease, released: quietNight.Add(-13 * time.Hour)}
+	box.install = func(ctx context.Context) error {
+		box.set(func() { box.restarting = true })
+		<-ctx.Done()
+		return nil
+	}
+	box.updateHub = newUpdateHub(t, func(d *Deps) {
+		d.Now = func() time.Time { box.mu.Lock(); defer box.mu.Unlock(); return box.at }
+		d.CanRestart = func() (bool, error) { return true, nil }
+		d.CanInstallWatched = func() bool { return true }
+		d.WatchedUpdateProblem = func() string { box.mu.Lock(); defer box.mu.Unlock(); return box.problem }
+		d.ChatSender = autoSender{&fakeSender{}, box}
+		d.InstallWatched = func(ctx context.Context, only string, agreed func(string) error) error {
+			box.mu.Lock()
+			box.installs = append(box.installs, only)
+			offered, hook, install := box.latest, box.onInstall, box.install
+			box.mu.Unlock()
+			if offered != only {
+				return ErrOtherRelease
+			}
+			if hook != nil {
+				hook()
+			}
+			if err := agreed(only); err != nil {
+				return err
+			}
+			return install(ctx)
+		}
+	}, nil)
+	http.DefaultTransport = box // useStubRegistry puts the real one back
+	box.set(func() { box.at = quietNight })
+	return box
+}
+
+type autoSender struct {
+	*fakeSender
+	box *autoUpdateBox
+}
+
+func (s autoSender) Snapshot() []workers.WorkerSnapshot {
+	s.box.mu.Lock()
+	defer s.box.mu.Unlock()
+	out := []workers.WorkerSnapshot{{SessionID: "idle.jsonl", State: workers.WorkerStateIdle, BackgroundJobs: s.box.jobs}}
+	for _, id := range s.box.running {
+		out = append(out, workers.WorkerSnapshot{SessionID: id, State: workers.WorkerStateRunning})
+	}
+	return out
+}
+
+func (b *autoUpdateBox) RoundTrip(r *http.Request) (*http.Response, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.offline {
+		return nil, errors.New("no network")
+	}
+	body := `{"body":"notes"}`
+	if r.URL.Host == "registry.npmjs.org" {
+		body = fmt.Sprintf(`{"dist-tags":{"beta":%q},"time":{%q:%q},"versions":{%q:{"deprecated":%q}}}`,
+			b.latest, b.latest, b.released.UTC().Format("2006-01-02T15:04:05.000Z"), b.latest, b.note)
+	}
+	return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+}
+
+func (b *autoUpdateBox) set(change func()) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	change()
+}
+
+func (b *autoUpdateBox) asked() []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]string{}, b.installs...)
+}
+
+func (b *autoUpdateBox) request(t *testing.T, line bool, method, body string) (int, autoUpdateStatus) {
+	t.Helper()
+	r := httptest.NewRequest(method, "/api/auto-update", strings.NewReader(body))
+	if line {
+		r = r.WithContext(auth.WithRemoteLine(r.Context(), "website:test"))
+	} else {
+		r.Header.Set("Authorization", "Bearer "+hubToken)
+	}
+	w := httptest.NewRecorder()
+	b.mux.ServeHTTP(w, r)
+	var status autoUpdateStatus
+	if err := json.Unmarshal(w.Body.Bytes(), &status); err != nil {
+		t.Fatalf("%s %s: %d %q", method, body, w.Code, w.Body)
+	}
+	return w.Code, status
+}
+
+func (b *autoUpdateBox) switchOn(t *testing.T) {
+	t.Helper()
+	if code, status := b.request(t, false, http.MethodPost, `{"on":true}`); code != http.StatusOK || !status.On {
+		t.Fatalf("switching it on: %d %+v", code, status)
+	}
+}
+
+// look is one look at whether to update, with all that follows from it.
+func (b *autoUpdateBox) look(t *testing.T) {
+	t.Helper()
+	b.autoUpdates.mu.Lock()
+	b.autoUpdates.lookedAt = time.Time{}
+	b.autoUpdates.mu.Unlock()
+	if !b.mayUpdateItselfNow() {
+		return
+	}
+	done := make(chan struct{})
+	b.startTask(func(ctx context.Context) { defer close(done); b.tryAutoUpdate(ctx) })
+	eventually(t, "the look", func() bool {
+		select {
+		case <-done:
+			return true
+		default:
+			return b.isRestarting()
+		}
+	})
+}
+
+func (b *autoUpdateBox) isRestarting() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.restarting
+}
+
+func TestAutoUpdateIsOffUntilSomebodySwitchesItOn(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.From != "02:00" || status.Until != "05:00" || status.ReleaseHours != 12 || status.IdleMinutes != 30 {
+		t.Errorf("%+v", status)
+	}
+	box.look(t)
+	if got := box.asked(); len(got) != 0 {
+		t.Fatalf("installed %v", got)
+	}
+	box.switchOn(t)
+	box.look(t)
+	eventually(t, "the restart", box.isRestarting)
+	if got := box.asked(); len(got) != 1 || got[0] != newRelease {
+		t.Errorf("asked for %v", got)
+	}
+}
+
+func TestAutoUpdateFileThatIsDamagedMeansOff(t *testing.T) {
+	for _, content := range []string{"", "{", `{"on":"true"}`, `[]`} {
+		box := newAutoUpdateBox(t)
+		if err := os.WriteFile(box.autoUpdates.path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		box.look(t)
+		if got := box.asked(); len(got) != 0 {
+			t.Errorf("%q: installed %v", content, got)
+		}
+	}
+}
+
+func TestAutoUpdateWaitsForTheRightMoment(t *testing.T) {
+	clock := func(hour, minute int) func(*testing.T, *autoUpdateBox) {
+		return func(_ *testing.T, box *autoUpdateBox) {
+			box.at = time.Date(2027, 1, 5, hour, minute, 0, 0, quietNight.Location())
+			box.released = box.at.Add(-13 * time.Hour)
+		}
+	}
+	for name, tc := range map[string]struct {
+		change func(t *testing.T, box *autoUpdateBox)
+		want   bool
+	}{
+		"at 02:00":                     {clock(2, 0), true},
+		"at 04:44":                     {clock(4, 44), true},
+		"at 01:59":                     {clock(1, 59), false},
+		"at 04:45":                     {clock(4, 45), false},
+		"in the afternoon":             {clock(15, 0), false},
+		"a release of 11 hours":        {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-11*time.Hour - 59*time.Minute) }, false},
+		"a release of 12 hours":        {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(-12 * time.Hour) }, true},
+		"a release from tomorrow":      {func(_ *testing.T, box *autoUpdateBox) { box.released = box.at.Add(24 * time.Hour) }, false},
+		"a release without a time":     {func(_ *testing.T, box *autoUpdateBox) { box.released = time.Time{} }, false},
+		"a withdrawn release":          {func(_ *testing.T, box *autoUpdateBox) { box.note = "broken, do not use" }, false},
+		"the tag back to this version": {func(_ *testing.T, box *autoUpdateBox) { box.latest = oldRelease }, false},
+		"the tag back to an older one": {func(_ *testing.T, box *autoUpdateBox) { box.latest = "0.0.1-beta.1" }, false},
+		"no network":                   {func(_ *testing.T, box *autoUpdateBox) { box.offline = true }, false},
+		"a running session":            {func(_ *testing.T, box *autoUpdateBox) { box.running = []string{"a.jsonl"} }, false},
+		"a background job":             {func(_ *testing.T, box *autoUpdateBox) { box.jobs = 1 }, false},
+		"a pi in a terminal runs": {func(_ *testing.T, box *autoUpdateBox) {
+			box.lastKnown["terminal.jsonl"] = struct{}{}
+		}, false},
+		"a session changed 20 minutes ago": {func(_ *testing.T, box *autoUpdateBox) {
+			box.fileMod["a.jsonl"] = box.at.Add(-20 * time.Minute)
+		}, false},
+		"a session changed 40 minutes ago": {func(_ *testing.T, box *autoUpdateBox) {
+			box.fileMod["a.jsonl"] = box.at.Add(-40 * time.Minute)
+		}, true},
+		"started by hand": {func(_ *testing.T, box *autoUpdateBox) { box.problem = "no_service" }, false},
+		"it did not start here before": {func(t *testing.T, box *autoUpdateBox) {
+			if err := RefuseUpdate(RefusedUpdatesPath(box.agentDir), "v"+newRelease, box.at.Add(-48*time.Hour)); err != nil {
+				t.Error(err)
+			}
+		}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.switchOn(t)
+			box.set(func() { tc.change(t, box) })
+			box.look(t)
+			if got := box.asked(); (len(got) == 1) != tc.want {
+				t.Errorf("installs: %v", got)
+			}
+		})
+	}
+}
+
+func TestAutoUpdateWaitsHalfAnHourAfterTheLastWork(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.switchOn(t)
+	box.set(func() { box.running = []string{"a.jsonl"} })
+	box.look(t)
+	box.set(func() { box.running, box.at = nil, box.at.Add(29*time.Minute) })
+	box.look(t)
+	if got := box.asked(); len(got) != 0 {
+		t.Fatalf("after 29 minutes: %v", got)
+	}
+	box.set(func() { box.at = box.at.Add(time.Minute) })
+	box.look(t)
+	if got := box.asked(); len(got) != 1 {
+		t.Errorf("after 30 minutes: %v", got)
+	}
+}
+
+func TestAutoUpdateLooksEveryTenMinutes(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.switchOn(t)
+	looks := 0
+	for range 60 * 60 / 5 { // an hour of ticks
+		if box.mayUpdateItselfNow() {
+			looks++
+		}
+		box.set(func() { box.at = box.at.Add(5 * time.Second) })
+	}
+	if looks != 6 {
+		t.Errorf("%d looks", looks)
+	}
+}
+
+func TestAutoUpdateLeavesTimeForASchedule(t *testing.T) {
+	for name, tc := range map[string]struct {
+		cron    string
+		enabled bool
+		want    bool
+	}{
+		"in 10 minutes":        {"10 3 * * *", true, false},
+		"in 20 minutes":        {"20 3 * * *", true, true},
+		"one that is off":      {"10 3 * * *", false, true},
+		"one started by hand":  {"", true, true},
+		"10 minutes ago":       {"50 2 * * *", true, true},
+		"every ten minutes":    {"*/10 * * * *", true, false},
+		"in another time zone": {"10 19 * * *", true, true}, // 19:10 in Bangkok
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			zone := "Asia/Singapore"
+			if name == "in another time zone" {
+				zone = "Asia/Bangkok"
+			}
+			if _, err := box.schedules.Create(schedules.Schedule{Name: name, Instructions: "x", ProjectPath: "/tmp", CronExpr: tc.cron, Timezone: zone, Enabled: tc.enabled}); err != nil {
+				t.Fatal(err)
+			}
+			box.switchOn(t)
+			box.look(t)
+			if got := box.asked(); (len(got) == 1) != tc.want {
+				t.Errorf("installs: %v", got)
+			}
+		})
+	}
+}
+
+// The download takes minutes. Whatever changes meanwhile counts.
+func TestAutoUpdateIsStoppedRightBeforeTheRestart(t *testing.T) {
+	for name, meanwhile := range map[string]func(t *testing.T, box *autoUpdateBox){
+		"switched off": func(t *testing.T, box *autoUpdateBox) { box.request(t, false, http.MethodPost, `{"on":false}`) },
+		"a session":    func(_ *testing.T, box *autoUpdateBox) { box.set(func() { box.running = []string{"late.jsonl"} }) },
+		"a session that is over again": func(_ *testing.T, box *autoUpdateBox) {
+			box.fileModMu.Lock()
+			box.fileMod["short.jsonl"] = quietNight.Add(-time.Second)
+			box.fileModMu.Unlock()
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.switchOn(t)
+			box.onInstall = func() { meanwhile(t, box) }
+			box.look(t)
+			if box.isRestarting() || len(box.asked()) != 1 {
+				t.Fatalf("%+v", box.machineUpdate.snapshot())
+			}
+			file := box.autoUpdates.read()
+			if file.Last != nil || file.Tried.Nights != 0 {
+				t.Errorf("it counts as a failure: %+v", file)
+			}
+		})
+	}
+}
+
+func TestAutoUpdateInstallsOnlyTheReleaseItLookedAt(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.switchOn(t)
+	box.set(func() { box.at = quietNight })
+	// npm gets a newer one between the look and the download.
+	box.updateByItself(t.Context(), "0.0.1-beta.98")
+	if got := box.asked(); len(got) != 0 {
+		t.Errorf("it asked for %v", got)
+	}
+	if file := box.autoUpdates.read(); file.Last != nil || file.Tried.Nights != 0 {
+		t.Errorf("%+v", file)
+	}
+}
+
+func TestAutoUpdateTriesAFaultyReleaseOnThreeNights(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.install = func(context.Context) error { return errors.New("npm says /home/me/secret is full") }
+	box.switchOn(t)
+	for day := range 5 {
+		box.set(func() { box.at = quietNight.AddDate(0, 0, day) })
+		box.look(t)
+		box.look(t) // the same night
+	}
+	if got := box.asked(); len(got) != 3 {
+		t.Fatalf("%d installs", len(got))
+	}
+	box.set(func() { box.latest, box.released = "0.0.1-beta.100", box.at.Add(-13*time.Hour) })
+	box.look(t)
+	if got := box.asked(); len(got) != 4 || got[3] != "0.0.1-beta.100" {
+		t.Errorf("the next release: %v", got)
+	}
+}
+
+func (b *autoUpdateBox) notice(t *testing.T) map[string]any {
+	t.Helper()
+	_, answer := callHub(t, b.mux, http.MethodGet, "/api/version", "")
+	notice, _ := answer["autoUpdate"].(map[string]any)
+	return notice
+}
+
+func TestAutoUpdateFailureIsToldOnce(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.install = func(context.Context) error { return errors.New("npm says /home/me/secret is full") }
+	box.switchOn(t)
+	if box.notice(t) != nil {
+		t.Error("a notice before anything happened")
+	}
+	box.look(t)
+	notice := box.notice(t)
+	if notice["result"] != resultInstallFailed || notice["to"] != newRelease || !strings.Contains(notice["error"].(string), "secret") {
+		t.Fatalf("%v", notice)
+	}
+	if _, status := box.request(t, true, http.MethodGet, ""); status.Last == nil || status.Last.Result != resultInstallFailed || status.Last.Error != "" {
+		t.Errorf("the website gets %+v", status.Last)
+	}
+	if box.request(t, false, http.MethodPost, `{"read":"2020-01-01T00:00:00Z"}`); box.notice(t) == nil {
+		t.Error("the notice of another update was closed")
+	}
+	if box.request(t, true, http.MethodPost, `{"read":"`+notice["at"].(string)+`"}`); box.notice(t) != nil {
+		t.Error("it is still shown")
+	}
+	box.set(func() { box.at = quietNight.AddDate(0, 0, 1) })
+	box.look(t)
+	if len(box.asked()) != 2 || box.notice(t) != nil {
+		t.Errorf("after the second night: %d installs, notice %v", len(box.asked()), box.notice(t))
+	}
+}
+
+// The process that begins an update is not the one that tells about it.
+func TestAutoUpdateIsToldAfterTheRestart(t *testing.T) {
+	for name, tc := range map[string]struct {
+		runs    string
+		refused bool
+		want    string
+	}{
+		"the new version runs":  {newRelease, false, resultUpdated},
+		"it did not start":      {oldRelease, true, resultRolledBack},
+		"nothing was restarted": {oldRelease, false, resultOldVersion},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.switchOn(t)
+			box.look(t)
+			eventually(t, "the restart", box.isRestarting)
+			box.Shutdown()
+			if tc.refused {
+				if err := RefuseUpdate(RefusedUpdatesPath(box.agentDir), newRelease, quietNight.Add(time.Minute)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			deps := box.deps
+			deps.Updater = newUpdaterOf(tc.runs)
+			next := &autoUpdateBox{updateHub: startUpdateHub(t, deps)}
+			notice := next.notice(t)
+			if notice["result"] != tc.want || notice["from"] != oldRelease || notice["to"] != newRelease {
+				t.Fatalf("%v", notice)
+			}
+			if _, status := next.request(t, false, http.MethodGet, ""); !status.On {
+				t.Error("the switch is off after the update")
+			}
+			// Another update takes the place of the record, not of the notice.
+			next.machineUpdate.run = nil
+			if next.notice(t) == nil {
+				t.Error("the notice is gone")
+			}
+		})
+	}
+}
+
+func TestAutoUpdateFailureIsOverOnceTheVersionRuns(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	failed := autoUpdateResult{At: quietNight, To: newRelease, Result: resultInstallFailed}
+	if err := box.autoUpdates.change(func(file *autoUpdateFile) { file.Last = &failed }); err != nil {
+		t.Fatal(err)
+	}
+	if box.unreadAutoUpdate(oldRelease) == nil || box.unreadAutoUpdate("v"+newRelease) != nil {
+		t.Error("wrong notice")
+	}
+}
+
+func TestAutoUpdateSaysWhoSwitchedIt(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	code, status := box.request(t, true, http.MethodPost, `{"on":true}`)
+	if code != http.StatusOK || !status.On || status.ChangedBy != changedByWebsite || !status.ChangedAt.Equal(quietNight) {
+		t.Fatalf("%d %+v", code, status)
+	}
+	box.set(func() { box.at = box.at.Add(time.Hour) })
+	if _, status = box.request(t, false, http.MethodPost, `{"on":true}`); status.ChangedBy != changedByWebsite || !status.ChangedAt.Equal(quietNight) {
+		t.Errorf("nothing was changed: %+v", status)
+	}
+	if _, status = box.request(t, false, http.MethodPost, `{"on":false}`); status.On || status.ChangedBy != changedHere {
+		t.Errorf("%+v", status)
+	}
+	info, err := os.Stat(filepath.Join(box.agentDir, "pi-web", "auto-update.json"))
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Errorf("%v %v", info, err)
+	}
+}
+
+func TestAutoUpdateCannotBeSwitchedOnWhereItDoesNothing(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.switchOn(t)
+	for _, problem := range []string{"no_service", "platform", "pinned", "npm_command"} {
+		box.set(func() { box.problem = problem })
+		if _, status := box.request(t, false, http.MethodGet, ""); !status.On || status.Problem != problem {
+			t.Errorf("while it is on: %+v", status)
+		}
+		if code, _ := callHub(t, box.mux, http.MethodPost, "/api/auto-update", `{"on":false}`); code != http.StatusOK {
+			t.Errorf("%s: off answers %d", problem, code)
+		}
+		if code, answer := callHub(t, box.mux, http.MethodPost, "/api/auto-update", `{"on":true}`); code != http.StatusConflict || answer["code"] != problem {
+			t.Errorf("%s: on answers %d %v", problem, code, answer)
+		}
+		box.set(func() { box.problem = "" })
+		box.switchOn(t)
+	}
+}
+
+func TestAutoUpdateTakesNothingElse(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	for _, body := range []string{``, `{}`, `null`, `{"on":null}`, `{"on":"true"}`, `{"on":true,"version":"1"}`, `{"on":true,"read":"2020-01-01T00:00:00Z"}`, `{"on":true}{}`} {
+		if code, _ := callHub(t, box.mux, http.MethodPost, "/api/auto-update", body); code != http.StatusBadRequest {
+			t.Errorf("%s: %d", body, code)
+		}
+	}
+	if code, _ := callHub(t, box.mux, http.MethodPost, "/api/auto-update?on=1", `{"on":true}`); code != http.StatusBadRequest {
+		t.Errorf("with a query: %d", code)
+	}
+	r := httptest.NewRequest(http.MethodPost, "/api/auto-update", strings.NewReader(`{"on":true}`))
+	w := httptest.NewRecorder()
+	if box.mux.ServeHTTP(w, r); w.Code == http.StatusOK {
+		t.Error("without the token")
+	}
+	if box.autoUpdates.read().On {
+		t.Error("it is on")
+	}
+}

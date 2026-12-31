@@ -26,6 +26,10 @@ var ErrUpdatePending = errors.New("the update waits for a restart")
 // to look at. Nothing was changed.
 var ErrUpdateBlocked = errors.New("an earlier update is in the way")
 
+// ErrOtherRelease: npm offers another release by now than the one that may be installed.
+// Nothing was changed.
+var ErrOtherRelease = errors.New("npm has another release now")
+
 // ErrUpdateTooSlow: downloading and checking the update reached downloadLimit.
 var ErrUpdateTooSlow = errors.New("the download took longer than 5 minutes and was stopped. The version from before keeps running. Try again")
 
@@ -50,7 +54,12 @@ func RefuseUpdate(path, version string, at time.Time) error {
 	if err != nil {
 		return err
 	}
-	staged, err := os.CreateTemp(filepath.Dir(path), ".update-refused-*")
+	return writeFileWhole(path, data)
+}
+
+// writeFileWhole never leaves half a file. Only this user can read it.
+func writeFileWhole(path string, data []byte) error {
+	staged, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+"-*")
 	if err != nil {
 		return err
 	}

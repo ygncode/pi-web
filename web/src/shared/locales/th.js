@@ -1601,6 +1601,41 @@ export default {
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'อัปเดตอัตโนมัติ',
+  'autoUpdate.titleOn': 'อัปเดต pi-web บน {name} โดยอัตโนมัติ',
+  'autoUpdate.hint':
+    'ช่วงกลางคืนระหว่าง {from} ถึง {until} หากคอมพิวเตอร์เครื่องนี้เปิดอยู่และไม่มีงานใดทำงานมาแล้ว {minutes} นาที รุ่นใหม่จะรอ {hours} ชั่วโมงก่อนติดตั้ง',
+  'autoUpdate.onFromHere': 'เปิดใช้จากที่นี่เมื่อ {when}',
+  'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.saveFailed': 'ไม่ได้เปลี่ยนแปลง: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'ใช้ไม่ได้บน Windows เพราะ pi-web ย้อนกลับไปเวอร์ชันเดิมบนระบบนี้ไม่ได้เมื่อเวอร์ชันใหม่เริ่มทำงานไม่ได้',
+  'autoUpdate.problem.noService':
+    'ใช้ไม่ได้ เพราะ pi-web บนคอมพิวเตอร์เครื่องนี้ถูกเริ่มด้วยตนเอง จึงไม่มีอะไรเริ่มให้อีกครั้งหลังอัปเดต เรียกใช้ /pi-web install ใน pi เพื่อตั้งค่าเป็นเซอร์วิส',
+  'autoUpdate.problem.pinned':
+    'ใช้ไม่ได้ เพราะการตั้งค่าของ pi ตรึง pi-web ไว้ที่เวอร์ชันเดียว เรียกใช้ /pi-web update ใน pi บนคอมพิวเตอร์เครื่องนี้หนึ่งครั้งเพื่อเปลี่ยน',
+  'autoUpdate.problem.npmCommand':
+    'ใช้ไม่ได้ เพราะ pi บนคอมพิวเตอร์เครื่องนี้ใช้ตัวจัดการแพ็กเกจอื่นที่ไม่ใช่ npm',
+  'autoUpdate.problem.installedElsewhere':
+    'ใช้ไม่ได้ เพราะ pi-web บนคอมพิวเตอร์เครื่องนี้อยู่ในโฟลเดอร์ของตัวเอง ให้อัปเดตด้วยวิธีเดียวกับที่ติดตั้ง',
+  'autoUpdate.problem.devBuild': 'ใช้ไม่ได้กับบิลด์สำหรับการพัฒนา',
+  'autoUpdate.problem.other':
+    'ใช้ไม่ได้บนคอมพิวเตอร์เครื่องนี้ เรียกใช้ /pi-web update ใน pi เพื่อดูสาเหตุ',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web อัปเดตตัวเองเป็น {version} แล้ว',
+  'autoUpdate.doneWhen': 'ติดตั้งเมื่อ {when} ขณะที่ไม่มีงานใดทำงานอยู่',
+  'autoUpdate.whatIsNew': 'มีอะไรใหม่',
+  'autoUpdate.failed': 'pi-web อัปเดตตัวเองเป็น {version} ไม่สำเร็จ',
+  'autoUpdate.tooSlow': 'การดาวน์โหลดใช้เวลานานกว่า 5 นาทีจึงถูกหยุด',
+  'autoUpdate.blocked':
+    'การอัปเดตก่อนหน้ายังไม่เสร็จ หรือทิ้งไฟล์ที่ต้องมีคนตรวจสอบไว้ รีสตาร์ต pi-web แล้วอัปเดตด้วยตนเอง',
+  'autoUpdate.triedAgain': '{current} ยังคงทำงานต่อไป ระบบจะลองติดตั้งรุ่นเดิมไม่เกิน 3 คืน',
+  'autoUpdate.notTriedAgain': 'ระบบจะไม่ลองติดตั้งรุ่นนี้อีกโดยอัตโนมัติ แต่จะลองรุ่นถัดไป',
+  'autoUpdate.ok': 'ตกลง',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.

@@ -54,8 +54,9 @@ type watchPlan struct {
 
 // installWatched installs an update and restarts into it, watched. agreed is asked
 // when the new version is in place, right before the restart; an error from it goes
-// back. It returns nil only when this process is about to end.
-func installWatched(ctx context.Context, agreed func(version string) error) error {
+// back. It returns nil only when this process is about to end. only is as in
+// prepareUpdate.
+func installWatched(ctx context.Context, only string, agreed func(version string) error) error {
 	program, err := programPath()
 	if err != nil {
 		return err
@@ -72,7 +73,7 @@ func installWatched(ctx context.Context, agreed func(version string) error) erro
 	}
 	prepareCtx, cancel := server.WithDownloadLimit(ctx)
 	defer cancel()
-	update, err := prepareUpdate(prepareCtx, program, "")
+	update, err := prepareUpdate(prepareCtx, program, "", only)
 	if err != nil {
 		return err
 	}

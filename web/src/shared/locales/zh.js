@@ -1537,6 +1537,39 @@ export default {
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
 
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': '自动更新',
+  'autoUpdate.titleOn': '自动更新 {name} 上的 pi-web',
+  'autoUpdate.hint':
+    '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
+  'autoUpdate.onFromHere': '已于 {when} 在此处开启。',
+  'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
+  'autoUpdate.saveFailed': '未更改：{error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    '在 Windows 上不可用，因为新版本无法启动时，pi-web 无法在该系统上回退到旧版本。',
+  'autoUpdate.problem.noService':
+    '不可用，因为这台电脑上的 pi-web 是手动启动的：更新后没有程序会重新启动它。请在 pi 中运行 /pi-web install，将其设置为服务。',
+  'autoUpdate.problem.pinned':
+    '不可用，因为 pi 的设置将 pi-web 固定在某个版本。请在这台电脑上的 pi 中运行一次 /pi-web update 来更改此设置。',
+  'autoUpdate.problem.npmCommand': '不可用，因为这台电脑上的 pi 使用的是 npm 以外的包管理器。',
+  'autoUpdate.problem.installedElsewhere':
+    '不可用，因为这台电脑上的 pi-web 位于单独的文件夹中。请按照当初的安装方式进行更新。',
+  'autoUpdate.problem.devBuild': '开发构建版本不支持此功能。',
+  'autoUpdate.problem.other': '在这台电脑上不可用。请在 pi 中运行 /pi-web update 查看原因。',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web 已自动更新到 {version}',
+  'autoUpdate.doneWhen': '已于 {when} 安装，当时没有任何任务在运行。',
+  'autoUpdate.whatIsNew': '新增内容',
+  'autoUpdate.failed': 'pi-web 未能自动更新到 {version}',
+  'autoUpdate.tooSlow': '下载时间超过 5 分钟，已停止。',
+  'autoUpdate.blocked':
+    '之前的更新尚未完成，或留下了需要人工检查的文件。请重启 pi-web，然后手动更新。',
+  'autoUpdate.triedAgain': '{current} 将继续运行。同一版本最多会在 3 个夜晚尝试更新。',
+  'autoUpdate.notTriedAgain': '不会再自动尝试更新到此版本，但会尝试下一个版本。',
+  'autoUpdate.ok': '确定',
+
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
   // always 2 or more; {machine} is a computer's name.
