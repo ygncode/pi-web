@@ -461,6 +461,12 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.replaced':
+    'Một trang pi-web cũ hơn hoặc pi-web-ctl đã ghi đè văn bản trong ghi chú này. Văn bản đó đã được giữ lại.',
+  'scratchpad.replacedFailed': 'Không thể tải văn bản đó. Hãy thử lại.',
+  'scratchpad.showReplaced': 'Hiện văn bản',
+  'scratchpad.conflict':
+    'Ghi chú này đã được thay đổi cùng lúc ở đây và ở nơi khác. Cả hai văn bản đều có trong đó, nằm giữa các dấu phân cách. Hãy giữ lại phần bạn muốn và xóa các dấu phân cách.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

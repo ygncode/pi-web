@@ -467,6 +467,12 @@ export default {
   'sidebar.hidePanel': 'Itago ang panel',
   'sidebar.scratchpadPlaceholder': 'Magsulat ng mga tala sa proyekto, scratchpad, gawain...',
   'sidebar.resizeScratchpad': 'I-resize ang sidebar ng scratchpad',
+  'scratchpad.replaced':
+    'Na-overwrite ng mas lumang pahina ng pi-web o ng pi-web-ctl ang teksto sa mga talang ito. Naitabi ang teksto.',
+  'scratchpad.replacedFailed': 'Hindi ito ma-load. Subukan muli.',
+  'scratchpad.showReplaced': 'Ipakita ang teksto',
+  'scratchpad.conflict':
+    'Sabay na binago ang mga talang ito dito at sa ibang lugar. Nariyan ang parehong teksto, sa pagitan ng mga marka. Panatilihin ang gusto mo at alisin ang mga marka.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

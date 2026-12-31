@@ -454,6 +454,12 @@ export default {
   'sidebar.hidePanel': 'ซ่อนแผง',
   'sidebar.scratchpadPlaceholder': 'เขียนบันทึกระดับโปรเจกต์ สมุดทด งาน...',
   'sidebar.resizeScratchpad': 'ปรับขนาดแถบสมุดทด',
+  'scratchpad.replaced':
+    'หน้า pi-web หรือ pi-web-ctl เวอร์ชันเก่าได้เขียนทับข้อความในบันทึกนี้ ข้อความเดิมถูกเก็บไว้แล้ว',
+  'scratchpad.replacedFailed': 'โหลดข้อความไม่สำเร็จ ลองอีกครั้ง',
+  'scratchpad.showReplaced': 'แสดงข้อความ',
+  'scratchpad.conflict':
+    'บันทึกนี้ถูกแก้ไขทั้งที่นี่และที่อื่นในเวลาเดียวกัน ข้อความทั้งสองฉบับอยู่ในนี้โดยมีเครื่องหมายคั่นไว้ เก็บส่วนที่ต้องการแล้วลบเครื่องหมายออก',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

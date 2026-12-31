@@ -470,6 +470,12 @@ export default {
   'sidebar.hidePanel': 'Masquer le panneau',
   'sidebar.scratchpadPlaceholder': 'Écrivez des notes de projet, un bloc-notes, des tâches...',
   'sidebar.resizeScratchpad': 'Redimensionner la barre du bloc-notes',
+  'scratchpad.replaced':
+    'Une ancienne page pi-web ou pi-web-ctl a écrasé du texte dans ces notes. Le texte a été conservé.',
+  'scratchpad.replacedFailed': 'Impossible de le charger. Réessayez.',
+  'scratchpad.showReplaced': 'Afficher le texte',
+  'scratchpad.conflict':
+    'Ces notes ont été modifiées ici et ailleurs en même temps. Les deux textes sont présents, entre des marques. Gardez ce que vous voulez et supprimez les marques.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read

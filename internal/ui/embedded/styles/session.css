@@ -1160,6 +1160,33 @@
       caret-color: var(--accent);
     }
 
+    .scratchpad-conflict {
+      flex-shrink: 0;
+      margin-bottom: 8px;
+      padding: 0 0 8px;
+      border-bottom: 1px solid var(--dim);
+      color: var(--text-soft);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .scratchpad-conflict[hidden] { display: none; }
+    .scratchpad-replaced { max-height: 50%; overflow-y: auto; }
+    .scratchpad-replaced-time { margin-top: 8px; color: var(--muted); }
+    .scratchpad-replaced-text {
+      max-height: 160px;
+      margin: 4px 0 0;
+      padding: 8px;
+      overflow-y: auto;
+      border: 1px solid var(--dim);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+    .scratchpad-replaced-actions { display: flex; gap: 8px; margin-top: 8px; }
     .scratchpad-textarea::placeholder {
       color: var(--muted);
     }

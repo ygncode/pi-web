@@ -515,10 +515,11 @@ describe('scratchpad', () => {
     unmount();
     open({ scratchpad: '' });
     await settle();
-    expect(sent('/api/scratchpad', 'GET')).toEqual([]);
+    // Only the first page's own look before it saves.
+    expect(sent('/api/scratchpad', 'GET')).toHaveLength(1);
     release({ content: 'last words' });
     await settle();
-    expect(sent('/api/scratchpad', 'GET')).toHaveLength(1);
+    expect(sent('/api/scratchpad', 'GET')).toHaveLength(2);
   });
 
   // Svelte props are live: during a keyed teardown they already hold the next

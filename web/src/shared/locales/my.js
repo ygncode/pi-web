@@ -469,6 +469,12 @@ export default {
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
   'sidebar.scratchpadPlaceholder': 'ပရောဂျက်အဆင့် မှတ်စုများ၊ မှတ်စုစာရွက်၊ လုပ်စရာများ ရေး...',
   'sidebar.resizeScratchpad': 'မှတ်စုစာရွက် ဘေးဘားတန်း အရွယ်ပြောင်း',
+  'scratchpad.replaced':
+    'pi-web စာမျက်နှာအဟောင်း သို့မဟုတ် pi-web-ctl က ဤမှတ်စုများရှိ စာသားကို ထပ်ရေးခဲ့သည်။ မူလစာသားကို သိမ်းထားသည်။',
+  'scratchpad.replacedFailed': 'စာသားကို ဖွင့်၍မရပါ။ ထပ်စမ်းကြည့်ပါ။',
+  'scratchpad.showReplaced': 'စာသားကို ပြရန်',
+  'scratchpad.conflict':
+    'ဤမှတ်စုများကို ဤနေရာတွင်ရော အခြားနေရာတွင်ပါ တစ်ချိန်တည်း ပြောင်းလဲခဲ့သည်။ စာသားနှစ်ခုစလုံးကို အမှတ်အသားများကြားတွင် ထည့်ထားသည်။ လိုချင်သည့်စာသားကို ချန်ထားပြီး အမှတ်အသားများကို ဖယ်ရှားပါ။',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
