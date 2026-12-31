@@ -1629,7 +1629,48 @@ export default {
   'machines.updateResult.interrupted':
     'ການອັບເດດຖືກຂັດຈັງຫວະ ເພາະ pi-web ນີ້ຢຸດເຮັດວຽກ. ກວດຫາອັບເດດເພື່ອເບິ່ງລຸ້ນທີ່ຢູ່ທີ່ນັ້ນ.',
   'machines.updateResult.not_started': 'ບໍ່ໄດ້ອັບເດດ ເພາະເຄື່ອງກ່ອນໜ້ານີ້ລົ້ມເຫຼວ.',
+  'machines.updateResult.other_release':
+    'ບໍ່ໄດ້ອັບເດດ: npm ໃນເຄື່ອງນັ້ນສະເໜີລຸ້ນອື່ນທີ່ບໍ່ກົງກັບທີ່ຄາດໄວ້.',
   'machines.updateLost': 'pi-web ນີ້ບໍ່ກັບຄືນມາ. ໃຫ້ເລີ່ມມັນໃນເຄື່ອງຂອງມັນ ແລ້ວໂຫຼດໜ້ານີ້ຄືນໃໝ່.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'ອັບເດດອັດຕະໂນມັດ',
+  'autoUpdate.titleOn': 'ອັບເດດ pi-web ໃນ {name} ອັດຕະໂນມັດ',
+  'autoUpdate.hint':
+    'ລະຫວ່າງ {from} ຫາ {until} ໃນຕອນກາງຄືນ, ຖ້າຄອມພິວເຕີນີ້ເປີດຢູ່ ແລະ ບໍ່ມີຫຍັງເຮັດວຽກຢູ່ໃນເຄື່ອງເປັນເວລາ {minutes} ນາທີ. ລຸ້ນໃໝ່ຈະລໍຖ້າ {hours} ຊົ່ວໂມງກ່ອນ.',
+  'autoUpdate.onFromHere': 'ເປີດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.onFromWebsite': 'ເປີດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.offFromHere': 'ປິດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.offFromWebsite': 'ປິດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.saveFailed': 'ບໍ່ໄດ້ປ່ຽນ: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'ໃຊ້ບໍ່ໄດ້ໃນ Windows ເພາະ pi-web ບໍ່ສາມາດກັບໄປໃຊ້ລຸ້ນເກົ່າໄດ້ເມື່ອລຸ້ນໃໝ່ບໍ່ເລີ່ມເຮັດວຽກ.',
+  'autoUpdate.problem.noService':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi-web ຖືກເປີດດ້ວຍມືໃນຄອມພິວເຕີນີ້: ຈະບໍ່ມີຫຍັງເປີດມັນຄືນຫຼັງການອັບເດດ. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web install ໃນ pi ເພື່ອຕັ້ງຄ່າໃຫ້ເປັນບໍລິການ.',
+  'autoUpdate.problem.pinned':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະການຕັ້ງຄ່າຂອງ pi ກຳນົດໃຫ້ pi-web ຢູ່ລຸ້ນດຽວ. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web update ໃນ pi ໃນຄອມພິວເຕີນີ້ໜຶ່ງຄັ້ງເພື່ອປ່ຽນ.',
+  'autoUpdate.problem.npmCommand':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi ໃຊ້ຕົວຈັດການແພັກເກດອື່ນທີ່ບໍ່ແມ່ນ npm ໃນຄອມພິວເຕີນີ້.',
+  'autoUpdate.problem.installedElsewhere':
+    'ໃຊ້ບໍ່ໄດ້ ເພາະ pi-web ຢູ່ໃນໂຟນເດີແຍກຂອງມັນເອງໃນຄອມພິວເຕີນີ້. ໃຫ້ອັບເດດດ້ວຍວິທີດຽວກັບທີ່ຕິດຕັ້ງ.',
+  'autoUpdate.problem.devBuild': 'ໃຊ້ບໍ່ໄດ້ກັບລຸ້ນສຳລັບການພັດທະນາ.',
+  'autoUpdate.problem.other':
+    'ໃຊ້ບໍ່ໄດ້ໃນຄອມພິວເຕີນີ້. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web update ໃນ pi ເພື່ອເບິ່ງສາເຫດ.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web ອັບເດດຕົວເອງເປັນ {version} ແລ້ວ',
+  'autoUpdate.doneWhen': 'ຕິດຕັ້ງເມື່ອ {when} ໃນຂະນະທີ່ບໍ່ມີຫຍັງເຮັດວຽກຢູ່.',
+  'autoUpdate.whatIsNew': 'ມີຫຍັງໃໝ່',
+  'autoUpdate.failed': 'pi-web ບໍ່ສາມາດອັບເດດຕົວເອງເປັນ {version} ໄດ້',
+  'autoUpdate.tooSlow': 'ການດາວໂຫຼດໃຊ້ເວລາເກີນ 5 ນາທີ ແລະ ຖືກຢຸດແລ້ວ.',
+  'autoUpdate.blocked':
+    'ການອັບເດດກ່ອນໜ້ານີ້ຍັງບໍ່ສຳເລັດ ຫຼື ປະໄຟລ໌ໄວ້ທີ່ຕ້ອງມີຄົນກວດເບິ່ງ. ໃຫ້ຣີສະຕາດ pi-web ແລ້ວອັບເດດດ້ວຍມື.',
+  'autoUpdate.neverQuiet': 'ໃນ 3 ຄືນ, ມີບາງຢ່າງເລີ່ມເຮັດວຽກໃນຄອມພິວເຕີກ່ອນທີ່ການອັບເດດຈະພ້ອມ.',
+  'autoUpdate.otherRelease': 'npm ໃນຄອມພິວເຕີນີ້ສະເໜີລຸ້ນອື່ນ, ຕົວຢ່າງ ຍ້ອນການຕັ້ງຄ່າໃນ .npmrc.',
+  'autoUpdate.triedAgain': '{current} ຍັງເຮັດວຽກຕໍ່ໄປ. ລຸ້ນດຽວກັນຈະຖືກລອງບໍ່ເກີນ 3 ຄືນ.',
+  'autoUpdate.notTriedAgain': 'ລຸ້ນນີ້ຈະບໍ່ຖືກລອງອັດຕະໂນມັດອີກ. ລຸ້ນຕໍ່ໄປຈະຖືກລອງ.',
+  'autoUpdate.ok': 'ຕົກລົງ',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

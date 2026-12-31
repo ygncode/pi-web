@@ -64,8 +64,9 @@ type Deps struct {
 	RunInstall func(ctx context.Context) error
 	// InstallWatched installs an update of this pi-web and restarts into it. The old
 	// version comes back when the new one does not answer. agreed is asked right
-	// before the restart. It returns nil only when this process is about to end.
-	InstallWatched func(ctx context.Context, agreed func(version string) error) error
+	// before the restart. It returns nil only when this process is about to end. With
+	// only it installs this version, or ErrOtherRelease.
+	InstallWatched func(ctx context.Context, only string, agreed func(version string) error) error
 	// CanInstallWatched is false where that does not work.
 	CanInstallWatched func() bool
 	// WatchedUpdateProblem is why the website can start no update here, or empty.
@@ -134,7 +135,7 @@ type Server struct {
 	piReady               atomic.Bool // last answer of hasUsableModel
 	updater               *updater.Checker
 	runInstall            func(ctx context.Context) error
-	installWatched        func(ctx context.Context, agreed func(version string) error) error
+	installWatched        func(ctx context.Context, only string, agreed func(version string) error) error
 	canInstallWatched     func() bool
 	watchedUpdateProblem  func() string
 	runRestart            func() error
@@ -142,6 +143,7 @@ type Server struct {
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
 	websiteUpdates        websiteUpdates
+	autoUpdates           autoUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
@@ -247,6 +249,7 @@ func New(deps Deps) (*Server, error) {
 		canInstallWatched:     deps.CanInstallWatched,
 		watchedUpdateProblem:  deps.WatchedUpdateProblem,
 		websiteUpdates:        websiteUpdates{poll: 2 * time.Second, settle: 10 * time.Second},
+		autoUpdates:           autoUpdates{path: filepath.Join(agentdir.WebDir(agentDir), "auto-update.json"), busyAt: now()},
 		runRestart:            deps.RunRestart,
 		canRestart:            deps.CanRestart,
 		machineUpdate:         machineUpdateState{returnLimit: defaultMachineReturnLimit, returnPoll: defaultMachineReturnPoll},
@@ -316,7 +319,11 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
-	s.wg.Add(2)
+	s.wg.Add(3)
+	go func() {
+		defer s.wg.Done()
+		s.followAutoUpdates(s.stopCh)
+	}()
 	go func() {
 		defer s.wg.Done()
 		others, err := s.chatQueue.OtherOwners()
@@ -553,6 +560,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 		mux.HandleFunc("/api/update", s.auth.Wrap(s.handleUpdate))
 		mux.HandleFunc("/api/restart", s.auth.Wrap(s.handleRestart))
 		mux.HandleFunc("/api/self-update", s.auth.Wrap(s.handleSelfUpdate))
+		mux.HandleFunc("/api/auto-update", s.getPostHandler(s.handleGetAutoUpdate, s.handleChangeAutoUpdate))
 	}
 	if s.headless {
 		s.registerHeadless(mux)

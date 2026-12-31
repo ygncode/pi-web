@@ -518,6 +518,25 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 	})
 }
 
+func TestPiWebCtlSwitchesAutomaticUpdates(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	srv := httptest.NewServer(box.mux)
+	defer srv.Close()
+	ctl := newPiWebCtl(t, box.agentDir, srv.URL, hubToken, t.TempDir(), "")
+	for _, tc := range []struct {
+		args []string
+		on   bool
+	}{{nil, false}, {[]string{"on"}, true}, {nil, true}, {[]string{"off"}, false}} {
+		if got := ctl.json(append([]string{"server", "auto-update"}, tc.args...)...); got["on"] != tc.on || got["from"] != "02:00" {
+			t.Errorf("%v: %v", tc.args, got)
+		}
+	}
+	box.set(func() { box.problem = "no_service" })
+	if out, err := ctl.run("server", "auto-update", "on"); err == nil || !strings.Contains(out, "no_service") {
+		t.Errorf("err %v, out %s", err, out)
+	}
+}
+
 // TestPiWebCtlUpdatesMachines runs the CLI against a real hub, so a change to
 // the update endpoints' shape fails here.
 func TestPiWebCtlUpdatesMachines(t *testing.T) {

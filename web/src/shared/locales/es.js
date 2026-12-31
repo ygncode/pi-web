@@ -1672,7 +1672,52 @@ export default {
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
+  'machines.updateResult.other_release':
+    'No actualizada: npm en esa máquina ofrece una versión distinta de la esperada.',
   'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Actualizar automáticamente',
+  'autoUpdate.titleOn': 'Actualizar pi-web en {name} automáticamente',
+  'autoUpdate.hint':
+    'Entre las {from} y las {until} de la noche, si este equipo está encendido y no se ha ejecutado nada en él durante {minutes} minutos. Una versión nueva espera antes {hours} horas.',
+  'autoUpdate.onFromHere': 'Activado en este equipo el {when}.',
+  'autoUpdate.onFromWebsite': 'Activado desde el sitio web el {when}.',
+  'autoUpdate.offFromHere': 'Desactivado en este equipo el {when}.',
+  'autoUpdate.offFromWebsite': 'Desactivado desde el sitio web el {when}.',
+  'autoUpdate.saveFailed': 'No se ha cambiado: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'No disponible en Windows, porque allí pi-web no puede volver a la versión anterior cuando una nueva no arranca.',
+  'autoUpdate.problem.noService':
+    'No disponible, porque pi-web se inició a mano en este equipo: nada volvería a iniciarlo después de una actualización. Ejecuta /pi-web install en pi para configurarlo como servicio.',
+  'autoUpdate.problem.pinned':
+    'No disponible, porque la configuración de pi mantiene pi-web en una versión fija. Ejecuta /pi-web update en pi una vez en este equipo para cambiarlo.',
+  'autoUpdate.problem.npmCommand':
+    'No disponible, porque pi usa un gestor de paquetes distinto de npm en este equipo.',
+  'autoUpdate.problem.installedElsewhere':
+    'No disponible, porque pi-web está en una carpeta propia en este equipo. Actualízalo de la misma forma en que se instaló.',
+  'autoUpdate.problem.devBuild': 'No disponible para una compilación de desarrollo.',
+  'autoUpdate.problem.other':
+    'No disponible en este equipo. Ejecuta /pi-web update en pi para ver el motivo.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web se ha actualizado a {version}',
+  'autoUpdate.doneWhen': 'Instalada el {when}, mientras no se ejecutaba nada.',
+  'autoUpdate.whatIsNew': 'Novedades',
+  'autoUpdate.failed': 'pi-web no ha podido actualizarse a {version}',
+  'autoUpdate.tooSlow': 'La descarga tardó más de 5 minutos y se detuvo.',
+  'autoUpdate.blocked':
+    'Una actualización anterior no ha terminado o ha dejado archivos que alguien tiene que revisar. Reinicia pi-web y luego actualízalo a mano.',
+  'autoUpdate.neverQuiet':
+    'Durante 3 noches, algo empezó a ejecutarse en el equipo antes de que la actualización estuviera lista.',
+  'autoUpdate.otherRelease':
+    'npm ofrece otra versión en este equipo, por ejemplo, debido a un ajuste en .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} sigue en ejecución. La misma versión se intenta instalar 3 noches como máximo.',
+  'autoUpdate.notTriedAgain':
+    'Esta versión no se volverá a intentar instalar automáticamente. La siguiente sí.',
+  'autoUpdate.ok': 'Aceptar',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,

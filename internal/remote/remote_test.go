@@ -151,7 +151,7 @@ func (w *website) acceptHello() (*lineEnd, frame) {
 			}
 		}()
 		hello := end.read()
-		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 {
+		if hello.T != "hello" || hello.V != ProtocolVersion || hello.Update != 1 || hello.AutoUpdate != 1 {
 			w.t.Fatalf("first message %+v", hello)
 		}
 		return end, hello
@@ -620,6 +620,34 @@ func TestTheWebsiteMayAskForAnUpdateOfThisPiWeb(t *testing.T) {
 	}
 	if got := strings.Join(asked, " "); got != "GET POST DELETE" {
 		t.Errorf("asked %s", got)
+	}
+}
+
+func TestTheWebsiteReachesTheSwitchForAutomaticUpdates(t *testing.T) {
+	end := connect(t, newFakeMachine(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !auth.FromRemoteLine(r.Context()) || r.URL.Path != "/api/auto-update" {
+			t.Errorf("%s without the mark of the line", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	})))
+	for i, method := range []string{"GET", "POST"} {
+		end.send(frame{T: "req", ID: uint32(i + 1), Method: method, Path: "/api/auto-update"})
+		if f := end.read(); f.T != "res" || f.Status != http.StatusOK {
+			t.Fatalf("%s: %+v", method, f)
+		}
+		for end.read().T != "end" {
+		}
+	}
+	for i, path := range []string{"/api/auto-update/", "/api/auto-update/x"} {
+		end.send(frame{T: "req", ID: uint32(i + 5), Method: "POST", Path: path})
+		if f := end.read(); f.T != "fail" {
+			t.Errorf("%s: %+v", path, f)
+		}
+	}
+	end.send(frame{T: "req", ID: 9, Method: "DELETE", Path: "/api/auto-update"})
+	if f := end.read(); f.T != "fail" {
+		t.Errorf("DELETE: %+v", f)
 	}
 }
 

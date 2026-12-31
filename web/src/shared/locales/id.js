@@ -1667,8 +1667,53 @@ export default {
   'machines.updateResult.interrupted':
     'Pembaruan terputus karena pi-web ini berhenti. Periksa pembaruan untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak diperbarui, karena mesin sebelumnya gagal.',
+  'machines.updateResult.other_release':
+    'Tidak diperbarui: npm di mesin tersebut menawarkan rilis yang berbeda dari yang diharapkan.',
   'machines.updateLost':
     'pi-web ini tidak aktif kembali. Jalankan di mesinnya, lalu muat ulang halaman.',
+
+  // ── Updates that pi-web makes by itself at night ──
+  // The switch of one computer. {from} and {until} are times such as 02:00.
+  'autoUpdate.title': 'Perbarui otomatis',
+  'autoUpdate.titleOn': 'Perbarui pi-web di {name} secara otomatis',
+  'autoUpdate.hint':
+    'Antara pukul {from} dan {until} malam hari, jika komputer ini menyala dan tidak ada yang berjalan di dalamnya selama {minutes} menit. Rilis baru ditunda {hours} jam terlebih dahulu.',
+  'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
+  'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
+  'autoUpdate.offFromHere': 'Dinonaktifkan di komputer ini pada {when}.',
+  'autoUpdate.offFromWebsite': 'Dinonaktifkan dari situs web pada {when}.',
+  'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // Why a computer cannot do it.
+  'autoUpdate.problem.windows':
+    'Tidak tersedia di Windows, karena di sana pi-web tidak dapat kembali ke versi sebelumnya jika versi baru gagal dijalankan.',
+  'autoUpdate.problem.noService':
+    'Tidak tersedia, karena pi-web dijalankan secara manual di komputer ini: tidak ada yang akan menjalankannya lagi setelah pembaruan. Jalankan /pi-web install di pi untuk menyiapkannya sebagai layanan.',
+  'autoUpdate.problem.pinned':
+    'Tidak tersedia, karena pengaturan pi menahan pi-web pada satu versi. Jalankan /pi-web update di pi pada komputer ini satu kali untuk mengubahnya.',
+  'autoUpdate.problem.npmCommand':
+    'Tidak tersedia, karena pi menggunakan pengelola paket selain npm di komputer ini.',
+  'autoUpdate.problem.installedElsewhere':
+    'Tidak tersedia, karena pi-web berada di foldernya sendiri di komputer ini. Perbarui dengan cara yang sama seperti saat dipasang.',
+  'autoUpdate.problem.devBuild': 'Tidak tersedia untuk build pengembangan.',
+  'autoUpdate.problem.other':
+    'Tidak tersedia di komputer ini. Jalankan /pi-web update di pi untuk melihat alasannya.',
+  // The notice afterwards. {when} is a day and a time.
+  'autoUpdate.done': 'pi-web telah memperbarui dirinya ke {version}',
+  'autoUpdate.doneWhen': 'Dipasang pada {when}, saat tidak ada yang berjalan.',
+  'autoUpdate.whatIsNew': 'Yang baru',
+  'autoUpdate.failed': 'pi-web tidak dapat memperbarui dirinya ke {version}',
+  'autoUpdate.tooSlow': 'Pengunduhan memakan waktu lebih dari 5 menit dan dihentikan.',
+  'autoUpdate.blocked':
+    'Pembaruan sebelumnya belum selesai, atau meninggalkan file yang perlu diperiksa seseorang. Mulai ulang pi-web, lalu perbarui secara manual.',
+  'autoUpdate.neverQuiet':
+    'Pada 3 malam, ada sesuatu yang mulai berjalan di komputer sebelum pembaruan siap.',
+  'autoUpdate.otherRelease':
+    'npm di komputer ini menawarkan rilis lain, misalnya karena pengaturan di .npmrc.',
+  'autoUpdate.triedAgain':
+    '{current} tetap berjalan. Rilis yang sama dicoba paling banyak pada 3 malam.',
+  'autoUpdate.notTriedAgain':
+    'Rilis ini tidak akan dicoba lagi secara otomatis. Rilis berikutnya akan dicoba.',
+  'autoUpdate.ok': 'Oke',
 
   // ── Notifications of the device ──
   // Shown outside pi-web when AI agents finished. {count} is a number of sessions,
