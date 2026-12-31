@@ -170,6 +170,38 @@ describe('setupSidebarResize', () => {
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
+  it('goes back to the default width on a double-click', () => {
+    const jsdom = resizeDom();
+    const doc = jsdom.window.document;
+    const storage = { getItem: () => '500', setItem: vi.fn(), removeItem: vi.fn() };
+    setupSidebarResize({ documentImpl: doc, windowImpl: jsdom.window, storage });
+    expect(doc.documentElement.style.getPropertyValue('--sidebar-width')).toBe('500px');
+
+    doc.getElementById('sidebar-resizer').dispatchEvent(new jsdom.window.MouseEvent('dblclick'));
+    expect(doc.documentElement.style.getPropertyValue('--sidebar-width')).toBe('');
+    expect(storage.removeItem).toHaveBeenCalledWith(SIDEBAR_WIDTH_STORAGE_KEY);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('keeps the dragged width when the window changes, and pins no default', () => {
+    for (const [saved, applied] of [
+      ['500', '500px'],
+      [null, ''],
+    ]) {
+      const jsdom = resizeDom();
+      const storage = { getItem: (key) => (key === SIDEBAR_WIDTH_STORAGE_KEY ? saved : null) };
+      setupSidebarResize({
+        documentImpl: jsdom.window.document,
+        windowImpl: jsdom.window,
+        storage,
+      });
+      jsdom.window.dispatchEvent(new jsdom.window.Event('resize'));
+      expect(jsdom.window.document.documentElement.style.getPropertyValue('--sidebar-width')).toBe(
+        applied,
+      );
+    }
+  });
+
   it('returns a no-op dispose when the sidebar is absent', () => {
     const jsdom = new JSDOM('<body></body>');
     jsdom.window.matchMedia = () => ({ matches: false });

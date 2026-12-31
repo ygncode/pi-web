@@ -106,6 +106,19 @@ test.describe("the machine button", () => {
     }
   });
 
+  test("leaves room for the numbers of a long session list", async ({ page }) => {
+    await openHub(page);
+    await openSidebar(page);
+    await page.getByRole("tab", { name: "Sessions" }).click();
+    const count = page.locator("#sidebar-session-status > span").first();
+    await expect(count).toContainText("1–1 / 1");
+    await count.locator("[aria-hidden]").evaluate((el) => (el.textContent = "981–1000 / 1234"));
+    expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const row = page.locator("#sidebar-session-status");
+    expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(switcher(page)).toBeInViewport({ ratio: 0.99 });
+  });
+
   test("is not in the header, and leaves no gap there", async ({ page }) => {
     await openHub(page);
     await expect(switcher(page)).toHaveCount(1);
@@ -254,7 +267,7 @@ test.describe("the machine button", () => {
       expect(renamed.ok, await renamed.text()).toBe(true);
       await openHub(page);
       const isMobile = await isMobileLayout(page);
-      for (const width of isMobile ? [0] : [240, 400]) {
+      for (const width of isMobile ? [0] : [240, 280, 400]) {
         if (width) {
           await page.evaluate((px) => localStorage.setItem("pi-share:v1:sidebar-width", `${px}`), width);
           await page.reload();
@@ -285,7 +298,7 @@ test.describe("the machine button", () => {
         const nameBox = (await name.boundingBox())!;
         const box = (await numbers.boundingBox())!;
         const isBelow = box.y >= nameBox.y + nameBox.height;
-        expect(isBelow).toBe(width === 240); // a drawer has room beside the name
+        expect(isBelow).toBe(width === 240 || width === 280); // a drawer has room beside the name
         if (isBelow) expect(Math.abs(box.x - nameBox.x)).toBeLessThanOrEqual(1);
         else expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(box.x);
         expect(nameBox.width).toBeGreaterThanOrEqual(120);

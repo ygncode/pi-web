@@ -3,6 +3,8 @@ import { openSidebar } from "../lib/machines";
 import { expect, openFixtureSession, test } from "../lib/test";
 
 const LOCALES = ["en", "de", "es", "fil", "fr", "id", "ja", "km", "lo", "ms", "my", "th", "vi", "zh"];
+/** Their three names need more room than the default width has. */
+const LONG_NAMES = ["fil", "ja", "my"];
 
 // The service worker would answer before page.route() sees the request.
 test.use({ serviceWorkers: "block" });
@@ -46,7 +48,7 @@ test("the sidebar tabs fit at narrow and default widths in every language", asyn
             overlaps: boxes.some(({ left }, i) => i > 0 && left < boxes[i - 1].right - 0.5),
           };
         });
-      }, [240, 360, 380, 400]);
+      }, [240, 280, 360, 380, 400]);
       for (const { width, visibleNameCount, ...state } of states) {
         const scenario = `${locale}, ${width}px, tab ${index}`;
         expect(state, scenario).toEqual({
@@ -55,9 +57,8 @@ test("the sidebar tabs fit at narrow and default widths in every language", asyn
           isOutside: false,
           overlaps: false,
         });
-        if (width === 240 || width === 400) {
-          expect(visibleNameCount, scenario).toBe(width === 400 ? 3 : 1);
-        }
+        const namesFit = width === 400 || (width >= 280 && !LONG_NAMES.includes(locale));
+        expect(visibleNameCount, scenario).toBe(namesFit ? 3 : 1);
       }
     }
     await expect(page.locator(".sidebar-tab").first()).toHaveAccessibleName(/\S/);

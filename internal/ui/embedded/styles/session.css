@@ -583,7 +583,7 @@
 
     :root {
       --line-height: 18px; /* 12px font * 1.5 */
-      --sidebar-width: 400px;
+      --sidebar-width: 280px;
       --sidebar-min-width: 240px;
       --sidebar-max-width: 840px;
       --sidebar-resizer-width: 6px;
@@ -1893,6 +1893,19 @@
         clip-path: inset(50%);
       }
     }
+    /* From the default sidebar width on, all names fit without the icons, but not in
+       Filipino, Japanese and Burmese. */
+    @container (min-width: 260px) and (max-width: 380px) {
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab { flex: 0 1 auto; padding: 0 6px; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab.active { flex-shrink: 0; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > svg { display: none; }
+      #sidebar:not(:lang(fil), :lang(ja), :lang(my)) .sidebar-tab > span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+      }
+    }
     .sidebar-tab:focus-visible,
     .sidebar-session-row:focus-visible {
       outline: 1px solid var(--accent);
@@ -3009,6 +3022,8 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* Only numbers there, which say nothing when cut. */
+    .sidebar-session-status:has(> .session-header-machine) > span:first-child { flex-shrink: 0; }
     .tree-status > .session-header-machine {
       margin-left: auto;
     }
@@ -5156,6 +5171,9 @@
 
 
     @media (max-width: 900px) {
+      /* The drawer covers the page instead of taking room from it. */
+      :root { --sidebar-width: 400px; }
+
       html.pi-session-page, body.pi-session-page {
         height: 100%;
       }
