@@ -9,6 +9,9 @@ A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after anothe
 | `tested` | `scripts/check-tested.mjs`: a green full CI run on `main`, all seven browser setups, for this code | Only the tag exists |
 | `release` | The GitHub release with the programs | The tag exists, and perhaps a release without all files |
 | `npm` | The same script again, now also comparing with the files of the GitHub release, then `npm publish` | The tag and the GitHub release exist, the npm package does not |
+| `npm-remote` | Builds `@ygncode/pi-remote` with `scripts/build-remote-package.mjs` and publishes it | `@ygncode/pi-web` is out, `@ygncode/pi-remote` is not |
+
+**Two npm packages from one commit,** with the same version and checksums. `@ygncode/pi-remote` has only what a computer needs that is used through the website: extension, skill, installers. `NPM_TOKEN` has to be allowed to publish both, and to create the second one the first time. **From its first release on, publish it with every version:** a computer that has it gets its updates only from there.
 
 **Nothing is published without a green full CI run.** The run of the commit's parent counts when the commit changes only the version in `package.json` and `package-lock.json`, as `npm version` does. So let the run of `main` get green first, then make the version commit on top of it. CI then does not run a second time. If the parent has no green run at that moment, or the commit changes more, the version commit gets a full run of its own.
 
@@ -44,15 +47,27 @@ pi-web asks npm for updates, so nobody is offered the new version yet, and `pi i
 2. **A passing problem**, such as the network: choose "Re-run failed jobs" in the same run. It uses the programs that were already built, which GitHub keeps for 90 days. Do not re-run all jobs: that builds the programs again and replaces those of the release.
 3. **The files of the release differ from the built ones:** find out who changed them before anything else. Do not publish.
 4. **A mistake in the repository:** a re-run uses the same commit, so fix it and release the next version. Decide whether the GitHub release without a package stays.
-5. If `npm publish` worked and only `npm dist-tag` failed, a re-run fails because the version exists. Set the tag by hand: `npm dist-tag add @ygncode/pi-web@VERSION latest`.
+5. **If `npm publish` worked and only the tag `latest` failed,** a re-run sets it. `scripts/publish-package.sh` compares what npm has already with what was built, and publishes nothing twice. It stops when the files differ, and it never puts a tag of npm back to an older version.
 
-## Try the script without a release
+## A half release: `@ygncode/pi-web` is out, `@ygncode/pi-remote` is not
+
+The job `npm-remote` stopped. The notes of the GitHub release then begin with "Not on npm yet", which the job `missing` writes, and takes away once a re-run published it.
+
+- **Nobody's update fails.** Each pi-web asks npm about its own package. A computer with pi-remote goes on with its version and is offered nothing. A hub offers its newest version only to machines with the same package. A hub from before pi-remote does offer it there; the update then says "up to date" and changes nothing.
+- **Nobody changes to the other package.**
+- Choose "Re-run failed jobs". It goes on with `npm-remote` alone.
+
+pi-web goes first on purpose. Most computers have it, and the other way round a fault in the new job would keep the release from all of them.
+
+## Try the scripts without a release
 
 It publishes nothing. In a folder with only the six files of a release:
 
 ```bash
 gh release download TAG --dir /tmp/programs
 scripts/write-checksums.sh /tmp/programs TAG
+scripts/build-remote-package.mjs /tmp/pi-remote   # the package @ygncode/pi-remote
+scripts/publish-package.sh /tmp/pi-remote TAG --dry-run
 rm checksums.txt
 ```
 

@@ -703,6 +703,9 @@ export default {
   'composer.draftImagesLost': 'Imej yang tidak dapat disimpan: {count}. Lampirkannya sekali lagi.',
 
   // ── Settings ──
+  'settings.notSaved': 'Ini tidak disimpan. Hanya pelayar ini yang menggunakannya buat masa ini.',
+  'settings.tooManyChanges':
+    'Ini tidak disimpan: terlalu banyak perubahan hari ini. Hanya pelayar ini yang menggunakannya buat masa ini. Cuba lagi esok.',
   'settings.title': 'Tetapan',
   'settings.appearance': 'Penampilan',
   'settings.theme': 'Tema',
@@ -1227,6 +1230,81 @@ export default {
   'account.loadFailed': 'Ini tidak dapat dimuatkan.',
   'account.retry': 'Cuba lagi',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Log masuk dua langkah',
+  'twoStep.off': 'Mati',
+  'twoStep.offHint':
+    'Selepas kod daripada e-mel anda, minta juga kod daripada aplikasi pengesah pada telefon anda. Dengan itu, orang yang boleh membaca e-mel anda tetap tidak dapat log masuk.',
+  'twoStep.lostHint':
+    'Anda juga mendapat sepuluh kod pemulihan. Tanpa aplikasi dan tanpa kod pemulihan, tiada sesiapa dapat membenarkan anda masuk, termasuk melalui e-mel.',
+  'twoStep.setUp': 'Sediakan',
+  'twoStep.on': 'Hidup',
+  'twoStep.onHint':
+    'Log masuk memerlukan kod daripada e-mel anda dan satu kod daripada aplikasi anda.',
+  'twoStep.isOff': 'Log masuk dua langkah dimatikan.',
+  'twoStep.changeApp': 'Guna aplikasi atau telefon lain',
+  'twoStep.turnOff': 'Matikan',
+  'twoStep.offTitle': 'Matikan log masuk dua langkah?',
+  'twoStep.offMessage':
+    'Sesiapa yang boleh membaca e-mel anda akan dapat log masuk dan menggunakan pi pada komputer anda. Kod pemulihan anda tidak akan berfungsi lagi.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Baki kod pemulihan: {count}',
+  'twoStep.codesLeftHint':
+    'Untuk log masuk tanpa telefon anda. Setiap kod berfungsi sekali sahaja.',
+  'twoStep.codesFew': 'Tinggal sedikit sahaja. Dapatkan kod baharu sebelum anda memerlukannya.',
+  'twoStep.newCodes': 'Dapatkan kod baharu',
+  'twoStep.newCodesTitle': 'Dapatkan kod pemulihan baharu?',
+  'twoStep.newCodesMessage': 'Kod yang anda ada sekarang akan terus berhenti berfungsi.',
+  'twoStep.proveTitle': 'Sahkan bahawa ini anda',
+  'twoStep.proveHint':
+    'Ditanya semula kerana anda log masuk lebih daripada 10 minit yang lalu. Jika anda baru sahaja log masuk dengan kod, tunggu kod yang seterusnya.',
+  'twoStep.appOrRecoveryCode': 'Kod daripada aplikasi, atau kod pemulihan',
+  'twoStep.emailCode': 'Kod daripada e-mel',
+  'twoStep.emailCodeHint': 'Gunakannya dalam pelayar ini dalam masa 10 minit.',
+  'twoStep.emailSending': 'Menghantar kod ke e-mel anda…',
+  'twoStep.emailSent': 'Jika kod boleh dihantar, kod itu akan dihantar ke {email}.',
+  'twoStep.resend': 'Hantar kod semula',
+  'twoStep.continue': 'Teruskan',
+  'twoStep.scanTitle': 'Tambah akaun ini pada aplikasi pengesah anda',
+  'twoStep.scanHint':
+    'Imbas ini dengan aplikasi seperti Google Authenticator, 1Password atau Apple Passwords. Jangan tunjukkannya kepada sesiapa.',
+  'twoStep.qrLabel': 'Kod QR untuk aplikasi pengesah',
+  'twoStep.openApp': 'Buka dalam aplikasi pada peranti ini',
+  'twoStep.keyHint': 'Atau taip kunci ini ke dalam aplikasi:',
+  'twoStep.appCode': '6 digit yang dipaparkan oleh aplikasi sekarang',
+  'twoStep.confirmHint':
+    'Ini akan melog keluar semua peranti anda yang lain. Komputer anda kekal bersambung.',
+  'twoStep.turnOn': 'Hidupkan',
+  'twoStep.useThisApp': 'Guna aplikasi ini',
+  'twoStep.codesTitle': 'Simpan kod pemulihan anda sekarang',
+  'twoStep.codesHint':
+    'Setiap kod membolehkan anda log masuk sekali tanpa telefon anda, selepas kod daripada e-mel anda.',
+  'twoStep.codesWarning':
+    'Kod ini dipaparkan sekali ini sahaja. Simpan kod ini berasingan daripada telefon anda, contohnya dicetak atau dalam pengurus kata laluan.',
+  'twoStep.download': 'Muat turun',
+  'twoStep.saved': 'Saya sudah menyimpannya',
+  'twoStep.fileTitle': 'Kod pemulihan {email} untuk Pi Remote Control',
+  'twoStep.lostCodes':
+    'Log masuk dua langkah dihidupkan. Jika anda tiada kod pemulihan daripada kali ini, dapatkan kod baharu sekarang. Simpan entri dalam aplikasi anda: tanpa entri itu dan tanpa kod pemulihan, anda tidak dapat log masuk.',
+  'twoStep.lostNewApp':
+    'Jawapan tidak diterima, jadi akaun anda mungkin sudah menggunakan aplikasi baharu. Simpan entri dalam kedua-dua aplikasi, dan dapatkan kod pemulihan baharu sekarang.',
+  'twoStep.lostNewCodes':
+    'Kod baharu tidak diterima, dan kod lama anda mungkin tidak berfungsi lagi. Dapatkan kod baharu sekarang.',
+  'twoStep.unknown': 'Tidak diketahui sama ada log masuk dua langkah dihidupkan',
+  'twoStep.unknownHint':
+    'Laman web tidak memberikan jawapan. Jangan padamkan entri dalam aplikasi pengesah anda sebelum anda menyemak semula.',
+  'twoStep.wrongCode':
+    'Kod itu tidak betul. Jika masih gagal, tetapkan masa telefon anda kepada automatik.',
+  'twoStep.wrongEmailCode': 'Kod itu tidak betul atau sudah tamat tempoh. Minta kod baharu.',
+  'twoStep.usedCode': 'Kod itu sudah digunakan. Tunggu kod yang seterusnya.',
+  'twoStep.appUnavailable':
+    'Kod aplikasi tidak dapat disemak pada masa ini. Gunakan kod pemulihan.',
+  'twoStep.setupExpired':
+    'Ini mengambil masa terlalu lama, atau terlalu banyak kod yang salah. Mulakan semula.',
+  'twoStep.tooManyChanges': 'Terlalu banyak perubahan hari ini. Cuba lagi esok.',
+  'twoStep.proofLimit':
+    'Terlalu banyak kod salah hari ini. Log keluar dan log masuk semula untuk mengubah tetapan ini.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web ini',
   'thisPiWeb.name': 'Nama',
@@ -1312,8 +1390,19 @@ export default {
     'Ada {count} lagi. Ia akan muncul apabila anda menutup sebahagian daripada yang ini.',
   'service.namesConfirm': 'Saya faham',
   'service.namesFailed': 'Itu tidak disimpan. Cuba lagi.',
-  'service.limitReached':
-    'Akaun ini telah menghabiskan masa sibuknya untuk bulan ini. Jawapan kini dipaparkan apabila selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
+  'service.liveTimeNearTitle': 'Sebahagian besar masa langsung bulan ini telah digunakan',
+  'service.liveTimeNear':
+    '{used} daripada {hours} jam. Selepas itu, jawapan dipaparkan apabila sudah selesai, bukan perkataan demi perkataan. Kiraan jam bermula semula pada {date}.',
+  'service.liveTimeOverTitle': 'Masa langsung bulan ini telah habis digunakan',
+  'service.liveTimeOver':
+    'Jawapan kini dipaparkan apabila sudah selesai, bukan perkataan demi perkataan. Menghantar, membaca dan menghentikan masih berfungsi.',
+  'service.liveTimePausingTitle': 'Mesin anda akan dijeda di sini tidak lama lagi',
+  'service.liveTimePausing':
+    '{used} jam masa langsung telah digunakan. Apabila mencapai {pause} jam, laman web ini tidak dapat menghubungi mesin anda sehingga {date}. pi, sesi, jadual dan pi-web sendiri terus berjalan di sana.',
+  'service.liveTimePausedTitle': 'Mesin anda dijeda di sini sehingga {date}',
+  'service.liveTimePaused':
+    'Mesin anda menggunakan masa langsung yang jauh melebihi {hours} jam sebulan, jadi laman web ini tidak dapat menghubunginya sehingga tarikh itu. pi, sesi, jadual dan pi-web sendiri terus berjalan di sana. Anda masih boleh log masuk, menukar tetapan dan mengalih keluar mesin.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'Mesin ini dibuka dalam terlalu banyak tab atau peranti. Halaman ini telah berhenti dikemas kini; muatkan semula untuk menggunakannya di sini.',
   'service.updatesTitle': 'Laman web ini boleh mengemas kini pi-web pada komputer anda',

@@ -51,7 +51,10 @@
       const pending = pendingGreeting(settings, new Date());
       if (cancelled || !pending) return;
       // Recorded when shown, not when dismissed, so a reload never replays it.
-      writeSetting(GREETING_SEEN_KEY, pending.id, { storage: window.localStorage });
+      writeSetting(GREETING_SEEN_KEY, pending.id, {
+        storage: window.localStorage,
+        quiet: true,
+      });
       greeting = pending;
     });
     return () => {

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/provenance"
 	"pi-web/internal/updater"
 	"pi-web/internal/workers"
 )
@@ -322,7 +324,7 @@ func (t thisPiWeb) CheckUpdate(ctx context.Context) (machines.Release, error) {
 func (t thisPiWeb) release(info updater.Info) machines.Release {
 	return machines.Release{
 		Current: info.Current, Latest: info.Latest, HasUpdate: info.HasUpdate, IsDev: info.IsDev,
-		CanRestart: t.s.restartable(),
+		CanRestart: t.s.restartable(), Package: info.Package,
 	}
 }
 
@@ -410,11 +412,13 @@ func (s *Server) handleMachineVersions(w http.ResponseWriter, r *http.Request) {
 	asked.Wait()
 
 	// Every machine looks for releases on its own schedule. What this pi-web
-	// found also counts for the others, but not the other way round.
+	// found also counts for the others, but not the other way round. Only for the same
+	// npm package: a release can be out for one and not yet for the other.
 	latest := versions[0].Latest
+	ownPackage := cmp.Or(versions[0].Package, provenance.PiWeb)
 	for i := range versions {
 		version := &versions[i]
-		if version.Current != "" && !version.IsDev && updater.Newer(latest, version.Current) {
+		if cmp.Or(version.Package, provenance.PiWeb) == ownPackage && version.Current != "" && !version.IsDev && updater.Newer(latest, version.Current) {
 			version.HasUpdate = true
 			if !updater.Newer(version.Latest, latest) {
 				version.Latest = latest

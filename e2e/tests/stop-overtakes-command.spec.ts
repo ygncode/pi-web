@@ -30,6 +30,13 @@ async function stopAndWait(page: Page) {
   await answered;
 }
 
+/** Until the draft is saved nothing has left the page, and Stop only holds it back. */
+async function sendAndWaitUntilItLeft(page: Page, path: string) {
+  const left = page.waitForRequest((request) => new URL(request.url()).pathname === path);
+  await page.locator("#pi-chat-send").click();
+  await left;
+}
+
 const box = (page: Page) => page.locator("#pi-chat-message");
 const status = (page: Page) => page.locator("#pi-chat-status");
 
@@ -46,7 +53,7 @@ test("a command that arrives after Stop never runs", async ({ page, sessionsDir 
   const letGo = await hold(page, "/api/bash");
   const cwd = await open(page, sessionsDir, uniqueSessionName(testInfo, "overtakes-command"));
   await box(page).fill("!touch stopped");
-  await page.locator("#pi-chat-send").click();
+  await sendAndWaitUntilItLeft(page, "/api/bash");
   await stopAndWait(page);
   // Two rounds of the status poll, which finds the server idle.
   await page.waitForTimeout(3500);
@@ -81,7 +88,7 @@ test("a /compact that arrives after Stop does not compact", async ({ page, sessi
   const letGo = await hold(page, "/api/compact");
   await open(page, sessionsDir, uniqueSessionName(testInfo, "overtakes-compact"));
   await box(page).fill("/compact keep the plan");
-  await page.locator("#pi-chat-send").click();
+  await sendAndWaitUntilItLeft(page, "/api/compact");
   await stopAndWait(page);
   const answered = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/compact");
   letGo();

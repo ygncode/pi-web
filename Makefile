@@ -60,7 +60,7 @@ go-test: go-setup
 	go test ./...
 
 release-test:
-	node --test tests/release/check-tested.test.mjs
+	node --test tests/release/*.test.mjs
 
 install-test:
 	bash tests/install/inplace_test.sh

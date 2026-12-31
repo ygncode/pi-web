@@ -716,6 +716,9 @@ export default {
     "Images qui n'ont pas pu être conservées : {count}. Joignez-les à nouveau.",
 
   // ── Settings ──
+  'settings.notSaved': 'Ceci n’a pas été enregistré. Seul ce navigateur l’utilise pour l’instant.',
+  'settings.tooManyChanges':
+    'Ceci n’a pas été enregistré : trop de modifications aujourd’hui. Seul ce navigateur l’utilise pour l’instant. Réessayez demain.',
   'settings.title': 'Paramètres',
   'settings.appearance': 'Apparence',
   'settings.theme': 'Thème',
@@ -1249,6 +1252,81 @@ export default {
   'account.loadFailed': 'Le chargement a échoué.',
   'account.retry': 'Réessayer',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Connexion en deux étapes',
+  'twoStep.off': 'Désactivée',
+  'twoStep.offHint':
+    'Après le code reçu par e-mail, demander aussi un code d’une application d’authentification sur votre téléphone. Une personne qui peut lire vos e-mails ne peut alors toujours pas se connecter.',
+  'twoStep.lostHint':
+    'Vous recevez aussi dix codes de récupération. Sans l’application et sans code de récupération, personne ne peut vous redonner l’accès, pas même par e-mail.',
+  'twoStep.setUp': 'Configurer',
+  'twoStep.on': 'Activée',
+  'twoStep.onHint':
+    'La connexion nécessite le code reçu par e-mail et un code de votre application.',
+  'twoStep.isOff': 'La connexion en deux étapes est désactivée.',
+  'twoStep.changeApp': 'Utiliser une autre application ou un autre téléphone',
+  'twoStep.turnOff': 'Désactiver',
+  'twoStep.offTitle': 'Désactiver la connexion en deux étapes ?',
+  'twoStep.offMessage':
+    'Toute personne pouvant lire vos e-mails pourra alors se connecter et utiliser pi sur vos ordinateurs. Vos codes de récupération cesseront de fonctionner.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Codes de récupération restants : {count}',
+  'twoStep.codesLeftHint':
+    'Pour vous connecter sans votre téléphone. Chacun ne fonctionne qu’une fois.',
+  'twoStep.codesFew': 'Il en reste peu. Obtenez-en de nouveaux avant d’en avoir besoin.',
+  'twoStep.newCodes': 'Obtenir de nouveaux codes',
+  'twoStep.newCodesTitle': 'Obtenir de nouveaux codes de récupération ?',
+  'twoStep.newCodesMessage': 'Vos codes actuels cesseront immédiatement de fonctionner.',
+  'twoStep.proveTitle': 'Confirmez que c’est bien vous',
+  'twoStep.proveHint':
+    'Cette confirmation est redemandée car vous vous êtes connecté il y a plus de 10 minutes. Si vous venez de vous connecter avec un code, attendez le suivant.',
+  'twoStep.appOrRecoveryCode': 'Code de l’application ou code de récupération',
+  'twoStep.emailCode': 'Code reçu par e-mail',
+  'twoStep.emailCodeHint': 'Utilisez-le dans ce navigateur dans les 10 minutes.',
+  'twoStep.emailSending': 'Envoi d’un code à votre adresse e-mail…',
+  'twoStep.emailSent': 'Si un code peut être envoyé, il le sera à {email}.',
+  'twoStep.resend': 'Renvoyer un code',
+  'twoStep.continue': 'Continuer',
+  'twoStep.scanTitle': 'Ajoutez ce compte à votre application d’authentification',
+  'twoStep.scanHint':
+    'Scannez ceci avec une application comme Google Authenticator, 1Password ou Apple Mots de passe. Ne le montrez à personne.',
+  'twoStep.qrLabel': 'Code QR pour l’application d’authentification',
+  'twoStep.openApp': 'Ouvrir dans une application sur cet appareil',
+  'twoStep.keyHint': 'Ou saisissez cette clé dans l’application :',
+  'twoStep.appCode': 'Les 6 chiffres affichés actuellement par l’application',
+  'twoStep.confirmHint':
+    'Cela déconnecte tous vos autres appareils. Vos ordinateurs restent connectés.',
+  'twoStep.turnOn': 'Activer',
+  'twoStep.useThisApp': 'Utiliser cette application',
+  'twoStep.codesTitle': 'Enregistrez vos codes de récupération maintenant',
+  'twoStep.codesHint':
+    'Chacun vous permet de vous connecter une fois sans votre téléphone, après le code reçu par e-mail.',
+  'twoStep.codesWarning':
+    'Ils ne sont affichés que cette fois-ci. Conservez-les ailleurs que sur votre téléphone, par exemple imprimés ou dans un gestionnaire de mots de passe.',
+  'twoStep.download': 'Télécharger',
+  'twoStep.saved': 'Je les ai enregistrés',
+  'twoStep.fileTitle': 'Codes de récupération de {email} pour Pi Remote Control',
+  'twoStep.lostCodes':
+    'La connexion en deux étapes est activée. Si vous n’avez pas reçu de codes de récupération cette fois-ci, obtenez-en de nouveaux maintenant. Conservez l’entrée dans votre application : sans elle et sans code de récupération, vous ne pourrez pas vous connecter.',
+  'twoStep.lostNewApp':
+    'La réponse n’est pas arrivée ; votre compte utilise donc peut-être déjà la nouvelle application. Conservez les entrées dans les deux applications et obtenez de nouveaux codes de récupération maintenant.',
+  'twoStep.lostNewCodes':
+    'Les nouveaux codes ne sont pas arrivés, et les anciens ne fonctionnent peut-être plus. Obtenez de nouveaux codes maintenant.',
+  'twoStep.unknown': 'Impossible de savoir si la connexion en deux étapes est activée',
+  'twoStep.unknownHint':
+    'Le site web ne répond pas. Ne supprimez pas l’entrée de votre application d’authentification avant d’avoir vérifié à nouveau.',
+  'twoStep.wrongCode':
+    'Ce code est incorrect. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
+  'twoStep.wrongEmailCode': 'Ce code est incorrect ou a expiré. Demandez-en un nouveau.',
+  'twoStep.usedCode': 'Ce code a déjà été utilisé. Attendez le suivant.',
+  'twoStep.appUnavailable':
+    'Les codes de l’application ne peuvent pas être vérifiés pour le moment. Utilisez un code de récupération.',
+  'twoStep.setupExpired':
+    'L’opération a pris trop de temps ou trop de codes étaient incorrects. Recommencez.',
+  'twoStep.tooManyChanges': 'Trop de modifications aujourd’hui. Réessayez demain.',
+  'twoStep.proofLimit':
+    'Trop de codes incorrects aujourd’hui. Déconnectez-vous puis reconnectez-vous pour modifier ce réglage.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Ce pi-web',
   'thisPiWeb.name': 'Nom',
@@ -1333,8 +1411,19 @@ export default {
     'Il y en a {count} de plus. Elles apparaissent lorsque vous fermez certaines de celles-ci.',
   'service.namesConfirm': "J'ai compris",
   'service.namesFailed': "Cela n'a pas été enregistré. Réessayez.",
-  'service.limitReached':
-    "Ce compte a épuisé son temps d'activité pour ce mois-ci. Les réponses s'affichent désormais une fois terminées, et non mot à mot. L'envoi, la lecture et l'arrêt continuent de fonctionner.",
+  'service.liveTimeNearTitle': 'La majeure partie du temps en direct de ce mois est utilisée',
+  'service.liveTimeNear':
+    '{used} heures sur {hours}. Au-delà, les réponses s’affichent une fois terminées, et non mot à mot. Le compteur d’heures repart à zéro le {date}.',
+  'service.liveTimeOverTitle': 'Le temps en direct de ce mois est épuisé',
+  'service.liveTimeOver':
+    'Les réponses s’affichent désormais une fois terminées, et non mot à mot. L’envoi, la lecture et l’arrêt continuent de fonctionner.',
+  'service.liveTimePausingTitle': 'Vos machines seront bientôt mises en pause ici',
+  'service.liveTimePausing':
+    '{used} heures de temps en direct sont utilisées. À {pause} heures, ce site web ne pourra plus joindre vos machines jusqu’au {date}. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner.',
+  'service.liveTimePausedTitle': 'Vos machines sont en pause ici jusqu’au {date}',
+  'service.liveTimePaused':
+    'Elles ont utilisé bien plus de temps en direct que les {hours} heures par mois ; ce site web ne peut donc pas les joindre d’ici là. pi, les sessions, les planifications et pi-web lui-même continuent d’y fonctionner. Vous pouvez toujours vous connecter, modifier les paramètres et supprimer une machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     "Cette machine est ouverte dans trop d'onglets ou d'appareils. Cette page a cessé de se mettre à jour ; rechargez-la pour l'utiliser ici.",
   'service.updatesTitle': 'Ce site web peut mettre à jour pi-web sur vos ordinateurs',

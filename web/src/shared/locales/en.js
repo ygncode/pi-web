@@ -691,6 +691,9 @@ export default {
   'composer.draftImagesLost': 'Images that could not be kept: {count}. Attach them again.',
 
   // ── Settings ──
+  'settings.notSaved': 'This was not saved. Only this browser uses it for now.',
+  'settings.tooManyChanges':
+    'This was not saved: too many changes today. Only this browser uses it for now. Try again tomorrow.',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
   'settings.theme': 'Theme',
@@ -1173,7 +1176,7 @@ export default {
   'workspace.of': '{used} of {max}',
   'workspace.liveTime': 'Live time this month',
   'workspace.liveTimeHint':
-    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. It starts again on {date}.',
+    'The time this website was busy with your machines. When it is used up, answers show when they are finished, not word by word. The hours start again on {date}.',
   'workspace.hours': '{used} of {max} hours',
   'workspace.record': 'Record',
   'workspace.recordHint':
@@ -1202,6 +1205,75 @@ export default {
   'account.failed': 'That did not work. Try again.',
   'account.loadFailed': 'This could not be loaded.',
   'account.retry': 'Try again',
+
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Two-step sign-in',
+  'twoStep.off': 'Off',
+  'twoStep.offHint':
+    'After the code from your email, also ask for a code from an authenticator app on your phone. Somebody who can read your email then still cannot sign in.',
+  'twoStep.lostHint':
+    'You also get ten recovery codes. Without the app and without a recovery code nobody can let you in, also not by email.',
+  'twoStep.setUp': 'Set up',
+  'twoStep.on': 'On',
+  'twoStep.onHint': 'Signing in needs the code from your email and one from your app.',
+  'twoStep.isOff': 'Two-step sign-in is off.',
+  'twoStep.changeApp': 'Use another app or phone',
+  'twoStep.turnOff': 'Turn off',
+  'twoStep.offTitle': 'Turn off two-step sign-in?',
+  'twoStep.offMessage':
+    'Whoever can read your email can then sign in, and use pi on your computers. Your recovery codes stop working.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Recovery codes left: {count}',
+  'twoStep.codesLeftHint': 'For signing in without your phone. Each works once.',
+  'twoStep.codesFew': 'Few are left. Get new ones before you need them.',
+  'twoStep.newCodes': 'Get new codes',
+  'twoStep.newCodesTitle': 'Get new recovery codes?',
+  'twoStep.newCodesMessage': 'The codes you have now stop working at once.',
+  'twoStep.proveTitle': 'Confirm that it is you',
+  'twoStep.proveHint':
+    'Asked again because you signed in more than 10 minutes ago. If you signed in with a code just now, wait for the next one.',
+  'twoStep.appOrRecoveryCode': 'Code from the app, or a recovery code',
+  'twoStep.emailCode': 'Code from the email',
+  'twoStep.emailCodeHint': 'Use it in this browser within 10 minutes.',
+  'twoStep.emailSending': 'Sending a code to your email…',
+  'twoStep.emailSent': 'If a code can be sent, it will go to {email}.',
+  'twoStep.resend': 'Send code again',
+  'twoStep.continue': 'Continue',
+  'twoStep.scanTitle': 'Add this account to your authenticator app',
+  'twoStep.scanHint':
+    'Scan this with an app such as Google Authenticator, 1Password or Apple Passwords. Do not show it to anybody.',
+  'twoStep.qrLabel': 'QR code for the authenticator app',
+  'twoStep.openApp': 'Open in an app on this device',
+  'twoStep.keyHint': 'Or type this key into the app:',
+  'twoStep.appCode': 'The 6 digits the app shows now',
+  'twoStep.confirmHint': 'This signs out all your other devices. Your computers stay connected.',
+  'twoStep.turnOn': 'Turn on',
+  'twoStep.useThisApp': 'Use this app',
+  'twoStep.codesTitle': 'Save your recovery codes now',
+  'twoStep.codesHint':
+    'Each one signs you in once without your phone, after the code from your email.',
+  'twoStep.codesWarning':
+    'They are shown only this once. Keep them away from your phone, such as printed or in a password manager.',
+  'twoStep.download': 'Download',
+  'twoStep.saved': 'I saved them',
+  'twoStep.fileTitle': 'Recovery codes of {email} for Pi Remote Control',
+  'twoStep.lostCodes':
+    'Two-step sign-in is on. If you have no recovery codes from this time, get new ones now. Keep the entry in your app: without it and without a recovery code you cannot sign in.',
+  'twoStep.lostNewApp':
+    'The answer did not arrive, so your account may use the new app already. Keep the entries in both apps, and get new recovery codes now.',
+  'twoStep.lostNewCodes':
+    'The new codes did not arrive, and your old ones may not work any more. Get new codes now.',
+  'twoStep.unknown': 'It is not known whether two-step sign-in is on',
+  'twoStep.unknownHint':
+    'The website does not answer. Do not delete the entry in your authenticator app before you have looked again.',
+  'twoStep.wrongCode':
+    'That code is not right. If it keeps failing, set the time of your phone to automatic.',
+  'twoStep.wrongEmailCode': 'That code is not right, or it expired. Ask for a new one.',
+  'twoStep.usedCode': 'That code was used already. Wait for the next one.',
+  'twoStep.appUnavailable': 'App codes cannot be checked at the moment. Use a recovery code.',
+  'twoStep.setupExpired': 'This took too long, or too many codes were wrong. Start again.',
+  'twoStep.tooManyChanges': 'Too many changes today. Try again tomorrow.',
+  'twoStep.proofLimit': 'Too many wrong codes today. Sign out and sign in again to change this.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'This pi-web',
@@ -1284,8 +1356,19 @@ export default {
   'service.changesMore': 'There are {count} more. They appear when you close some of these.',
   'service.namesConfirm': 'I understand',
   'service.namesFailed': 'That was not saved. Try again.',
-  'service.limitReached':
-    'This account used its busy time for this month. Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimeNearTitle': 'Most of this month’s live time is used',
+  'service.liveTimeNear':
+    '{used} of {hours} hours. After that, answers show when they are finished, not word by word. The hours start again on {date}.',
+  'service.liveTimeOverTitle': 'This month’s live time is used up',
+  'service.liveTimeOver':
+    'Answers now show when they are finished, not word by word. Sending, reading and stopping keep working.',
+  'service.liveTimePausingTitle': 'Your machines will be paused here soon',
+  'service.liveTimePausing':
+    '{used} hours of live time are used. At {pause} hours, this website cannot reach your machines until {date}. pi, sessions, schedules and pi-web itself go on running there.',
+  'service.liveTimePausedTitle': 'Your machines are paused here until {date}',
+  'service.liveTimePaused':
+    'They used far more live time than the {hours} hours a month, so this website cannot reach them until then. pi, sessions, schedules and pi-web itself go on running there. You can still sign in, change settings and remove a machine.',
+  'service.liveTimeOk': 'OK',
   'service.pagesFull':
     'This machine is open in too many tabs or devices. This page stopped updating; reload it to use it here.',
   'service.updatesTitle': 'This website can update pi-web on your computers',

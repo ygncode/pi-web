@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createLineEventSource, isServiceMode } from './line-events.js';
+import { machinesStore } from './machines-store.svelte.js';
 
 class FakeSocket {
   static all = [];
@@ -380,18 +381,125 @@ describe('the busy-time limit', () => {
     FakeSocket.all = [];
   });
 
-  it('says so in words while it lasts', () => {
-    const { dom, LineEventSource } = setup();
+  it('is known while it lasts, and the list is asked for the numbers', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ self: null, machines: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { LineEventSource } = setup();
     const source = new LineEventSource('/m/abc/events?id=s1');
     const socket = FakeSocket.all[0];
     socket.open();
     socket.receive({ t: 'limit', over: true });
-    socket.receive({ t: 'limit', over: true });
-    const notices = dom.window.document.querySelectorAll('#service-limit-notice');
-    expect(notices).toHaveLength(1);
-    expect(notices[0].textContent).toMatch(/busy time/);
+    await vi.waitFor(() => expect(machinesStore.loaded).toBe(true));
+    expect(machinesStore.isOverLimit).toBe(true);
     socket.receive({ t: 'limit', over: false });
-    expect(dom.window.document.getElementById('service-limit-notice')).toBeNull();
+    expect(machinesStore.isOverLimit).toBe(false);
     source.close();
+    vi.unstubAllGlobals();
+  });
+
+  describe('a pause', () => {
+    const NOW = Date.UTC(2027, 0, 20);
+    const until = Date.UTC(2027, 1, 1);
+    let isPaused, asked;
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW });
+      isPaused = true;
+      asked = 0;
+      machinesStore.liveTime = null;
+      vi.stubGlobal('fetch', async () => {
+        asked++;
+        const paused = isPaused ? { liveTime: { state: 'paused', until } } : {};
+        return Response.json({ self: null, machines: [], ...paused });
+      });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      machinesStore.liveTime = null;
+    });
+    /** A website that refuses while paused: the browser only says 1006. */
+    const refuseNew = async (ms) => {
+      const seen = new Set();
+      for (let at = 0; at < ms; at += 1000) {
+        await vi.advanceTimersByTimeAsync(1000);
+        for (const socket of FakeSocket.all) {
+          if (seen.has(socket)) continue;
+          seen.add(socket);
+          if (isPaused) socket.onclose({ code: 1006 });
+        }
+      }
+    };
+
+    it('a page opened meanwhile stops connecting, and asks once an hour', async () => {
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(10 * 60_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBe(1);
+      const other = new LineEventSource('/m/abc/events?id=s2');
+      await refuseNew(3 * 3600_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBeLessThanOrEqual(5); // and once for the second source
+      source.close();
+      other.close();
+    });
+
+    it('a page that was open does the same, and goes on by itself when it is over', async () => {
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      FakeSocket.all[0].open();
+      FakeSocket.all[0].onclose({ code: 4004 });
+      await refuseNew(20 * 60_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      isPaused = false;
+      await vi.advanceTimersByTimeAsync(3600_000);
+      expect(FakeSocket.all).toHaveLength(2);
+      source.close();
+    });
+
+    it('asks again when the page is shown again', async () => {
+      const { LineEventSource, hide, show } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(60_000);
+      for (const hiddenFor of [10_000, 10 * 60_000]) {
+        const before = FakeSocket.all.length;
+        hide();
+        await vi.advanceTimersByTimeAsync(hiddenFor);
+        isPaused = false;
+        show();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(FakeSocket.all).toHaveLength(before + 1);
+        isPaused = true;
+        FakeSocket.all.at(-1).onclose({ code: 1006 });
+        await refuseNew(10 * 60_000); // it learns of the new pause meanwhile
+      }
+      source.close();
+    });
+
+    it('without an end it asks once an hour too', async () => {
+      vi.stubGlobal('fetch', async () => {
+        asked++;
+        return Response.json({ self: null, machines: [], liveTime: { state: 'paused' } });
+      });
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(2.5 * 3600_000);
+      expect(FakeSocket.all).toHaveLength(1);
+      expect(asked).toBe(3);
+      source.close();
+    });
+
+    it('a website that is only out of reach is tried as before, also when the list never answers', async () => {
+      vi.stubGlobal('fetch', () => {
+        asked++;
+        return new Promise(() => {});
+      });
+      const { LineEventSource } = setup();
+      const source = new LineEventSource('/m/abc/events?id=s1');
+      await refuseNew(10 * 60_000);
+      expect(FakeSocket.all.length).toBeGreaterThan(12);
+      expect(asked).toBeLessThanOrEqual(3);
+      source.close();
+    });
   });
 });

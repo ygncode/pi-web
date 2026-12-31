@@ -240,6 +240,50 @@ describe('two quick changes', () => {
     expect(more).toEqual([]);
   });
 
+  it.each([
+    [429, { code: 'too_many_changes' }, /too many changes today/],
+    [400, { error: 'x' }, /was not saved/],
+  ])(
+    'one that the server refuses with %i is not sent again, and the page says so',
+    async (status, body, text) => {
+      vi.useFakeTimers();
+      const fetchImpl = vi.fn(async () => Response.json(body, { status }));
+      configureSettingsSync({ fetchImpl });
+      writeSetting(theme, 'nord', { storage: fakeStorage() });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      const notice = document.getElementById('settings-not-saved');
+      expect(notice.textContent).toMatch(text);
+      expect(notice.classList.contains('visible')).toBe(true);
+      notice.remove();
+    },
+  );
+
+  it.each([
+    ['its answer is lost and the server does not know repeats', 400, false],
+    ['its repeat is refused for another reason', 429, true],
+  ])('says it was not saved only when that is known: %s', async (_name, status, isSaid) => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn(async () =>
+      Response.json({ error: 'settings is required' }, { status }),
+    );
+    fetchImpl.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    configureSettingsSync({ fetchImpl });
+    writeSetting(theme, 'nord', { storage: fakeStorage() });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(!!document.getElementById('settings-not-saved')).toBe(isSaid);
+    document.getElementById('settings-not-saved')?.remove();
+  });
+
+  it('says nothing about a save that the user did not make', async () => {
+    vi.useFakeTimers();
+    configureSettingsSync({ fetchImpl: async () => Response.json({}, { status: 429 }) });
+    writeSetting(theme, 'nord', { storage: fakeStorage(), quiet: true });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(document.getElementById('settings-not-saved')).toBeNull();
+  });
+
   it('a failed one that was changed again is not sent again', async () => {
     vi.useFakeTimers();
     const fetchImpl = vi.fn(async () => Response.json({}));
