@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shortcutCombo } from './keybindings.js';
 import {
   SERVER_SETTING_KEYS,
   configureSettingsSync,
@@ -392,6 +393,56 @@ describe('hydrateSettings', () => {
     });
   });
 
+  describe('two reads that overlap', () => {
+    const theme = 'pi-web-theme';
+    function twoReads() {
+      const storage = fakeStorage();
+      storage.setItem(theme, 'dark');
+      const replies = [];
+      const fetchImpl = () => new Promise((resolve) => replies.push(resolve));
+      const reads = [
+        hydrateSettings({ fetchImpl, storage }),
+        hydrateSettings({ fetchImpl, storage }),
+      ];
+      const answer = (nth, value) => {
+        replies[nth](Response.json({ settings: { [theme]: value } }));
+        return reads[nth];
+      };
+      return { storage, answer };
+    }
+
+    it.each([
+      ['in order', [0, 1]],
+      ['the other way round', [1, 0]],
+    ])('end with what the later one says, answered %s', async (_name, order) => {
+      const { storage, answer } = twoReads();
+      for (const nth of order) await answer(nth, ['nord', 'dracula'][nth]);
+      expect(storage.getItem(theme)).toBe('dracula');
+    });
+
+    it('keeps what another tab saved, also when an answer once said the same', async () => {
+      const { storage, answer } = twoReads();
+      await answer(0, 'nord');
+      await answer(1, 'nord');
+      storage.setItem(theme, 'dark');
+      let reply;
+      const fetchImpl = () => new Promise((resolve) => (reply = resolve));
+      const read = hydrateSettings({ fetchImpl, storage });
+      storage.setItem(theme, 'nord');
+      reply(Response.json({ settings: { [theme]: 'dark' } }));
+      await read;
+      expect(storage.getItem(theme)).toBe('nord');
+    });
+
+    it('both keep what another tab saved meanwhile', async () => {
+      const { storage, answer } = twoReads();
+      storage.setItem(theme, 'light');
+      await answer(0, 'dark');
+      await answer(1, 'dark');
+      expect(storage.getItem(theme)).toBe('light');
+    });
+  });
+
   it('returns null and leaves storage untouched on failure', async () => {
     const storage = fakeStorage();
     const fetchImpl = vi.fn(() => Promise.resolve({ ok: false }));
@@ -408,6 +459,16 @@ describe('hydrateSettings', () => {
 });
 
 describe('applySettingsFromServer', () => {
+  it('hands changed keyboard shortcuts to the page', () => {
+    const storage = fakeStorage();
+    const shortcuts = (value) =>
+      applySettingsFromServer({ 'pi-web:v1:shortcuts': value }, { storage });
+    shortcuts('{"open-palette":"mod+j"}');
+    expect(shortcutCombo('open-palette')).toBe('mod+j');
+    shortcuts('');
+    expect(shortcutCombo('open-palette')).toBe('mod+k');
+  });
+
   it('writes known keys without posting', () => {
     const storage = fakeStorage();
     const fetchImpl = vi.fn();
