@@ -38,6 +38,7 @@ npm plans to end tokens like our `NPM_TOKEN` on 28 February 2027 ([GitHub change
 | Setting that does not allow one of them | npm refuses that step, and the script does it again with the token |
 | Neither setting nor token | The job fails. "Re-run failed jobs" goes on once the setting is there |
 
+- **Whoever has `id-token: write` in `release.yml` can publish then,** and installed versions accept it. Only `npm` and `npm-remote` have it, and they run no code of our dependencies. `tests/release/permissions.test.mjs` keeps it so.
 - **A new setting expires after 48 hours** unless a release goes out with it. So make it shortly before one.
 - **A package has to exist on npm before it can have a setting.** So the first release of `@ygncode/pi-remote` needs the token.
 - The settings name the file `release.yml`. Renaming it stops publishing, and also all updates, see below.

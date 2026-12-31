@@ -5,9 +5,11 @@ on:
     tags:
       - 'v*'
 
+# For every job without permissions of its own. npm publishes for whoever has "id-token" in
+# this workflow, without a token. So only the two jobs that publish have it, and never one
+# that runs code of our dependencies.
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   test:
@@ -155,6 +157,8 @@ jobs:
     name: Create GitHub Release
     needs: tested
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v8
@@ -187,13 +191,13 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      # The installer in the package checks the program it downloads with these.
-      # From the build, not from the release, which can be changed later.
       # Publishing without a token needs npm 11.21 or later. An exact version, because
       # this job may publish.
       - name: Set up npm
         run: npm install --global npm@11.21.3
 
+      # The installer in the package checks the program it downloads with these.
+      # From the build, not from the release, which can be changed later.
       - name: Download the built programs
         uses: actions/download-artifact@v8
         with:
