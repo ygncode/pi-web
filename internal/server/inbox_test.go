@@ -1,7 +1,9 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -87,7 +89,7 @@ func TestInboxKeepsHowARunEnded(t *testing.T) {
 			s := newTestServer(t)
 			path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
 			addLines(t, path, tt.lines...)
-			s.noteInInbox("s.jsonl", "", "")
+			s.noteInInbox("s.jsonl", "", "", sessionRun{})
 			got := inboxOf(t, s)
 			if tt.want == nil {
 				if len(got) != 0 {
@@ -118,16 +120,93 @@ func TestInboxStoppedBeforePiWroteAnything(t *testing.T) {
 		}
 	}
 	stop() // Nothing runs, so this is not about the next run.
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != inboxNoAnswer {
 		t.Fatalf("entries = %+v, want one without an answer", got)
 	}
 	s.disableBackgroundJobs = true // The end is noted here, not beside.
 	s.lastKnown["s.jsonl"] = struct{}{}
 	stop()
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	if got := inboxOf(t, s); len(got) != 0 {
 		t.Fatalf("entries after Stop = %+v, want none", got)
+	}
+}
+
+func at(line string, when time.Time) string {
+	return strings.Replace(line, `{"type"`, `{"timestamp":"`+when.UTC().Format("2006-01-02T15:04:05.000Z")+`","type"`, 1)
+}
+
+func TestInboxTellsOnlyOfTheRunThatEnded(t *testing.T) {
+	began := time.Now()
+	before, after := began.Add(-time.Minute), began.Add(time.Second)
+	own, outside := sessionRun{beganAt: began.UnixMilli()}, sessionRun{beganAt: began.UnixMilli(), outside: true}
+	for _, tt := range []struct {
+		name  string
+		lines []string
+		run   sessionRun
+		want  string
+	}{
+		{"pi ended before it wrote the message", []string{at(answerLine, before)}, own, inboxNoAnswer},
+		{"pi answered", []string{at(answerLine, before), at(userLine("two"), after), at(strings.Replace(answerLine, "a1", "a2", 1), after)}, own, inboxFinished},
+		{"an extension went on without a message", []string{at(answerLine, before), at(strings.Replace(answerLine, "a1", "a2", 1), after)}, own, inboxFinished},
+		{"only the file of an old session was touched", []string{at(answerLine, before)}, outside, ""},
+		{"a terminal's pi waits for a tool", []string{at(answerLine, before), at(userLine("two"), after)}, outside, ""},
+		{"a terminal's pi answered", []string{at(answerLine, after)}, outside, inboxFinished},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			s := newTestServer(t)
+			addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), tt.lines...)
+			s.noteInInbox("s.jsonl", "", "", tt.run)
+			got := inboxOf(t, s)
+			if tt.want == "" && len(got) == 0 || len(got) == 1 && got[0].Kind == tt.want && (tt.want != inboxNoAnswer || got[0].Text == "") {
+				return
+			}
+			t.Fatalf("entries = %+v, want %q", got, tt.want)
+		})
+	}
+}
+
+// The same end again, as after a restart of pi-web, is not unread again.
+func TestInboxTellsAnEndOnce(t *testing.T) {
+	s := newTestServer(t)
+	addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), answerLine)
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
+	markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
+	s.noteInInbox("s.jsonl", "", "", sessionRun{outside: true})
+	if got := inboxOf(t, s); len(got) != 1 || !got[0].Read {
+		t.Fatalf("entries = %+v, want the one that was read", got)
+	}
+}
+
+func TestInboxTellsOfAMessageThatPiDidNotGet(t *testing.T) {
+	refused := errors.New("No API key found")
+	for _, tt := range []struct {
+		name string
+		err  error
+		want string
+	}{
+		{"not handed over", &workers.NotHandedOver{Err: refused}, inboxNotStarted},
+		{"pi ended with it", refused, inboxNoAnswer},
+		{"stopped by the user", &workers.NotHandedOver{Err: workers.ErrStartStopped}, ""},
+		{"pi-web ends", context.Canceled, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			s := newTestServer(t)
+			s.disableBackgroundJobs = false
+			s.chatSender = &fakeSender{}
+			addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), at(answerLine, time.Now().Add(-time.Minute)))
+			s.runs = map[string]sessionRun{"s.jsonl": {beganAt: time.Now().UnixMilli()}}
+			s.noteSendFailed("s.jsonl", tt.err)
+			// The end that the status shows afterwards says nothing new.
+			s.notifyResponseDone("s.jsonl")
+			time.Sleep(100 * time.Millisecond)
+			got := inboxOf(t, s)
+			if tt.want == "" && (len(got) == 0 || got[0].Kind != inboxNotStarted) || len(got) == 1 && got[0].Kind == tt.want {
+				return
+			}
+			t.Fatalf("entries = %+v, want %q", got, tt.want)
+		})
 	}
 }
 
@@ -135,10 +214,10 @@ func TestInboxQuestionStaysRead(t *testing.T) {
 	s := newTestServer(t)
 	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
 	addLines(t, path, questionLine)
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
 	addLines(t, path, userLine(`[Sent by the session (019e-ab)]`+"\n\nHurry"), answerLine)
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	if got := inboxOf(t, s); len(got) != 1 || !got[0].Read || got[0].ID != 1 {
 		t.Fatalf("entries = %+v, want the question as it was", got)
 	}
@@ -153,10 +232,10 @@ func TestInboxQuestionIsUnreadAfterALaterFailure(t *testing.T) {
 			s := newTestServer(t)
 			path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
 			addLines(t, path, questionLine)
-			s.noteInInbox("s.jsonl", "", "")
+			s.noteInInbox("s.jsonl", "", "", sessionRun{})
 			markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
 			addLines(t, path, userLine(`[Sent by the session (019e-ab)]`+"\n\nHurry"), line)
-			s.noteInInbox("s.jsonl", "", "")
+			s.noteInInbox("s.jsonl", "", "", sessionRun{})
 			if got := inboxOf(t, s); len(got) != 1 || got[0].Read || got[0].Kind != inboxQuestion {
 				t.Fatalf("entries = %+v, want the question unread again", got)
 			}
@@ -228,7 +307,7 @@ func TestInboxStopHidesOnlyItsOwnRun(t *testing.T) {
 			s.chatSender = sender
 			path := writeSessionFile(t, s.sessionsDir, "p", id)
 			addLines(t, path, answerLine)
-			s.noteInInbox(id, "", "")
+			s.noteInInbox(id, "", "", sessionRun{})
 			older := inboxOf(t, s)[0].ID
 			addLines(t, path, userLine("publish"))
 
@@ -263,7 +342,7 @@ func TestInboxReadBelongsToOneEnd(t *testing.T) {
 	s := newTestServer(t)
 	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
 	addLines(t, path, answerLine)
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	seen := inboxOf(t, s)[0]
 	ids := func(id int64, read string) string {
 		raw, _ := json.Marshal([]int64{id})
@@ -280,7 +359,8 @@ func TestInboxReadBelongsToOneEnd(t *testing.T) {
 	}
 
 	// It ends again before the click arrives.
-	s.noteInInbox("s.jsonl", "", "")
+	addLines(t, path, strings.Replace(answerLine, "a1", "a2", 1))
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	markRead(t, s, ids(seen.ID, "true"), http.StatusOK)
 	if got := inboxOf(t, s); len(got) != 1 || got[0].Read || got[0].ID <= seen.ID {
 		t.Fatalf("entries = %+v, want one new unread", got)
@@ -297,7 +377,7 @@ func TestInboxTellsPagesOnlyNumbers(t *testing.T) {
 	s.clientsMu.Lock()
 	s.clients = append(s.clients, page)
 	s.clientsMu.Unlock()
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
 	for _, want := range []string{`{"unread":1,"questions":1}`, `{"unread":0,"questions":1}`} {
 		got := <-page.ch
@@ -325,7 +405,7 @@ func TestInboxLimits(t *testing.T) {
 		insert(strings.Repeat("x", i+1), inboxFinished, now)
 	}
 	addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), answerLine)
-	s.noteInInbox("s.jsonl", "Nightly", "")
+	s.noteInInbox("s.jsonl", "Nightly", "", sessionRun{})
 	// Only its age does not remove a question.
 	if kept, _ := s.keptInboxEntries(); kept[len(kept)-1].SessionID != "old question" || len(kept) != maxInboxEntries+1 {
 		t.Fatalf("%d entries, last %+v", len(kept), kept[len(kept)-1])
@@ -334,7 +414,8 @@ func TestInboxLimits(t *testing.T) {
 		insert(strings.Repeat("q", i+1), inboxQuestion, now)
 	}
 	insert("new question", inboxQuestion, now)
-	s.noteInInbox("s.jsonl", "Nightly", "")
+	addLines(t, filepath.Join(s.sessionsDir, "p", "s.jsonl"), strings.Replace(answerLine, "a1", "a2", 1))
+	s.noteInInbox("s.jsonl", "Nightly", "", sessionRun{})
 	kept, err := s.keptInboxEntries()
 	if err != nil {
 		t.Fatal(err)
@@ -356,7 +437,7 @@ func TestInboxLimits(t *testing.T) {
 func TestInboxFollowsTheSession(t *testing.T) {
 	s := newTestServer(t)
 	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
-	s.noteInInbox("s.jsonl", "Nightly", "no such model")
+	s.noteInInbox("s.jsonl", "Nightly", "no such model", sessionRun{})
 	if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != inboxNotStarted || got[0].Text != "no such model" {
 		t.Fatalf("entries = %+v", got)
 	}
@@ -385,7 +466,7 @@ func TestInboxFollowsTheSession(t *testing.T) {
 	if _, err := s.db.Exec(`INSERT INTO btw_sessions (btw_id, parent_id, active) VALUES ('s.jsonl', 'x', 1)`); err != nil {
 		t.Fatal(err)
 	}
-	s.noteInInbox("s.jsonl", "", "")
+	s.noteInInbox("s.jsonl", "", "", sessionRun{})
 	if kept, _ := s.keptInboxEntries(); len(kept) != 0 {
 		t.Fatalf("a btw chat has %+v", kept)
 	}

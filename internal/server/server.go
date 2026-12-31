@@ -150,6 +150,8 @@ type Server struct {
 	// Session id → whether the user asked to stop its run, or another session did. Until
 	// the end is in the inbox or something else begins to run.
 	stopAsked sync.Map
+	runs      map[string]sessionRun // session id → the run that goes on
+	runsMu    sync.Mutex
 
 	// fileWalk caches bounded directory listings per cwd for the @mention
 	// autocomplete so rapid keystrokes reuse a single filesystem walk.

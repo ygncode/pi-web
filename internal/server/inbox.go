@@ -1,7 +1,9 @@
 package server
 
 import (
+	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -11,6 +13,7 @@ import (
 	"unicode"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
 )
 
 // The inbox keeps, for each session, how its last run ended, so that the user can
@@ -21,7 +24,7 @@ const (
 
 	inboxQuestion   = "question" // the question tool waits for the user
 	inboxFailed     = "failed"
-	inboxNotStarted = "not_started" // a schedule's run
+	inboxNotStarted = "not_started" // a schedule's run, or a message that pi did not get
 	inboxFinished   = "finished"
 	inboxNoAnswer   = "no_answer" // such as when pi ended in the middle
 	inboxStopped    = "stopped"   // by another session
@@ -61,9 +64,64 @@ type inboxEntry struct {
 	Running bool `json:"running"`
 }
 
+// sessionRun is a run that goes on.
+type sessionRun struct {
+	beganAt int64 // Unix milliseconds, of the clock that pi writes its times with
+	// outside: it is not pi-web's own. A terminal's pi tells no more than that it runs,
+	// and one without pi-web's extension only that its file changes.
+	outside bool
+}
+
+// How much later than the first line of an outside run pi-web may see that it runs.
+const outsideRunDelay = 2 * time.Second
+
+// noteRun notes when the session's run began, once. Call it before pi gets the message, and
+// whenever the session is seen responding: extensions start runs too.
+func (s *Server) noteRun(sessionID string) {
+	run := sessionRun{beganAt: time.Now().UnixMilli()}
+	if !s.piWebRunsSession(sessionID) {
+		run = sessionRun{beganAt: time.Now().Add(-outsideRunDelay).UnixMilli(), outside: true}
+	}
+	s.runsMu.Lock()
+	defer s.runsMu.Unlock()
+	if known, ok := s.runs[sessionID]; ok && (!known.outside || run.outside) {
+		return
+	}
+	if s.runs == nil {
+		s.runs = make(map[string]sessionRun)
+	}
+	s.runs[sessionID] = run
+}
+
+// takeRun returns the run that has ended, once.
+func (s *Server) takeRun(sessionID string) (run sessionRun, ok bool) {
+	s.runsMu.Lock()
+	defer s.runsMu.Unlock()
+	run, ok = s.runs[sessionID]
+	delete(s.runs, sessionID)
+	return run, ok
+}
+
+// noteSendFailed is for a message that pi-web accepted and pi did not answer. When no run
+// began, nothing else tells of its end.
+func (s *Server) noteSendFailed(sessionID string, err error) {
+	if s.disableBackgroundJobs || errors.Is(err, context.Canceled) || errors.Is(err, workers.ErrStartStopped) ||
+		errors.Is(err, workers.ErrCompacting) || s.piWebRunsSession(sessionID) {
+		return
+	}
+	run, isOpen := s.takeRun(sessionID)
+	var unsent *workers.NotHandedOver
+	switch {
+	case errors.As(err, &unsent):
+		s.noteInInbox(sessionID, "", workers.ForBrowser(err), run)
+	case isOpen:
+		s.noteInInbox(sessionID, "", "", run)
+	}
+}
+
 // noteInInbox keeps how the run of the session ended. startError is why a schedule's
-// run did not start.
-func (s *Server) noteInInbox(sessionID, schedule, startError string) {
+// run did not start, or why pi did not get the message.
+func (s *Server) noteInInbox(sessionID, schedule, startError string, run sessionRun) {
 	if s.db == nil || s.cache == nil || s.isBtwSession(sessionID) {
 		return
 	}
@@ -71,7 +129,7 @@ func (s *Server) noteInInbox(sessionID, schedule, startError string) {
 	if err != nil {
 		return
 	}
-	entry := lastRunEnd(resolved.Session.Entries)
+	entry := lastRunEnd(resolved.Session.Entries, run.beganAt)
 	byUser, stopAsked := s.stopAsked.LoadAndDelete(sessionID)
 	if stopAsked && entry.Kind == inboxNoAnswer {
 		entry.Kind = inboxStopped // before pi has written that
@@ -82,14 +140,19 @@ func (s *Server) noteInInbox(sessionID, schedule, startError string) {
 	if startError != "" {
 		entry, isNews = inboxEntry{Kind: inboxNotStarted, Text: startError}, true
 	}
+	if run.outside && entry.Kind == inboxNoAnswer {
+		return // It may just think or wait for a tool.
+	}
 	if question, isOpen := openQuestion(resolved.Session.Entries); isOpen {
 		// A later run that went wrong makes it unread again. Otherwise the same question is
 		// no news, however often messages of other sessions end a run.
 		wentWrong := isNews && entry.Kind != inboxFinished && entry.EntryID != question.EntryID
 		entry, isNews = question, true
-		if !wentWrong && s.hasInboxQuestion(sessionID, question.EntryID) {
+		if !wentWrong && s.isInInbox(sessionID, question) {
 			return
 		}
+	} else if entry.EntryID != "" && s.isInInbox(sessionID, entry) {
+		return // told before, such as by the pi-web before a restart
 	}
 	if isNews {
 		_, err = s.db.Exec(`INSERT OR REPLACE INTO inbox (session_id, kind, entry_id, text, schedule, ended_at) VALUES (?, ?, ?, ?, ?, ?)`,
@@ -138,9 +201,9 @@ func (s *Server) broadcastInbox() {
 	}
 }
 
-func (s *Server) hasInboxQuestion(sessionID, entryID string) bool {
+func (s *Server) isInInbox(sessionID string, entry inboxEntry) bool {
 	var one int
-	return s.db.QueryRow(`SELECT 1 FROM inbox WHERE session_id = ? AND entry_id = ? AND kind = ?`, sessionID, entryID, inboxQuestion).Scan(&one) == nil
+	return s.db.QueryRow(`SELECT 1 FROM inbox WHERE session_id = ? AND entry_id = ? AND kind = ?`, sessionID, entry.EntryID, entry.Kind).Scan(&one) == nil
 }
 
 func (s *Server) isBtwSession(sessionID string) bool {
@@ -149,9 +212,13 @@ func (s *Server) isBtwSession(sessionID string) bool {
 }
 
 // lastRunEnd returns kind, text and entry id for the end of a run. Only what follows the
-// last message of the user counts: an older answer belongs to an older run.
-func lastRunEnd(entries []map[string]any) inboxEntry {
+// last message of the user, and is not older than the run, counts: an older answer belongs
+// to an older run. pi can end before it has written even the message.
+func lastRunEnd(entries []map[string]any, beganAt int64) inboxEntry {
 	for i := len(entries) - 1; i >= 0; i-- {
+		if isOlder(entries[i], beganAt) {
+			break
+		}
 		id, _ := entries[i]["id"].(string)
 		if messageOf(entries[i], "user") != nil {
 			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}
@@ -172,6 +239,13 @@ func lastRunEnd(entries []map[string]any) inboxEntry {
 		return inboxEntry{Kind: inboxFinished, EntryID: id, Text: messageText(message)}
 	}
 	return inboxEntry{Kind: inboxNoAnswer}
+}
+
+// isOlder is false for an entry without a time.
+func isOlder(entry map[string]any, than int64) bool {
+	text, _ := entry["timestamp"].(string)
+	at, err := time.Parse(time.RFC3339, text)
+	return err == nil && at.UnixMilli() < than
 }
 
 // openQuestion finds a question that the user has not answered. A message from another

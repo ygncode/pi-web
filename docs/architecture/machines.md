@@ -243,7 +243,13 @@ No page shows it yet. Each machine keeps how the last run of each session ended
 (`server/inbox.go`), so that a page can join the lists of all machines and "read" is the same on
 every device. Nothing of it is kept on a hub or the website.
 
-- It is written where a run's end is told to push and hubs (`notifyResponseDone`), one row per session: `finished`, `failed`, `not_started` (a schedule), `no_answer` (nothing or an open tool call after the last message, such as when pi ended in the middle, `stopped` (another session did it with `pi-web-ctl session cancel`) or `question`. One the user stopped, and a btw chat, have none. An older `pi-web-ctl` does not say that a session asked, so its Stop counts as the user's.
+- It is written where a run's end is told to push and hubs (`notifyResponseDone`), one row per session, with one of these kinds. A run the user stopped, and a btw chat, have none.
+  - `finished`, `failed`
+  - `no_answer`: nothing, or an open tool call, after the last message, such as when pi ended in the middle
+  - `not_started`: a schedule's run that did not start, or a message that pi did not get. That one is held in the session's queue
+  - `stopped`: another session did it with `pi-web-ctl session cancel`. An older `pi-web-ctl` does not say so, and then it counts as the user's
+  - `question`, see below
+- An end counts only when pi wrote it after the run began (`noteRun`). Of a pi in a terminal only `finished`, `failed` and `question` are told: whether it ended without an answer or just thinks cannot be known.
 - `question` is a call of the question tool without an answer. A message that another session sent with `pi-web-ctl` does not count as one. A question in ordinary text is `finished`.
 - An open question that was read becomes unread again when a later run of its session goes wrong.
 - `GET /api/inbox` answers `{entries: [{id, sessionId, name, project, kind, entryId, text, schedule, endedAt, read, running}]}`, the newest first. `text` is one line of at most 200 characters, always to be shown as plain text.

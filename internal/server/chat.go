@@ -91,7 +91,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			// Before the answer: the browser sends the next one after it.
-			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+			if send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq); startErr == nil {
+				s.noteRun(sessionID)
+			}
 		}
 	})
 	if isStopped {
@@ -120,6 +122,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		err := send(ctx, keep)
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
+			s.noteSendFailed(sessionID, err)
 		}
 	}) {
 		// Release the place in line without asking pi.

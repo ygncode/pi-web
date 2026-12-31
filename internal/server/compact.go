@@ -126,6 +126,7 @@ func (s *Server) noteRunningKind(sessionID string) {
 	}
 	delete(s.withoutResponse, sessionID)
 	s.lastKnownMu.Unlock()
+	s.noteRun(sessionID)
 }
 
 // endedWithoutResponse reports, once, whether the busy period that just ended

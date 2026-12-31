@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"pi-web/internal/workers"
 )
@@ -135,11 +136,15 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	if s.disableBackgroundJobs {
 		return
 	}
+	run, isKnown := s.takeRun(sessionID)
+	if !isKnown {
+		run = sessionRun{beganAt: time.Now().UnixMilli(), outside: true} // told by noteSendFailed
+	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.startTask(func(context.Context) {
 			startError := s.scheduleStartError(sessionID)
 			neverStarted := startError != ""
-			s.noteInInbox(sessionID, name, startError)
+			s.noteInInbox(sessionID, name, startError, run)
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
 			s.push.NotifyScheduleDone(name, sessionID, neverStarted)
 		})
@@ -152,7 +157,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 				return
 			}
 		}
-		s.noteInInbox(sessionID, "", "")
+		s.noteInInbox(sessionID, "", "", run)
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})
