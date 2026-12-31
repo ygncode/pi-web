@@ -58,7 +58,7 @@ func markRead(t *testing.T, s *Server, body string, want int) {
 }
 
 func TestInboxKeepsHowARunEnded(t *testing.T) {
-	const fromSession = `[From the session "Lead" (019e-ab), not from the user]`
+	const fromSession = `[Sent by the session "Lead" (019e-ab)]`
 	tests := []struct {
 		name  string
 		lines []string
@@ -68,6 +68,10 @@ func TestInboxKeepsHowARunEnded(t *testing.T) {
 		{"failed", []string{`{"type":"message","id":"e1","message":{"role":"assistant","stopReason":"error","errorMessage":"overloaded","content":[]}}`},
 			&inboxEntry{Kind: inboxFailed, EntryID: "e1", Text: "overloaded"}},
 		{"stopped by the user", []string{`{"type":"message","id":"e1","message":{"role":"assistant","stopReason":"aborted","content":[]}}`}, nil},
+		{"no answer to the new message", []string{answerLine, userLine("publish")}, &inboxEntry{Kind: inboxNoAnswer, EntryID: "u1"}},
+		{"ended in the middle of a tool", []string{`{"type":"message","id":"t1","message":{"role":"assistant","stopReason":"toolUse","content":[{"type":"text","text":"I run the tests."},{"type":"toolCall","id":"c9","name":"bash","arguments":{}}]}}`},
+			&inboxEntry{Kind: inboxNoAnswer, EntryID: "t1"}},
+		{"never any answer", nil, &inboxEntry{Kind: inboxNoAnswer, EntryID: "aaaaaaaa"}},
 		{"question", []string{questionLine}, &inboxEntry{Kind: inboxQuestion, EntryID: "q1", Text: "Which size?"}},
 		{"question, answered", []string{questionLine, userLine(`"Which size?" = "Small"`), answerLine},
 			&inboxEntry{Kind: inboxFinished, EntryID: "a1", Text: "All 212 tests pass."}},
@@ -100,6 +104,44 @@ func TestInboxKeepsHowARunEnded(t *testing.T) {
 	}
 }
 
+func TestInboxStoppedBeforePiWroteAnything(t *testing.T) {
+	s := newTestServer(t)
+	s.chatSender = &fakeSender{}
+	addLines(t, writeSessionFile(t, s.sessionsDir, "p", "s.jsonl"), answerLine, userLine("publish"))
+	stop := func() {
+		w := httptest.NewRecorder()
+		s.handleCancelChat(w, httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id=s.jsonl", nil))
+		if w.Code != http.StatusOK {
+			t.Fatalf("stop = %d %s", w.Code, w.Body)
+		}
+	}
+	stop() // Nothing runs, so this is not about the next run.
+	s.noteInInbox("s.jsonl", "", "")
+	if got := inboxOf(t, s); len(got) != 1 || got[0].Kind != inboxNoAnswer {
+		t.Fatalf("entries = %+v, want one without an answer", got)
+	}
+	s.disableBackgroundJobs = true // The end is noted here, not beside.
+	s.lastKnown["s.jsonl"] = struct{}{}
+	stop()
+	s.noteInInbox("s.jsonl", "", "")
+	if got := inboxOf(t, s); len(got) != 0 {
+		t.Fatalf("entries after Stop = %+v, want none", got)
+	}
+}
+
+func TestInboxQuestionStaysRead(t *testing.T) {
+	s := newTestServer(t)
+	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
+	addLines(t, path, questionLine)
+	s.noteInInbox("s.jsonl", "", "")
+	markRead(t, s, `{"ids":[1],"read":true}`, http.StatusOK)
+	addLines(t, path, userLine(`[Sent by the session (019e-ab)]`+"\n\nHurry"), answerLine)
+	s.noteInInbox("s.jsonl", "", "")
+	if got := inboxOf(t, s); len(got) != 1 || !got[0].Read || got[0].ID != 1 {
+		t.Fatalf("entries = %+v, want the question as it was", got)
+	}
+}
+
 func TestInboxReadBelongsToOneEnd(t *testing.T) {
 	s := newTestServer(t)
 	path := writeSessionFile(t, s.sessionsDir, "p", "s.jsonl")
@@ -128,6 +170,7 @@ func TestInboxReadBelongsToOneEnd(t *testing.T) {
 	}
 	markRead(t, s, `{"ids":[],"read":true}`, http.StatusBadRequest)
 	markRead(t, s, `{"ids":[1]}`, http.StatusBadRequest)
+	markRead(t, s, `{"ids":[1`+strings.Repeat(",1", maxInboxEntries+maxInboxQuestions)+`],"read":true}`, http.StatusBadRequest)
 }
 
 func TestInboxTellsPagesOnlyNumbers(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 	"unicode"
@@ -22,6 +23,7 @@ const (
 	inboxFailed     = "failed"
 	inboxNotStarted = "not_started" // a schedule's run
 	inboxFinished   = "finished"
+	inboxNoAnswer   = "no_answer" // such as when pi ended in the middle
 
 	maxInboxEntries   = 500
 	maxInboxQuestions = 200
@@ -69,15 +71,19 @@ func (s *Server) noteInInbox(sessionID, schedule, startError string) {
 		return
 	}
 	entry, ok := inboxEntryOf(resolved.Session.Entries)
+	// Stop can come before pi has written that it was stopped.
+	if _, wasStopped := s.stoppedByUser.LoadAndDelete(sessionID); wasStopped && entry.Kind == inboxNoAnswer {
+		ok = false
+	}
 	if startError != "" {
 		entry, ok = inboxEntry{Kind: inboxNotStarted, Text: startError}, true
 	}
 	if !ok {
 		// The user stopped it, so an older end is no news either.
 		_, err = s.db.Exec(`DELETE FROM inbox WHERE session_id = ?`, sessionID)
-	} else {
+	} else if entry.Kind != inboxQuestion || !s.hasInboxQuestion(sessionID, entry.EntryID) {
 		_, err = s.db.Exec(`INSERT OR REPLACE INTO inbox (session_id, kind, entry_id, text, schedule, ended_at) VALUES (?, ?, ?, ?, ?, ?)`,
-			sessionID, entry.Kind, entry.EntryID, inboxText(entry.Text), schedule, s.now().UnixMilli())
+			sessionID, entry.Kind, entry.EntryID, inboxText(entry.Text), inboxText(schedule), s.now().UnixMilli())
 	}
 	if err == nil {
 		// An unanswered question has no age limit. Beyond maxInboxQuestions the oldest
@@ -119,33 +125,46 @@ func (s *Server) broadcastInbox() {
 	}
 }
 
+// hasInboxQuestion: the same question is no news, however often other sessions' messages
+// end a run meanwhile. It stays read.
+func (s *Server) hasInboxQuestion(sessionID, entryID string) bool {
+	var one int
+	return s.db.QueryRow(`SELECT 1 FROM inbox WHERE session_id = ? AND entry_id = ? AND kind = ?`, sessionID, entryID, inboxQuestion).Scan(&one) == nil
+}
+
 func (s *Server) isBtwSession(sessionID string) bool {
 	var one int
 	return s.db.QueryRow(`SELECT 1 FROM btw_sessions WHERE btw_id = ?`, sessionID).Scan(&one) == nil
 }
 
 // inboxEntryOf returns kind, text and entry id for the end of a run. ok is false when the
-// user stopped it.
+// user stopped it. Only what follows the last message of the user counts: an older answer
+// belongs to an older run.
 func inboxEntryOf(entries []map[string]any) (entry inboxEntry, ok bool) {
 	if question, found := openQuestion(entries); found {
 		return question, true
 	}
 	for i := len(entries) - 1; i >= 0; i-- {
+		id, _ := entries[i]["id"].(string)
+		if messageOf(entries[i], "user") != nil {
+			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}, true
+		}
 		message := messageOf(entries[i], "assistant")
 		if message == nil {
 			continue
 		}
-		id, _ := entries[i]["id"].(string)
 		switch message["stopReason"] {
 		case "aborted":
 			return inboxEntry{}, false
 		case "error":
 			text, _ := message["errorMessage"].(string)
 			return inboxEntry{Kind: inboxFailed, EntryID: id, Text: text}, true
+		case "toolUse":
+			return inboxEntry{Kind: inboxNoAnswer, EntryID: id}, true
 		}
 		return inboxEntry{Kind: inboxFinished, EntryID: id, Text: messageText(message)}, true
 	}
-	return inboxEntry{Kind: inboxFinished}, true
+	return inboxEntry{Kind: inboxNoAnswer}, true
 }
 
 // openQuestion finds a question that the user has not answered. A message from another
@@ -241,14 +260,26 @@ func (s *Server) inboxEntries() ([]inboxEntry, error) {
 	if err != nil {
 		return nil, err
 	}
+	// An archived session is not there. Its entry is back when it is. Looking for each
+	// one alone would read all project folders every time.
+	files, err := filepath.Glob(filepath.Join(s.sessionsDir, "*", "*.jsonl"))
+	if err != nil {
+		return nil, err
+	}
+	isThere := make(map[string]bool, len(files))
+	for _, file := range files {
+		isThere[filepath.Base(file)] = true
+	}
 	entries := make([]inboxEntry, 0, len(kept))
 	for _, entry := range kept {
-		// An archived session is not found. Its entry is back when it is.
+		if !isThere[entry.SessionID] {
+			continue
+		}
 		resolved, err := s.resolveSummary(entry.SessionID)
 		if err != nil {
 			continue
 		}
-		entry.Name, entry.Project = resolved.Session.Name, resolved.Session.Project
+		entry.Name, entry.Project = inboxText(resolved.Session.Name), resolved.Session.Project
 		s.lastKnownMu.Lock()
 		_, entry.Running = s.lastKnown[entry.SessionID]
 		s.lastKnownMu.Unlock()
@@ -301,6 +332,10 @@ func (s *Server) handleReadInbox(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(body.IDs) == 0 || body.Read == nil {
 		writeJSONError(w, http.StatusBadRequest, "ids and read are required")
+		return
+	}
+	if len(body.IDs) > maxInboxEntries+maxInboxQuestions {
+		writeJSONError(w, http.StatusBadRequest, "too many ids")
 		return
 	}
 	if s.db == nil {

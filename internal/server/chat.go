@@ -244,6 +244,12 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	s.lastKnownMu.Lock()
+	_, isRunning := s.lastKnown[resolved.Session.ID]
+	s.lastKnownMu.Unlock()
+	if isRunning {
+		s.stoppedByUser.Store(resolved.Session.ID, true)
+	}
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
 	if r.URL.Query().Get("takeSteers") == "1" {
@@ -258,6 +264,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		err = s.chatSender.Abort(r.Context(), resolved.Session.ID)
 	}
 	if err != nil {
+		s.stoppedByUser.Delete(resolved.Session.ID)
 		if errors.Is(err, workers.ErrCompactionNotCancelled) {
 			// pi before 0.85.0: the compaction keeps running. Say so instead
 			// of showing a session that looks stopped.
