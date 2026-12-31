@@ -205,7 +205,7 @@ projects and sessions, each with Unarchive and Delete. See
 ## Startup Order
 
 1. Parse CLI flags (`-p`, `-host`, `-o`, `-insecure`, `-version`) and detect internal `PI_WEB_DEV=1` development mode
-2. Validate sessions directory exists
+2. Make the sessions directory if pi has not yet (never one that `PI_CODING_AGENT_DIR` names and that is missing)
 3. Determine bind host (flag → localhost)
 4. Enforce auth for explicit non-loopback binds
 5. Build `server.Deps` (renderers, cache, workers, auth)

@@ -548,12 +548,11 @@ func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {
 
 	unlock := s.lockName(resolved.Session.ID)
 	defer unlock()
+	// First: pi can write the name after nameSession has given up.
+	s.forgetAutoTitle(resolved.Session.ID, name)
 	err = s.nameSession(resolved.Session.ID, name, func() error {
 		return sessions.RenameSession(resolved.Path, name, s.now)
 	})
-	if err == nil {
-		s.forgetAutoTitle(resolved.Session.ID, name)
-	}
 	if err != nil {
 		if errors.Is(err, sessions.ErrEmptySessionName) {
 			writeJSONError(w, http.StatusBadRequest, "name is required")

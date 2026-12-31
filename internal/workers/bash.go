@@ -79,6 +79,7 @@ func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) 
 	t := m.takeTurnLocked(sessionID, nil, stop)
 	m.lastBashID[sessionID] = request.ID
 	delete(m.failedBash, sessionID)
+	delete(m.leftJob, sessionID)
 
 	return started, func(ctx context.Context) BashCommand {
 		defer stop()
@@ -122,10 +123,11 @@ func (m *Manager) runBash(ctx context.Context, t *turn, sessionID, sessionPath s
 }
 
 // StopBash stops the session's command. A response that runs beside it goes on.
-func (m *Manager) StopBash(sessionID string) {
+// StopBash stops the running command, but with a commandID only that one.
+func (m *Manager) StopBash(sessionID, commandID string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if reservation, ok := m.bash[sessionID]; ok {
+	if reservation, ok := m.bash[sessionID]; ok && (commandID == "" || commandID == reservation.command.ID) {
 		reservation.stop()
 	}
 }

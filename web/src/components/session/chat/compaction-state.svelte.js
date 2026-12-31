@@ -5,6 +5,7 @@
 // button, the status label and the announcements need. Live-only.
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { formatTokensDetail } from './context-usage.js';
 
 // What to tell the user when a manual compaction ends. `kind` is the server's
@@ -143,16 +144,26 @@ export class CompactionState {
   // Starts a manual compaction. Resolves true when one is now running for
   // this session (started here, or already running elsewhere) and false when
   // it was refused, in which case the user has been told why.
-  request = async (customInstructions = '') => {
+  // A Stop can name `id` while there is no answer.
+  request = async (customInstructions = '', id = '') => {
     if (this.blockedReason === 'compacting') return true;
     if (this.blockedReason) {
       this.#say(refusalMessage(this.blockedReason));
       return false;
     }
     this.requesting = true;
+    // Shows Stop.
+    this.#toolbar?.setStatus?.(t('composer.compactingStatus'), COMPACTING_STATUS_CLASS);
     try {
-      const response = await this.#chatApi.compactSession(this.#sessionId, { customInstructions });
+      const response = await this.#chatApi.compactSession(this.#sessionId, {
+        customInstructions,
+        id,
+      });
       const data = await response.json().catch(() => ({}));
+      if (data.stopped) {
+        this.#say(t('composer.compactCancelled'));
+        return false;
+      }
       if (!response.ok && data.reason !== 'compacting') {
         this.#say(refusalMessage(data.reason, data.error));
         return false;

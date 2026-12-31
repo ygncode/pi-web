@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
-	"pi-web/internal/provenance"
 	"pi-web/internal/server"
 )
 
@@ -124,12 +123,14 @@ func watchedUpdateProblem() string {
 	if err != nil {
 		return "pi_settings"
 	}
-	if _, err := server.WithPiPackage(settings, provenance.Package, installPackage, ""); errors.Is(err, server.ErrPinned) {
+	npmRoot := filepath.Join(agentdir.Path(), "npm")
+	name := packageNameIn(settings, npmRoot)
+	if _, err := server.WithPiPackage(settings, name, packageSource(name), ""); errors.Is(err, server.ErrPinned) {
 		return "pinned"
 	} else if err != nil {
 		return "pi_settings"
 	}
-	if installScriptDenied(filepath.Join(agentdir.Path(), "npm"), "") {
+	if installScriptDenied(npmRoot, name, "") {
 		return "installer_denied"
 	}
 	return ""

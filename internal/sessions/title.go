@@ -100,7 +100,7 @@ func (p *parsedTitles) add(line []byte) {
 			return
 		}
 		p.inputs.UserMsgCount++
-		text := extractRawText(raw.Message.Content)
+		text := withoutSenderMark(extractRawText(raw.Message.Content))
 		if p.inputs.FirstUserText == "" {
 			p.inputs.FirstUserText = text
 		}

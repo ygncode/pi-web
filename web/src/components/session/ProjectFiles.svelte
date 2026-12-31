@@ -5,6 +5,7 @@
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
+  import { loadJSON, saveJSON } from '../../shared/storage.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openDiff } from '../../session/session-modals.svelte.js';
   import {
@@ -18,6 +19,7 @@
 
   let { sessionId, active = false } = $props();
   const machineId = viewMachine();
+  const TOLD_KEY = 'pi-web:v1:service:files-told';
   const changeLabels = {
     new: 'diff.typeNew',
     deleted: 'diff.typeDeleted',
@@ -51,6 +53,8 @@
   let manageButton = $state(null);
   let inspectAgain = $state(0);
   let actionNotice = $state.raw(null);
+  // On the website, said once in each browser before anything can be changed there.
+  let told = $state(!isServiceMode() || loadJSON(TOLD_KEY, false) === true);
   const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
   const actionPath = $derived(
     selected?.kind === 'deleted'
@@ -121,9 +125,9 @@
     read(params, controller.signal).then(
       (data) => {
         if (controller.signal.aborted) return;
-        // The website cannot save (websiteMayChangeFiles in project_files.go), but
-        // machines before beta.56 send a revision for Edit all the same.
-        preview = isServiceMode() ? { ...data, revision: '' } : data;
+        // Some older machines send a revision for Edit although nothing can be saved
+        // on them through the website.
+        preview = isServiceMode() && !data.websiteSaves ? { ...data, revision: '' } : data;
       },
       () => {
         if (!controller.signal.aborted) previewFailed = true;
@@ -201,6 +205,25 @@
     reload++;
   }
 
+  // Shows what is there now instead of guessing what became of it.
+  function unconfirmedAction(action) {
+    const isCreating = action.startsWith('create-');
+    actionNotice = { key: 'projectFiles.actionUnconfirmed', path: '', isUnconfirmed: true };
+    if (!isCreating) {
+      if (selected) folder = selected.path.slice(0, Math.max(0, selected.path.lastIndexOf('/')));
+      else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
+    }
+    selected = null;
+    query = '';
+    mode = 'all';
+    reload++;
+  }
+
+  function confirmTold() {
+    saveJSON(TOLD_KEY, true);
+    told = true;
+  }
+
   function goBack() {
     if (selected) selected = null;
     else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
@@ -211,7 +234,7 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
 {#snippet manage()}
-  {#if manageable?.path === actionPath}
+  {#if told && manageable?.path === actionPath}
     <button
       type="button"
       class="project-files-action"
@@ -222,9 +245,21 @@
 {/snippet}
 
 <div class="project-files">
+  {#if !told && (manageable || preview?.revision)}
+    <section class="project-files-told" aria-labelledby="project-files-told-title">
+      <h3 id="project-files-told-title">{t('service.filesTitle')}</h3>
+      <p>{t('service.files')}</p>
+      <button type="button" class="btn-primary" onclick={confirmTold}
+        >{t('service.namesConfirm')}</button
+      >
+    </section>
+  {/if}
   {#if actionNotice}
     <p class="project-files-status" role="status">
       {t(actionNotice.key, { path: actionNotice.path })}
+      {#if actionNotice.isUnconfirmed && listing && !selected}
+        {t('projectFiles.actionUnconfirmedList')}
+      {/if}
     </p>
   {/if}
   {#if selected}
@@ -236,7 +271,7 @@
         onclick={goBack}>{@html icon(ChevronLeft)}</button
       >
       <h3 tabindex="-1" bind:this={heading}>{selected.path}</h3>
-      {#if preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted'))}
+      {#if told && (preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted')))}
         <button
           type="button"
           class="project-files-action"
@@ -404,6 +439,7 @@
       (path) => path === managing.path || path.startsWith(`${managing.path}/`),
     )}
     onDone={appliedAction}
+    onUnconfirmed={unconfirmedAction}
     onClose={closeActions}
   />
 {/if}

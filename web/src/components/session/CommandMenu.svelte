@@ -19,6 +19,7 @@
     FileDiff,
     ChartColumn,
     BookOpen,
+    Keyboard,
     Send,
     CalendarClock,
     Settings,
@@ -32,7 +33,12 @@
   import { pageUrl } from '../../shared/machine.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { openSessionPalette } from '../../shared/command-palette-runtime.js';
-  import { openModelUsage, openFork, openDiff } from '../../session/session-modals.svelte.js';
+  import {
+    openModelUsage,
+    openFork,
+    openDiff,
+    openShortcuts,
+  } from '../../session/session-modals.svelte.js';
   import { showToast } from '../../shared/toast.js';
   import { addressNamesSession } from '../../session/session-address.js';
   import { askAndRenameSession } from '../../session/sidebar-actions.svelte.js';
@@ -86,6 +92,14 @@
     },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
+      kind: 'action',
+      action: 'shortcuts',
+      icon: Keyboard,
+      label: 'shortcuts.title',
+      kbd: '⌘/',
+      desktopOnly: true,
+    },
+    {
       kind: 'link',
       href: TELEGRAM_INVITE_URL,
       external: true,
@@ -122,6 +136,8 @@
     const mobilePanel = document.getElementById('mobile-command-panel');
     if (!menuBtn) return;
 
+    // The frames and timers below ask this, because the menu may be opened or closed
+    // again before they run.
     let open = false;
     let unmounted = false;
     const isStillHere = () => !unmounted && addressNamesSession({ sessionId, machineId });
@@ -134,6 +150,7 @@
       mobileBackdrop.style.display = '';
       mobilePanel.style.display = '';
       requestAnimationFrame(() => {
+        if (!open) return;
         mobileBackdrop.classList.add('open');
         mobilePanel.classList.add('open');
       });
@@ -143,7 +160,7 @@
       mobileBackdrop.classList.remove('open');
       mobilePanel.classList.remove('open');
       setTimeout(() => {
-        if (!mobilePanel.classList.contains('open')) {
+        if (!open) {
           mobileBackdrop.style.display = 'none';
           mobilePanel.style.display = 'none';
         }
@@ -152,13 +169,13 @@
     const openDesktopPopover = () => {
       if (!desktopPopover) return;
       desktopPopover.style.display = '';
-      requestAnimationFrame(() => desktopPopover.classList.add('open'));
+      requestAnimationFrame(() => desktopPopover.classList.toggle('open', open));
     };
     const closeDesktopPopover = () => {
       if (!desktopPopover) return;
       desktopPopover.classList.remove('open');
       setTimeout(() => {
-        if (!desktopPopover.classList.contains('open')) desktopPopover.style.display = 'none';
+        if (!open) desktopPopover.style.display = 'none';
       }, DESKTOP_POPOVER_CLOSE_MS);
     };
 
@@ -251,6 +268,12 @@
           closeMenu();
           window.open(USER_DOCS_URL, '_blank', 'noreferrer');
           break;
+        case 'shortcuts':
+          closeMenu();
+          // The sheet gives the focus back to what had it.
+          menuBtn.focus();
+          openShortcuts();
+          break;
         case 'diff':
           closeMenu();
           openDiff({ sessionId });
@@ -321,7 +344,7 @@
     {/each}
   </div>
   <div class={sectionClass}>
-    {#each footerItems as item (item.label)}
+    {#each footerItems.filter((item) => desktop || !item.desktopOnly) as item (item.label)}
       {#if item.kind === 'link'}
         <a
           class={itemClass}
@@ -347,7 +370,7 @@
         >
       {:else}
         <button class={itemClass} type="button" data-action={item.action}
-          >{@render label(item)}</button
+          >{@render label(item)}{#if desktop && item.kbd}<kbd>{item.kbd}</kbd>{/if}</button
         >
       {/if}
     {/each}

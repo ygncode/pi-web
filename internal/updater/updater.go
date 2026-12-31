@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	defaultNPMURL    = "https://registry.npmjs.org/@ygncode/pi-web"
+	defaultNPMURL    = "https://registry.npmjs.org/"
 	defaultGitHubAPI = "https://api.github.com/repos/ygncode/pi-web"
 	// npmChannel is the dist-tag pi-web installs from (see pi install command).
 	npmChannel = "beta"
@@ -48,10 +48,11 @@ var devVersionRe = regexp.MustCompile(`-\d+-g[0-9a-f]{7,}|-dirty$`)
 // Checker holds the current version and the cached result of the last remote
 // check. It is safe for concurrent use.
 type Checker struct {
-	current   string
-	npmURL    string
-	githubAPI string
-	client    *http.Client
+	current     string
+	packageName func() string
+	npmURL      string
+	githubAPI   string
+	client      *http.Client
 
 	mu           sync.RWMutex
 	latest       string
@@ -62,15 +63,18 @@ type Checker struct {
 
 // New builds a Checker for the given build-time version. version "dev" (or
 // empty) disables remote checks — Info always reports no update available.
-func New(version string) *Checker {
+// packageName is asked at every check for the npm package that an update installs: a
+// release can be out for one package and not yet for the other.
+func New(version string, packageName func() string) *Checker {
 	if version == "" {
 		version = "dev"
 	}
 	return &Checker{
-		current:   version,
-		npmURL:    defaultNPMURL,
-		githubAPI: defaultGitHubAPI,
-		client:    &http.Client{Timeout: httpTimeout},
+		current:     version,
+		packageName: packageName,
+		npmURL:      defaultNPMURL,
+		githubAPI:   defaultGitHubAPI,
+		client:      &http.Client{Timeout: httpTimeout},
 	}
 }
 
@@ -165,7 +169,8 @@ func (c *Checker) Start(ctx context.Context) {
 // fetchLatestVersion reads the published version for the install channel from
 // the npm registry packument (dist-tags), falling back to "latest".
 func (c *Checker) fetchLatestVersion(ctx context.Context) (string, error) {
-	body, err := c.get(ctx, c.npmURL, "")
+	name := c.packageName()
+	body, err := c.get(ctx, c.npmURL+name, "")
 	if err != nil {
 		return "", err
 	}
@@ -181,7 +186,7 @@ func (c *Checker) fetchLatestVersion(ctx context.Context) (string, error) {
 	if v := doc.DistTags["latest"]; v != "" {
 		return v, nil
 	}
-	return "", fmt.Errorf("no published version found for @ygncode/pi-web")
+	return "", fmt.Errorf("no published version found for %s", name)
 }
 
 // fetchChangelog tries the version-specific GitHub release first, then the

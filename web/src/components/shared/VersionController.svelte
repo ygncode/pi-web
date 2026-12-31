@@ -48,6 +48,7 @@
       stops?.sessions?.length && t('version.sessionsStopped', { count: stops.sessions.length }),
       stops?.terminals === null && t('version.terminalsUnknown'),
       stops?.terminals?.length && t('version.terminalsEnded', { count: stops.terminals.length }),
+      stops?.jobs > 0 && t('version.jobsMayEnd', { count: stops.jobs }),
       // Without a service nothing starts pi-web again. Left out when that is unknown.
       info?.canRestart === false && t('version.noService'),
       info?.canRestart === undefined && t('version.serviceUnknown'),
@@ -80,12 +81,15 @@
   const fetchInTime = (url, init) =>
     effectiveFetch(url, { ...init, signal: AbortSignal.timeout(STOPS_TIMEOUT_MS) });
 
-  async function readSessions() {
+  async function readWorkers() {
     try {
       const { workers } = await getJSON(apiUrl('/api/metrics', ''), { fetchImpl: fetchInTime });
-      return workers.filter(({ state }) => state === 'running').map((worker) => worker.session_id);
+      return {
+        sessions: workers.filter(({ state }) => state === 'running').map((w) => w.session_id),
+        jobs: workers.reduce((sum, worker) => sum + (worker.background_jobs || 0), 0),
+      };
     } catch {
-      return null;
+      return { sessions: null, jobs: 0 };
     }
   }
 
@@ -98,8 +102,8 @@
   }
 
   async function readStops() {
-    const [sessions, terminals] = await Promise.all([readSessions(), readTerminals()]);
-    return { sessions, terminals };
+    const [workers, terminals] = await Promise.all([readWorkers(), readTerminals()]);
+    return { ...workers, terminals };
   }
 
   // Reads again what the restart stops, and says what was not in the warning:
@@ -345,6 +349,7 @@
           <span>{warning}</span>
         </p>
       {/each}
+      <p>{t('machines.confirmBackground')}</p>
     </div>
   {/if}
   <div

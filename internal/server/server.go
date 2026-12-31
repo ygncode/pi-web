@@ -92,8 +92,8 @@ type Server struct {
 	clients               []*sseClient
 	clientsMu             sync.RWMutex
 	fileMod               map[string]time.Time
-	fileSize              map[string]int64     // last-seen size, guarded by fileModMu
-	ownWrite              map[string]fileStamp // see noteOwnWrite
+	fileSize              map[string]int64        // last-seen size, guarded by fileModMu
+	ownWrite              map[string][2]fileStamp // the last two, see noteOwnWrite
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache
@@ -109,6 +109,7 @@ type Server struct {
 	lastStatusRead        map[string]sessionStatusFile // last complete session-status file per session
 	statusReadMu          sync.Mutex
 	copiesMu              sync.Mutex // see settleCopiesOf
+	stoppedSends          stoppedSends
 	owner                 *ownerlock.Owner
 	push                  *PushManager
 	runEnds               *runEnds
@@ -141,6 +142,8 @@ type Server struct {
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
 	websiteUpdates        websiteUpdates
+	scratchpadWritersMu   sync.Mutex
+	scratchpadWriters     map[string]scratchpadWriter // by project path
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
@@ -368,11 +371,8 @@ func initDB(agentDir string) (*sql.DB, error) {
 		name string
 		stmt string
 	}{
-		{"scratchpads table", `CREATE TABLE IF NOT EXISTS scratchpads (
-			project_path TEXT PRIMARY KEY,
-			content TEXT,
-			updated_at DATETIME
-		)`},
+		{"scratchpads table", scratchpadsSchema},
+		{"scratchpads_replaced table", replacedScratchpadsSchema},
 		{"settings table", `CREATE TABLE IF NOT EXISTS settings (
 			key        TEXT PRIMARY KEY,
 			value      TEXT,
@@ -396,6 +396,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_stopped table", chatqueue.StoppedTableDDL},
 		{"chat_queue_unsure table", chatqueue.UnsureTableDDL},
 		{"chat_queue_sent table", chatqueue.SentTableDDL},
+		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -529,7 +530,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mcp-servers", s.getPostHandler(s.handleGetMcpServers, s.handleUpdateMcpServers))
 	mux.HandleFunc("/api/default-model", s.getPostHandler(s.handleGetDefaultModel, s.handleSaveDefaultModel))
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
+	mux.HandleFunc("/api/ui", s.auth.Wrap(s.handleChosenUI))
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
+	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
+	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))
@@ -566,6 +570,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/themes/", s.handleUserThemeCSS)
 	mux.HandleFunc("/artifact-preview", s.handleArtifactPreview)
 	mux.HandleFunc("/api/themes", s.getPostHandler(s.handleGetThemes, s.handleUpdateThemes))
+	mux.HandleFunc("/api/workspace", s.getPostHandler(s.handleGetWorkspace, s.handleSaveWorkspace))
 	mux.HandleFunc("/m/", s.auth.Wrap(s.handleMachine))
 	mux.HandleFunc("/api/machines", s.auth.Wrap(s.handleMachines))
 	mux.HandleFunc("/api/machines/test", s.auth.Wrap(s.handleTestMachine))
@@ -581,6 +586,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	if s.push != nil {
 		s.push.Register(mux, s.auth.Wrap)
 	}
+	mux.HandleFunc("/api/this-pi-web", s.auth.Wrap(s.handleThisPiWeb))
 	mux.HandleFunc("/api/sounds", s.auth.Wrap(s.handleApiSounds))
 	mux.HandleFunc("/sounds/", s.handleSounds)
 }

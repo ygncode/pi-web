@@ -333,24 +333,47 @@ Browser POST /api/clone-session?id=<sourceId>
 ## Data Flow: Scratchpad (Notes)
 
 ```
-Browser GET /api/scratchpad?project=<cwd>
-           │
-           ▼
-    server.handleGetScratchpad
-           │
-           ├──▶ Query SQLite: SELECT content FROM scratchpads WHERE project_path = ?
-           │
-           └──▶ Return {"content": "..."}  (empty string if no notes exist)
+Browser GET /api/scratchpad?project=<cwd>[&replaced=1]
+           └──▶ {"content": "...", "version": "..."}  (empty text if no notes exist)
 
 Browser POST /api/scratchpad
+           {"project", "content", "mode": "replace"|"append", "version"}
            │
-           ▼
-    server.handleSaveScratchpad
+           ├──▶ append: added to what is there, in one step
+           ├──▶ replace with the present version: saved
+           ├──▶ replace with an old version: 409 {"code": "scratchpad_changed", "content", "version"},
+           │    nothing is saved
+           ├──▶ replace without a version (older page or pi-web-ctl): saved. If a line of the old
+           │    text is missing in the new one, the old text is kept, and the answer has a "warning"
            │
-           ├──▶ Decode JSON body → {"project": "...", "content": "...", "mode": "replace"|"append"}
-           ├──▶ UPSERT into SQLite (replace is default; append concatenates atomically)
-           ├──▶ Broadcast SSE "scratchpad" on __all__ so an open sidebar can reload
-           │
-           └──▶ Return {"ok": true, "content": "..."}
+           └──▶ {"ok": true, "content", "version"}, and the SSE event "scratchpad" on __all__
+                with the same content and version
+
+Every answer and event also has "lastReplaced", the id of the newest kept text (0: none).
 ```
-```
+
+**The user, other windows and pi change the notes at the same time, and no text may get lost
+silently.** The version is a hash of the text (`scratchpadVersion()`), so it does not depend on a
+clock, and `pi-web-ctl` can compute it for a pi-web that sends none.
+
+- **The page** (`right-sidebar-scratchpad.js`) sends the version its text is based on. After a 409, or
+  a live event while something is unsaved, it merges line by line (`notes-merge.js`) and saves again.
+  Changes of different lines need no question. If both changed the same lines, both versions stay in
+  the notes between marks, and a notice above says so until the marks are gone.
+- **The marks are not translated**, because they are part of the notes: a window in another language
+  and pi have to recognise them.
+- **Unsaved text** is kept in localStorage per window (`notes-drafts.js`) until it is saved, and the
+  next page of the project adds it once that window is gone. Failed saves are tried again every 10 seconds, when the browser is
+  online again, and when the page is hidden.
+- **The draft always says what the page says**, also after a change was taken back. An older one would
+  be saved by the next page and could empty the notes.
+- **A save whose answer got lost** may have arrived (`sent`). The page then reads the notes before it
+  sends again, does not add that text a second time, and also saves when its own text is back at the
+  last saved one: the lost save may have taken out what the user has restored.
+- **An older pi-web on another machine** compares no versions. The page then reads the notes right
+  before each save and merges, which leaves a gap of one request.
+- **Kept texts** (`scratchpads_replaced`): when `lastReplaced` is newer than what the user has closed on
+  this device, the page says so above the notes and shows the texts. `pi-web-ctl notes read
+  --replaced` prints them. Per project there are the last 20 that somebody else's save replaced, and
+  apart from them the last 20 of a writer's own steps, because an older page saves after every pause.
+  The server tells an older page from an older `pi-web-ctl` by `mode`, but not two older pages.

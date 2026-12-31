@@ -86,16 +86,11 @@ developmentMode := os.Getenv("PI_WEB_DEV") == "1"
 
 ### 2. Agent & Sessions Directory
 
-```go
-agentDir := piAgentDir()  // respects PI_CODING_AGENT_DIR, falls back to ~/.pi/agent
-sessionsDir := filepath.Join(agentDir, "sessions")
-if _, err := os.Stat(sessionsDir); os.IsNotExist(err) {
-    fmt.Fprintf(os.Stderr, "sessions directory not found: %s\n", sessionsDir)
-    os.Exit(1)
-}
-```
+`agentdir.Path()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. The sessions are in `sessions` below it.
 
-`piAgentDir()` checks `PI_CODING_AGENT_DIR` first, then falls back to `~/.pi/agent`. Exits early if the sessions directory doesn't exist (the user hasn't run `pi` yet).
+pi makes that folder only with the first message, so on a new computer it can be missing. `prepareSessionsDir` (`internal/app/sessions_dir.go`) then makes it, with the rights that pi uses: `~/.pi/agent` for the user only, `sessions` by the umask. The file watcher sees the sessions that appear there later, without a restart.
+
+**pi-web still ends, with a message that names the path,** when `PI_CODING_AGENT_DIR` names a folder that does not exist (making it would hide a typing error), when the user has no home folder, or when the folder cannot be made. This check comes before anything is written to the agent folder.
 
 ### 3. Host Selection
 
@@ -245,6 +240,8 @@ The pi package holds the extension and an installer for the program (`install.sh
 | `/pi-web update` | Runs the installer if `pi install` did not leave the program of the package's version, checks it again, and fails otherwise |
 | `/api/update` | The checked update below. On Windows, and when the user set another `npmCommand` in pi's settings: as `/pi-web update` |
 
+**Two packages have the same extension, skill and installer:** `@ygncode/pi-web`, and `@ygncode/pi-remote` for a computer that is used through the piremotecontrol website. `/pi-web update` and `/pi-web uninstall` use the one the extension was loaded from (`packageSource`, `packageRemoveArgs`). pi would load both, with every tool and command twice, so when the user's settings load pi-web, from npm, git or a folder, the extension of pi-remote registers only a notice with the command that removes it (`isReplacedByPiWeb`). It is that way round because older pi-webs do not know pi-remote. Its installer then leaves the program alone, and `/pi-web uninstall` removes both packages. It steps back only when that is certain, because with neither of them pi has nothing of pi-web. **So both load** when only a project names pi-web, when an entry for it filters `extensions` or has `autoload: false` and pi loads it all the same, and with a pi-web given with `-e` or as plain files, such as this repository as a trusted project. An entry for pi-remote in `.pi/settings.json` here, like the one for pi-web, would make pi install it for everybody who works on pi-web.
+
 The installer first copies the new program beside the old one, and only then stops pi-web and exchanges them. So with a full disk, or without write access, the old program stays and goes on running. Every error ends the installer with a status other than 0 and with the version that is installed. `install.ps1` stops pi-web first, but puts the old program back and starts it again.
 
 **Two services can run pi-web:** `pi-web.service` or `com.pi-web`, from its own installer, and `pi-remote-control.service` or `com.piremotecontrol.pi-web`, which the setup command of the [piremotecontrol website](../architecture/remote-control.md) makes when there is no pi-web yet. pi-web restarts the one whose main process it is (`serviceOf` in `internal/app/service_status.go`), and `/pi-web start`, `stop` and `restart` use the one that runs this agent folder's pi-web, else the one there is (`piWebService` in the extension). `install.sh` keeps the website's service if it starts the same program, and makes no second one (`choose_service`). A service that runs another pi-web is left alone.
@@ -263,6 +260,8 @@ Neither helps when the workflow, the tag or the npm package itself is taken over
 ### The checked update
 
 `/api/update` (`internal/app/checked_update.go`) serves Settings and a hub. It prepares the update in a folder `.pi-web-update-…` in pi's `npm` folder, where neither pi nor npm looks:
+
+**An update keeps the npm package it came from** (`installedPackageName`): the entry in pi's settings decides, without one the package folder that is there, and pi-web when there are both or none. The version check asks npm about the same package. If the settings name the other package by the time of the exchange, nothing is exchanged. From then on only the name in the record counts, also at the next start; a record without a name is of a version that knew only pi-web, and one with an unknown name is left for a person. `package add` follows the same rule.
 
 1. npm plans the update there. The plan names the version and SHA-512 of the package, and of everything it needs. An older version than the installed program is refused.
 2. `internal/provenance` checks npm's proof for exactly this SHA-512, name and version: built by `.github/workflows/release.yml` of `ygncode/pi-web`, from the tag of this version. It asks npm and Sigstore; without an answer nothing is installed. GitHub's numbers of the repository and its owner count too, so somebody who takes over an old name is refused.

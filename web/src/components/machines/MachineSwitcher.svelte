@@ -198,6 +198,9 @@
       style:max-height={`${maxHeight}px`}
       onkeydown={onMenuKeydown}
     >
+      {#if machinesStore.workspaceName}
+        <div class="machine-menu-workspace" data-workspace-name>{machinesStore.workspaceName}</div>
+      {/if}
       <button
         type="button"
         class="row-menu-item machine-menu-item"

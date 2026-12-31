@@ -25,6 +25,17 @@ export function isServiceMode(documentImpl = globalThis.document) {
   return documentImpl?.querySelector?.('meta[name="pi-web-service"]')?.content === '1';
 }
 
+/** On the window: the website's settings, themes or their changes are to be read again. */
+export const ACCOUNT_CHANGED = 'pi:account-changed';
+
+let accountTimer = null;
+
+// Every machine's socket says it; once is enough.
+function accountChanged(windowImpl) {
+  clearTimeout(accountTimer);
+  accountTimer = setTimeout(() => windowImpl.dispatchEvent(new Event(ACCOUNT_CHANGED)), 200);
+}
+
 /** One socket per machine, shared by every LineEventSource of that machine. */
 class MachineSocket {
   constructor(machineId, env) {
@@ -37,6 +48,7 @@ class MachineSocket {
     this.retryTimer = null;
     this.pingTimer = null;
     this.hiddenTimers = [];
+    this.wasOpen = false;
     this.parked = false; // closed because the page was hidden for long
     this.onVisibility = () => this.visibilityChanged();
     env.documentImpl?.addEventListener?.('visibilitychange', this.onVisibility);
@@ -81,6 +93,9 @@ class MachineSocket {
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.retry = 0;
+      // It may have been said while there was no connection.
+      if (this.wasOpen) accountChanged(windowImpl);
+      this.wasOpen = true;
       for (const source of this.sources) {
         if (!this.hiddenLong || source.topic === '__all__') this.sub(source);
       }
@@ -120,6 +135,10 @@ class MachineSocket {
 
   receive(frame) {
     if (frame.type === 'pong') return;
+    if (frame.t === 'account') {
+      accountChanged(this.env.windowImpl);
+      return;
+    }
     if (frame.t === 'line') {
       this.setOnline(!!frame.online);
       // Kept while the machine is away: an open terminal connects again.

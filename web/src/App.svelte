@@ -8,6 +8,7 @@
   import MachineUnavailable from './components/machines/MachineUnavailable.svelte';
   import VersionController from './components/shared/VersionController.svelte';
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
+  import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
   import TerminalNotice from './components/machines/TerminalNotice.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
@@ -20,6 +21,7 @@
   import { forgetMachinePrefetches } from './routes/session-prefetch.js';
   import { syncOtherMachines } from './index/other-machines.svelte.js';
   import { keepDraftsOfMachines } from './components/session/chat/draft-store.js';
+  import { keepNotesDraftsOfMachines } from './components/session/notes-drafts.js';
   import { forgetMachineSessionCache } from './shared/route-cache.js';
   import { settleConfirm } from './shared/confirm-dialog.svelte.js';
   import { latestSessionUrl } from './index/home-view.js';
@@ -218,7 +220,10 @@
       }
     });
     const someAreGone = !knownUrls || [...knownUrls.keys()].some((id) => !urls.has(id));
-    if (someAreGone) void keepDraftsOfMachines([...urls.keys()]);
+    if (someAreGone) {
+      void keepDraftsOfMachines([...urls.keys()]);
+      keepNotesDraftsOfMachines([...urls.keys()]);
+    }
     knownUrls = urls;
   });
 
@@ -408,5 +413,6 @@
 {#if isServiceMode()}
   <TerminalNotice />
   <MachineNamesNotice />
+  <DisplayChanges />
 {/if}
 <SeasonalGreeting />

@@ -51,7 +51,7 @@ function Get-Arch {
 function Get-PackageTag {
   # When running as an npm lifecycle script, install the binary that matches
   # the npm package version so pinned installs stay pinned (see install.sh).
-  if ($env:npm_package_name -eq '@ygncode/pi-web' -and $env:npm_package_version) {
+  if ($env:npm_package_name -in '@ygncode/pi-web', '@ygncode/pi-remote' -and $env:npm_package_version) {
     return 'v' + $env:npm_package_version.TrimStart('v')
   }
   return $null
@@ -296,6 +296,13 @@ function Main {
   Write-Host ''
   Info 'pi-web installer (Windows)'
   Write-Host ''
+
+  # As in install.sh: pi-remote beside pi-web does nothing.
+  if ($env:npm_package_name -eq '@ygncode/pi-remote' -and $PSScriptRoot -and
+    (Test-Path (Join-Path $PSScriptRoot '..\pi-web\package.json'))) {
+    Info 'The package @ygncode/pi-web is installed too, and has the program. Nothing to do.'
+    return
+  }
 
   $arch = Get-Arch
 

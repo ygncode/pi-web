@@ -18,8 +18,10 @@ export function createChatApi({ machineId } = {}) {
 
   return {
     // takeSteers: the answer has what pi had not used yet, and pi forgets it.
-    cancelChat(sessionId, { fetchImpl = fetch, signal } = {}) {
-      return fetchImpl(urlFor('/api/chat/cancel', sessionId) + '&takeSteers=1', {
+    // unanswered: ids of messages the server refuses if they arrive after this.
+    cancelChat(sessionId, { fetchImpl = fetch, signal, unanswered = [] } = {}) {
+      const ids = unanswered.map((id) => `&unanswered=${encodeURIComponent(id)}`).join('');
+      return fetchImpl(urlFor('/api/chat/cancel', sessionId) + '&takeSteers=1' + ids, {
         method: 'POST',
         signal,
       });
@@ -42,12 +44,18 @@ export function createChatApi({ machineId } = {}) {
     // Compaction is its own endpoint: "/compact" sent as a chat message would
     // reach the model as text. 202 = accepted; 409 carries a `reason`
     // ("running", "compacting", "external").
-    compactSession(sessionId, { customInstructions = '' } = {}, { fetchImpl = fetch } = {}) {
-      return postJSON('/api/compact', sessionId, { customInstructions }, fetchImpl);
+    compactSession(
+      sessionId,
+      { customInstructions = '', id = '' } = {},
+      { fetchImpl = fetch } = {},
+    ) {
+      return postJSON('/api/compact', sessionId, { customInstructions, id }, fetchImpl);
     },
 
-    getWorkerStatus(sessionId, { fetchImpl = fetch } = {}) {
-      return fetchImpl(urlFor('/api/worker-status', sessionId));
+    // sends: ids of messages without an answer; `arrived` names those the server has.
+    getWorkerStatus(sessionId, { fetchImpl = fetch, sends = [] } = {}) {
+      const ids = sends.map((id) => `&send=${encodeURIComponent(id)}`).join('');
+      return fetchImpl(urlFor('/api/worker-status', sessionId) + ids);
     },
 
     listModels({ fetchImpl = fetch, refresh = false } = {}) {

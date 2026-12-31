@@ -22,11 +22,14 @@
   import { serializeReloads } from '../../session/live/live-events.js';
   import { answerServiceWorker, isInFront } from '../../session/done-cue.js';
   import {
+    hasUnansweredSends,
     holdBackSends,
+    noteArrivedSends,
     openDraft,
     returnDraft,
     sendInTurn,
     startSend,
+    unansweredSends,
   } from './chat/draft-store.js';
   import DraftNotice from './chat/DraftNotice.svelte';
   import { createDoubleTapCheck } from './chat/double-tap.js';
@@ -225,15 +228,18 @@
   function refreshStatus() {
     if (!sessionId) return Promise.resolve();
     const id = sessionId;
-    return doFetch('/api/worker-status?id=' + encodeURIComponent(id))
+    const sends = unansweredSends(draftOwner());
+    const ids = sends.map((send) => `&send=${encodeURIComponent(send)}`).join('');
+    return doFetch('/api/worker-status?id=' + encodeURIComponent(id) + ids)
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
         if (!data || id !== sessionId) return;
+        noteArrivedSends(draftOwner(), sends, data.arrived);
         if (data.state === 'running') return setRunning(true);
         const isOver =
           data.state === 'error' ||
           (data.state === 'idle' && Date.now() - lastSentAt > IDLE_GRACE_MS);
-        if (!isOver) return;
+        if (!isOver || hasUnansweredSends(draftOwner())) return;
         // The reply may never have been announced, e.g. while there is no connection.
         if (running) await loadTranscript();
         if (id === sessionId) setRunning(false);
@@ -276,12 +282,16 @@
   });
 
   function cancel() {
-    holdBackSends(draftOwner());
+    const unanswered = holdBackSends(draftOwner());
     if (!sessionId) return;
-    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1`;
+    const ids = unanswered.map((id) => `&unanswered=${encodeURIComponent(id)}`).join('');
+    const url = `/api/chat/cancel?id=${encodeURIComponent(sessionId)}&takeSteers=1${ids}`;
     waitingStop
       .send((signal) => doFetch(url, { method: 'POST', signal }))
-      .then(() => setRunning(false))
+      .then(() => {
+        lastSentAt = 0;
+        if (!hasUnansweredSends(draftOwner())) setRunning(false);
+      })
       .catch(() => {})
       .finally(collectStopped);
   }
@@ -345,11 +355,13 @@
       setRunning(true);
       const body = new window.FormData();
       body.set('message', message);
-      const resp = await sendInTurn(draftOwner(), () =>
-        doFetch('/api/chat?id=' + encodeURIComponent(targetId), { method: 'POST', body }),
-      );
+      const resp = await sendInTurn(draftOwner(), (id) => {
+        body.set('sendId', id);
+        return doFetch('/api/chat?id=' + encodeURIComponent(targetId), { method: 'POST', body });
+      });
       const data = await resp.json().catch(() => ({}));
       isRefused = isRefusal(resp, data);
+      if (!lastSentAt) void refreshStatus();
       if (!resp.ok) throw new Error(data.error || 'chat request failed');
       if (data.status === 'reloaded') {
         // "/reload" is not a message, so no reply follows.

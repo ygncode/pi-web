@@ -279,6 +279,23 @@ describe('setupSteerQueue (server-backed)', () => {
     });
   });
 
+  it('edit leaves out which session sent the message: the user sends it now', async () => {
+    const { textarea } = makeDom();
+    const api = makeApi();
+    const store = new QueueStore({ api });
+    const handle = setupSteerQueue({
+      store,
+      textarea,
+      queueApi: api,
+      attachments: makeAttachments(),
+    });
+    type(textarea, '[Sent by the session "Lead" (019e-ab)]\n\nCheck the links');
+    handle.enqueueFromComposer();
+    await flush();
+    await handle.edit(store.items[0].id);
+    expect(textarea.value).toBe('Check the links');
+  });
+
   it('edit takes the row server-side and pops the text back into the textarea', async () => {
     const { textarea } = makeDom();
     const api = makeApi();

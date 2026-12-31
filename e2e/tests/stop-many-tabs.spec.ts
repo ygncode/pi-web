@@ -38,6 +38,15 @@ async function openTab(page: Page, path: string) {
   return streams;
 }
 
+/** Clicks Stop in the btw window, once the other tab has taken its connections. */
+async function clickBtwStop(page: Page, otherStreams: Set<Request>) {
+  await expect.poll(() => otherStreams.size).toBe(3);
+  await page.bringToFront();
+  // Sooner after Send it would count as the second half of a double tap.
+  await page.waitForTimeout(400);
+  await page.locator("#pi-btw-send").click();
+}
+
 test.describe("Stop with several tabs", () => {
   test.skip(({ browserName }) => browserName === "firefox", "Firefox lets a Stop through");
 
@@ -65,18 +74,18 @@ test.describe("Stop with several tabs", () => {
       await page.locator("#pi-btw-send").click();
       await expect(page.locator("#pi-btw-body")).toContainText("work");
       const others: Page[] = [];
+      let otherStreams = new Set<Request>();
       while (others.length < tabs - 1) {
         const other = await context.newPage();
         others.push(other);
         // With all connections in use a further page does not even load.
-        if (others.length === 1) await openTab(other, path);
-        else void other.goto(path).catch(() => {});
+        if (others.length === 1) {
+          otherStreams = await openTab(other, path);
+          // Nothing more: with these streams open it may not get its next answer.
+          await expect.poll(() => otherStreams.size).toBe(3);
+        } else void other.goto(path).catch(() => {});
       }
-      // The stub writes the message only when the response ends.
-      await expect(others[0].locator(".pi-btw-working")).toBeVisible();
-      await page.bringToFront();
-      await page.waitForTimeout(400);
-      await page.locator("#pi-btw-send").click();
+      await clickBtwStop(page, otherStreams);
       await expect(page.getByText(NO_ANSWER)).toBeVisible();
       await Promise.all(others.map((other) => other.close()));
       await expect(page.getByText(NO_ANSWER)).toHaveCount(0);
@@ -130,10 +139,8 @@ test("Stop says so on a page of another machine too", async ({ page, context, br
     await page.locator("#pi-btw-send").click();
     await expect(page.locator("#pi-btw-body")).toContainText("work");
     const other = await context.newPage();
-    await openTab(other, path);
-    await expect(other.locator(".pi-btw-working")).toBeVisible();
-    await page.bringToFront();
-    await page.locator("#pi-btw-send").click();
+    const otherStreams = await openTab(other, path);
+    await clickBtwStop(page, otherStreams);
     await expect(page.getByText(NO_ANSWER)).toBeVisible();
     await other.close();
     await expect(page.locator("#pi-btw-send")).not.toHaveClass(/cancel/);

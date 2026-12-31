@@ -125,11 +125,11 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		// The stop button ended it, by abort or by stopping the process.
 		outcome = workers.Compaction{State: workers.CompactionCancelled, Reason: outcome.Reason, StartedAt: outcome.StartedAt, FinishedAt: outcome.FinishedAt}
 	}
+	w.touch()
 	w.manualCompaction = nil
 	w.setCompactionLocked(outcome)
 	w.mu.Unlock()
 	close(finished)
-	w.touch()
 	w.emitCompaction(outcome)
 	w.emitRun(RunEvent{State: RunStateIdle})
 	return outcome, nil
@@ -315,6 +315,7 @@ func (w *piRPCWorker) handleCompactionEvent(eventType, line string) {
 		next.FinishedAt = unixMillis()
 	}
 	next.Reason = event.Reason
+	w.touch()
 	w.setCompactionLocked(next)
 	w.mu.Unlock()
 	w.emitCompaction(next)

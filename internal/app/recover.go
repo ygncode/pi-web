@@ -46,20 +46,30 @@ func recoveryFolders() []string {
 // back while this process still is the new one. An error means that program and
 // package may not belong together.
 func recoverExchanges(version string, claimWait time.Duration) (restart bool, err error) {
-	unresolved := false
+	var unresolved []string
 	for _, dir := range recoveryFolders() {
 		wentBack, resolved, err := recoverExchange(dir, version, claimWait)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "update: %v\n", err)
 		}
 		restart = restart || wentBack
-		unresolved = unresolved || !resolved
+		if !resolved {
+			unresolved = append(unresolved, dir)
+		}
 	}
-	if restart || !unresolved {
-		return restart, nil
+	if restart {
+		return true, nil
 	}
 	npmRoot := filepath.Join(agentdir.Path(), "npm")
-	if installed := packageVersion(npmRoot); installed != "" && "v"+installed != version {
+	for _, dir := range unresolved {
+		name := installedPackageName()
+		if record, err := readRecord(dir); err == nil {
+			name = record.Package // pi's settings can have changed since
+		}
+		installed := packageVersion(npmRoot, name)
+		if installed == "" || "v"+installed == version {
+			continue
+		}
 		return false, fmt.Errorf("an update did not come to an end: this is pi-web %s, but its pi package is v%s. "+
 			"Run /pi-web update in pi, then delete the folders %s* in %s", version, installed, recoveryPrefix, npmRoot)
 	}
@@ -106,15 +116,15 @@ func settleUpdate(dir string) error {
 	case record.Phase == phaseFinal, record.Phase == phaseCommitted && !isWatched && record.isComplete(dir):
 		err = record.finish(dir)
 	case record.Phase == phaseCommitted && !isWatched:
-		err = keep(dir, fmt.Errorf("something else changed pi-web since the update to %s. The version from before is kept in %s", record.To, dir))
+		err = keep(dir, fmt.Errorf("%w: something else changed pi-web since the update to %s. The version from before is kept in %s", server.ErrUpdateBlocked, record.To, dir))
 	case isWatched || record.From != record.To:
 		// The running pi-web can belong to either version.
 		err = fmt.Errorf("%w: the update to %s is not finished; restart pi-web first. Its files are in %s", server.ErrUpdateBlocked, record.To, dir)
 	default:
 		claim.Close()
 		// Always an error, of what was interrupted. The folder tells whether that is over.
-		if _, _, err := recoverExchange(dir, record.To, 0); fileExists(dir) {
-			return err
+		if _, _, err := recoverExchange(dir, record.To, 0); err != nil && fileExists(dir) {
+			return fmt.Errorf("%w: %w", server.ErrUpdateBlocked, err)
 		}
 		return nil
 	}

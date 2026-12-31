@@ -67,6 +67,9 @@ $good = "$right  pi-web-windows-amd64.exe"
 try {
   Test-Case 'package' installed 'new program' $good 'offline'
   Test-Case 'package, changed download' refused 'changed program' $good $right
+  $env:npm_package_name = '@ygncode/pi-remote'
+  Test-Case 'pi-remote package' installed 'new program' $good 'offline'
+  $env:npm_package_name = '@ygncode/pi-web'
   Test-Case 'package, cut download' refused 'new prog' $good $right
   Test-Case 'package, list without this platform' refused 'new program' "$right  pi-web-linux-amd64" $right
   Test-Case 'package without a list' installed 'new program' $null $right

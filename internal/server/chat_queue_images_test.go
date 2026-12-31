@@ -295,7 +295,7 @@ func TestDrainerSendsQueuedImages(t *testing.T) {
 		{Type: "image", Data: "Zmlyc3Q=", MimeType: "image/png"},
 		{Type: "image", Data: "c2Vjb25k", MimeType: "image/jpeg"},
 	}
-	if _, err := s.chatQueue.Add(id, "", "", images); err != nil {
+	if _, err := s.chatQueue.Add(id, "", "", images, ""); err != nil {
 		t.Fatal(err)
 	}
 	d.drainSession(id)
@@ -376,7 +376,7 @@ func TestInitDBMigratesPreImageQueue(t *testing.T) {
 	if err != nil || !ok || item.Message != "old one" || len(item.Images) != 0 {
 		t.Fatalf("PopHead legacy ok=%v err=%v item=%#v", ok, err, item)
 	}
-	added, err := store.Add("legacy", "new", "", []chat.Image{{Type: "image", Data: "eA==", MimeType: "image/png"}})
+	added, err := store.Add("legacy", "new", "", []chat.Image{{Type: "image", Data: "eA==", MimeType: "image/png"}}, "")
 	if err != nil || added.Position != 3 {
 		t.Fatalf("Add after migrate: pos=%d err=%v", added.Position, err)
 	}

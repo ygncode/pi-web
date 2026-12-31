@@ -153,7 +153,6 @@ export default {
   'session.toggleTree': 'ສະຫຼັບແຜນຜັງເຊດຊັນ',
   'session.new': 'ໃໝ່',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
-  'session.shortcuts': 'ສະແດງທາງລັດແປ້ນພິມ',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
   'session.activityView': 'ກິດຈະກຳ',
@@ -200,6 +199,7 @@ export default {
   'session.resizeTree': 'ປ່ຽນຂະໜາດແຖບແຜນຜັງເຊດຊັນ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ຄັດລອກຂໍ້ຄວາມ',
+  'session.fromSession': 'ສົ່ງໂດຍເຊດຊັນ “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -439,8 +439,9 @@ export default {
   'projectFiles.nameRefused': 'ຊື່ ຫຼື ເສັ້ນທາງນີ້ບໍ່ໄດ້ຮັບອະນຸຍາດໃນ ໄຟລ໌.',
   'projectFiles.actionUnsupported': 'ລະບົບໄຟລ໌ນີ້ບໍ່ຮອງຮັບການດຳເນີນການນີ້ຢ່າງປອດໄພ.',
   'projectFiles.actionsOff': 'ການແກ້ໄຂໃນ ໄຟລ໌ ຖືກປິດຢູ່ໃນເຄື່ອງນີ້.',
-  'projectFiles.actionFailed':
-    'ບໍ່ສາມາດຢືນຢັນການດຳເນີນການກັບໄຟລ໌ໄດ້. ໂຫຼດ ໄຟລ໌ ຄືນໃໝ່ກ່ອນລອງອີກຄັ້ງ.',
+  'projectFiles.actionUnconfirmed':
+    'ບໍ່ໄດ້ຮັບຄຳຕອບທີ່ຊັດເຈນ, ສະນັ້ນຈຶ່ງບໍ່ຮູ້ວ່າການດຳເນີນການນັ້ນສຳເລັດແລ້ວ ຫຼື ບໍ່.',
+  'projectFiles.actionUnconfirmedList': 'ລາຍການນີ້ສະແດງສິ່ງທີ່ມີຢູ່ໃນຕອນນີ້.',
   'projectFiles.finishEntryDraft':
     'ບັນທຶກ ຫຼື ຍົກເລີກສະບັບຮ່າງຂອງທ່ານຢູ່ບ່ອນນີ້ກ່ອນປ່ຽນຊື່ ຫຼື ລຶບລາຍການນີ້.',
   'projectFiles.action-create-file': 'ສ້າງ {path} ແລ້ວ',
@@ -452,6 +453,12 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.replaced':
+    'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
+  'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
+  'scratchpad.showReplaced': 'ສະແດງຂໍ້ຄວາມ',
+  'scratchpad.conflict':
+    'ບັນທຶກເຫຼົ່ານີ້ຖືກປ່ຽນແປງຢູ່ບ່ອນນີ້ ແລະ ບ່ອນອື່ນໃນເວລາດຽວກັນ. ຂໍ້ຄວາມທັງສອງຍັງຢູ່ ໂດຍຢູ່ລະຫວ່າງເຄື່ອງໝາຍ. ຮັກສາສ່ວນທີ່ທ່ານຕ້ອງການໄວ້ ແລ້ວລຶບເຄື່ອງໝາຍອອກ.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -601,6 +608,8 @@ export default {
   'composer.compactingStatus': 'ກຳລັງຫຍໍ້',
   'composer.scheduleStartError': 'ການເຮັດວຽກຕາມຕາຕະລາງເວລານີ້ບໍ່ໄດ້ເລີ່ມ: {error}',
   'composer.sendError': 'pi ບໍ່ໄດ້ຮັບຂໍ້ຄວາມຫຼ້າສຸດ: {error}',
+  'composer.jobLeft':
+    'pi ຖືກປິດຫຼັງຈາກບໍ່ມີການເຮັດວຽກເປັນເວລາ 2 ຊົ່ວໂມງ, ໃນຂະນະທີ່ວຽກພື້ນຫຼັງຍັງເຮັດວຽກຢູ່. ວຽກນັ້ນອາດຈະດຳເນີນຕໍ່ໄປ, ແຕ່ມັນບໍ່ສາມາດປຸກ pi ໄດ້ອີກແລ້ວ. ສົ່ງຂໍ້ຄວາມເພື່ອເລີ່ມ pi ອີກຄັ້ງ.',
   'composer.compactStarted': 'ກຳລັງຫຍໍ້ບໍລິບົດ…',
   'composer.compactDone': 'ຫຍໍ້ບໍລິບົດແລ້ວ',
   'composer.compactDoneWithSizes': 'ຫຍໍ້ບໍລິບົດແລ້ວ: {before} → ~{after} ໂທເຄັນ',
@@ -1054,6 +1063,7 @@ export default {
   'version.sessionsUnknown':
     'ບໍ່ສາມາດກວດຫາເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ໄດ້. ເຊດຊັນໃດກໍຕາມທີ່ກຳລັງແລ່ນຢູ່ຈະຖືກຢຸດ.',
   'version.terminalsEnded': 'ເທີມິນັນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດ: {count}.',
+  'version.jobsMayEnd': 'ວຽກເບື້ອງຫຼັງທີ່ອາດຈະສິ້ນສຸດລົງ: {count}.',
   'version.terminalsUnknown':
     'ບໍ່ສາມາດກວດຫາເທີມິນັນທີ່ເປີດຢູ່ໄດ້. ເທີມິນັນໃດກໍຕາມທີ່ເປີດຢູ່ຈະຖືກປິດ.',
   'version.terminalOpened':
@@ -1096,6 +1106,121 @@ export default {
   'greeting.newYear.message': 'ຂໍໃຫ້ທ່ານມີປີແຫ່ງການເຮັດວຽກທີ່ດີ ແລະ ການພັກຜ່ອນທີ່ດີ.',
   'greeting.dismissHint': 'ກົດປຸ່ມໃດກໍໄດ້ ຫຼື ແຕະເພື່ອສືບຕໍ່',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.token.lead': 'ເພື່ອເບິ່ງໂທເຄັນ, ໃຫ້ພິມ {command} ໃນ pi ຢູ່ຄອມພິວເຕີທີ່ເປີດໃຊ້ pi-web.',
+  'signIn.token.label': 'ໂທເຄັນການເຂົ້າເຖິງ',
+  'signIn.token.wrong': 'ໂທເຄັນການເຂົ້າເຖິງບໍ່ຖືກຕ້ອງ.',
+  'signIn.token.submit': 'ສືບຕໍ່',
+  'signIn.email.title': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.email.lead':
+    'ໃຊ້ pi ໃນຄອມພິວເຕີຂອງທ່ານຈາກບຣາວເຊີໃດກໍໄດ້. ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດທາງອີເມວ, ບໍ່ຕ້ອງໃຊ້ລະຫັດຜ່ານ.',
+  'signIn.email.label': 'ອີເມວ',
+  'signIn.email.send': 'ສົ່ງລະຫັດ',
+  'signIn.email.sending': 'ກຳລັງສົ່ງ…',
+  'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
+  'signIn.email.byInvitation': 'ຕອນນີ້ການສ້າງບັນຊີໃໝ່ຕ້ອງໄດ້ຮັບຄຳເຊີນເທົ່ານັ້ນ.',
+  'signIn.email.note':
+    'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
+  'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',
+  'signIn.email.failed': 'ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
+  'signIn.email.offline': 'ບໍ່ສາມາດເຊື່ອມຕໍ່ໄດ້. ກະລຸນາລອງໃໝ່.',
+  'signIn.email.error.invalid_email': 'ປ້ອນທີ່ຢູ່ອີເມວທີ່ຖືກຕ້ອງ.',
+  'signIn.email.error.too_many': 'ລອງຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງນາທີ.',
+  'signIn.code.title': 'ກວດເບິ່ງອີເມວຂອງທ່ານ',
+  'signIn.code.lead': 'ຖ້າສາມາດສົ່ງລະຫັດໄດ້, ລະຫັດຈະຖືກສົ່ງໄປທີ່ {email}.',
+  'signIn.code.label': 'ລະຫັດຈາກອີເມວ',
+  'signIn.code.hint': 'ໃຊ້ລະຫັດໃນບຣາວເຊີນີ້ພາຍໃນ 10 ນາທີ.',
+  'signIn.code.submit': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.code.checking': 'ກຳລັງເຂົ້າສູ່ລະບົບ…',
+  'signIn.code.resend': 'ສົ່ງລະຫັດອີກຄັ້ງ',
+  'signIn.code.resent': 'ຖ້າສາມາດສົ່ງລະຫັດໃໝ່ໄດ້, ລະຫັດຈະມາຮອດໃນອີກບໍ່ດົນ.',
+  'signIn.code.otherAddress': 'ໃຊ້ທີ່ຢູ່ອີເມວອື່ນ',
+  'signIn.code.error.wrong_code': 'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ. ກະລຸນາຂໍລະຫັດໃໝ່.',
+  'signIn.code.error.too_many': 'ລອງຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງນາທີ.',
+  'signIn.code.error.blocked': 'ບັນຊີນີ້ບໍ່ສາມາດເຂົ້າສູ່ລະບົບໄດ້.',
+  'signIn.code.error.sign_up_closed': 'ຍັງບໍ່ທັນເປີດໃຫ້ລົງທະບຽນ.',
+  'signIn.code.error.too_many_accounts':
+    'ມື້ນີ້ມີບັນຊີໃໝ່ຈາກເຄືອຂ່າຍນີ້ຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.code.error.sign_up_failed': 'ບໍ່ສາມາດລົງທະບຽນໃຫ້ສຳເລັດໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.',
+  'signIn.second.title': 'ຕ້ອງໃຊ້ອີກໜຶ່ງລະຫັດ',
+  'signIn.second.lead':
+    'ບັນຊີຂອງທ່ານໃຊ້ການເຂົ້າສູ່ລະບົບແບບສອງຂັ້ນຕອນ. ປ້ອນຕົວເລກ 6 ຫຼັກທີ່ແອັບຢືນຢັນຕົວຕົນຂອງທ່ານສະແດງຢູ່ຕອນນີ້.',
+  'signIn.second.label': 'ລະຫັດຈາກແອັບ ຫຼື ລະຫັດກູ້ຄືນ',
+  'signIn.second.hint': 'ບໍ່ມີໂທລະສັບຢູ່ນຳບໍ? ລະຫັດກູ້ຄືນແຕ່ລະອັນໃຊ້ໄດ້ເທື່ອດຽວ.',
+  'signIn.second.submit': 'ເຂົ້າສູ່ລະບົບ',
+  'signIn.second.restart': 'ເລີ່ມໃໝ່',
+  'signIn.second.error.wrong_code':
+    'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ຖ້າຍັງບໍ່ສຳເລັດ, ໃຫ້ຕັ້ງເວລາໃນໂທລະສັບຂອງທ່ານເປັນອັດຕະໂນມັດ.',
+  'signIn.second.error.used_code': 'ລະຫັດນີ້ຖືກໃຊ້ໄປແລ້ວ. ກະລຸນາລໍຖ້າລະຫັດຕໍ່ໄປ.',
+  'signIn.second.error.second_expired':
+    'ການເຂົ້າສູ່ລະບົບນີ້ໝົດອາຍຸແລ້ວ. ກະລຸນາເລີ່ມໃໝ່ດ້ວຍລະຫັດໃໝ່ທາງອີເມວ.',
+  'signIn.second.error.app_limit':
+    'ມື້ນີ້ປ້ອນລະຫັດຈາກແອັບຜິດຫຼາຍເທື່ອເກີນໄປ. ໃຊ້ລະຫັດກູ້ຄືນ ຫຼື ລອງໃໝ່ມື້ອື່ນ.',
+  'signIn.second.error.app_unavailable':
+    'ບໍ່ສາມາດກວດສອບລະຫັດຈາກແອັບໄດ້ໃນຂະນະນີ້. ກະລຸນາໃຊ້ລະຫັດກູ້ຄືນ.',
+
+  // ── Workspace ──
+  'workspace.title': 'ພື້ນທີ່ເຮັດວຽກ',
+  'workspace.name': 'ຊື່',
+  'workspace.nameHint':
+    'ເຄື່ອງຂອງທ່ານ ແລະ ຮູບແບບສີທີ່ທ່ານສ້າງເອງເປັນຂອງພື້ນທີ່ເຮັດວຽກນີ້. ຊື່ຈະສະແດງຢູ່ເທິງສຸດຂອງເມນູເຄື່ອງ.',
+  'workspace.personal': 'ສ່ວນຕົວ',
+  'workspace.loadFailed': 'ບໍ່ສາມາດໂຫຼດພື້ນທີ່ເຮັດວຽກໄດ້: {error}',
+  'workspace.saveFailed': 'ຊື່ບໍ່ໄດ້ຖືກບັນທຶກ: {error}',
+  'workspace.of': '{used} ຈາກ {max}',
+  'workspace.liveTime': 'ເວລາສົດໃນເດືອນນີ້',
+  'workspace.liveTimeHint':
+    'ເວລາທີ່ເວັບໄຊນີ້ເຮັດວຽກກັບເຄື່ອງຂອງທ່ານ. ເມື່ອໃຊ້ໝົດແລ້ວ, ຄຳຕອບຈະສະແດງເມື່ອສຳເລັດແລ້ວ, ບໍ່ແມ່ນສະແດງເທື່ອລະຄຳ. ເວລາຈະເລີ່ມນັບໃໝ່ໃນວັນທີ {date}.',
+  'workspace.hours': '{used} ຈາກ {max} ຊົ່ວໂມງ',
+  'workspace.record': 'ບັນທຶກເຫດການ',
+  'workspace.recordHint':
+    'ສິ່ງທີ່ເກີດຂຶ້ນກັບເຄື່ອງຂອງທ່ານຢູ່ທີ່ນີ້ໃນ 90 ວັນທີ່ຜ່ານມາ, ສະແດງສູງສຸດ 100 ລາຍການຫຼ້າສຸດ.',
+  'workspace.recordEmpty': 'ຍັງບໍ່ມີຫຍັງ.',
+  'workspace.recordFailed': 'ບໍ່ສາມາດໂຫຼດບັນທຶກເຫດການໄດ້: {error}',
+  'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
+  'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
+  'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
+  'workspace.lineReplaced':
+    '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'ບັນຊີ',
+  'account.email': 'ອີເມວ',
+  'account.signOut': 'ອອກຈາກລະບົບ',
+  'account.devices': 'ອຸປະກອນທີ່ເຂົ້າສູ່ລະບົບຢູ່',
+  'account.thisDevice': 'ອຸປະກອນນີ້',
+  'account.lastUsed': 'ໃຊ້ຫຼ້າສຸດ {date}',
+  'account.signedIn': 'ເຂົ້າສູ່ລະບົບເມື່ອ {date}',
+  'account.signOutDevice': 'ເອົາ {device} ອອກຈາກລະບົບ',
+  'account.signOutOthers': 'ເອົາອຸປະກອນອື່ນທັງໝົດອອກຈາກລະບົບ',
+  'account.signedOut': 'ອອກຈາກລະບົບແລ້ວ.',
+  'account.signedOutPartly':
+    'ອອກຈາກລະບົບແລ້ວ. ໜ້າທີ່ຍັງເປີດຢູ່ໃນອຸປະກອນນັ້ນອາດໃຊ້ເວລາປະມານ 10 ນາທີຈຶ່ງຈະຢຸດ.',
+  'account.failed': 'ບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
+  'account.loadFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ມູນນີ້ໄດ້.',
+  'account.retry': 'ລອງໃໝ່',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'pi-web ນີ້',
+  'thisPiWeb.name': 'ຊື່',
+  'thisPiWeb.token': 'ຕັ້ງໂທເຄັນການເຂົ້າເຖິງແລ້ວ',
+  'thisPiWeb.tokenHint':
+    'ໃຜກໍຕາມທີ່ມີໂທເຄັນນີ້ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຄື່ອງນີ້ດ້ວຍສິດຂອງທ່ານ. ເພື່ອເບິ່ງໂທເຄັນ, ໃຫ້ພິມຄຳສັ່ງນີ້ໃນ pi:',
+  'thisPiWeb.noToken': 'ຍັງບໍ່ໄດ້ຕັ້ງໂທເຄັນການເຂົ້າເຖິງ',
+  'thisPiWeb.noTokenHint':
+    'pi-web ຈະໃຊ້ໄດ້ສະເພາະໃນຄອມພິວເຕີເຄື່ອງນີ້ ຈົນກວ່າທ່ານຈະຕັ້ງໂທເຄັນ. ອຸປະກອນອື່ນຂອງທ່ານບໍ່ສາມາດເປີດມັນໄດ້.',
+  'thisPiWeb.setToken': 'ວິທີໃຊ້ໃນອຸປະກອນອື່ນ',
+  'thisPiWeb.website': 'ຕັ້ງຄ່າສຳລັບ {website} ແລ້ວ',
+  'thisPiWeb.websiteUnusable': 'ບໍ່ສາມາດໃຊ້ກະແຈສຳລັບເວັບໄຊໄດ້',
+  'thisPiWeb.websiteHint':
+    'ໃຜກໍຕາມທີ່ສາມາດໃຊ້ບັນຊີຢູ່ທີ່ນັ້ນ ສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີເຄື່ອງນີ້ໄດ້. ເພື່ອຢຸດການເຂົ້າເຖິງນີ້, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນເທີມິນອນຢູ່ເຄື່ອງນີ້:',
+  'thisPiWeb.websiteUnusableHint': 'ເພື່ອເບິ່ງສາເຫດ, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນເທີມິນອນຢູ່ເຄື່ອງນີ້:',
+  'thisPiWeb.noWebsite': 'ຍັງບໍ່ໄດ້ຕັ້ງຄ່າສຳລັບເວັບໄຊ',
+  'thisPiWeb.noWebsiteHint':
+    'ດ້ວຍ app.piremotecontrol.com ທ່ານສາມາດໃຊ້ຄອມພິວເຕີເຄື່ອງນີ້ຈາກບຣາວເຊີໃດກໍໄດ້ ໂດຍບໍ່ຕ້ອງໃຊ້ Tailscale.',
+  'thisPiWeb.howToConnect': 'ວິທີເຊື່ອມຕໍ່',
+
   // ── Machines ──
   'machines.title': 'ເຄື່ອງ',
   'service.intro':
@@ -1120,9 +1245,41 @@ export default {
   'service.terminalNewTitle': 'ເວັບໄຊນີ້ສາມາດເປີດເທີມິນັນໃນ {names} ໄດ້',
   'service.terminalNew':
     'ທີ່ນັ້ນມັນເປັນເຊວຈິງທີ່ມີສິດຂອງຜູ້ໃຊ້ຂອງທ່ານ. ບໍ່ມີເຊດຊັນໃດບັນທຶກມັນໄວ້, ຂີດຈຳກັດທີ່ຕັ້ງໄວ້ໃນ pi ບໍ່ມີຜົນ, ແລະ ລະຫັດຜ່ານທີ່ທ່ານພິມໃສ່ມັນຈະຜ່ານເວັບໄຊນີ້. ຖ້າທ່ານບໍ່ຕ້ອງການແບບນີ້, ໃຫ້ສັ່ງຄຳສັ່ງຂ້າງລຸ່ມໃນເຄື່ອງນັ້ນ. ຖ້າ pi-web ບໍ່ຢູ່ໃນໂຟລເດີນັ້ນ, ບັນທຶກ (log) ຂອງມັນຢູ່ທີ່ນັ້ນຈະສະແດງຄຳສັ່ງທັງໝົດ.',
+  'service.filesTitle': 'ສາມາດປ່ຽນແປງໄຟລ໌ຈາກເວັບໄຊນີ້ໄດ້',
+  'service.files':
+    'ທ່ານສາມາດແກ້ໄຂ, ສ້າງ, ປ່ຽນຊື່ ແລະ ລຶບໄຟລ໌ໃນໂຟນເດີຂອງເຊດຊັນໄດ້ທີ່ນີ້. ການປ່ຽນແປງຈະເກີດຂຶ້ນໃນຄອມພິວເຕີຂອງທ່ານ, ແລະ ການລຶບແມ່ນຖາວອນ. ເພື່ອບໍ່ໃຫ້ແຖບ “ໄຟລ໌” ຂອງເວັບໄຊນີ້ປ່ຽນແປງໄຟລ໌ໃນຄອມພິວເຕີເຄື່ອງໃດໜຶ່ງ, ໃຫ້ເປີດ pi-web ໃນຄອມພິວເຕີເຄື່ອງນັ້ນ ແລ້ວປິດ “ອະນຸຍາດໃຫ້ແກ້ໄຂໃນໄຟລ໌” ໃນ ການຕັ້ງຄ່າ → ຕົວເລືອກອື່ນຂອງເຄື່ອງ.',
+  'service.filesEditElsewhere':
+    'ເວັບໄຊນີ້ບໍ່ສາມາດປ່ຽນການຕັ້ງຄ່ານີ້ໄດ້: ໃຫ້ເປີດ pi-web ໃນຄອມພິວເຕີເຄື່ອງນັ້ນໂດຍກົງ, ແລ້ວໄປທີ່ ການຕັ້ງຄ່າ → ຕົວເລືອກອື່ນຂອງເຄື່ອງ.',
+  'service.on': 'ເປີດ',
+  'service.off': 'ປິດ',
   'service.namesTitle': 'ຄອມພິວເຕີທີ່ເຊື່ອມຕໍ່ຂອງທ່ານສາມາດເຫັນຊື່ຂອງກັນແລະກັນໄດ້',
   'service.names':
     'ເພື່ອໃຫ້ pi ສາມາດຕອບຄຳຖາມ “ຂ້ອຍມີເຄື່ອງໃດແດ່?” ໄດ້, ຄອມພິວເຕີແຕ່ລະເຄື່ອງທີ່ເຊື່ອມຕໍ່ຢູ່ ສາມາດຖາມເວັບໄຊນີ້ເພື່ອຂໍຊື່ຄອມພິວເຕີຂອງທ່ານ ແລະ ຖາມວ່າພວກມັນອອນລາຍຢູ່ຫຼືບໍ່. ມັນຈະບໍ່ໄດ້ຮັບຂໍ້ມູນອື່ນໃດກ່ຽວກັບເຄື່ອງເຫຼົ່ານັ້ນ ແລະ ບໍ່ສາມາດໃຊ້ງານພວກມັນໄດ້. ກ່ອນທີ່ທ່ານຈະຢືນຢັນສິ່ງນີ້, ຈະບໍ່ມີການໃຫ້ຊື່ໃດໆອອກໄປ. ຖ້າທ່ານບໍ່ຕ້ອງການແບບນີ້ສຳລັບຄອມພິວເຕີເຄື່ອງໃດ, ໃຫ້ລຶບເຄື່ອງນັ້ນອອກກ່ອນ.',
+  'service.namesAndDisplayTitle': 'ສິ່ງທີ່ pi ໃນຄອມພິວເຕີທີ່ເຊື່ອມຕໍ່ຂອງທ່ານສາມາດເຮັດຢູ່ນີ້ໄດ້',
+  'service.displayTitle': 'pi ໃນຄອມພິວເຕີທີ່ເຊື່ອມຕໍ່ຂອງທ່ານສາມາດປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້ໄດ້',
+  'service.display':
+    'ເພື່ອໃຫ້ທ່ານສາມາດຂໍ pi ໃຫ້ “ໃຊ້ຮູບແບບສີມືດ” ໄດ້, pi ໃນຄອມພິວເຕີແຕ່ລະເຄື່ອງທີ່ເຊື່ອມຕໍ່ຢູ່ ສາມາດອ່ານ ແລະ ປ່ຽນຮູບແບບສີ, ພາສາ ແລະ ຟອນຂອງທ່ານຢູ່ນີ້ ພ້ອມທັງສິ່ງທີ່ແຊັດສະແດງ, ແລະ ສ້າງຮູບແບບສີຂອງມັນເອງໄດ້. ມັນບໍ່ສາມາດເຫັນ ຫຼື ປ່ຽນຮູບແບບສີ ແລະ ຟອນທີ່ທ່ານເພີ່ມເອງໄດ້. ການປ່ຽນແປງແຕ່ລະຢ່າງຈະສະແດງຢູ່ນີ້ ພ້ອມປຸ່ມຍົກເລີກການປ່ຽນແປງ. ກ່ອນທີ່ທ່ານຈະຢືນຢັນສິ່ງນີ້, ຈະບໍ່ສາມາດອ່ານ ຫຼື ປ່ຽນຫຍັງໄດ້.',
+  'service.displayOff':
+    'ສິ່ງນີ້ເປີດຢູ່ສຳລັບຄອມພິວເຕີທຸກເຄື່ອງ. ທ່ານສາມາດປິດມັນສຳລັບແຕ່ລະເຄື່ອງໄດ້ ເຖິງແມ່ນວ່າກ່ອນທີ່ທ່ານຈະຢືນຢັນ: {place}.',
+  'service.displayAllowed': 'pi ໃນ {name} ສາມາດປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້ໄດ້',
+  'service.displayAllowedHint':
+    'ຮູບແບບສີ, ພາສາ, ຟອນ ແລະ ສິ່ງທີ່ແຊັດສະແດງ. ຄອມພິວເຕີທີ່ທ່ານລຶບອອກແລ້ວເພີ່ມຄືນໃໝ່ ຈະເລີ່ມຕົ້ນໂດຍເປີດສິ່ງນີ້ໄວ້.',
+  'service.displayAdd':
+    'pi ຢູ່ທີ່ນັ້ນຍັງສາມາດປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້ໄດ້ນຳ: ຮູບແບບສີ, ພາສາ, ຟອນ ແລະ ສິ່ງທີ່ແຊັດສະແດງ. ສິ່ງນີ້ເປີດຢູ່ສຳລັບຄອມພິວເຕີທຸກເຄື່ອງທີ່ທ່ານເພີ່ມ ລວມທັງເຄື່ອງທີ່ທ່ານເຄີຍລຶບອອກກ່ອນໜ້ານີ້. ຫຼັງຈາກນັ້ນ ທ່ານສາມາດປິດມັນໄດ້ໃນລາຍການນີ້.',
+  'service.changesTitle': 'pi ໄດ້ປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້',
+  'service.changeSetting': 'pi ໃນ {machines} ໄດ້ປ່ຽນ “{setting}” ຈາກ {before} ເປັນ {value}.',
+  'service.changeThemeAdded': 'pi ໃນ {machines} ໄດ້ເພີ່ມຮູບແບບສີ “{theme}”.',
+  'service.changeThemeChanged': 'pi ໃນ {machines} ໄດ້ປ່ຽນສີຂອງຮູບແບບສີ “{theme}” ຂອງມັນ.',
+  'service.changeThemeRemoved': 'pi ໃນ {machines} ໄດ້ລຶບຮູບແບບສີ “{theme}” ຂອງມັນອອກ.',
+  'service.changeDefault': 'ຄ່າເລີ່ມຕົ້ນ',
+  'service.changeOn': 'ເປີດ',
+  'service.changeOff': 'ປິດ',
+  'service.changeUndo': 'ຍົກເລີກການປ່ຽນແປງ',
+  'service.changeKeep': 'ເກັບໄວ້ ແລະ ບໍ່ໃຫ້ຍົກເລີກການປ່ຽນແປງໄດ້ອີກ',
+  'service.changeNoUndo': 'ຕອນນີ້ບໍ່ສາມາດຍົກເລີກການປ່ຽນແປງນີ້ໄດ້.',
+  'service.changeFailed': 'ບໍ່ສຳເລັດ. ໃຫ້ກວດເບິ່ງລາຍການ ແລ້ວລອງໃໝ່.',
+  'service.changesShowAll': 'ສະແດງທັງໝົດ ({count})',
+  'service.changesMore': 'ຍັງມີອີກ {count} ລາຍການ. ພວກມັນຈະປາກົດເມື່ອທ່ານປິດບາງລາຍການເຫຼົ່ານີ້.',
   'service.namesConfirm': 'ຂ້ອຍເຂົ້າໃຈແລ້ວ',
   'service.namesFailed': 'ບັນທຶກບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.',
   'service.limitReached':
@@ -1136,7 +1293,8 @@ export default {
   'service.updatesAdding':
     'ເວັບໄຊນີ້ຍັງສາມາດເລີ່ມການອັບເດດ pi-web ຢູ່ທີ່ນັ້ນໄດ້ນຳ. ເຄື່ອງຈະດາວໂຫຼດເວີຊັນໃໝ່ສຸດດ້ວຍຕົວມັນເອງ ແລະ ກວດສອບວ່າໃຜເປັນຜູ້ສ້າງ. ການອັບເດດຈະເລີ່ມ pi-web ຄືນໃໝ່ ເຊິ່ງອາດເຮັດໃຫ້ຄຳຕອບທີ່ກຳລັງເຮັດວຽກຢູ່ ແລະ ເທີມິນັນທີ່ເປີດຢູ່ທັງໝົດສິ້ນສຸດລົງ.',
   'service.updateByHand':
-    'ເວີຊັນນີ້ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ສັ່ງ /pi-web update ໃນ pi ຂອງເຄື່ອງນັ້ນ. ຖ້າ pi ຢູ່ທີ່ນັ້ນບໍ່ຮູ້ຈັກຄຳສັ່ງນັ້ນ, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນເທີມິນັນຂອງເຄື່ອງນັ້ນກ່ອນ: pi install npm:@ygncode/pi-web@beta',
+    'ເວີຊັນນີ້ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ອັບເດດມັນໃນເທີມິນັນຂອງເຄື່ອງນັ້ນເອງ ຫຼື ຜ່ານ ssh, ບໍ່ແມ່ນໃນເທີມິນັນຂອງ pi-web ຫຼື ຂອງເວັບໄຊນີ້.',
+  'service.updateByHandGuide': 'ວິທີອັບເດດມັນຢູ່ທີ່ນັ້ນ',
   'service.updateWhenFinished': 'ອັບເດດເມື່ອພວກມັນສຳເລັດແລ້ວ',
   'service.updateStopNow': 'ຢຸດພວກມັນ ແລະ ອັບເດດດຽວນີ້',
   'service.updateRunning': 'ການເລີ່ມຄືນໃໝ່ຈະເຮັດໃຫ້ສິ່ງທີ່ຍັງເຮັດວຽກຢູ່ທີ່ນັ້ນສິ້ນສຸດລົງ.',
@@ -1146,6 +1304,7 @@ export default {
   'service.updateSessions': 'ຄຳຕອບທີ່ກຳລັງເຮັດວຽກຢູ່ໃນ: {names}',
   'service.unnamedSession': 'ເຊດຊັນທີ່ບໍ່ມີຊື່',
   'service.updateTerminals': 'ເທີມິນັນທີ່ເປີດຢູ່: {count}',
+  'service.updateJobs': 'ວຽກເບື້ອງຫຼັງ: {count}',
   'service.updateWaits': 'ຈະອັບເດດເມື່ອບໍ່ມີຫຍັງເຮັດວຽກຢູ່ທີ່ນັ້ນອີກ, ພາຍໃນ 24 ຊົ່ວໂມງ.',
   'service.updateCancelWait': 'ບໍ່ຕ້ອງອັບເດດ',
   'service.updateNotIdle': 'ບໍ່ໄດ້ອັບເດດ: ມີບາງຢ່າງເຮັດວຽກຢູ່ທີ່ນັ້ນຕະຫຼອດ 24 ຊົ່ວໂມງ.',
@@ -1156,11 +1315,13 @@ export default {
   'service.updateRefused.noService':
     'ບໍ່ມີເຊີວິສໃດເປີດໃຊ້ pi-web ຢູ່ທີ່ນັ້ນ, ສະນັ້ນຈະບໍ່ມີຫຍັງເລີ່ມມັນຄືນໃໝ່. ໃຫ້ອັບເດດມັນໃນເຄື່ອງນັ້ນ.',
   'service.updateRefused.installedElsewhere':
-    'pi-web ຢູ່ທີ່ນັ້ນບໍ່ໄດ້ຖືກຕິດຕັ້ງໂດຍ pi ຫຼື ໂດຍເວັບໄຊນີ້, ສະນັ້ນທັງໜ້ານີ້ ແລະ /pi-web update ຈຶ່ງບໍ່ສາມາດປ່ຽນແປງມັນໄດ້. ໃຫ້ອັບເດດມັນໃນເຄື່ອງນັ້ນດ້ວຍວິທີດຽວກັນກັບທີ່ໄດ້ຕິດຕັ້ງໄວ້, ຕົວຢ່າງ ໂດຍການສັ່ງສະຄຣິບຕິດຕັ້ງອີກຄັ້ງ.',
+    'pi-web ໃນເຄື່ອງນັ້ນຢູ່ໃນໂຟລເດີທີ່ໜ້ານີ້ບໍ່ສາມາດອັບເດດໄດ້. ໃຫ້ອັບເດດມັນໃນເຄື່ອງນັ້ນຕາມວິທີທີ່ໄດ້ຕິດຕັ້ງໄວ້, ບໍ່ແມ່ນໃນເທີມິນັນຂອງ pi-web ຫຼື ຂອງເວັບໄຊນີ້.',
   'service.updateRefused.didNotStart':
     'ກ່ອນໜ້ານີ້ {version} ເລີ່ມເຮັດວຽກຢູ່ທີ່ນັ້ນບໍ່ສຳເລັດ. ໃຫ້ອັບເດດມັນໃນເຄື່ອງນັ້ນ ຫຼື ລໍຖ້າເວີຊັນຕໍ່ໄປ.',
   'service.updateRefused.tooOften': 'ລອງຫຼາຍຄັ້ງເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງຊົ່ວໂມງ.',
   'service.updateRefused.busy': 'pi-web ກຳລັງຖືກອັບເດດ ຫຼື ເລີ່ມຄືນໃໝ່ຢູ່ທີ່ນັ້ນຢູ່ແລ້ວ.',
+  'service.updateRefused.notSaved':
+    'ບໍ່ໄດ້ເລີ່ມ: pi-web ໃນເຄື່ອງນັ້ນບໍ່ສາມາດບັນທຶກຂໍ້ມູນຂອງການອັບເດດໄດ້. ດິສກ໌ຂອງມັນອາດຈະເຕັມ, ຫຼື ບໍ່ສາມາດຂຽນໃສ່ໂຟນເດີຂອງມັນໄດ້. ໃຫ້ກວດເບິ່ງໃນເຄື່ອງນັ້ນ, ແລ້ວລອງໃໝ່ອີກຄັ້ງ.',
   'service.updateRefused.other':
     'ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ສັ່ງ /pi-web update ໃນ pi ຂອງເຄື່ອງນັ້ນ.',
   'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',
@@ -1227,8 +1388,10 @@ export default {
   'machines.confirmOrder':
     'ຕາມລຳດັບນີ້: {names}. ຖ້າເຄື່ອງໃດລົ້ມເຫຼວ ເຄື່ອງທີ່ເຫຼືອຈະບໍ່ຖືກອັບເດດ.',
   'machines.confirmRestart': 'pi-web ຈະເລີ່ມໃໝ່ຫຼັງຈາກອັບເດດ.',
+  'machines.confirmBackground': 'ໂປຣແກຣມທີ່ pi ເລີ່ມໄວ້ໃນພື້ນຫຼັງອາດຈະຢຸດເຊັ່ນກັນ.',
   'machines.confirmSessions': 'ເຊດຊັນທີ່ກຳລັງແລ່ນຢູ່ ເຊິ່ງຈະຖືກຢຸດໃນ {name}: {count}.',
   'machines.confirmTerminals': 'ເທີມິນອນທີ່ເປີດຢູ່ ເຊິ່ງຈະຖືກປິດໃນ {name}: {count}.',
+  'machines.confirmJobs': 'ວຽກເບື້ອງຫຼັງທີ່ອາດຈະສິ້ນສຸດລົງຢູ່ {name}: {count}.',
   'machines.confirmNoService':
     'ບໍ່ມີເຊີວິສທີ່ແລ່ນ pi-web ໃນ {names}. ການອັບເດດຈະຖືກຕິດຕັ້ງ ແຕ່ທ່ານຕ້ອງເລີ່ມ pi-web ໃໝ່ຢູ່ທີ່ນັ້ນດ້ວຍຕົນເອງ.',
   'machines.confirmServiceUnknown':

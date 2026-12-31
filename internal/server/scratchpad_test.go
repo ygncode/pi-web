@@ -7,7 +7,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -20,12 +22,9 @@ func newTestDB(t *testing.T) *sql.DB {
 	if err != nil {
 		t.Fatalf("failed to open test db: %v", err)
 	}
-	_, err = db.Exec(`CREATE TABLE IF NOT EXISTS scratchpads (
-		project_path TEXT PRIMARY KEY,
-		content TEXT,
-		updated_at DATETIME
-	)`)
-	if err != nil {
+	// Each connection to :memory: is a database of its own.
+	db.SetMaxOpenConns(1)
+	if _, err = db.Exec(scratchpadsSchema + ";" + replacedScratchpadsSchema); err != nil {
 		t.Fatalf("failed to create test table: %v", err)
 	}
 	t.Cleanup(func() { db.Close() })
@@ -248,5 +247,203 @@ func TestHandleSessionUsesSPAShell(t *testing.T) {
 	}
 	if got := w.Body.String(); got != "spa shell" {
 		t.Fatalf("expected SPA shell, got %q", got)
+	}
+}
+
+// scratchpadRequest returns the status and the decoded answer.
+func scratchpadRequest(t *testing.T, s *Server, method, query, body string) (int, map[string]any) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest(method, "/api/scratchpad?"+query, strings.NewReader(body))
+	if method == http.MethodGet {
+		s.handleGetScratchpad(w, r)
+	} else {
+		s.handleSaveScratchpad(w, r)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	return w.Code, got
+}
+
+func saveScratchpad(t *testing.T, s *Server, content, version string) (int, map[string]any) {
+	t.Helper()
+	body, err := json.Marshal(map[string]string{"project": "/p", "content": content, "version": version})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return scratchpadRequest(t, s, http.MethodPost, "", string(body))
+}
+
+func TestScratchpadSaveWithAnOldVersionChangesNothing(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	_, empty := scratchpadRequest(t, s, http.MethodGet, "project=/p", "")
+	code, first := saveScratchpad(t, s, "user", empty["version"].(string))
+	if code != http.StatusOK || first["version"] == empty["version"] {
+		t.Fatalf("first save: %d %v", code, first)
+	}
+	// Somebody else, who read the notes while they were empty.
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+	code, refused := saveScratchpad(t, s, "pi", empty["version"].(string))
+	if code != http.StatusConflict || refused["content"] != "user" || refused["version"] != first["version"] || refused["error"] == "" {
+		t.Fatalf("save with an old version: %d %v", code, refused)
+	}
+	if len(client.ch) != 0 {
+		t.Error("a refused save was announced")
+	}
+	if _, now := scratchpadRequest(t, s, http.MethodGet, "project=/p", ""); now["content"] != "user" {
+		t.Errorf("the notes are %q", now["content"])
+	}
+	if code, got := saveScratchpad(t, s, "user and pi", refused["version"].(string)); code != http.StatusOK {
+		t.Errorf("save with the present version: %d %v", code, got)
+	}
+	// The same save again, as after a lost answer.
+	if code, got := saveScratchpad(t, s, "user and pi", refused["version"].(string)); code != http.StatusOK {
+		t.Errorf("the same save again: %d %v", code, got)
+	}
+}
+
+func TestScratchpadVersionsInEveryAnswer(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+	_, appended := scratchpadRequest(t, s, http.MethodPost, "", `{"project":"/p","content":"a","mode":"append"}`)
+	_, read := scratchpadRequest(t, s, http.MethodGet, "project=/p", "")
+	// The first 16 digits of the SHA-256 of "a", which pi_web.py computes too.
+	const want = "ca978112ca1bbdca"
+	if appended["version"] != want || read["version"] != want {
+		t.Errorf("append %v, read %v, want %s", appended["version"], read["version"], want)
+	}
+	if event := <-client.ch; !strings.Contains(event, want) {
+		t.Errorf("no version in %q", event)
+	}
+}
+
+func TestScratchpadSaveWithoutVersionKeepsWhatItReplaces(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	kept := func() []string {
+		t.Helper()
+		_, got := scratchpadRequest(t, s, http.MethodGet, "project=/p&replaced=1", "")
+		texts := []string{}
+		for _, each := range got["replaced"].([]any) {
+			texts = append(texts, each.(map[string]any)["content"].(string))
+		}
+		return texts
+	}
+	for _, step := range []struct {
+		name, content string
+		want          []string
+	}{
+		{"the first text", "buy milk", nil},
+		{"a line more", "buy milk\n\n  no  ", nil},
+		{"a line that is only part of another one now", "buy milk\nnote", []string{"buy milk\n\n  no  "}},
+		{"clearing the notes", "", []string{"buy milk\nnote", "buy milk\n\n  no  "}},
+	} {
+		if code, got := saveScratchpad(t, s, step.content, ""); code != http.StatusOK {
+			t.Fatalf("%s: %d %v", step.name, code, got)
+		}
+		if got := kept(); strings.Join(got, "|") != strings.Join(step.want, "|") {
+			t.Errorf("%s: kept %q, want %q", step.name, got, step.want)
+		}
+	}
+	for i := range keptReplacedScratchpads + 5 {
+		saveScratchpad(t, s, strings.Repeat("x", i%2+1)+string(rune('A'+i)), "")
+	}
+	if got := kept(); len(got) != keptReplacedScratchpads {
+		t.Errorf("%d texts kept, want %d", len(got), keptReplacedScratchpads)
+	}
+	if _, got := scratchpadRequest(t, s, http.MethodGet, "project=/p", ""); got["replaced"] != nil {
+		t.Error("an ordinary read has the replaced texts")
+	}
+}
+
+// Everybody adds a line to what they read. Nobody's line may be gone at the end.
+func TestScratchpadSavesAtTheSameTime(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	var writers sync.WaitGroup
+	for i := range 8 {
+		writers.Go(func() {
+			current := ""
+			for {
+				now, saved, err := s.replaceScratchpad("/p", current+strconv.Itoa(i)+"\n", scratchpadVersion(current), savedWithVersion)
+				if err != nil {
+					t.Error(err)
+				}
+				if saved || err != nil {
+					return
+				}
+				current = now
+			}
+		})
+	}
+	writers.Wait()
+	got, err := s.lookupScratchpad("/p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 8 {
+		if strings.Count(got, strconv.Itoa(i)+"\n") != 1 {
+			t.Errorf("line %d is not there once: %q", i, got)
+		}
+	}
+}
+
+func TestScratchpadReplacedTextOfSomebodyElseOutlivesOwnSteps(t *testing.T) {
+	for _, tc := range []struct{ name, pi string }{
+		{"with a version", `{"project":"/p","content":"from pi","version":"` + scratchpadVersion("") + `"}`},
+		{"with an older pi-web-ctl", `{"project":"/p","content":"from pi","mode":"replace"}`},
+		{"added", `{"project":"/p","content":"from pi","mode":"append"}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &Server{db: newTestDB(t)}
+			if code, got := scratchpadRequest(t, s, http.MethodPost, "", tc.pi); code != http.StatusOK {
+				t.Fatalf("%d %v", code, got)
+			}
+			// An older page that never saw it, and then types on.
+			for i := range 3 * keptReplacedScratchpads {
+				saveScratchpad(t, s, "step "+strconv.Itoa(i), "")
+			}
+			texts, err := s.replacedScratchpads("/p")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(texts) != keptReplacedScratchpads+1 || texts[len(texts)-1].Content != "from pi" {
+				t.Errorf("%d texts, the oldest is %q", len(texts), texts[len(texts)-1].Content)
+			}
+		})
+	}
+}
+
+func TestScratchpadTellsAboutReplacedText(t *testing.T) {
+	s := &Server{db: newTestDB(t)}
+	client := s.addClient(globalSessID)
+	defer s.removeClient(client)
+	last := func(step string) float64 {
+		t.Helper()
+		var event map[string]any
+		_, data, _ := strings.Cut(<-client.ch, "data: ")
+		if err := json.Unmarshal([]byte(strings.TrimSpace(data)), &event); err != nil {
+			t.Fatal(err)
+		}
+		_, read := scratchpadRequest(t, s, http.MethodGet, "project=/p", "")
+		if event["lastReplaced"] != read["lastReplaced"] {
+			t.Errorf("%s: event %v, read %v", step, event["lastReplaced"], read["lastReplaced"])
+		}
+		return read["lastReplaced"].(float64)
+	}
+	_, got := saveScratchpad(t, s, "from the user", "")
+	if last("first save") != 0 || got["warning"] != nil {
+		t.Errorf("nothing was replaced yet: %v", got)
+	}
+	_, got = saveScratchpad(t, s, "from the user\nmore", got["version"].(string))
+	_, removed := saveScratchpad(t, s, "changed on purpose", got["version"].(string))
+	if last("typing"); last("a save with a version") != 0 || removed["warning"] != nil {
+		t.Errorf("a save with a version replaces nothing unseen: %v", removed)
+	}
+	_, got = scratchpadRequest(t, s, http.MethodPost, "", `{"project":"/p","content":"from an older pi-web-ctl","mode":"replace"}`)
+	if last("a save without a version") == 0 || got["warning"] == nil {
+		t.Errorf("nobody is told: %v", got)
 	}
 }

@@ -104,10 +104,11 @@ test("the manifest has the theme only for whoever is signed in", async ({ page, 
     });
   expect(await readManifest(page)).toBe("#f6f5f2");
 
-  const stranger = await (await browser.newContext()).newPage();
-  await stranger.goto(server.baseURL);
-  expect(await readManifest(stranger)).toBe("#0e0e13");
-  await stranger.context().close();
+  // The page that asks for the token does not link it, and may not fetch anything.
+  const stranger = await browser.newContext();
+  const manifest = await stranger.request.get(`${server.baseURL}/manifest.webmanifest`);
+  expect((await manifest.json()).background_color).toBe("#0e0e13");
+  await stranger.close();
 });
 
 test("stands still with reduced motion", async ({ page }) => {

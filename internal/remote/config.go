@@ -2,6 +2,7 @@ package remote
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -131,6 +132,13 @@ func RemoveConfig(path string) error {
 		return err
 	}
 	return nil
+}
+
+// Enrollment names this connection of this computer: another address, machine or key
+// gives another one. It does not give the key away.
+func (c Config) Enrollment() string {
+	sum := sha256.Sum256(fmt.Appendf(nil, "%q %q %q", c.URL, c.MachineID, c.Key))
+	return "website:" + hex.EncodeToString(sum[:])
 }
 
 func (c Config) check() error {

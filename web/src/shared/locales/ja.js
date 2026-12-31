@@ -155,7 +155,6 @@ export default {
   'session.toggleTree': 'セッションツリーを切り替え',
   'session.new': '新規',
   'session.newSession': '新しいセッションを開始',
-  'session.shortcuts': 'キーボードショートカットを表示',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',
@@ -202,6 +201,7 @@ export default {
   'session.resizeTree': 'セッションツリーのサイドバーをリサイズ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'メッセージをコピー',
+  'session.fromSession': 'セッション「{name}」からの送信',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -450,8 +450,9 @@ export default {
   'projectFiles.nameRefused': 'この名前またはパスは「ファイル」では使用できません。',
   'projectFiles.actionUnsupported': 'このファイルシステムは、この操作を安全に実行できません。',
   'projectFiles.actionsOff': 'このマシンでは「ファイル」での編集がオフになっています。',
-  'projectFiles.actionFailed':
-    'ファイル操作の結果を確認できませんでした。もう一度試す前に「ファイル」を再読み込みしてください。',
+  'projectFiles.actionUnconfirmed':
+    '明確な応答が返ってこなかったため、操作が実行されたかどうかは不明です。',
+  'projectFiles.actionUnconfirmedList': '一覧には現在の状態が表示されています。',
   'projectFiles.finishEntryDraft':
     'この項目の名前を変更または削除する前に、ここにある下書きを保存または破棄してください。',
   'projectFiles.action-create-file': '{path} を作成しました',
@@ -463,6 +464,12 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.replaced':
+    '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
+  'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',
+  'scratchpad.showReplaced': 'テキストを表示',
+  'scratchpad.conflict':
+    'このメモは、ここと別の場所で同時に変更されました。両方のテキストがマークで区切られて残っています。必要な部分を残し、マークを削除してください。',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -613,6 +620,8 @@ export default {
   'composer.compactingStatus': 'コンパクション中',
   'composer.scheduleStartError': 'このスケジュール実行は開始されませんでした: {error}',
   'composer.sendError': 'pi は最後のメッセージを受け付けませんでした: {error}',
+  'composer.jobLeft':
+    'バックグラウンドジョブの実行中でしたが、2 時間作業がなかったため pi を終了しました。ジョブは引き続き実行される可能性がありますが、pi を再開させることはできなくなりました。pi をもう一度起動するには、メッセージを送信してください。',
   'composer.compactStarted': 'コンテキストをコンパクション中…',
   'composer.compactDone': 'コンテキストをコンパクションしました',
   'composer.compactDoneWithSizes':
@@ -1077,6 +1086,7 @@ export default {
   'version.sessionsUnknown':
     '実行中のセッションを確認できませんでした。実行中のセッションがある場合は停止されます。',
   'version.terminalsEnded': '終了される開いているターミナル：{count}。',
+  'version.jobsMayEnd': '終了する可能性があるバックグラウンドジョブ：{count}。',
   'version.terminalsUnknown':
     '開いているターミナルを確認できませんでした。開いているターミナルがある場合は終了されます。',
   'version.terminalOpened':
@@ -1120,6 +1130,126 @@ export default {
   'greeting.newYear.message': '良い仕事と良い休息に恵まれる一年になりますように。',
   'greeting.dismissHint': '任意のキーを押すか、タップして続行',
 
+  // ── The sign-in page (internal/ui/embedded/signin.html has the same English) ──
+  'signIn.token.title': 'サインイン',
+  'signIn.token.lead':
+    'トークンを確認するには、pi-web を実行しているコンピューターの pi で {command} と入力してください。',
+  'signIn.token.label': 'アクセストークン',
+  'signIn.token.wrong': 'アクセストークンが無効です。',
+  'signIn.token.submit': '続ける',
+  'signIn.email.title': 'サインイン',
+  'signIn.email.lead':
+    'どのブラウザーからでも、自分のコンピューターの pi を使えます。メールで届くコードでサインインでき、パスワードは不要です。',
+  'signIn.email.label': 'メールアドレス',
+  'signIn.email.send': 'コードを送信',
+  'signIn.email.sending': '送信中…',
+  'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
+  'signIn.email.byInvitation': '現在、新規アカウントの作成は招待制です。',
+  'signIn.email.note':
+    'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
+  'signIn.email.privacy': 'プライバシーの詳細',
+  'signIn.email.failed': 'うまくいきませんでした。もう一度お試しください。',
+  'signIn.email.offline': '接続できませんでした。もう一度お試しください。',
+  'signIn.email.error.invalid_email': '有効なメールアドレスを入力してください。',
+  'signIn.email.error.too_many': '試行回数が多すぎます。1 分ほどお待ちください。',
+  'signIn.code.title': 'メールを確認してください',
+  'signIn.code.lead': 'コードを送信できる場合は、{email} に届きます。',
+  'signIn.code.label': 'メールに記載されたコード',
+  'signIn.code.hint': '10 分以内にこのブラウザーで使用してください。',
+  'signIn.code.submit': 'サインイン',
+  'signIn.code.checking': 'サインイン中…',
+  'signIn.code.resend': 'コードを再送信',
+  'signIn.code.resent': '新しいコードを送信できる場合は、まもなく届きます。',
+  'signIn.code.otherAddress': '別のアドレスを使う',
+  'signIn.code.error.wrong_code':
+    'コードが正しくないか、有効期限が切れています。新しいコードをリクエストしてください。',
+  'signIn.code.error.too_many': '試行回数が多すぎます。1 分ほどお待ちください。',
+  'signIn.code.error.blocked': 'このアカウントではサインインできません。',
+  'signIn.code.error.sign_up_closed': '新規登録はまだ受け付けていません。',
+  'signIn.code.error.too_many_accounts':
+    '本日、このネットワークから作成された新規アカウントが多すぎます。明日もう一度お試しください。',
+  'signIn.code.error.sign_up_failed': '登録を完了できませんでした。後でもう一度お試しください。',
+  'signIn.second.title': 'もう 1 つコードが必要です',
+  'signIn.second.lead':
+    'このアカウントでは 2 段階サインインが有効です。認証アプリに現在表示されている 6 桁の数字を入力してください。',
+  'signIn.second.label': 'アプリのコードまたはリカバリーコード',
+  'signIn.second.hint':
+    'スマートフォンが手元にない場合は、リカバリーコードを使えます。各コードは 1 回限り有効です。',
+  'signIn.second.submit': 'サインイン',
+  'signIn.second.restart': '最初からやり直す',
+  'signIn.second.error.wrong_code':
+    'コードが正しくないか、すでに使用されています。何度も失敗する場合は、スマートフォンの時刻を自動設定にしてください。',
+  'signIn.second.error.used_code':
+    'このコードはすでに使用されています。次のコードが表示されるまでお待ちください。',
+  'signIn.second.error.second_expired':
+    'このサインインは有効期限が切れました。新しいメールコードで最初からやり直してください。',
+  'signIn.second.error.app_limit':
+    '本日、アプリのコードを間違えた回数が多すぎます。リカバリーコードを使うか、明日もう一度お試しください。',
+  'signIn.second.error.app_unavailable':
+    '現在、アプリのコードを確認できません。リカバリーコードを使ってください。',
+
+  // ── Workspace ──
+  'workspace.title': 'ワークスペース',
+  'workspace.name': '名前',
+  'workspace.nameHint':
+    'あなたのマシンと自作のテーマは、このワークスペースに属します。名前はマシンメニューの上部に表示されます。',
+  'workspace.personal': '個人用',
+  'workspace.loadFailed': 'ワークスペースを読み込めませんでした: {error}',
+  'workspace.saveFailed': '名前は保存されませんでした: {error}',
+  'workspace.of': '{used} / {max}',
+  'workspace.liveTime': '今月のライブ時間',
+  'workspace.liveTimeHint':
+    'このウェブサイトがあなたのマシンとの通信に使った時間です。使い切ると、回答は逐次表示されず、完了した時点で表示されます。{date} にリセットされます。',
+  'workspace.hours': '{used} / {max} 時間',
+  'workspace.record': '記録',
+  'workspace.recordHint':
+    '過去 90 日間にここであなたのマシンに起きたことです。最新の 100 件まで表示されます。',
+  'workspace.recordEmpty': 'まだ何もありません。',
+  'workspace.recordFailed': '記録を読み込めませんでした: {error}',
+  'workspace.machineAdded': '{name} が追加されました',
+  'workspace.machineRemoved': '{name} が削除されました',
+  'workspace.updateAsked': '{name} の更新がリクエストされました',
+  'workspace.lineReplaced':
+    '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
+
+  // ── Account, on the piremotecontrol website ──
+  'account.title': 'アカウント',
+  'account.email': 'メールアドレス',
+  'account.signOut': 'サインアウト',
+  'account.devices': 'サインイン中のデバイス',
+  'account.thisDevice': 'このデバイス',
+  'account.lastUsed': '最終使用: {date}',
+  'account.signedIn': 'サインイン: {date}',
+  'account.signOutDevice': '{device} をサインアウト',
+  'account.signOutOthers': '他のすべてのデバイスをサインアウト',
+  'account.signedOut': 'サインアウトしました。',
+  'account.signedOutPartly':
+    'サインアウトしました。そのデバイスで開いたままのページは、停止するまでに10分ほどかかることがあります。',
+  'account.failed': 'うまくいきませんでした。もう一度お試しください。',
+  'account.loadFailed': '読み込めませんでした。',
+  'account.retry': '再試行',
+
+  // ── This pi-web, where the website has Account ──
+  'thisPiWeb.title': 'この pi-web',
+  'thisPiWeb.name': '名前',
+  'thisPiWeb.token': 'アクセストークンが設定されています',
+  'thisPiWeb.tokenHint':
+    'このトークンを持つ人は誰でも、あなたの権限でこのコンピューター上でコマンドを実行できます。トークンを表示するには、pi で次のように入力してください:',
+  'thisPiWeb.noToken': 'アクセストークンが設定されていません',
+  'thisPiWeb.noTokenHint':
+    '設定するまで、pi-web はこのコンピューターでのみ動作します。他のデバイスからは開けません。',
+  'thisPiWeb.setToken': '他のデバイスで使う方法',
+  'thisPiWeb.website': '{website} 用に設定されています',
+  'thisPiWeb.websiteUnusable': 'ウェブサイト用のキーを使用できません',
+  'thisPiWeb.websiteHint':
+    'そのサイトのアカウントを使える人は誰でも、このコンピューター上でコマンドを実行できます。これを終了するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.websiteUnusableHint':
+    '理由を確認するには、このコンピューターのターミナルで次を実行してください:',
+  'thisPiWeb.noWebsite': 'ウェブサイト用に設定されていません',
+  'thisPiWeb.noWebsiteHint':
+    'app.piremotecontrol.com を使うと、Tailscale なしで、どのブラウザーからでもこのコンピューターを利用できます。',
+  'thisPiWeb.howToConnect': '接続方法',
+
   // ── Machines ──
   'machines.title': 'マシン',
   'service.intro':
@@ -1145,9 +1275,43 @@ export default {
   'service.terminalNewTitle': 'このウェブサイトは {names} でターミナルを開けます',
   'service.terminalNew':
     'そのマシンであなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。これを望まない場合は、そのマシンで下のコマンドを実行してください。pi-web がそのフォルダーにない場合は、そのマシンのログに、コマンドの全文が表示されています。',
+  'service.filesTitle': 'このウェブサイトからファイルを変更できます',
+  'service.files':
+    'ここでは、セッションのフォルダー内のファイルを編集、作成、名前変更、削除できます。操作はお使いのコンピューター上で実行され、削除したファイルは元に戻せません。このウェブサイトの「ファイル」タブからコンピューター上のファイルを変更できないようにするには、そのコンピューターで pi-web を開き、設定 → その他のマシンのオプションで「「ファイル」での編集を許可」をオフにしてください。',
+  'service.filesEditElsewhere':
+    'このウェブサイトからは変更できません。そのコンピューター自体で pi-web を開き、設定 → その他のマシンのオプションに進んでください。',
+  'service.on': 'オン',
+  'service.off': 'オフ',
   'service.namesTitle': '接続されたコンピューターは、互いの名前を確認できます',
   'service.names':
     'pi が「自分のマシンには何がある？」という質問に答えられるように、接続された各コンピューターは、あなたのコンピューターの名前とオンラインかどうかをこのウェブサイトに問い合わせることができます。それ以外の情報は一切取得できず、他のコンピューターを使うこともできません。あなたがこれを確認するまで、名前は一切提供されません。これを望まないコンピューターがある場合は、先にそのコンピューターを削除してください。',
+  'service.namesAndDisplayTitle': '接続されたコンピューターの pi がここでできること',
+  'service.displayTitle': '接続されたコンピューターの pi は、このウェブサイトの表示を変更できます',
+  'service.display':
+    'pi に「ダークテーマにして」と頼めるように、接続された各コンピューターの pi は、ここでのテーマ、言語、フォント、チャットの表示内容を読み取って変更したり、独自のテーマを作成したりできます。あなた自身が追加したテーマやフォントを見たり変更したりすることはできません。変更はそれぞれここに表示され、元に戻すことができます。あなたがこれを確認するまで、読み取りも変更も一切できません。',
+  'service.displayOff':
+    'これはすべてのコンピューターでオンになっています。確認する前でも、コンピューターごとにオフにできます: {place}。',
+  'service.displayAllowed': '{name} の pi に、このウェブサイトの表示の変更を許可する',
+  'service.displayAllowedHint':
+    'テーマ、言語、フォント、チャットの表示内容が対象です。コンピューターを削除してもう一度追加すると、オンの状態から始まります。',
+  'service.displayAdd':
+    'そのマシンの pi は、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）も変更できます。これは追加するすべてのコンピューターでオンになり、以前に削除したコンピューターでも同様です。追加した後、この一覧でオフにできます。',
+  'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
+  'service.changeSetting':
+    '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',
+  'service.changeThemeAdded': '{machines} の pi がテーマ「{theme}」を追加しました。',
+  'service.changeThemeChanged': '{machines} の pi が、自身のテーマ「{theme}」の色を変更しました。',
+  'service.changeThemeRemoved': '{machines} の pi が、自身のテーマ「{theme}」を削除しました。',
+  'service.changeDefault': 'デフォルト',
+  'service.changeOn': 'オン',
+  'service.changeOff': 'オフ',
+  'service.changeUndo': '元に戻す',
+  'service.changeKeep': '変更を維持し、元に戻せる状態を終了',
+  'service.changeNoUndo': 'この変更はもう元に戻せません。',
+  'service.changeFailed': 'うまくいきませんでした。一覧を確認して、もう一度お試しください。',
+  'service.changesShowAll': 'すべて表示 ({count})',
+  'service.changesMore':
+    'ほかに {count} 件あります。ここにある項目をいくつか閉じると表示されます。',
   'service.namesConfirm': '理解しました',
   'service.namesFailed': '保存できませんでした。もう一度お試しください。',
   'service.limitReached':
@@ -1161,7 +1325,8 @@ export default {
   'service.updatesAdding':
     'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
   'service.updateByHand':
-    'このバージョンはここから更新できません。そのマシンの pi で /pi-web update を実行してください。そのマシンの pi がこのコマンドを認識しない場合は、先にそのマシンのターミナルで次を実行してください: pi install npm:@ygncode/pi-web@beta',
+    'このバージョンはここから更新できません。pi-web やこのウェブサイトのターミナルではなく、そのマシン自体のターミナルまたは ssh 経由で更新してください。',
+  'service.updateByHandGuide': 'そのマシンでの更新方法',
   'service.updateWhenFinished': '完了したら更新',
   'service.updateStopNow': '停止して今すぐ更新',
   'service.updateRunning': '再起動すると、そのマシンでまだ実行中のものが終了します。',
@@ -1171,6 +1336,7 @@ export default {
   'service.updateSessions': '応答を実行中のセッション: {names}',
   'service.unnamedSession': '名前のないセッション',
   'service.updateTerminals': '開いているターミナル: {count}',
+  'service.updateJobs': 'バックグラウンドジョブ：{count}',
   'service.updateWaits': '24 時間以内に、そのマシンで実行中のものがなくなった時点で更新します。',
   'service.updateCancelWait': '更新しない',
   'service.updateNotIdle':
@@ -1182,11 +1348,13 @@ export default {
   'service.updateRefused.noService':
     'そのマシンでは pi-web がサービスとして動作していないため、終了後に再び起動するものがありません。そのマシンで更新してください。',
   'service.updateRefused.installedElsewhere':
-    'そのマシンの pi-web は pi やこのウェブサイトからインストールされたものではないため、このページからも /pi-web update でも変更できません。そのマシンで、インストールしたときと同じ方法で更新してください。たとえば、インストールスクリプトをもう一度実行します。',
+    'そのマシンの pi-web は、このページから更新できないフォルダーにあります。pi-web やこのウェブサイトのターミナルではなく、そのマシン上で、セットアップしたときと同じ方法で更新してください。',
   'service.updateRefused.didNotStart':
     '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
   'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
   'service.updateRefused.busy': 'そのマシンの pi-web は、すでに更新中または再起動中です。',
+  'service.updateRefused.notSaved':
+    '開始しませんでした。そのマシンの pi-web がアップデートの記録を保存できませんでした。ディスクがいっぱいか、フォルダーに書き込めない可能性があります。そのマシンを確認してから、もう一度お試しください。',
   'service.updateRefused.other':
     'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
   'service.confirmRemove': '{name} を削除しますか？',
@@ -1254,8 +1422,11 @@ export default {
   'machines.confirmOrder':
     '次の順に実行します: {names}。いずれかが失敗した場合、残りはアップデートされません。',
   'machines.confirmRestart': 'アップデート後に pi-web が再起動します。',
+  'machines.confirmBackground':
+    'pi がバックグラウンドで起動したプログラムも終了する場合があります。',
   'machines.confirmSessions': '{name} で停止される実行中のセッション: {count}。',
   'machines.confirmTerminals': '{name} で開いているターミナルのうち、終了されるもの: {count}。',
+  'machines.confirmJobs': '{name} で終了する可能性があるバックグラウンドジョブ：{count}。',
   'machines.confirmNoService':
     '{names} には pi-web を実行するサービスがありません。アップデートはインストールされますが、そのマシンで pi-web を手動で再起動する必要があります。',
   'machines.confirmServiceUnknown':

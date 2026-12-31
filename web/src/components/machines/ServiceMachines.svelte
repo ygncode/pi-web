@@ -2,6 +2,7 @@
   // Settings → Machines on the piremotecontrol website (service mode). There is
   // no machine of the website's own and no Tailscale: a machine is added by
   // running a command on it, which trades a one-time code for its key.
+  import { UPDATE_BY_HAND_URL } from '../../shared/links.js';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { confirmDialog } from '../../shared/confirm-dialog.svelte.js';
   import { t } from '../../shared/i18n.js';
@@ -83,7 +84,7 @@
       title,
       message: [
         first,
-        t('machines.confirmRestart'),
+        `${t('machines.confirmRestart')} ${t('machines.confirmBackground')}`,
         running.length ? [t('service.updateRunning'), ...running].join('\n') : '',
       ]
         .filter(Boolean)
@@ -182,6 +183,19 @@
     }
   }
 
+  async function allowDisplay(machine, allowed) {
+    busy = true;
+    error = '';
+    try {
+      await post('/api/machines/display', { id: machine.id, allowed });
+    } catch (err) {
+      error = err.message;
+    } finally {
+      await refreshMachines();
+      busy = false;
+    }
+  }
+
   async function remove(machine) {
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
@@ -208,6 +222,10 @@
   }
 </script>
 
+{#snippet byHandGuide()}
+  <a href={UPDATE_BY_HAND_URL} target="_blank" rel="noreferrer">{t('service.updateByHandGuide')}</a>
+{/snippet}
+
 {#snippet updateState(machine)}
   {@const status = updates.statuses[machine.id]}
   {@const progress = updates.progress(machine.id)}
@@ -224,11 +242,14 @@
     >
     {#if status.refused}
       <span class="hint" data-machine-update-refused
-        >{refusedText(status.refused, status.latest)}</span
+        >{refusedText(status.refused, status.latest)}
+        {#if status.refused === 'installed_elsewhere'}{@render byHandGuide()}{/if}</span
       >
     {/if}
   {:else if machine.status !== 'offline' && machine.update === 0}
-    <span class="hint" data-machine-update-by-hand>{t('service.updateByHand')}</span>
+    <span class="hint" data-machine-update-by-hand
+      >{t('service.updateByHand')} {@render byHandGuide()}</span
+    >
   {/if}
 {/snippet}
 
@@ -315,6 +336,31 @@
             <code>{PI_WEB} remote terminal {machine.terminal ? 'off' : 'on'}</code>
           </span>
         {/if}
+        {#if typeof machine.displayAllowed === 'boolean'}
+          <span class="service-display">
+            <label class="settings-toggle"
+              ><input
+                type="checkbox"
+                data-machine-display
+                aria-label={t('service.displayAllowed', { name: machine.name })}
+                aria-describedby={`display-hint-${machine.id}`}
+                checked={machine.displayAllowed}
+                disabled={busy}
+                onchange={(event) => {
+                  const wanted = event.currentTarget.checked;
+                  // Shown as it is until the website has saved it.
+                  event.currentTarget.checked = machine.displayAllowed;
+                  allowDisplay(machine, wanted);
+                }}
+              /><span class="slider"></span></label
+            >
+            <span class="hint" id={`display-hint-${machine.id}`}
+              >{t('service.displayAllowed', { name: machine.name })}<br />{t(
+                'service.displayAllowedHint',
+              )}</span
+            >
+          </span>
+        {/if}
       </div>
       <div class="settings-control settings-mcp-actions">
         {#if told && updates.progress(machine.id)?.waits}
@@ -376,6 +422,11 @@
         <span class="hint machine-security-note" data-machine-terminal-notice
           >{t('service.terminalNotice')}<br /><code>{PI_WEB} remote terminal off</code></span
         >
+        {#if machinesStore.displayNotice !== null}
+          <span class="hint machine-security-note" data-machine-display-notice
+            >{t('service.displayAdd')}</span
+          >
+        {/if}
         <span class="hint machine-security-note" data-machine-updates-notice
           >{t('service.updatesAdding')}</span
         >

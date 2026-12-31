@@ -126,7 +126,7 @@ describe('RightSidebar scratchpad', () => {
 
   it('debounce-saves edits to /api/scratchpad', async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    const fetchMock = vi.fn(async () => Response.json({ content: 'seed', version: 'v1' }));
     vi.stubGlobal('fetch', fetchMock);
 
     // Non-empty `scratchpad` keeps RightSidebar on the adopt-baseline path so
@@ -136,18 +136,57 @@ describe('RightSidebar scratchpad', () => {
     textarea.value = 'hello notes';
     textarea.dispatchEvent(new Event('input'));
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    const saves = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+    expect(saves()).toEqual([]);
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/scratchpad',
       expect.objectContaining({ method: 'POST' }),
     );
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body).toEqual({ project: '/proj', content: 'hello notes' });
+    expect(saves()).toHaveLength(1);
+    const body = JSON.parse(saves()[0][1].body);
+    expect(body).toEqual({ project: '/proj', content: 'hello notes', version: 'v1' });
 
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('tells about text that was overwritten, shows it, and stays quiet once closed', async () => {
+    let lastReplaced = 3;
+    const texts = [{ id: 3, content: 'the lost text', replacedAt: '2026-12-31T00:00:00Z' }];
+    vi.stubGlobal('fetch', async (url) =>
+      Response.json({
+        content: 'seed',
+        version: 'v1',
+        lastReplaced,
+        ...(String(url).includes('replaced=1') && { replaced: texts }),
+      }),
+    );
+    const notice = () => document.querySelector('.scratchpad-replaced');
+    const open = () => render(RightSidebar, { projectPath: '/replaced', scratchpad: 'seed' });
+    // Also on a page that got its notes with the document.
+    open();
+    await vi.waitFor(() => expect(notice()).not.toBeNull());
+    const [show] = notice().querySelectorAll('button');
+    show.click();
+    await vi.waitFor(() => expect(notice().textContent).toContain('the lost text'));
+    [...notice().querySelectorAll('button')].at(-1).click();
+    await vi.waitFor(() => expect(notice()).toBeNull());
+    cleanup();
+
+    open();
+    await vi.waitFor(() =>
+      expect(document.getElementById('scratchpad-status').textContent).toBe('Saved'),
+    );
+    await tick();
+    expect(notice()).toBeNull();
+    cleanup();
+
+    lastReplaced = 4;
+    open();
+    await vi.waitFor(() => expect(notice()).not.toBeNull());
+    vi.unstubAllGlobals();
   });
 });
 

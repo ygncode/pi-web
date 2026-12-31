@@ -4,6 +4,7 @@
 // rendering — the live content runtime + export wire them to the delegated
 // copy/download controls.
 
+import { withoutSender } from './session-sender.js';
 import { apiUrl, pageUrl } from '../../shared/machine.js';
 import { setIconElement, Check } from '../../shared/icons.js';
 import { copyToClipboard as writeClipboard } from '../../shared/clipboard.js';
@@ -50,12 +51,13 @@ export function buildShareUrl(
 export function messageText(entry) {
   const message = entry?.type === 'message' ? entry.message : null;
   if (message?.role !== 'user' && message?.role !== 'assistant') return '';
-  if (typeof message.content === 'string') return message.content.trim();
+  if (typeof message.content === 'string') return withoutSender(message.content.trim());
   if (!Array.isArray(message.content)) return '';
-  return message.content
+  const text = message.content
     .filter((block) => block?.type === 'text' && block.text?.trim())
     .map((block) => block.text.trim())
     .join('\n\n');
+  return message.role === 'user' ? withoutSender(text) : text;
 }
 
 // Copy text to the clipboard (with an execCommand fallback for HTTP) and flash

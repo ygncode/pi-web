@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import http.client
 import json
 import mimetypes
@@ -412,6 +413,8 @@ class Client:
                 proof = b""  # An older pi-web has no file or endpoint.
             if re.fullmatch(rb"[0-9a-f]{64}", proof):
                 req.add_unredirected_header("X-Pi-Local-Cli", proof.decode("ascii"))
+                # pi-web finds the run this command belongs to by it.
+                req.add_unredirected_header("X-Pi-Local-Pid", str(os.getpid()))
             if urlopen is urllib.request.urlopen:
                 urlopen = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open
         try:
@@ -694,9 +697,19 @@ def notes_append_chunk(existing, text):
     return text
 
 
+def _read_notes(client, project, replaced=False):
+    notes = client.request("GET", _query("/api/scratchpad", project=project, replaced="1" if replaced else None))
+    # A pi-web from before versions sends none. The same as scratchpadVersion() in the server.
+    text = notes.get("content") or ""
+    notes.setdefault("version", hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:16])
+    return notes
+
+
 def cmd_notes_read(client, args):
-    project = _project_path(client, args)
-    emit(client.request("GET", "/api/scratchpad?project=" + urllib.parse.quote(project)))
+    notes = _read_notes(client, _project_path(client, args), args.replaced)
+    if args.replaced and "replaced" not in notes:
+        raise CtlError("the pi-web there does not keep replaced notes; update it")
+    emit(notes)
 
 
 def cmd_notes_append(client, args):
@@ -719,13 +732,20 @@ def cmd_notes_append(client, args):
 
 def cmd_notes_replace(client, args):
     project = _project_path(client, args)
-    emit(
-        client.request(
-            "POST",
-            "/api/scratchpad",
-            {"project": project, "content": args.text if args.text is not None else "", "mode": "replace"},
-        )
-    )
+    read_again = "run `notes read` again, put your change into the text it prints, and pass its version"
+    if not args.version:
+        raise CtlError("`notes replace` needs --version, so that it overwrites nothing you have not seen: "
+            "run `notes read`, keep what the user wrote, and pass the version it prints")
+    # Also here, because an older pi-web does not compare versions.
+    if _read_notes(client, project)["version"] != args.version:
+        raise CtlError(f"the notes have changed since version {args.version}; nothing was saved; {read_again}")
+    body = {"project": project, "content": args.text, "mode": "replace", "version": args.version}
+    try:
+        emit(client.request("POST", "/api/scratchpad", body))
+    except CtlError as err:
+        if err.http_status != 409:
+            raise
+        raise CtlError(f"{err}; {read_again}") from err
 
 
 def resolve_setting_key(alias):
@@ -752,7 +772,39 @@ def coerce_setting_value(key, value):
     raise CtlError(f"{key} expects on/off (got {value!r})")
 
 
+def chosen_ui(client, args):
+    """"website" when display settings and themes of the piremotecontrol website are meant, else "this"."""
+    if client.machine or args.ui == "this":
+        return "this"
+    try:
+        return client.request("GET", _query("/api/ui", ui=args.ui), local_cli=True)["ui"]
+    except CtlError as err:
+        # A pi-web from before this knows only its own pages.
+        if err.http_status == 404 and args.ui != "website":
+            return "this"
+        raise
+
+
+def website_request(client, args, method, path, body=None):
+    return client.request(method, _query(path, ui=args.ui), body, timeout=15, local_cli=True)
+
+
 def cmd_settings_get(client, args):
+    if args.key and resolve_setting_key(args.key) in MACHINE_SETTING_KEYS:
+        ui = "this"
+    else:
+        ui = chosen_ui(client, args)
+    if ui == "website":
+        settings = website_request(client, args, "GET", "/api/ui/settings")["settings"]
+        if args.key:
+            key = resolve_setting_key(args.key)
+            found = {"key": key, "value": settings.get(key), "ui": ui}
+            if key not in settings:
+                found["note"] = "not told to computers: the user's own theme or font, or a setting only the browser changes"
+            emit(found)
+            return
+        emit({"ui": ui, "settings": settings, "aliases": {a: k for a, k in SETTING_ALIASES.items() if k in settings}})
+        return
     data = client.request("GET", "/api/settings")
     settings = data.get("settings") or {}
     if args.key:
@@ -769,6 +821,10 @@ def cmd_settings_get(client, args):
 def cmd_settings_set(client, args):
     key = resolve_setting_key(args.key)
     value = coerce_setting_value(key, args.value)
+    if key not in MACHINE_SETTING_KEYS and chosen_ui(client, args) == "website":
+        answer = website_request(client, args, "POST", "/api/ui/settings", {"key": key, "value": value})
+        emit({**answer, "ui": "website", "key": key, "value": value})
+        return
     emit(client.request("POST", "/api/settings", {"settings": {key: value}}))
 
 
@@ -946,7 +1002,53 @@ def _message_text(args):
     return args.message or ""
 
 
-def _chat_form(args):
+def sender_mark(client):
+    """The line that says which session sent a message. "" outside of one."""
+    path = (client.env.get("PI_SESSION_FILE") or "").strip()
+    if not path:
+        return ""
+    sid = os.path.basename(path)
+    here = copy.copy(client)
+    here.machine = None
+    try:
+        name = here.request("GET", _query("/api/session", id=sid, **{"from": 0, "count": 0})).get("name") or ""
+    except CtlError:
+        name = ""
+    # A name is written by pi or the user: it must not end the line or the quotation marks.
+    name = "".join(c for c in name if c.isprintable() and c not in '"[]').strip()[:80].strip()
+    uuid = re.sub(r"[^\w-]", "", sid.removesuffix(".jsonl").rsplit("_", 1)[-1])
+    return f'[Sent by the session {f"{chr(34)}{name}{chr(34)} " if name else ""}({uuid})]'
+
+
+def mark_sender(client, sid, message):
+    """Put sender_mark() before the message. What is a command is decided as the server
+    (internal/chat) and pi do, or text for the model would go without the line."""
+    mark = sender_mark(client)
+    if not mark:
+        return message
+    text = message.strip()
+    if not text.startswith("/"):
+        return f"{mark}\n\n{text}".strip()
+    if text == "/reload" or re.match(r"/compact([ \t\n\v\f\r\x85\xa0]|$)", text):  # Python's \s has more than the server
+        return message
+    known = client.request("GET", _query("/api/commands", id=sid, load=1), timeout=60)
+    if not known.get("workerReady"):
+        raise CtlError("pi did not say which commands it has, so nothing was sent; try again, or write it without a command")
+    sources = {c.get("name"): c.get("source") for c in known.get("commands") or []}
+    name, _, arguments = text[1:].partition(" ")  # pi ends these names only at a space
+    if sources.get(name) == "extension":
+        return message  # Runs a program; its arguments must stay as they are.
+    if sources.get(name) == "skill":
+        # pi puts the arguments after the skill's text.
+        return f"/{name} {arguments.strip()}\n\n{mark}" if arguments.strip() else f"/{name} {mark}"
+    if sources.get((re.match(r"\S*", text[1:]) or [""])[0]) == "prompt":
+        # The line would become an argument of the template, or be dropped with them.
+        raise CtlError(f"not sent: /{name.split()[0]} is a prompt template, and pi would drop the line that says "
+                       "which session sent it. Send the text of the template instead")
+    return f"{mark}\n\n{text}"
+
+
+def _chat_form(client, sid, args):
     message = _message_text(args)
     files = []
     for path in args.image or []:
@@ -958,7 +1060,7 @@ def _chat_form(args):
         files.append(("images", os.path.basename(path), mime, data))
     if not message.strip() and not files:
         raise CtlError("a message or an image is required (--message, --message-file or --image)")
-    return message, files
+    return mark_sender(client, sid, message), files
 
 
 def _session_total(client, session_id):
@@ -1064,7 +1166,10 @@ def cmd_session_new(client, args):
         level = client.request("POST", _query("/api/set-thinking-level", id=sid), {"level": args.thinking}, timeout=60)
         out["thinkingLevel"] = level.get("thinkingLevel")
     if args.message or args.message_file or args.image:
-        message, files = _chat_form(args)
+        try:
+            message, files = _chat_form(client, sid, args)
+        except CtlError as err:
+            raise CtlError(f"the session {sid} was created, but its message was not sent: {err}") from err
         data, content_type = encode_multipart({"message": message}, files)
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
@@ -1078,7 +1183,7 @@ def cmd_session_rename(client, args):
 
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
-    message, files = _chat_form(args)
+    message, files = _chat_form(client, sid, args)
     is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")
@@ -1690,6 +1795,30 @@ def _theme_css(args):
     raise CtlError("theme CSS is required (--file FILE, --file - for stdin, or --css TEXT)")
 
 
+def _css_colors(name, css):
+    """The colors of a theme's CSS. The website takes nothing else and writes the CSS itself."""
+    rule = re.fullmatch(r"""\s*\[data-theme=["']?([a-z0-9-]+)["']?\]\s*\{([^{}]*)\}\s*""", re.sub(r"/\*.*?\*/", " ", css, flags=re.S))
+    if not rule or rule.group(1) != name:
+        raise CtlError(f'on the website a theme is one rule, [data-theme="{name}"] {{ … }}, with the listed color tokens only')
+    colors = {}
+    for declaration in filter(None, (part.strip() for part in rule.group(2).split(";"))):
+        found = re.fullmatch(r"(--[A-Za-z0-9-]+)\s*:\s*(#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))", declaration)
+        if not found:
+            raise CtlError(f"on the website every token needs a color like #1e1f24, not: {declaration[:80]}")
+        colors[found.group(1)] = found.group(2).lower()
+    if not colors:
+        raise CtlError("the theme has no colors")
+    return colors
+
+
+def _website_themes(client, args):
+    return website_request(client, args, "GET", "/api/ui/themes")
+
+
+def _change_website_theme(client, args, body):
+    return website_request(client, args, "POST", "/api/ui/themes", body)
+
+
 def _use_theme(client, name):
     listed = client.request("GET", "/api/themes")
     known = (listed.get("builtin") or []) + (listed.get("themes") or [])
@@ -1699,16 +1828,42 @@ def _use_theme(client, name):
     return name
 
 
-def cmd_theme_list(client, _args):
+def cmd_theme_list(client, args):
+    if chosen_ui(client, args) == "website":
+        listed = _website_themes(client, args)
+        active = website_request(client, args, "GET", "/api/ui/settings")["settings"].get("pi-web-theme")
+        out = {"ui": "website", "builtin": listed["builtin"], "themes": [t["name"] for t in listed["themes"]], "active": active}
+        if active is None:
+            out["note"] = "the user has chosen a theme of their own, whose name is not told to computers"
+        emit(out)
+        return
     emit(client.request("GET", "/api/themes"))
 
 
 def cmd_theme_get(client, args):
+    if chosen_ui(client, args) == "website":
+        for theme in _website_themes(client, args)["themes"]:
+            if theme["name"] == args.name:
+                lines = "".join(f"  {token}: {color};\n" for token, color in theme["colors"].items())
+                emit({"ui": "website", "name": args.name, "css": f'[data-theme="{args.name}"] {{\n{lines}}}\n'})
+                return
+        raise CtlError(f"pi made no theme {args.name!r} on the website; the user's own can be seen only in the browser")
     emit(client.request("GET", _query("/api/themes", name=args.name)))
 
 
 def _save_theme(client, args, create):
-    body = {"action": "save", "name": args.name, "css": _theme_css(args), "create": create}
+    css = _theme_css(args)
+    if chosen_ui(client, args) == "website":
+        if not create and args.name not in [t["name"] for t in _website_themes(client, args)["themes"]]:
+            raise CtlError(f"pi made no theme {args.name!r} on the website; the user's own can be changed only in the browser")
+        body = {"action": "save", "name": args.name, "colors": _css_colors(args.name, css), "create": create}
+        result = {**_change_website_theme(client, args, body), "ui": "website", "name": args.name}
+        if args.use:
+            website_request(client, args, "POST", "/api/ui/settings", {"key": "pi-web-theme", "value": args.name})
+            result["active"] = args.name
+        emit(result)
+        return
+    body = {"action": "save", "name": args.name, "css": css, "create": create}
     result = client.request("POST", "/api/themes", body)
     if args.use:
         result["active"] = _use_theme(client, args.name)
@@ -1725,10 +1880,17 @@ def cmd_theme_update(client, args):
 
 def cmd_theme_remove(client, args):
     _require_yes(args, f"removing the theme {args.name!r} (its CSS file is deleted)")
+    if chosen_ui(client, args) == "website":
+        emit({**_change_website_theme(client, args, {"action": "remove", "name": args.name}), "ui": "website"})
+        return
     emit(client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
 
 
 def cmd_theme_use(client, args):
+    if chosen_ui(client, args) == "website":
+        website_request(client, args, "POST", "/api/ui/settings", {"key": "pi-web-theme", "value": args.name})
+        emit({"ok": True, "ui": "website", "active": args.name})
+        return
     emit({"ok": True, "active": _use_theme(client, args.name)})
 
 
@@ -1822,6 +1984,7 @@ def build_parser():
     notes_project_help = "Project path (default: current directory; required on another machine)"
     p = notes_sub.add_parser("read")
     p.add_argument("--project", help=notes_project_help)
+    p.add_argument("--replaced", action="store_true", help="Also the texts that a save without a version replaced, newest first")
     p.set_defaults(func=cmd_notes_read)
     p = notes_sub.add_parser("append")
     p.add_argument("--text", required=True)
@@ -1829,10 +1992,12 @@ def build_parser():
     p.set_defaults(func=cmd_notes_append)
     p = notes_sub.add_parser("replace")
     p.add_argument("--text", required=True)
+    p.add_argument("--version", help="Required: the version `notes read` printed with the text this is based on")
     p.add_argument("--project", help=notes_project_help)
     p.set_defaults(func=cmd_notes_replace)
 
     settings = sub.add_parser("settings", help="Read or change pi-web settings")
+    _add_ui_option(settings)
     settings_sub = settings.add_subparsers(dest="action", required=True)
     p = settings_sub.add_parser("get")
     p.add_argument("key", nargs="?", help="Alias or storage key")
@@ -2046,6 +2211,7 @@ def build_parser():
     command(server, "update-status", cmd_server_update_status, "How the last update of machines went", target=False)
 
     theme = sub.add_parser("theme", help="List, add, edit, remove and switch color themes")
+    _add_ui_option(theme)
     theme_sub = theme.add_subparsers(dest="action", required=True)
     p = theme_sub.add_parser("list", help="Built-in themes, your themes, and the active one")
     p.set_defaults(func=cmd_theme_list)
@@ -2080,7 +2246,24 @@ def build_parser():
     machine_help = "Run on this machine (name or id); `all` with `session list`, `project list`, `server update` and `server check-update`"
     parser.add_argument("--machine", metavar="NAME", help=machine_help)
     _add_machine_option_below(parser, machine_help)
+    _add_ui_option_below(settings)
+    _add_ui_option_below(theme)
     return parser
+
+
+UI_HELP = "Whose pages: `this` pi-web, the piremotecontrol `website`, or those the message came from (default)"
+
+
+def _add_ui_option(parser):
+    parser.add_argument("--ui", choices=("auto", "this", "website"), default="auto", help=UI_HELP)
+
+
+def _add_ui_option_below(parser):
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for subparser in action.choices.values():
+                # SUPPRESS: as with --machine.
+                subparser.add_argument("--ui", choices=("auto", "this", "website"), default=argparse.SUPPRESS, help=UI_HELP)
 
 
 def _add_machine_option_below(parser, help_text):
