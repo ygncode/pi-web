@@ -1150,6 +1150,71 @@ export default {
   'account.loadFailed': '无法加载此内容。',
   'account.retry': '重试',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': '两步登录',
+  'twoStep.off': '已关闭',
+  'twoStep.offHint':
+    '输入邮件中的验证码后,还需输入手机上身份验证器应用的验证码。这样,即使有人能查看你的邮件,也无法登录。',
+  'twoStep.lostHint':
+    '你还会获得十个恢复码。如果既没有该应用,也没有恢复码,任何人都无法帮你登录,通过邮件也不行。',
+  'twoStep.setUp': '设置',
+  'twoStep.on': '已开启',
+  'twoStep.onHint': '登录时需要邮件中的验证码和应用中的验证码。',
+  'twoStep.isOff': '两步登录已关闭。',
+  'twoStep.changeApp': '使用其他应用或手机',
+  'twoStep.turnOff': '关闭',
+  'twoStep.offTitle': '关闭两步登录?',
+  'twoStep.offMessage':
+    '关闭后,任何能查看你邮件的人都可以登录,并在你的电脑上使用 pi。你的恢复码将失效。',
+  // {count} is a number.
+  'twoStep.codesLeft': '剩余恢复码:{count}',
+  'twoStep.codesLeftHint': '用于在没有手机时登录。每个恢复码只能使用一次。',
+  'twoStep.codesFew': '恢复码所剩不多。请提前获取新的恢复码,以备不时之需。',
+  'twoStep.newCodes': '获取新恢复码',
+  'twoStep.newCodesTitle': '获取新的恢复码?',
+  'twoStep.newCodesMessage': '你现有的恢复码将立即失效。',
+  'twoStep.proveTitle': '确认是你本人',
+  'twoStep.proveHint':
+    '由于你登录已超过 10 分钟,需要再次验证。如果你刚刚用验证码登录过,请等待下一个验证码。',
+  'twoStep.appOrRecoveryCode': '应用中的验证码或恢复码',
+  'twoStep.emailCode': '邮件中的验证码',
+  'twoStep.emailCodeHint': '请在 10 分钟内在此浏览器中使用。',
+  'twoStep.emailSending': '正在向你的邮箱发送验证码…',
+  'twoStep.emailSent': '如果可以发送验证码,它将发送至 {email}。',
+  'twoStep.resend': '重新发送验证码',
+  'twoStep.continue': '继续',
+  'twoStep.scanTitle': '将此账户添加到身份验证器应用',
+  'twoStep.scanHint':
+    '请使用 Google Authenticator、1Password 或 Apple Passwords 等应用扫描此二维码。不要向任何人展示。',
+  'twoStep.qrLabel': '用于身份验证器应用的二维码',
+  'twoStep.openApp': '在此设备的应用中打开',
+  'twoStep.keyHint': '或在应用中输入此密钥:',
+  'twoStep.appCode': '应用当前显示的 6 位数字',
+  'twoStep.confirmHint': '此操作会让你的所有其他设备退出登录。你的电脑将保持连接。',
+  'twoStep.turnOn': '开启',
+  'twoStep.useThisApp': '使用此应用',
+  'twoStep.codesTitle': '立即保存你的恢复码',
+  'twoStep.codesHint': '没有手机时,输入邮件中的验证码后,可用恢复码登录,每个限用一次。',
+  'twoStep.codesWarning':
+    '恢复码仅显示这一次。请勿与手机放在一起,例如可以打印出来或保存在密码管理器中。',
+  'twoStep.download': '下载',
+  'twoStep.saved': '我已保存',
+  'twoStep.fileTitle': '{email} 的 Pi Remote Control 恢复码',
+  'twoStep.lostCodes':
+    '两步登录已开启。如果你没有本次设置的恢复码,请立即获取新的恢复码。请保留应用中的条目:如果既没有该条目,也没有恢复码,你将无法登录。',
+  'twoStep.lostNewApp':
+    '未收到响应,因此你的账户可能已在使用新应用。请保留两个应用中的条目,并立即获取新的恢复码。',
+  'twoStep.lostNewCodes': '未收到新的恢复码,而旧的恢复码可能已失效。请立即获取新的恢复码。',
+  'twoStep.unknown': '无法确定两步登录是否已开启',
+  'twoStep.unknownHint': '网站没有响应。在再次查看之前,请勿删除身份验证器应用中的条目。',
+  'twoStep.wrongCode': '验证码不正确。如果一直失败,请将手机时间设为自动。',
+  'twoStep.wrongEmailCode': '验证码不正确或已过期。请重新获取。',
+  'twoStep.usedCode': '该验证码已被使用。请等待下一个验证码。',
+  'twoStep.appUnavailable': '目前无法验证应用中的验证码。请使用恢复码。',
+  'twoStep.setupExpired': '操作耗时过长,或验证码输错次数过多。请重新开始。',
+  'twoStep.tooManyChanges': '今天的更改次数过多。请明天再试。',
+  'twoStep.proofLimit': '今天输入错误验证码的次数过多。如需更改此设置,请退出后重新登录。',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': '此 pi-web',
   'thisPiWeb.name': '名称',

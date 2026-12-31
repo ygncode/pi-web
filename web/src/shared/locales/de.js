@@ -1248,6 +1248,80 @@ export default {
   'account.loadFailed': 'Das konnte nicht geladen werden.',
   'account.retry': 'Erneut versuchen',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Zwei-Schritt-Anmeldung',
+  'twoStep.off': 'Aus',
+  'twoStep.offHint':
+    'Nach dem Code aus deiner E-Mail wird zusätzlich ein Code aus einer Authenticator-App auf deinem Handy abgefragt. Wer deine E-Mails lesen kann, kann sich dann trotzdem nicht anmelden.',
+  'twoStep.lostHint':
+    'Du erhältst außerdem zehn Wiederherstellungscodes. Ohne die App und ohne Wiederherstellungscode kann dir niemand Zugang verschaffen, auch nicht per E-Mail.',
+  'twoStep.setUp': 'Einrichten',
+  'twoStep.on': 'Ein',
+  'twoStep.onHint': 'Zum Anmelden brauchst du den Code aus deiner E-Mail und einen aus deiner App.',
+  'twoStep.isOff': 'Die Zwei-Schritt-Anmeldung ist ausgeschaltet.',
+  'twoStep.changeApp': 'Andere App oder anderes Handy verwenden',
+  'twoStep.turnOff': 'Ausschalten',
+  'twoStep.offTitle': 'Zwei-Schritt-Anmeldung ausschalten?',
+  'twoStep.offMessage':
+    'Wer deine E-Mails lesen kann, kann sich dann anmelden und pi auf deinen Computern verwenden. Deine Wiederherstellungscodes funktionieren dann nicht mehr.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Verbleibende Wiederherstellungscodes: {count}',
+  'twoStep.codesLeftHint': 'Zum Anmelden ohne dein Handy. Jeder funktioniert einmal.',
+  'twoStep.codesFew': 'Es sind nur noch wenige übrig. Hol dir neue, bevor du sie brauchst.',
+  'twoStep.newCodes': 'Neue Codes holen',
+  'twoStep.newCodesTitle': 'Neue Wiederherstellungscodes holen?',
+  'twoStep.newCodesMessage': 'Deine jetzigen Codes funktionieren dann sofort nicht mehr.',
+  'twoStep.proveTitle': 'Bestätige, dass du es bist',
+  'twoStep.proveHint':
+    'Erneute Abfrage, weil deine Anmeldung mehr als 10 Minuten zurückliegt. Wenn du dich gerade eben mit einem Code angemeldet hast, warte auf den nächsten.',
+  'twoStep.appOrRecoveryCode': 'Code aus der App oder ein Wiederherstellungscode',
+  'twoStep.emailCode': 'Code aus der E-Mail',
+  'twoStep.emailCodeHint': 'Verwende ihn innerhalb von 10 Minuten in diesem Browser.',
+  'twoStep.emailSending': 'Code wird an deine E-Mail-Adresse gesendet…',
+  'twoStep.emailSent': 'Wenn ein Code gesendet werden kann, geht er an {email}.',
+  'twoStep.resend': 'Code erneut senden',
+  'twoStep.continue': 'Weiter',
+  'twoStep.scanTitle': 'Füge dieses Konto zu deiner Authenticator-App hinzu',
+  'twoStep.scanHint':
+    'Scanne dies mit einer App wie Google Authenticator, 1Password oder Apple Passwörter. Zeige es niemandem.',
+  'twoStep.qrLabel': 'QR-Code für die Authenticator-App',
+  'twoStep.openApp': 'In einer App auf diesem Gerät öffnen',
+  'twoStep.keyHint': 'Oder gib diesen Schlüssel in die App ein:',
+  'twoStep.appCode': 'Die 6 Ziffern, die die App jetzt anzeigt',
+  'twoStep.confirmHint':
+    'Dadurch werden alle deine anderen Geräte abgemeldet. Deine Computer bleiben verbunden.',
+  'twoStep.turnOn': 'Einschalten',
+  'twoStep.useThisApp': 'Diese App verwenden',
+  'twoStep.codesTitle': 'Speichere jetzt deine Wiederherstellungscodes',
+  'twoStep.codesHint':
+    'Mit jedem kannst du dich einmal ohne dein Handy anmelden, nach dem Code aus deiner E-Mail.',
+  'twoStep.codesWarning':
+    'Sie werden nur dieses eine Mal angezeigt. Bewahre sie getrennt von deinem Handy auf, zum Beispiel ausgedruckt oder in einem Passwortmanager.',
+  'twoStep.download': 'Herunterladen',
+  'twoStep.saved': 'Ich habe sie gespeichert',
+  'twoStep.fileTitle': 'Wiederherstellungscodes von {email} für Pi Remote Control',
+  'twoStep.lostCodes':
+    'Die Zwei-Schritt-Anmeldung ist eingeschaltet. Wenn du von diesem Mal keine Wiederherstellungscodes hast, hol dir jetzt neue. Behalte den Eintrag in deiner App: Ohne ihn und ohne Wiederherstellungscode kannst du dich nicht anmelden.',
+  'twoStep.lostNewApp':
+    'Die Antwort ist nicht angekommen, daher verwendet dein Konto möglicherweise schon die neue App. Behalte die Einträge in beiden Apps und hol dir jetzt neue Wiederherstellungscodes.',
+  'twoStep.lostNewCodes':
+    'Die neuen Codes sind nicht angekommen, und deine alten funktionieren möglicherweise nicht mehr. Hol dir jetzt neue Codes.',
+  'twoStep.unknown': 'Es ist nicht bekannt, ob die Zwei-Schritt-Anmeldung eingeschaltet ist',
+  'twoStep.unknownHint':
+    'Die Website antwortet nicht. Lösche den Eintrag in deiner Authenticator-App nicht, bevor du noch einmal nachgesehen hast.',
+  'twoStep.wrongCode':
+    'Dieser Code ist nicht richtig. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
+  'twoStep.wrongEmailCode':
+    'Dieser Code ist nicht richtig oder abgelaufen. Fordere einen neuen an.',
+  'twoStep.usedCode': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
+  'twoStep.appUnavailable':
+    'App-Codes können im Moment nicht geprüft werden. Verwende einen Wiederherstellungscode.',
+  'twoStep.setupExpired':
+    'Das hat zu lange gedauert oder es wurden zu viele falsche Codes eingegeben. Beginne von vorn.',
+  'twoStep.tooManyChanges': 'Zu viele Änderungen heute. Versuche es morgen erneut.',
+  'twoStep.proofLimit':
+    'Zu viele falsche Codes heute. Melde dich ab und wieder an, um dies zu ändern.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Dieses pi-web',
   'thisPiWeb.name': 'Name',

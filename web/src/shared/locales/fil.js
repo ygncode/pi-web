@@ -1244,6 +1244,80 @@ export default {
   'account.loadFailed': 'Hindi ito ma-load.',
   'account.retry': 'Subukan muli',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Two-step na pag-sign in',
+  'twoStep.off': 'Naka-off',
+  'twoStep.offHint':
+    'Pagkatapos ng code mula sa email mo, humingi rin ng code mula sa authenticator app sa iyong telepono. Sa gayon, hindi pa rin makakapag-sign in ang sinumang nakakabasa ng email mo.',
+  'twoStep.lostHint':
+    'Makakakuha ka rin ng sampung recovery code. Kung wala ang app at wala ring recovery code, walang makapagpapapasok sa iyo, kahit sa pamamagitan ng email.',
+  'twoStep.setUp': 'I-set up',
+  'twoStep.on': 'Naka-on',
+  'twoStep.onHint': 'Kailangan sa pag-sign in ang code mula sa email mo at isa mula sa app mo.',
+  'twoStep.isOff': 'Naka-off ang two-step na pag-sign in.',
+  'twoStep.changeApp': 'Gumamit ng ibang app o telepono',
+  'twoStep.turnOff': 'I-off',
+  'twoStep.offTitle': 'I-off ang two-step na pag-sign in?',
+  'twoStep.offMessage':
+    'Makakapag-sign in na ang sinumang nakakabasa ng email mo, at magagamit niya ang pi sa mga computer mo. Hindi na gagana ang mga recovery code mo.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Mga natitirang recovery code: {count}',
+  'twoStep.codesLeftHint':
+    'Para sa pag-sign in nang wala ang telepono mo. Isang beses lang gagana ang bawat isa.',
+  'twoStep.codesFew':
+    'Kaunti na lang ang natitira. Kumuha ng mga bago bago mo pa kailanganin ang mga ito.',
+  'twoStep.newCodes': 'Kumuha ng mga bagong code',
+  'twoStep.newCodesTitle': 'Kumuha ng mga bagong recovery code?',
+  'twoStep.newCodesMessage': 'Agad na hihinto sa paggana ang mga code na mayroon ka ngayon.',
+  'twoStep.proveTitle': 'Kumpirmahing ikaw ito',
+  'twoStep.proveHint':
+    'Hinihingi ulit ito dahil mahigit 10 minuto na mula nang mag-sign in ka. Kung kaka-sign in mo lang gamit ang isang code, hintayin ang susunod.',
+  'twoStep.appOrRecoveryCode': 'Code mula sa app, o isang recovery code',
+  'twoStep.emailCode': 'Code mula sa email',
+  'twoStep.emailCodeHint': 'Gamitin ito sa browser na ito sa loob ng 10 minuto.',
+  'twoStep.emailSending': 'Nagpapadala ng code sa email mo…',
+  'twoStep.emailSent': 'Kung maaaring magpadala ng code, mapupunta ito sa {email}.',
+  'twoStep.resend': 'Ipadala ulit ang code',
+  'twoStep.continue': 'Magpatuloy',
+  'twoStep.scanTitle': 'Idagdag ang account na ito sa authenticator app mo',
+  'twoStep.scanHint':
+    'I-scan ito gamit ang app gaya ng Google Authenticator, 1Password o Apple Passwords. Huwag itong ipakita kaninuman.',
+  'twoStep.qrLabel': 'QR code para sa authenticator app',
+  'twoStep.openApp': 'Buksan sa isang app sa device na ito',
+  'twoStep.keyHint': 'O i-type ang key na ito sa app:',
+  'twoStep.appCode': 'Ang 6 na digit na ipinapakita ngayon ng app',
+  'twoStep.confirmHint':
+    'Masa-sign out nito ang lahat ng iba mo pang device. Mananatiling nakakonekta ang mga computer mo.',
+  'twoStep.turnOn': 'I-on',
+  'twoStep.useThisApp': 'Gamitin ang app na ito',
+  'twoStep.codesTitle': 'I-save na ngayon ang mga recovery code mo',
+  'twoStep.codesHint':
+    'Sa bawat isa, makakapag-sign in ka nang isang beses nang wala ang telepono mo, pagkatapos ng code mula sa email mo.',
+  'twoStep.codesWarning':
+    'Ngayon lang ipapakita ang mga ito. Itago ang mga ito nang hiwalay sa telepono mo, gaya ng naka-print o nasa password manager.',
+  'twoStep.download': 'I-download',
+  'twoStep.saved': 'Na-save ko na',
+  'twoStep.fileTitle': 'Mga recovery code ng {email} para sa Pi Remote Control',
+  'twoStep.lostCodes':
+    'Naka-on ang two-step na pag-sign in. Kung wala kang mga recovery code mula sa pagkakataong ito, kumuha ng mga bago ngayon. Panatilihin ang entry sa app mo: kung wala ito at wala ring recovery code, hindi ka makakapag-sign in.',
+  'twoStep.lostNewApp':
+    'Hindi dumating ang sagot, kaya maaaring ginagamit na ng account mo ang bagong app. Panatilihin ang mga entry sa parehong app, at kumuha ng mga bagong recovery code ngayon.',
+  'twoStep.lostNewCodes':
+    'Hindi dumating ang mga bagong code, at maaaring hindi na gumana ang mga luma mo. Kumuha ng mga bagong code ngayon.',
+  'twoStep.unknown': 'Hindi alam kung naka-on ang two-step na pag-sign in',
+  'twoStep.unknownHint':
+    "Hindi sumasagot ang website. Huwag burahin ang entry sa authenticator app mo hangga't hindi mo ito natitingnan ulit.",
+  'twoStep.wrongCode':
+    'Hindi tama ang code na iyan. Kung paulit-ulit itong pumapalya, itakda sa awtomatiko ang oras ng telepono mo.',
+  'twoStep.wrongEmailCode': 'Hindi tama ang code na iyan, o nag-expire na ito. Humingi ng bago.',
+  'twoStep.usedCode': 'Nagamit na ang code na iyan. Hintayin ang susunod.',
+  'twoStep.appUnavailable': 'Hindi masuri ang mga code ng app sa ngayon. Gumamit ng recovery code.',
+  'twoStep.setupExpired':
+    'Masyado itong nagtagal, o masyadong maraming maling code. Magsimula ulit.',
+  'twoStep.tooManyChanges': 'Masyado nang maraming pagbabago ngayong araw. Subukan ulit bukas.',
+  'twoStep.proofLimit':
+    'Masyadong maraming maling code ngayong araw. Mag-sign out at mag-sign in ulit para baguhin ito.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Ang pi-web na ito',
   'thisPiWeb.name': 'Pangalan',

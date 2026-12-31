@@ -1232,6 +1232,82 @@ export default {
   'account.loadFailed': '読み込めませんでした。',
   'account.retry': '再試行',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': '2段階サインイン',
+  'twoStep.off': 'オフ',
+  'twoStep.offHint':
+    'メールで届くコードに加えて、スマートフォンの認証アプリのコードも求めます。これにより、メールを読める人がいてもサインインはできません。',
+  'twoStep.lostHint':
+    'リカバリーコードも10個発行されます。アプリもリカバリーコードもない場合、メールを含め、どのような方法でもサインインできるようにすることは誰にもできません。',
+  'twoStep.setUp': '設定',
+  'twoStep.on': 'オン',
+  'twoStep.onHint': 'サインインには、メールで届くコードとアプリのコードが必要です。',
+  'twoStep.isOff': '2段階サインインはオフです。',
+  'twoStep.changeApp': '別のアプリまたはスマートフォンを使う',
+  'twoStep.turnOff': 'オフにする',
+  'twoStep.offTitle': '2段階サインインをオフにしますか？',
+  'twoStep.offMessage':
+    'オフにすると、あなたのメールを読める人なら誰でもサインインして、あなたのコンピューターで pi を使えるようになります。リカバリーコードは使えなくなります。',
+  // {count} is a number.
+  'twoStep.codesLeft': '残りのリカバリーコード: {count}',
+  'twoStep.codesLeftHint':
+    'スマートフォンなしでサインインするためのコードです。それぞれ1回だけ使えます。',
+  'twoStep.codesFew': '残りわずかです。必要になる前に新しいコードを取得してください。',
+  'twoStep.newCodes': '新しいコードを取得',
+  'twoStep.newCodesTitle': '新しいリカバリーコードを取得しますか？',
+  'twoStep.newCodesMessage': '現在のコードはすぐに使えなくなります。',
+  'twoStep.proveTitle': '本人確認',
+  'twoStep.proveHint':
+    'サインインから10分以上経過しているため、もう一度確認しています。たった今コードを使ってサインインした場合は、次のコードが表示されるまでお待ちください。',
+  'twoStep.appOrRecoveryCode': 'アプリのコードまたはリカバリーコード',
+  'twoStep.emailCode': 'メールで届いたコード',
+  'twoStep.emailCodeHint': 'このブラウザーで10分以内に使用してください。',
+  'twoStep.emailSending': 'メールにコードを送信中…',
+  'twoStep.emailSent': 'コードを送信できる場合は、{email} に届きます。',
+  'twoStep.resend': 'コードを再送信',
+  'twoStep.continue': '続ける',
+  'twoStep.scanTitle': '認証アプリにこのアカウントを追加',
+  'twoStep.scanHint':
+    'Google Authenticator、1Password、Apple Passwords などのアプリでスキャンしてください。誰にも見せないでください。',
+  'twoStep.qrLabel': '認証アプリ用のQRコード',
+  'twoStep.openApp': 'このデバイスのアプリで開く',
+  'twoStep.keyHint': 'または、このキーをアプリに入力してください:',
+  'twoStep.appCode': 'アプリに現在表示されている6桁の数字',
+  'twoStep.confirmHint':
+    '他のすべてのデバイスからサインアウトします。コンピューターの接続は維持されます。',
+  'twoStep.turnOn': 'オンにする',
+  'twoStep.useThisApp': 'このアプリを使う',
+  'twoStep.codesTitle': 'リカバリーコードを今すぐ保存してください',
+  'twoStep.codesHint':
+    '各コードは、メールで届くコードを入力した後、スマートフォンなしで1回サインインするために使えます。',
+  'twoStep.codesWarning':
+    '表示されるのは今回だけです。印刷する、パスワードマネージャーに保存するなど、スマートフォンとは別の場所に保管してください。',
+  'twoStep.download': 'ダウンロード',
+  'twoStep.saved': '保存しました',
+  'twoStep.fileTitle': 'Pi Remote Control の {email} 用リカバリーコード',
+  'twoStep.lostCodes':
+    '2段階サインインはオンです。今回発行されたリカバリーコードが手元にない場合は、今すぐ新しいコードを取得してください。アプリの登録は削除しないでください。アプリの登録もリカバリーコードもないと、サインインできません。',
+  'twoStep.lostNewApp':
+    '応答が届かなかったため、アカウントではすでに新しいアプリが使われている可能性があります。両方のアプリの登録を残したまま、今すぐ新しいリカバリーコードを取得してください。',
+  'twoStep.lostNewCodes':
+    '新しいコードが届きませんでした。古いコードはもう使えない可能性があります。今すぐ新しいコードを取得してください。',
+  'twoStep.unknown': '2段階サインインがオンかどうか確認できません',
+  'twoStep.unknownHint':
+    'ウェブサイトが応答しません。もう一度確認するまで、認証アプリの登録を削除しないでください。',
+  'twoStep.wrongCode':
+    'コードが正しくありません。何度も失敗する場合は、スマートフォンの時刻を自動設定にしてください。',
+  'twoStep.wrongEmailCode':
+    'コードが正しくないか、有効期限が切れています。新しいコードを請求してください。',
+  'twoStep.usedCode':
+    'このコードはすでに使用されています。次のコードが表示されるまでお待ちください。',
+  'twoStep.appUnavailable':
+    '現在、アプリのコードを確認できません。リカバリーコードを使ってください。',
+  'twoStep.setupExpired':
+    '時間がかかりすぎたか、間違ったコードの入力回数が多すぎました。最初からやり直してください。',
+  'twoStep.tooManyChanges': '本日の変更回数が多すぎます。明日もう一度お試しください。',
+  'twoStep.proofLimit':
+    '本日は間違ったコードの入力が多すぎます。この設定を変更するには、サインアウトしてからもう一度サインインしてください。',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'この pi-web',
   'thisPiWeb.name': '名前',

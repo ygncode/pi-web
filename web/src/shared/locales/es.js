@@ -1237,6 +1237,79 @@ export default {
   'account.loadFailed': 'No se ha podido cargar.',
   'account.retry': 'Reintentar',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Inicio de sesión en dos pasos',
+  'twoStep.off': 'Desactivado',
+  'twoStep.offHint':
+    'Además del código de tu correo, pide también un código de una app de autenticación de tu teléfono. Así, quien pueda leer tu correo seguirá sin poder iniciar sesión.',
+  'twoStep.lostHint':
+    'También recibes diez códigos de recuperación. Sin la app y sin un código de recuperación, nadie puede darte acceso, tampoco por correo.',
+  'twoStep.setUp': 'Configurar',
+  'twoStep.on': 'Activado',
+  'twoStep.onHint': 'Para iniciar sesión se necesita el código de tu correo y uno de tu app.',
+  'twoStep.isOff': 'El inicio de sesión en dos pasos está desactivado.',
+  'twoStep.changeApp': 'Usar otra app u otro teléfono',
+  'twoStep.turnOff': 'Desactivar',
+  'twoStep.offTitle': '¿Desactivar el inicio de sesión en dos pasos?',
+  'twoStep.offMessage':
+    'Quien pueda leer tu correo podrá entonces iniciar sesión y usar pi en tus ordenadores. Tus códigos de recuperación dejarán de funcionar.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Códigos de recuperación restantes: {count}',
+  'twoStep.codesLeftHint': 'Para iniciar sesión sin tu teléfono. Cada uno funciona una sola vez.',
+  'twoStep.codesFew': 'Quedan pocos. Consigue otros nuevos antes de necesitarlos.',
+  'twoStep.newCodes': 'Obtener códigos nuevos',
+  'twoStep.newCodesTitle': '¿Obtener códigos de recuperación nuevos?',
+  'twoStep.newCodesMessage': 'Los códigos que tienes ahora dejarán de funcionar de inmediato.',
+  'twoStep.proveTitle': 'Confirma que eres tú',
+  'twoStep.proveHint':
+    'Se te pide de nuevo porque iniciaste sesión hace más de 10 minutos. Si acabas de iniciar sesión con un código, espera al siguiente.',
+  'twoStep.appOrRecoveryCode': 'Código de la app o un código de recuperación',
+  'twoStep.emailCode': 'Código del correo',
+  'twoStep.emailCodeHint': 'Úsalo en este navegador antes de 10 minutos.',
+  'twoStep.emailSending': 'Enviando un código a tu correo…',
+  'twoStep.emailSent': 'Si se puede enviar un código, llegará a {email}.',
+  'twoStep.resend': 'Enviar el código de nuevo',
+  'twoStep.continue': 'Continuar',
+  'twoStep.scanTitle': 'Añade esta cuenta a tu app de autenticación',
+  'twoStep.scanHint':
+    'Escanea esto con una app como Google Authenticator, 1Password o Apple Passwords. No se lo muestres a nadie.',
+  'twoStep.qrLabel': 'Código QR para la app de autenticación',
+  'twoStep.openApp': 'Abrir en una app de este dispositivo',
+  'twoStep.keyHint': 'O escribe esta clave en la app:',
+  'twoStep.appCode': 'Los 6 dígitos que la app muestra ahora',
+  'twoStep.confirmHint':
+    'Esto cierra la sesión en todos tus demás dispositivos. Tus ordenadores siguen conectados.',
+  'twoStep.turnOn': 'Activar',
+  'twoStep.useThisApp': 'Usar esta app',
+  'twoStep.codesTitle': 'Guarda ahora tus códigos de recuperación',
+  'twoStep.codesHint':
+    'Cada uno te permite iniciar sesión una vez sin tu teléfono, después del código de tu correo.',
+  'twoStep.codesWarning':
+    'Solo se muestran esta vez. Guárdalos fuera de tu teléfono, por ejemplo impresos o en un gestor de contraseñas.',
+  'twoStep.download': 'Descargar',
+  'twoStep.saved': 'Los he guardado',
+  'twoStep.fileTitle': 'Códigos de recuperación de {email} para Pi Remote Control',
+  'twoStep.lostCodes':
+    'El inicio de sesión en dos pasos está activado. Si no tienes códigos de recuperación de esta vez, obtén otros nuevos ahora. Conserva la entrada en tu app: sin ella y sin un código de recuperación no podrás iniciar sesión.',
+  'twoStep.lostNewApp':
+    'La respuesta no llegó, así que es posible que tu cuenta ya use la app nueva. Conserva las entradas en ambas apps y obtén códigos de recuperación nuevos ahora.',
+  'twoStep.lostNewCodes':
+    'Los códigos nuevos no llegaron y es posible que los anteriores ya no funcionen. Obtén códigos nuevos ahora.',
+  'twoStep.unknown': 'No se sabe si el inicio de sesión en dos pasos está activado',
+  'twoStep.unknownHint':
+    'El sitio web no responde. No elimines la entrada de tu app de autenticación antes de haberlo comprobado de nuevo.',
+  'twoStep.wrongCode':
+    'Ese código no es correcto. Si sigue fallando, configura la hora de tu teléfono en automático.',
+  'twoStep.wrongEmailCode': 'Ese código no es correcto o ha caducado. Pide uno nuevo.',
+  'twoStep.usedCode': 'Ese código ya se ha usado. Espera al siguiente.',
+  'twoStep.appUnavailable':
+    'En este momento no se pueden comprobar los códigos de la app. Usa un código de recuperación.',
+  'twoStep.setupExpired':
+    'Se tardó demasiado o hubo demasiados códigos incorrectos. Empieza de nuevo.',
+  'twoStep.tooManyChanges': 'Demasiados cambios por hoy. Inténtalo de nuevo mañana.',
+  'twoStep.proofLimit':
+    'Demasiados códigos incorrectos hoy. Cierra sesión y vuelve a iniciarla para cambiar esto.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Este pi-web',
   'thisPiWeb.name': 'Nombre',

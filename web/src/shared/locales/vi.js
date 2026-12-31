@@ -1218,6 +1218,79 @@ export default {
   'account.loadFailed': 'Không thể tải nội dung này.',
   'account.retry': 'Thử lại',
 
+  // ── Two-step sign-in, in Account ──
+  'twoStep.title': 'Đăng nhập hai bước',
+  'twoStep.off': 'Tắt',
+  'twoStep.offHint':
+    'Sau mã từ email, yêu cầu thêm một mã từ ứng dụng xác thực trên điện thoại của bạn. Khi đó, người đọc được email của bạn vẫn không thể đăng nhập.',
+  'twoStep.lostHint':
+    'Bạn cũng nhận được mười mã khôi phục. Nếu không có ứng dụng và cũng không có mã khôi phục, không ai có thể cho bạn vào, kể cả qua email.',
+  'twoStep.setUp': 'Thiết lập',
+  'twoStep.on': 'Bật',
+  'twoStep.onHint': 'Để đăng nhập cần có mã từ email và một mã từ ứng dụng của bạn.',
+  'twoStep.isOff': 'Đăng nhập hai bước đang tắt.',
+  'twoStep.changeApp': 'Dùng ứng dụng hoặc điện thoại khác',
+  'twoStep.turnOff': 'Tắt',
+  'twoStep.offTitle': 'Tắt đăng nhập hai bước?',
+  'twoStep.offMessage':
+    'Khi đó, bất kỳ ai đọc được email của bạn đều có thể đăng nhập và dùng pi trên các máy tính của bạn. Các mã khôi phục của bạn sẽ không còn dùng được.',
+  // {count} is a number.
+  'twoStep.codesLeft': 'Số mã khôi phục còn lại: {count}',
+  'twoStep.codesLeftHint':
+    'Dùng để đăng nhập khi không có điện thoại. Mỗi mã chỉ dùng được một lần.',
+  'twoStep.codesFew': 'Chỉ còn lại ít mã. Hãy lấy mã mới trước khi bạn cần đến.',
+  'twoStep.newCodes': 'Lấy mã mới',
+  'twoStep.newCodesTitle': 'Lấy mã khôi phục mới?',
+  'twoStep.newCodesMessage': 'Các mã bạn đang có sẽ ngừng hoạt động ngay lập tức.',
+  'twoStep.proveTitle': 'Xác nhận đó là bạn',
+  'twoStep.proveHint':
+    'Bạn được hỏi lại vì đã đăng nhập hơn 10 phút trước. Nếu bạn vừa đăng nhập bằng một mã, hãy đợi mã tiếp theo.',
+  'twoStep.appOrRecoveryCode': 'Mã từ ứng dụng hoặc mã khôi phục',
+  'twoStep.emailCode': 'Mã từ email',
+  'twoStep.emailCodeHint': 'Hãy dùng mã trong trình duyệt này trong vòng 10 phút.',
+  'twoStep.emailSending': 'Đang gửi mã đến email của bạn…',
+  'twoStep.emailSent': 'Nếu có thể gửi mã, mã sẽ được gửi đến {email}.',
+  'twoStep.resend': 'Gửi lại mã',
+  'twoStep.continue': 'Tiếp tục',
+  'twoStep.scanTitle': 'Thêm tài khoản này vào ứng dụng xác thực của bạn',
+  'twoStep.scanHint':
+    'Quét mã này bằng một ứng dụng như Google Authenticator, 1Password hoặc Apple Passwords. Không cho bất kỳ ai xem mã này.',
+  'twoStep.qrLabel': 'Mã QR cho ứng dụng xác thực',
+  'twoStep.openApp': 'Mở trong ứng dụng trên thiết bị này',
+  'twoStep.keyHint': 'Hoặc nhập khóa này vào ứng dụng:',
+  'twoStep.appCode': '6 chữ số ứng dụng đang hiển thị',
+  'twoStep.confirmHint':
+    'Thao tác này sẽ đăng xuất tất cả các thiết bị khác của bạn. Các máy tính của bạn vẫn giữ kết nối.',
+  'twoStep.turnOn': 'Bật',
+  'twoStep.useThisApp': 'Dùng ứng dụng này',
+  'twoStep.codesTitle': 'Lưu các mã khôi phục của bạn ngay',
+  'twoStep.codesHint':
+    'Mỗi mã cho phép bạn đăng nhập một lần khi không có điện thoại, sau khi nhập mã từ email.',
+  'twoStep.codesWarning':
+    'Các mã này chỉ hiển thị một lần duy nhất. Hãy cất chúng ở nơi khác ngoài điện thoại, chẳng hạn in ra giấy hoặc lưu trong trình quản lý mật khẩu.',
+  'twoStep.download': 'Tải xuống',
+  'twoStep.saved': 'Tôi đã lưu',
+  'twoStep.fileTitle': 'Mã khôi phục của {email} cho Pi Remote Control',
+  'twoStep.lostCodes':
+    'Đăng nhập hai bước đang bật. Nếu bạn không có mã khôi phục từ lần này, hãy lấy mã mới ngay bây giờ. Hãy giữ lại mục trong ứng dụng của bạn: không có mục đó và không có mã khôi phục, bạn không thể đăng nhập.',
+  'twoStep.lostNewApp':
+    'Không nhận được phản hồi, nên tài khoản của bạn có thể đã dùng ứng dụng mới. Hãy giữ lại mục trong cả hai ứng dụng và lấy mã khôi phục mới ngay bây giờ.',
+  'twoStep.lostNewCodes':
+    'Không nhận được các mã mới, và các mã cũ của bạn có thể không còn dùng được. Hãy lấy mã mới ngay bây giờ.',
+  'twoStep.unknown': 'Không rõ đăng nhập hai bước có đang bật hay không',
+  'twoStep.unknownHint':
+    'Trang web không phản hồi. Đừng xóa mục trong ứng dụng xác thực của bạn trước khi bạn kiểm tra lại.',
+  'twoStep.wrongCode':
+    'Mã đó không đúng. Nếu vẫn không được, hãy đặt giờ trên điện thoại của bạn thành tự động.',
+  'twoStep.wrongEmailCode': 'Mã đó không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.',
+  'twoStep.usedCode': 'Mã đó đã được sử dụng. Hãy đợi mã tiếp theo.',
+  'twoStep.appUnavailable': 'Hiện không thể kiểm tra mã từ ứng dụng. Hãy dùng mã khôi phục.',
+  'twoStep.setupExpired':
+    'Quá trình này mất quá nhiều thời gian hoặc có quá nhiều mã sai. Hãy bắt đầu lại.',
+  'twoStep.tooManyChanges': 'Hôm nay có quá nhiều thay đổi. Hãy thử lại vào ngày mai.',
+  'twoStep.proofLimit':
+    'Hôm nay đã nhập sai mã quá nhiều lần. Hãy đăng xuất rồi đăng nhập lại để thay đổi mục này.',
+
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web này',
   'thisPiWeb.name': 'Tên',

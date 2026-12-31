@@ -114,3 +114,21 @@ it('stays when signing out failed, and offers to load again', async () => {
   await fireEvent.click(document.querySelector('button'));
   await waitFor(() => expect(all('[data-account-device]')).toHaveLength(2));
 });
+
+it('keeps the recovery codes on the page when it cannot load again, and drops the other devices', async () => {
+  const base = '/api/account/second-factor';
+  answers[`GET ${base}`] = () => jsonResponse({ available: true, on: false, proof: 'email' });
+  answers[`POST ${base}/setup`] = () =>
+    jsonResponse({ key: 'ABCD', uri: 'otpauth://x', qr: ['1'] });
+  answers[`POST ${base}/confirm`] = () => jsonResponse({ recoveryCodes: ['aaaaa-bbbbb'] });
+  await open();
+  await waitFor(() => expect(document.querySelector('[data-two-step-start]')).not.toBeNull());
+  await fireEvent.click(document.querySelector('[data-two-step-start]'));
+  await waitFor(() => expect(document.querySelector('#two-step-code')).not.toBeNull());
+  for (const path of ['/api/account', '/api/account/sessions'])
+    answers[`GET ${path}`] = () => jsonResponse({}, 500);
+  await fireEvent.input(document.querySelector('#two-step-code'), { target: { value: '123456' } });
+  await fireEvent.submit(document.querySelector('form'));
+  await waitFor(() => expect(all('[data-account-device]')).toHaveLength(1));
+  expect(document.body.textContent).toContain('aaaaa-bbbbb');
+});
