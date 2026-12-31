@@ -179,6 +179,12 @@
     editing = true;
   }
 
+  function showSaved(saved) {
+    preview = saved;
+    // Manage names the version it was offered for.
+    inspectAgain++;
+  }
+
   async function closeEditor() {
     editing = false;
     draft = readFileDraft(draftKey);
@@ -426,7 +432,7 @@
     initial={preview}
     {draft}
     {draftKey}
-    onSaved={(saved) => (preview = saved)}
+    onSaved={showSaved}
     onClose={closeEditor}
   />
 {/if}

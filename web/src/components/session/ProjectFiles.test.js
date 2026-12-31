@@ -159,3 +159,44 @@ it('says that the list is up to date only once it could be loaded', async () => 
   await fireEvent.click(screen.getByRole('button', { name: 'Refresh files' }));
   await screen.findByText(/The list shows what is there now/);
 });
+
+it.each([
+  ['Rename', 'Rename'],
+  ['Delete', 'Delete file'],
+])('%s right after a save is for the saved version', async (choice, submit) => {
+  let disk = { content: 'hello', revision: 'r1' };
+  const done = vi.fn();
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal('fetch', async (address, options) => {
+    const url = new URL(address, 'http://localhost');
+    if (url.pathname === '/api/project-file-actions') {
+      if (options?.method !== 'POST') {
+        const path = url.searchParams.get('path');
+        return reply({ path, isDir: path === '.', revision: disk.revision });
+      }
+      const { revision } = JSON.parse(options.body);
+      if (revision !== disk.revision) return reply({ error: 'changed', code: 'changed' }, 409);
+      done();
+      return reply({ path: 'a.txt', isDir: false });
+    }
+    if (!url.searchParams.has('file'))
+      return reply({ files: [{ path: 'a.txt', isDir: false }], truncated: false });
+    if (options?.method === 'PUT') disk = { content: options.body, revision: 'r2' };
+    return reply({ path: 'a.txt', kind: 'text', ...disk });
+  });
+  await openFile();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+  await fireEvent.input(await screen.findByRole('textbox'), { target: { value: 'changed' } });
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText('Saved to disk');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: choice }));
+  await fireEvent.click(await screen.findByRole('button', { name: submit }));
+  await vi.waitFor(() => expect(done).toHaveBeenCalledOnce());
+});
