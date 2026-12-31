@@ -4961,23 +4961,253 @@
       position: fixed;
       inset: 0;
       z-index: 1500;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: color-mix(in srgb, var(--bg) 78%, #000 22%);
+      flex-direction: column;
+      /* Dark in every theme, so that the picture stands out. */
+      color: #f4f4f5;
+      background: rgba(12, 12, 15, 0.94);
       cursor: zoom-out;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .image-modal.open {
       display: flex;
     }
 
+    .image-modal-bar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 8px 8px 16px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      font-size: 14px;
+    }
+
+    .image-modal-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .image-modal-count {
+      flex: none;
+      color: #a9a9b2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .image-modal-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 72px 24px;
+      /* A finger moves to the next picture; two still zoom. */
+      touch-action: pinch-zoom;
+    }
+
     .image-modal img {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .image-modal-button {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.1);
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .image-modal-button:hover { background: rgba(255, 255, 255, 0.22); }
+    .image-modal-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .image-modal-previous,
+    .image-modal-next {
+      position: absolute;
+      top: 50%;
+      translate: 0 -50%;
+    }
+    .image-modal-previous { left: 16px; }
+    .image-modal-next { right: 16px; }
+
+    @media (max-width: 900px) {
+      .image-modal-stage { padding: 0 8px 80px; }
+      /* Below the picture, in reach of a thumb. */
+      .image-modal-previous,
+      .image-modal-next {
+        top: auto;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        translate: none;
+      }
+      .image-modal-previous { left: calc(50% - 60px); }
+      .image-modal-next { right: calc(50% - 60px); }
+    }
+
+    /* ── Files in the chat (docs/sequence-flows/chat-files.md) ── */
+    .image-button {
+      display: inline-block;
+      max-width: 100%;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
       border-radius: 8px;
-      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+      vertical-align: top;
+      cursor: zoom-in;
+    }
+    .image-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .chat-files {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .chat-files.empty { margin: 0; }
+
+    .chat-pictures {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 640px;
+    }
+    .chat-picture { position: relative; }
+    .chat-picture[hidden] { display: none; }
+    .chat-pictures .image-button { display: block; width: 100%; }
+    .chat-pictures img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: var(--surface-2);
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px var(--dim);
+    }
+    .chat-pictures.single { display: block; }
+    .chat-pictures.single .image-button { display: inline-block; width: auto; }
+    .chat-pictures.single img,
+    .embedded-file .image-button img {
+      width: auto;
+      max-width: 100%;
+      max-height: 400px;
+      aspect-ratio: auto;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .embedded-file .image-button img { height: auto; background: var(--surface-2); }
+    .chat-picture-more {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(12, 12, 15, 0.6);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    @media (max-width: 640px) {
+      .chat-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .file-video video {
+      display: block;
+      max-width: min(100%, 640px);
+      max-height: 400px;
+      background: #000;
+      border-radius: 8px;
+    }
+    .file-audio { width: min(100%, 420px); height: 44px; }
+    .chat-player { margin: 0; max-width: 100%; }
+    .chat-player figcaption {
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .file-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(100%, 360px);
+      min-height: 52px;
+      padding: 8px 12px;
+      font: inherit;
+      text-align: left;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--dim);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .file-card:hover { background: var(--hover); }
+    .file-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .file-card-icon { flex: none; display: flex; color: var(--accent); }
+    .file-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .file-card-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+    .file-card-kind { font-size: 12px; line-height: 16px; color: var(--muted); }
+    .file-card-chevron { flex: none; display: flex; color: var(--muted); }
+
+    .chat-files-more {
+      min-height: 36px;
+      padding: 0 4px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--accent);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .chat-files-more { min-height: 44px; }
+    }
+
+    .file-problem { margin: 0; font-size: 13px; color: var(--muted); }
+    .embedded-file-place { display: inline-block; max-width: 100%; }
+    .embedded-file .file-problem {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px dashed var(--dim);
+      border-radius: 8px;
+    }
+    .embedded-file .file-problem::before { content: attr(data-text); }
+    /* While an answer is written, its pictures are only named. */
+    .embedded-file:empty::before { content: attr(data-label); color: var(--muted); }
+    .file-loading {
+      display: inline-block;
+      width: 160px;
+      height: 90px;
+      background: var(--surface-2);
+      border-radius: 8px;
     }
 
     .markdown-content {

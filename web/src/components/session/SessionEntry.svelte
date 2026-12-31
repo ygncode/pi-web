@@ -8,6 +8,7 @@
   import { t } from '../../shared/i18n.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
   import { splitSender } from '../../session/render/session-sender.js';
+  import { embedFiles } from '../../session/files/embed-files.js';
   import { formatTimestamp } from '../../session/render/entry-format.js';
   import { isQuestionTool } from '../../session/activity/activity-rows.js';
   import ToolCall from './ToolCall.svelte';
@@ -18,7 +19,8 @@
   // shown. (Replaces the former renderForkButton/renderLabelButton isLive check —
   // a prop, not a DOM probe, since entries mount before the composer.)
   // `hidesSteps`: the activity view shows thoughts and tool calls elsewhere.
-  let { entry, model = null, live = false, hidesSteps = false } = $props();
+  // `files`: where the pictures of ![](file) come from, see embed-files.js.
+  let { entry, model = null, live = false, hidesSteps = false, files = {} } = $props();
 
   const ts = $derived(formatTimestamp(entry?.timestamp));
   const md = (text) => safeMarkedParse(text, { marked });
@@ -62,6 +64,12 @@
     >{@html icon(Link2, { size: 14 })}</button
   >
 {/snippet}
+{#snippet markdown(text, name = '')}
+  {@const html = md(text)}
+  <div class="{name} markdown-content" use:embedFiles={{ html, ...files }}>
+    {@html html}
+  </div>
+{/snippet}
 {#snippet timestamp()}{#if ts}<div class="message-timestamp">{ts}</div>{/if}{/snippet}
 
 {#if msg && msg.role === 'user'}
@@ -71,15 +79,20 @@
         {t('session.fromSession', { name: fromSession.sender })}
       </div>{/if}
     {#if userImages.length > 0}<div class="message-images">
-        {#each userImages as img, imgIndex (imgIndex)}<img
-            src={`data:${img.mimeType || 'image/png'};base64,${img.data}`}
-            class="message-image"
-            alt=""
-          />{/each}
+        {#each userImages as img, imgIndex (imgIndex)}<button
+            type="button"
+            class="image-button"
+            aria-label={t('files.enlarge', {
+              name: t('files.picture', { number: imgIndex + 1 }),
+            })}
+            ><img
+              src={`data:${img.mimeType || 'image/png'};base64,${img.data}`}
+              class="message-image"
+              alt=""
+            /></button
+          >{/each}
       </div>{/if}
-    {#if fromSession.text.trim()}<div class="markdown-content">
-        {@html md(fromSession.text)}
-      </div>{/if}
+    {#if fromSession.text.trim()}{@render markdown(fromSession.text)}{/if}
   </div>
 {:else if msg && msg.role === 'assistant'}
   <div
@@ -89,9 +102,10 @@
   >
     {@render actions(entry.id)}{@render timestamp()}
     {#each msg.content as block, blockIndex (blockIndex)}
-      {#if block.type === 'text' && block.text.trim()}<div class="assistant-text markdown-content">
-          {@html md(block.text)}
-        </div>{:else if !hidesSteps && block.type === 'thinking' && block.thinking.trim()}<div
+      {#if block.type === 'text' && block.text.trim()}{@render markdown(
+          block.text,
+          'assistant-text',
+        )}{:else if !hidesSteps && block.type === 'thinking' && block.thinking.trim()}<div
           class="thinking-block"
         >
           <div class="thinking-text">{block.thinking}</div>
@@ -149,14 +163,14 @@
   <div class="branch-summary" id={`entry-${entry.id}`}>
     {@render timestamp()}
     <div class="branch-summary-header">Branch Summary</div>
-    <div class="markdown-content">{@html md(entry.summary)}</div>
+    {@render markdown(entry.summary)}
   </div>
 {:else if entry?.type === 'custom_message' && entry.display}
   <div class="hook-message" id={`entry-${entry.id}`}>
     {@render timestamp()}
     <div class="hook-type">[{entry.customType}]</div>
-    <div class="markdown-content">
-      {@html md(typeof entry.content === 'string' ? entry.content : JSON.stringify(entry.content))}
-    </div>
+    {@render markdown(
+      typeof entry.content === 'string' ? entry.content : JSON.stringify(entry.content),
+    )}
   </div>
 {/if}

@@ -57,11 +57,16 @@
             <StepCode {...section} {showsAll} />
           {/each}
           {#each stepImages(step) as image, index (index)}
-            <img
-              class="step-image"
-              use:resultImage={{ image, entryId: step.resultEntryId }}
-              alt=""
-            />
+            <button
+              type="button"
+              class="image-button"
+              aria-label={t('files.enlarge', { name: t('files.picture', { number: index + 1 }) })}
+              ><img
+                class="step-image"
+                use:resultImage={{ image, entryId: step.resultEntryId }}
+                alt=""
+              /></button
+            >
           {/each}
         {/if}
       </div>

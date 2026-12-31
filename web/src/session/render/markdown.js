@@ -1,3 +1,5 @@
+import { fileKind, fileOfAddress } from '../files/file-names.js';
+
 export const strictStrikethroughRegex =
   /^(~~)(?=[^\s~])((?:\\.|[^\\])*?(?:\\.|[^\s~\\]))\1(?=[^~]|$)/;
 
@@ -48,12 +50,29 @@ export function configureSessionMarkdown({ marked, hljs, escapeHtml }) {
         if (isScriptUrl(href)) {
           return escapeHtml(token.text || '');
         }
-        let out = '<img src="' + escapeHtml(href) + '" alt="' + escapeHtml(token.text || '') + '"';
-        if (token.title) {
-          out += ' title="' + escapeHtml(token.title) + '"';
+        const name = fileOfAddress(href);
+        const kind = fileKind(name);
+        // The page puts the file in its place, see embed-files.js.
+        if (kind && kind !== 'html' && kind !== 'markdown') {
+          return (
+            '<span class="embedded-file" data-file="' +
+            escapeHtml(name) +
+            '" data-label="' +
+            escapeHtml(token.text || name) +
+            '"></span>'
+          );
         }
-        out += '>';
-        return out;
+        // A picture from the web would tell its server that and when the user reads
+        // this, so it is only a link.
+        let label = token.text || href;
+        if (!name) {
+          try {
+            label += ` (${new URL(href, 'https://unknown').host})`;
+          } catch {
+            // Not an address.
+          }
+        }
+        return '<a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a>';
       },
       code(token) {
         const code = token.text;

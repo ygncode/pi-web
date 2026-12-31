@@ -11,11 +11,12 @@ function sourceOf({ omitted, mimeType, data, width, height }) {
 
 /**
  * Svelte action for the <img> of a picture in a tool result: use:resultImage={{ image,
- * entryId }}. Sets its address, and loads the picture once it is near the screen.
+ * entryId, name }}. Sets its address, and loads the picture once it is near the screen
+ * or the enlarged view asks for it.
  */
 export function resultImage(node, params) {
   const { loadImages } = getSessionRuntime();
-  let { image, entryId } = params;
+  let { image, entryId, name = '' } = params;
   let isLoading = false;
 
   async function load() {
@@ -37,7 +38,7 @@ export function resultImage(node, params) {
     });
 
   function show() {
-    node.alt = '';
+    node.alt = name;
     node.src = sourceOf(image);
     observer?.disconnect();
     if (!image.omitted) return;
@@ -53,16 +54,18 @@ export function resultImage(node, params) {
   }
 
   node.addEventListener('click', onClick);
+  node.addEventListener('pi-picture-needed', load);
   show();
   return {
     update(next) {
       if (next.image === image && next.entryId === entryId) return;
-      ({ image, entryId } = next);
+      ({ image, entryId, name = '' } = next);
       show();
     },
     destroy() {
       observer?.disconnect();
       node.removeEventListener('click', onClick);
+      node.removeEventListener('pi-picture-needed', load);
     },
   };
 }

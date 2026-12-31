@@ -18,7 +18,7 @@ var headlessPages = []string{
 	"/", "/session", "/settings", "/schedules", "/login", "/future-route", "/custom-themes.css", "/themes/x.css",
 	"/api/themes", "/sounds/done.mp3", "/api/sounds", "/metrics", "/api/debug/pprof/", "/api/debug/pprof/heap",
 	"/api/debug/pprof/cmdline", "/api/push/vapid", "/manifest.webmanifest", "/sw.js", "/icon.svg",
-	"/static/assets/app.js", "/api/unknown", "/artifact-preview",
+	"/static/assets/app.js", "/api/unknown", "/artifact-preview", "/api/page-preview", "/page/key/index.html",
 	"/api/terminals", "/api/terminals/socket", "/api/workspace",
 }
 

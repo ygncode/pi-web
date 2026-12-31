@@ -39,8 +39,7 @@
   const RIGHT_SIDEBAR_COLLAPSED_KEY = 'pi-web:v1:right-sidebar-collapsed';
   const RIGHT_SIDEBAR_WIDTH_KEY = 'pi-web:v1:right-sidebar-width';
   const RIGHT_SIDEBAR_TAB_KEY = 'pi-web:v1:right-sidebar-tab';
-  // Tabs with a size of their own, which leaves the chat MIN_CONTENT_WIDTH.
-  const WIDE_TABS = ['preview'];
+  // The size of an app or a page shown here, which leaves the chat MIN_CONTENT_WIDTH.
   const WIDE_WIDTH_KEY = 'pi-web:v1:right-sidebar-wide-width';
   // With less room than this, the project list hides while a wide tab is open.
   const MIN_WIDE_WIDTH = 480;
@@ -69,6 +68,10 @@
     (chosenTab === 'steps' && !hasStepsTab) || (chosenTab === 'preview' && !hasPreviewTab)
       ? 'scratchpad'
       : chosenTab,
+  );
+  let artifactWantsRoom = $state(false);
+  const isWideTab = $derived(
+    activeTab === 'preview' || (activeTab === 'artifacts' && artifactWantsRoom),
   );
   const previewShown = $derived(activeTab === 'preview' && sidebarShown);
   // The app is loaded when it is first looked at, and then stays.
@@ -241,7 +244,7 @@
   });
 
   $effect(() => {
-    if (!sidebarShown || !WIDE_TABS.includes(activeTab)) return undefined;
+    if (!sidebarShown || !isWideTab) return undefined;
     let hidesList = false;
     const makeRoom = () => {
       const list = document.getElementById('sidebar')?.getBoundingClientRect().width || 0;
@@ -688,7 +691,11 @@
         title={t('sidebar.howArtifactsWork')}
         aria-label={t('sidebar.howArtifactsWork')}>{@html icon(CircleHelp, { size: 15 })}</button
       >
-      <ArtifactPanel />
+      <ArtifactPanel
+        {sessionId}
+        cwd={projectPath}
+        onWantsRoom={(wants) => (artifactWantsRoom = wants)}
+      />
     </div>
     <div
       id="right-pane-notes"

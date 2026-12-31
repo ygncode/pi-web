@@ -19,6 +19,7 @@ var publicRoutes = map[string]bool{
 	"/themes/":           true,
 	"/artifact-preview":  true,
 	"/sounds/":           true,
+	"/page/":             true, // the key in the address is the permission
 }
 
 // A new route has to go through auth.Wrap, which refuses foreign pages and names.

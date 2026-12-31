@@ -399,7 +399,7 @@ func TestMachineProxyPreservesGzipWithoutLeakingEarlyHints(t *testing.T) {
 func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	hubOwned := map[string]bool{}
 	for _, path := range []string{
-		"/", "/session", "/settings", "/artifact-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
+		"/", "/session", "/settings", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
 		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
@@ -431,7 +431,7 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 			reached.Store(false)
 			// POST avoids requests that would serve pages on the hub.
 			method := http.MethodPost
-			if path == "/events" || path == "/api/project-files" {
+			if path == "/events" || path == "/api/project-files" || machines.SendsFiles(path) || path == "/api/shown-files" {
 				method = http.MethodGet
 			}
 			res, _ := do(t, browserRequest(t, t.Context(), method, hubSrv.URL+"/m/pirc"+path, nil))

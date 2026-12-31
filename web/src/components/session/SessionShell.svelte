@@ -182,6 +182,15 @@
   }
 
   onMount(() => {
+    sessionRuntime.showArtifact = (...paths) => {
+      sessionRuntime.rightSidebar?.open();
+      sessionRuntime.rightSidebar?.activateTab('artifacts');
+      return sessionRuntime.artifacts?.openFile(...paths);
+    };
+    return () => (sessionRuntime.showArtifact = null);
+  });
+
+  onMount(() => {
     if (machineId) return undefined;
     // Another session's choice does not count here.
     choosePreview(null);
@@ -267,6 +276,7 @@
         {activity}
         afterRender={contentRuntime.afterRender}
         live
+        {sessionId}
       />
     </div>
     <LiveCommandList {commands} {sessionId} />

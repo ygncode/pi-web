@@ -83,7 +83,7 @@ func followOnce(ctx context.Context, machine Machine, path string, onEvent func(
 		return err
 	}
 	defer res.Body.Close()
-	if err := checkResponse(res); err != nil {
+	if err := checkResponse("/events", res); err != nil {
 		return err
 	}
 	if res.StatusCode != http.StatusOK || res.Header.Get("Content-Type") != "text/event-stream" || res.Header.Get("Content-Encoding") != "" {

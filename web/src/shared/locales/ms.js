@@ -1072,6 +1072,23 @@ export default {
   'btw.emptyHasSession': 'Belum ada mesej — beri salam.',
   'btw.emptyNoSession': 'Taip mesej untuk memulakan sembang btw, atau tekan "baharu".',
 
+  // ── Files in the chat ──
+  'files.enlarge': 'Besarkan {name}',
+  'files.picture': 'Gambar {number}',
+  'files.viewer': 'Gambar yang dibesarkan',
+  'files.position': '{number} daripada {count}',
+  'files.previous': 'Gambar sebelumnya',
+  'files.next': 'Gambar seterusnya',
+  'files.webPage': 'Halaman web',
+  'files.document': 'Dokumen',
+  'files.showMore': 'Tunjukkan {count} lagi',
+  'files.loading': 'Memuatkan…',
+  'files.missing': '{name} sudah tiada di situ',
+  'files.large': '{name} terlalu besar untuk ditunjukkan di sini',
+  'files.sensitive': '{name} tidak ditunjukkan kerana mungkin mengandungi data log masuk',
+  'files.failed': '{name} tidak dapat ditunjukkan dalam pelayar ini',
+  'files.unavailable': '{name} tidak dapat ditunjukkan sekarang',
+
   // ── Artifacts panel actions ──
   'artifact.copy': 'Salin',
   'artifact.copySource': 'Salin sumber',
@@ -1079,6 +1096,7 @@ export default {
   'artifact.preview': 'Pratonton',
   'artifact.runPreview': 'Jalankan pratonton',
   'artifact.showSource': 'Tunjukkan sumber',
+  'artifact.reload': 'Muatkan fail semula',
   'artifact.emptyHidden':
     '{count} {noun} disembunyikan oleh penapis anda — laraskan di <a href="/settings">Tetapan</a>.',
   'artifact.emptyNone': 'Belum ada artifak dalam sesi ini.',
@@ -1101,13 +1119,13 @@ export default {
 
   // ── Artifacts help modal (HTML — rendered via {@html}) ──
   'artifactHelp.intro':
-    '<strong>Artifak</strong> ialah fail yang ditulis ejen dan blok kod besar yang dikongsikannya, ditarik keluar daripada perbualan supaya anda boleh mencari, membaca, menyalin atau memuat turunnya di satu tempat.',
+    '<strong>Artifak</strong> ialah fail yang ditulis atau disebut oleh ejen serta blok kod lebih besar yang dikongsinya, diasingkan daripada perbualan supaya anda boleh mencari, membaca, menyalin atau memuat turunnya di satu tempat.',
   'artifactHelp.viewing':
-    '<strong>Melihat.</strong> Pilih satu daripada senarai untuk melihat sumbernya. Fail HTML, SVG dan Markdown juga mempunyai togol <em>Pratonton</em> — HTML/SVG berjalan dalam kotak pasir selamat, Markdown dipaparkan sebagai teks berformat.',
+    '<strong>Melihat.</strong> Pilih satu daripada senarai, atau tekan fail dalam sembang. Fail HTML, SVG dan Markdown dibuka sebagai pratonton, dan anda boleh beralih kepada sumber. Halaman web berjalan dengan fail yang ada di sebelahnya, terasing daripada pi-web.',
   'artifactHelp.annotating':
     '<strong>Anotasi.</strong> Pilih teks dalam sumber artifak untuk meninggalkan nota. Nota anda terkumpul dalam tab <em>Anotasi</em>, di mana anda boleh kembali kepadanya atau menghantarnya kepada ejen.',
   'artifactHelp.upToDate':
-    '<strong>Kekal terkini.</strong> Fail yang <em>ditulis</em> atau <em>disunting</em> ejen dikemas kini secara automatik, dan penamaan semula atau pemadaman mudah (<code>mv</code>, <code>git mv</code>, <code>rm</code>) turut dijejaki. Tetapi perubahan melalui perintah shell lain — seperti <code>sed</code> atau pengalihan output — tidak dapat diikuti daripada perbualan, jadi sekali-sekala artifak mungkin memaparkan versi lama. Jika ragu, periksa fail pada cakera.',
+    '<strong>Sentiasa terkini.</strong> Fail yang <em>ditulis</em> atau <em>disunting</em> oleh ejen dikemas kini secara automatik, dan penamaan semula atau pemadaman mudah (<code>mv</code>, <code>git mv</code>, <code>rm</code>) turut dijejaki. Fail HTML, SVG dan Markdown dibaca daripada cakera, jadi ia menunjukkan kandungan yang ada sekarang. Bagi fail lain, anda melihat apa yang dinyatakan dalam perbualan: perubahan oleh perintah shell lain — seperti <code>sed</code> atau pengalihan output — tidak kelihatan di situ.',
   'artifactHelp.note':
     'Artifak hanya sebahagian daripada paparan langsung dan tidak disertakan dalam snapshot yang dieksport.',
 

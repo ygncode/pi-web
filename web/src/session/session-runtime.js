@@ -10,13 +10,14 @@
 // never sees a stale handle.
 export const sessionRuntime = {
   annotations: null, // { setAnnotations, reapply, refresh }
-  artifacts: null, // { setArtifacts, selectArtifact, getArtifact, getCount, ... }
+  artifacts: null, // { setArtifacts, selectArtifact, openFile, getArtifact, getCount, ... }
   rightSidebar: null, // { toggle, open, collapse, activateTab, showSteps, hideSteps, undoShowSteps }
   // Owned by the persistent <SessionLayout> for the whole /session visit (the
   // sidebar outlives each session), so resetSessionRuntime() leaves it alone.
   layout: null, // { isMobileLayout, closeSidebar }
   // Owned by <SessionTree>, which lives as long as the layout.
   sidebar: null, // { showOutline }
+  showArtifact: null, // (...paths) => opens the first file that is there in the Artifacts tab
   showPreview: null, // ({ appPort, path }) => shows a running app
   activity: null, // ActivityView { lineOf, reveal, ... }
   commands: null, // LiveCommands { apply, add, settle }
@@ -29,6 +30,7 @@ export function resetSessionRuntime() {
   sessionRuntime.rightSidebar = null;
   sessionRuntime.activity = null;
   sessionRuntime.showPreview = null;
+  sessionRuntime.showArtifact = null;
   sessionRuntime.commands = null;
   sessionRuntime.toggleState = null;
 }
