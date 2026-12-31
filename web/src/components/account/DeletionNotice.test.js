@@ -13,6 +13,7 @@ function open(deletion, fetchImpl = vi.fn(async () => jsonResponse({ ok: true })
 }
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   resetMachines();
   vi.unstubAllGlobals();
 });
@@ -26,6 +27,13 @@ it('is there only while a deletion is asked, and gets smaller but does not close
   await fireEvent.click(q('[data-deletion-toggle]'));
   expect(q('[data-deletion]').textContent).toContain('2027');
   expect(q('[data-deletion]').textContent).not.toMatch(/mailbox/);
+  // Small again after a reload, but not for another day.
+  cleanup();
+  open({ at, firm: true, mine: false });
+  expect(q('[data-deletion]').textContent).not.toMatch(/mailbox/);
+  cleanup();
+  open({ at: at + 864e5, firm: true, mine: false });
+  expect(q('[data-deletion]').textContent).toMatch(/mailbox/);
 });
 
 it('has no button to stop one of the first week, but in the browser that asked', async () => {

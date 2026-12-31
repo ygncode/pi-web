@@ -19,7 +19,25 @@
       }),
   );
 
-  let isOpen = $state(true);
+  // Once read it stays small in this browser, until another day is set.
+  const READ_KEY = 'pi-web:v1:deletion-read';
+  function wasRead() {
+    try {
+      return localStorage.getItem(READ_KEY) === String(deletion?.at);
+    } catch {
+      return false;
+    }
+  }
+  let toggled = $state(null);
+  const isOpen = $derived(toggled ?? !wasRead());
+  function toggle() {
+    toggled = !isOpen;
+    try {
+      if (!toggled) localStorage.setItem(READ_KEY, String(deletion.at));
+    } catch {
+      // It opens again with the next page.
+    }
+  }
   let busy = $state(false);
   let failed = $state(false);
 
@@ -45,11 +63,10 @@
       <strong id="deletion-title">{title}</strong>
       <button
         type="button"
-        class="settings-link"
+        class="deletion-notice-toggle"
         aria-expanded={isOpen}
         data-deletion-toggle
-        onclick={() => (isOpen = !isOpen)}
-        >{isOpen ? t('deletion.less') : t('deletion.details')}</button
+        onclick={toggle}>{isOpen ? t('deletion.less') : t('deletion.details')}</button
       >
     </div>
     {#if isOpen}

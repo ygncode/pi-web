@@ -979,7 +979,7 @@ form.settings-row.settings-preview-add {
     max-height: calc(100dvh - 80px);
     overflow: auto;
     transform: translateX(-50%);
-    padding: 10px 14px;
+    padding: 6px 14px;
     border: 1px solid var(--danger, #e06c75);
     border-radius: 10px;
     background: var(--sheet-bg);
@@ -988,13 +988,26 @@ form.settings-row.settings-preview-add {
     line-height: 1.5;
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
 }
-.deletion-notice-line,
-.deletion-notice-actions {
+.deletion-notice-line {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: 14px;
+}
+.deletion-notice-toggle {
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+.deletion-notice-actions {
+    display: flex;
+    justify-content: end;
 }
 .deletion-notice p {
     margin: 0;
