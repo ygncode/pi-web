@@ -2,6 +2,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -77,6 +78,22 @@ class PostsTest(unittest.TestCase):
     def test_all_posts_can_be_built_and_the_newest_is_first(self):
         dates = [post["date"] for post in build_site.read_posts()]
         self.assertEqual(dates, sorted(dates, reverse=True))
+
+
+class LinkSectionsTest(unittest.TestCase):
+    def test_translated_headings_of_every_level_get_the_english_ids(self):
+        with tempfile.TemporaryDirectory() as folder:
+            english = Path(folder) / "en" / "chat.md"
+            english.parent.mkdir()
+            english.write_text("# Tea\n\n## Make tea\n\n### With milk\n\n#### By hand\n")
+            with (
+                mock.patch.object(build_site, "USER_DOCS", Path(folder)),
+                mock.patch.object(build_site, "has_english_sections", return_value=True),
+            ):
+                page = build_site.link_sections_in_english("# Tee\n\n## Tee kochen\n\n### Mit Milch\n\n#### Von Hand\n", "de", "chat")
+        self.assertEqual(
+            page, "# Tee\n\n## Tee kochen {#make-tea}\n\n### Mit Milch {#with-milk}\n\n#### Von Hand {#by-hand}\n"
+        )
 
 
 if __name__ == "__main__":
