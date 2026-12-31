@@ -15,6 +15,8 @@
         "chat",
         "follow-work",
         "review-changes",
+        "preview",
+        "browser-terminal",
         "sessions",
         "manage-sessions",
         "terminal",
@@ -24,7 +26,7 @@
       ]
     },
     {
-      "title": "Tùy chỉnh theo ý bạn",
+      "title": "Thiết lập theo ý bạn",
       "pages": [
         "models-and-mcp",
         "customize",
@@ -51,6 +53,7 @@
   ],
   "ui": {
     "docs": "Tài liệu",
+    "news": "Tin tức",
     "onThisPage": "Trên trang này",
     "copyPage": "Sao chép trang",
     "copied": "Đã sao chép",
@@ -63,88 +66,104 @@
     "pause": "Tạm dừng video",
     "enlarge": "Phóng to ảnh",
     "close": "Đóng",
-    "prompt": "Đọc {llms} và các trang được liên kết trong đó. Sau đó giải thích pi-web là gì, tôi có thể làm gì với nó và tôi nên thiết lập nó thế nào. Hãy bắt đầu bằng một bản tóm tắt ngắn, rồi hỏi tôi muốn dùng nó để làm gì.",
-    "pagePrompt": "Đọc {page} (một phần của tài liệu pi-web, tổng quan: {llms}). Giải thích ngắn gọn, rồi hỏi tôi muốn làm gì.",
+    "prompt": "Đọc {llms} và các trang được liên kết trong đó. Sau đó giải thích pi-web là gì, tôi có thể làm gì với nó và tôi sẽ thiết lập nó ra sao. Bắt đầu bằng một tóm tắt ngắn, rồi hỏi tôi muốn dùng nó để làm gì.",
+    "pagePrompt": "Đọc {page} (một phần tài liệu pi-web, tổng quan: {llms}). Giải thích ngắn gọn, rồi hỏi tôi muốn làm gì.",
     "copyCommand": "Sao chép lệnh cài đặt",
     "package": "Gói",
     "previousPage": "Trang trước",
     "nextPage": "Trang sau",
     "menu": "Menu",
-    "returnToTop": "Lên đầu trang",
+    "returnToTop": "Về đầu trang",
     "changeLanguage": "Đổi ngôn ngữ",
     "search": "Tìm kiếm",
     "noResults": "Không có kết quả cho",
-    "footer": "pi-web là dự án cộng đồng và không liên kết với pi. Phát hành theo Giấy phép MIT.",
+    "footer": "pi-web là dự án cộng đồng và không liên kết với pi. Phát hành theo giấy phép MIT.",
     "outdated": "Trang tiếng Anh có thể mới hơn bản dịch này. [Đọc bằng tiếng Anh]({page})",
     "toNavigate": "để di chuyển",
     "toSelect": "để chọn",
     "toClose": "để đóng"
   },
+  "news": {
+    "title": "Tin tức pi-web: có gì mới, theo ngày",
+    "description": "Có gì mới trong pi-web, giao diện web cho tác nhân lập trình pi: các thay đổi lớn theo ngày, mỗi thay đổi kèm một bài viết ngắn.",
+    "heading": "Tin tức",
+    "text": "Các thay đổi lớn trong pi-web, mới nhất xếp trước."
+  },
   "pages": {
     "README": {
       "nav": "Bắt đầu",
       "title": "Bắt đầu với pi-web, giao diện web cho pi",
-      "description": "Cài đặt pi-web bằng một lệnh, mở các phiên pi trong trình duyệt hoặc trên điện thoại, và tìm hướng dẫn cho việc bạn muốn làm."
+      "description": "Cài pi-web bằng một lệnh, mở các phiên pi trong trình duyệt hoặc trên điện thoại và tìm hướng dẫn cho việc bạn muốn làm."
     },
     "install": {
       "nav": "Cài đặt",
-      "title": "Cài đặt pi-web trên macOS, Linux và Windows",
-      "description": "Cài đặt, cập nhật và gỡ pi-web trên macOS, Linux và Windows: qua pi, bằng script, bằng bản tải về hoặc từ mã nguồn."
+      "title": "Cài pi-web trên macOS, Linux và Windows",
+      "description": "Cài đặt, cập nhật và gỡ pi-web trên macOS, Linux và Windows: qua pi, bằng tập lệnh, bằng bản tải về hoặc từ mã nguồn."
     },
     "phone": {
       "nav": "Dùng pi trên điện thoại",
-      "title": "Dùng tác tử lập trình pi trên iPhone, iPad hoặc Android",
-      "description": "Đọc và tiếp tục các phiên của tác tử lập trình pi từ điện thoại hoặc máy tính bảng. Kết nối bằng Tailscale, quét mã, thêm ứng dụng và nhận thông báo."
+      "title": "Dùng tác nhân lập trình pi trên iPhone, iPad hoặc Android",
+      "description": "Đọc và tiếp tục các phiên của tác nhân lập trình pi từ điện thoại hoặc máy tính bảng. Kết nối bằng Tailscale, quét mã, thêm ứng dụng và nhận thông báo."
     },
     "remote-access": {
       "nav": "Truy cập từ xa",
       "title": "Truy cập pi từ xa bằng Tailscale, mạng của bạn hoặc SSH",
-      "description": "Ba cách mở pi-web từ thiết bị khác: Tailscale với HTTPS, mạng cục bộ hoặc đường hầm SSH. Kèm theo những gì mỗi cách làm được và không làm được."
+      "description": "Bốn cách mở pi-web từ thiết bị khác: Tailscale với HTTPS, mạng cục bộ, đường hầm SSH hoặc trang web piremotecontrol. Kèm những gì mỗi cách làm được và không làm được."
     },
     "why": {
       "nav": "Vì sao có pi-web",
       "title": "Vì sao có pi-web",
-      "description": "Câu chuyện đằng sau pi-web, do chính người tạo ra nó kể: tiếp tục các phiên lập trình khi rời bàn làm việc, không phụ thuộc vào một nhà cung cấp."
+      "description": "Câu chuyện đằng sau pi-web, do chính người làm ra nó kể: tiếp tục các phiên lập trình khi rời bàn làm việc mà không phụ thuộc vào một nhà cung cấp."
     },
     "chat": {
       "nav": "Trò chuyện với pi",
-      "title": "Trò chuyện với pi trong trình duyệt: hàng đợi, lái hướng, hình ảnh",
-      "description": "Gửi tin nhắn và hình ảnh cho pi từ trình duyệt, xếp vào hàng đợi hoặc lái hướng khi pi đang làm việc, dùng lệnh và skill, đổi mô hình và nén ngữ cảnh."
+      "title": "Trò chuyện với pi trong trình duyệt: hàng đợi, điều hướng, ảnh",
+      "description": "Gửi tin nhắn và ảnh cho pi từ trình duyệt, đưa vào hàng đợi hoặc điều hướng khi pi đang làm việc, chạy lệnh shell, dùng skill, đổi mô hình và nén ngữ cảnh."
     },
     "follow-work": {
       "nav": "Theo dõi công việc",
-      "title": "Xem tác tử lập trình đã làm gì, từng bước một",
-      "description": "pi-web hiển thị mỗi lượt chạy của tác tử trên một dòng. Mở ra để xem mọi lệnh, chỉnh sửa và suy nghĩ, và tìm các tệp pi đã tạo trong Tạo phẩm."
+      "title": "Xem tác nhân lập trình đã làm gì, từng bước một",
+      "description": "pi-web hiển thị mỗi lượt chạy của tác nhân trên một dòng. Mở ra để xem mọi lệnh, chỉnh sửa và suy nghĩ, và tìm các tệp pi đã tạo trong mục Tạo phẩm."
     },
     "review-changes": {
       "nav": "Xem lại thay đổi",
-      "title": "Xem lại thay đổi mã của tác tử AI trước khi commit",
-      "description": "Xem các thay đổi chưa commit trong diff, bình luận trên từng dòng, gửi nhận xét cho pi, rồi commit, push và mở pull request ngay từ pi-web."
+      "title": "Xem lại mã do tác nhân AI thay đổi trước khi commit",
+      "description": "Đọc các thay đổi chưa commit theo từng tệp, nhờ mô hình giải thích, bình luận trên từng dòng, gửi nhận xét cho pi, rồi commit và mở pull request."
+    },
+    "preview": {
+      "nav": "Xem trước ứng dụng đang chạy",
+      "title": "Xem trước máy chủ phát triển từ pi trên điện thoại hoặc máy tính",
+      "description": "Mở ứng dụng đang chạy trên máy tính của bạn, chẳng hạn máy chủ phát triển, trong bất kỳ trình duyệt nào của bạn: cách bật Xem trước, ai mở được và những gì không hoạt động."
+    },
+    "browser-terminal": {
+      "nav": "Dùng terminal",
+      "title": "Dùng terminal thật trong trình duyệt với pi-web",
+      "description": "Mở shell trong thư mục của một phiên pi, trên máy tính hoặc điện thoại: nó chạy bao lâu, cách cho pi xem đầu ra và cách tắt."
     },
     "sessions": {
       "nav": "Quản lý phiên",
-      "title": "Tìm, fork, lưu trữ và tải xuống các phiên pi",
+      "title": "Tìm, fork, lưu trữ và tải xuống phiên pi",
       "description": "Tìm các phiên pi theo dự án và tên, di chuyển bằng đề cương, fork hoặc sao chép cuộc trò chuyện, lưu trữ, xóa hoặc tải xuống."
     },
     "manage-sessions": {
       "nav": "Một phiên quản lý các phiên khác",
       "title": "Để một phiên pi quản lý các phiên khác",
-      "description": "Một phiên pi có thể khởi động các phiên khác, giao việc, nhận báo cáo và kiểm tra chúng, kể cả trên máy khác. Prompt mẫu, lệnh và giới hạn."
+      "description": "Một phiên pi có thể khởi động các phiên khác, giao việc, nhận báo cáo và kiểm tra, kể cả trên máy khác. Gồm câu lệnh mẫu, lệnh và giới hạn."
     },
     "terminal": {
       "nav": "Terminal và trình duyệt",
       "title": "Tiếp tục phiên pi trong trình duyệt hoặc terminal",
-      "description": "Bắt đầu phiên pi trong terminal rồi tiếp tục trong trình duyệt, hoặc ngược lại. Cách pi-web giữ một phiên mở ở cả hai nơi."
+      "description": "Bắt đầu phiên pi trong terminal và tiếp tục trong trình duyệt, hoặc ngược lại. Cách pi-web giữ một phiên mở ở cả hai nơi."
     },
     "schedules": {
       "nav": "Lịch trình",
-      "title": "Chạy tác tử lập trình pi theo lịch",
-      "description": "Gửi prompt cho pi mỗi giờ, mỗi ngày, mỗi tuần hoặc theo biểu thức cron. Cách viết chỉ dẫn vẫn hiệu quả khi không có ai theo dõi."
+      "title": "Chạy tác nhân lập trình pi theo lịch",
+      "description": "Gửi prompt cho pi mỗi giờ, ngày, tuần hoặc theo biểu thức cron. Cách viết chỉ dẫn để chạy được khi không có ai theo dõi."
     },
     "machines": {
       "nav": "Nhiều máy",
       "title": "Dùng pi trên nhiều máy tính từ một trang",
-      "description": "Kết nối máy bàn, laptop và máy chủ tại nhà trong một pi-web: xem mọi phiên trên một thanh bên, tiếp tục chúng và cập nhật mọi máy từ một nơi."
+      "description": "Kết nối máy bàn, máy xách tay và máy chủ tại nhà trong một pi-web: xem mọi phiên trên một thanh bên, tiếp tục chúng và cập nhật mọi máy từ một nơi."
     },
     "personal-assistant": {
       "nav": "Trợ lý cá nhân",
@@ -163,8 +182,8 @@
     },
     "pi-web-ctl": {
       "nav": "pi-web-ctl",
-      "title": "Để pi hoặc script điều khiển pi-web bằng pi-web-ctl",
-      "description": "Nhờ pi bằng lời lẽ thông thường để bắt đầu phiên, thêm lịch trình hoặc đổi cài đặt, hoặc tự làm từ script của bạn bằng lệnh pi-web-ctl."
+      "title": "Để pi hoặc tập lệnh điều khiển pi-web bằng pi-web-ctl",
+      "description": "Nhờ pi bằng lời lẽ thông thường để bắt đầu phiên, thêm lịch trình hoặc đổi cài đặt, hoặc làm từ tập lệnh của bạn bằng lệnh pi-web-ctl."
     },
     "keyboard-shortcuts": {
       "nav": "Phím tắt",
@@ -174,27 +193,27 @@
     "configuration": {
       "nav": "Cấu hình",
       "title": "Tùy chọn, biến môi trường và tệp của pi-web",
-      "description": "Tùy chọn dòng lệnh, biến môi trường, các tệp pi-web đọc và ghi, những gì cần sao lưu, và giới hạn cho hình ảnh và tin nhắn."
+      "description": "Tùy chọn dòng lệnh, biến môi trường, các tệp pi-web đọc và ghi, những gì cần sao lưu và giới hạn cho ảnh và tin nhắn."
     },
     "security": {
       "nav": "Bảo mật",
-      "title": "pi-web có an toàn không? Truy cập, mã token và dữ liệu gửi đi",
-      "description": "Ai có thể mở pi-web của bạn, người có mã token làm được gì, pi-web tạo những kết nối nào và cách giữ nó an toàn."
+      "title": "pi-web có an toàn? Truy cập, mã token và dữ liệu rời máy bạn",
+      "description": "Ai mở được pi-web của bạn, người có mã token làm được gì, pi-web tạo những kết nối nào và cách giữ nó an toàn."
     },
     "troubleshooting": {
       "nav": "Khắc phục sự cố",
       "title": "pi-web không hoạt động? Sửa các lỗi thường gặp",
-      "description": "Trang không mở được, điện thoại không kết nối được, thiếu mô hình, không nhận được thông báo: cần kiểm tra gì, theo thứ tự nào."
+      "description": "Trang không mở được, điện thoại không kết nối được, thiếu mô hình, thông báo không đến: cần kiểm tra gì, theo thứ tự nào."
     },
     "llm-debug": {
       "nav": "Để AI sửa lỗi",
       "title": "Để AI sửa bản cài đặt pi-web của bạn",
-      "description": "Một tin nhắn dành cho tác tử lập trình của bạn, và ghi chú cho chính tác tử: bản cài pi-web hoạt động tốt trông ra sao và cần kiểm tra gì trước."
+      "description": "Một tin nhắn cho tác nhân lập trình của bạn và ghi chú cho chính tác nhân đó: bản cài đặt pi-web hoạt động tốt trông ra sao và cần kiểm tra gì trước."
     },
     "roadmap": {
       "nav": "Lộ trình",
-      "title": "Lộ trình của pi-web",
-      "description": "Những gì được lên kế hoạch cho pi-web, những gì vừa hoàn thành và cách đề xuất ý tưởng."
+      "title": "Lộ trình pi-web",
+      "description": "Những gì đang được lên kế hoạch cho pi-web, những gì vừa hoàn thành và cách đề xuất ý tưởng."
     }
   }
 }
