@@ -18,6 +18,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/machines"
+	"pi-web/internal/provenance"
 	"pi-web/internal/sessions"
 	"pi-web/internal/updater"
 	"pi-web/internal/workers"
@@ -35,6 +36,7 @@ type updatableRemote struct {
 	current    string
 	latest     string
 	isDev      bool
+	npmPackage string // "": a version that knows only pi-web
 	canRestart *bool
 	pid        int
 	uptime     float64
@@ -92,7 +94,7 @@ func (r *updatableRemote) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	switch path {
 	case "/api/version", "/api/check-update":
 		writeJSON(w, 0, machines.Release{
-			Current: r.current, Latest: r.latest, IsDev: r.isDev, CanRestart: r.canRestart,
+			Current: r.current, Latest: r.latest, IsDev: r.isDev, CanRestart: r.canRestart, Package: r.npmPackage,
 			HasUpdate: !r.isDev && updater.Newer(r.latest, r.current),
 		})
 	case "/api/metrics":
@@ -177,7 +179,7 @@ func newUpdateHub(t *testing.T, change func(*Deps), remotes map[string]string) *
 	dir := t.TempDir()
 	deps := Deps{
 		AgentDir: dir, SessionsDir: dir, Auth: auth.New(hubToken), Cache: sessions.NewCache(),
-		Updater:      updater.New(oldRelease, noPackage),
+		Updater:      updater.New(oldRelease, func() string { return provenance.PiWeb }),
 		TailscaleDNS: func(context.Context) (string, error) { return "mini.tail1.ts.net", nil },
 		RunInstall:   func(context.Context) error { t.Error("the hub was updated"); return nil },
 		RunRestart:   func() error { t.Error("the hub was restarted"); return nil },
@@ -754,6 +756,27 @@ func TestMachineVersions(t *testing.T) {
 	}
 	if m := read(http.MethodGet)["busy"]; m.Error != "" {
 		t.Errorf("GET asked for a check: %+v", m)
+	}
+}
+
+// pi-web is published and pi-remote is not, or not yet.
+func TestAHalfReleaseIsOfferedOnlyWhereItIsOut(t *testing.T) {
+	web, remote := newUpdatableRemote(), newUpdatableRemote()
+	web.latest, web.npmPackage = oldRelease, provenance.PiWeb
+	remote.latest, remote.npmPackage = oldRelease, provenance.PiRemote
+	hub := newUpdateHub(t, nil, map[string]string{"web": web.start(t), "remote": remote.start(t)})
+	req := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/machines/versions", nil)
+	req.Header.Set("Authorization", "Bearer "+hubToken)
+	w := httptest.NewRecorder()
+	hub.mux.ServeHTTP(w, req)
+	var got struct{ Machines []machineVersion }
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range got.Machines {
+		if m.HasUpdate != (m.ID != "remote") {
+			t.Errorf("%q: has an update: %v", m.ID, m.HasUpdate)
+		}
 	}
 }
 
