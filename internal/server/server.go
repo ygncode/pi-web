@@ -92,8 +92,8 @@ type Server struct {
 	clients               []*sseClient
 	clientsMu             sync.RWMutex
 	fileMod               map[string]time.Time
-	fileSize              map[string]int64     // last-seen size, guarded by fileModMu
-	ownWrite              map[string]fileStamp // see noteOwnWrite
+	fileSize              map[string]int64        // last-seen size, guarded by fileModMu
+	ownWrite              map[string][2]fileStamp // the last two, see noteOwnWrite
 	fileModMu             sync.RWMutex
 	chatSender            ChatSender
 	cache                 *sessions.Cache
@@ -142,6 +142,8 @@ type Server struct {
 	updateMu              sync.Mutex // serializes installs
 	machineUpdate         machineUpdateState
 	websiteUpdates        websiteUpdates
+	scratchpadWritersMu   sync.Mutex
+	scratchpadWriters     map[string]scratchpadWriter // by project path
 	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
@@ -369,11 +371,8 @@ func initDB(agentDir string) (*sql.DB, error) {
 		name string
 		stmt string
 	}{
-		{"scratchpads table", `CREATE TABLE IF NOT EXISTS scratchpads (
-			project_path TEXT PRIMARY KEY,
-			content TEXT,
-			updated_at DATETIME
-		)`},
+		{"scratchpads table", scratchpadsSchema},
+		{"scratchpads_replaced table", replacedScratchpadsSchema},
 		{"settings table", `CREATE TABLE IF NOT EXISTS settings (
 			key        TEXT PRIMARY KEY,
 			value      TEXT,

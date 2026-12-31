@@ -52,6 +52,7 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "id too long")
 		return
 	}
+	defer s.stoppedSends.noteArrived(body.ID)
 	sessionID := resolved.Session.ID
 	// A terminal pi moves the end of the conversation while it runs, so pi-web's
 	// entry would branch the session. A command cannot wait in the queue.
@@ -62,11 +63,19 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	started, run, err := s.chatSender.StartBash(sessionID, resolved.Path, workers.BashCommand{
-		ID:                 body.ID,
-		Command:            command,
-		ExcludeFromContext: body.ExcludeFromContext,
+	var started workers.BashCommand
+	var run func(context.Context) workers.BashCommand
+	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
+		started, run, err = s.chatSender.StartBash(sessionID, resolved.Path, workers.BashCommand{
+			ID:                 body.ID,
+			Command:            command,
+			ExcludeFromContext: body.ExcludeFromContext,
+		})
 	})
+	if isStopped {
+		writeStoppedSend(w)
+		return
+	}
 	if err != nil {
 		payload := map[string]any{"error": err.Error()}
 		switch {
@@ -118,7 +127,7 @@ func (s *Server) handleStopBash(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
-	s.chatSender.StopBash(resolved.Session.ID)
+	s.chatSender.StopBash(resolved.Session.ID, "")
 	writeJSON(w, 0, map[string]any{"ok": true})
 }
 

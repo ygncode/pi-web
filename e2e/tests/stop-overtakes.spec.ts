@@ -41,7 +41,10 @@ for (const stops of [1, 2]) {
     const box = page.locator("#pi-chat-message");
     const status = page.locator("#pi-chat-status");
     await box.fill("stop this");
+    // Until its draft is saved the message has not left, and Stop only holds it back.
+    const left = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/chat");
     await page.locator("#pi-chat-send").click();
+    await left;
     for (let i = 0; i < stops; i++) {
       const answered = page.waitForResponse(isStopAnswer);
       await clickStop(page);

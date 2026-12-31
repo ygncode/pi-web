@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': '调整会话树侧边栏大小',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': '复制消息',
+  'session.fromSession': '由会话“{name}”发送',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -443,6 +444,12 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.replaced':
+    '旧版 pi-web 页面或 pi-web-ctl 覆盖了这些笔记中的文本。被覆盖的文本已保留。',
+  'scratchpad.replacedFailed': '无法加载该文本。请重试。',
+  'scratchpad.showReplaced': '显示该文本',
+  'scratchpad.conflict':
+    '这些笔记在此处和其他地方同时被修改。两份文本都已保留，并用标记隔开。请保留你需要的内容，并删除这些标记。',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1066,6 +1073,7 @@ export default {
   'signIn.email.send': '发送验证码',
   'signIn.email.sending': '正在发送…',
   'signIn.email.newHere': '第一次使用？按同样的步骤操作即可创建账户。',
+  'signIn.email.byInvitation': '目前仅限受邀用户创建新账户。',
   'signIn.email.note':
     '你的会话保留在你自己的电脑上。你看到的内容会经过本网站，本网站有能力读取这些内容，但不会存储。',
   'signIn.email.privacy': '隐私详情',
@@ -1357,6 +1365,8 @@ export default {
     '{version} 之前在该机器上未能启动。请在该机器上更新，或等待下一个版本。',
   'service.updateRefused.tooOften': '尝试次数过多。请等待一小时。',
   'service.updateRefused.busy': '该机器上的 pi-web 已在更新或重启中。',
+  'service.updateRefused.notSaved':
+    '未启动：该机器上的 pi-web 无法保存此次更新的记录。可能是磁盘已满，或其文件夹无法写入。请在该机器上检查，然后重试。',
   'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':

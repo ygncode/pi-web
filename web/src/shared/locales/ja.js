@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'セッションツリーのサイドバーをリサイズ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'メッセージをコピー',
+  'session.fromSession': 'セッション「{name}」からの送信',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -463,6 +464,12 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.replaced':
+    '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
+  'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',
+  'scratchpad.showReplaced': 'テキストを表示',
+  'scratchpad.conflict':
+    'このメモは、ここと別の場所で同時に変更されました。両方のテキストがマークで区切られて残っています。必要な部分を残し、マークを削除してください。',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1136,6 +1143,7 @@ export default {
   'signIn.email.send': 'コードを送信',
   'signIn.email.sending': '送信中…',
   'signIn.email.newHere': '初めての方も、この手順でアカウントが作成されます。',
+  'signIn.email.byInvitation': '現在、新規アカウントの作成は招待制です。',
   'signIn.email.note':
     'セッションはお使いのコンピューターに残ります。表示される内容はこのサイトを経由します。サイト側で読み取ることは可能ですが、保存はしません。',
   'signIn.email.privacy': 'プライバシーの詳細',
@@ -1459,6 +1467,8 @@ export default {
     '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
   'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
   'service.updateRefused.busy': 'そのマシンの pi-web は、すでに更新中または再起動中です。',
+  'service.updateRefused.notSaved':
+    '開始しませんでした。そのマシンの pi-web がアップデートの記録を保存できませんでした。ディスクがいっぱいか、フォルダーに書き込めない可能性があります。そのマシンを確認してから、もう一度お試しください。',
   'service.updateRefused.other':
     'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
   'service.confirmRemove': '{name} を削除しますか？',

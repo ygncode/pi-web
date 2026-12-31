@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'Ubah saiz bar pokok sesi',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Salin mesej',
+  'session.fromSession': 'Dihantar oleh sesi “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -464,6 +465,12 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis nota peringkat projek, papan conteng, tugasan...',
   'sidebar.resizeScratchpad': 'Ubah saiz bar papan conteng',
+  'scratchpad.replaced':
+    'Halaman pi-web versi lama atau pi-web-ctl telah menulis ganti teks dalam nota ini. Teks tersebut telah disimpan.',
+  'scratchpad.replacedFailed': 'Teks tidak dapat dimuatkan. Cuba lagi.',
+  'scratchpad.showReplaced': 'Tunjukkan teks',
+  'scratchpad.conflict':
+    'Nota ini telah diubah di sini dan di tempat lain pada masa yang sama. Kedua-dua teks ada di situ, di antara tanda. Simpan yang anda mahu dan buang tanda tersebut.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1137,6 +1144,7 @@ export default {
   'signIn.email.send': 'Hantar kod',
   'signIn.email.sending': 'Menghantar…',
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan mencipta akaun anda.',
+  'signIn.email.byInvitation': 'Buat masa ini, akaun baharu hanya melalui jemputan.',
   'signIn.email.note':
     'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, yang boleh membacanya tetapi tidak menyimpannya.',
   'signIn.email.privacy': 'Butiran privasi',
@@ -1456,6 +1464,8 @@ export default {
   'service.updateRefused.tooOften': 'Terlalu banyak percubaan. Tunggu sejam.',
   'service.updateRefused.busy':
     'pi-web sudah pun sedang dikemas kini atau dimulakan semula di sana.',
+  'service.updateRefused.notSaved':
+    'Tidak dimulakan: pi-web di sana tidak dapat menyimpan rekod kemas kini itu. Cakeranya mungkin penuh, atau foldernya tidak boleh ditulis. Semak di sana, kemudian cuba lagi.',
   'service.updateRefused.other':
     'Ia tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut.',
   'service.confirmRemove': 'Alih keluar {name}?',

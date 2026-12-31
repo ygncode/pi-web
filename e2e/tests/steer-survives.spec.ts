@@ -216,6 +216,13 @@ test("a message is not offered as unsent while a pi of the ended pi-web still ru
   id = writeIdleSession(server.sessionsDir, uniqueSessionName(testInfo, "outlives"), entries);
   await startResponse(page);
   expect((await chat(page, id, TEXT)).status()).toBe(202);
+  // The stub ends at once when it has to answer a pi-web that is gone.
+  await expect
+    .poll(async () => {
+      const url = `${server.baseURL}/api/worker-status?id=${encodeURIComponent(id)}`;
+      return (await (await page.request.get(url)).json()).steering;
+    })
+    .toEqual([TEXT]);
   const gone = new Promise((resolve) => server.child.once("exit", resolve));
   server.child.kill("SIGKILL");
   await gone;

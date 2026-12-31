@@ -102,3 +102,12 @@ describe('messageText', () => {
     expect(messageText(entry)).toBe(expected);
   });
 });
+
+describe('messageText of a message from another session', () => {
+  it.each([
+    ['[Sent by the session (019e-ab)]\n\nHi', 'Hi'],
+    [[{ type: 'text', text: '[Sent by the session (019e-ab)]\n\nHi' }], 'Hi'],
+  ])('%j', (content, text) => {
+    expect(messageText({ type: 'message', message: { role: 'user', content } })).toBe(text);
+  });
+});

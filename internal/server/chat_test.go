@@ -148,7 +148,7 @@ func (f *fakeSender) StartBash(string, string, workers.BashCommand) (workers.Bas
 	return workers.BashCommand{}, nil, errors.New("not used")
 }
 
-func (f *fakeSender) StopBash(string) {}
+func (f *fakeSender) StopBash(string, string) {}
 
 func (f *fakeSender) NameSession(_ context.Context, _, _ string, write func() error) error {
 	return write()

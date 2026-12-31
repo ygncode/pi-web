@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ប្ដូរទំហំរបារមែកធាងវគ្គ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ចម្លងសារ',
+  'session.fromSession': 'ផ្ញើដោយវគ្គ “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -456,6 +457,12 @@ export default {
   'sidebar.hidePanel': 'លាក់ផ្ទាំង',
   'sidebar.scratchpadPlaceholder': 'សរសេរកំណត់ចំណាំកម្រិតគម្រោង ក្រដាសព្រាង កិច្ចការ...',
   'sidebar.resizeScratchpad': 'ប្ដូរទំហំរបារក្រដាសព្រាង',
+  'scratchpad.replaced':
+    'ទំព័រ pi-web ជំនាន់ចាស់ ឬ pi-web-ctl បានសរសេរជាន់លើអត្ថបទនៅក្នុងកំណត់ចំណាំទាំងនេះ។ អត្ថបទនោះត្រូវបានរក្សាទុក។',
+  'scratchpad.replacedFailed': 'មិនអាចផ្ទុកវាបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'scratchpad.showReplaced': 'បង្ហាញអត្ថបទ',
+  'scratchpad.conflict':
+    'កំណត់ចំណាំទាំងនេះត្រូវបានកែប្រែនៅទីនេះ និងនៅកន្លែងផ្សេងក្នុងពេលតែមួយ។ អត្ថបទទាំងពីរមាននៅទីនោះ នៅចន្លោះសញ្ញាសម្គាល់។ សូមរក្សាទុកអ្វីដែលអ្នកចង់បាន ហើយលុបសញ្ញាសម្គាល់ចេញ។',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1119,6 +1126,7 @@ export default {
   'signIn.email.send': 'ផ្ញើលេខកូដ',
   'signIn.email.sending': 'កំពុងផ្ញើ…',
   'signIn.email.newHere': 'ទើបប្រើលើកដំបូងមែនទេ? ជំហានទាំងនេះក៏បង្កើតគណនីរបស់អ្នកផងដែរ។',
+  'signIn.email.byInvitation': 'បច្ចុប្បន្ននេះ គណនីថ្មីអាចបង្កើតបានតែតាមរយៈការអញ្ជើញប៉ុណ្ណោះ។',
   'signIn.email.note':
     'សម័យរបស់អ្នកនៅតែស្ថិតក្នុងកុំព្យូទ័ររបស់អ្នក។ អ្វីដែលអ្នកមើលឃើញឆ្លងកាត់គេហទំព័រនេះ ដែលអាចអានវាបាន ប៉ុន្តែមិនរក្សាទុកវាទេ។',
   'signIn.email.privacy': 'ព័ត៌មានលម្អិតអំពីឯកជនភាព',
@@ -1434,6 +1442,8 @@ export default {
   'service.updateRefused.tooOften': 'ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំមួយម៉ោង។',
   'service.updateRefused.busy':
     'pi-web កំពុងត្រូវបានធ្វើបច្ចុប្បន្នភាព ឬចាប់ផ្តើមឡើងវិញនៅទីនោះរួចហើយ។',
+  'service.updateRefused.notSaved':
+    'មិនបានចាប់ផ្តើមទេ៖ pi-web នៅទីនោះមិនអាចរក្សាទុកកំណត់ត្រានៃការធ្វើបច្ចុប្បន្នភាពបានទេ។ ថាសរបស់វាអាចពេញ ឬមិនអាចសរសេរចូលថតរបស់វាបាន។ សូមពិនិត្យមើលនៅទីនោះ រួចព្យាយាមម្តងទៀត។',
   'service.updateRefused.other':
     'វាមិនអាចធ្វើបច្ចុប្បន្នភាពពីទីនេះបានទេ។ សូមដំណើរការ /pi-web update ក្នុង pi នៅលើម៉ាស៊ីននោះ។',
   'service.confirmRemove': 'ដក {name} ចេញឬ?',

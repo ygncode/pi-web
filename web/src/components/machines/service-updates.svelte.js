@@ -42,6 +42,7 @@ const REASONS = {
   did_not_start: 'service.updateRefused.didNotStart',
   too_often: 'service.updateRefused.tooOften',
   busy: 'service.updateRefused.busy',
+  not_saved: 'service.updateRefused.notSaved',
 };
 
 /** Why a machine takes no update from here, in words. */

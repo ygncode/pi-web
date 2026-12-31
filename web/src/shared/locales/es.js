@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'Redimensionar la barra del árbol de sesión',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copiar mensaje',
+  'session.fromSession': 'Enviado por la sesión “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -464,6 +465,12 @@ export default {
   'sidebar.hidePanel': 'Ocultar panel',
   'sidebar.scratchpadPlaceholder': 'Escribe notas del proyecto, bloc de notas, tareas...',
   'sidebar.resizeScratchpad': 'Redimensionar la barra del bloc de notas',
+  'scratchpad.replaced':
+    'Una página de pi-web antigua o pi-web-ctl sobrescribió texto en estas notas. El texto se conservó.',
+  'scratchpad.replacedFailed': 'No se pudo cargar. Inténtalo de nuevo.',
+  'scratchpad.showReplaced': 'Mostrar el texto',
+  'scratchpad.conflict':
+    'Estas notas se modificaron aquí y en otro lugar al mismo tiempo. Ambos textos están ahí, entre marcas. Conserva lo que quieras y elimina las marcas.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1142,6 +1149,7 @@ export default {
   'signIn.email.send': 'Enviar código',
   'signIn.email.sending': 'Enviando…',
   'signIn.email.newHere': '¿Es tu primera vez aquí? Estos pasos también crean tu cuenta.',
+  'signIn.email.byInvitation': 'Por ahora, las cuentas nuevas son solo por invitación.',
   'signIn.email.note':
     'Tus sesiones permanecen en tus ordenadores. Lo que ves pasa por este sitio, que podría leerlo, pero no lo almacena.',
   'signIn.email.privacy': 'Detalles de privacidad',
@@ -1458,6 +1466,8 @@ export default {
     '{version} no se inició allí anteriormente. Actualízalo en esa máquina o espera a la próxima versión.',
   'service.updateRefused.tooOften': 'Demasiados intentos. Espera una hora.',
   'service.updateRefused.busy': 'pi-web ya se está actualizando o reiniciando allí.',
+  'service.updateRefused.notSaved':
+    'No se ha iniciado: pi-web no pudo guardar allí el registro de la actualización. Puede que el disco esté lleno o que no se pueda escribir en su carpeta. Compruébalo allí y vuelve a intentarlo.',
   'service.updateRefused.other':
     'No se puede actualizar desde aquí. Ejecuta /pi-web update en pi en esa máquina.',
   'service.confirmRemove': '¿Eliminar {name}?',

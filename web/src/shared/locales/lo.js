@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'ປ່ຽນຂະໜາດແຖບແຜນຜັງເຊດຊັນ',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'ຄັດລອກຂໍ້ຄວາມ',
+  'session.fromSession': 'ສົ່ງໂດຍເຊດຊັນ “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -452,6 +453,12 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.replaced':
+    'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
+  'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
+  'scratchpad.showReplaced': 'ສະແດງຂໍ້ຄວາມ',
+  'scratchpad.conflict':
+    'ບັນທຶກເຫຼົ່ານີ້ຖືກປ່ຽນແປງຢູ່ບ່ອນນີ້ ແລະ ບ່ອນອື່ນໃນເວລາດຽວກັນ. ຂໍ້ຄວາມທັງສອງຍັງຢູ່ ໂດຍຢູ່ລະຫວ່າງເຄື່ອງໝາຍ. ຮັກສາສ່ວນທີ່ທ່ານຕ້ອງການໄວ້ ແລ້ວລຶບເຄື່ອງໝາຍອອກ.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1111,6 +1118,7 @@ export default {
   'signIn.email.send': 'ສົ່ງລະຫັດ',
   'signIn.email.sending': 'ກຳລັງສົ່ງ…',
   'signIn.email.newHere': 'ຫາກໍມາໃໝ່ບໍ? ຂັ້ນຕອນເຫຼົ່ານີ້ຈະສ້າງບັນຊີໃຫ້ທ່ານນຳ.',
+  'signIn.email.byInvitation': 'ຕອນນີ້ການສ້າງບັນຊີໃໝ່ຕ້ອງໄດ້ຮັບຄຳເຊີນເທົ່ານັ້ນ.',
   'signIn.email.note':
     'ເຊດຊັນຂອງທ່ານຢູ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ. ສິ່ງທີ່ທ່ານເຫັນຈະຜ່ານເວັບໄຊນີ້, ເຊິ່ງອາດອ່ານໄດ້ ແຕ່ບໍ່ໄດ້ເກັບໄວ້.',
   'signIn.email.privacy': 'ລາຍລະອຽດຄວາມເປັນສ່ວນຕົວ',
@@ -1420,6 +1428,8 @@ export default {
     'ກ່ອນໜ້ານີ້ {version} ເລີ່ມເຮັດວຽກຢູ່ທີ່ນັ້ນບໍ່ສຳເລັດ. ໃຫ້ອັບເດດມັນໃນເຄື່ອງນັ້ນ ຫຼື ລໍຖ້າເວີຊັນຕໍ່ໄປ.',
   'service.updateRefused.tooOften': 'ລອງຫຼາຍຄັ້ງເກີນໄປ. ກະລຸນາລໍຖ້າໜຶ່ງຊົ່ວໂມງ.',
   'service.updateRefused.busy': 'pi-web ກຳລັງຖືກອັບເດດ ຫຼື ເລີ່ມຄືນໃໝ່ຢູ່ທີ່ນັ້ນຢູ່ແລ້ວ.',
+  'service.updateRefused.notSaved':
+    'ບໍ່ໄດ້ເລີ່ມ: pi-web ໃນເຄື່ອງນັ້ນບໍ່ສາມາດບັນທຶກຂໍ້ມູນຂອງການອັບເດດໄດ້. ດິສກ໌ຂອງມັນອາດຈະເຕັມ, ຫຼື ບໍ່ສາມາດຂຽນໃສ່ໂຟນເດີຂອງມັນໄດ້. ໃຫ້ກວດເບິ່ງໃນເຄື່ອງນັ້ນ, ແລ້ວລອງໃໝ່ອີກຄັ້ງ.',
   'service.updateRefused.other':
     'ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ສັ່ງ /pi-web update ໃນ pi ຂອງເຄື່ອງນັ້ນ.',
   'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',

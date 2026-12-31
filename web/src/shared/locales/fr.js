@@ -201,6 +201,7 @@ export default {
   'session.resizeTree': 'Redimensionner la barre de l’arbre de session',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Copier le message',
+  'session.fromSession': 'Envoyé par la session « {name} »',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -469,6 +470,12 @@ export default {
   'sidebar.hidePanel': 'Masquer le panneau',
   'sidebar.scratchpadPlaceholder': 'Écrivez des notes de projet, un bloc-notes, des tâches...',
   'sidebar.resizeScratchpad': 'Redimensionner la barre du bloc-notes',
+  'scratchpad.replaced':
+    'Une ancienne page pi-web ou pi-web-ctl a écrasé du texte dans ces notes. Le texte a été conservé.',
+  'scratchpad.replacedFailed': 'Impossible de le charger. Réessayez.',
+  'scratchpad.showReplaced': 'Afficher le texte',
+  'scratchpad.conflict':
+    'Ces notes ont été modifiées ici et ailleurs en même temps. Les deux textes sont présents, entre des marques. Gardez ce que vous voulez et supprimez les marques.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1157,6 +1164,7 @@ export default {
   'signIn.email.send': 'Envoyer le code',
   'signIn.email.sending': 'Envoi…',
   'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
+  'signIn.email.byInvitation': 'Pour l’instant, les nouveaux comptes se font sur invitation.',
   'signIn.email.note':
     'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
   'signIn.email.privacy': 'Détails sur la confidentialité',
@@ -1477,6 +1485,8 @@ export default {
     "{version} n'a pas démarré là-bas précédemment. Mettez pi-web à jour sur cette machine, ou attendez la prochaine version.",
   'service.updateRefused.tooOften': 'Trop de tentatives. Attendez une heure.',
   'service.updateRefused.busy': 'pi-web est déjà en cours de mise à jour ou de redémarrage là-bas.',
+  'service.updateRefused.notSaved':
+    "Non démarrée : pi-web n'a pas pu enregistrer là-bas la trace de la mise à jour. Le disque est peut-être plein, ou son dossier n'est pas accessible en écriture. Vérifiez là-bas, puis réessayez.",
   'service.updateRefused.other':
     'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
   'service.confirmRemove': 'Retirer {name} ?',

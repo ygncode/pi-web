@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. This page has all of them. They cannot be changed yet; that is [planned](roadmap.md).
+`⌘/` or `Ctrl+/` shows the most important shortcuts in pi-web itself. In a session on a wide screen, they are also in the session menu (**⋯**) under **Keyboard shortcuts**. This page has all of them. They cannot be changed yet; that is [planned](roadmap.md).
 
 ## Page scrolling (vim-style)
 

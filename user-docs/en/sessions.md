@@ -8,6 +8,8 @@ pi-web lists every session that pi has saved on your computer, also those from t
 - **Sessions** lists one project's sessions by date, with a search field.
 - **`⌘K` or `Ctrl+K`** searches from anywhere on the page.
 
+If the sidebar is narrow, only the open tab shows its name. The others show an icon.
+
 Search looks at names, projects, models and session IDs. It does not look into the messages.
 
 A moving cat beside a session means that pi is working there. When it has finished, a mark stays until you open the session.

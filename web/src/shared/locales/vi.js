@@ -199,6 +199,7 @@ export default {
   'session.resizeTree': 'Thay đổi kích thước thanh cây phiên',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Sao chép tin nhắn',
+  'session.fromSession': 'Được gửi bởi phiên “{name}”',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -460,6 +461,12 @@ export default {
   'sidebar.hidePanel': 'Ẩn bảng',
   'sidebar.scratchpadPlaceholder': 'Viết ghi chú cấp dự án, giấy nháp, công việc...',
   'sidebar.resizeScratchpad': 'Thay đổi kích thước thanh giấy nháp',
+  'scratchpad.replaced':
+    'Một trang pi-web cũ hơn hoặc pi-web-ctl đã ghi đè văn bản trong ghi chú này. Văn bản đó đã được giữ lại.',
+  'scratchpad.replacedFailed': 'Không thể tải văn bản đó. Hãy thử lại.',
+  'scratchpad.showReplaced': 'Hiện văn bản',
+  'scratchpad.conflict':
+    'Ghi chú này đã được thay đổi cùng lúc ở đây và ở nơi khác. Cả hai văn bản đều có trong đó, nằm giữa các dấu phân cách. Hãy giữ lại phần bạn muốn và xóa các dấu phân cách.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1125,6 +1132,7 @@ export default {
   'signIn.email.send': 'Gửi mã',
   'signIn.email.sending': 'Đang gửi…',
   'signIn.email.newHere': 'Bạn mới dùng lần đầu? Các bước này cũng sẽ tạo tài khoản cho bạn.',
+  'signIn.email.byInvitation': 'Hiện tại, chỉ có thể tạo tài khoản mới khi được mời.',
   'signIn.email.note':
     'Các phiên của bạn vẫn nằm trên máy tính của bạn. Những gì bạn xem sẽ đi qua trang này; trang có thể đọc được nhưng không lưu trữ.',
   'signIn.email.privacy': 'Chi tiết về quyền riêng tư',
@@ -1441,6 +1449,8 @@ export default {
     'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
   'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',
   'service.updateRefused.busy': 'pi-web trên máy đó đang được cập nhật hoặc khởi động lại rồi.',
+  'service.updateRefused.notSaved':
+    'Chưa bắt đầu: pi-web trên máy đó không thể lưu bản ghi về lần cập nhật. Ổ đĩa của máy có thể đã đầy, hoặc không thể ghi vào thư mục của pi-web. Hãy kiểm tra trên máy đó, rồi thử lại.',
   'service.updateRefused.other':
     'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
   'service.confirmRemove': 'Xóa {name}?',

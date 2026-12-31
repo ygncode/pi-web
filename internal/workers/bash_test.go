@@ -74,3 +74,17 @@ func TestFailedBashIsShownUntilTheNextMessage(t *testing.T) {
 		t.Fatalf("still shown: %+v", status)
 	}
 }
+
+func TestStopBashWithAnIDStopsOnlyThatCommand(t *testing.T) {
+	manager := NewManagerWithTTL(func(string, string) (ChatWorker, error) { return &fakeChatWorker{}, nil }, 0)
+	stopped := false
+	manager.bash["a"] = bashReservation{command: BashCommand{ID: "newer"}, stop: func() { stopped = true }}
+	manager.StopBash("a", "older")
+	if stopped {
+		t.Fatal("a Stop for an older command reached a newer one")
+	}
+	manager.StopBash("a", "newer")
+	if !stopped {
+		t.Fatal("the named command was not stopped")
+	}
+}

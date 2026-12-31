@@ -74,6 +74,24 @@ it('has the English of en.js', () => {
   }
 });
 
+it('says how to get an account as the website tells it, and closed when it tells nothing', () => {
+  const style = `<style>${read('styles/signin.css')}</style>`;
+  const visible = () =>
+    [...document.querySelectorAll('#new-here span')]
+      .filter((part) => getComputedStyle(part).display !== 'none')
+      .map((part) => part.textContent);
+  for (const [value, text] of [
+    ['open', en['signIn.email.newHere']],
+    ['closed', en['signIn.email.byInvitation']],
+    ['__PRC_REGISTRATION__', en['signIn.email.byInvitation']],
+  ]) {
+    open();
+    document.body.insertAdjacentHTML('beforeend', style);
+    q('main').dataset.registration = value;
+    expect(visible(), value).toEqual([text]);
+  }
+});
+
 it('sends no form as an address when its script fails, and has no style attributes', () => {
   open({ scripts: false });
   const forms = [...document.querySelectorAll('form')];

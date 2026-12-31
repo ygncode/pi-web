@@ -200,6 +200,7 @@ export default {
   'session.resizeTree': 'Sitzungsbaum-Seitenleiste anpassen',
   'session.labelEntry': 'Add or edit label',
   'session.copyMessage': 'Nachricht kopieren',
+  'session.fromSession': 'Gesendet von der Sitzung „{name}“',
   'session.labelInput': 'Label',
   'session.removeLabel': 'Remove label',
   'session.labelPrompt': 'Label (empty to remove):',
@@ -468,6 +469,12 @@ export default {
   'sidebar.hidePanel': 'Panel ausblenden',
   'sidebar.scratchpadPlaceholder': 'Schreibe projektbezogene Notizen, Notizblock, Aufgaben...',
   'sidebar.resizeScratchpad': 'Notizblock-Seitenleiste anpassen',
+  'scratchpad.replaced':
+    'Eine ältere pi-web-Seite oder pi-web-ctl hat Text in diesen Notizen überschrieben. Der Text wurde aufbewahrt.',
+  'scratchpad.replacedFailed': 'Er konnte nicht geladen werden. Versuche es erneut.',
+  'scratchpad.showReplaced': 'Text anzeigen',
+  'scratchpad.conflict':
+    'Diese Notizen wurden hier und an anderer Stelle gleichzeitig geändert. Beide Texte sind vorhanden, jeweils zwischen Markierungen. Behalte, was du möchtest, und entferne die Markierungen.',
 
   // ── Activity view ──
   // What an AI agent did or is doing, as short labels without a subject: "Read
@@ -1154,6 +1161,7 @@ export default {
   'signIn.email.send': 'Code senden',
   'signIn.email.sending': 'Wird gesendet…',
   'signIn.email.newHere': 'Neu hier? Mit diesen Schritten wird auch dein Konto erstellt.',
+  'signIn.email.byInvitation': 'Neue Konten gibt es vorerst nur auf Einladung.',
   'signIn.email.note':
     'Deine Sitzungen bleiben auf deinen Computern. Was du siehst, läuft über diese Website, die es lesen könnte, aber nicht speichert.',
   'signIn.email.privacy': 'Details zum Datenschutz',
@@ -1473,6 +1481,8 @@ export default {
     '{version} ist dort zuvor nicht gestartet. Aktualisiere pi-web auf diesem Rechner oder warte auf die nächste Version.',
   'service.updateRefused.tooOften': 'Zu viele Versuche. Warte eine Stunde.',
   'service.updateRefused.busy': 'pi-web wird dort bereits aktualisiert oder neu gestartet.',
+  'service.updateRefused.notSaved':
+    'Nicht gestartet: pi-web konnte dort den Eintrag über das Update nicht speichern. Möglicherweise ist die Festplatte voll, oder in den Ordner von pi-web kann nicht geschrieben werden. Sieh dort nach und versuche es dann erneut.',
   'service.updateRefused.other':
     'Es kann nicht von hier aus aktualisiert werden. Führe /pi-web update in pi auf diesem Rechner aus.',
   'service.confirmRemove': '{name} entfernen?',

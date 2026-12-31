@@ -34,12 +34,12 @@ func TestSignInPagesHaveOnlyTheirOwnSteps(t *testing.T) {
 		has, lack []string
 	}{
 		{"website", website.String(),
-			[]string{`id="email-step"`, `id="code-step"`, `id="second-step"`, `data-step="` + ServiceStepPlaceholder + `"`, `\u003c/script\u003e\u003cb\u003e`},
+			[]string{`id="email-step"`, `id="code-step"`, `id="second-step"`, `data-step="` + ServiceStepPlaceholder + `"`, `data-registration="` + ServiceRegistrationPlaceholder + `"`, "by invitation", `\u003c/script\u003e\u003cb\u003e`},
 			// Nor anything of this computer's user.
 			[]string{`name="token"`, "Access token", "T-text", "ghosty", "custom-themes", "2027-new-year.css", `[data-theme="2027-new-year"]`}},
 		{"token page", own.String(),
 			[]string{`name="token"`, "T-text", "ghosty", "custom-themes.css", "/themes/2027-new-year.css"},
-			[]string{`id="email"`, "signIn.email", "/auth/", "Invalid access token", "__PRC_", "Pi Remote Control"}},
+			[]string{`id="email"`, "signIn.email", "create your account", "by invitation", "<main data-", "/auth/", "Invalid access token", "__PRC_", "Pi Remote Control"}},
 	} {
 		for _, want := range test.has {
 			if !strings.Contains(test.html, want) {

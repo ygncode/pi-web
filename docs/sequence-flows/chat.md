@@ -167,7 +167,7 @@ Return worker
 `piRPCWorker.Prompt` builds and sends:
 
 ```json
-{"id":"req-1","type":"prompt","message":"Hello, can you refactor this function?","images":[{"type":"image","data":"iVBORw0…","mimeType":"image/png"}],"streamingBehavior":"steer"}
+{"id":"req-K7Q…-5-copy-12","type":"prompt","message":"Hello, can you refactor this function?","images":[{"type":"image","data":"iVBORw0…","mimeType":"image/png"}],"streamingBehavior":"steer"}
 ```
 
 If the worker is already in `running` state, `streamingBehavior` is `"steer"` to steer an ongoing stream instead of starting a new turn.
@@ -177,7 +177,7 @@ If the worker is already in `running` state, `streamingBehavior` is `"steer"` to
 The `consume()` goroutine reads JSONL lines from `pi`'s stdout:
 
 ```
-{"type":"response","id":"req-1","success":true}
+{"type":"response","id":"req-K7Q…-5-copy-12","success":true}
 ```
 
 It matches by `id` and delivers to the waiting `pending` channel. This acknowledges prompt acceptance; the worker stays `running` until Pi emits `agent_settled`. The exception is `"data":{"disposition":"handled"}` (an extension command consumed the prompt): no run starts, so the worker goes back to `idle` right away unless another run is active.
