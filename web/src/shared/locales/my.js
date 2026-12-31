@@ -1675,6 +1675,8 @@ export default {
   'machines.updateResult.interrupted':
     'ဤ pi-web ရပ်သွားသောကြောင့် အပ်ဒိတ် ပြတ်တောက်သွားသည်။ ထိုနေရာရှိ ဗားရှင်းကို ကြည့်ရန် အပ်ဒိတ်များ စစ်ဆေးပါ။',
   'machines.updateResult.not_started': 'အရင်စက်တစ်ခု မအောင်မြင်ခဲ့သောကြောင့် အပ်ဒိတ်မလုပ်ပါ။',
+  'machines.updateResult.other_release':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ထိုစက်ရှိ npm က မျှော်လင့်ထားသည်နှင့် မတူသော release ကို ပေးနေသည်။',
   'machines.updateLost':
     'ဤ pi-web ပြန်တက်မလာပါ။ ၎င်း၏ စက်တွင် စတင်ပြီးနောက် စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
 
@@ -1684,8 +1686,10 @@ export default {
   'autoUpdate.titleOn': '{name} ပေါ်ရှိ pi-web ကို အလိုအလျောက် အပ်ဒိတ်လုပ်ရန်',
   'autoUpdate.hint':
     'ည {from} နှင့် {until} ကြား၊ ဤကွန်ပျူတာ ဖွင့်ထားပြီး ၎င်းပေါ်တွင် {minutes} မိနစ်ကြာ ဘာမျှ မလုပ်ဆောင်ခဲ့လျှင် အပ်ဒိတ်လုပ်ပါမည်။ ဗားရှင်းအသစ်ကို {hours} နာရီ အရင်စောင့်ပါသည်။',
-  'autoUpdate.onFromHere': '{when} တွင် ဤကွန်ပျူတာမှ ဖွင့်ခဲ့သည်။',
+  'autoUpdate.onFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ဖွင့်ခဲ့သည်။',
   'autoUpdate.onFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ဖွင့်ခဲ့သည်။',
+  'autoUpdate.offFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ပိတ်ခဲ့သည်။',
+  'autoUpdate.offFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ပိတ်ခဲ့သည်။',
   'autoUpdate.saveFailed': 'မပြောင်းလဲပါ- {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1713,6 +1717,10 @@ export default {
   'autoUpdate.tooSlow': 'ဒေါင်းလုဒ်သည် 5 မိနစ်ထက် ပိုကြာသောကြောင့် ရပ်တန့်ခဲ့သည်။',
   'autoUpdate.blocked':
     'ယခင်အပ်ဒိတ်တစ်ခု မပြီးသေးပါ သို့မဟုတ် တစ်စုံတစ်ယောက် စစ်ဆေးရန် လိုအပ်သော ဖိုင်များ ကျန်ခဲ့ပါသည်။ pi-web ကို ပြန်စတင်ပြီးနောက် ကိုယ်တိုင် အပ်ဒိတ်လုပ်ပါ။',
+  'autoUpdate.neverQuiet':
+    '3 ညတွင် အပ်ဒိတ် အဆင်သင့်မဖြစ်မီ ကွန်ပျူတာပေါ်၌ တစ်စုံတစ်ရာ စတင်လုပ်ဆောင်ခဲ့ပါသည်။',
+  'autoUpdate.otherRelease':
+    'ဤကွန်ပျူတာရှိ npm က အခြားဗားရှင်းတစ်ခုကို ပေးနေပါသည်။ ဥပမာ .npmrc ထဲရှိ ဆက်တင်တစ်ခုကြောင့် ဖြစ်နိုင်ပါသည်။',
   'autoUpdate.triedAgain':
     '{current} သည် ဆက်လက် လုပ်ဆောင်နေပါသည်။ ဤဗားရှင်းကိုပင် အများဆုံး 3 ည အထိ ကြိုးစားပါမည်။',
   'autoUpdate.notTriedAgain':

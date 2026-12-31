@@ -1661,6 +1661,8 @@ export default {
   'machines.updateResult.interrupted':
     'この pi-web が停止したため、アップデートが中断されました。そのマシンのバージョンを確認するには、アップデートを確認してください。',
   'machines.updateResult.not_started': '先のマシンで失敗したため、アップデートされませんでした。',
+  'machines.updateResult.other_release':
+    '更新されませんでした: そのマシンの npm が提供しているリリースは、想定されたものと異なります。',
   'machines.updateLost':
     'この pi-web が復帰しませんでした。そのマシンで起動してから、ページを再読み込みしてください。',
 
@@ -1672,6 +1674,8 @@ export default {
     '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
   'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
   'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
+  'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
+  'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
   'autoUpdate.saveFailed': '変更できませんでした: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1698,6 +1702,10 @@ export default {
   'autoUpdate.tooSlow': 'ダウンロードに 5 分以上かかったため、中止されました。',
   'autoUpdate.blocked':
     '以前の更新が完了していないか、確認が必要なファイルが残っています。pi-web を再起動してから、手動で更新してください。',
+  'autoUpdate.neverQuiet':
+    '3 晩にわたり、更新の準備が整う前にこのコンピューターで何かの実行が始まりました。',
+  'autoUpdate.otherRelease':
+    'このコンピューターの npm は別のリリースを提供しています。たとえば、.npmrc の設定が原因の場合があります。',
   'autoUpdate.triedAgain':
     '{current} は引き続き動作します。同じリリースの更新は、最大 3 晩まで試行されます。',
   'autoUpdate.notTriedAgain':

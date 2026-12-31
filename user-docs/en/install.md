@@ -138,7 +138,7 @@ It updates only when all of this is true:
 - For 30 minutes nothing has run: no session, no terminal, no background job that pi-web knows of. No [schedule](schedules.md) is due soon either.
 - The new version has been out for 12 hours. If it turns out to be broken in that time, we can still withdraw it.
 
-The next time you open pi-web, it says once which version it has now, or what went wrong. If the new version does not start, the old one comes back, and pi-web does not try that version again by itself. If it cannot be installed, for example without a network, pi-web tries it on three nights at most.
+The next time you open pi-web, it says once which version it has now, or what went wrong. If the new version does not start, the old one comes back, and pi-web does not try that version again by itself. If it cannot be installed, for example without a network, pi-web tries it on three nights at most. The same if something starts to run on the computer each time.
 
 This does not work on Windows, if you started pi-web by hand, if pi's settings keep pi-web at one version, or if pi uses another package manager than npm. The page then says why.
 

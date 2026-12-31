@@ -58,6 +58,7 @@ const (
 	resultBlocked         = "blocked"  // see ErrUpdateBlocked
 	resultTooSlow         = "too_slow" // see ErrUpdateTooSlow
 	resultNotStarted      = "not_started"
+	resultOtherRelease    = "other_release" // see ErrOtherRelease
 )
 
 // updateContinues lists the results after which the next machine is updated.
@@ -726,7 +727,10 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 			return errors.New("this version did not start here before")
 		}
 		if run.Automatic {
-			if refused = s.autoUpdateStopped(); refused != "" {
+			if refused = s.autoUpdateWithdrawn(ctx, version); refused == "" {
+				refused = s.autoUpdateStopped() // last, because the look at npm takes time
+			}
+			if refused != "" {
 				return errors.New("this pi-web may not update itself any more")
 			}
 		}
@@ -753,7 +757,7 @@ func (s *Server) updateThisWatched(ctx context.Context, status *machineUpdateSta
 	case errors.Is(err, ErrUpdatePending):
 		status.Result, status.Installed = resultNotRestarted, true
 	case errors.Is(err, ErrOtherRelease):
-		status.Result, status.Error = resultNotStarted, ""
+		status.Result, status.Error = resultOtherRelease, ""
 	case errors.Is(err, ErrUpdateBlocked):
 		status.Result = resultBlocked
 	case errors.Is(err, ErrUpdateTooSlow):

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -30,6 +31,7 @@ type autoUpdateBox struct {
 	mu       sync.Mutex
 	at       time.Time
 	latest   string
+	offered  string // by npm on this computer, when that is another one
 	released time.Time
 	note     string // of npm, see Info.Withdrawn
 	offline  bool
@@ -60,7 +62,7 @@ func newAutoUpdateBox(t *testing.T) *autoUpdateBox {
 		d.InstallWatched = func(ctx context.Context, only string, agreed func(string) error) error {
 			box.mu.Lock()
 			box.installs = append(box.installs, only)
-			offered, hook, install := box.latest, box.onInstall, box.install
+			offered, hook, install := cmp.Or(box.offered, box.latest), box.onInstall, box.install
 			box.mu.Unlock()
 			if offered != only {
 				return ErrOtherRelease
@@ -339,8 +341,8 @@ func TestAutoUpdateIsStoppedRightBeforeTheRestart(t *testing.T) {
 				t.Fatalf("%+v", box.machineUpdate.snapshot())
 			}
 			file := box.autoUpdates.read()
-			if file.Last != nil || file.Tried.Nights != 0 {
-				t.Errorf("it counts as a failure: %+v", file)
+			if file.Last != nil || file.Tried.Tries != 1 {
+				t.Errorf("it is told, or not counted: %+v", file)
 			}
 		})
 	}
@@ -355,7 +357,7 @@ func TestAutoUpdateInstallsOnlyTheReleaseItLookedAt(t *testing.T) {
 	if got := box.asked(); len(got) != 0 {
 		t.Errorf("it asked for %v", got)
 	}
-	if file := box.autoUpdates.read(); file.Last != nil || file.Tried.Nights != 0 {
+	if file := box.autoUpdates.read(); file.Last != nil {
 		t.Errorf("%+v", file)
 	}
 }
@@ -376,6 +378,68 @@ func TestAutoUpdateTriesAFaultyReleaseOnThreeNights(t *testing.T) {
 	box.look(t)
 	if got := box.asked(); len(got) != 4 || got[3] != "0.0.1-beta.100" {
 		t.Errorf("the next release: %v", got)
+	}
+}
+
+// What is tried again in the same night has an end too, and is told then.
+func TestAutoUpdateThatNeverComesToItIsGivenUp(t *testing.T) {
+	for want, never := range map[string]func(box *autoUpdateBox){
+		// A session begins during every download.
+		resultSessionsRunning: func(box *autoUpdateBox) {
+			box.onInstall = func() { box.set(func() { box.running = []string{"late.jsonl"} }) }
+		},
+		// npm on this computer offers another one than the registry, as with a mirror.
+		resultOtherRelease: func(box *autoUpdateBox) { box.offered = "0.0.1-beta.98" },
+	} {
+		t.Run(want, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.switchOn(t)
+			never(box)
+			for day := range 6 {
+				for try := range 5 {
+					box.set(func() {
+						box.running, box.at = nil, quietNight.AddDate(0, 0, day).Add(time.Duration(try*31-59)*time.Minute)
+					})
+					box.look(t)
+				}
+				if notice := box.notice(t); day < 2 && notice != nil || day >= 2 && notice["result"] != want {
+					t.Errorf("night %d: notice %v", day+1, notice)
+				}
+			}
+			if got := box.asked(); len(got) != 9 {
+				t.Errorf("%d tries", len(got))
+			}
+			box.request(t, false, http.MethodPost, `{"read":"`+box.notice(t)["at"].(string)+`"}`)
+			box.set(func() {
+				box.latest, box.offered, box.released = "0.0.1-beta.100", "", box.at.Add(-13*time.Hour)
+				box.running = nil
+				box.onInstall = nil
+				box.at = box.at.AddDate(0, 0, 1)
+			})
+			box.look(t)
+			if got := box.asked(); len(got) != 10 || !box.isRestarting() {
+				t.Errorf("the next release: %v", got)
+			}
+		})
+	}
+}
+
+func TestAutoUpdateLooksAtNpmAgainAfterTheDownload(t *testing.T) {
+	for name, meanwhile := range map[string]func(box *autoUpdateBox){
+		"deprecated":      func(box *autoUpdateBox) { box.note = "broken" },
+		"a newer one":     func(box *autoUpdateBox) { box.latest = "0.0.1-beta.100" },
+		"the tag is back": func(box *autoUpdateBox) { box.latest = oldRelease },
+		"no answer":       func(box *autoUpdateBox) { box.offline = true },
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.switchOn(t)
+			box.onInstall = func() { box.set(func() { meanwhile(box) }) }
+			box.look(t)
+			if len(box.asked()) != 1 || box.isRestarting() || box.notice(t) != nil {
+				t.Errorf("installs %v, restarting %v, notice %v", box.asked(), box.isRestarting(), box.notice(t))
+			}
+		})
 	}
 }
 

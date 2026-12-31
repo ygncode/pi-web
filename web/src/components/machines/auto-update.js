@@ -52,6 +52,17 @@ export const formatWhen = (at) =>
 // These end with the version from before running, and are tried again.
 const TRIED_AGAIN = new Set(['install_failed', 'too_slow']);
 
+// This release is not tried again.
+const GIVEN_UP = new Set(['rolled_back', 'sessions_running', 'terminal_opened', 'other_release']);
+
+const OWN_TEXTS = {
+  too_slow: 'autoUpdate.tooSlow',
+  blocked: 'autoUpdate.blocked',
+  sessions_running: 'autoUpdate.neverQuiet',
+  terminal_opened: 'autoUpdate.neverQuiet',
+  other_release: 'autoUpdate.otherRelease',
+};
+
 /**
  * What became of an automatic update: { title, lines, failed }. `name` is the computer,
  * where the title has to say which one.
@@ -62,9 +73,7 @@ export function describeAutoUpdate({ result, from, to, version, at }, name = '')
     const title = t(name ? 'autoUpdate.doneOn' : 'autoUpdate.done', values);
     return { title, lines: [t('autoUpdate.doneWhen', values)] };
   }
-  const key =
-    { too_slow: 'autoUpdate.tooSlow', blocked: 'autoUpdate.blocked' }[result] ||
-    `machines.updateResult.${result}`;
+  const key = OWN_TEXTS[result] || `machines.updateResult.${result}`;
   const values = { name, version: cleanVersion(to), current: cleanVersion(version || from) };
   const text = t(key, values);
   return {
@@ -74,7 +83,7 @@ export function describeAutoUpdate({ result, from, to, version, at }, name = '')
       // A result that this page does not know yet.
       text === key ? t('machines.updateResult.install_failed') : text,
       TRIED_AGAIN.has(result) && t('autoUpdate.triedAgain', values),
-      result === 'rolled_back' && t('autoUpdate.notTriedAgain', values),
+      GIVEN_UP.has(result) && t('autoUpdate.notTriedAgain', values),
     ].filter(Boolean),
   };
 }

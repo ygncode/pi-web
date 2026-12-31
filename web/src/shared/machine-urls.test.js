@@ -39,6 +39,7 @@ const MACHINE_READERS = {
   pageMachineId: [
     'components/index/ProjectsModal.svelte',
     'components/machines/MachinesSettings.svelte',
+    'components/machines/ServiceAutoUpdateNotice.svelte',
     'components/machines/ServiceMachines.svelte',
     'components/machines/machine-entries.js',
     'components/session/SessionSidebarProjects.svelte',

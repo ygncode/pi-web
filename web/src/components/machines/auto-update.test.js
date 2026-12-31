@@ -81,6 +81,11 @@ describe('the switch for automatic updates', () => {
     expect(input.disabled).toBe(false);
   });
 
+  it('says from where it was switched off', async () => {
+    await showSwitch({ ...off, changedAt: at, changedBy: 'website' });
+    expect(q('[data-auto-update-changed]').textContent).toContain('off from the website');
+  });
+
   it('says from where it was switched on, and how the last update went', async () => {
     const last = { at, to: '0.0.1-beta.63', from: 'v0.0.1-beta.62', result: 'install_failed' };
     await showSwitch({
@@ -115,6 +120,8 @@ describe('the notice after an automatic update', () => {
     ['rolled_back', 'did not start', 'not tried again'],
     ['install_failed', 'could not be installed', '3 nights'],
     ['too_slow', '5 minutes', '3 nights'],
+    ['sessions_running', 'started to run', 'not tried again'],
+    ['other_release', '.npmrc', 'not tried again'],
     ['blocked', 'earlier update', 'by hand'],
     ['a_new_code', 'could not be installed', 'could not update itself'],
   ])('says what failed: %s', (result, reason, then) => {

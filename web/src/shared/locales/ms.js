@@ -1657,6 +1657,8 @@ export default {
   'machines.updateResult.interrupted':
     'Kemas kini terganggu kerana pi-web ini berhenti. Semak kemas kini untuk melihat versi di sana.',
   'machines.updateResult.not_started': 'Tidak dikemas kini kerana mesin sebelumnya gagal.',
+  'machines.updateResult.other_release':
+    'Tidak dikemas kini: npm pada mesin tersebut menawarkan keluaran yang berbeza daripada yang dijangkakan.',
   'machines.updateLost':
     'pi-web ini tidak kembali. Mulakannya pada mesinnya, kemudian muat semula halaman.',
 
@@ -1668,6 +1670,8 @@ export default {
     'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
   'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
+  'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',
+  'autoUpdate.offFromWebsite': 'Dimatikan dari laman web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1694,6 +1698,10 @@ export default {
   'autoUpdate.tooSlow': 'Muat turun mengambil masa lebih daripada 5 minit dan telah dihentikan.',
   'autoUpdate.blocked':
     'Kemas kini terdahulu belum selesai, atau meninggalkan fail yang perlu diperiksa oleh seseorang. Mulakan semula pi-web, kemudian kemas kini secara manual.',
+  'autoUpdate.neverQuiet':
+    'Selama 3 malam, ada sesuatu yang mula berjalan pada komputer sebelum kemas kini sedia.',
+  'autoUpdate.otherRelease':
+    'npm pada komputer ini menawarkan keluaran lain, contohnya kerana tetapan dalam .npmrc.',
   'autoUpdate.triedAgain':
     '{current} terus berjalan. Keluaran yang sama dicuba selama 3 malam paling banyak.',
   'autoUpdate.notTriedAgain':

@@ -211,13 +211,17 @@ def ask_pi(prompt: str) -> str:
     return wrapped[1] if wrapped and not reply.startswith("```bash") else reply
 
 
+# Also code in two backticks, which can have one inside: `` Ctrl+` ``.
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)")
+
+
 def structure(text: str) -> dict:
     """The parts of a page that a translation may not change."""
     fence = re.compile(r"^( *)```.*?^\1```", re.DOTALL | re.MULTILINE)
     prose = fence.sub("", text)
     return {
         "fenced code blocks": [match[0] for match in fence.finditer(text)],
-        "inline code": Counter(re.findall(r"`([^`\n]+)`", prose)),
+        "inline code": Counter(match[2] for match in INLINE_CODE.finditer(prose)),
         "link and image targets": Counter(re.findall(r"\]\(([^)\s]+)\)", prose)),
         "headings": re.findall(r"^#+(?= )", prose, re.MULTILINE),
         "table columns": [len(re.findall(r"(?<!\\)\|", line)) for line in prose.split("\n") if line.startswith("|")],
@@ -233,7 +237,7 @@ def without_code_blocks(text: str) -> str:
 
 def sentences(text: str) -> list[str]:
     """The lines of a page that have enough words of their own to be translated."""
-    text = re.sub(r"`[^`\n]+`|\]\([^)]*\)|https?://\S+", "", without_code_blocks(text))
+    text = re.sub(r"\]\([^)]*\)|https?://\S+", "", INLINE_CODE.sub("", without_code_blocks(text)))
     return [line.strip() for line in text.split("\n") if len(re.findall(r"\b[a-z]{3,}\b", line)) > 6]
 
 

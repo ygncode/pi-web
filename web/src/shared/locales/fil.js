@@ -1670,6 +1670,8 @@ export default {
   'machines.updateResult.interrupted':
     'Naantala ang update dahil huminto ang pi-web na ito. Tumingin ng mga update para makita ang bersyon doon.',
   'machines.updateResult.not_started': 'Hindi na-update, dahil pumalya ang isang naunang machine.',
+  'machines.updateResult.other_release':
+    'Hindi na-update: ibang release ang iniaalok ng npm sa machine na iyon kaysa sa inaasahan.',
   'machines.updateLost':
     'Hindi bumalik ang pi-web na ito. Patakbuhin ito sa machine nito, pagkatapos ay i-reload ang page.',
 
@@ -1681,6 +1683,8 @@ export default {
     'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
   'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
   'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
+  'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
+  'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
   'autoUpdate.saveFailed': 'Hindi nabago: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1708,6 +1712,10 @@ export default {
   'autoUpdate.tooSlow': 'Tumagal nang mahigit 5 minuto ang pag-download kaya itinigil ito.',
   'autoUpdate.blocked':
     'Hindi pa tapos ang isang naunang update, o nag-iwan ito ng mga file na kailangang tingnan ng isang tao. I-restart ang pi-web, pagkatapos ay i-update ito nang mano-mano.',
+  'autoUpdate.neverQuiet':
+    'Sa 3 gabi, may nagsimulang tumakbo sa computer bago naging handa ang update.',
+  'autoUpdate.otherRelease':
+    'Ibang release ang iniaalok ng npm sa computer na ito, halimbawa dahil sa isang setting sa .npmrc.',
   'autoUpdate.triedAgain':
     'Patuloy na tumatakbo ang {current}. Hanggang 3 gabi lang sinusubukan ang parehong release.',
   'autoUpdate.notTriedAgain':

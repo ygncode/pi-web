@@ -1656,6 +1656,8 @@ export default {
   'machines.updateResult.interrupted':
     'La actualización se interrumpió porque este pi-web se detuvo. Busca actualizaciones para ver la versión de allí.',
   'machines.updateResult.not_started': 'No actualizado, porque falló una máquina anterior.',
+  'machines.updateResult.other_release':
+    'No actualizada: npm en esa máquina ofrece una versión distinta de la esperada.',
   'machines.updateLost': 'Este pi-web no volvió. Inícialo en su máquina y luego recarga la página.',
 
   // ── Updates that pi-web makes by itself at night ──
@@ -1666,6 +1668,8 @@ export default {
     'Entre las {from} y las {until} de la noche, si este equipo está encendido y no se ha ejecutado nada en él durante {minutes} minutos. Una versión nueva espera antes {hours} horas.',
   'autoUpdate.onFromHere': 'Activado en este equipo el {when}.',
   'autoUpdate.onFromWebsite': 'Activado desde el sitio web el {when}.',
+  'autoUpdate.offFromHere': 'Desactivado en este equipo el {when}.',
+  'autoUpdate.offFromWebsite': 'Desactivado desde el sitio web el {when}.',
   'autoUpdate.saveFailed': 'No se ha cambiado: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1692,6 +1696,10 @@ export default {
   'autoUpdate.tooSlow': 'La descarga tardó más de 5 minutos y se detuvo.',
   'autoUpdate.blocked':
     'Una actualización anterior no ha terminado o ha dejado archivos que alguien tiene que revisar. Reinicia pi-web y luego actualízalo a mano.',
+  'autoUpdate.neverQuiet':
+    'Durante 3 noches, algo empezó a ejecutarse en el equipo antes de que la actualización estuviera lista.',
+  'autoUpdate.otherRelease':
+    'npm ofrece otra versión en este equipo, por ejemplo, debido a un ajuste en .npmrc.',
   'autoUpdate.triedAgain':
     '{current} sigue en ejecución. La misma versión se intenta instalar 3 noches como máximo.',
   'autoUpdate.notTriedAgain':

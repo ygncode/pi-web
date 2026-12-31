@@ -1541,6 +1541,7 @@ export default {
   'machines.updateResult.interrupted':
     '由于此 pi-web 已停止，更新被中断。请检查更新以查看那里的版本。',
   'machines.updateResult.not_started': '未更新，因为之前的某台机器更新失败。',
+  'machines.updateResult.other_release': '未更新：那台机器上的 npm 提供的版本与预期不符。',
   'machines.updateLost': '此 pi-web 未恢复运行。请在其所在机器上启动它，然后重新加载页面。',
 
   // ── Updates that pi-web makes by itself at night ──
@@ -1551,6 +1552,8 @@ export default {
     '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
   'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
+  'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',
+  'autoUpdate.offFromWebsite': '已于 {when} 通过网站关闭。',
   'autoUpdate.saveFailed': '未更改：{error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1575,6 +1578,9 @@ export default {
   'autoUpdate.tooSlow': '下载时间超过 5 分钟，已停止。',
   'autoUpdate.blocked':
     '之前的更新尚未完成，或留下了需要人工检查的文件。请重启 pi-web，然后手动更新。',
+  'autoUpdate.neverQuiet': '连续尝试的 3 个夜晚中，更新准备就绪之前，这台电脑上都有任务开始运行。',
+  'autoUpdate.otherRelease':
+    '这台电脑上的 npm 提供的是另一个版本，原因可能是 .npmrc 中的某项设置。',
   'autoUpdate.triedAgain': '{current} 将继续运行。同一版本最多会在 3 个夜晚尝试更新。',
   'autoUpdate.notTriedAgain': '不会再自动尝试更新到此版本，但会尝试下一个版本。',
   'autoUpdate.ok': '确定',

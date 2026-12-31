@@ -1605,6 +1605,8 @@ export default {
   'machines.updateResult.interrupted':
     'การอัปเดตถูกขัดจังหวะเนื่องจาก pi-web นี้หยุดทำงาน ตรวจหาอัปเดตเพื่อดูเวอร์ชันบนเครื่องนั้น',
   'machines.updateResult.not_started': 'ไม่ได้อัปเดต เนื่องจากเครื่องก่อนหน้านี้ล้มเหลว',
+  'machines.updateResult.other_release':
+    'ไม่ได้อัปเดต: npm บนเครื่องนั้นเสนอรุ่นที่ต่างจากที่คาดไว้',
   'machines.updateLost': 'pi-web นี้ไม่กลับมาทำงาน ให้เริ่มบนเครื่องที่ติดตั้ง แล้วโหลดหน้านี้ใหม่',
 
   // ── Updates that pi-web makes by itself at night ──
@@ -1615,6 +1617,8 @@ export default {
     'ช่วงกลางคืนระหว่าง {from} ถึง {until} หากคอมพิวเตอร์เครื่องนี้เปิดอยู่และไม่มีงานใดทำงานมาแล้ว {minutes} นาที รุ่นใหม่จะรอ {hours} ชั่วโมงก่อนติดตั้ง',
   'autoUpdate.onFromHere': 'เปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.offFromHere': 'ปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
+  'autoUpdate.offFromWebsite': 'ปิดใช้จากเว็บไซต์เมื่อ {when}',
   'autoUpdate.saveFailed': 'ไม่ได้เปลี่ยนแปลง: {error}',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
@@ -1641,6 +1645,9 @@ export default {
   'autoUpdate.tooSlow': 'การดาวน์โหลดใช้เวลานานกว่า 5 นาทีจึงถูกหยุด',
   'autoUpdate.blocked':
     'การอัปเดตก่อนหน้ายังไม่เสร็จ หรือทิ้งไฟล์ที่ต้องมีคนตรวจสอบไว้ รีสตาร์ต pi-web แล้วอัปเดตด้วยตนเอง',
+  'autoUpdate.neverQuiet': 'ตลอด 3 คืน มีงานเริ่มทำงานบนคอมพิวเตอร์ก่อนที่การอัปเดตจะพร้อม',
+  'autoUpdate.otherRelease':
+    'npm บนคอมพิวเตอร์เครื่องนี้เสนอรุ่นอื่น เช่น เนื่องจากการตั้งค่าใน .npmrc',
   'autoUpdate.triedAgain': '{current} ยังคงทำงานต่อไป ระบบจะลองติดตั้งรุ่นเดิมไม่เกิน 3 คืน',
   'autoUpdate.notTriedAgain': 'ระบบจะไม่ลองติดตั้งรุ่นนี้อีกโดยอัตโนมัติ แต่จะลองรุ่นถัดไป',
   'autoUpdate.ok': 'ตกลง',

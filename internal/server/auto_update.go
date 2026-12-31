@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -35,8 +37,9 @@ const (
 
 	autoUpdateTick = 5 * time.Second
 	autoUpdateLook = 10 * time.Minute // how often it sees whether to update, and asks npm
-	// How many nights it tries a release that could not be installed.
-	autoUpdateNights = 3
+	// How often it tries one release, each time perhaps with the whole download.
+	autoUpdateNights        = 3
+	autoUpdateTriesPerNight = 3
 )
 
 type autoUpdates struct {
@@ -52,7 +55,7 @@ type autoUpdateFile struct {
 	On        bool      `json:"on"`
 	ChangedAt time.Time `json:"changedAt,omitzero"`
 	ChangedBy string    `json:"changedBy,omitempty"`
-	// Tried counts the nights on which a release was tried.
+	// Tried counts how often the newest release was tried.
 	Tried autoUpdateTries `json:"tried,omitzero"`
 	// Last is the last update that did something or failed.
 	Last *autoUpdateResult `json:"last,omitempty"`
@@ -61,6 +64,7 @@ type autoUpdateFile struct {
 type autoUpdateTries struct {
 	Version string `json:"version"`
 	Night   string `json:"night"`
+	Tries   int    `json:"tries"` // in that night
 	Nights  int    `json:"nights"`
 }
 
@@ -80,11 +84,16 @@ const (
 	changedByWebsite = "website"
 )
 
-// autoUpdateUneventful are the results that nobody has to hear of: nothing was changed,
-// and it is tried again.
-var autoUpdateUneventful = map[string]bool{
-	resultSessionsRunning: true, resultTerminalOpened: true, resultNotStarted: true,
-	resultUpToDate: true, resultCheckFailed: true, resultDevBuild: true, resultUnsupported: true,
+// autoUpdateAgain are the results after which it is tried again in the same night. They
+// are told only when it is the last night for that release.
+var autoUpdateAgain = map[string]bool{
+	resultSessionsRunning: true, resultTerminalOpened: true, resultOtherRelease: true, resultCheckFailed: true,
+}
+
+// autoUpdateSilent are those that nobody has to hear of: it was switched off, or the
+// release was withdrawn.
+var autoUpdateSilent = map[string]bool{
+	resultNotStarted: true, resultUpToDate: true, resultDevBuild: true, resultUnsupported: true,
 }
 
 func (a *autoUpdates) read() autoUpdateFile {
@@ -170,27 +179,38 @@ func (a *autoUpdates) mayLook(now time.Time) bool {
 }
 
 func (s *Server) mayInstallByItself(info updater.Info, now time.Time) bool {
-	if !info.HasUpdate || info.Withdrawn || info.ReleasedAt.IsZero() || now.Sub(info.ReleasedAt) < autoUpdateReleaseAge ||
-		s.wasRefusedSince(info.Latest, time.Time{}) {
+	if !info.HasUpdate || !isSettled(info, now) || s.wasRefusedSince(info.Latest, time.Time{}) {
 		return false
 	}
 	tried := s.autoUpdates.read().Tried
-	return tried.Version != info.Latest || tried.Night != night(now) && tried.Nights < autoUpdateNights
+	switch {
+	case tried.Version != info.Latest:
+		return true
+	case tried.Night == night(now):
+		return tried.Tries < autoUpdateTriesPerNight
+	}
+	return tried.Nights < autoUpdateNights
+}
+
+// isSettled is whether a release is out for long enough and was not withdrawn.
+func isSettled(info updater.Info, now time.Time) bool {
+	return !info.Withdrawn && !info.ReleasedAt.IsZero() && now.Sub(info.ReleasedAt) >= autoUpdateReleaseAge
 }
 
 func night(now time.Time) string { return now.Format(time.DateOnly) }
 
 func (s *Server) updateByItself(ctx context.Context, version string) {
 	now := s.now()
-	var before autoUpdateTries
-	// Written first: a pi-web that ends during the update must not try all night.
+	// Written first, and never taken back: whatever becomes of it, a try is a try.
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {
-		before = file.Tried
 		if file.Tried.Version != version {
 			file.Tried = autoUpdateTries{Version: version}
 		}
-		file.Tried.Night = night(now)
-		file.Tried.Nights++
+		if file.Tried.Night != night(now) {
+			file.Tried.Night, file.Tried.Tries = night(now), 0
+			file.Tried.Nights++
+		}
+		file.Tried.Tries++
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "no automatic update, because it cannot be noted: %v\n", err)
@@ -203,36 +223,38 @@ func (s *Server) updateByItself(ctx context.Context, version string) {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "no automatic update, because it cannot be saved: %v\n", err)
 	}
-	if started {
-		s.runMachineUpdate(ctx)
-		if ctx.Err() != nil {
-			return // the next process says how it went
-		}
+	if !started {
+		return
 	}
-	if !started || s.keepAutoUpdateResult() == "" {
-		_ = s.autoUpdates.change(func(file *autoUpdateFile) { file.Tried = before })
+	s.runMachineUpdate(ctx)
+	if ctx.Err() == nil { // else the next process says how it went
+		s.keepAutoUpdateResult()
 	}
 }
 
 // keepAutoUpdateResult keeps how the last automatic update ended, because the record
-// of an update is replaced by the next one. It returns the result, or nothing when
-// nobody has to hear of it.
-func (s *Server) keepAutoUpdateResult() string {
+// of an update is replaced by the next one.
+func (s *Server) keepAutoUpdateResult() {
 	run := s.machineUpdate.snapshot()
-	if run == nil || !run.Automatic || run.FinishedAt.IsZero() || len(run.Machines) != 1 {
-		return ""
+	if run == nil || !run.Automatic || run.FinishedAt.IsZero() || len(run.Machines) != 1 || autoUpdateSilent[run.Machines[0].Result] {
+		return
 	}
 	status := run.Machines[0]
-	if autoUpdateUneventful[status.Result] {
-		return ""
-	}
 	last := autoUpdateResult{
-		At: run.StartedAt, From: status.From, To: status.To, Version: status.Version, Result: status.Result, Error: status.Error,
+		At: run.StartedAt, From: status.From, To: cmp.Or(status.To, status.Only), Version: status.Version, Result: status.Result, Error: status.Error,
 	}
-	if known := s.autoUpdates.read().Last; known != nil && known.At.Equal(last.At) && known.Result == last.Result {
-		return last.Result
+	known := s.autoUpdates.read()
+	if known.Last != nil && known.Last.At.Equal(last.At) && known.Last.Result == last.Result {
+		return
+	}
+	isAgain := autoUpdateAgain[status.Result]
+	if isAgain && (known.Tried.Version != status.Only || known.Tried.Nights < autoUpdateNights) {
+		return // told once this release is given up
 	}
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {
+		if !isAgain && file.Tried.Version == status.Only {
+			file.Tried.Tries = autoUpdateTriesPerNight // not again in this night
+		}
 		// The same again, on another night, is no news.
 		last.Read = file.Last != nil && file.Last.Read && file.Last.To == last.To && file.Last.Result == last.Result
 		file.Last = &last
@@ -240,7 +262,6 @@ func (s *Server) keepAutoUpdateResult() string {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "the result of the automatic update cannot be noted: %v\n", err)
 	}
-	return last.Result
 }
 
 // unreadAutoUpdate is what the pages still have to say, or nil. A failure is over
@@ -251,6 +272,21 @@ func (s *Server) unreadAutoUpdate(current string) *autoUpdateResult {
 		return nil
 	}
 	return last
+}
+
+// autoUpdateWithdrawn looks at npm once more after the download, which can take minutes.
+// It returns why this version may not be installed any more, or nothing.
+func (s *Server) autoUpdateWithdrawn(ctx context.Context, version string) string {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	info, err := s.updater.Check(ctx)
+	switch {
+	case err != nil:
+		return resultCheckFailed
+	case strings.TrimPrefix(info.Latest, "v") != strings.TrimPrefix(version, "v"), !isSettled(info, s.now()):
+		return resultNotStarted
+	}
+	return ""
 }
 
 // autoUpdateStopped is why this pi-web may not update itself at this moment. It is
@@ -276,6 +312,10 @@ func (s *Server) noteActivity(now time.Time) {
 	process, err := thisPiWeb{s}.Process(context.Background())
 	busyAt := time.Time{}
 	if err != nil || unconfirmed(process, &machineUpdateStatus{KeepJobs: true}) != "" {
+		busyAt = now
+	}
+	// All of them: also in one that outlives pi-web, a command may be running.
+	if s.terminals != nil && len(s.terminals.List("")) > 0 {
 		busyAt = now
 	}
 	s.lastKnownMu.Lock()
