@@ -41,17 +41,21 @@ func (m *Manager) Expect(sessionIDs []string) {
 }
 
 // HoldStarts lets no new pi start until release is called: it is not known yet which
-// sessions have one that still runs.
+// sessions have one that still runs, or whether this version stays. Several can hold them.
 func (m *Manager) HoldStarts() (release func()) {
-	held := make(chan struct{})
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.startsHeld = held
+	if m.holds == 0 {
+		m.startsHeld = make(chan struct{})
+	}
+	m.holds++
 	return sync.OnceFunc(func() {
 		m.mu.Lock()
 		defer m.mu.Unlock()
-		m.startsHeld = nil
-		close(held)
+		if m.holds--; m.holds == 0 {
+			close(m.startsHeld)
+			m.startsHeld = nil
+		}
 	})
 }
 
@@ -146,17 +150,22 @@ func (m *Manager) Leave() {
 		}
 	}
 	m.mu.Unlock()
+	// All at once: each may take a moment.
+	var leaving sync.WaitGroup
 	for id, candidate := range candidates {
-		m.mu.Lock()
-		m.left[id] = true // before whoever waits for this pi is told
-		m.mu.Unlock()
-		hasLeft := candidate.Leave()
-		m.mu.Lock()
-		if hasLeft {
-			delete(m.workers, id)
-		} else {
-			delete(m.left, id)
-		}
-		m.mu.Unlock()
+		leaving.Go(func() {
+			m.mu.Lock()
+			m.left[id] = true // before whoever waits for this pi is told
+			m.mu.Unlock()
+			hasLeft := candidate.Leave()
+			m.mu.Lock()
+			defer m.mu.Unlock()
+			if hasLeft {
+				delete(m.workers, id)
+			} else {
+				delete(m.left, id)
+			}
+		})
 	}
+	leaving.Wait()
 }

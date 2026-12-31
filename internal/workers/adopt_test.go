@@ -106,6 +106,24 @@ func TestNoPiStartsBeforeItIsKnownWhatRuns(t *testing.T) {
 	}
 }
 
+func TestStartsWaitForEverybodyWhoHoldsThem(t *testing.T) {
+	var started atomic.Int32
+	m := NewManagerWithTTL(func(string, string) (ChatWorker, error) { started.Add(1); return newLeavingWorker(false), nil }, 0)
+	first, second := m.HoldStarts(), m.HoldStarts()
+	over := make(chan error, 1)
+	go func() { over <- m.EnsureWorker(t.Context(), "s", "/s") }()
+	first()
+	first() // twice counts once
+	time.Sleep(50 * time.Millisecond)
+	if n := started.Load(); n != 0 {
+		t.Fatalf("%d pis started", n)
+	}
+	second()
+	if err := <-over; err != nil || started.Load() != 1 {
+		t.Errorf("%d started, %v", started.Load(), err)
+	}
+}
+
 func TestWhatIsIdleEndsWithPiWeb(t *testing.T) {
 	idle := newLeavingWorker(false)
 	m := managerOf(t, idle)

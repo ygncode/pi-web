@@ -216,6 +216,74 @@ func TestALateLineOfTheOldPiWebDoesNotReachPi(t *testing.T) {
 	p.expect(last, "got end")
 }
 
+// pi writes all the time while one pi-web after another takes it.
+func TestNoLineComesTwiceAtATakeover(t *testing.T) {
+	p := newPlace(t, nil)
+	process := p.start(`i=0; while :; do i=$((i+1)); echo "line $i"; done`)
+	for round := range 400 {
+		process.Leave()
+		next, handover, _, err := p.client.Attach(process.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		process = next
+		last := handover.Last
+		for range 20 {
+			line, _, err := process.Next()
+			if err != nil || line == nil {
+				t.Fatal(err)
+			}
+			if line.Number != last+1 {
+				t.Fatalf("round %d: line %d after %d", round, line.Number, last)
+			}
+			last = line.Number
+		}
+		process.Drop(last, nil)
+	}
+}
+
+func TestAPiThatDoesNotReadHoldsNobodyUp(t *testing.T) {
+	p := newPlace(t, nil)
+	process := p.start(`echo ready; sleep 60`)
+	p.expect(process, "ready")
+	for range 2 {
+		go func() { _, _ = process.Write([]byte(strings.Repeat("x", 8<<20) + "\n")) }()
+	}
+	time.Sleep(300 * time.Millisecond)
+	began := time.Now()
+	process.Leave()
+	if took := time.Since(began); took > leaveLimit+time.Second {
+		t.Errorf("Leave took %v", took)
+	}
+	began = time.Now()
+	next, _, _, err := p.client.Attach(process.ID)
+	if err != nil || time.Since(began) > 4*time.Second {
+		t.Fatalf("the next pi-web: %v after %v", err, time.Since(began))
+	}
+	if err := next.End(); err != nil || !isGone(process.PID) {
+		t.Errorf("it cannot be ended: %v", err)
+	}
+}
+
+func TestTwoStartsAtOnceGiveOnePi(t *testing.T) {
+	p := newPlace(t, nil)
+	for range 20 {
+		over := make(chan struct{})
+		for range 3 {
+			go func() {
+				_, _ = p.client.Start(Start{SessionID: "s", SessionPath: p.session, Command: []string{"/bin/sh", "-c", echoes}, Dir: p.agentDir, Env: os.Environ()})
+				over <- struct{}{}
+			}()
+		}
+		for range 3 {
+			<-over
+		}
+		if pis := p.keeper.list(); len(pis) != 1 {
+			t.Fatalf("%d pis for one session", len(pis))
+		}
+	}
+}
+
 func TestOnlyWholeLinesReachPi(t *testing.T) {
 	p := newPlace(t, nil)
 	process := p.start("cat")
@@ -535,7 +603,7 @@ func TestAKeeperWithoutPisEnds(t *testing.T) {
 // As with a pipe, pi waits for a pi-web that does not read.
 func TestAPiWebThatDoesNotReadHoldsPiUp(t *testing.T) {
 	p := newPlace(t, nil)
-	process := p.start(`head -c 60000000 /dev/zero | tr "\0" x | fold -w 1000; echo; echo end; cat`)
+	process := p.start(`head -c 30000000 /dev/zero | tr "\0" x | fold -w 1000; echo; echo end; cat`)
 	time.Sleep(1500 * time.Millisecond)
 	p.keeper.mu.Lock()
 	held := p.keeper.pis[process.ID]
@@ -550,7 +618,7 @@ func TestAPiWebThatDoesNotReadHoldsPiUp(t *testing.T) {
 	waitFor(t, "the end of its text", func() bool {
 		held.mu.Lock()
 		defer held.mu.Unlock()
-		return held.record.last > 60000
+		return held.record.last > 30000
 	})
 	if _, handover, lines := p.attach(process.ID); handover.AreLost || !slices.Contains(lines, "< end") {
 		t.Errorf("%d lines, %+v", len(lines), handover)

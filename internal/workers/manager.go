@@ -172,6 +172,7 @@ type Manager struct {
 	isEnding bool
 	// startsHeld is closed when new pis may start, nil when they may. See HoldStarts.
 	startsHeld chan struct{}
+	holds      int
 
 	idleTTL    time.Duration
 	reaperStop chan struct{}

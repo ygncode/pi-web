@@ -7,11 +7,14 @@ import (
 	"fmt"
 	"net"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
 // timeout is for a request, but not for start, which may have to end another pi first.
 const timeout = 5 * time.Second
+
+const leaveLimit = time.Second
 
 // Client reaches the keeper from pi-web.
 type Client struct {
@@ -179,7 +182,7 @@ type Process struct {
 	decoder *json.Decoder
 	exit    *Exit
 	mu      sync.Mutex // for writing
-	hasLeft bool
+	hasLeft atomic.Bool
 }
 
 // Next returns the next line of pi, or how it ended.
@@ -201,10 +204,14 @@ var ErrLeft = errors.New("pi-web is ending")
 func (p *Process) send(message toKeeper) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.hasLeft {
+	if p.hasLeft.Load() {
 		return ErrLeft
 	}
-	return send(p.conn, message)
+	err := send(p.conn, message)
+	if err != nil && p.hasLeft.Load() {
+		return ErrLeft
+	}
+	return err
 }
 
 // Write takes whole lines.
@@ -223,11 +230,18 @@ func (p *Process) Drop(number uint64, note json.RawMessage) {
 	_ = p.send(toKeeper{Drop: number, Note: note})
 }
 
-// Leave lets the pi go on without this pi-web.
+// Leave lets the pi go on without this pi-web. It waits only a moment for a line that is
+// under way: a pi that does not read would hold up the end of pi-web. The keeper drops half
+// a line, so pi never gets it, and the next pi-web sees that.
 func (p *Process) Leave() {
-	p.mu.Lock()
+	p.hasLeft.Store(true)
+	for deadline := time.Now().Add(leaveLimit); !p.mu.TryLock(); time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			p.conn.Close()
+			return
+		}
+	}
 	defer p.mu.Unlock()
-	p.hasLeft = true
 	p.conn.Close()
 }
 

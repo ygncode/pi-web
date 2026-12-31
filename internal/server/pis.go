@@ -15,7 +15,7 @@ import (
 var takeOverLimit = 10 * time.Second
 
 // adoptAtOnce limits the memory: the lines of a long run can be large.
-const adoptAtOnce = 4
+const adoptAtOnce = 2
 
 // PiAdopter is how the server gets pis from their keeper.
 type PiAdopter interface {

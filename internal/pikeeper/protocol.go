@@ -32,8 +32,8 @@ const (
 
 // Limits of what lines take on the disk, of one pi and of all, and in the memory.
 const (
-	maxRecorded    = 512 << 20
-	maxRecordedAll = 1 << 30
+	maxRecorded    = 128 << 20
+	maxRecordedAll = 512 << 20
 	maxWaiting     = 16 << 20
 )
 

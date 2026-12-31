@@ -193,9 +193,7 @@ func (w *piRPCWorker) Leave() bool {
 	}
 	w.kept.isLeft.Store(true)
 	w.mu.Unlock()
-	w.writeMu.Lock()
-	w.kept.process.Leave()
-	w.writeMu.Unlock()
+	w.kept.process.Leave() // not under writeMu: whoever writes may hang
 
 	// Nobody waits for an answer that comes to the next pi-web. Only a message must not
 	// count as refused, because pi has it: whoever sent it stops waiting by itself.

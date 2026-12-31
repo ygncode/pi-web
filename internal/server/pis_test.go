@@ -275,3 +275,21 @@ func TestTheNextPiWebGetsTheCopiesOfThatPiOnly(t *testing.T) {
 		t.Errorf("others %v, %v", others, err)
 	}
 }
+
+// The database was busy: the copy did not go over, so pi did not get the message either.
+func TestAMessageWhoseCopyDidNotGoOverComesBack(t *testing.T) {
+	c := newCompactServer(t)
+	pi := c.runningPi(t)
+	sent, err := c.addCopy(c.id, pi.SessionPath, chat.Request{Message: "not lost"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.chatQueue.HoldOwner(pi.Owner)
+	settled := make(chan struct{})
+	c.SettleCopies(c.id, pi.Owner, workers.CopyLost, []int64{sent.CopyID}, func() { close(settled) })
+	<-settled
+	snap, err := c.chatQueue.List(c.id)
+	if err != nil || len(snap.Items) != 1 || snap.Items[0].Message != "not lost" || !snap.Items[0].Stopped {
+		t.Errorf("the user sees %+v, %v", snap.Items, err)
+	}
+}

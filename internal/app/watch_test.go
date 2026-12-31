@@ -667,10 +667,26 @@ func TestACompleteUpdateIsFinishedByTheNewVersion(t *testing.T) {
 		t.Fatal("the old version was deleted before the new one serves")
 	}
 
+	// A version that the watcher may still take back starts no pi.
+	held, released := false, false
+	hold := func() func() { held = true; return func() { released = true } }
+	final := holdUntilFinal("v1.2.3", hold)
+	if final(false); !held || released {
+		t.Errorf("held %v, released %v by a version that does not answer", held, released)
+	}
+
 	check := newSelfCheck(http.NotFoundHandler())
 	served := httptest.NewServer(check)
 	defer served.Close()
-	finishCommitted(check, served.Listener.Addr(), "v1.2.3")
+	isReady := finishCommitted(check, served.Listener.Addr(), "v1.2.3")
+	if final(isReady); !isReady || !released {
+		t.Errorf("ready %v, released %v", isReady, released)
+	}
+	held = false
+	holdUntilFinal("v1.2.3", hold)(true)
+	if held {
+		t.Error("held without an update")
+	}
 	box.nothingLeft(t)
 	if got := box.versions(t); got != "v1.2.3 1.2.3" {
 		t.Errorf("versions %s", got)

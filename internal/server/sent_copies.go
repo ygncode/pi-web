@@ -52,6 +52,10 @@ func (s *Server) SettleCopies(sessionID, owner string, outcome workers.CopyOutco
 	// When pi-web is ending, the next one does it.
 	s.startTask(func(context.Context) {
 		s.settleCopiesOf(owner, sessionID, outcome, ids, outcome != workers.CopyUnsure)
+		if owner != s.chatQueue.Owner {
+			// Those that could not go over to the pi, which then did not get them.
+			s.settleCopiesOf(s.chatQueue.Owner, sessionID, outcome, ids, outcome != workers.CopyUnsure)
+		}
 		settled()
 	})
 }

@@ -30,13 +30,15 @@ type Keeper struct {
 
 	alone, empty time.Duration // for tests
 
-	mu      sync.Mutex
-	pis     map[string]*heldPi
-	piWebs  int       // connections of a pi-web that is there
-	left    time.Time // when the last of them ended
-	emptied time.Time
-	closed  bool
-	running sync.WaitGroup
+	mu  sync.Mutex
+	pis map[string]*heldPi
+	// starting has the sessions for which a start is under way, closed when it is over.
+	starting map[string]chan struct{}
+	piWebs   int       // connections of a pi-web that is there
+	left     time.Time // when the last of them ended
+	emptied  time.Time
+	closed   bool
+	running  sync.WaitGroup
 }
 
 type heldPi struct {
@@ -77,7 +79,7 @@ type connection struct {
 // NewKeeper needs to know whether something else runs in its unit, which ends with it.
 func NewKeeper(agentDir string, hasJobs func() bool) *Keeper {
 	return &Keeper{webDir: agentdir.WebDir(agentDir), hasJobs: hasJobs, alone: alone, empty: empty,
-		pis: map[string]*heldPi{}, left: time.Now(), emptied: time.Now()}
+		pis: map[string]*heldPi{}, starting: map[string]chan struct{}{}, left: time.Now(), emptied: time.Now()}
 }
 
 // Serve returns when ctx ends, or when nobody needs the keeper any more. All pis have ended
@@ -234,7 +236,8 @@ func (k *Keeper) start(asked Start) (*heldPi, error) {
 	if len(asked.Command) == 0 || asked.SessionPath == "" {
 		return nil, errors.New("a pi needs a command and a session")
 	}
-	// Two pis must not write to one session.
+	// Two pis must not write to one session, also when it is started twice at once.
+	defer k.reserve(asked.SessionPath)()
 	k.mu.Lock()
 	var older []*heldPi
 	for _, pi := range k.pis {
@@ -291,6 +294,25 @@ func (k *Keeper) start(asked Start) (*heldPi, error) {
 	k.pis[pi.ID] = pi
 	k.running.Go(func() { k.follow(pi, stdout) })
 	return pi, nil
+}
+
+func (k *Keeper) reserve(session string) (release func()) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	for k.starting[session] != nil {
+		other := k.starting[session]
+		k.mu.Unlock()
+		<-other
+		k.mu.Lock()
+	}
+	over := make(chan struct{})
+	k.starting[session] = over
+	return func() {
+		k.mu.Lock()
+		defer k.mu.Unlock()
+		delete(k.starting, session)
+		close(over)
+	}
 }
 
 // follow reads what pi writes until it is gone.
@@ -377,19 +399,28 @@ func (p *heldPi) hasSameSessionLocked() bool {
 }
 
 // give passes a line on to pi. It is in the record before pi has it, so a line that pi may
-// have is never missing.
-func (p *heldPi) give(text string) {
+// have is never missing. It returns false when another pi-web has the pi: that one got the
+// lines without this one, so pi must not get it.
+func (p *heldPi) give(from *connection, text string) bool {
 	p.sending.Lock()
 	defer p.sending.Unlock()
 	p.mu.Lock()
+	if p.conn != from {
+		p.mu.Unlock()
+		return false
+	}
 	p.addLocked(Line{ToPi: true, Text: text})
 	p.mu.Unlock()
 	_, _ = io.WriteString(p.stdin, text+"\n") // one that is gone says so by its exit
+	return true
 }
 
-func (p *heldPi) drop(number uint64, note json.RawMessage) {
+func (p *heldPi) drop(from *connection, number uint64, note json.RawMessage) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.conn != from {
+		return
+	}
 	p.record.drop(number)
 	p.note, p.noteAt = note, boottime.Now()
 	if !p.record.isBroken && p.session != nil && !p.hasSameSessionLocked() {
@@ -402,21 +433,10 @@ func (p *heldPi) drop(number uint64, note json.RawMessage) {
 // show gives the pi to the pi-web of conn until the connection or the pi ends.
 func (k *Keeper) show(p *heldPi, conn net.Conn, decoder *json.Decoder) {
 	mine := &connection{Conn: conn, over: make(chan struct{})}
-	p.take(mine)
-
-	p.mu.Lock()
-	p.checkSessionLocked()
-	answer := answer{Pi: p.Pi, Handover: p.record.handover()}
-	answer.Note, answer.NoteAt, answer.Now = p.note, p.noteAt, boottime.Now()
-	var lines *io.SectionReader
-	if p.record.file != nil {
-		lines = io.NewSectionReader(p.record.file, 0, p.record.size)
-	}
-	p.mu.Unlock()
-
+	handover, lines := p.take(mine)
 	go func() {
 		defer close(mine.over)
-		p.receive(decoder)
+		p.receive(mine, decoder)
 		p.mu.Lock()
 		if p.conn == mine {
 			p.conn, p.unseen = nil, time.Now()
@@ -425,7 +445,7 @@ func (k *Keeper) show(p *heldPi, conn net.Conn, decoder *json.Decoder) {
 		p.mu.Unlock()
 	}()
 	// Whatever fails here, receive goes on: what this pi-web has sent must reach pi.
-	err := send(conn, answer)
+	err := send(conn, answer{Pi: p.Pi, Handover: handover})
 	if err == nil && lines != nil {
 		_, err = io.Copy(conn, lines)
 	}
@@ -454,9 +474,9 @@ func (k *Keeper) show(p *heldPi, conn net.Conn, decoder *json.Decoder) {
 	<-mine.over
 }
 
-// take waits until everything has arrived that the pi-web before has sent, and ends its
-// connection for good: else the lines would not show a message that pi gets a moment later.
-func (p *heldPi) take(mine *connection) {
+// take gives the pi to mine, with the lines so far. It waits a moment for what the pi-web
+// before has sent and is still under way. After that nothing of it reaches pi, see give.
+func (p *heldPi) take(mine *connection) (Handover, io.Reader) {
 	p.taking.Lock()
 	defer p.taking.Unlock()
 	p.mu.Lock()
@@ -466,26 +486,34 @@ func (p *heldPi) take(mine *connection) {
 		select {
 		case <-before.over:
 		case <-time.After(time.Second):
-			before.Close()
-			<-before.over
+			before.Close() // it hangs, or pi does not read
 		}
 	}
+	// In one step: a line that pi writes now is either in the lines or comes after them.
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.conn = mine
+	p.changed.Broadcast()
+	p.checkSessionLocked()
+	handover := p.record.handover()
+	handover.Note, handover.NoteAt, handover.Now = p.note, p.noteAt, boottime.Now()
+	if p.record.file == nil {
+		return handover, nil
+	}
+	return handover, io.NewSectionReader(p.record.file, 0, p.record.size)
 }
 
-func (p *heldPi) receive(decoder *json.Decoder) {
+func (p *heldPi) receive(from *connection, decoder *json.Decoder) {
 	for {
 		var message toKeeper
 		if decoder.Decode(&message) != nil {
 			return
 		}
-		if message.Text != nil {
-			p.give(*message.Text)
+		if message.Text != nil && !p.give(from, *message.Text) {
+			return
 		}
 		if message.Drop > 0 {
-			p.drop(message.Drop, message.Note)
+			p.drop(from, message.Drop, message.Note)
 		}
 	}
 }

@@ -288,7 +288,9 @@ func Main(version string) {
 			fmt.Fprintf(os.Stderr, "running sessions end with this pi-web: %v\n", err)
 		}
 	}
+	final := func(bool) {}
 	if pis != nil {
+		final = holdUntilFinal(version, manager.HoldStarts)
 		takeOverPis(pis, manager.HoldStarts, func(running []pikeeper.Pi) { srv.TakeOverPis(running, piAdopter{pis, sinksOf}) })
 	}
 	if updateProblem == nil {
@@ -366,7 +368,7 @@ func Main(version string) {
 	}()
 
 	if !developmentMode {
-		go finishCommitted(check, listener.Addr(), version)
+		go func() { final(finishCommitted(check, listener.Addr(), version)) }()
 	}
 	serveErr := httpServer.Serve(listener)
 	if serveErr != nil && serveErr != http.ErrServerClosed {
