@@ -1197,6 +1197,31 @@ export default {
   'signIn.second.hint': 'Kein Handy zur Hand? Jeder Wiederherstellungscode funktioniert einmal.',
   'signIn.second.submit': 'Anmelden',
   'signIn.second.restart': 'Neu beginnen',
+  'signIn.second.lostBoth': 'Ich habe beides verloren',
+  'signIn.over.title': 'Neu anfangen',
+  'signIn.over.lead':
+    'Ohne die App und ohne Wiederherstellungscode kann dich niemand hineinlassen. Du kannst das Konto löschen lassen und dich mit derselben Adresse neu registrieren.',
+  'signIn.over.lost':
+    'Deine Einstellungen, Themes und die Verbindungen deiner Computer gehen verloren. Deine Sitzungen bleiben auf deinen Computern.',
+  'signIn.over.when': 'Es wird nach 7 Tagen gelöscht. Vorher schreiben wir dir.',
+  'signIn.over.first':
+    'Falls jemand anderes die Anmeldung in zwei Schritten eingeschaltet hat: Führe zuerst {command} auf deinen Computern aus und ändere das Passwort deines Postfachs.',
+  'signIn.over.submit': 'Mein Konto in 7 Tagen löschen',
+  'signIn.over.asking': 'Wird angefordert…',
+  'signIn.over.date': 'Dein Konto wird am {date} gelöscht',
+  'signIn.over.asked':
+    'Du hast das in diesem Browser angefordert. Wir schreiben dir vor diesem Tag. Danach kannst du dich mit derselben Adresse neu registrieren.',
+  'signIn.over.keepBrowser':
+    'Nur hier kannst du es jederzeit stoppen. Lösche bis dahin nicht die Cookies dieses Browsers.',
+  'signIn.over.others':
+    'Auch ein anderer Browser hat es angefordert. Deine Anforderung gilt unabhängig davon.',
+  'signIn.over.withdraw': 'Nicht löschen',
+  'signIn.over.withdrawing': 'Wird gestoppt…',
+  'signIn.over.back': 'Zurück',
+  'signIn.over.unknown':
+    'Die Website hat nicht geantwortet, daher ist nicht bekannt, ob dein Konto gelöscht wird. Versuche es erneut.',
+  'signIn.over.error.start_over_wait':
+    'Jemand, der angemeldet war, hat dieses Konto vor Kurzem behalten. Versuche es in einer Woche erneut.',
   'signIn.second.error.wrong_code':
     'Dieser Code ist falsch oder wurde bereits verwendet. Wenn es weiterhin nicht klappt, stelle die Uhrzeit deines Handys auf automatisch.',
   'signIn.second.error.used_code': 'Dieser Code wurde bereits verwendet. Warte auf den nächsten.',
@@ -1254,7 +1279,7 @@ export default {
   'twoStep.offHint':
     'Nach dem Code aus deiner E-Mail wird zusätzlich ein Code aus einer Authenticator-App auf deinem Handy abgefragt. Wer deine E-Mails lesen kann, kann sich dann trotzdem nicht anmelden.',
   'twoStep.lostHint':
-    'Du erhältst außerdem zehn Wiederherstellungscodes. Ohne die App und ohne Wiederherstellungscode kann dir niemand Zugang verschaffen, auch nicht per E-Mail.',
+    'Du bekommst außerdem zehn Wiederherstellungscodes. Ohne die App und ohne Wiederherstellungscode kann dich niemand hineinlassen, auch nicht per E-Mail. Du kannst dann nur noch das Konto löschen lassen und neu anfangen.',
   'twoStep.setUp': 'Einrichten',
   'twoStep.on': 'Ein',
   'twoStep.onHint': 'Zum Anmelden brauchst du den Code aus deiner E-Mail und einen aus deiner App.',
@@ -1292,6 +1317,8 @@ export default {
     'Dadurch werden alle deine anderen Geräte abgemeldet. Deine Computer bleiben verbunden.',
   'twoStep.turnOn': 'Einschalten',
   'twoStep.useThisApp': 'Diese App verwenden',
+  'twoStep.firstWeek':
+    'In den ersten 7 Tagen nach dem Einschalten kann jemand, der deine E-Mails lesen kann, dieses Konto noch löschen lassen, aber nicht darauf zugreifen. Wenn du nicht sicher bist, wer das kann, ändere zuerst das Passwort deines Postfachs.',
   'twoStep.codesTitle': 'Speichere jetzt deine Wiederherstellungscodes',
   'twoStep.codesHint':
     'Mit jedem kannst du dich einmal ohne dein Handy anmelden, nach dem Code aus deiner E-Mail.',
@@ -1321,6 +1348,21 @@ export default {
   'twoStep.tooManyChanges': 'Zu viele Änderungen heute. Versuche es morgen erneut.',
   'twoStep.proofLimit':
     'Zu viele falsche Codes heute. Melde dich ab und wieder an, um dies zu ändern.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Dieses Konto wird am {date} gelöscht',
+  'deletion.details': 'Details',
+  'deletion.less': 'Weniger anzeigen',
+  'deletion.why':
+    'Jemand, der deine E-Mails lesen kann, hat einen Neuanfang angefordert. Einstellungen, Themes und die Verbindungen deiner Computer werden mit dem Konto gelöscht. Deine Sitzungen bleiben auf deinen Computern.',
+  'deletion.firm':
+    'Die Anmeldung in zwei Schritten war zu diesem Zeitpunkt weniger als eine Woche eingeschaltet, daher kann nur der Browser, der es angefordert hat, dies stoppen.',
+  'deletion.mine': 'Du hast das in diesem Browser angefordert.',
+  'deletion.notYou':
+    'Falls du das nicht angefordert hast: Jemand kann deine E-Mails lesen. Ändere jetzt das Passwort deines Postfachs und kopiere deine eigenen Themes aus den Einstellungen, wenn du sie behalten möchtest.',
+  'deletion.keep': 'Mein Konto behalten',
+  'deletion.withdraw': 'Nicht löschen',
+  'deletion.failed': 'Das hat nicht funktioniert. Versuche es erneut.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Dieses pi-web',

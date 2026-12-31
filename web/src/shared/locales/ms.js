@@ -1179,6 +1179,30 @@ export default {
   'signIn.second.hint': 'Tiada telefon bersama anda? Setiap kod pemulihan boleh digunakan sekali.',
   'signIn.second.submit': 'Log masuk',
   'signIn.second.restart': 'Mula semula',
+  'signIn.second.lostBoth': 'Saya kehilangan kedua-duanya',
+  'signIn.over.title': 'Mula semula',
+  'signIn.over.lead':
+    'Tanpa aplikasi dan tanpa kod pemulihan, tiada sesiapa boleh membenarkan anda masuk. Anda boleh meminta akaun dipadamkan dan mendaftar semula dengan alamat yang sama.',
+  'signIn.over.lost':
+    'Tetapan, tema dan sambungan komputer anda akan hilang. Sesi anda kekal pada komputer anda.',
+  'signIn.over.when': 'Akaun dipadamkan selepas 7 hari. Kami akan menulis kepada anda sebelum itu.',
+  'signIn.over.first':
+    'Jika orang lain yang menghidupkan log masuk dua langkah: mula-mula jalankan {command} pada komputer anda dan tukar kata laluan peti mel anda.',
+  'signIn.over.submit': 'Padam akaun saya dalam 7 hari',
+  'signIn.over.asking': 'Meminta…',
+  'signIn.over.date': 'Akaun anda akan dipadamkan pada {date}',
+  'signIn.over.asked':
+    'Anda memintanya dalam pelayar ini. Kami akan menulis kepada anda sebelum hari itu. Selepas itu, anda boleh mendaftar semula dengan alamat yang sama.',
+  'signIn.over.keepBrowser':
+    'Hanya di sini anda sentiasa boleh menghentikannya. Jangan padam kuki pelayar ini sehingga hari itu.',
+  'signIn.over.others': 'Pelayar lain juga telah memintanya. Permintaan anda berdiri sendiri.',
+  'signIn.over.withdraw': 'Jangan padam',
+  'signIn.over.withdrawing': 'Menghentikan…',
+  'signIn.over.back': 'Kembali',
+  'signIn.over.unknown':
+    'Laman web tidak memberikan respons, jadi tidak diketahui sama ada akaun anda akan dipadamkan. Cuba lagi.',
+  'signIn.over.error.start_over_wait':
+    'Seseorang yang telah log masuk memilih untuk mengekalkan akaun ini baru-baru ini. Cuba lagi dalam seminggu.',
   'signIn.second.error.wrong_code':
     'Kod itu tidak betul atau telah digunakan. Jika masih gagal, tetapkan masa telefon anda kepada automatik.',
   'signIn.second.error.used_code': 'Kod itu telah digunakan. Tunggu kod seterusnya.',
@@ -1236,7 +1260,7 @@ export default {
   'twoStep.offHint':
     'Selepas kod daripada e-mel anda, minta juga kod daripada aplikasi pengesah pada telefon anda. Dengan itu, orang yang boleh membaca e-mel anda tetap tidak dapat log masuk.',
   'twoStep.lostHint':
-    'Anda juga mendapat sepuluh kod pemulihan. Tanpa aplikasi dan tanpa kod pemulihan, tiada sesiapa dapat membenarkan anda masuk, termasuk melalui e-mel.',
+    'Anda juga mendapat sepuluh kod pemulihan. Tanpa aplikasi dan tanpa kod pemulihan, tiada sesiapa boleh membenarkan anda masuk, termasuk melalui e-mel. Anda kemudiannya hanya boleh meminta akaun dipadamkan dan mula semula.',
   'twoStep.setUp': 'Sediakan',
   'twoStep.on': 'Hidup',
   'twoStep.onHint':
@@ -1276,6 +1300,8 @@ export default {
     'Ini akan melog keluar semua peranti anda yang lain. Komputer anda kekal bersambung.',
   'twoStep.turnOn': 'Hidupkan',
   'twoStep.useThisApp': 'Guna aplikasi ini',
+  'twoStep.firstWeek':
+    'Selama 7 hari selepas ia dihidupkan, seseorang yang boleh membaca e-mel anda masih boleh menyebabkan akaun ini dipadamkan, tetapi tidak boleh memasukinya. Jika anda tidak pasti siapa yang boleh, tukar kata laluan peti mel anda dahulu.',
   'twoStep.codesTitle': 'Simpan kod pemulihan anda sekarang',
   'twoStep.codesHint':
     'Setiap kod membolehkan anda log masuk sekali tanpa telefon anda, selepas kod daripada e-mel anda.',
@@ -1304,6 +1330,21 @@ export default {
   'twoStep.tooManyChanges': 'Terlalu banyak perubahan hari ini. Cuba lagi esok.',
   'twoStep.proofLimit':
     'Terlalu banyak kod salah hari ini. Log keluar dan log masuk semula untuk mengubah tetapan ini.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Akaun ini akan dipadamkan pada {date}',
+  'deletion.details': 'Butiran',
+  'deletion.less': 'Tunjukkan kurang',
+  'deletion.why':
+    'Seseorang yang boleh membaca e-mel anda telah meminta untuk mula semula. Tetapan, tema dan sambungan komputer anda akan hilang bersama akaun. Sesi anda kekal pada komputer anda.',
+  'deletion.firm':
+    'Ketika itu, log masuk dua langkah telah dihidupkan kurang daripada seminggu, jadi hanya pelayar yang membuat permintaan boleh menghentikannya.',
+  'deletion.mine': 'Anda memintanya dalam pelayar ini.',
+  'deletion.notYou':
+    'Jika anda tidak memintanya: seseorang boleh membaca e-mel anda. Tukar kata laluan peti mel anda sekarang, dan salin tema anda sendiri daripada Tetapan jika anda mahu menyimpannya.',
+  'deletion.keep': 'Kekalkan akaun saya',
+  'deletion.withdraw': 'Jangan padam',
+  'deletion.failed': 'Tidak berjaya. Cuba lagi.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web ini',

@@ -15,6 +15,7 @@ export const machinesStore = $state({
   // Said on the line of a machine, also by a website that sends no liveTime.
   isOverLimit: false,
   displayNotice: null, // null: this website lets no computer change how it looks
+  deletion: null, // DeletionNotice.svelte, also only from the website
   loaded: false,
   error: '',
 });
@@ -24,7 +25,7 @@ export const addMachineSheet = $state({ open: false });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
-    const { self, machines, workspace, namesNotice, displayNotice, liveTime } =
+    const { self, machines, workspace, namesNotice, displayNotice, liveTime, deletion } =
       await fetchMachines();
     machinesStore.self = self;
     machinesStore.machines = machines;
@@ -32,6 +33,7 @@ export async function refreshMachines({ fetchMachines = () => getJSON('/api/mach
     machinesStore.namesNotice = namesNotice === true;
     machinesStore.liveTime = liveTime || null;
     machinesStore.displayNotice = displayNotice ?? null;
+    machinesStore.deletion = deletion ?? null;
     machinesStore.loaded = true;
     machinesStore.error = '';
   } catch (err) {

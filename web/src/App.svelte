@@ -9,6 +9,7 @@
   import VersionController from './components/shared/VersionController.svelte';
   import AddMachineSheet from './components/machines/AddMachineSheet.svelte';
   import DisplayChanges from './components/machines/DisplayChanges.svelte';
+  import DeletionNotice from './components/account/DeletionNotice.svelte';
   import MachineNamesNotice from './components/machines/MachineNamesNotice.svelte';
   import LiveTimeNotice from './components/machines/LiveTimeNotice.svelte';
   import TerminalNotice from './components/machines/TerminalNotice.svelte';
@@ -416,5 +417,6 @@
   <MachineNamesNotice />
   <LiveTimeNotice />
   <DisplayChanges />
+  <DeletionNotice />
 {/if}
 <SeasonalGreeting />

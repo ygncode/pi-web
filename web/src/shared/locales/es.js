@@ -1186,6 +1186,30 @@ export default {
     '¿No tienes el teléfono a mano? Cada código de recuperación funciona una sola vez.',
   'signIn.second.submit': 'Iniciar sesión',
   'signIn.second.restart': 'Empezar de nuevo',
+  'signIn.second.lostBoth': 'He perdido ambos',
+  'signIn.over.title': 'Empezar de nuevo',
+  'signIn.over.lead':
+    'Sin la aplicación y sin un código de recuperación, nadie puede darte acceso. Puedes solicitar que se elimine la cuenta y registrarte de nuevo con la misma dirección.',
+  'signIn.over.lost':
+    'Se pierden tus ajustes, tus temas y las conexiones de tus ordenadores. Tus sesiones permanecen en tus ordenadores.',
+  'signIn.over.when': 'Se elimina después de 7 días. Te escribiremos antes.',
+  'signIn.over.first':
+    'Si otra persona activó la verificación en dos pasos: primero ejecuta {command} en tus ordenadores y cambia la contraseña de tu buzón de correo.',
+  'signIn.over.submit': 'Eliminar mi cuenta en 7 días',
+  'signIn.over.asking': 'Solicitando…',
+  'signIn.over.date': 'Tu cuenta se eliminará el {date}',
+  'signIn.over.asked':
+    'Lo solicitaste en este navegador. Te escribiremos antes de ese día. Después podrás registrarte de nuevo con la misma dirección.',
+  'signIn.over.keepBrowser':
+    'Solo aquí puedes detenerlo en cualquier momento. No elimines las cookies de este navegador hasta entonces.',
+  'signIn.over.others': 'Otro navegador también lo solicitó. Tu solicitud es independiente.',
+  'signIn.over.withdraw': 'No eliminar',
+  'signIn.over.withdrawing': 'Deteniendo…',
+  'signIn.over.back': 'Volver',
+  'signIn.over.unknown':
+    'El sitio web no respondió, así que no se sabe si tu cuenta se eliminará. Inténtalo de nuevo.',
+  'signIn.over.error.start_over_wait':
+    'Alguien con la sesión iniciada decidió conservar esta cuenta hace poco. Inténtalo de nuevo en una semana.',
   'signIn.second.error.wrong_code':
     'El código no es correcto o ya se ha usado. Si sigue fallando, configura la hora de tu teléfono en automático.',
   'signIn.second.error.used_code': 'Ese código ya se ha usado. Espera al siguiente.',
@@ -1243,7 +1267,7 @@ export default {
   'twoStep.offHint':
     'Además del código de tu correo, pide también un código de una app de autenticación de tu teléfono. Así, quien pueda leer tu correo seguirá sin poder iniciar sesión.',
   'twoStep.lostHint':
-    'También recibes diez códigos de recuperación. Sin la app y sin un código de recuperación, nadie puede darte acceso, tampoco por correo.',
+    'También recibes diez códigos de recuperación. Sin la aplicación y sin un código de recuperación, nadie puede darte acceso, tampoco por correo. En ese caso, solo puedes solicitar que se elimine la cuenta y empezar de nuevo.',
   'twoStep.setUp': 'Configurar',
   'twoStep.on': 'Activado',
   'twoStep.onHint': 'Para iniciar sesión se necesita el código de tu correo y uno de tu app.',
@@ -1281,6 +1305,8 @@ export default {
     'Esto cierra la sesión en todos tus demás dispositivos. Tus ordenadores siguen conectados.',
   'twoStep.turnOn': 'Activar',
   'twoStep.useThisApp': 'Usar esta app',
+  'twoStep.firstWeek':
+    'Durante los 7 días posteriores a la activación, alguien que pueda leer tu correo todavía puede hacer que se elimine esta cuenta, aunque no acceder a ella. Si no sabes con seguridad quién puede leerlo, cambia primero la contraseña de tu buzón de correo.',
   'twoStep.codesTitle': 'Guarda ahora tus códigos de recuperación',
   'twoStep.codesHint':
     'Cada uno te permite iniciar sesión una vez sin tu teléfono, después del código de tu correo.',
@@ -1309,6 +1335,21 @@ export default {
   'twoStep.tooManyChanges': 'Demasiados cambios por hoy. Inténtalo de nuevo mañana.',
   'twoStep.proofLimit':
     'Demasiados códigos incorrectos hoy. Cierra sesión y vuelve a iniciarla para cambiar esto.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Esta cuenta se eliminará el {date}',
+  'deletion.details': 'Detalles',
+  'deletion.less': 'Mostrar menos',
+  'deletion.why':
+    'Alguien que puede leer tu correo solicitó empezar de nuevo. Los ajustes, los temas y las conexiones de tus ordenadores se eliminan con la cuenta. Tus sesiones permanecen en tus ordenadores.',
+  'deletion.firm':
+    'En ese momento, la verificación en dos pasos llevaba activada menos de una semana, así que solo el navegador que hizo la solicitud puede detener esto.',
+  'deletion.mine': 'Lo solicitaste en este navegador.',
+  'deletion.notYou':
+    'Si no lo solicitaste tú: alguien puede leer tu correo. Cambia ahora la contraseña de tu buzón de correo y copia tus propios temas desde Ajustes si quieres conservarlos.',
+  'deletion.keep': 'Conservar mi cuenta',
+  'deletion.withdraw': 'No eliminar',
+  'deletion.failed': 'No ha funcionado. Inténtalo de nuevo.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Este pi-web',

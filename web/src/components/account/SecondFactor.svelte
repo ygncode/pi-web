@@ -11,6 +11,7 @@
     email,
     onSignedOutOthers,
     leave = (url) => window.location.replace(url),
+    stillWorkingMs = 3000,
     fetchImpl = (...args) => fetch(...args),
   } = $props();
 
@@ -119,7 +120,14 @@
     const wasOn = info.on;
     show('');
     try {
-      const answer = await ask(BASE);
+      let answer = await ask(BASE);
+      // Nothing changed yet: the website may still be working on it. Until then not known.
+      const isMissing = (what === 'confirm' && !answer?.on) || (what === 'off' && answer?.on);
+      if (answer?.ok && isMissing) {
+        info = { ...info, isUnknown: true };
+        await new Promise((resolve) => setTimeout(resolve, stillWorkingMs));
+        answer = await ask(BASE);
+      }
       if (!answer) return;
       if (!answer.ok) throw new Error('no status');
       info = answer;
@@ -372,6 +380,7 @@
             <div>{@render copyButton(setup.key)}</div>
           </div>
         </div>
+        {#if !info.on}<p class="hint">{t('twoStep.firstWeek')}</p>{/if}
         {@render codeForm({
           submit: confirmSetup,
           label: t('twoStep.appCode'),

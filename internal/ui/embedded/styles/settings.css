@@ -1,5 +1,5 @@
 .settings-page {
-  padding: calc(52px + env(safe-area-inset-top)) 0 0 240px;
+  padding: calc(52px + env(safe-area-inset-top) + var(--deletion-space, 0px)) 0 0 240px;
   /* Base the page on the interface font size so it reflects the setting and
      previews changes live (child text sizes are em-relative to this). */
   font-size: var(--font-size-ui);
@@ -68,7 +68,7 @@
 
 @media (max-width: 760px) {
   .settings-page {
-    padding: calc(52px + env(safe-area-inset-top)) 0 0;
+    padding: calc(52px + env(safe-area-inset-top) + var(--deletion-space, 0px)) 0 0;
   }
   .settings-sidebar {
     position: static;
@@ -962,5 +962,66 @@ form.settings-row.settings-preview-add {
     }
     .two-step-field input {
         flex: 1 1 100%;
+    }
+}
+
+/* The account will be deleted: small on every page, never closed. Under the header, its
+   menus and the drawers. DeletionNotice.svelte puts its height into --deletion-space, and
+   the pages leave that free, so that it covers nothing they begin with. */
+.deletion-notice {
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top) + var(--viewport-offset-top, 0px));
+    left: 50%;
+    z-index: 97;
+    box-sizing: border-box;
+    display: grid;
+    gap: 10px;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 24px));
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border: 1px solid var(--danger, #e06c75);
+    border-radius: 10px;
+    background: var(--sheet-bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.deletion-notice-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.deletion-notice-toggle {
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+.deletion-notice-actions {
+    display: flex;
+    justify-content: end;
+}
+.deletion-notice p {
+    margin: 0;
+}
+.deletion-notice [role='alert'] {
+    color: var(--danger, #e06c75);
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .deletion-notice {
+        max-height: 50dvh;
+    }
+    .deletion-notice button {
+        min-height: 44px;
     }
 }

@@ -1193,6 +1193,30 @@ export default {
     'Wala sa iyo ang telepono mo? Isang beses lang magagamit ang bawat recovery code.',
   'signIn.second.submit': 'Mag-sign in',
   'signIn.second.restart': 'Magsimula muli',
+  'signIn.second.lostBoth': 'Pareho kong nawala',
+  'signIn.over.title': 'Magsimulang muli',
+  'signIn.over.lead':
+    'Kung wala ang app at walang recovery code, walang makapagpapapasok sa iyo. Puwede mong ipabura ang account at mag-sign up muli gamit ang parehong address.',
+  'signIn.over.lost':
+    'Mawawala ang iyong mga setting, mga tema at ang mga koneksyon ng iyong mga computer. Mananatili ang iyong mga session sa iyong mga computer.',
+  'signIn.over.when': 'Buburahin ito pagkalipas ng 7 araw. Susulatan ka namin bago iyon.',
+  'signIn.over.first':
+    'Kung ibang tao ang nag-on ng two-step sign-in: patakbuhin muna ang {command} sa iyong mga computer at palitan ang password ng iyong mailbox.',
+  'signIn.over.submit': 'Burahin ang aking account sa loob ng 7 araw',
+  'signIn.over.asking': 'Hinihiling…',
+  'signIn.over.date': 'Buburahin ang iyong account sa {date}',
+  'signIn.over.asked':
+    'Hiniling mo ito sa browser na ito. Susulatan ka namin bago ang araw na iyon. Pagkatapos nito, puwede kang mag-sign up muli gamit ang parehong address.',
+  'signIn.over.keepBrowser':
+    'Dito mo lang ito laging mapipigilan. Huwag burahin ang cookies ng browser na ito hanggang sa araw na iyon.',
+  'signIn.over.others': 'May isa pang browser na humiling din. Hiwalay ang iyong kahilingan.',
+  'signIn.over.withdraw': 'Huwag burahin',
+  'signIn.over.withdrawing': 'Pinipigilan…',
+  'signIn.over.back': 'Bumalik',
+  'signIn.over.unknown':
+    'Hindi sumagot ang website, kaya hindi alam kung made-delete ang iyong account. Subukan muli.',
+  'signIn.over.error.start_over_wait':
+    'May naka-sign in na nagpanatili sa account na ito kamakailan lang. Subukan muli pagkalipas ng isang linggo.',
   'signIn.second.error.wrong_code':
     'Mali ang code na iyon, o nagamit na ito. Kung patuloy itong hindi gumagana, itakda sa awtomatiko ang oras ng iyong telepono.',
   'signIn.second.error.used_code': 'Nagamit na ang code na iyon. Hintayin ang susunod.',
@@ -1250,7 +1274,7 @@ export default {
   'twoStep.offHint':
     'Pagkatapos ng code mula sa email mo, humingi rin ng code mula sa authenticator app sa iyong telepono. Sa gayon, hindi pa rin makakapag-sign in ang sinumang nakakabasa ng email mo.',
   'twoStep.lostHint':
-    'Makakakuha ka rin ng sampung recovery code. Kung wala ang app at wala ring recovery code, walang makapagpapapasok sa iyo, kahit sa pamamagitan ng email.',
+    'Makakakuha ka rin ng sampung recovery code. Kung wala ang app at walang recovery code, walang makapagpapapasok sa iyo, kahit sa pamamagitan ng email. Ang magagawa mo na lang ay ipabura ang account at magsimulang muli.',
   'twoStep.setUp': 'I-set up',
   'twoStep.on': 'Naka-on',
   'twoStep.onHint': 'Kailangan sa pag-sign in ang code mula sa email mo at isa mula sa app mo.',
@@ -1290,6 +1314,8 @@ export default {
     'Masa-sign out nito ang lahat ng iba mo pang device. Mananatiling nakakonekta ang mga computer mo.',
   'twoStep.turnOn': 'I-on',
   'twoStep.useThisApp': 'Gamitin ang app na ito',
+  'twoStep.firstWeek':
+    'Sa loob ng 7 araw matapos itong i-on, maipapabura pa rin ang account na ito ng sinumang nakakabasa ng iyong email, pero hindi siya makakapasok dito. Kung hindi ka sigurado kung sino ang nakakabasa nito, palitan muna ang password ng iyong mailbox.',
   'twoStep.codesTitle': 'I-save na ngayon ang mga recovery code mo',
   'twoStep.codesHint':
     'Sa bawat isa, makakapag-sign in ka nang isang beses nang wala ang telepono mo, pagkatapos ng code mula sa email mo.',
@@ -1317,6 +1343,21 @@ export default {
   'twoStep.tooManyChanges': 'Masyado nang maraming pagbabago ngayong araw. Subukan ulit bukas.',
   'twoStep.proofLimit':
     'Masyadong maraming maling code ngayong araw. Mag-sign out at mag-sign in ulit para baguhin ito.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Buburahin ang account na ito sa {date}',
+  'deletion.details': 'Mga detalye',
+  'deletion.less': 'Magpakita ng mas kaunti',
+  'deletion.why':
+    'May nakakabasa ng iyong email na humiling na magsimulang muli. Kasamang mabubura ng account ang mga setting, mga tema at ang mga koneksyon ng iyong mga computer. Mananatili ang iyong mga session sa iyong mga computer.',
+  'deletion.firm':
+    'Wala pang isang linggong naka-on ang two-step sign-in noon, kaya ang browser lang na humiling ang makakapigil dito.',
+  'deletion.mine': 'Hiniling mo ito sa browser na ito.',
+  'deletion.notYou':
+    'Kung hindi ikaw ang humiling: may ibang nakakabasa ng iyong email. Palitan na ngayon ang password ng iyong mailbox, at kopyahin ang sarili mong mga tema mula sa Settings kung gusto mong panatilihin ang mga ito.',
+  'deletion.keep': 'Panatilihin ang aking account',
+  'deletion.withdraw': 'Huwag burahin',
+  'deletion.failed': 'Hindi iyon gumana. Subukan muli.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Ang pi-web na ito',
