@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import CommandPalette from '../shared/CommandPalette.svelte';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { shortcutLabel } from '../../shared/keybindings.js';
   import {
     icon,
@@ -124,8 +125,14 @@
       label: 'common.settings',
       shortcut: 'open-settings',
     },
-    { kind: 'version', action: 'version', icon: Tag, label: 'common.version' },
-  ];
+    // The website has no version of its own to update.
+    !isServiceMode() && {
+      kind: 'version',
+      action: 'version',
+      icon: Tag,
+      label: 'common.version',
+    },
+  ].filter(Boolean);
 
   const toast = (message) => showToast(message, { id: 'command-menu-toast' });
 

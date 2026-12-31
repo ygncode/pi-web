@@ -401,7 +401,7 @@ export default {
   'projectFiles.previewError': 'Không thể mở tệp này. Tệp có thể đã bị di chuyển hoặc bị xóa.',
   'projectFiles.deleted': 'Tệp này đã bị xóa. Xem lại diff để biết nội dung đã bị xóa.',
   'projectFiles.large': 'Không thể xem trước tệp lớn hơn 1 MiB.',
-  'projectFiles.binary': 'Tệp này không phải văn bản UTF-8 nên không thể xem trước.',
+  'projectFiles.binary': 'Chỉ có thể hiển thị tệp văn bản tại đây.',
   'projectFiles.sensitive':
     'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
   'projectFiles.modified': 'Đã sửa đổi',
@@ -1514,6 +1514,11 @@ export default {
     'Chưa bắt đầu: pi-web trên máy đó không thể lưu bản ghi về lần cập nhật. Ổ đĩa của máy có thể đã đầy, hoặc không thể ghi vào thư mục của pi-web. Hãy kiểm tra trên máy đó, rồi thử lại.',
   'service.updateRefused.other':
     'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
+  'service.themeHint': 'Áp dụng trên mọi trình duyệt mà bạn đã đăng nhập.',
+  'service.userThemesHint':
+    'Thêm các chủ đề màu của riêng bạn, viết bằng CSS. Chúng thuộc về tài khoản của bạn.',
+  'service.signedOut':
+    'Chưa gửi: bạn đã bị đăng xuất tại đây. Văn bản của bạn vẫn còn ở đây. Hãy tải lại trang để đăng nhập.',
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',

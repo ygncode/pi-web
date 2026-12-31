@@ -407,7 +407,7 @@ export default {
   'projectFiles.deleted':
     'Ce fichier a été supprimé. Examinez le diff pour voir ce qui a été retiré.',
   'projectFiles.large': 'Les fichiers de plus de 1 Mio ne peuvent pas être prévisualisés.',
-  'projectFiles.binary': 'Ce fichier n’est pas du texte UTF-8 et ne peut pas être prévisualisé.',
+  'projectFiles.binary': 'Seuls les fichiers texte peuvent être affichés ici.',
   'projectFiles.sensitive':
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
   'projectFiles.modified': 'Modifié',
@@ -1554,6 +1554,11 @@ export default {
     "Non démarrée : pi-web n'a pas pu enregistrer là-bas la trace de la mise à jour. Le disque est peut-être plein, ou son dossier n'est pas accessible en écriture. Vérifiez là-bas, puis réessayez.",
   'service.updateRefused.other':
     'La mise à jour est impossible depuis ici. Exécutez /pi-web update dans pi sur cette machine.',
+  'service.themeHint': 'S’applique dans tous les navigateurs où vous êtes connecté.',
+  'service.userThemesHint':
+    'Ajoutez vos propres thèmes de couleurs, écrits en CSS. Ils sont liés à votre compte.',
+  'service.signedOut':
+    'Non envoyé : vous êtes déconnecté ici. Votre texte est toujours là. Rechargez la page pour vous connecter.',
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",

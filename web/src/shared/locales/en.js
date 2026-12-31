@@ -399,7 +399,7 @@ export default {
   'projectFiles.previewError': 'This file could not be opened. It may have moved or been removed.',
   'projectFiles.deleted': 'This file was deleted. Review the diff to see what was removed.',
   'projectFiles.large': 'Files over 1 MiB cannot be previewed.',
-  'projectFiles.binary': 'This file is not UTF-8 text and cannot be previewed.',
+  'projectFiles.binary': 'Only text files can be shown here.',
   'projectFiles.sensitive': 'This file may contain credentials, so its contents are not shown.',
   'projectFiles.modified': 'Modified',
   'projectFiles.conflict': 'Conflict',
@@ -1492,6 +1492,11 @@ export default {
     'Not started: pi-web there could not save the record of the update. Its disk may be full, or its folder cannot be written. Look there, then try again.',
   'service.updateRefused.other':
     'It cannot be updated from here. Run /pi-web update in pi on that machine.',
+  'service.themeHint': 'Applies in every browser where you are signed in.',
+  'service.userThemesHint':
+    'Add your own color themes, written in CSS. They belong to your account.',
+  'service.signedOut':
+    'Not sent: you are signed out here. Your text is still here. Reload the page to sign in.',
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',

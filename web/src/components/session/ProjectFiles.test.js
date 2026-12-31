@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { fileDraftKey } from '../../session/project-file-draft.js';
 import ProjectFiles from './ProjectFiles.svelte';
 
 afterEach(() => {
@@ -199,4 +200,28 @@ it.each([
   await fireEvent.click(await screen.findByRole('button', { name: choice }));
   await fireEvent.click(await screen.findByRole('button', { name: submit }));
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce());
+});
+
+it('says what was done only until something else is opened', async () => {
+  machine({ act: () => reply({ path: 'b.txt', isDir: false }) });
+  await openFile();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Rename' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Rename' }));
+  await screen.findByText('Renamed to b.txt');
+  await fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  expect(screen.queryByText('Renamed to b.txt')).toBeNull();
+});
+
+it('has a heading between unsaved drafts and the files', async () => {
+  machine();
+  sessionStorage.setItem(
+    fileDraftKey('', 's.jsonl', 'draft.txt'),
+    JSON.stringify({ text: 'x', revision: 'r' }),
+  );
+  render(ProjectFiles, { sessionId: 's.jsonl', active: true });
+  await screen.findByRole('button', { name: 'a.txt' });
+  const names = screen.getAllByRole('heading').map(({ textContent }) => textContent.trim());
+  expect(names.slice(-2)).toEqual(['Unsaved drafts', 'All files']);
+  sessionStorage.clear();
 });

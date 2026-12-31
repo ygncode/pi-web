@@ -404,7 +404,7 @@ export default {
   'projectFiles.deleted':
     'Fail ini telah dipadamkan. Semak diff untuk melihat apa yang telah dibuang.',
   'projectFiles.large': 'Fail melebihi 1 MiB tidak boleh dipratonton.',
-  'projectFiles.binary': 'Fail ini bukan teks UTF-8 dan tidak boleh dipratonton.',
+  'projectFiles.binary': 'Hanya fail teks boleh ditunjukkan di sini.',
   'projectFiles.sensitive':
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
   'projectFiles.modified': 'Diubah suai',
@@ -1530,6 +1530,11 @@ export default {
     'Tidak dimulakan: pi-web di sana tidak dapat menyimpan rekod kemas kini itu. Cakeranya mungkin penuh, atau foldernya tidak boleh ditulis. Semak di sana, kemudian cuba lagi.',
   'service.updateRefused.other':
     'Ia tidak boleh dikemas kini dari sini. Jalankan /pi-web update dalam pi pada mesin tersebut.',
+  'service.themeHint': 'Digunakan dalam setiap pelayar tempat anda log masuk.',
+  'service.userThemesHint':
+    'Tambah tema warna anda sendiri, ditulis dalam CSS. Tema ini milik akaun anda.',
+  'service.signedOut':
+    'Tidak dihantar: anda telah log keluar di sini. Teks anda masih ada di sini. Muat semula halaman untuk log masuk.',
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',

@@ -403,7 +403,7 @@ export default {
     'File ini tidak dapat dibuka. Mungkin file telah dipindahkan atau dihapus.',
   'projectFiles.deleted': 'File ini telah dihapus. Tinjau diff untuk melihat apa yang dihapus.',
   'projectFiles.large': 'File yang lebih besar dari 1 MiB tidak dapat dipratinjau.',
-  'projectFiles.binary': 'File ini bukan teks UTF-8 dan tidak dapat dipratinjau.',
+  'projectFiles.binary': 'Hanya file teks yang dapat ditampilkan di sini.',
   'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
   'projectFiles.modified': 'Diubah',
   'projectFiles.conflict': 'Konflik',
@@ -1527,6 +1527,11 @@ export default {
     'Tidak dimulai: pi-web di sana tidak dapat menyimpan catatan pembaruan. Disknya mungkin penuh, atau foldernya tidak dapat ditulisi. Periksa di sana, lalu coba lagi.',
   'service.updateRefused.other':
     'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
+  'service.themeHint': 'Berlaku di setiap browser tempat Anda masuk.',
+  'service.userThemesHint':
+    'Tambahkan tema warna Anda sendiri, yang ditulis dalam CSS. Tema tersebut tersimpan di akun Anda.',
+  'service.signedOut':
+    'Tidak terkirim: Anda telah keluar di sini. Teks Anda masih ada di sini. Muat ulang halaman untuk masuk.',
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',

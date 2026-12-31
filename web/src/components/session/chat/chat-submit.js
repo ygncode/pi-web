@@ -1,5 +1,6 @@
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
+import { isServiceMode } from '../../../shared/line-events.js';
 import { addDraftToComposer } from './draft-store.js';
 import { createDoubleTapCheck } from './double-tap.js';
 import { isRefusal } from './message-delivery.js';
@@ -8,6 +9,9 @@ import { createWaitingStop } from './waiting-stop.js';
 import { COMMAND_STATUS_CLASS, COMPACTING_STATUS_CLASS } from './chat-toolbar-state.svelte.js';
 import { parseBashCommand } from './bash-command.js';
 import { isReloadCommand, parseCompactCommand } from './slash-command.js';
+
+// Of the website, from another browser. The page itself goes on showing the chat.
+const isSignedOut = ({ status }) => status === 401 && isServiceMode();
 
 export function setupChatSubmission({
   windowImpl = window,
@@ -193,6 +197,7 @@ export function setupChatSubmission({
         void refreshWorkerStatus();
         return false;
       }
+      if (isSignedOut(response)) notify(t('service.signedOut'));
       if (!response.ok) throw new Error(data.error || 'chat request failed');
       if (disposed) return true;
       if (data.status === 'reloaded') {
@@ -280,8 +285,11 @@ export function setupChatSubmission({
         compacting: 'command.blockedCompacting',
         external: 'command.blockedExternal',
       };
-      const reason =
-        response.status === 404 && !data.error ? 'command.needsUpdate' : reasons[data.reason];
+      const reason = isSignedOut(response)
+        ? 'service.signedOut'
+        : response.status === 404 && !data.error
+          ? 'command.needsUpdate'
+          : reasons[data.reason];
       notify(reason ? t(reason) : t('command.failed', { error: data.error || response.status }));
       return 'refused';
     }

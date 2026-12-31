@@ -392,7 +392,7 @@ export default {
   'projectFiles.previewError': '无法打开此文件。它可能已被移动或删除。',
   'projectFiles.deleted': '此文件已被删除。请审查差异以查看删除的内容。',
   'projectFiles.large': '无法预览超过 1 MiB 的文件。',
-  'projectFiles.binary': '此文件不是 UTF-8 文本，无法预览。',
+  'projectFiles.binary': '此处只能显示文本文件。',
   'projectFiles.sensitive': '此文件可能包含凭据，因此不显示其内容。',
   'projectFiles.modified': '已修改',
   'projectFiles.conflict': '冲突',
@@ -1425,6 +1425,9 @@ export default {
   'service.updateRefused.notSaved':
     '未启动：该机器上的 pi-web 无法保存此次更新的记录。可能是磁盘已满，或其文件夹无法写入。请在该机器上检查，然后重试。',
   'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
+  'service.themeHint': '适用于您已登录的所有浏览器。',
+  'service.userThemesHint': '添加您自己的颜色主题,使用 CSS 编写。这些主题属于您的账户。',
+  'service.signedOut': '未发送:您在此处已退出登录。您的文本仍保留在这里。请重新加载页面以登录。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',

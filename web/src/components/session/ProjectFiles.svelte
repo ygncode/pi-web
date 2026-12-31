@@ -160,6 +160,7 @@
   }
 
   function openEntry(entry) {
+    actionNotice = null;
     if (entry.isDir) {
       query = '';
       folder = entry.path;
@@ -201,13 +202,13 @@
   }
 
   function appliedAction(action, entry) {
-    actionNotice = { key: `projectFiles.action-${action}`, path: entry.path };
     if (action === 'delete') {
       if (selected) selected = null;
       else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
     } else {
       openEntry(entry);
     }
+    actionNotice = { key: `projectFiles.action-${action}`, path: entry.path };
     reload++;
   }
 
@@ -231,6 +232,7 @@
   }
 
   function goBack() {
+    actionNotice = null;
     if (selected) selected = null;
     else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
     focusHeading();
@@ -384,6 +386,7 @@
             </li>
           {/each}
         </ul>
+        <div class="project-files-bar"><h3>{t('projectFiles.all')}</h3></div>
       {/if}
       {#if listingFailed}
         <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>

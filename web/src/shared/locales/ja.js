@@ -404,7 +404,7 @@ export default {
     'このファイルを開けませんでした。移動または削除された可能性があります。',
   'projectFiles.deleted': 'このファイルは削除されました。削除された内容は差分で確認できます。',
   'projectFiles.large': '1 MiB を超えるファイルはプレビューできません。',
-  'projectFiles.binary': 'このファイルは UTF-8 テキストではないため、プレビューできません。',
+  'projectFiles.binary': 'ここに表示できるのはテキストファイルのみです。',
   'projectFiles.sensitive':
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
   'projectFiles.modified': '変更済み',
@@ -1534,6 +1534,11 @@ export default {
     '開始しませんでした。そのマシンの pi-web がアップデートの記録を保存できませんでした。ディスクがいっぱいか、フォルダーに書き込めない可能性があります。そのマシンを確認してから、もう一度お試しください。',
   'service.updateRefused.other':
     'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
+  'service.themeHint': 'サインインしているすべてのブラウザーに適用されます。',
+  'service.userThemesHint':
+    'CSS で記述した独自のカラーテーマを追加できます。テーマはあなたのアカウントに保存されます。',
+  'service.signedOut':
+    '送信されませんでした: ここではサインアウトしています。入力したテキストはそのまま残っています。サインインするにはページを再読み込みしてください。',
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',

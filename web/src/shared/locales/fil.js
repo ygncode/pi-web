@@ -406,7 +406,7 @@ export default {
   'projectFiles.deleted':
     'Na-delete ang file na ito. Suriin ang diff para makita kung ano ang inalis.',
   'projectFiles.large': 'Hindi maaaring i-preview ang mga file na lampas sa 1 MiB.',
-  'projectFiles.binary': 'Hindi UTF-8 text ang file na ito at hindi ito maaaring i-preview.',
+  'projectFiles.binary': 'Mga text file lang ang maaaring ipakita rito.',
   'projectFiles.sensitive':
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
   'projectFiles.modified': 'Binago',
@@ -1545,6 +1545,11 @@ export default {
     'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
+  'service.themeHint': 'Nalalapat sa bawat browser kung saan ka naka-sign in.',
+  'service.userThemesHint':
+    'Magdagdag ng sarili mong mga color theme, na nakasulat sa CSS. Nakatali ang mga ito sa iyong account.',
+  'service.signedOut':
+    'Hindi naipadala: naka-sign out ka rito. Narito pa rin ang iyong text. I-reload ang page para mag-sign in.',
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
