@@ -217,4 +217,5 @@ func TestPagePreview(t *testing.T) {
 		if res, _ := askForPage(t, srv, "", asked[0], asked[1]); res.StatusCode != http.StatusNotFound {
 			t.Errorf("%v: %d", asked, res.StatusCode)
 		}
-	}}
+	}
+}
