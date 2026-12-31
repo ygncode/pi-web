@@ -1155,7 +1155,7 @@ export default {
   'signIn.email.newHere': '¿Es tu primera vez aquí? Estos pasos también crean tu cuenta.',
   'signIn.email.byInvitation': 'Por ahora, las cuentas nuevas son solo por invitación.',
   'signIn.email.note':
-    'Tus sesiones permanecen en tus ordenadores. Lo que ves pasa por este sitio, que podría leerlo, pero no lo almacena.',
+    'Tus sesiones se quedan en tus ordenadores. Lo que ves pasa por este sitio, pero no almacenamos ninguna sesión.',
   'signIn.email.privacy': 'Detalles de privacidad',
   'signIn.email.failed': 'No ha funcionado. Inténtalo de nuevo.',
   'signIn.email.offline': 'No se pudo conectar. Inténtalo de nuevo.',

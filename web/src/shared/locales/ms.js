@@ -1150,7 +1150,7 @@ export default {
   'signIn.email.newHere': 'Baru di sini? Langkah-langkah ini juga akan mencipta akaun anda.',
   'signIn.email.byInvitation': 'Buat masa ini, akaun baharu hanya melalui jemputan.',
   'signIn.email.note':
-    'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, yang boleh membacanya tetapi tidak menyimpannya.',
+    'Sesi anda kekal pada komputer anda. Apa yang anda lihat melalui laman ini, tetapi kami tidak menyimpan sebarang sesi.',
   'signIn.email.privacy': 'Butiran privasi',
   'signIn.email.failed': 'Tidak berjaya. Cuba lagi.',
   'signIn.email.offline': 'Tidak dapat menyambung. Cuba lagi.',

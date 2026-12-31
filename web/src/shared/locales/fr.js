@@ -1170,7 +1170,7 @@ export default {
   'signIn.email.newHere': 'Première visite ? Ces étapes créent aussi votre compte.',
   'signIn.email.byInvitation': 'Pour l’instant, les nouveaux comptes se font sur invitation.',
   'signIn.email.note':
-    'Vos sessions restent sur vos ordinateurs. Ce que vous voyez passe par ce site, qui pourrait le lire mais ne le stocke pas.',
+    'Vos sessions restent sur vos ordinateurs. Ce que vous voyez transite par ce site, mais nous ne stockons aucune session.',
   'signIn.email.privacy': 'Détails sur la confidentialité',
   'signIn.email.failed': 'Cela n’a pas fonctionné. Réessayez.',
   'signIn.email.offline': 'Connexion impossible. Réessayez.',
