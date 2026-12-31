@@ -57,7 +57,9 @@ type rebuild struct {
 // a deleted session's copies count from 1 again. The lines do not tell where a message
 // came from, so the run has no RunSource. copies are the messages of the session
 // that still have a copy on disk. Must be called before the worker reads from pi.
-func (w *piRPCWorker) rebuildFrom(lines []recordedLine, copies map[int64]string, keeper workers.SteerKeeper) rebuilt {
+// first and last are the numbers the lines must begin and end with, from whoever recorded
+// them: lines that are missing there leave no gap.
+func (w *piRPCWorker) rebuildFrom(lines []recordedLine, first, last uint64, copies map[int64]string, keeper workers.SteerKeeper) rebuilt {
 	streamSink, runSink, compactionSink, bashSink, copySink := w.streamSink, w.runSink, w.compactionSink, w.bashSink, w.copySink
 	r := &rebuild{w: w, copies: copies, finish: map[string]func(context.Context){}, outcomes: map[int64]workers.CopyOutcome{}, given: map[int64]bool{}}
 	// Nobody is told of the past.
@@ -69,8 +71,11 @@ func (w *piRPCWorker) rebuildFrom(lines []recordedLine, copies map[int64]string,
 		}
 	}
 	w.isRebuilt = true
-	isCertain := true
+	isCertain := len(lines) > 0 && lines[0].Number == first && lines[len(lines)-1].Number == last
 	for i, line := range lines {
+		if !isCertain {
+			break
+		}
 		if (i > 0 && line.Number != lines[i-1].Number+1) || !r.step(line) {
 			isCertain = false
 			break

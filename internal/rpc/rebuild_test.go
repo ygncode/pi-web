@@ -51,6 +51,11 @@ func lines(texts ...string) []recordedLine {
 	return recorded
 }
 
+// rebuildAll is for lines of which none is missing at either end.
+func rebuildAll(w *piRPCWorker, recorded []recordedLine, copies map[int64]string, keeper workers.SteerKeeper) rebuilt {
+	return w.rebuildFrom(recorded, recorded[0].Number, recorded[len(recorded)-1].Number, copies, keeper)
+}
+
 func newRebuildWorker(outcomes map[int64][]workers.CopyOutcome) *piRPCWorker {
 	return &piRPCWorker{
 		sessionPath:   rebuildSession,
@@ -79,7 +84,7 @@ const (
 func TestRebuildGoesOnWhereTheLinesEnd(t *testing.T) {
 	outcomes := map[int64][]workers.CopyOutcome{}
 	w := newRebuildWorker(outcomes)
-	got := w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone, someText, sentSecond), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+	got := rebuildAll(w, lines(sentFirst, started, runBegins, firstDone, someText, sentSecond), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
 	if got.isDoubtful || w.Status().State != workers.WorkerStateRunning || w.streamPreview.content != "so far" {
 		t.Fatalf("doubtful %v, status %+v, text %q", got.isDoubtful, w.Status(), w.streamPreview.content)
 	}
@@ -109,7 +114,7 @@ func TestRebuildGuessesNothing(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			outcomes := map[int64][]workers.CopyOutcome{}
 			w := newRebuildWorker(outcomes)
-			got := w.rebuildFrom(tc.lines, tc.copies, &keptMessages{})
+			got := rebuildAll(w, tc.lines, tc.copies, &keptMessages{})
 			if !got.isDoubtful || w.Status().State != workers.WorkerStateRunning || w.streamPreview.content != "" || len(w.unanswered) != 0 {
 				t.Fatalf("doubtful %v, status %+v, text %q, unanswered %v", got.isDoubtful, w.Status(), w.streamPreview.content, w.unanswered)
 			}
@@ -125,7 +130,7 @@ func TestRebuildTakesOnlyIDsOfThisPi(t *testing.T) {
 	w := newRebuildWorker(outcomes)
 	// The same number, sent to another pi.
 	foreign := `< {"type":"response","id":"req-BBBB-3-copy-1","command":"prompt","success":true,"data":{"disposition":"handled"}}`
-	w.rebuildFrom(lines(sentFirst, foreign), map[int64]string{1: "first"}, &keptMessages{})
+	rebuildAll(w, lines(sentFirst, foreign), map[int64]string{1: "first"}, &keptMessages{})
 	if len(w.unanswered) != 1 || len(outcomes) != 0 {
 		t.Fatalf("unanswered = %v, copies = %v", w.unanswered, outcomes)
 	}
@@ -151,7 +156,7 @@ func TestAMessageWithoutACopyIsNotSentAgain(t *testing.T) {
 		return len(b), nil
 	})}
 	keeper := &keptMessages{}
-	w.rebuildFrom(lines(
+	rebuildAll(w, lines(
 		sentFirst, started, runBegins, sentSecond,
 		`> {"id":"req-AAAA-5-stop","type":"clear_queue"}`,
 		`> {"id":"req-AAAA-6","type":"abort"}`,
@@ -185,7 +190,7 @@ func TestAStopCutInTheMiddleLosesNoMessage(t *testing.T) {
 	for cut := 11; cut <= len(stop); cut++ {
 		outcomes := map[int64][]workers.CopyOutcome{}
 		w := newRebuildWorker(outcomes)
-		w.rebuildFrom(lines(stop[:cut]...), map[int64]string{2: "second"}, &keptMessages{})
+		rebuildAll(w, lines(stop[:cut]...), map[int64]string{2: "second"}, &keptMessages{})
 		if want := map[int64][]workers.CopyOutcome{2: {workers.CopyLost}}; !maps.EqualFunc(outcomes, want, func(a, b []workers.CopyOutcome) bool { return reflect.DeepEqual(a, b) }) {
 			t.Fatalf("cut after %d lines: copies = %v, want %v", cut, outcomes, want)
 		}
@@ -206,7 +211,7 @@ func eventually(t *testing.T, isTrue func() bool) {
 func TestAMessageThatWasJustBeingWrittenComesBackOnce(t *testing.T) {
 	outcomes := map[int64][]workers.CopyOutcome{}
 	w := newRebuildWorker(outcomes)
-	w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone, someText), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+	rebuildAll(w, lines(sentFirst, started, runBegins, firstDone, someText), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
 	if want := map[int64][]workers.CopyOutcome{1: {workers.CopyWritten}, 2: {workers.CopyLost}}; !reflect.DeepEqual(outcomes, want) {
 		t.Fatalf("copies = %v, want %v", outcomes, want)
 	}
@@ -229,7 +234,7 @@ func TestRebuildAtEveryLineOfARecording(t *testing.T) {
 				t.Fatal(err)
 			}
 			recorded := lines(strings.Split(strings.TrimSpace(string(content)), "\n")...)
-			for cut := range len(recorded) + 1 {
+			for cut := 1; cut <= len(recorded); cut++ {
 				checkCut(t, recorded, cut)
 			}
 		})
@@ -268,7 +273,7 @@ func checkCut(t *testing.T, recorded []recordedLine, cut int) {
 		return len(b), nil
 	})}
 	keeper := &keptMessages{}
-	open := w.rebuildFrom(recorded[:cut], copies, keeper)
+	open := rebuildAll(w, recorded[:cut], copies, keeper)
 	if open.isDoubtful {
 		t.Fatalf("cut %d: doubtful", cut)
 	}
@@ -336,7 +341,7 @@ func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
 				}()
 				return len(b), nil
 			})}
-			w.rebuildFrom(lines(`> {"id":"req-AAAA-9","type":"dance"}`), nil, &keptMessages{})
+			rebuildAll(w, lines(`> {"id":"req-AAAA-9","type":"dance"}`), nil, &keptMessages{})
 			<-answered
 			if tc.want == workers.WorkerStateRunning {
 				time.Sleep(50 * time.Millisecond)
@@ -351,11 +356,27 @@ func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
 func TestARebuiltRunHasNoSource(t *testing.T) {
 	w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
 	w.cmd = &exec.Cmd{Process: &os.Process{Pid: 7}}
-	w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone), map[int64]string{1: "first"}, &keptMessages{})
+	rebuildAll(w, lines(sentFirst, started, runBegins, firstDone), map[int64]string{1: "first"}, &keptMessages{})
 	w.mu.Lock()
 	w.noteSourceLocked("website:x", false)
 	w.mu.Unlock()
 	if run, ok := w.RunSource(); ok {
 		t.Fatalf("source = %+v", run)
+	}
+}
+
+func TestRebuildNoticesLinesMissingAtEitherEnd(t *testing.T) {
+	all := lines(sentFirst, started, runBegins, sentSecond)
+	first, last := all[0].Number, all[len(all)-1].Number
+	for name, left := range map[string][]recordedLine{"front": all[1:], "end": all[:3], "all": nil} {
+		t.Run(name, func(t *testing.T) {
+			outcomes := map[int64][]workers.CopyOutcome{}
+			w := newRebuildWorker(outcomes)
+			got := w.rebuildFrom(left, first, last, map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+			want := map[int64][]workers.CopyOutcome{1: {workers.CopyUnsure}, 2: {workers.CopyUnsure}}
+			if !got.isDoubtful || !reflect.DeepEqual(outcomes, want) {
+				t.Fatalf("doubtful %v, copies = %v, want %v", got.isDoubtful, outcomes, want)
+			}
+		})
 	}
 }
