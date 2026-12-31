@@ -1294,6 +1294,8 @@ export default {
   'workspace.machineAdded': '{name} ကို ထည့်သွင်းခဲ့သည်',
   'workspace.machineRemoved': '{name} ကို ဖယ်ရှားခဲ့သည်',
   'workspace.updateAsked': '{name} ကို အပ်ဒိတ်လုပ်ရန် တောင်းဆိုခဲ့သည်',
+  'workspace.autoUpdateOn': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ဖွင့်ရန် တောင်းဆိုခဲ့သည်',
+  'workspace.autoUpdateOff': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်ရန် တောင်းဆိုခဲ့သည်',
   'workspace.lineReplaced':
     '{name} သည် ယခင်ချိတ်ဆက်မှု ပွင့်နေဆဲတွင် ထပ်မံချိတ်ဆက်ခဲ့သည်။ ကွန်ရက်ပြတ်တောက်ပြီးနောက် ဤသို့ဖြစ်ခြင်းမှာ ပုံမှန်ဖြစ်သည်။ ထပ်ခါထပ်ခါ ဖြစ်နေပါက ၎င်း၏ကီးကို အခြားကွန်ပျူတာတစ်လုံးတွင် အသုံးပြုနေခြင်း ဖြစ်နိုင်သည်- {name} ကို ဖယ်ရှားပြီး ပြန်လည်ထည့်သွင်းပါ။',
 
@@ -1705,6 +1707,10 @@ export default {
     'ဤကွန်ပျူတာတွင် မရနိုင်ပါ။ အကြောင်းရင်းကို ကြည့်ရန် pi တွင် /pi-web update ကို run ပါ။',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်လုပ်ပြီးပါပြီ',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} ပေါ်ရှိ pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်လုပ်ခဲ့သည်',
+  'autoUpdate.failedOn':
+    '{name} ပေါ်ရှိ pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်မလုပ်နိုင်ခဲ့ပါ',
   'autoUpdate.doneWhen': 'ဘာမျှ လုပ်ဆောင်မနေချိန် {when} တွင် ထည့်သွင်းခဲ့သည်။',
   'autoUpdate.whatIsNew': 'ဘာတွေ အသစ်ပါသလဲ',
   'autoUpdate.failed': 'pi-web သည် {version} သို့ အလိုအလျောက် အပ်ဒိတ်မလုပ်နိုင်ခဲ့ပါ',

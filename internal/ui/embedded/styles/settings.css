@@ -913,6 +913,10 @@ body.pi-session-page .terminal-new {
     /* Not over the message box. */
     --below: calc(var(--pi-chat-composer-height, 0px) + var(--pi-terminal-height, 0px) + 16px);
 }
+/* One at a time: the next when this one is closed. */
+.terminal-new ~ .terminal-new {
+    display: none;
+}
 .website-notices {
     padding: 20px 32px 0;
 }

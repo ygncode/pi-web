@@ -6,10 +6,13 @@
   import { describeAutoUpdate, markAutoUpdateRead } from './auto-update.js';
 
   // `update` is what the pi-web `machineId` says about its last automatic update.
-  let { update = null, machineId = '' } = $props();
+  // `name` is that computer, for a page that is not its own.
+  let { update = null, machineId = '', name = '' } = $props();
 
   let closedAt = $state('');
-  const about = $derived(update && update.at !== closedAt ? describeAutoUpdate(update) : null);
+  const about = $derived(
+    update && update.at !== closedAt ? describeAutoUpdate(update, name) : null,
+  );
 
   function close() {
     closedAt = update.at;
@@ -25,9 +28,9 @@
     data-auto-update-notice={update.result}
   >
     <h2 id="auto-update-notice-title">{about.title}</h2>
-    {#each about.lines as line (line)}<p>{line}</p>{/each}
+    {#each about.lines as line, i (i)}<p>{line}</p>{/each}
     <div class="auto-update-actions">
-      {#if !about.failed}
+      {#if !about.failed && (update.version || update.to)}
         <a href={releaseUrl(update.version || update.to)} target="_blank" rel="noreferrer"
           >{t('autoUpdate.whatIsNew')}</a
         >

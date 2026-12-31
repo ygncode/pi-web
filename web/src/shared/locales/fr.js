@@ -1302,6 +1302,9 @@ export default {
   'workspace.machineAdded': '{name} a été ajoutée',
   'workspace.machineRemoved': '{name} a été supprimée',
   'workspace.updateAsked': 'Une mise à jour de {name} a été demandée',
+  'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
+  'workspace.autoUpdateOff':
+    'La désactivation des mises à jour automatiques de {name} a été demandée',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 
@@ -1711,6 +1714,9 @@ export default {
     'Non disponible sur cet ordinateur. Exécutez /pi-web update dans pi pour savoir pourquoi.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web s’est mis à jour vers la version {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web sur {name} s’est mis à jour vers la version {version}',
+  'autoUpdate.failedOn': 'pi-web sur {name} n’a pas pu se mettre à jour vers la version {version}',
   'autoUpdate.doneWhen': 'Installé le {when}, pendant que rien ne s’exécutait.',
   'autoUpdate.whatIsNew': 'Nouveautés',
   'autoUpdate.failed': 'pi-web n’a pas pu se mettre à jour vers la version {version}',

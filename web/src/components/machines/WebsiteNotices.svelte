@@ -4,9 +4,11 @@
   // cover the buttons there, also those it speaks of.
   import LiveTimeNotice from './LiveTimeNotice.svelte';
   import MachineNamesNotice from './MachineNamesNotice.svelte';
+  import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
   import TerminalNotice from './TerminalNotice.svelte';
 </script>
 
 <TerminalNotice />
 <MachineNamesNotice />
 <LiveTimeNotice />
+<ServiceAutoUpdateNotice />

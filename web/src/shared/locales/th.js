@@ -1246,6 +1246,8 @@ export default {
   'workspace.machineAdded': 'เพิ่ม {name} แล้ว',
   'workspace.machineRemoved': 'นำ {name} ออกแล้ว',
   'workspace.updateAsked': 'มีการขออัปเดต {name}',
+  'workspace.autoUpdateOn': 'มีการขอเปิดการอัปเดตอัตโนมัติของ {name}',
+  'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
@@ -1634,6 +1636,9 @@ export default {
     'ใช้ไม่ได้บนคอมพิวเตอร์เครื่องนี้ เรียกใช้ /pi-web update ใน pi เพื่อดูสาเหตุ',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web อัปเดตตัวเองเป็น {version} แล้ว',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web บน {name} อัปเดตตัวเองเป็น {version} แล้ว',
+  'autoUpdate.failedOn': 'pi-web บน {name} อัปเดตตัวเองเป็น {version} ไม่ได้',
   'autoUpdate.doneWhen': 'ติดตั้งเมื่อ {when} ขณะที่ไม่มีงานใดทำงานอยู่',
   'autoUpdate.whatIsNew': 'มีอะไรใหม่',
   'autoUpdate.failed': 'pi-web อัปเดตตัวเองเป็น {version} ไม่สำเร็จ',

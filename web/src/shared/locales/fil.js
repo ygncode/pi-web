@@ -1294,6 +1294,8 @@ export default {
   'workspace.machineAdded': 'Idinagdag ang {name}',
   'workspace.machineRemoved': 'Inalis ang {name}',
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
+  'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
+  'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 
@@ -1700,6 +1702,10 @@ export default {
     'Hindi available sa computer na ito. Patakbuhin ang /pi-web update sa pi para makita kung bakit.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'Nag-update ang pi-web sa {version} nang kusa',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'Nag-update nang kusa ang pi-web sa {name} sa bersyong {version}',
+  'autoUpdate.failedOn':
+    'Hindi nakapag-update nang kusa ang pi-web sa {name} sa bersyong {version}',
   'autoUpdate.doneWhen': 'Na-install noong {when}, habang walang tumatakbo.',
   'autoUpdate.whatIsNew': 'Ano ang bago',
   'autoUpdate.failed': 'Hindi na-update ng pi-web ang sarili nito sa {version}',

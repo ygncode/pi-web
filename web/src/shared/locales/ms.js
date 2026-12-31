@@ -1277,6 +1277,8 @@ export default {
   'workspace.machineAdded': '{name} telah ditambah',
   'workspace.machineRemoved': '{name} telah dialih keluar',
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
+  'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
+  'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
@@ -1687,6 +1689,9 @@ export default {
     'Tidak tersedia pada komputer ini. Jalankan /pi-web update dalam pi untuk melihat sebabnya.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web telah mengemas kini dirinya kepada {version}',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web pada {name} telah mengemas kini dirinya kepada {version}',
+  'autoUpdate.failedOn': 'pi-web pada {name} tidak dapat mengemas kini dirinya kepada {version}',
   'autoUpdate.doneWhen': 'Dipasang pada {when}, semasa tiada apa-apa sedang berjalan.',
   'autoUpdate.whatIsNew': 'Apa yang baharu',
   'autoUpdate.failed': 'pi-web tidak dapat mengemas kini dirinya kepada {version}',

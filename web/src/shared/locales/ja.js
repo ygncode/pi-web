@@ -1281,6 +1281,8 @@ export default {
   'workspace.machineAdded': '{name} が追加されました',
   'workspace.machineRemoved': '{name} が削除されました',
   'workspace.updateAsked': '{name} の更新がリクエストされました',
+  'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
+  'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 
@@ -1691,6 +1693,9 @@ export default {
     'このコンピューターでは利用できません。理由を確認するには、pi で /pi-web update を実行してください。',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web が {version} に自動更新されました',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': '{name} の pi-web が {version} に自動更新されました',
+  'autoUpdate.failedOn': '{name} の pi-web を {version} に自動更新できませんでした',
   'autoUpdate.doneWhen': '何も実行されていない間に、{when} にインストールされました。',
   'autoUpdate.whatIsNew': '新機能',
   'autoUpdate.failed': 'pi-web を {version} に自動更新できませんでした',

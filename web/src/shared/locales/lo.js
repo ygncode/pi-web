@@ -1249,6 +1249,8 @@ export default {
   'workspace.machineAdded': 'ເພີ່ມ {name} ແລ້ວ',
   'workspace.machineRemoved': 'ລຶບ {name} ອອກແລ້ວ',
   'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
+  'workspace.autoUpdateOn': 'ມີການຮ້ອງຂໍໃຫ້ເປີດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
+  'workspace.autoUpdateOff': 'ມີການຮ້ອງຂໍໃຫ້ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 
@@ -1642,6 +1644,9 @@ export default {
     'ໃຊ້ບໍ່ໄດ້ໃນຄອມພິວເຕີນີ້. ໃຫ້ໃຊ້ຄຳສັ່ງ /pi-web update ໃນ pi ເພື່ອເບິ່ງສາເຫດ.',
   // The notice afterwards. {when} is a day and a time.
   'autoUpdate.done': 'pi-web ອັບເດດຕົວເອງເປັນ {version} ແລ້ວ',
+  // The same where a page shows several computers; {name} is the computer.
+  'autoUpdate.doneOn': 'pi-web ໃນ {name} ໄດ້ອັບເດດຕົວເອງເປັນ {version} ແລ້ວ',
+  'autoUpdate.failedOn': 'pi-web ໃນ {name} ບໍ່ສາມາດອັບເດດຕົວເອງເປັນ {version} ໄດ້',
   'autoUpdate.doneWhen': 'ຕິດຕັ້ງເມື່ອ {when} ໃນຂະນະທີ່ບໍ່ມີຫຍັງເຮັດວຽກຢູ່.',
   'autoUpdate.whatIsNew': 'ມີຫຍັງໃໝ່',
   'autoUpdate.failed': 'pi-web ບໍ່ສາມາດອັບເດດຕົວເອງເປັນ {version} ໄດ້',
