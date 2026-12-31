@@ -16,10 +16,13 @@ const cases = [
   { name: "a newer text", newer: "text", refused: 99, end: { own: "taken over and more" }, image: false },
   { name: "a newer text whose image fits after all", newer: "text", refused: 1, end: { own: "taken over and more" }, image: true },
   { name: "a newer write that sends the text", newer: "send", refused: 99, end: { sent: "taken over" }, image: false },
+  { name: "a send and a text typed after it", newer: "send, text", refused: 99, end: { sent: "taken over", own: "next" }, image: false },
 ];
 
+// Browsers can tell the end of a write after the next one has begun. WebKit sometimes does.
+for (const isToldLate of [false, true])
 for (const { name, newer, refused, end, image } of cases) {
-  test(`a repeated write leaves the text on the device beside ${name}`, async ({ page }) => {
+  test(`a repeated write leaves the text on the device beside ${name}${isToldLate ? ", told late" : ""}`, async ({ page }) => {
     await page.route(`${ORIGIN}/**`, (route) =>
       new URL(route.request().url()).pathname === "/draft-db.js"
         ? route.fulfill({ contentType: "text/javascript", body: SOURCE })
@@ -27,7 +30,7 @@ for (const { name, newer, refused, end, image } of cases) {
     );
     await page.goto(ORIGIN);
     const result = await page.evaluate(
-      async ({ newer, refused }) => {
+      async ({ newer, refused, isToldLate }) => {
         const path = "/draft-db.js";
         const db = await import(path);
         const [old, own, sent] = ["old", "own", "sent"].map((id) => ["", "session", id]);
@@ -52,6 +55,11 @@ for (const { name, newer, refused, end, image } of cases) {
             }
             steps.push({ ...texts });
           });
+          if (isToldLate) {
+            Object.defineProperty(begun, "oncomplete", {
+              set: (tell) => begun.addEventListener("complete", () => setTimeout(tell, 100)),
+            });
+          }
           return begun;
         } as typeof transaction;
         const { put, delete: remove } = IDBObjectStore.prototype;
@@ -77,18 +85,20 @@ for (const { name, newer, refused, end, image } of cases) {
           { key: old },
           { key: own, draft: draft("taken over", ["copy"]), images },
         ]);
-        const next = db.writeDrafts(
-          newer === "send"
-            ? [{ key: sent, draft: draft("taken over"), images }, { key: own }]
-            : [{ key: own, draft: draft("taken over and more", ["copy"]), images }],
-        );
-        await Promise.all([takeOver, next]);
-        const stored = await db.readDraft(newer === "send" ? sent : own);
+        const next =
+          newer === "text"
+            ? [db.writeDrafts([{ key: own, draft: draft("taken over and more", ["copy"]), images }])]
+            : [db.writeDrafts([{ key: sent, draft: draft("taken over"), images }, { key: own }])];
+        if (newer === "send, text") next.push(db.writeDrafts([{ key: own, draft: draft("next") }]));
+        await Promise.all([takeOver, ...next]);
+        const stored = await db.readDraft(newer === "text" ? own : sent);
         return { steps, copies: stored.draft.copies, images: stored.images.length };
       },
-      { newer, refused },
+      { newer, refused, isToldLate },
     );
-    expect(result.steps.filter((texts) => !Object.keys(texts).length)).toEqual([]);
+    const isKept = (texts: Record<string, string>) =>
+      Object.values(texts).some((text) => text.startsWith("taken over"));
+    expect(result.steps.filter((texts) => !isKept(texts))).toEqual([]);
     expect(result.steps.at(-1)).toEqual(end);
     expect(result.images).toBe(image ? 1 : 0);
     // A name says that the image is here too.
