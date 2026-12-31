@@ -64,7 +64,7 @@ While that connection is open, `http://127.0.0.1:31415` on your computer shows t
 
 You can use this computer from [app.piremotecontrol.com](https://app.piremotecontrol.com), without Tailscale and without an open port. pi-web opens the connection to the website itself. Without the steps below it never connects there.
 
-**You need an account on the website, and new ones cannot be created at the moment.**
+**You need an account on the website. At the moment you get one only by invitation.**
 
 > **Whoever can use your account there can use chat, shell commands, schedules and files on this computer, with your rights.** It is not a sandbox. They can also [start an update of pi-web](#update-pi-web-from-the-website) here.
 >
@@ -73,7 +73,7 @@ You can use this computer from [app.piremotecontrol.com](https://app.piremotecon
 1. On the website, open **Settings → Machines** and add a machine.
 2. Run the command it shows in a terminal on this computer.
 
-The website has no previews.
+The website can also [change files](#change-files-through-the-website), [open a terminal](#open-a-terminal-through-the-website) and [update pi-web](#update-pi-web-from-the-website) on this computer. It has no previews.
 
 These commands show which website may use this computer, and end the connection:
 
@@ -118,11 +118,11 @@ Turning off website terminals does not stop someone with access to your account 
 
 ### Update pi-web from the website
 
-**The website gets this button shortly after beta.58.** As long as you see neither a notice nor a button for updates in **Settings → Machines** there, update pi-web on the computer itself.
+**Settings → Machines** on the website shows when a connected computer can get a newer pi-web, and has a button to update it.
 
 **Whoever is signed in to your account can start an update of every connected computer,** also of one you connected earlier. There is no setting that turns this off. If you do not want it, [disconnect the computer](#disconnect-a-computer).
 
-**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page does not name them, and **Update when they are finished** does not wait for them.
+**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page warns you, but does not say which ones are running, and **Update when they are finished** does not wait for them.
 
 The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and checks that pi-web's own release process built it. If that check fails or cannot be made, nothing is installed. This does not limit somebody who has your account: they can run commands there through chat anyway.
 
@@ -143,6 +143,7 @@ Only what pi-web runs counts. A pi in a terminal of its own goes on, and the upd
 - A version that starts and stops later is not taken back.
 - If the computer goes off right after the restart and the new version does not start, nothing takes it back. [Install pi-web again](install.md) there.
 - If going back fails, pi-web stays off, and the website shows the computer only as offline.
+- Nobody has tried an update with this button on a Mac yet.
 
 **The website cannot update these:**
 
