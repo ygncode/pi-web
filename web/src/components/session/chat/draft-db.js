@@ -17,6 +17,7 @@ let db = null;
 let opening = null;
 // Writes under way, the newest per key, with the images of those before it.
 const unfinished = new Map();
+let writeCount = 0;
 // A page that goes away rescues up to three times.
 const base64Of = new WeakMap();
 
@@ -259,32 +260,39 @@ export function readDraft(key) {
   }).catch(() => undefined);
 }
 
-// For a write that is repeated after a newer one of the same draft was made. The newer one
-// must not be undone, but it may still fail, and the text may be under no other key: this
-// write can delete the one it came from. So the newer text is put here too. Only when it
-// is this write's turn is it known whether the newer one is done.
-function keepNewer(id, change, withImages, drafts, images) {
-  drafts.getKey(change.key).onsuccess = () => {
-    const newer = unfinished.get(id);
-    if (!newer) return;
-    // One that deletes the draft may move its text to another key, and is still to come.
-    const kept = newer.draft ? newer : change;
-    drafts.put(withoutCopies(kept.draft), change.key);
-    if (withImages && kept.images?.length) images.put(kept.images, change.key);
-  };
+// For a write that is repeated: newer ones may have been made meanwhile. They must not be
+// undone, but they may still fail, and this write can delete the key their text came from.
+// So the texts of all writes under way are put here too, each under its own key. Whether one
+// is there already is read from the database: browsers can tell its end later than this.
+function keepNewer(newerDrafts, withImages, drafts, images) {
+  for (const { key, draft, images: newerImages } of newerDrafts) {
+    drafts.get(key).onsuccess = ({ target: { result: stored } }) => {
+      if (stored?.writeId === draft.writeId) return;
+      drafts.put({ ...withoutCopies(draft), writeId: 0 }, key);
+      if (withImages && newerImages?.length) images.put(newerImages, key);
+    };
+  }
 }
 
 /**
- * Applies all `changes` or none. `{ key, draft, images }` saves, without `images`
+ * Applies all changes in `wanted` or none. `{ key, draft, images }` saves, without `images`
  * it leaves the stored ones alone, and `{ key }` deletes. Starts at once when the
  * database is open: a page that is going away gets no second chance. Resolves to whether
  * everything is stored.
  */
-export async function writeDrafts(changes) {
+export async function writeDrafts(wanted) {
+  const writeId = (writeCount += 1);
+  const changes = wanted.map((change) =>
+    change.draft ? { ...change, draft: { ...change.draft, writeId } } : change,
+  );
   const underWay = changes.map((change) => {
     const id = JSON.stringify(change.key);
     const newest = change.draft
-      ? { draft: change.draft, images: change.images ?? unfinished.get(id)?.images }
+      ? {
+          key: change.key,
+          draft: change.draft,
+          images: change.images ?? unfinished.get(id)?.images,
+        }
       : {};
     unfinished.set(id, newest);
     return { id, newest };
@@ -298,7 +306,6 @@ export async function writeDrafts(changes) {
       const { id, newest } = underWay[index];
       if (isAgain && unfinished.get(id) !== newest) {
         isComplete = false;
-        if (change.draft) keepNewer(id, change, withImages, drafts, images);
         continue;
       }
       if (!change.draft) {
@@ -312,7 +319,15 @@ export async function writeDrafts(changes) {
       else images.delete(change.key);
     }
     done(isComplete);
-    if (isComplete) transaction.commit?.();
+    if (!isAgain) {
+      transaction.commit?.();
+      return;
+    }
+    const own = underWay.map(({ newest }) => newest);
+    const newerDrafts = [...unfinished.values()].filter(
+      (newer) => newer.draft && !own.includes(newer),
+    );
+    keepNewer(newerDrafts, withImages, drafts, images);
   };
   let isStored = false;
   try {
