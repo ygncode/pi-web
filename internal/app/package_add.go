@@ -134,7 +134,7 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 			return false, notPossible("an earlier update could not be put in order. Somebody has to look at %s, which has the files from before, and delete it", dir)
 		}
 	}
-	update, err := prepareUpdate(ctx, startedFrom, wanted, "")
+	update, err := prepareUpdate(ctx, startedFrom, wanted, server.SettledRelease{})
 	if errors.Is(err, errOtherProgram) {
 		return false, notPossible("%v", err)
 	}

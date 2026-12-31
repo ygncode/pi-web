@@ -285,7 +285,7 @@ func TestAnUpdateToOneReleaseTakesNoOther(t *testing.T) {
 	box := newUpdateBox(t, "npm:@ygncode/pi-remote@beta") // npm has 1.2.3
 	before := box.state(t)
 	for _, only := range []string{"1.2.4", "1.2.2", "v1.2"} {
-		if update, err := prepareUpdate(t.Context(), box.program, "", only); update != nil || !errors.Is(err, server.ErrOtherRelease) {
+		if update, err := prepareUpdate(t.Context(), box.program, "", server.SettledRelease{Version: only}); update != nil || !errors.Is(err, server.ErrOtherRelease) {
 			t.Errorf("%s: %v", only, err)
 		}
 	}
@@ -293,9 +293,15 @@ func TestAnUpdateToOneReleaseTakesNoOther(t *testing.T) {
 	if calls, _ := os.ReadFile(box.log); strings.Contains(string(calls), "npm ci") {
 		t.Errorf("calls: %s", calls)
 	}
-	update, err := prepareUpdate(t.Context(), box.program, "", "1.2.3")
+	before12 := time.Date(2027, 1, 5, 3, 0, 0, 0, time.FixedZone("here", 8*3600))
+	update, err := prepareUpdate(t.Context(), box.program, "", server.SettledRelease{Version: "1.2.3", Before: before12})
 	if err != nil || update == nil || update.version != "v1.2.3" || update.name != box.name {
 		t.Fatalf("%+v, %v", update, err)
+	}
+	// What the package needs has no proof of ours, so it has to be out for a while too.
+	calls, _ := os.ReadFile(box.log)
+	if !strings.Contains(string(calls), "--package-lock-only --before=2027-01-04T19:00:00Z") {
+		t.Errorf("calls: %s", calls)
 	}
 }
 
@@ -316,7 +322,7 @@ func (b updateBox) isAsBefore(t *testing.T, before map[string]string) {
 
 func (b updateBox) prepare(t *testing.T) *preparedUpdate {
 	t.Helper()
-	update, err := prepareUpdate(t.Context(), b.program, "", "")
+	update, err := prepareUpdate(t.Context(), b.program, "", server.SettledRelease{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -184,6 +184,9 @@ func TestCheckTellsWhenAReleaseCameOutAndWhetherItWasWithdrawn(t *testing.T) {
 		c.npmURL, c.githubAPI = npm.URL+"/", npm.URL
 		info, err := c.Check(t.Context())
 		npm.Close()
+		if info.AskedAt.IsZero() || time.Since(info.AskedAt).Abs() > time.Minute {
+			t.Errorf("%s: asked at %v", name, info.AskedAt)
+		}
 		if err != nil || !info.HasUpdate || !info.ReleasedAt.Equal(tc.at) || info.Withdrawn != tc.withdrawn {
 			t.Errorf("%s: %+v, %v", name, info, err)
 		}

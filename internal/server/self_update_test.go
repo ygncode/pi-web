@@ -41,7 +41,7 @@ func newSelfUpdateBox(t *testing.T, change func(*Deps)) *selfUpdateBox {
 		d.CanInstallWatched = func() bool { return true }
 		d.WatchedUpdateProblem = func() string { box.mu.Lock(); defer box.mu.Unlock(); return box.problem }
 		d.ChatSender = runningSender{&fakeSender{}, func() []string { box.mu.Lock(); defer box.mu.Unlock(); return box.running }}
-		d.InstallWatched = func(_ context.Context, _ string, agreed func(string) error) error {
+		d.InstallWatched = func(_ context.Context, _ SettledRelease, agreed func(string) error) error {
 			box.mu.Lock()
 			box.installs++
 			hook := box.onInstall
@@ -526,7 +526,7 @@ func TestAWaitOfTheWebsiteHasALimit(t *testing.T) {
 // A pi-web that restarts for the update says afterwards what the website asked for.
 func TestSelfUpdateIsStillKnownAfterTheRestart(t *testing.T) {
 	box := newSelfUpdateBox(t, func(d *Deps) {
-		d.InstallWatched = func(ctx context.Context, _ string, agreed func(string) error) error {
+		d.InstallWatched = func(ctx context.Context, _ SettledRelease, agreed func(string) error) error {
 			if err := agreed(newRelease); err != nil {
 				return err
 			}

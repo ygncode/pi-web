@@ -26,6 +26,15 @@ var ErrUpdatePending = errors.New("the update waits for a restart")
 // to look at. Nothing was changed.
 var ErrUpdateBlocked = errors.New("an earlier update is in the way")
 
+// SettledRelease is the one release that an automatic update may install. The zero value
+// means the newest one.
+type SettledRelease struct {
+	Version string
+	// Before: what the package needs must be on npm since then too. Those packages have
+	// no proof of ours, and npm takes the newest that fit.
+	Before time.Time
+}
+
 // ErrOtherRelease: npm offers another release by now than the one that may be installed.
 // Nothing was changed.
 var ErrOtherRelease = errors.New("npm has another release now")
