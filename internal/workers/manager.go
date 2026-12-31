@@ -677,6 +677,7 @@ const (
 	CopyUsed                       // an extension has used it, so it is in no session
 	CopySettled                    // pi is idle and has nothing waiting
 	CopyLost                       // pi has ended or refused it
+	CopyUnsure                     // nobody knows whether pi has it, see rebuild in internal/rpc
 )
 
 // SteerKeeper keeps messages that a stop took back from pi. They are not in the session

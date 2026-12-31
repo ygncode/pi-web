@@ -91,7 +91,6 @@ func unixMillis() int64 { return time.Now().UnixMilli() }
 // idle here, whatever pi does.
 func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (workers.Compaction, error) {
 	w.touch()
-	finished := make(chan struct{})
 	w.mu.Lock()
 	switch {
 	case w.manualCompactionRunningLocked():
@@ -106,7 +105,7 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		return workers.Compaction{}, workers.ErrWorkerBusy
 	}
 	started := workers.Compaction{State: workers.CompactionRunning, Reason: workers.CompactionReasonManual, StartedAt: unixMillis()}
-	w.manualCompaction = finished
+	w.manualCompaction = make(chan struct{})
 	w.compactionCancelRequested = false
 	w.compaction = &started
 	w.mu.Unlock()
@@ -115,7 +114,10 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 	// while pi-web is busy and reloads the file once it is idle again.
 	w.emitRun(RunEvent{State: RunStateRunning})
 
-	outcome := w.runCompaction(ctx, customInstructions)
+	return w.finishCompaction(started, w.runCompaction(ctx, customInstructions)), nil
+}
+
+func (w *piRPCWorker) finishCompaction(started, outcome workers.Compaction) workers.Compaction {
 	outcome.Reason = workers.CompactionReasonManual
 	outcome.StartedAt = started.StartedAt
 	outcome.FinishedAt = unixMillis()
@@ -125,14 +127,14 @@ func (w *piRPCWorker) Compact(ctx context.Context, customInstructions string) (w
 		// The stop button ended it, by abort or by stopping the process.
 		outcome = workers.Compaction{State: workers.CompactionCancelled, Reason: outcome.Reason, StartedAt: outcome.StartedAt, FinishedAt: outcome.FinishedAt}
 	}
+	close(w.manualCompaction)
 	w.manualCompaction = nil
 	w.setCompactionLocked(outcome)
 	w.mu.Unlock()
-	close(finished)
 	w.touch()
 	w.emitCompaction(outcome)
 	w.emitRun(RunEvent{State: RunStateIdle})
-	return outcome, nil
+	return outcome
 }
 
 func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions string) workers.Compaction {
@@ -150,6 +152,10 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 	// lock Abort takes to record the stop, so a stop is either seen here or
 	// its abort reaches pi after the compact command.
 	res, err := w.sendCompactUnlessCancelled(ctx, customInstructions)
+	return w.compactionOutcome(ctx, res, err)
+}
+
+func (w *piRPCWorker) compactionOutcome(ctx context.Context, res response, err error) workers.Compaction {
 	switch {
 	case errors.Is(err, errCompactionCancelledBeforeStart):
 		return workers.Compaction{State: workers.CompactionCancelled}

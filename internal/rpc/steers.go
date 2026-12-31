@@ -16,6 +16,9 @@ import (
 // messages before it. Usually it is some ms.
 var lateSteersWait = time.Second
 
+// stopSuffix marks the clear_queue of the user's Stop, for a rebuild from recorded lines.
+const stopSuffix = "-stop"
+
 // sentPrompt is a message pi has been given and not answered yet. pi first runs its
 // input hooks, so until the answer the message is not in its queue, and a clear_queue
 // can overtake it.
@@ -189,7 +192,7 @@ func (w *piRPCWorker) TakeSteers() (collect func(workers.SteerKeeper)) {
 	}
 	release := w.holdPromptsLocked()
 	w.mu.Unlock()
-	first := w.clearQueue()
+	first := w.clearQueue(stopSuffix)
 	return func(keeper workers.SteerKeeper) {
 		defer release()
 		steers, _ := first()
@@ -201,7 +204,7 @@ func (w *piRPCWorker) TakeSteers() (collect func(workers.SteerKeeper)) {
 			})
 		}
 		if has("queued") {
-			more, _ := w.clearQueue()()
+			more, _ := w.clearQueue("")()
 			steers = append(steers, more...)
 		}
 		if has("started") {
@@ -260,7 +263,7 @@ func (w *piRPCWorker) stopWhenAnswered(sent *sentPrompt, keeper workers.SteerKee
 	var newer []takenSteer
 	switch {
 	case res.Success && disposition == "queued":
-		newer, _ = w.clearQueue()()
+		newer, _ = w.clearQueue("")()
 		forget()
 		w.mu.Lock()
 		isBack := sent.isBack
@@ -272,11 +275,11 @@ func (w *piRPCWorker) stopWhenAnswered(sent *sentPrompt, keeper workers.SteerKee
 	case res.Success && disposition == "started":
 		forget()
 		if isStillRunning {
-			newer, _ = w.clearQueue()()
+			newer, _ = w.clearQueue("")()
 			w.abortLate()
 			// Those pi was preparing meanwhile may have come into that run.
 			waitForAnswers(newest)
-			more, _ := w.clearQueue()()
+			more, _ := w.clearQueue("")()
 			newer = append(newer, more...)
 		}
 		settle(true)
@@ -288,7 +291,7 @@ func (w *piRPCWorker) stopWhenAnswered(sent *sentPrompt, keeper workers.SteerKee
 	}
 	for i, steer := range newer {
 		// Sending what nobody knows could run a stopped message after all.
-		if !steer.isOurs {
+		if !steer.isOurs || (w.isRebuilt && steer.request.CopyID == 0) {
 			keeper.Keep([]chat.Request{steer.request})
 			continue
 		}
@@ -319,8 +322,8 @@ func (w *piRPCWorker) abortLate() {
 
 // clearQueue leaves out what the user has back already. isCleared is false for a pi
 // before 0.84.4, which keeps its messages, and one that died.
-func (w *piRPCWorker) clearQueue() (wait func() (steers []takenSteer, isCleared bool)) {
-	id := w.nextID()
+func (w *piRPCWorker) clearQueue(idSuffix string) (wait func() (steers []takenSteer, isCleared bool)) {
+	id := w.nextID() + idSuffix
 	answer, err := w.begin(id, BuildClearQueueCommand(id))
 	if err != nil {
 		return func() ([]takenSteer, bool) { return nil, false }

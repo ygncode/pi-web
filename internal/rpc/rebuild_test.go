@@ -1,0 +1,348 @@
+package rpc
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"maps"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"pi-web/internal/chat"
+	"pi-web/internal/workers"
+)
+
+const rebuildSession = "/sessions/made-up.jsonl"
+
+type keptMessages struct {
+	mu           sync.Mutex
+	kept, unsure []string
+}
+
+func (k *keptMessages) Keep(requests []chat.Request) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	for _, request := range requests {
+		k.kept = append(k.kept, request.Message)
+	}
+}
+
+func (k *keptMessages) KeepUnsure(request chat.Request) func(bool) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.unsure = append(k.unsure, request.Message)
+	return func(bool) {}
+}
+
+// lines numbers what pi-web ("> ") and pi ("< ") wrote.
+func lines(texts ...string) []recordedLine {
+	recorded := make([]recordedLine, len(texts))
+	for i, text := range texts {
+		recorded[i] = recordedLine{Number: uint64(i + 7), ToPi: text[0] == '>', Line: text[2:]}
+	}
+	return recorded
+}
+
+func newRebuildWorker(outcomes map[int64][]workers.CopyOutcome) *piRPCWorker {
+	return &piRPCWorker{
+		sessionPath:   rebuildSession,
+		stdin:         fakePiStdin{Writer: io.Discard},
+		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
+		pending:       make(map[string]chan response),
+		streamPreview: &streamPreviewAccumulator{},
+		streamSink:    func(StreamPreview) {},
+		copySink: func(outcome workers.CopyOutcome, ids []int64) {
+			for _, id := range ids {
+				outcomes[id] = append(outcomes[id], outcome)
+			}
+		},
+	}
+}
+
+const (
+	sentFirst  = `> {"id":"req-AAAA-3-copy-1","type":"prompt","message":"first"}`
+	started    = `< {"type":"response","id":"req-AAAA-3-copy-1","command":"prompt","success":true,"data":{"disposition":"started"}}`
+	runBegins  = `< {"type":"agent_start"}`
+	someText   = `< {"type":"message_update","assistantMessageEvent":{"type":"text_delta","delta":"so far"}}`
+	firstDone  = `< {"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"first"}]}}`
+	sentSecond = `> {"id":"req-AAAA-4-copy-2","type":"prompt","message":"second","streamingBehavior":"steer"}`
+)
+
+func TestRebuildGoesOnWhereTheLinesEnd(t *testing.T) {
+	outcomes := map[int64][]workers.CopyOutcome{}
+	w := newRebuildWorker(outcomes)
+	got := w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone, someText, sentSecond), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+	if got.isDoubtful || w.Status().State != workers.WorkerStateRunning || w.streamPreview.content != "so far" {
+		t.Fatalf("doubtful %v, status %+v, text %q", got.isDoubtful, w.Status(), w.streamPreview.content)
+	}
+	if len(w.unanswered) != 1 || w.unanswered[0].request.CopyID != 2 {
+		t.Fatalf("unanswered = %+v", w.unanswered)
+	}
+	if want := map[int64][]workers.CopyOutcome{1: {workers.CopyWritten}}; !reflect.DeepEqual(outcomes, want) {
+		t.Fatalf("copies = %v, want %v", outcomes, want)
+	}
+}
+
+func TestRebuildGuessesNothing(t *testing.T) {
+	gap := lines(sentFirst, started, runBegins, someText)
+	gap[3].Number++
+	for _, tc := range []struct {
+		name   string
+		lines  []recordedLine
+		copies map[int64]string
+	}{
+		{"a line is missing", gap, map[int64]string{1: "first"}},
+		{"a command it does not know", lines(sentFirst, `> {"id":"req-AAAA-9","type":"dance"}`), map[int64]string{1: "first"}},
+		{"a broken line", lines(sentFirst, `< {"type":`), map[int64]string{1: "first"}},
+		{"lines of another session", lines(`> {"id":"req-AAAA-1","type":"switch_session","sessionPath":"/other.jsonl"}`), map[int64]string{1: "first"}},
+		// The session was deleted and one of the same name counts from 1 again.
+		{"the number now belongs to another message", lines(sentFirst, started, runBegins, someText), map[int64]string{1: "of the new session"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			outcomes := map[int64][]workers.CopyOutcome{}
+			w := newRebuildWorker(outcomes)
+			got := w.rebuildFrom(tc.lines, tc.copies, &keptMessages{})
+			if !got.isDoubtful || w.Status().State != workers.WorkerStateRunning || w.streamPreview.content != "" || len(w.unanswered) != 0 {
+				t.Fatalf("doubtful %v, status %+v, text %q, unanswered %v", got.isDoubtful, w.Status(), w.streamPreview.content, w.unanswered)
+			}
+			if want := map[int64][]workers.CopyOutcome{1: {workers.CopyUnsure}}; !reflect.DeepEqual(outcomes, want) {
+				t.Fatalf("copies = %v, want %v", outcomes, want)
+			}
+		})
+	}
+}
+
+func TestRebuildTakesOnlyIDsOfThisPi(t *testing.T) {
+	outcomes := map[int64][]workers.CopyOutcome{}
+	w := newRebuildWorker(outcomes)
+	// The same number, sent to another pi.
+	foreign := `< {"type":"response","id":"req-BBBB-3-copy-1","command":"prompt","success":true,"data":{"disposition":"handled"}}`
+	w.rebuildFrom(lines(sentFirst, foreign), map[int64]string{1: "first"}, &keptMessages{})
+	if len(w.unanswered) != 1 || len(outcomes) != 0 {
+		t.Fatalf("unanswered = %v, copies = %v", w.unanswered, outcomes)
+	}
+}
+
+func TestAMessageWithoutACopyIsNotSentAgain(t *testing.T) {
+	w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+	var mu sync.Mutex
+	var sentAgain []string
+	w.stdin = fakePiStdin{Writer: callbackWriter(func(b []byte) (int, error) {
+		var cmd struct{ ID, Type, Message string }
+		_ = json.Unmarshal(b, &cmd)
+		data := `null`
+		if cmd.Type == "clear_queue" {
+			data = `{"steering":["no number"]}`
+		}
+		if cmd.Type == "prompt" {
+			mu.Lock()
+			sentAgain = append(sentAgain, cmd.Message)
+			mu.Unlock()
+		}
+		go w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"` + cmd.Type + `","success":true,"data":` + data + `}`)
+		return len(b), nil
+	})}
+	keeper := &keptMessages{}
+	w.rebuildFrom(lines(
+		sentFirst, started, runBegins, sentSecond,
+		`> {"id":"req-AAAA-5-stop","type":"clear_queue"}`,
+		`> {"id":"req-AAAA-6","type":"abort"}`,
+		`> {"id":"req-AAAA-7","type":"prompt","message":"no number","streamingBehavior":"steer"}`,
+	), map[int64]string{2: "second"}, keeper)
+	// The stopped one has been queued after all, so it is taken out with the newer one.
+	w.handleRPCLine(`{"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":true,"data":{"disposition":"queued"}}`)
+	eventually(t, func() bool {
+		keeper.mu.Lock()
+		defer keeper.mu.Unlock()
+		return reflect.DeepEqual(keeper.kept, []string{"no number"}) && reflect.DeepEqual(keeper.unsure, []string{"second"})
+	})
+	mu.Lock()
+	defer mu.Unlock()
+	if len(sentAgain) != 0 {
+		t.Fatalf("sent again: %v", sentAgain)
+	}
+}
+
+func TestAStopCutInTheMiddleLosesNoMessage(t *testing.T) {
+	queued := `< {"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":true,"data":{"disposition":"queued"}}`
+	stop := []string{
+		sentFirst, started, runBegins, firstDone, someText, sentSecond,
+		`< {"type":"queue_update","steering":["second"]}`, queued,
+		`> {"id":"req-AAAA-5-stop","type":"clear_queue"}`,
+		`< {"type":"queue_update","steering":[]}`,
+		`< {"type":"response","id":"req-AAAA-5-stop","command":"clear_queue","success":true,"data":{"steering":["second"]}}`,
+		`> {"id":"req-AAAA-6","type":"abort"}`,
+		`< {"type":"agent_settled"}`,
+	}
+	for cut := 11; cut <= len(stop); cut++ {
+		outcomes := map[int64][]workers.CopyOutcome{}
+		w := newRebuildWorker(outcomes)
+		w.rebuildFrom(lines(stop[:cut]...), map[int64]string{2: "second"}, &keptMessages{})
+		if want := map[int64][]workers.CopyOutcome{2: {workers.CopyLost}}; !maps.EqualFunc(outcomes, want, func(a, b []workers.CopyOutcome) bool { return reflect.DeepEqual(a, b) }) {
+			t.Fatalf("cut after %d lines: copies = %v, want %v", cut, outcomes, want)
+		}
+	}
+}
+
+func eventually(t *testing.T, isTrue func() bool) {
+	t.Helper()
+	for range 1000 {
+		if isTrue() {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("timed out")
+}
+
+func TestAMessageThatWasJustBeingWrittenComesBackOnce(t *testing.T) {
+	outcomes := map[int64][]workers.CopyOutcome{}
+	w := newRebuildWorker(outcomes)
+	w.rebuildFrom(lines(sentFirst, started, runBegins, firstDone, someText), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+	if want := map[int64][]workers.CopyOutcome{1: {workers.CopyWritten}, 2: {workers.CopyLost}}; !reflect.DeepEqual(outcomes, want) {
+		t.Fatalf("copies = %v, want %v", outcomes, want)
+	}
+	if len(w.unanswered) != 0 {
+		t.Fatalf("shown as sent too: %+v", w.unanswered[0].request)
+	}
+}
+
+// The recordings are of made-up sessions with pi 1.11.
+func TestRebuildAtEveryLineOfARecording(t *testing.T) {
+	withAbortAckTimeout(t, 50*time.Millisecond)
+	files, err := filepath.Glob("testdata/rebuild/*.txt")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no recordings: %v", err)
+	}
+	for _, name := range files {
+		t.Run(strings.TrimSuffix(filepath.Base(name), ".txt"), func(t *testing.T) {
+			content, err := os.ReadFile(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			recorded := lines(strings.Split(strings.TrimSpace(string(content)), "\n")...)
+			for cut := range len(recorded) + 1 {
+				checkCut(t, recorded, cut)
+			}
+		})
+	}
+}
+
+// checkCut rebuilds after `cut` lines and lets pi go on with the rest.
+func checkCut(t *testing.T, recorded []recordedLine, cut int) {
+	t.Helper()
+	copies := map[int64]string{}
+	for _, line := range recorded[:min(cut+1, len(recorded))] {
+		var cmd struct{ ID, Message string }
+		_ = json.Unmarshal([]byte(line.Line), &cmd)
+		if match := copyIDPattern.FindStringSubmatch(cmd.ID); line.ToPi && match != nil {
+			id, _ := strconv.ParseInt(match[1], 10, 64)
+			copies[id] = cmd.Message
+		}
+	}
+	var mu sync.Mutex
+	outcomes := map[int64][]workers.CopyOutcome{}
+	w := newRebuildWorker(nil)
+	w.copySink = func(outcome workers.CopyOutcome, ids []int64) {
+		mu.Lock()
+		defer mu.Unlock()
+		for _, id := range ids {
+			outcomes[id] = append(outcomes[id], outcome)
+		}
+	}
+	w.stdin = fakePiStdin{Writer: callbackWriter(func(b []byte) (int, error) {
+		var cmd struct{ ID, Type string }
+		_ = json.Unmarshal(b, &cmd)
+		if cmd.Type == "prompt" {
+			t.Errorf("cut %d: sent again: %s", cut, b)
+		}
+		go w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"` + cmd.Type + `","success":true}`)
+		return len(b), nil
+	})}
+	keeper := &keptMessages{}
+	open := w.rebuildFrom(recorded[:cut], copies, keeper)
+	if open.isDoubtful {
+		t.Fatalf("cut %d: doubtful", cut)
+	}
+	if open.bash != nil {
+		go open.bash(context.Background())
+	}
+	if open.compaction != nil {
+		go open.compaction(context.Background())
+	}
+	for _, line := range recorded[cut:] {
+		if !line.ToPi {
+			w.handleRPCLine(line.Line)
+		}
+	}
+	isSettled := func() bool {
+		keeper.mu.Lock()
+		defer keeper.mu.Unlock()
+		mu.Lock()
+		defer mu.Unlock()
+		// An abort alone leaves what is queued in pi, for the next message.
+		waiting := w.Status().Steering
+		for id, message := range copies {
+			if len(outcomes[id]) == 0 && !slices.Contains(waiting, message) && !slices.Contains(keeper.kept, message) && !slices.Contains(keeper.unsure, message) {
+				return false
+			}
+		}
+		return w.Status().State == workers.WorkerStateIdle && len(w.Status().Bash) == 0
+	}
+	for range 1000 {
+		if isSettled() {
+			break
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	if !isSettled() {
+		t.Fatalf("cut %d: status %+v, copies %v, outcomes %v, kept %v, unsure %v", cut, w.Status(), copies, outcomes, keeper.kept, keeper.unsure)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	for id, got := range outcomes {
+		if slices.Contains(got, workers.CopyLost) && (len(got) > 1 || slices.Contains(keeper.kept, copies[id])) {
+			t.Fatalf("cut %d: message %q comes back and is settled too: %v", cut, copies[id], got)
+		}
+	}
+}
+
+func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
+	for _, tc := range []struct {
+		name, state string
+		want        workers.State
+	}{
+		{"it has finished", `{"isStreaming":false,"isCompacting":false}`, workers.WorkerStateIdle},
+		{"it responds", `{"isStreaming":true,"isCompacting":false}`, workers.WorkerStateRunning},
+		{"it does not say", `{}`, workers.WorkerStateRunning},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+			answered := make(chan struct{})
+			w.stdin = fakePiStdin{Writer: callbackWriter(func(b []byte) (int, error) {
+				var cmd struct{ ID string }
+				_ = json.Unmarshal(b, &cmd)
+				go func() {
+					w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"get_state","success":true,"data":` + tc.state + `}`)
+					close(answered)
+				}()
+				return len(b), nil
+			})}
+			w.rebuildFrom(lines(`> {"id":"req-AAAA-9","type":"dance"}`), nil, &keptMessages{})
+			<-answered
+			if tc.want == workers.WorkerStateRunning {
+				time.Sleep(50 * time.Millisecond)
+			}
+			eventually(t, func() bool { return w.Status().State == tc.want })
+			w.handleRPCLine(`{"type":"agent_settled"}`)
+			eventually(t, func() bool { return w.Status().State == workers.WorkerStateIdle })
+		})
+	}
+}
