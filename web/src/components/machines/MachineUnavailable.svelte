@@ -1,13 +1,16 @@
 <script>
   // In place of the content of a machine that cannot be used. `code` is the proxy's
   // error code: machine_unknown, machine_offline or machine_unauthorized.
+  // `compact` is the notice above the message box of a chat that stays readable.
   import { claimTitle } from '../../shared/document-title.js';
+  import { CircleAlert, icon } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
-  import { machineStartUrl, viewedMachineName } from './machine-entries.js';
+  import { machineEntries, machineStartUrl, viewedMachineName } from './machine-entries.js';
 
-  let { code, onRetry } = $props();
+  let { code, onRetry, compact = false } = $props();
 
   let retrying = $state(false);
 
@@ -28,38 +31,67 @@
   };
   const message = $derived(messages[code] || messages.machine_offline);
   const title = $derived(t(`machines.${message.key}Title`, { name: viewedMachineName() }));
-  const buttonClass = (action) => (action === message.primary ? 'btn-primary' : 'btn-secondary');
+  const text = $derived(
+    isServiceMode() && message.key !== 'unauthorized'
+      ? t(`service.${message.key}Message`)
+      : t(`machines.${message.key}Message`),
+  );
+  // The website has no machine of its own to go back to.
+  const wayOut = $derived(
+    isServiceMode()
+      ? machineEntries().find(({ id, status, current }) => id && !current && status === 'ready')
+      : { id: '' },
+  );
+  const primary = $derived(message.primary === 'back' && !wayOut ? 'settings' : message.primary);
+  const buttonClass = (action) => (action === primary ? 'btn-primary' : 'btn-secondary');
 
   $effect(() => {
+    if (compact) return;
     const pageTitle = claimTitle(`${title} — Pi Web`, { covers: true });
     return pageTitle.release;
   });
 </script>
 
-<main class="not-found" data-machine-unavailable={code}>
-  <div class="not-found-inner">
-    <h1 class="not-found-heading">{title}</h1>
-    <p class="not-found-message">{t(`machines.${message.key}Message`)}</p>
-    <div class="machine-unavailable-actions">
-      <button
-        type="button"
-        class={buttonClass('retry')}
-        data-machine-retry
-        aria-busy={retrying}
-        onclick={retry}>{t(retrying ? 'machines.checking' : 'machines.retry')}</button
-      >
-      <a
-        class={buttonClass('settings')}
-        href={pageUrl('/settings?section=machines', '')}
-        data-machine-settings>{t('machines.openSettings')}</a
-      >
-      <a
-        class={buttonClass('back')}
-        href={pageUrl('/?newest', '')}
-        data-machine-back
-        onclick={(event) => handleNavClick(event, machineStartUrl(''))}
-        >{t('machines.backToThis')}</a
-      >
+{#snippet retryButton(className)}
+  <button type="button" class={className} data-machine-retry aria-busy={retrying} onclick={retry}
+    >{t(retrying ? 'machines.checking' : 'machines.retry')}</button
+  >
+{/snippet}
+
+{#if compact}
+  <div class="pi-chat-draft-notice pi-chat-offline" role="status" data-machine-unavailable={code}>
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+    <span class="pi-chat-draft-notice-icon">{@html icon(CircleAlert, { size: 16 })}</span>
+    <div>
+      <p><strong>{title}</strong></p>
+      <p>{text}</p>
     </div>
+    {@render retryButton('btn-secondary')}
   </div>
-</main>
+{:else}
+  <main class="not-found" data-machine-unavailable={code}>
+    <div class="not-found-inner">
+      <h1 class="not-found-heading">{title}</h1>
+      <p class="not-found-message">{text}</p>
+      <div class="machine-unavailable-actions">
+        {@render retryButton(buttonClass('retry'))}
+        <a
+          class={buttonClass('settings')}
+          href={pageUrl('/settings?section=machines', '')}
+          data-machine-settings>{t('machines.openSettings')}</a
+        >
+        {#if wayOut}
+          <a
+            class={buttonClass('back')}
+            href={pageUrl('/?newest', wayOut.id)}
+            data-machine-back
+            onclick={(event) => handleNavClick(event, machineStartUrl(wayOut.id))}
+            >{wayOut.id
+              ? t('machines.openOther', { name: wayOut.name })
+              : t('machines.backToThis')}</a
+          >
+        {/if}
+      </div>
+    </div>
+  </main>
+{/if}

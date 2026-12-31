@@ -39,6 +39,7 @@ import { wasDelivered } from './message-delivery.js';
 import { isSameMessage, setupSteerQueue } from './steer-queue.js';
 import { QueueStore } from './queue-store.svelte.js';
 import { createChatSelectorLoaders } from './selector-loaders.js';
+import { viewedMachineName } from '../../machines/machine-entries.js';
 import { sessionRuntime } from '../../../session/session-runtime.js';
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
@@ -304,6 +305,8 @@ export function runChatComposer({
       updateSendEnabled,
       isRunning: () => toolbar.isRunning,
       isExternalRun: () => toolbar.externalRun,
+      isOffline: () => toolbar.isOffline,
+      machineName: () => viewedMachineName(machineId),
       isCompacting: () => !!compaction?.isCompacting,
       isCommandRunning: () => toolbar.isCommandRunning,
       isMessageDraft: () => toolbar.isMessageDraft,

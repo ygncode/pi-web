@@ -166,6 +166,11 @@
     else if (sidebarReady) uncoverStartLogo();
   });
 
+  // A chat that has loaded stays readable while its machine is away.
+  const staysReadable = $derived(
+    unavailable === 'machine_offline' && outline?.machineId === machineId,
+  );
+
   function onSessionReady({ cwd: sessionCwd, ...loaded }) {
     if (sessionCwd) machineSessions(loaded.machineId).cwd = sessionCwd;
     outline = loaded;
@@ -273,7 +278,8 @@
   // typed after a short outage would go elsewhere.
   let beforeOutage = null;
   $effect.pre(() => {
-    if (unavailable) beforeOutage ??= { machineId, element: document.activeElement };
+    if (unavailable && !staysReadable)
+      beforeOutage ??= { machineId, element: document.activeElement };
   });
   $effect(() => {
     if (unavailable || !beforeOutage) return;
@@ -288,7 +294,7 @@
 <svelte:document onvisibilitychange={rememberIfVisible} />
 
 <div id="sidebar-overlay"></div>
-<div id="app" class:machine-unavailable={!!unavailable}>
+<div id="app" class:machine-unavailable={unavailable && !staysReadable}>
   {#if sidebarReady}
     <SessionTree
       {cwd}
@@ -307,6 +313,8 @@
         machineId={shown.machineId}
         sessionId={shown.sessionId}
         runningSessionIds={machineSessions(shown.machineId).running}
+        offline={staysReadable}
+        {onRetry}
         {onSessionReady}
         {onSessionLeave}
         {onSessionFailed}
@@ -317,7 +325,7 @@
       <SessionOnboarding />
     {/key}
   {/if}
-  {#if unavailable}
+  {#if unavailable && !staysReadable}
     <MachineUnavailable code={unavailable} {onRetry} />
   {/if}
 </div>
