@@ -101,6 +101,27 @@ describe('line events', () => {
     source.close();
   });
 
+  it('says once that the account changed, also after the connection was gone', () => {
+    const { dom, LineEventSource } = setup();
+    const changed = vi.fn();
+    dom.window.addEventListener('pi:account-changed', changed);
+    const a = new LineEventSource('/m/abc/events?id=s1');
+    const b = new LineEventSource('/m/def/events?id=__all__');
+    for (const socket of FakeSocket.all) socket.open();
+    vi.advanceTimersByTime(1000);
+    expect(changed).not.toHaveBeenCalled(); // The page has just loaded.
+    for (const socket of FakeSocket.all) socket.receive({ t: 'account' });
+    vi.advanceTimersByTime(1000);
+    expect(changed).toHaveBeenCalledTimes(1);
+    FakeSocket.all[0].onclose({ code: 1006 });
+    vi.advanceTimersByTime(2000);
+    FakeSocket.all[2].open();
+    vi.advanceTimersByTime(1000);
+    expect(changed).toHaveBeenCalledTimes(2);
+    a.close();
+    b.close();
+  });
+
   it('puts live text together and hands on whole previews', () => {
     const { LineEventSource } = setup();
     const source = new LineEventSource('/m/abc/events?id=s1');

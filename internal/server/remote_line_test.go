@@ -15,7 +15,7 @@ func TestTheWebsiteCannotSwitchTheTerminal(t *testing.T) {
 	save := func(body string, fromWebsite bool) int {
 		r := httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body))
 		if fromWebsite {
-			r = r.WithContext(auth.WithRemoteLine(r.Context()))
+			r = r.WithContext(auth.WithRemoteLine(r.Context(), "website:test"))
 		}
 		w := httptest.NewRecorder()
 		s.handleSaveSettings(w, r)
@@ -41,7 +41,7 @@ func TestTheWebsiteReachesOnlyTerminalsStartedThroughIt(t *testing.T) {
 	own := startShell(t, srv)
 	call := func(owner, method, path, body string) (int, string) {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))
-		ctx := auth.WithRemoteLine(r.Context())
+		ctx := auth.WithRemoteLine(r.Context(), "website:test")
 		if owner != "" {
 			ctx = auth.WithWebsiteTerminal(ctx, owner)
 		}

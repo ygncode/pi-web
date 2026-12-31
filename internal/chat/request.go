@@ -27,6 +27,9 @@ type Request struct {
 	// CopyID is the copy on disk while the message is on its way to pi, 0 without one
 	// (chatqueue.SentTableDDL).
 	CopyID int64
+	// Source is where it came from, "" when that is not known: see messageSource in
+	// internal/server. Never from the message itself.
+	Source string
 }
 
 func ParseRequest(r *http.Request, maxImageBytes, maxRequestBytes int64) (Request, error) {

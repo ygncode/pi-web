@@ -43,6 +43,9 @@ type piRPCWorker struct {
 	promptsFree          chan struct{}
 	stops                int
 	settledRuns          int
+	runSource            string // see RunSource
+	runSince             time.Time
+	runMessages          int     // given to pi in this run and not begun
 	copies               []int64 // of messages pi was given, see reportCopies
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
@@ -78,6 +81,8 @@ type piRPCWorker struct {
 	// republish the same line often (on every tool call or timer tick), so a
 	// cleared line stays hidden until its text actually changes.
 	dismissedStatusText map[string]string
+	// backgroundJobs are the process IDs that an extension named, see jobs.go.
+	backgroundJobs []int
 	// compaction is the compaction in progress or how the last one ended.
 	compaction *workers.Compaction
 	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
@@ -299,6 +304,7 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 			return workers.ErrStartStopped
 		}
 		w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
+		w.noteSourceLocked(chat.Source, !streaming)
 		if streaming {
 			w.steersSent = append(w.steersSent, chat)
 		} else if len(w.givenUp) == 0 {
@@ -351,6 +357,9 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.mu.Lock()
 		if last := len(w.steersSent) - 1; streaming && last >= 0 && w.steersSent[last].Message == chat.Message {
 			w.steersSent = w.steersSent[:last]
+		}
+		if !w.runActive {
+			w.runSource = ""
 		}
 		if !w.runActive && w.status.State == workers.WorkerStateRunning {
 			w.touch()
@@ -770,6 +779,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		Method     string  `json:"method"`
 		StatusKey  string  `json:"statusKey"`
 		StatusText *string `json:"statusText"`
+		WidgetKey  string  `json:"widgetKey"`
 	}
 	if err := json.Unmarshal([]byte(line), &meta); err != nil {
 		return
@@ -824,6 +834,7 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		w.mu.Lock()
 		w.settledRuns++
 		w.runActive = false
+		w.runSource = ""
 		if w.status.State != workers.WorkerStateError {
 			w.status.State = workers.WorkerStateIdle
 		}
@@ -858,8 +869,11 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.mu.Unlock()
 		}
 	case "extension_ui_request":
-		if meta.Method == "setStatus" {
+		switch {
+		case meta.Method == "setStatus":
 			w.setExtensionStatus(meta.StatusKey, meta.StatusText)
+		case meta.Method == "setWidget" && meta.WidgetKey == backgroundJobsKey:
+			w.setBackgroundJobs(line)
 		}
 	}
 }

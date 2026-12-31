@@ -31,6 +31,15 @@ const isSent = ` EXISTS (SELECT 1 FROM chat_queue_sent c
 const notSentByUs = ` NOT EXISTS (SELECT 1 FROM chat_queue_sent c
 	WHERE c.session_id = q.session_id AND c.position = q.position AND c.owner = ?)`
 
+// SourceTableDDL creates the table with chat.Request.Source of an item. An item without
+// a row is from a pi-web that did not know it.
+const SourceTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_source (
+	session_id TEXT NOT NULL,
+	position   INTEGER NOT NULL,
+	source     TEXT NOT NULL,
+	PRIMARY KEY (session_id, position)
+)`
+
 type Copy struct {
 	Position int64
 	Message  string
@@ -47,7 +56,7 @@ func (s *Store) AddSent(sessionID string, request chat.Request, offset int64) (p
 		return 0, fmt.Errorf("begin tx: %w", err)
 	}
 	defer tx.Rollback()
-	item, err := s.insert(tx, sessionID, request.Message, request.Message, request.Images)
+	item, err := s.insert(tx, sessionID, request.Message, request.Message, request.Images, request.Source)
 	if err != nil {
 		return 0, err
 	}

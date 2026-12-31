@@ -102,8 +102,9 @@ connection. They carry a mark in their context (`auth.WithRemoteLine`) that
 ## What this computer may ask
 
 `internal/remote/website.go`. With its key, and outside the line, this computer can ask the
-website one thing: `GET /line/ui/machines`, the names of the account's machines, whether each
-is `ready`, `pi_not_ready` or `offline`, and which one is asking.
+website two things: `GET /line/ui/machines`, the names of the account's machines, whether each
+is `ready`, `pi_not_ready` or `offline`, and which one is asking; and
+[how the website looks](#how-the-website-looks).
 
 - `GET /api/ui/machines` passes it on to `pi-web-ctl machine list`. It is not forwarded to a hub or the line. In addition to normal pi-web auth, it requires a loopback connection and the private CLI key. An SSH port forward or a proxy that appears to be loopback still cannot use the HTTP token alone.
 - The regular server replaces `local-cli-key` beside its state file at startup, under the state lock. The file is accessible only to the user who runs pi-web (0600 on Unix; a private ACL on Windows). The CLI sends it in a header, with no proxy or redirect. It is never part of browser auth.
@@ -112,6 +113,29 @@ is `ready`, `pi_not_ready` or `offline`, and which one is asking.
 - The website answers 409 until its user has confirmed a notice (`MachineNamesNotice.svelte`), so that nobody who was connected before is surprised. `GET /api/machines` there has `namesNotice: true` meanwhile, and `POST /api/machines/names-told` confirms it.
 - An older website answers 404. The list then has an `error` instead.
 - `remote disconnect` deletes only the copy of the key on this computer. A copy somebody took works until the machine is removed on the website.
+
+### How the website looks
+
+`internal/remote/website_display.go`. `/line/ui/settings` and `/line/ui/themes`, GET and POST,
+read and change the display settings of the account and the themes that pi made there. So
+"use the dark theme" works for somebody who is on the website.
+
+- The website decides alone what a key may do: a fixed list of settings and values, themes made of the colors in `ui.ThemeTokens` (`contract.json`) and never CSS, limits for each computer and each account. Themes and fonts the user added are neither shown nor changed. A theme's name can still carry a few words to other computers of the account.
+- **On from the start, but 409 until the user has confirmed a notice for exactly this** (`displayNotice` in `GET /api/machines`, `POST /api/machines/display-told`). Who confirmed only the names is told again; the names go on working. `ServiceMachines.svelte` has a switch for each computer. A computer that was removed and added again is a new one and starts with it on; the switch and Add machine say so.
+- `DisplayChanges.svelte` shows each change until it is closed, with Undo, from `/api/display-changes`. Its colors and size are fixed, and after a change of the language it is in the one from before: whatever pi changed, Undo stays readable.
+- The website tells open pages `{t:"account"}` over their WebSocket. They then load settings, themes and changes again, as they do when they are shown or connect again.
+- pi-web sends a change once. When there is no answer it says that the change may have been made. When the website refuses, nothing is changed here instead.
+
+**Which pages are meant** (`internal/server/message_source.go`). `pi-web-ctl theme` and
+`settings` change the pages from which the messages of the current run came: this pi-web's
+or the website's.
+
+- Each message gets a source from the way it arrived, never from its text: the line (with a hash of address, machine and key), a hub (`X-Pi-Web-Hub`), a page of this pi-web, or unknown: a schedule, the terminal, an older hub, `pi-web-ctl session send`, another program. It is saved with a queued message (`chat_queue_source`).
+- A run has a source only while all its messages have the same one. A message from an extension, such as a chat bridge, takes it away.
+- `pi-web-ctl` sends its process id. pi-web looks for the pi above it, and the program that pi started must be from the current run. A wrong id could only choose between two places that the same user may change anyway.
+- Unknown is never taken for the website. On a connected computer the command then asks for `--ui this` or `--ui website`. Without a connection there is only this pi-web.
+- The website is asked only while `remote.json` still is the connection the message came through.
+- `/api/ui`, `/api/ui/settings` and `/api/ui/themes` need the private CLI key like `/api/ui/machines`, and are not forwarded.
 
 ## Updates
 
@@ -203,6 +227,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online.
 - Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
+- The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
 
@@ -210,5 +235,6 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 
 - `internal/remote/`: `remote_test.go` for the protocol, `terminal_test.go` for terminals with a real shell, `lifecycle_test.go` for connecting, disconnecting and shutdown, against a website on this computer.
 - `tests/install/uninstall_test.sh` and `inplace_test.sh`: what happens to `remote.json`.
+- `website_display_test.go` and `internal/server/message_source_test.go`: which pages a change goes to.
 - `line-events.test.js`, `worker-status.test.js` and `system-usage.test.js`: service mode.
 - `one-machine.spec.ts`: nothing changes without a connection.

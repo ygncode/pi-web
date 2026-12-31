@@ -363,7 +363,7 @@ class TestNotesAndSettings(unittest.TestCase):
                 homedir=tmp,
                 urlopen=fake_urlopen,
             )
-            args = pi_web.build_parser().parse_args(["settings", "set", "theme", "nord"])
+            args = pi_web.build_parser().parse_args(["settings", "set", "theme", "nord", "--ui", "this"])
             with patch("sys.stdout", io.StringIO()):
                 args.func(client, args)
         payload = json.loads(calls[0][2].decode())
@@ -379,7 +379,7 @@ class RoutedClientTestCase(unittest.TestCase):
 
     def setUp(self):
         self.calls = []
-        self.routes = {}
+        self.routes = {("GET", "/api/ui"): {"ui": "this"}}
 
         def fake_urlopen(req, timeout=None):
             path = req.full_url.split("://", 1)[1].split("/", 1)[1]
@@ -769,6 +769,34 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
             with self.subTest(argv=argv):
                 with self.assertRaises(pi_web.CtlError):
                     self.run_cli(*argv)
+
+
+class TestWhichPages(RoutedClientTestCase):
+    def test_website_is_changed_and_named(self):
+        self.routes[("GET", "/api/ui")] = {"ui": "website"}
+        self.assertEqual(json.loads(self.run_cli("settings", "set", "theme", "nord"))["ui"], "website")
+        self.assertEqual(json.loads(self.sent("POST", "/api/ui/settings")[0][2]), {"key": "pi-web-theme", "value": "nord"})
+        self.assertEqual(self.sent("POST", "/api/settings"), [])
+
+    def test_ui_option_before_and_after_the_action(self):
+        for argv in (("settings", "--ui", "website", "set", "theme", "nord"), ("settings", "set", "theme", "nord", "--ui", "website")):
+            self.routes[("GET", "/api/ui")] = {"ui": "website"}
+            self.run_cli(*argv)
+            self.assertIn("/api/ui/settings?ui=website", self.calls[-1][1])
+
+    def test_a_setting_of_the_machine_never_asks(self):
+        self.run_cli("settings", "set", "auto-title", "off")
+        self.assertEqual(self.sent("GET", "/api/ui"), [])
+
+    def test_older_pi_web_has_only_its_own_pages(self):
+        def missing():
+            raise urllib.error.HTTPError("http://x", 404, "no", {}, io.BytesIO(b"not found"))
+        self.routes[("GET", "/api/ui")] = missing
+        self.run_cli("settings", "set", "theme", "nord")
+        self.assertEqual(len(self.sent("POST", "/api/settings")), 1)
+        with self.assertRaises(pi_web.CtlError):
+            self.run_cli("settings", "set", "theme", "nord", "--ui", "website")
+        self.assertEqual(len(self.sent("POST", "/api/settings")), 1)
 
 
 class TestThemeCommands(RoutedClientTestCase):

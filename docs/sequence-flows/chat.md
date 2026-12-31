@@ -226,10 +226,25 @@ as a draft. Drafts are kept on the device, also while a message is on its way; s
 Every two minutes, the reaper closes workers that have been `idle` for more than ten
 minutes: since the end of the last response, compaction or shell command, or since the
 last action of the user (`touch` in `internal/rpc/worker.go`). It never closes one during
-retry, compaction, or silent tool work. A background job that an extension started does
-not count. Closing kills only pi, so the job is left behind: it cannot wake the session any
-more, and usually ends as soon as it prints something, because nobody reads its output.
-Model and abort acknowledgements do not settle a run.
+retry, compaction, or silent tool work. Model and abort acknowledgements do not settle a run.
+
+**A background job keeps an idle pi for at most two hours** (`backgroundJobLimit`) when it
+is to wake pi at its end. Only the extension that started it knows that, so it names the
+process IDs of such jobs, always all of them:
+`ctx.ui.setWidget("pi-web:background-jobs", ["12345"])`, without lines for none. `bash_bg`
+of pi-automation does so. pi-web counts an ID only while that process runs and is a child
+of this pi (`RunsBackgroundJob` in `internal/rpc/jobs.go`), so a sign that is wrong or was
+forgotten holds nothing. At the limit pi is closed all the same, and the session page says
+so until the next message, command or compaction (`jobLeft` in `/api/worker-status`, in memory only).
+
+Closing kills only pi. A job is left behind: it cannot wake the session any more, and
+usually ends as soon as it prints something, because nobody reads its output.
+
+**A restart of pi-web ends every pi, and nobody is told about its jobs.** The notice is gone
+too, because it is only in memory. Under systemd the jobs end with pi-web, also those left
+behind before: systemd stops everything that the service started (`KillMode=control-group`).
+Started by hand, pi-web ends only the pis, and their jobs are left behind as above.
+On macOS this was not tried.
 
 Before an idle prompt, the worker compares the session file's size and mtime with the state it last matched (spawn or `agent_settled`) and sends `switch_session` first when another process appended entries, so the new prompt is parented after them rather than branching. See [web-to-terminal.md](./web-to-terminal.md).
 
@@ -311,6 +326,7 @@ pause/resume, and per-row delete / send-now / edit actions.
   and never sent. A copy goes when pi has written its message. When pi or pi-web ended
   first, `settleCopies` compares it with the session file: the message shows as stopped,
   with the warning when pi may have used it under another text.
+- **Where it came from** is saved with it (`chat_queue_source`), so that `pi-web-ctl theme` changes the pages the user is using, see [How the website looks](../architecture/remote-control.md#how-the-website-looks).
 - **Who may settle a copy.** Only the pi-web that sent the message, or another one once that
   pi-web and all its pis have ended (`internal/ownerlock`): each pi-web locks a file in
   `pi-web/owners/`, its pis inherit it, and the system releases it with the last of them.

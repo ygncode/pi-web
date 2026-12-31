@@ -56,10 +56,12 @@ func TestWebsiteMachinesAreOnlyForThisComputer(t *testing.T) {
 			return w
 		}
 		for name, change := range map[string]func(*http.Request) *http.Request{
-			"the website's line": func(r *http.Request) *http.Request { return r.WithContext(auth.WithRemoteLine(r.Context())) },
-			"a hub":              func(r *http.Request) *http.Request { r.Header.Set("X-Forwarded-For", "100.64.0.1"); return r },
-			"another device":     func(r *http.Request) *http.Request { r.RemoteAddr = "192.168.1.5:5000"; return r },
-			"no token":           func(r *http.Request) *http.Request { r.Header.Del("X-Pi-Token"); return r },
+			"the website's line": func(r *http.Request) *http.Request {
+				return r.WithContext(auth.WithRemoteLine(r.Context(), "website:test"))
+			},
+			"a hub":          func(r *http.Request) *http.Request { r.Header.Set("X-Forwarded-For", "100.64.0.1"); return r },
+			"another device": func(r *http.Request) *http.Request { r.RemoteAddr = "192.168.1.5:5000"; return r },
+			"no token":       func(r *http.Request) *http.Request { r.Header.Del("X-Pi-Token"); return r },
 			"tunnel, HTTP token only": func(r *http.Request) *http.Request {
 				r.Header.Del("X-Pi-Local-Cli")
 				return r
