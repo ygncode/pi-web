@@ -1094,6 +1094,26 @@ export default {
   'signIn.second.hint': '手机不在身边？每个恢复码可使用一次。',
   'signIn.second.submit': '登录',
   'signIn.second.restart': '重新开始',
+  'signIn.second.lostBoth': '两者都丢失了',
+  'signIn.over.title': '重新开始',
+  'signIn.over.lead':
+    '没有验证器应用，也没有恢复码，任何人都无法让你登录。你可以申请删除账户，然后用同一邮箱地址重新注册。',
+  'signIn.over.lost': '你的设置、主题以及各台电脑的连接都会丢失。你的会话会保留在你自己的电脑上。',
+  'signIn.over.when': '账户将在 7 天后删除。在此之前我们会给你发邮件。',
+  'signIn.over.first':
+    '如果两步登录是别人开启的：请先在你的电脑上运行 {command}，并更改你的邮箱密码。',
+  'signIn.over.submit': '7 天后删除我的账户',
+  'signIn.over.asking': '正在提交申请…',
+  'signIn.over.date': '你的账户将于 {date} 删除',
+  'signIn.over.asked':
+    '你已在此浏览器中提出申请。我们会在那天之前给你发邮件。删除之后，你可以用同一邮箱地址重新注册。',
+  'signIn.over.keepBrowser':
+    '只有在这里，你才始终可以取消删除。在那之前，请不要清除此浏览器的 Cookie。',
+  'signIn.over.others': '另一个浏览器也提出了申请。你的申请独立有效，不受其影响。',
+  'signIn.over.withdraw': '不要删除',
+  'signIn.over.withdrawing': '正在取消…',
+  'signIn.over.back': '返回',
+  'signIn.over.error.start_over_wait': '不久前，有已登录的用户选择了保留此账户。请一周后再试。',
   'signIn.second.error.wrong_code':
     '验证码不正确或已被使用。如果一直失败，请将手机时间设置为自动。',
   'signIn.second.error.used_code': '该验证码已被使用，请等待下一个。',
@@ -1145,7 +1165,7 @@ export default {
   'twoStep.offHint':
     '输入邮件中的验证码后,还需输入手机上身份验证器应用的验证码。这样,即使有人能查看你的邮件,也无法登录。',
   'twoStep.lostHint':
-    '你还会获得十个恢复码。如果既没有该应用,也没有恢复码,任何人都无法帮你登录,通过邮件也不行。',
+    '你还会获得十个恢复码。没有验证器应用，也没有恢复码，任何人都无法让你登录，通过邮件也不行。那时你只能申请删除账户并重新开始。',
   'twoStep.setUp': '设置',
   'twoStep.on': '已开启',
   'twoStep.onHint': '登录时需要邮件中的验证码和应用中的验证码。',
@@ -1182,6 +1202,8 @@ export default {
   'twoStep.confirmHint': '此操作会让你的所有其他设备退出登录。你的电脑将保持连接。',
   'twoStep.turnOn': '开启',
   'twoStep.useThisApp': '使用此应用',
+  'twoStep.firstWeek':
+    '开启后的 7 天内，能读取你邮件的人仍然可以让此账户被删除，但无法登录账户。如果你不确定谁能读取你的邮件，请先更改邮箱密码。',
   'twoStep.codesTitle': '立即保存你的恢复码',
   'twoStep.codesHint': '没有手机时,输入邮件中的验证码后,可用恢复码登录,每个限用一次。',
   'twoStep.codesWarning':
@@ -1196,6 +1218,20 @@ export default {
   'twoStep.setupExpired': '操作耗时过长,或验证码输错次数过多。请重新开始。',
   'twoStep.tooManyChanges': '今天的更改次数过多。请明天再试。',
   'twoStep.proofLimit': '今天输入错误验证码的次数过多。如需更改此设置,请退出后重新登录。',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': '此账户将于 {date} 删除',
+  'deletion.details': '详情',
+  'deletion.less': '收起',
+  'deletion.why':
+    '有个能读取你邮件的人申请了重新开始。设置、主题以及各台电脑的连接会随账户一起删除。你的会话会保留在你自己的电脑上。',
+  'deletion.firm': '当时两步登录开启还不到一周，因此只有提出申请的浏览器才能取消删除。',
+  'deletion.mine': '你已在此浏览器中提出申请。',
+  'deletion.notYou':
+    '如果不是你申请的：说明有人能读取你的邮件。请立即更改邮箱密码；如果想保留自己的主题，请从“设置”中复制出来。',
+  'deletion.keep': '保留我的账户',
+  'deletion.withdraw': '不要删除',
+  'deletion.failed': '操作未成功，请重试。',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': '此 pi-web',

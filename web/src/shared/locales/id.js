@@ -1167,6 +1167,29 @@ export default {
     'Tidak ada ponsel di dekat Anda? Setiap kode pemulihan dapat digunakan satu kali.',
   'signIn.second.submit': 'Masuk',
   'signIn.second.restart': 'Mulai lagi',
+  'signIn.second.lostBoth': 'Saya kehilangan keduanya',
+  'signIn.over.title': 'Mulai dari awal',
+  'signIn.over.lead':
+    'Tanpa aplikasi dan tanpa kode pemulihan, tidak ada yang dapat memasukkan Anda. Anda dapat meminta akun dihapus, lalu mendaftar lagi dengan alamat yang sama.',
+  'signIn.over.lost':
+    'Pengaturan, tema, dan koneksi komputer Anda akan hilang. Sesi Anda tetap berada di komputer Anda.',
+  'signIn.over.when':
+    'Akun dihapus setelah 7 hari. Kami akan mengirim email kepada Anda sebelum itu.',
+  'signIn.over.first':
+    'Jika orang lain yang mengaktifkan proses masuk dua langkah: jalankan dahulu {command} di komputer Anda dan ubah kata sandi kotak surat Anda.',
+  'signIn.over.submit': 'Hapus akun saya dalam 7 hari',
+  'signIn.over.asking': 'Meminta…',
+  'signIn.over.date': 'Akun Anda akan dihapus pada {date}',
+  'signIn.over.asked':
+    'Anda memintanya di browser ini. Kami akan mengirim email kepada Anda sebelum hari itu. Setelahnya, Anda dapat mendaftar lagi dengan alamat yang sama.',
+  'signIn.over.keepBrowser':
+    'Hanya di sini Anda selalu dapat menghentikannya. Jangan hapus cookie browser ini sampai saat itu.',
+  'signIn.over.others': 'Browser lain juga memintanya. Permintaan Anda berdiri sendiri.',
+  'signIn.over.withdraw': 'Jangan hapus',
+  'signIn.over.withdrawing': 'Menghentikan…',
+  'signIn.over.back': 'Kembali',
+  'signIn.over.error.start_over_wait':
+    'Seseorang yang sudah masuk memilih mempertahankan akun ini belum lama ini. Coba lagi dalam seminggu.',
   'signIn.second.error.wrong_code':
     'Kode salah atau sudah digunakan. Jika terus gagal, atur waktu ponsel Anda ke otomatis.',
   'signIn.second.error.used_code': 'Kode tersebut sudah digunakan. Tunggu kode berikutnya.',
@@ -1224,7 +1247,7 @@ export default {
   'twoStep.offHint':
     'Setelah kode dari email Anda, minta juga kode dari aplikasi autentikator di ponsel Anda. Dengan begitu, orang yang bisa membaca email Anda tetap tidak bisa login.',
   'twoStep.lostHint':
-    'Anda juga mendapat sepuluh kode pemulihan. Tanpa aplikasi dan tanpa kode pemulihan, tidak ada yang bisa memberi Anda akses masuk, lewat email pun tidak.',
+    'Anda juga mendapatkan sepuluh kode pemulihan. Tanpa aplikasi dan tanpa kode pemulihan, tidak ada yang dapat memasukkan Anda, juga tidak melalui email. Anda hanya dapat meminta akun dihapus dan mulai dari awal.',
   'twoStep.setUp': 'Siapkan',
   'twoStep.on': 'Aktif',
   'twoStep.onHint': 'Login memerlukan kode dari email Anda dan satu kode dari aplikasi Anda.',
@@ -1262,6 +1285,8 @@ export default {
     'Tindakan ini mengeluarkan semua perangkat Anda yang lain dari akun. Komputer Anda tetap terhubung.',
   'twoStep.turnOn': 'Aktifkan',
   'twoStep.useThisApp': 'Gunakan aplikasi ini',
+  'twoStep.firstWeek':
+    'Selama 7 hari setelah diaktifkan, seseorang yang dapat membaca email Anda masih dapat meminta akun ini dihapus, tetapi tidak dapat masuk ke dalamnya. Jika Anda tidak yakin siapa yang dapat membacanya, ubah dahulu kata sandi kotak surat Anda.',
   'twoStep.codesTitle': 'Simpan kode pemulihan Anda sekarang',
   'twoStep.codesHint':
     'Setiap kode dapat dipakai sekali untuk login tanpa ponsel Anda, setelah kode dari email Anda.',
@@ -1279,6 +1304,21 @@ export default {
   'twoStep.tooManyChanges': 'Terlalu banyak perubahan hari ini. Coba lagi besok.',
   'twoStep.proofLimit':
     'Terlalu banyak kode salah hari ini. Logout lalu login lagi untuk mengubah ini.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Akun ini akan dihapus pada {date}',
+  'deletion.details': 'Detail',
+  'deletion.less': 'Tampilkan lebih sedikit',
+  'deletion.why':
+    'Seseorang yang dapat membaca email Anda meminta untuk mulai dari awal. Pengaturan, tema, dan koneksi komputer Anda ikut terhapus bersama akun. Sesi Anda tetap berada di komputer Anda.',
+  'deletion.firm':
+    'Saat itu proses masuk dua langkah aktif kurang dari seminggu, jadi hanya browser yang memintanya yang dapat menghentikan ini.',
+  'deletion.mine': 'Anda memintanya di browser ini.',
+  'deletion.notYou':
+    'Jika Anda tidak memintanya: seseorang dapat membaca email Anda. Ubah kata sandi kotak surat Anda sekarang, dan salin tema buatan Anda dari Pengaturan jika ingin menyimpannya.',
+  'deletion.keep': 'Pertahankan akun saya',
+  'deletion.withdraw': 'Jangan hapus',
+  'deletion.failed': 'Tidak berhasil. Coba lagi.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web ini',

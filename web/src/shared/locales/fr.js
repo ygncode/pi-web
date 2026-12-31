@@ -1189,6 +1189,29 @@ export default {
     'Pas de téléphone sous la main ? Chaque code de récupération fonctionne une seule fois.',
   'signIn.second.submit': 'Se connecter',
   'signIn.second.restart': 'Recommencer',
+  'signIn.second.lostBoth': 'J’ai perdu les deux',
+  'signIn.over.title': 'Repartir de zéro',
+  'signIn.over.lead':
+    'Sans l’application et sans code de récupération, personne ne peut vous donner accès. Vous pouvez faire supprimer le compte et vous réinscrire avec la même adresse.',
+  'signIn.over.lost':
+    'Vos paramètres, vos thèmes et les connexions de vos ordinateurs seront perdus. Vos sessions restent sur vos ordinateurs.',
+  'signIn.over.when': 'Il est supprimé au bout de 7 jours. Nous vous écrivons avant.',
+  'signIn.over.first':
+    'Si quelqu’un d’autre a activé la connexion en deux étapes : exécutez d’abord {command} sur vos ordinateurs et changez le mot de passe de votre messagerie.',
+  'signIn.over.submit': 'Supprimer mon compte dans 7 jours',
+  'signIn.over.asking': 'Demande en cours…',
+  'signIn.over.date': 'Votre compte sera supprimé le {date}',
+  'signIn.over.asked':
+    'Vous l’avez demandé dans ce navigateur. Nous vous écrivons avant ce jour. Ensuite, vous pourrez vous réinscrire avec la même adresse.',
+  'signIn.over.keepBrowser':
+    'Ce n’est qu’ici que vous pouvez toujours l’annuler. Ne supprimez pas les cookies de ce navigateur d’ici là.',
+  'signIn.over.others':
+    'Un autre navigateur l’a aussi demandé. Votre demande est indépendante de la sienne.',
+  'signIn.over.withdraw': 'Ne pas supprimer',
+  'signIn.over.withdrawing': 'Annulation…',
+  'signIn.over.back': 'Retour',
+  'signIn.over.error.start_over_wait':
+    'Une personne connectée a choisi de conserver ce compte il y a peu. Réessayez dans une semaine.',
   'signIn.second.error.wrong_code':
     'Ce code est incorrect ou a déjà été utilisé. Si le problème persiste, réglez l’heure de votre téléphone sur automatique.',
   'signIn.second.error.used_code': 'Ce code a déjà été utilisé. Attendez le suivant.',
@@ -1246,7 +1269,7 @@ export default {
   'twoStep.offHint':
     'Après le code reçu par e-mail, demander aussi un code d’une application d’authentification sur votre téléphone. Une personne qui peut lire vos e-mails ne peut alors toujours pas se connecter.',
   'twoStep.lostHint':
-    'Vous recevez aussi dix codes de récupération. Sans l’application et sans code de récupération, personne ne peut vous redonner l’accès, pas même par e-mail.',
+    'Vous recevez aussi dix codes de récupération. Sans l’application et sans code de récupération, personne ne peut vous donner accès, pas même par e-mail. Vous pourrez alors seulement faire supprimer le compte et repartir de zéro.',
   'twoStep.setUp': 'Configurer',
   'twoStep.on': 'Activée',
   'twoStep.onHint':
@@ -1286,6 +1309,8 @@ export default {
     'Cela déconnecte tous vos autres appareils. Vos ordinateurs restent connectés.',
   'twoStep.turnOn': 'Activer',
   'twoStep.useThisApp': 'Utiliser cette application',
+  'twoStep.firstWeek':
+    'Pendant les 7 jours suivant l’activation, une personne pouvant lire vos e-mails peut encore faire supprimer ce compte, mais pas y accéder. Si vous ne savez pas exactement qui le peut, changez d’abord le mot de passe de votre messagerie.',
   'twoStep.codesTitle': 'Enregistrez vos codes de récupération maintenant',
   'twoStep.codesHint':
     'Chacun vous permet de vous connecter une fois sans votre téléphone, après le code reçu par e-mail.',
@@ -1305,6 +1330,21 @@ export default {
   'twoStep.tooManyChanges': 'Trop de modifications aujourd’hui. Réessayez demain.',
   'twoStep.proofLimit':
     'Trop de codes incorrects aujourd’hui. Déconnectez-vous puis reconnectez-vous pour modifier ce réglage.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Ce compte sera supprimé le {date}',
+  'deletion.details': 'Détails',
+  'deletion.less': 'Afficher moins',
+  'deletion.why':
+    'Une personne pouvant lire vos e-mails a demandé à repartir de zéro. Les paramètres, les thèmes et les connexions de vos ordinateurs disparaîtront avec le compte. Vos sessions restent sur vos ordinateurs.',
+  'deletion.firm':
+    'La connexion en deux étapes était alors activée depuis moins d’une semaine ; seul le navigateur à l’origine de la demande peut donc l’annuler.',
+  'deletion.mine': 'Vous l’avez demandé dans ce navigateur.',
+  'deletion.notYou':
+    'Si vous n’avez rien demandé : quelqu’un peut lire vos e-mails. Changez maintenant le mot de passe de votre messagerie, et copiez vos propres thèmes depuis les Paramètres si vous voulez les conserver.',
+  'deletion.keep': 'Conserver mon compte',
+  'deletion.withdraw': 'Ne pas supprimer',
+  'deletion.failed': 'Cela n’a pas fonctionné. Réessayez.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'Ce pi-web',

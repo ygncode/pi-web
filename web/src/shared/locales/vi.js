@@ -1155,6 +1155,29 @@ export default {
   'signIn.second.hint': 'Không có điện thoại bên mình? Mỗi mã khôi phục dùng được một lần.',
   'signIn.second.submit': 'Đăng nhập',
   'signIn.second.restart': 'Bắt đầu lại',
+  'signIn.second.lostBoth': 'Tôi đã mất cả hai',
+  'signIn.over.title': 'Bắt đầu lại từ đầu',
+  'signIn.over.lead':
+    'Không có ứng dụng và không có mã khôi phục thì không ai có thể cho bạn vào. Bạn có thể yêu cầu xóa tài khoản rồi đăng ký lại bằng chính địa chỉ này.',
+  'signIn.over.lost':
+    'Các cài đặt, giao diện màu và kết nối của các máy tính của bạn sẽ bị mất. Các phiên của bạn vẫn nằm trên máy tính của bạn.',
+  'signIn.over.when': 'Tài khoản sẽ bị xóa sau 7 ngày. Chúng tôi sẽ gửi email cho bạn trước đó.',
+  'signIn.over.first':
+    'Nếu người khác đã bật đăng nhập hai bước: trước tiên hãy chạy {command} trên các máy tính của bạn và đổi mật khẩu hộp thư của bạn.',
+  'signIn.over.submit': 'Xóa tài khoản của tôi sau 7 ngày',
+  'signIn.over.asking': 'Đang gửi yêu cầu…',
+  'signIn.over.date': 'Tài khoản của bạn sẽ bị xóa vào {date}',
+  'signIn.over.asked':
+    'Bạn đã yêu cầu việc này trong trình duyệt này. Chúng tôi sẽ gửi email cho bạn trước ngày đó. Sau ngày đó, bạn có thể đăng ký lại bằng chính địa chỉ này.',
+  'signIn.over.keepBrowser':
+    'Chỉ tại đây bạn mới luôn có thể dừng việc xóa. Đừng xóa cookie của trình duyệt này cho đến lúc đó.',
+  'signIn.over.others':
+    'Một trình duyệt khác cũng đã yêu cầu. Yêu cầu của bạn có hiệu lực độc lập.',
+  'signIn.over.withdraw': 'Không xóa',
+  'signIn.over.withdrawing': 'Đang dừng…',
+  'signIn.over.back': 'Quay lại',
+  'signIn.over.error.start_over_wait':
+    'Một người đã đăng nhập vừa chọn giữ lại tài khoản này cách đây không lâu. Hãy thử lại sau một tuần.',
   'signIn.second.error.wrong_code':
     'Mã không đúng hoặc đã được sử dụng. Nếu vẫn không được, hãy đặt giờ trên điện thoại thành tự động.',
   'signIn.second.error.used_code': 'Mã đó đã được sử dụng. Hãy đợi mã tiếp theo.',
@@ -1212,7 +1235,7 @@ export default {
   'twoStep.offHint':
     'Sau mã từ email, yêu cầu thêm một mã từ ứng dụng xác thực trên điện thoại của bạn. Khi đó, người đọc được email của bạn vẫn không thể đăng nhập.',
   'twoStep.lostHint':
-    'Bạn cũng nhận được mười mã khôi phục. Nếu không có ứng dụng và cũng không có mã khôi phục, không ai có thể cho bạn vào, kể cả qua email.',
+    'Bạn cũng nhận được mười mã khôi phục. Không có ứng dụng và không có mã khôi phục thì không ai có thể cho bạn vào, kể cả qua email. Khi đó bạn chỉ có thể yêu cầu xóa tài khoản và bắt đầu lại từ đầu.',
   'twoStep.setUp': 'Thiết lập',
   'twoStep.on': 'Bật',
   'twoStep.onHint': 'Để đăng nhập cần có mã từ email và một mã từ ứng dụng của bạn.',
@@ -1251,6 +1274,8 @@ export default {
     'Thao tác này sẽ đăng xuất tất cả các thiết bị khác của bạn. Các máy tính của bạn vẫn giữ kết nối.',
   'twoStep.turnOn': 'Bật',
   'twoStep.useThisApp': 'Dùng ứng dụng này',
+  'twoStep.firstWeek':
+    'Trong 7 ngày sau khi bật, người đọc được email của bạn vẫn có thể yêu cầu xóa tài khoản này, dù không thể vào được tài khoản. Nếu bạn không chắc ai có thể đọc email của mình, hãy đổi mật khẩu hộp thư trước.',
   'twoStep.codesTitle': 'Lưu các mã khôi phục của bạn ngay',
   'twoStep.codesHint':
     'Mỗi mã cho phép bạn đăng nhập một lần khi không có điện thoại, sau khi nhập mã từ email.',
@@ -1269,6 +1294,21 @@ export default {
   'twoStep.tooManyChanges': 'Hôm nay có quá nhiều thay đổi. Hãy thử lại vào ngày mai.',
   'twoStep.proofLimit':
     'Hôm nay đã nhập sai mã quá nhiều lần. Hãy đăng xuất rồi đăng nhập lại để thay đổi mục này.',
+
+  // ── The account will be deleted, on every page of the website ──
+  'deletion.title': 'Tài khoản này sẽ bị xóa vào {date}',
+  'deletion.details': 'Chi tiết',
+  'deletion.less': 'Thu gọn',
+  'deletion.why':
+    'Một người đọc được email của bạn đã yêu cầu bắt đầu lại từ đầu. Các cài đặt, giao diện màu và kết nối của các máy tính của bạn sẽ mất cùng tài khoản. Các phiên của bạn vẫn nằm trên máy tính của bạn.',
+  'deletion.firm':
+    'Khi đó đăng nhập hai bước mới được bật chưa đầy một tuần, nên chỉ trình duyệt đã gửi yêu cầu mới có thể dừng việc này.',
+  'deletion.mine': 'Bạn đã yêu cầu việc này trong trình duyệt này.',
+  'deletion.notYou':
+    'Nếu bạn không yêu cầu: có người đọc được email của bạn. Hãy đổi mật khẩu hộp thư ngay, và sao chép các giao diện màu của riêng bạn từ Cài đặt nếu bạn muốn giữ lại.',
+  'deletion.keep': 'Giữ tài khoản của tôi',
+  'deletion.withdraw': 'Không xóa',
+  'deletion.failed': 'Không thực hiện được. Hãy thử lại.',
 
   // ── This pi-web, where the website has Account ──
   'thisPiWeb.title': 'pi-web này',
