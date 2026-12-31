@@ -2,6 +2,7 @@ package preview
 
 import (
 	"bufio"
+	"context"
 	"fmt"
 	"io"
 	"net"
@@ -11,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/auth"
 )
@@ -319,26 +321,57 @@ func TestRedirectsStayInThePreview(t *testing.T) {
 }
 
 func TestStoppedAppIsNamed(t *testing.T) {
-	listener, _ := net.Listen("tcp", "127.0.0.1:0")
-	port := listener.Addr().(*net.TCPAddr).Port
-	listener.Close()
+	const port = 1 // no other test can get it, unlike one that was just closed
 	rec := httptest.NewRecorder()
 	testProxy(port).ServeHTTP(rec, previewRequest(http.MethodGet, "/"))
-	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), strconv.Itoa(port)) {
+	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "port 1.") {
 		t.Fatalf("%d %q", rec.Code, rec.Body)
 	}
 }
 
-func TestAppOnIPv6Only(t *testing.T) {
-	listener, err := net.Listen("tcp6", "[::1]:0")
+// listenOnIPv6Only also keeps the port on 127.0.0.1, where the proxy looks first: another
+// test could get it there. As the near end of a connection it is taken, and refuses.
+func listenOnIPv6Only(t *testing.T) net.Listener {
+	t.Helper()
+	probe, err := net.Listen("tcp6", "[::1]:0")
 	if err != nil {
 		t.Skip("no IPv6 loopback")
 	}
+	probe.Close()
+	far, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { far.Close() })
+	for range 50 {
+		var near net.Conn
+		if near, err = net.Dial("tcp4", far.Addr().String()); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { near.Close() })
+		var listener net.Listener
+		port := strconv.Itoa(near.LocalAddr().(*net.TCPAddr).Port)
+		if listener, err = net.Listen("tcp6", net.JoinHostPort("::1", port)); err == nil {
+			return listener
+		}
+	}
+	t.Fatalf("no port that is free on ::1: %v", err)
+	return nil
+}
+
+func TestAppOnIPv6Only(t *testing.T) {
+	listener := listenOnIPv6Only(t)
 	app := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "six") })}
 	go app.Serve(listener)
 	defer app.Close()
 	rec := httptest.NewRecorder()
-	testProxy(listener.Addr().(*net.TCPAddr).Port).ServeHTTP(rec, previewRequest(http.MethodGet, "/"))
+	port := listener.Addr().(*net.TCPAddr).Port
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	testProxy(port).ServeHTTP(rec, previewRequest(http.MethodGet, "/").WithContext(ctx))
+	if ctx.Err() != nil {
+		t.Fatalf("no end of the answer within 10 s. Does another program answer on 127.0.0.1:%d? %d %q", port, rec.Code, rec.Body)
+	}
 	if rec.Body.String() != "six" {
 		t.Fatalf("%d %q", rec.Code, rec.Body)
 	}

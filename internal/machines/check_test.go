@@ -9,10 +9,17 @@ import (
 	"time"
 )
 
+// closeWithConnections is for handlers that wait for the end of their connection: Close
+// alone would wait for that too, without a limit.
+func closeWithConnections(server *httptest.Server) {
+	server.CloseClientConnections()
+	server.Close()
+}
+
 func fakeRemote(t *testing.T, handler http.HandlerFunc) string {
 	t.Helper()
 	remote := httptest.NewServer(handler)
-	t.Cleanup(remote.Close)
+	t.Cleanup(func() { closeWithConnections(remote) })
 	return remote.URL
 }
 
@@ -46,9 +53,8 @@ func TestCheckStatuses(t *testing.T) {
 }
 
 func TestCheckOfflineWhenNothingListens(t *testing.T) {
-	remote := httptest.NewServer(http.NotFoundHandler())
-	remote.Close()
-	if got := Check(context.Background(), remote.URL, "x"); got.Status != StatusOffline {
+	// Not the port of a closed server: another test could get it.
+	if got := Check(context.Background(), "http://127.0.0.1:1", "x"); got.Status != StatusOffline {
 		t.Fatalf("status = %q", got.Status)
 	}
 }

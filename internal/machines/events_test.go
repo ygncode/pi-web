@@ -104,12 +104,16 @@ func TestFollowReconnectsAfterSilence(t *testing.T) {
 
 	var connects atomic.Int32
 	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.String() != AllEventsPath {
+			t.Errorf("a request from another test or program: %s %s", r.Method, r.URL)
+			return
+		}
 		w.Header().Set("Content-Type", "text/event-stream")
 		fmt.Fprintf(w, "data: %d\n\n", connects.Add(1))
 		w.(http.Flusher).Flush()
 		<-r.Context().Done()
 	}))
-	defer remote.Close()
+	defer closeWithConnections(remote)
 
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()

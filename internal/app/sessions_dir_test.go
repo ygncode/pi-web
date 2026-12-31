@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"os"
@@ -136,14 +137,33 @@ func (o *output) String() string {
 	return o.text.String()
 }
 
+// reservePort returns a free port for another process. It is below those that the system
+// gives out itself, so no other test gets it, and the lock 1000 above keeps other runs of
+// this one away. The browser tests have 20000 to 29999.
+func reservePort(t *testing.T) int {
+	t.Helper()
+	for range 200 {
+		port := 18000 + rand.IntN(1000)
+		lock, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port+1000))
+		if err != nil {
+			continue
+		}
+		free, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err != nil {
+			lock.Close()
+			continue
+		}
+		free.Close()
+		t.Cleanup(func() { lock.Close() })
+		return port
+	}
+	t.Fatal("no free port between 18000 and 18999")
+	return 0
+}
+
 func startMain(t *testing.T, home string, env ...string) (url string, out *output, ended chan error) {
 	t.Helper()
-	free, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	port := free.Addr().(*net.TCPAddr).Port
-	free.Close()
+	port := reservePort(t)
 	cmd := exec.Command(os.Args[0], "-test.run=^TestMainProcess$")
 	out = &output{}
 	cmd.Stdout, cmd.Stderr = out, out
