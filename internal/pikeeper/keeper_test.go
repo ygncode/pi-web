@@ -4,6 +4,7 @@ package pikeeper
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -216,29 +218,45 @@ func TestALateLineOfTheOldPiWebDoesNotReachPi(t *testing.T) {
 	p.expect(last, "got end")
 }
 
-// pi writes all the time while one pi-web after another takes it.
+// pi writes all the time while one pi-web after another takes it: a line is either in the
+// lines or comes after them.
 func TestNoLineComesTwiceAtATakeover(t *testing.T) {
-	p := newPlace(t, nil)
-	process := p.start(`i=0; while :; do i=$((i+1)); echo "line $i"; done`)
-	for round := range 400 {
-		process.Leave()
-		next, handover, _, err := p.client.Attach(process.ID)
-		if err != nil {
+	p := &heldPi{record: record{dir: t.TempDir(), all: new(atomic.Int64)}, Pi: Pi{SessionPath: filepath.Join(t.TempDir(), "s.jsonl")}}
+	p.changed = sync.NewCond(&p.mu)
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				p.wrote("line")
+			}
+		}
+	}()
+	defer func() { close(stop); <-stopped }()
+	over := make(chan struct{})
+	close(over) // the pi-web before has sent everything
+	for round := range 5000 {
+		mine := &connection{over: over}
+		handover, _ := p.take(mine)
+		var first []byte
+		for first == nil {
+			p.mu.Lock()
+			if len(mine.waiting) > 0 {
+				first = mine.waiting[0]
+			}
+			p.mu.Unlock()
+		}
+		var next fromKeeper
+		if err := json.Unmarshal(first, &next); err != nil {
 			t.Fatal(err)
 		}
-		process = next
-		last := handover.Last
-		for range 20 {
-			line, _, err := process.Next()
-			if err != nil || line == nil {
-				t.Fatal(err)
-			}
-			if line.Number != last+1 {
-				t.Fatalf("round %d: line %d after %d", round, line.Number, last)
-			}
-			last = line.Number
+		if next.Line.Number != handover.Last+1 {
+			t.Fatalf("round %d: line %d comes after %d", round, next.Line.Number, handover.Last)
 		}
-		process.Drop(last, nil)
+		p.drop(mine, next.Line.Number, "", nil)
 	}
 }
 
