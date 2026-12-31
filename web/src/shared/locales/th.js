@@ -454,6 +454,8 @@ export default {
   'sidebar.hidePanel': 'ซ่อนแผง',
   'sidebar.scratchpadPlaceholder': 'เขียนบันทึกระดับโปรเจกต์ สมุดทด งาน...',
   'sidebar.resizeScratchpad': 'ปรับขนาดแถบสมุดทด',
+  'scratchpad.edit': 'แก้ไข',
+  'scratchpad.preview': 'ดูตัวอย่าง',
   'scratchpad.replaced':
     'หน้า pi-web หรือ pi-web-ctl เวอร์ชันเก่าได้เขียนทับข้อความในบันทึกนี้ ข้อความเดิมถูกเก็บไว้แล้ว',
   'scratchpad.replacedFailed': 'โหลดข้อความไม่สำเร็จ ลองอีกครั้ง',

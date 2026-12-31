@@ -453,6 +453,8 @@ export default {
   'sidebar.hidePanel': 'ເຊື່ອງແຜງ',
   'sidebar.scratchpadPlaceholder': 'ຂຽນບັນທຶກລະດັບໂປຣເຈັກ ກະດານຮ່າງ ໜ້າວຽກ...',
   'sidebar.resizeScratchpad': 'ປ່ຽນຂະໜາດແຖບກະດານຮ່າງ',
+  'scratchpad.edit': 'ແກ້ໄຂ',
+  'scratchpad.preview': 'ເບິ່ງຕົວຢ່າງ',
   'scratchpad.replaced':
     'ໜ້າ pi-web ຮຸ່ນເກົ່າ ຫຼື pi-web-ctl ໄດ້ຂຽນທັບຂໍ້ຄວາມໃນບັນທຶກເຫຼົ່ານີ້. ຂໍ້ຄວາມນັ້ນຖືກເກັບຮັກສາໄວ້ແລ້ວ.',
   'scratchpad.replacedFailed': 'ບໍ່ສາມາດໂຫຼດຂໍ້ຄວາມໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',

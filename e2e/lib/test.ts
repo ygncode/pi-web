@@ -96,6 +96,17 @@ export async function collapseScratchpad(
   });
 }
 
+/** Notes with text open as a preview: shows the text itself, ready to type in. */
+export async function editNotes(page: import("@playwright/test").Page): Promise<void> {
+  const textarea = page.locator("#scratchpad-textarea");
+  // The preview may come only now, when the notes have loaded.
+  await expect(async () => {
+    if (await textarea.isHidden()) await page.locator("#scratchpad-mode").click({ timeout: 1_000 });
+    await textarea.focus({ timeout: 1_000 });
+    await expect(textarea).toBeFocused({ timeout: 1_000 });
+  }).toPass();
+}
+
 /** Opens the session's "⋯" menu and clicks the item that matches the selector. */
 export async function openCommandMenu(
   page: import("@playwright/test").Page,

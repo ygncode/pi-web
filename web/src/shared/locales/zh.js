@@ -444,6 +444,8 @@ export default {
   'sidebar.hidePanel': '隐藏面板',
   'sidebar.scratchpadPlaceholder': '编写项目级笔记、便笺、任务...',
   'sidebar.resizeScratchpad': '调整便笺侧边栏大小',
+  'scratchpad.edit': '编辑',
+  'scratchpad.preview': '预览',
   'scratchpad.replaced':
     '旧版 pi-web 页面或 pi-web-ctl 覆盖了这些笔记中的文本。被覆盖的文本已保留。',
   'scratchpad.replacedFailed': '无法加载该文本。请重试。',

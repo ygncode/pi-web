@@ -465,6 +465,8 @@ export default {
   'sidebar.hidePanel': 'Ocultar panel',
   'sidebar.scratchpadPlaceholder': 'Escribe notas del proyecto, bloc de notas, tareas...',
   'sidebar.resizeScratchpad': 'Redimensionar la barra del bloc de notas',
+  'scratchpad.edit': 'Editar',
+  'scratchpad.preview': 'Vista previa',
   'scratchpad.replaced':
     'Una página de pi-web antigua o pi-web-ctl sobrescribió texto en estas notas. El texto se conservó.',
   'scratchpad.replacedFailed': 'No se pudo cargar. Inténtalo de nuevo.',

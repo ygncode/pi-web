@@ -469,6 +469,8 @@ export default {
   'sidebar.hidePanel': 'အကန့် ဖျောက်',
   'sidebar.scratchpadPlaceholder': 'ပရောဂျက်အဆင့် မှတ်စုများ၊ မှတ်စုစာရွက်၊ လုပ်စရာများ ရေး...',
   'sidebar.resizeScratchpad': 'မှတ်စုစာရွက် ဘေးဘားတန်း အရွယ်ပြောင်း',
+  'scratchpad.edit': 'တည်းဖြတ်ရန်',
+  'scratchpad.preview': 'အစမ်းကြည့်ရန်',
   'scratchpad.replaced':
     'pi-web စာမျက်နှာအဟောင်း သို့မဟုတ် pi-web-ctl က ဤမှတ်စုများရှိ စာသားကို ထပ်ရေးခဲ့သည်။ မူလစာသားကို သိမ်းထားသည်။',
   'scratchpad.replacedFailed': 'စာသားကို ဖွင့်၍မရပါ။ ထပ်စမ်းကြည့်ပါ။',

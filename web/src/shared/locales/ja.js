@@ -464,6 +464,8 @@ export default {
   'sidebar.hidePanel': 'パネルを隠す',
   'sidebar.scratchpadPlaceholder': 'プロジェクトのメモ、スクラッチパッド、タスクを記入...',
   'sidebar.resizeScratchpad': 'スクラッチパッドのサイドバーをリサイズ',
+  'scratchpad.edit': '編集',
+  'scratchpad.preview': 'プレビュー',
   'scratchpad.replaced':
     '古い pi-web のページまたは pi-web-ctl によって、このメモのテキストが上書きされました。元のテキストは保存されています。',
   'scratchpad.replacedFailed': '読み込めませんでした。もう一度お試しください。',

@@ -465,6 +465,8 @@ export default {
   'sidebar.hidePanel': 'Sembunyikan panel',
   'sidebar.scratchpadPlaceholder': 'Tulis nota peringkat projek, papan conteng, tugasan...',
   'sidebar.resizeScratchpad': 'Ubah saiz bar papan conteng',
+  'scratchpad.edit': 'Sunting',
+  'scratchpad.preview': 'Pratonton',
   'scratchpad.replaced':
     'Halaman pi-web versi lama atau pi-web-ctl telah menulis ganti teks dalam nota ini. Teks tersebut telah disimpan.',
   'scratchpad.replacedFailed': 'Teks tidak dapat dimuatkan. Cuba lagi.',
