@@ -323,6 +323,7 @@ func (w *piRPCWorker) idleUnlessResponding() {
 	isIdle := !*state.IsStreaming && !*state.IsCompacting && !w.runActive && w.promptsStarting == 0 &&
 		len(w.unanswered) == 0 && w.status.State == workers.WorkerStateRunning
 	if isIdle {
+		w.touch()
 		w.status.State = workers.WorkerStateIdle
 	}
 	w.mu.Unlock()

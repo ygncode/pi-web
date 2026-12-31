@@ -336,6 +336,7 @@ func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
 				var cmd struct{ ID string }
 				_ = json.Unmarshal(b, &cmd)
 				go func() {
+					w.lastActive.Store(0) // the answer took long
 					w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"get_state","success":true,"data":` + tc.state + `}`)
 					close(answered)
 				}()
@@ -347,6 +348,9 @@ func TestADoubtfulRebuildAsksPiWhetherItIsBusy(t *testing.T) {
 				time.Sleep(50 * time.Millisecond)
 			}
 			eventually(t, func() bool { return w.Status().State == tc.want })
+			if tc.want == workers.WorkerStateIdle && w.lastActive.Load() == 0 {
+				t.Fatal("idle, but the time until it is closed has not started again")
+			}
 			w.handleRPCLine(`{"type":"agent_settled"}`)
 			eventually(t, func() bool { return w.Status().State == workers.WorkerStateIdle })
 		})
