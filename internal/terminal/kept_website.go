@@ -74,7 +74,7 @@ func (m *Manager) mayWaitLocked(kept Kept) bool {
 }
 
 func (m *Manager) noneReturnsLocked() {
-	m.kept.mayReturn = false
+	m.kept.isDecided, m.kept.mayReturn = true, false
 	m.kept.changes++
 	m.dropWaitingLocked(func(Kept) bool { return true })
 }

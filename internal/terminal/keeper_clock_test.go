@@ -264,6 +264,7 @@ func startOlderKeeper(t *testing.T, socket string) string {
 func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 	for name, happens := range map[string]func(m *Manager){
 		"signed out":                 func(m *Manager) { m.EndOwned("one", true) },
+		"off and on again":           func(m *Manager) { m.SetOn(false); m.SetOn(true) },
 		"the terminal is turned off": func(m *Manager) { m.SetOn(false) },
 		"the website is turned off":  func(m *Manager) { m.AllowWebsite(false) },
 		"another connection by now":  func(m *Manager) { m.WebsiteConnects("elsewhere") },
@@ -316,6 +317,40 @@ func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestOffAndOnAgainEndsAShellThatWaits(t *testing.T) {
+	for _, isConnected := range []bool{false, true} {
+		keeper, _ := startKeeper(t, nil)
+		m := piWebThatFinds(t, keeper)
+		if isConnected {
+			m.WebsiteConnects("here")
+		}
+		m.SetOn(false)
+		m.SetOn(true)
+		if !isConnected {
+			m.WebsiteConnects("here")
+		}
+		m.ConfirmWebsite([]string{"one"}, true)
+		m.AllowWebsite(true)
+		waitFor(t, "end", holds(t, keeper, 0))
+		if list := m.List("one"); len(list) != 0 {
+			t.Errorf("connected %v: shows %v", isConnected, list)
+		}
+	}
+}
+
+// piWebThatFinds is as after a restart, with one shell of the website that waits.
+func piWebThatFinds(t *testing.T, keeper *KeeperClient) *Manager {
+	t.Helper()
+	before := piWeb(t, keeper)
+	before.WebsiteConnects("here")
+	before.ConfirmWebsite(nil, true)
+	before.AllowWebsite(true)
+	before.NoteWebsiteSignIn("one", time.Now().Add(time.Hour))
+	startIn(t, before, "one")
+	dies(before)
+	return piWeb(t, keeper)
 }
 
 // A start can take seconds, because the keeper may have to start first.

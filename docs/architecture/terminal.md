@@ -49,7 +49,7 @@ pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of o
 | Until `ready` | It waits. Nobody sees it, neither its name nor its output, also not this computer's own pages. It keeps its place in the limits, and `hello` names its browser |
 | `ready` names its browser in `terminals` | It is back, and in the list before pi-web handles the next frame. **On the website only that browser sees it from then on** |
 | `ready` does not name it, or has no `terminals` | It ends |
-| Signed out meanwhile, also while pi-web gets it from the keeper | It ends |
+| Signed out, or the terminal turned off (also if it is on again by then), meanwhile, also while pi-web gets it from the keeper | It ends |
 | Its start is still under way when the line that asked for it ends | It ends. `hello` could not name it, and the next line can belong to somebody else |
 | The line comes back without a restart | Every shell of the website that `ready` does not name ends. An older website says nothing, and they go on as before there was a keeper |
 

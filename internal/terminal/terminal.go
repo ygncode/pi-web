@@ -108,6 +108,9 @@ func (m *Manager) SetOn(on bool) {
 		// Those of a keeper go on when only pi-web ends. Their pages must not hear of an
 		// end: the next pi-web shows them again.
 		ending = m.takeLocked(func(t *Terminal) bool { return !m.closed || !t.isKept() })
+		if !m.closed {
+			m.noneReturnsLocked()
+		}
 	}
 	m.mu.Unlock()
 	m.endAll(ending)
@@ -125,7 +128,6 @@ func (m *Manager) AllowWebsite(allowed bool) {
 	var ending []*Terminal
 	if !allowed {
 		ending = m.takeLocked(func(t *Terminal) bool { return t.Owner != "" })
-		m.kept.isDecided = true
 		m.noneReturnsLocked()
 	}
 	m.mu.Unlock()
