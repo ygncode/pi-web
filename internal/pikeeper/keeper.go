@@ -35,6 +35,7 @@ type Keeper struct {
 	// starting has the sessions for which a start is under way, closed when it is over.
 	starting map[string]chan struct{}
 	piWebs   int       // connections of a pi-web that is there
+	users    int       // connections that take or have a pi, also one that has ended
 	left     time.Time // when the last of them ended
 	emptied  time.Time
 	closed   bool
@@ -139,7 +140,7 @@ func (k *Keeper) isOver() bool {
 	if k.piWebs == 0 && time.Since(k.left) > k.alone {
 		return true
 	}
-	return len(k.pis) == 0 && time.Since(k.emptied) > k.empty && !k.hasJobs()
+	return len(k.pis) == 0 && k.users == 0 && time.Since(k.emptied) > k.empty && !k.hasJobs()
 }
 
 func (k *Keeper) hasPiWeb() (gone func()) {
@@ -219,6 +220,7 @@ func (k *Keeper) use(id string) *heldPi {
 		pi.mu.Lock()
 		defer pi.mu.Unlock()
 		pi.users++
+		k.users++
 	}
 	return pi
 }
@@ -230,6 +232,7 @@ func (k *Keeper) release(pi *heldPi) {
 	pi.mu.Lock()
 	defer pi.mu.Unlock()
 	pi.users--
+	k.users--
 	pi.clearLocked()
 }
 
@@ -334,6 +337,7 @@ func (k *Keeper) start(asked Start) (*heldPi, error) {
 	}
 	pi.PID = pi.cmd.Process.Pid
 	pi.users = 1 // whoever started it
+	k.users++
 	k.pis[pi.ID] = pi
 	k.running.Go(func() { k.follow(pi, stdout) })
 	return pi, nil
