@@ -13,7 +13,9 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"pi-web/internal/chat"
@@ -383,4 +385,169 @@ func TestRebuildNoticesLinesMissingAtEitherEnd(t *testing.T) {
 			}
 		})
 	}
+}
+
+// answerAs lets pi answer each command with the data for its type.
+func answerAs(w *piRPCWorker, data func(command string) string) {
+	w.stdin = fakePiStdin{Writer: callbackWriter(func(b []byte) (int, error) {
+		var cmd struct{ ID, Type string }
+		_ = json.Unmarshal(b, &cmd)
+		go w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"` + cmd.Type + `","success":true,"data":` + data(cmd.Type) + `}`)
+		return len(b), nil
+	})}
+}
+
+func TestRebuildNoticesUnknownLinesFromPi(t *testing.T) {
+	for name, line := range map[string]string{
+		"an error of another shape":      `{"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":false,"error":{"message":"x"}}`,
+		"a success of another shape":     `{"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":"yes"}`,
+		"an answer without success":      `{"type":"response","id":"req-AAAA-4-copy-2","command":"prompt"}`,
+		"an unknown disposition":         `{"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":true,"data":{"disposition":"later"}}`,
+		"an answer to nobody knows what": `{"type":"response","command":"parse","success":false,"error":"x"}`,
+		"a new type":                     `{"type":"something_new"}`,
+		"null":                           `null`,
+		"a text event of another shape":  `{"type":"message_update","assistantMessageEvent":"x"}`,
+		"a new text event":               `{"type":"message_update","assistantMessageEvent":{"type":"text_patch"}}`,
+		"text without its text":          `{"type":"message_update","assistantMessageEvent":{"type":"text_delta"}}`,
+		"a queue of another shape":       `{"type":"queue_update","steering":[{"text":"a"}]}`,
+		"a queue without its list":       `{"type":"queue_update"}`,
+		"a new request of an extension":  `{"type":"extension_ui_request","method":"dance"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			outcomes := map[int64][]workers.CopyOutcome{}
+			w := newRebuildWorker(outcomes)
+			done := make(chan rebuilt, 1)
+			go func() {
+				done <- rebuildAll(w, lines(sentFirst, started, runBegins, sentSecond, "< "+line), map[int64]string{1: "first", 2: "second"}, &keptMessages{})
+			}()
+			select {
+			case got := <-done:
+				want := map[int64][]workers.CopyOutcome{1: {workers.CopyUnsure}, 2: {workers.CopyUnsure}}
+				if !got.isDoubtful || !reflect.DeepEqual(outcomes, want) {
+					t.Fatalf("doubtful %v, copies = %v, want %v", got.isDoubtful, outcomes, want)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("it hangs")
+			}
+		})
+	}
+}
+
+func TestADoubtfulRebuildShowsNoTextWithoutItsBeginning(t *testing.T) {
+	const delta = `{"type":"message_update","assistantMessageEvent":{"type":"text_delta","delta":" and the rest"}}`
+	for _, tc := range []struct{ name, next, want string }{
+		{"the next text", `{"type":"message_update","assistantMessageEvent":{"type":"text_start"}}`, " and the rest"},
+		{"the next message", `{"type":"message_end","message":{"role":"assistant"}}`, " and the rest"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+			var shown []StreamPreview
+			w.streamSink = func(preview StreamPreview) { shown = append(shown, preview) }
+			rebuildAll(w, lines(sentFirst, started, runBegins, someText, `> {"id":"req-AAAA-9","type":"dance"}`), map[int64]string{1: "first"}, &keptMessages{})
+			w.handleRPCLine(delta)
+			if len(shown) != 0 {
+				t.Fatalf("shown = %+v", shown)
+			}
+			w.handleRPCLine(tc.next)
+			w.handleRPCLine(delta)
+			if len(shown) != 1 || shown[0].Content != tc.want {
+				t.Fatalf("shown = %+v, want %q", shown, tc.want)
+			}
+		})
+	}
+	w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+	var shown []StreamPreview
+	w.streamSink = func(preview StreamPreview) { shown = append(shown, preview) }
+	rebuildAll(w, lines(sentFirst, `> {"id":"req-AAAA-9","type":"dance"}`), map[int64]string{1: "first"}, &keptMessages{})
+	w.handleRPCLine(`{"type":"message_update","assistantMessageEvent":{"type":"text_end","content":"all of it"}}`)
+	if want := []StreamPreview{{Content: "all of it", Done: true}}; !reflect.DeepEqual(shown, want) {
+		t.Fatalf("at its end: %+v, want %+v", shown, want)
+	}
+}
+
+func TestStopAfterADoubtfulRebuildShowsNoMessageTwice(t *testing.T) {
+	w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+	answerAs(w, func(command string) string {
+		switch command {
+		case "get_state":
+			return `{"isStreaming":true,"isCompacting":false}`
+		case "clear_queue":
+			return `{"steering":["second","second","from an extension"],"followUp":[]}`
+		}
+		return "null"
+	})
+	keeper := &keptMessages{}
+	rebuildAll(w, lines(sentFirst, started, runBegins, sentSecond, `> {"id":"req-AAAA-9","type":"dance"}`), map[int64]string{1: "first", 2: "second"}, keeper)
+	// The same text again, sent by this pi-web.
+	w.mu.Lock()
+	w.steersSent = append(w.steersSent, chat.Request{Message: "second", CopyID: 3})
+	w.mu.Unlock()
+	w.TakeSteers()(keeper)
+	if want := []string{"second", "from an extension"}; !reflect.DeepEqual(keeper.kept, want) {
+		t.Fatalf("kept = %q, want %q", keeper.kept, want)
+	}
+}
+
+func TestADoubtfulRebuildWaitsForAShellCommand(t *testing.T) {
+	const (
+		command = `> {"id":"req-AAAA-5","type":"bash","command":"sleep 9999"}`
+		unknown = `> {"id":"req-AAAA-6","type":"dance"}`
+		over    = `< {"type":"response","id":"req-AAAA-5","command":"bash","success":true,"data":{"output":"","exitCode":0}}`
+	)
+	for _, tc := range []struct {
+		name  string
+		lines []recordedLine
+		runs  bool
+	}{
+		{"it runs", lines(command, unknown), true},
+		{"it began after the unknown line", lines(unknown, command), true},
+		{"its answer came after the unknown line", lines(command, unknown, over), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+			answerAs(w, func(string) string { return `{"isStreaming":false,"isCompacting":false}` })
+			got := rebuildAll(w, tc.lines, nil, &keptMessages{})
+			isAsked := func() bool {
+				w.mu.Lock()
+				defer w.mu.Unlock()
+				return w.status.State == workers.WorkerStateIdle
+			}
+			eventually(t, isAsked)
+			if !got.isDoubtful || (got.bash != nil) != tc.runs || w.Status().BashOnly != tc.runs {
+				t.Fatalf("doubtful %v, waits %v, status %+v", got.isDoubtful, got.bash != nil, w.Status())
+			}
+			if !tc.runs {
+				return
+			}
+			done := make(chan workers.BashCommand, 1)
+			go func() { done <- got.bash(context.Background()) }()
+			w.handleRPCLine(over[2:])
+			if outcome := <-done; outcome.State != workers.BashDone || outcome.Command != "sleep 9999" {
+				t.Fatalf("outcome = %+v", outcome)
+			}
+			if state := w.Status().State; state != workers.WorkerStateIdle {
+				t.Fatalf("state afterwards = %s", state)
+			}
+		})
+	}
+}
+
+func TestADoubtfulRebuildWaitsForACompaction(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newRebuildWorker(map[int64][]workers.CopyOutcome{})
+		var asked atomic.Int32
+		answerAs(w, func(string) string {
+			isCompacting := strconv.FormatBool(asked.Add(1) < 3)
+			return `{"isStreaming":false,"isCompacting":` + isCompacting + `}`
+		})
+		rebuildAll(w, lines(`> {"id":"req-AAAA-9","type":"dance"}`), nil, &keptMessages{})
+		time.Sleep(compactingInterval / 2)
+		if state := w.Status().State; state != workers.WorkerStateRunning {
+			t.Fatalf("while it compacts: %s", state)
+		}
+		time.Sleep(3 * compactingInterval)
+		if state := w.Status().State; state != workers.WorkerStateIdle {
+			t.Fatalf("afterwards: %s", state)
+		}
+	})
 }

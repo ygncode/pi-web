@@ -38,12 +38,15 @@ type piRPCWorker struct {
 	steersSent []chat.Request
 	queued     []queuedSteer
 	// unanswered and givenUp are messages pi has not answered, see sentPrompt.
-	unanswered           []*sentPrompt
-	givenUp              []*sentPrompt
-	promptHolds          int // see holdPrompts
-	promptsFree          chan struct{}
-	stops                int
-	isRebuilt            bool // see rebuild
+	unanswered  []*sentPrompt
+	givenUp     []*sentPrompt
+	promptHolds int // see holdPrompts
+	promptsFree chan struct{}
+	stops       int
+	isRebuilt   bool // see rebuild
+	// shownUnsure are messages that the user has back already, with a warning, while pi
+	// may still have them in its queue. See giveUp in rebuild.go.
+	shownUnsure          []string
 	settledRuns          int
 	runSource            string // see RunSource
 	runSince             time.Time

@@ -366,6 +366,10 @@ func (w *piRPCWorker) asSentLocked(waiting []string) []takenSteer {
 		steer := takenSteer{request: chat.Request{Message: text}}
 		at := lastIndex(w.steersSent, func(request chat.Request) bool { return request.Message == text })
 		steer.isOurs = at >= 0
+		if i := slices.Index(w.shownUnsure, text); at < 0 && i >= 0 {
+			w.shownUnsure = slices.Delete(slices.Clone(w.shownUnsure), i, i+1)
+			continue
+		}
 		if at < 0 {
 			at = lastIndex(w.steersSent, func(request chat.Request) bool { return strings.HasPrefix(request.Message, "/") })
 		}

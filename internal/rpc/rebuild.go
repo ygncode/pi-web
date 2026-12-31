@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"time"
 
 	"pi-web/internal/chat"
 	"pi-web/internal/workers"
@@ -22,7 +23,8 @@ type recordedLine struct {
 // rebuilt is what the caller has to go on with.
 type rebuilt struct {
 	// isDoubtful: the lines do not tell what pi is doing. The session shows as running,
-	// without text; the answer comes from the session file.
+	// without text; the answer comes from the session file. bash is set all the same when
+	// the lines show a command without an answer.
 	isDoubtful bool
 	// bash and compaction wait for what still runs, nil without one. Like Bash and
 	// Compact they stop it when ctx ends.
@@ -89,7 +91,7 @@ func (w *piRPCWorker) rebuildFrom(lines []recordedLine, first, last uint64, copi
 	w.mu.Unlock()
 	w.touch()
 	if !isCertain {
-		return r.giveUp()
+		return r.giveUp(lines)
 	}
 	for id, outcome := range r.outcomes {
 		if copySink != nil && !slices.Contains(r.takenBack, id) {
@@ -127,6 +129,12 @@ func (r *rebuild) step(recorded recordedLine) bool {
 	if json.Unmarshal([]byte(recorded.Line), &envelope) != nil {
 		return false
 	}
+	if !recorded.ToPi && !isKnownFromPi(recorded.Line) {
+		return false
+	}
+	if recorded.ToPi && (envelope.ID == "" || r.finish[envelope.ID] != nil) {
+		return false
+	}
 	// Other lines have fields of the same names and other types.
 	if recorded.ToPi || slices.Contains(r.clearIDs, envelope.ID) {
 		if json.Unmarshal([]byte(recorded.Line), &line) != nil {
@@ -159,22 +167,11 @@ func (r *rebuild) step(recorded recordedLine) bool {
 	case "prompt":
 		return r.prompt(line.ID, chat.Request{Message: line.Message, Images: line.Images}, line.StreamingBehavior != "")
 	case "bash":
-		w.mu.Lock()
-		run := &bashRun{id: line.ID, BashCommand: workers.BashCommand{
-			Command: line.Command, ExcludeFromContext: line.ExcludeFromContext, State: workers.BashRunning, StartedAt: unixMillis(),
-		}}
-		w.runSource = ""
-		w.bash = append(w.bash, run)
-		answer := make(chan response, 1)
-		w.pending[line.ID] = answer
-		w.mu.Unlock()
-		r.bashID, r.isBashOver = line.ID, false
-		r.bash = func(ctx context.Context) workers.BashCommand {
-			res, err := w.awaitBash(ctx, line.ID, answer)
-			return w.finishBash(run, res, err)
-		}
-		r.finish[line.ID] = func(ctx context.Context) { r.bash(ctx) }
+		r.startBash(line.ID, line.Command, line.ExcludeFromContext)
 	case "compact":
+		if w.manualCompaction != nil {
+			return false
+		}
 		started := workers.Compaction{State: workers.CompactionRunning, Reason: workers.CompactionReasonManual, StartedAt: unixMillis()}
 		answer := make(chan response, 1)
 		w.mu.Lock()
@@ -210,6 +207,41 @@ func (r *rebuild) step(recorded recordedLine) bool {
 		return false
 	}
 	return true
+}
+
+func (r *rebuild) startBash(id, command string, excludeFromContext bool) {
+	w := r.w
+	run := &bashRun{id: id, BashCommand: workers.BashCommand{
+		Command: command, ExcludeFromContext: excludeFromContext, State: workers.BashRunning, StartedAt: unixMillis(),
+	}}
+	answer := make(chan response, 1)
+	w.mu.Lock()
+	w.runSource = ""
+	w.bash = append(w.bash, run)
+	w.pending[id] = answer
+	w.mu.Unlock()
+	r.bashID, r.isBashOver = id, false
+	r.bash = func(ctx context.Context) workers.BashCommand {
+		res, err := w.awaitBash(ctx, id, answer)
+		return w.finishBash(run, res, err)
+	}
+	r.finish[id] = func(ctx context.Context) { r.bash(ctx) }
+}
+
+// openBash is how the caller waits for a command that still runs, nil without one.
+func (r *rebuild) openBash() func(context.Context) workers.BashCommand {
+	if r.finish[r.bashID] == nil {
+		return nil
+	}
+	if !r.isBashOver {
+		return r.bash
+	}
+	// pi ignores a Stop that comes before the command has started.
+	return func(context.Context) workers.BashCommand {
+		stopped, stop := context.WithCancel(context.Background())
+		stop()
+		return r.bash(stopped)
+	}
 }
 
 func (r *rebuild) prompt(id string, request chat.Request, streaming bool) bool {
@@ -249,18 +281,7 @@ func (r *rebuild) prompt(id string, request chat.Request, streaming bool) bool {
 
 func (r *rebuild) goOn(keeper workers.SteerKeeper) rebuilt {
 	w := r.w
-	var open rebuilt
-	if r.finish[r.bashID] != nil {
-		open.bash = r.bash
-		if r.isBashOver {
-			// pi ignores a Stop that comes before the command has started.
-			open.bash = func(context.Context) workers.BashCommand {
-				stopped, stop := context.WithCancel(context.Background())
-				stop()
-				return r.bash(stopped)
-			}
-		}
-	}
+	open := rebuilt{bash: r.openBash()}
 	if r.finish[r.compactID] != nil {
 		open.compaction = r.compaction
 	}
@@ -290,7 +311,7 @@ func (r *rebuild) goOn(keeper workers.SteerKeeper) rebuilt {
 	return open
 }
 
-func (r *rebuild) giveUp() rebuilt {
+func (r *rebuild) giveUp(lines []recordedLine) rebuilt {
 	w := r.w
 	w.mu.Lock()
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
@@ -300,34 +321,83 @@ func (r *rebuild) giveUp() rebuilt {
 	w.copies, w.writtenCopies, w.startedCopy = nil, nil, 0
 	w.bash, w.compaction, w.manualCompaction = nil, nil, nil
 	w.pending = make(map[string]chan response)
-	w.streamPreview = &streamPreviewAccumulator{}
+	w.streamPreview = &streamPreviewAccumulator{lacksStart: true}
+	for _, message := range r.copies {
+		w.shownUnsure = append(w.shownUnsure, message)
+	}
 	w.mu.Unlock()
+	r.finish = map[string]func(context.Context){}
+	r.findOpenBash(lines)
 	if w.copySink != nil {
 		for id := range r.copies {
 			w.copySink(workers.CopyUnsure, []int64{id})
 		}
 	}
 	go w.idleUnlessResponding()
-	return rebuilt{isDoubtful: true}
+	return rebuilt{isDoubtful: true, bash: r.openBash()}
 }
 
+// findOpenBash looks through all lines, because pi does not say that a command runs.
+func (r *rebuild) findOpenBash(lines []recordedLine) {
+	var last struct {
+		ID, Type, Command  string
+		ExcludeFromContext bool
+	}
+	isStopped := false
+	for _, recorded := range lines {
+		line := last
+		line.ID, line.Type, line.Command, line.ExcludeFromContext = "", "", "", false
+		if !recorded.ToPi {
+			var answer struct{ ID, Type string }
+			if json.Unmarshal([]byte(recorded.Line), &answer) == nil && answer.Type == "response" && answer.ID == last.ID {
+				last = line
+			}
+			continue
+		}
+		if json.Unmarshal([]byte(recorded.Line), &line) != nil {
+			continue
+		}
+		switch line.Type {
+		case "bash":
+			last, isStopped = line, false
+		case "abort_bash":
+			isStopped = true
+		}
+	}
+	if last.ID != "" {
+		r.startBash(last.ID, last.Command, last.ExcludeFromContext)
+		r.isBashOver = isStopped
+	}
+}
+
+const compactingInterval = time.Second
+
 // idleUnlessResponding asks pi, because the end of its run may be among the lines that
-// are missing, and would never be announced again.
+// are missing, and would never be announced again. The end of a compaction outside a run
+// never is, so it asks until then.
 func (w *piRPCWorker) idleUnlessResponding() {
-	res, err := w.sendAndAwait(context.Background(), BuildGetStateCommand(w.nextID()))
-	var state struct{ IsStreaming, IsCompacting *bool }
-	if err != nil || json.Unmarshal(res.Data, &state) != nil || state.IsStreaming == nil || state.IsCompacting == nil {
-		return
-	}
-	w.mu.Lock()
-	isIdle := !*state.IsStreaming && !*state.IsCompacting && !w.runActive && w.promptsStarting == 0 &&
-		len(w.unanswered) == 0 && w.status.State == workers.WorkerStateRunning
-	if isIdle {
-		w.touch()
-		w.status.State = workers.WorkerStateIdle
-	}
-	w.mu.Unlock()
-	if isIdle {
-		w.emitRun(RunEvent{State: RunStateIdle})
+	for {
+		res, err := w.sendAndAwait(context.Background(), BuildGetStateCommand(w.nextID()))
+		var state struct{ IsStreaming, IsCompacting *bool }
+		if err != nil || json.Unmarshal(res.Data, &state) != nil || state.IsStreaming == nil || state.IsCompacting == nil {
+			return
+		}
+		w.mu.Lock()
+		if *state.IsStreaming || w.runActive || w.promptsStarting > 0 || len(w.unanswered) > 0 || w.status.State != workers.WorkerStateRunning {
+			w.mu.Unlock()
+			return // agent_settled ends it
+		}
+		if !*state.IsCompacting {
+			w.touch()
+			w.status.State = workers.WorkerStateIdle
+			isIdle := !w.bashRunningLocked()
+			w.mu.Unlock()
+			if isIdle {
+				w.emitRun(RunEvent{State: RunStateIdle})
+			}
+			return
+		}
+		w.mu.Unlock()
+		time.Sleep(compactingInterval)
 	}
 }
