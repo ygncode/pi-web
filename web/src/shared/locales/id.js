@@ -1350,6 +1350,8 @@ export default {
     '{version} sebelumnya gagal dimulai di sana. Perbarui di mesin tersebut, atau tunggu rilis berikutnya.',
   'service.updateRefused.tooOften': 'Terlalu banyak percobaan. Tunggu satu jam.',
   'service.updateRefused.busy': 'pi-web sudah sedang diperbarui atau dimulai ulang di sana.',
+  'service.updateRefused.notSaved':
+    'Tidak dimulai: pi-web di sana tidak dapat menyimpan catatan pembaruan. Disknya mungkin penuh, atau foldernya tidak dapat ditulisi. Periksa di sana, lalu coba lagi.',
   'service.updateRefused.other':
     'Tidak dapat diperbarui dari sini. Jalankan /pi-web update di pi pada mesin tersebut.',
   'service.confirmRemove': 'Hapus {name}?',

@@ -1336,6 +1336,8 @@ export default {
     'Trước đây {version} đã không khởi động được trên máy đó. Hãy cập nhật trên chính máy đó, hoặc chờ bản phát hành tiếp theo.',
   'service.updateRefused.tooOften': 'Quá nhiều lần thử. Hãy chờ một giờ.',
   'service.updateRefused.busy': 'pi-web trên máy đó đang được cập nhật hoặc khởi động lại rồi.',
+  'service.updateRefused.notSaved':
+    'Chưa bắt đầu: pi-web trên máy đó không thể lưu bản ghi về lần cập nhật. Ổ đĩa của máy có thể đã đầy, hoặc không thể ghi vào thư mục của pi-web. Hãy kiểm tra trên máy đó, rồi thử lại.',
   'service.updateRefused.other':
     'Không thể cập nhật từ đây. Hãy chạy /pi-web update trong pi trên máy đó.',
   'service.confirmRemove': 'Xóa {name}?',

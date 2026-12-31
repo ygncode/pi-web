@@ -1362,6 +1362,8 @@ export default {
     'Hindi nagsimula roon ang {version} dati. I-update ito sa machine na iyon, o hintayin ang susunod na release.',
   'service.updateRefused.tooOften': 'Napakaraming pagsubok. Maghintay ng isang oras.',
   'service.updateRefused.busy': 'Ina-update o nire-restart na ang pi-web doon.',
+  'service.updateRefused.notSaved':
+    'Hindi nasimulan: hindi na-save ng pi-web doon ang tala ng update. Maaaring puno na ang disk nito, o hindi masulatan ang folder nito. Tingnan doon, pagkatapos ay subukan ulit.',
   'service.updateRefused.other':
     'Hindi ito maa-update mula rito. Patakbuhin ang /pi-web update sa pi sa machine na iyon.',
   'service.confirmRemove': 'Alisin ang {name}?',

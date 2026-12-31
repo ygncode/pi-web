@@ -1367,6 +1367,8 @@ export default {
   'service.updateRefused.tooOften': 'ကြိုးစားမှု များလွန်းပါသည်။ တစ်နာရီ စောင့်ပါ။',
   'service.updateRefused.busy':
     'ထိုစက်တွင် pi-web ကို အပ်ဒိတ်လုပ်နေခြင်း သို့မဟုတ် ပြန်လည်စတင်နေခြင်း ရှိနှင့်ပြီးဖြစ်သည်။',
+  'service.updateRefused.notSaved':
+    'မစတင်ခဲ့ပါ- ထိုစက်ရှိ pi-web သည် အပ်ဒိတ်မှတ်တမ်းကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ၎င်း၏ disk ပြည့်နေခြင်း သို့မဟုတ် ၎င်း၏ folder တွင် ရေးသား၍မရခြင်း ဖြစ်နိုင်သည်။ ထိုစက်တွင် စစ်ဆေးပြီးမှ ထပ်စမ်းကြည့်ပါ။',
   'service.updateRefused.other':
     'ဤနေရာမှ အပ်ဒိတ်လုပ်၍ မရပါ။ ထိုစက်ရှိ pi တွင် /pi-web update ကို run ပါ။',
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',

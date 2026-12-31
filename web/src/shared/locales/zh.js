@@ -1264,6 +1264,8 @@ export default {
     '{version} 之前在该机器上未能启动。请在该机器上更新，或等待下一个版本。',
   'service.updateRefused.tooOften': '尝试次数过多。请等待一小时。',
   'service.updateRefused.busy': '该机器上的 pi-web 已在更新或重启中。',
+  'service.updateRefused.notSaved':
+    '未启动：该机器上的 pi-web 无法保存此次更新的记录。可能是磁盘已满，或其文件夹无法写入。请在该机器上检查，然后重试。',
   'service.updateRefused.other': '无法从这里更新。请在该机器上的 pi 中运行 /pi-web update。',
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':

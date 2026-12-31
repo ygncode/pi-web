@@ -1351,6 +1351,8 @@ export default {
     '{version} は以前、そのマシンで起動しませんでした。そのマシンで更新するか、次のリリースをお待ちください。',
   'service.updateRefused.tooOften': '試行回数が多すぎます。1 時間お待ちください。',
   'service.updateRefused.busy': 'そのマシンの pi-web は、すでに更新中または再起動中です。',
+  'service.updateRefused.notSaved':
+    '開始しませんでした。そのマシンの pi-web がアップデートの記録を保存できませんでした。ディスクがいっぱいか、フォルダーに書き込めない可能性があります。そのマシンを確認してから、もう一度お試しください。',
   'service.updateRefused.other':
     'ここからは更新できません。そのマシンの pi で /pi-web update を実行してください。',
   'service.confirmRemove': '{name} を削除しますか？',
