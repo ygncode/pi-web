@@ -10,6 +10,7 @@ export const machinesStore = $state({
   workspaceName: '',
   namesNotice: false,
   displayNotice: null, // null: this website lets no computer change how it looks
+  deletion: null, // DeletionNotice.svelte, also only from the website
   loaded: false,
   error: '',
 });
@@ -19,12 +20,14 @@ export const addMachineSheet = $state({ open: false });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {
-    const { self, machines, workspace, namesNotice, displayNotice } = await fetchMachines();
+    const { self, machines, workspace, namesNotice, displayNotice, deletion } =
+      await fetchMachines();
     machinesStore.self = self;
     machinesStore.machines = machines;
     machinesStore.workspaceName = workspace?.name || '';
     machinesStore.namesNotice = namesNotice === true;
     machinesStore.displayNotice = displayNotice ?? null;
+    machinesStore.deletion = deletion ?? null;
     machinesStore.loaded = true;
     machinesStore.error = '';
   } catch (err) {

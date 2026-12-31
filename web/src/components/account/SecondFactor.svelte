@@ -301,6 +301,7 @@
             <div>{@render copyButton(setup.key)}</div>
           </div>
         </div>
+        {#if !info.on}<p class="hint">{t('twoStep.firstWeek')}</p>{/if}
         {@render codeForm({
           submit: confirmSetup,
           label: t('twoStep.appCode'),

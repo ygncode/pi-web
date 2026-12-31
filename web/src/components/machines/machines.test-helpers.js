@@ -14,6 +14,7 @@ export function setMachines(machines = [], self = { name: 'mini' }) {
     machines,
     namesNotice: false,
     displayNotice: null,
+    deletion: null,
     loaded: true,
     error: '',
   });
@@ -26,6 +27,7 @@ export function resetMachines() {
     workspaceName: '',
     namesNotice: false,
     displayNotice: null,
+    deletion: null,
     loaded: false,
     error: '',
   });

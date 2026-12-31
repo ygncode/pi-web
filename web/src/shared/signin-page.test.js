@@ -21,6 +21,7 @@ const shown = () => [...document.querySelectorAll('form')].filter((form) => !for
 let answers;
 let sent;
 let left;
+let asked; // What GET /auth/start-over answers; undefined: the website does not have it.
 
 function open({ step = 'email', languages = ['en-US'], texts = { en, de }, scripts = true } = {}) {
   document.documentElement.lang = 'en';
@@ -33,7 +34,8 @@ function open({ step = 'email', languages = ['en-US'], texts = { en, de }, scrip
   q('#token').form.remove(); // Go writes it only into pi-web's own page.
   q('#texts').textContent = JSON.stringify(texts);
   new Function('fetch', 'location', read('signin.js') + read('signin-website.js'))(
-    async (url, { body }) => {
+    async (url, { body } = {}) => {
+      if (!body) return new Response(JSON.stringify(asked ?? {}), { status: asked ? 200 : 404 });
       sent.push([url, JSON.parse(body)]);
       const [status, answer] = answers.shift();
       return new Response(JSON.stringify(answer), { status });
@@ -53,6 +55,7 @@ beforeEach(() => {
   answers = [];
   sent = [];
   left = '';
+  asked = undefined;
   localStorage.clear();
 });
 afterEach(() => {
@@ -74,7 +77,7 @@ it('has the English of en.js', () => {
 it('sends no form as an address when its script fails, and has no style attributes', () => {
   open({ scripts: false });
   const forms = [...document.querySelectorAll('form')];
-  expect(forms).toHaveLength(4);
+  expect(forms).toHaveLength(5);
   for (const form of forms) expect(form.method).toBe('post');
   expect(q('[style]')).toBeNull();
 });
@@ -158,4 +161,61 @@ it('shows the words of the website for a code it does not know', async () => {
   expect(q('#email-error').textContent).toBe('Something new.');
   await submit('email', 'me@example.test');
   expect(q('#email-error').textContent).toBe(de['signIn.email.failed']);
+});
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+const inAWeek = Date.UTC(2027, 0, 7, 12);
+
+it('offers to start over only where the website has it', async () => {
+  open({ step: 'second' });
+  await settle();
+  expect(q('#lost-both').hidden).toBe(true);
+  asked = { deletion: null };
+  open({ step: 'second' });
+  await waitFor(() => expect(q('#lost-both').hidden).toBe(false));
+  q('#lost-both').click();
+  expect(shown()).toEqual([q('#over-step')]);
+  expect(q('#over-ask').textContent).toContain('pi-web remote disconnect');
+  q('#over-back').click();
+  expect(shown()).toEqual([q('#second-step')]);
+});
+
+it('asks to start over, shows the day, and withdraws in the same browser', async () => {
+  asked = { deletion: null };
+  open({ step: 'second' });
+  await waitFor(() => expect(q('#lost-both').hidden).toBe(false));
+  q('#lost-both').click();
+  answers = [
+    [429, { error: 'x', code: 'start_over_wait' }],
+    [200, { ok: true, deletion: { at: inAWeek, firm: true, mine: true, others: true } }],
+    [200, { ok: true }],
+  ];
+  const ask = async () => {
+    q('#over-step').dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+  };
+  await ask();
+  expect(q('#over-error').textContent).toBe(en['signIn.over.error.start_over_wait']);
+  expect(q('#over-withdraw').hidden).toBe(true);
+  await ask();
+  expect(q('#over-date').textContent).toBe('Your account will be deleted on January 7, 2027');
+  expect([q('#over-ask').hidden, q('#over-submit').hidden]).toEqual([true, true]);
+  expect(q('#over-others').hidden).toBe(false);
+  q('#over-withdraw').click();
+  await waitFor(() => expect(shown()).toEqual([q('#second-step')]));
+  await waitFor(() => expect(q('#second-deletion').textContent).toBe(''));
+  expect(sent.map(([url]) => url)).toEqual([
+    '/auth/start-over',
+    '/auth/start-over',
+    '/auth/start-over/withdraw',
+  ]);
+});
+
+it('says at the second step that a deletion is asked, and offers no way to stop that of another browser', async () => {
+  asked = { deletion: { at: inAWeek, firm: true, mine: false, others: true } };
+  open({ step: 'second' });
+  await waitFor(() => expect(q('#second-deletion').textContent).toContain('January 7, 2027'));
+  q('#lost-both').click();
+  expect(q('#over-withdraw').hidden).toBe(true);
+  expect(q('#over-submit').hidden).toBe(false);
 });

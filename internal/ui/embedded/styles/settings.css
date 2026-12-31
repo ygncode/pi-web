@@ -964,3 +964,46 @@ form.settings-row.settings-preview-add {
         flex: 1 1 100%;
     }
 }
+
+/* The account will be deleted: small on every page, never closed. */
+.deletion-notice {
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top));
+    left: 50%;
+    z-index: 1001;
+    box-sizing: border-box;
+    display: grid;
+    gap: 10px;
+    width: max-content;
+    max-width: min(460px, calc(100vw - 24px));
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+    transform: translateX(-50%);
+    padding: 10px 14px;
+    border: 1px solid var(--danger, #e06c75);
+    border-radius: 10px;
+    background: var(--sheet-bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.deletion-notice-line,
+.deletion-notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+.deletion-notice p {
+    margin: 0;
+}
+.deletion-notice [role='alert'] {
+    color: var(--danger, #e06c75);
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .deletion-notice button {
+        min-height: 44px;
+    }
+}

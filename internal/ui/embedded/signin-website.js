@@ -1,5 +1,6 @@
 // The steps on the piremotecontrol website. It knows only the shape of the answers
-// of /auth/code, /auth/verify and /auth/second; what they mean is decided there.
+// of /auth/code, /auth/verify, /auth/second and /auth/start-over; what they mean is
+// decided there.
 var byId = function (id) {
   return document.getElementById(id);
 };
@@ -7,18 +8,50 @@ var pending = false;
 var requestedEmail = '';
 
 function show(step, focus) {
-  ['email', 'code', 'second'].forEach(function (name) {
+  ['email', 'code', 'second', 'over'].forEach(function (name) {
     byId(name + '-step').hidden = name !== step;
   });
-  byId('new-here').hidden = step === 'second';
+  byId('new-here').hidden = step === 'second' || step === 'over';
   byId(focus).focus();
+}
+
+function dayOf(at) {
+  var options = { day: 'numeric', month: 'long', year: 'numeric' };
+  return new Date(at).toLocaleDateString(document.documentElement.lang, options);
+}
+
+/** What is asked for the account; `deletion.mine` when this browser asked. */
+function showDeletion(deletion) {
+  var mine = Boolean(deletion && deletion.mine);
+  var text = textOf('signIn.over.date') || 'Your account will be deleted on {date}';
+  var line = deletion ? text.replace('{date}', dayOf(deletion.at)) : '';
+  byId('second-deletion').textContent = line;
+  byId('over-date').textContent = line;
+  byId('over-ask').hidden = mine;
+  byId('over-asked').hidden = !mine;
+  byId('over-others').hidden = !(mine && deletion.others);
+  byId('over-submit').hidden = mine;
+  byId('over-withdraw').hidden = !mine;
+}
+
+async function showSecond() {
+  show('second', 'second-code');
+  try {
+    var res = await fetch('/auth/start-over');
+    // An older website does not have it: then nothing is offered.
+    if (!res.ok) return;
+    showDeletion((await res.json()).deletion);
+    byId('lost-both').hidden = false;
+  } catch {
+    // Signing in works without it.
+  }
 }
 
 function startAgain() {
   ['code', 'second-code'].forEach(function (id) {
     byId(id).value = '';
   });
-  ['email-error', 'code-error', 'second-error', 'resend-status'].forEach(function (id) {
+  ['email-error', 'code-error', 'second-error', 'over-error', 'resend-status'].forEach(function (id) {
     byId(id).textContent = '';
   });
   show('email', 'email');
@@ -91,13 +124,32 @@ onSubmit('code', async function (button) {
     code: byId('code').value,
   });
   if (!answer) return;
-  if (answer.second) show('second', 'second-code');
+  if (answer.second) showSecond();
   else location.replace('/');
 });
 
 onSubmit('second', async function (button) {
   var body = { code: byId('second-code').value };
   if (await post(button, 'signIn.code.checking', 'second', '/auth/second', body)) location.replace('/');
+});
+
+onSubmit('over', async function (button) {
+  var answer = await post(button, 'signIn.over.asking', 'over', '/auth/start-over', {});
+  if (!answer) return;
+  showDeletion(answer.deletion);
+  byId('over-withdraw').focus();
+});
+byId('over-withdraw').addEventListener('click', async function (event) {
+  var path = '/auth/start-over/withdraw';
+  if (!(await post(event.currentTarget, 'signIn.over.withdrawing', 'over', path, {}))) return;
+  await showSecond();
+});
+byId('lost-both').addEventListener('click', function () {
+  show('over', 'over-back');
+});
+byId('over-back').addEventListener('click', function () {
+  byId('over-error').textContent = '';
+  show('second', 'second-code');
 });
 
 byId('resend').addEventListener('click', async function (event) {
@@ -110,5 +162,5 @@ byId('again').addEventListener('click', startAgain);
 byId('restart').addEventListener('click', startAgain);
 
 // This browser gave a right email code before, and its second one is missing.
-if (document.querySelector('main').dataset.step === 'second') show('second', 'second-code');
+if (document.querySelector('main').dataset.step === 'second') showSecond();
 else byId('email').focus();
