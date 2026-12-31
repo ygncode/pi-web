@@ -324,6 +324,41 @@ test.describe("the reply after sending", () => {
     }
   });
 
+  test("the reply is followed when the queue panel closes and the transcript grows in the same frame", async ({ page, sessionsDir }, testInfo) => {
+    const { id, lastId } = await openAtEnd(page, sessionsDir, testInfo);
+    await page.evaluate(() => {
+      const panel = document.createElement("div");
+      panel.id = "e2e-queue-panel";
+      panel.style.height = "130px";
+      document.getElementById("pi-chat-composer")!.prepend(panel);
+    });
+    await sendMessage(page, "Follow this reply [[slow:held]]");
+    const preview = page.locator("#chat-preview-stream:not(.chat-preview-waiting)");
+    await expect(preview).toBeInViewport({ timeout: 15_000 });
+    await expect.poll(() => fromBottom(page)).toBeLessThan(2);
+    const layout = await page.evaluate((lastId) => {
+      const content = document.getElementById("content")!;
+      const before = content.scrollTop;
+      document.getElementById("e2e-queue-panel")!.remove();
+      const clamped = content.scrollTop;
+      const more = document.createElement("div");
+      more.style.height = "600px";
+      document.getElementById(`entry-${lastId}`)!.append(more);
+      // Deliver the clamp's scroll event after new content has already grown the transcript.
+      const gap = content.scrollHeight - content.clientHeight - content.scrollTop;
+      content.dispatchEvent(new Event("scroll"));
+      return { up: before - clamped, gap };
+    }, lastId);
+    expect(layout.up).toBeGreaterThan(100);
+    expect(layout.gap).toBeGreaterThan(300);
+
+    releaseRun(id);
+    const reply = page.locator('#messages [id^="entry-"]', { hasText: "Stub reply: Follow this reply" });
+    await expect(reply).toBeInViewport({ timeout: 15_000 });
+    await expect.poll(() => fromBottom(page)).toBeLessThan(5);
+    await expect(page.locator(".follow-button")).toHaveCount(0);
+  });
+
   test("a jump further down during the glide to the end stays there", async ({ page, sessionsDir }, testInfo) => {
     const { name, lastId } = await openAtEnd(page, sessionsDir, testInfo);
     const content = page.locator("#content");
