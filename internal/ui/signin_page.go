@@ -103,8 +103,9 @@ func RenderTokenPage(w io.Writer, cookieTheme string, failed bool, nonce string)
 
 // RenderServiceSignIn writes the sign-in page of the piremotecontrol website, with
 // placeholders for the nonce, the first step and registration. Nobody is signed in there yet, so
-// it knows no account: the built-in theme last used in this browser, if it needs no
-// file, else light or dark as the device. Never a theme of the user's own.
+// it knows no account: the theme of the public page that linked here, else the built-in
+// one last used in this browser, if it needs no file, else light or dark as the device.
+// Never a theme of the user's own.
 func RenderServiceSignIn(w io.Writer) error {
 	return signInPage{
 		Website:      true,

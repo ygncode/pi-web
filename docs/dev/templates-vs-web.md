@@ -63,9 +63,10 @@ It is not part of the SPA shell and loads nothing of the app. `internal/ui/signi
 | | Who writes it | Steps | Theme |
 |---|---|---|---|
 | `RenderTokenPage` | The auth middleware, for a request without the token | The access token. The form works without JavaScript, then in English | The user's, also one of their own |
-| `RenderServiceSignIn` | `cmd/export-web`, as `signin.html` with placeholders for the piremotecontrol website | Email, code, second code | The built-in one last used in this browser (Dark, Light, Nord, Dracula), else light or dark as the device, also when that changes |
+| `RenderServiceSignIn` | `cmd/export-web`, as `signin.html` with placeholders for the piremotecontrol website | Email, code, second code | That of the public page that linked here, else the built-in one last used in this browser (Dark, Light, Nord, Dracula), else light or dark as the device, also when that changes |
 
 - **Texts** are the `signIn.*` keys of `en.js`. The Vite build writes them in all languages to `dist/signin-texts.json`, and Go puts them into the page as JSON. The English also stands in the HTML; `signin-page.test.js` compares the two.
+- **Theme from the public page:** its links end in `#theme=` and `auto`, `dark`, `light`, `nord` or `dracula`; anything else is ignored. Browsers do not send that part of an address to a server. The page never saves it, so the theme of the account stays as it is.
 - **Language:** the built-in one last used in this browser, else the browser's. A custom language is never used, because its texts could say anything.
 - **New accounts:** the website fills in `open` or `closed`, and the page says that signing in also creates an account, or that new accounts are by invitation. It must not depend on an address. pi-web's own page has no accounts and neither sentence.
 - **Policy:** every script and style needs the nonce of the answer. No `style` attributes, and every form has `method="post"`: without it, a script that fails would leave what was typed in the address.
