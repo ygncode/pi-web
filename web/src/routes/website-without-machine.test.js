@@ -211,6 +211,23 @@ it('schedules: with several machines, lists only those and lets the user choose'
   await waitFor(() => expect(posts.map(([url]) => url)).toEqual(['/m/work/api/schedules']));
 });
 
+it('schedules: can still choose when only one machine is left while typing', async () => {
+  machines = [pirc, work];
+  open('/schedules');
+  await waitFor(() => expect(text()).toContain('Job of work'));
+  await fireEvent.click(q('[data-testid="schedule-new"]'));
+  await waitFor(() => expect(q('[data-testid="schedule-machine"]')).not.toBeNull());
+  await fireEvent.input(q('[data-testid="schedule-name"]'), { target: { value: 'New' } });
+  await fireEvent.input(q('[data-testid="schedule-instructions"]'), { target: { value: 'Do' } });
+  machines = [work];
+  await refreshMachines();
+  await waitFor(() => expect(text()).not.toContain('Job of pirc'));
+  await fireEvent.change(q('[data-testid="schedule-machine"]'), { target: { value: 'work' } });
+  expect(q('[data-testid="schedule-name"]').value).toBe('New');
+  await fireEvent.click(q('[data-testid="schedule-save"]'));
+  await waitFor(() => expect(posts.map(([url]) => url)).toEqual(['/m/work/api/schedules']));
+});
+
 it('schedules: loads again when the page is shown again', async () => {
   open('/schedules');
   await waitFor(() => expect(text()).toContain('Job of pirc'));
