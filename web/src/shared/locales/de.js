@@ -1562,6 +1562,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} ist installiert, aber pi-web wurde nicht neu gestartet: Dort wurde inzwischen ein Terminal geöffnet. Aktualisiere erneut, um es zu beenden.',
   'machines.updateResult.install_failed': 'Das Update konnte nicht installiert werden.',
+  'machines.updateResult.too_slow':
+    'Nicht aktualisiert: Der Download hat länger als 5 Minuten gedauert und wurde abgebrochen. Die bisherige Version läuft weiter. Versuche es erneut.',
   'machines.updateResult.connection_lost':
     'Die Verbindung wurde während des Updates unterbrochen. Möglicherweise ist die neue Version installiert, aber pi-web wurde nicht neu gestartet.',
   'machines.updateResult.restart_failed':

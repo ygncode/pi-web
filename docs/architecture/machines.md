@@ -159,6 +159,7 @@ For each machine, with this pi-web always last:
 | `offline`, `unauthorized`, `unsupported`, `removed`, `dev_build`, `check_failed` | Nothing was installed. `unauthorized` can also come after the restart | No |
 | `sessions_running`, `terminal_opened` | See step 2 and 4; `installed` tells them apart | No |
 | `blocked` | Only for the hub itself: an earlier update is not finished, or left files that somebody has to look at. Nothing was changed; `error` names them | |
+| `too_slow` | Only for the hub itself: downloading and checking the update took more than 5 minutes. It still runs the old version. Another machine says it in the `error` of `install_failed` | No |
 | `install_failed`, `connection_lost`, `restart_failed` | It still runs the old version; `error` has its message | No |
 | `not_restarted`, `no_return`, `old_version` | The restart did not lead to the new version | No |
 | `rolled_back` | Only for the hub itself: the new version did not start, and the one from before is back. See [Watched updates](../sequence-flows/server-startup.md#watched-updates) | |

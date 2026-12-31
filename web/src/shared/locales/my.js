@@ -1560,6 +1560,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} ကို ထည့်သွင်းပြီးပါပြီ၊ သို့သော် pi-web ကို ပြန်လည်စတင်ခြင်း မပြုခဲ့ပါ: ထိုအတောအတွင်း ထိုစက်တွင် terminal တစ်ခု ဖွင့်ခဲ့သည်။ ၎င်းကို အဆုံးသတ်ရန် ထပ်မံ အပ်ဒိတ်လုပ်ပါ။',
   'machines.updateResult.install_failed': 'အပ်ဒိတ်ကို ထည့်သွင်း၍မရပါ။',
+  'machines.updateResult.too_slow':
+    'အပ်ဒိတ် မလုပ်ရသေးပါ: ဒေါင်းလုဒ်လုပ်ခြင်းသည် ၅ မိနစ်ထက် ပိုကြာသောကြောင့် ရပ်တန့်လိုက်ပါသည်။ ယခင်ဗားရှင်းသည် ဆက်လက် အလုပ်လုပ်နေပါသည်။ ထပ်စမ်းကြည့်ပါ။',
   'machines.updateResult.connection_lost':
     'အပ်ဒိတ်လုပ်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဗားရှင်းအသစ်ကို ထည့်သွင်းပြီးဖြစ်နိုင်သော်လည်း pi-web ကို ပြန်မစတင်ခဲ့ပါ။',
   'machines.updateResult.restart_failed':

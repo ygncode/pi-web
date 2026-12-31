@@ -1442,6 +1442,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} 已安装，但 pi-web 未重启：在此期间那台机器上打开了一个终端。再次更新即可将其结束。',
   'machines.updateResult.install_failed': '无法安装更新。',
+  'machines.updateResult.too_slow':
+    '未更新：下载耗时超过 5 分钟，已被停止。之前的版本会继续运行。请重试。',
   'machines.updateResult.connection_lost':
     '更新过程中连接中断。新版本可能已安装，但 pi-web 未重启。',
   'machines.updateResult.restart_failed': '{version} 已安装，但重启失败。',

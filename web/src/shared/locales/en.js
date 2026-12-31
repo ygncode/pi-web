@@ -1504,6 +1504,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     '{version} is installed, but pi-web was not restarted: a terminal was opened there meanwhile. Update again to end it.',
   'machines.updateResult.install_failed': 'The update could not be installed.',
+  'machines.updateResult.too_slow':
+    'Not updated: the download took longer than 5 minutes and was stopped. The version from before keeps running. Try again.',
   'machines.updateResult.connection_lost':
     'The connection was lost during the update. The new version may be installed, but pi-web was not restarted.',
   'machines.updateResult.restart_failed': '{version} is installed, but the restart failed.',

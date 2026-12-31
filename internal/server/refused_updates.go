@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -24,6 +25,18 @@ var ErrUpdatePending = errors.New("the update waits for a restart")
 // ErrUpdateBlocked: an earlier update is not finished, or left files that somebody has
 // to look at. Nothing was changed.
 var ErrUpdateBlocked = errors.New("an earlier update is in the way")
+
+// ErrUpdateTooSlow: downloading and checking the update reached downloadLimit.
+var ErrUpdateTooSlow = errors.New("the download took longer than 5 minutes and was stopped. The version from before keeps running. Try again")
+
+// downloadLimit is a variable for tests. The texts name it.
+var downloadLimit = 5 * time.Minute
+
+// WithDownloadLimit gives ctx a limit whose cause is ErrUpdateTooSlow, so that it can be
+// told from an npm that something else ended.
+func WithDownloadLimit(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeoutCause(ctx, downloadLimit, ErrUpdateTooSlow)
+}
 
 // ErrGoingBackFailed: an update failed, and not everything is as it was before.
 var ErrGoingBackFailed = errors.New("going back failed too")

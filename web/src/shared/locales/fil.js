@@ -1555,6 +1555,8 @@ export default {
   'machines.updateResult.terminal_opened_installed':
     'Naka-install na ang {version}, pero hindi na-restart ang pi-web: may binuksang terminal doon habang nag-a-update. Mag-update ulit para tapusin ito.',
   'machines.updateResult.install_failed': 'Hindi ma-install ang update.',
+  'machines.updateResult.too_slow':
+    'Hindi na-update: lumampas sa 5 minuto ang pag-download kaya itinigil ito. Patuloy na tumatakbo ang dating bersyon. Subukan muli.',
   'machines.updateResult.connection_lost':
     'Naputol ang koneksyon habang nag-a-update. Maaaring na-install na ang bagong bersyon, pero hindi na-restart ang pi-web.',
   'machines.updateResult.restart_failed':
