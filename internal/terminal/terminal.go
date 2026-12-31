@@ -3,6 +3,7 @@
 package terminal
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -265,8 +266,8 @@ func (m *Manager) List(owner string) []Info {
 }
 
 // Start opens a shell in dir.
-func (m *Manager) Start(owner, dir string, cols, rows int) (Info, error) {
-	t, err := m.start(owner, dir, cols, rows)
+func (m *Manager) Start(ctx context.Context, owner, dir string, cols, rows int) (Info, error) {
+	t, err := m.start(ctx, owner, dir, cols, rows)
 	if err != nil {
 		return Info{}, err
 	}
@@ -274,7 +275,7 @@ func (m *Manager) Start(owner, dir string, cols, rows int) (Info, error) {
 	return t.Info, nil
 }
 
-func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
+func (m *Manager) start(ctx context.Context, owner, dir string, cols, rows int) (*Terminal, error) {
 	info, err := m.reserve(owner, dir)
 	if err != nil {
 		return nil, err
@@ -292,7 +293,9 @@ func (m *Manager) start(owner, dir string, cols, rows int) (*Terminal, error) {
 	t := newTerminal(info, sh, cols, rows)
 	m.runLocked(t)
 	var ending []*Terminal
-	if !m.onForLocked(owner) { // turned off meanwhile
+	// Turned off meanwhile, or the website's line that asked has ended: whoever has the
+	// next one could be somebody else, and the website was not asked about this browser.
+	if !m.onForLocked(owner) || owner != "" && ctx.Err() != nil {
 		ending = m.takeLocked(func(other *Terminal) bool { return other == t })
 	}
 	m.mu.Unlock()

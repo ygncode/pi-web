@@ -124,7 +124,7 @@ func (s *Server) handleTerminals(w http.ResponseWriter, r *http.Request) {
 		if resolveOrWriteError(w, err) {
 			return
 		}
-		info, err := s.terminals.Start(owner, cwd, body.Cols, body.Rows)
+		info, err := s.terminals.Start(r.Context(), owner, cwd, body.Cols, body.Rows)
 		if err != nil {
 			writeTerminalError(w, err)
 			return

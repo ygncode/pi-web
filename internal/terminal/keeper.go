@@ -176,12 +176,18 @@ func (h *heldShell) isPastLocked(clock keeperClock) bool {
 	return h.isPast
 }
 
+// extendLocked looks at the clock last: the computer can sleep between any two lines here,
+// and must not get a shell back that has ended meanwhile.
 func (h *heldShell) extendLocked(clock keeperClock, left KeptLeft) {
+	line, signIn := h.line, h.signIn
 	if left.LineLeft > 0 {
-		h.line = clock.in(min(left.LineLeft, keeperAlone))
+		line = clock.in(min(left.LineLeft, keeperAlone))
 	}
 	if left.SignInLeft > 0 {
-		h.signIn = clock.in(left.SignInLeft)
+		signIn = clock.in(left.SignInLeft)
+	}
+	if !h.isPastLocked(clock) {
+		h.line, h.signIn = line, signIn
 	}
 }
 
@@ -360,7 +366,8 @@ func (k *Keeper) held(request keeperRequest) (*heldShell, error) {
 	held := &heldShell{Kept: request.Kept, shell: sh, input: make(chan []byte, inputQueue), done: make(chan struct{}), unseen: time.Now()}
 	held.changed = sync.NewCond(&held.mu)
 	if held.Website != nil {
-		held.extendLocked(k.clock, held.Website.KeptLeft)
+		held.line = k.clock.in(min(held.Website.LineLeft, keeperAlone))
+		held.signIn = k.clock.in(held.Website.SignInLeft)
 	}
 	k.shells[request.ID] = held
 	k.running.Go(func() {

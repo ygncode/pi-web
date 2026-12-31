@@ -36,7 +36,7 @@ func TestKeptTerminalsFollowTheSettingAtTheStart(t *testing.T) {
 		if err := before.TakeBack(); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := before.Start("", t.TempDir(), 80, 24); err != nil {
+		if _, err := before.Start(t.Context(), "", t.TempDir(), 80, 24); err != nil {
 			t.Fatal(err)
 		}
 		before.Close()

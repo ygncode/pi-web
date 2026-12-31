@@ -31,6 +31,9 @@ type computer struct {
 	keeper *terminal.KeeperClient
 	path   string // of remote.json
 	off    bool   // the setting of the terminal
+	// For a POST: what it does first, and its result.
+	beforeStart func()
+	started     chan error
 }
 
 type runningPiWeb struct {
@@ -58,7 +61,7 @@ func newComputer(t *testing.T, config Config) *computer {
 		terminal.NewKeeper(func() bool { return true }).Serve(ctx, listener)
 	}()
 	t.Cleanup(func() { cancel(); <-ended; os.RemoveAll(dir) })
-	c := &computer{t: t, path: ConfigPath(t.TempDir()), keeper: &terminal.KeeperClient{Socket: socket, Launch: func() error { return errors.New("no launch in this test") }}}
+	c := &computer{t: t, started: make(chan error, 1), path: ConfigPath(t.TempDir()), keeper: &terminal.KeeperClient{Socket: socket, Launch: func() error { return errors.New("no launch in this test") }}}
 	c.enroll(config)
 	return c
 }
@@ -74,6 +77,12 @@ func (c *computer) startPiWeb() *runningPiWeb {
 	c.t.Helper()
 	machine := newFakeMachine(nil)
 	machine.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			c.beforeStart()
+			_, err := machine.Start(r.Context(), auth.WebsiteTerminalOwner(r.Context()), c.t.TempDir(), 80, 24)
+			c.started <- err
+			return
+		}
 		_ = json.NewEncoder(w).Encode(machine.List(auth.WebsiteTerminalOwner(r.Context())))
 	})
 	machine.UseKeeper(c.keeper)
@@ -146,7 +155,7 @@ func (c *computer) open(p *runningPiWeb, line *lineEnd, who string) keptShell {
 	if err := os.Mkdir(dir, 0o700); err != nil {
 		c.t.Fatal(err)
 	}
-	info, err := p.Start(who, dir, 80, 24)
+	info, err := p.Start(c.t.Context(), who, dir, 80, 24)
 	if err != nil {
 		c.t.Fatal(err)
 	}
@@ -207,7 +216,7 @@ func TestAShellOfTheWebsiteComesBackToItsBrowserAfterItsYes(t *testing.T) {
 		t.Errorf("hello names %v", hello.Terminals)
 	}
 	shell.isHiddenFrom(t, p, "", "one", "two")
-	if _, err := p.Start("", shell.dir, 80, 24); err != nil {
+	if _, err := p.Start(t.Context(), "", shell.dir, 80, 24); err != nil {
 		t.Fatal(err)
 	}
 	if list := p.List(""); len(list) != 1 || list[0].Number != 2 {
@@ -472,5 +481,40 @@ func TestTheTimeOfAShellMovesOnOnlyWhenTheWebsiteAnswers(t *testing.T) {
 	waitFor(t, "answers to pings", func() bool { return machine.answered.Load() > 2 })
 	if got := machine.confirmed.Load(); got != "[three] true" { // of those that hello named
 		t.Errorf("confirmed %v", got)
+	}
+}
+
+// A request handler is not waited for when its line ends, so it can start a shell when
+// somebody else has the next line.
+func TestALateRequestOfAnEarlierLineStartsNothing(t *testing.T) {
+	for name, next := range map[string]func(string) Config{"another account": otherConfig, "the same": testConfig} {
+		t.Run(name, func(t *testing.T) {
+			w := newWebsite(t)
+			c := newComputer(t, testConfig(w.server.URL))
+			arrived, goOn := make(chan struct{}), make(chan struct{})
+			c.beforeStart = func() { close(arrived); <-goOn }
+			p := c.startPiWeb()
+			line, _ := w.acceptHello()
+			line.ready([]string{})
+			line.send(frame{T: "req", ID: 1, Method: "POST", Path: terminalsPath, Who: "one", Until: inAnHour()})
+			<-arrived
+			if name == "the same" {
+				_ = line.conn.CloseNow()
+			} else {
+				c.enroll(next(w.server.URL))
+			}
+			line, _ = w.acceptHello()
+			line.ready([]string{})
+			if list := line.list(2, "two"); list != "[]" {
+				t.Fatalf("before it: %s", list)
+			}
+			close(goOn)
+			if err := <-c.started; err == nil {
+				t.Error("started")
+			}
+			if list := line.list(3, "two"); list != "[]" || len(p.List("")) != 0 {
+				t.Errorf("somebody else gets %s", list)
+			}
+		})
 	}
 }

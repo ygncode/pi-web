@@ -54,7 +54,7 @@ func agentDirsOf(path string) AgentDirs {
 func startShell(t *testing.T, machine *fakeMachine, owner string) string {
 	t.Helper()
 	waitFor(t, "the website to be allowed", func() bool { return machine.OnFor("x") })
-	info, err := machine.Start(owner, t.TempDir(), 80, 24)
+	info, err := machine.Start(t.Context(), owner, t.TempDir(), 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestTheWebsiteHasNoTerminalWhereItIsTurnedOff(t *testing.T) {
 	if f := line.read(); f.T != "fail" || f.ID != 2 {
 		t.Fatalf("a terminal was opened: %+v", f)
 	}
-	if _, err := machine.Start(browser, t.TempDir(), 80, 24); err == nil {
+	if _, err := machine.Start(t.Context(), browser, t.TempDir(), 80, 24); err == nil {
 		t.Fatal("a shell started")
 	}
 	var out, errs bytes.Buffer
@@ -256,7 +256,7 @@ func TestShellsOfTheWebsiteEnd(t *testing.T) {
 			if machine.List("")[0].ID != own {
 				t.Fatal("ended the shell of this computer")
 			}
-			if _, err := machine.Start(browser, t.TempDir(), 80, 24); err == nil {
+			if _, err := machine.Start(t.Context(), browser, t.TempDir(), 80, 24); err == nil {
 				t.Fatal("the website started another one")
 			}
 		})

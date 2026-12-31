@@ -221,7 +221,7 @@ func TestTerminalRefusesOtherWebsites(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			s, srv, cwd := startTerminalServer(t, token, true)
 			s.auth.AllowOtherDevices() // --insecure
-			info, err := s.terminals.Start("", cwd, 80, 24)
+			info, err := s.terminals.Start(t.Context(), "", cwd, 80, 24)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -307,7 +307,7 @@ func TestTerminalBehindTailscaleServe(t *testing.T) {
 	s, srv, cwd := startTerminalServer(t, "secret", true)
 	public, client := startServe(t, srv)
 	cookie := signInCookie(t, srv, "secret")
-	info, err := s.terminals.Start("", cwd, 80, 24)
+	info, err := s.terminals.Start(t.Context(), "", cwd, 80, 24)
 	if err != nil {
 		t.Fatal(err)
 	}

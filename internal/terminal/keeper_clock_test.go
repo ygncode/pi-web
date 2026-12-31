@@ -3,6 +3,7 @@
 package terminal
 
 import (
+	"context"
 	"net"
 	"os"
 	"path/filepath"
@@ -121,6 +122,38 @@ func TestAShellOfTheWebsiteEndsInTime(t *testing.T) {
 				t.Error("ended too early")
 			}
 		})
+	}
+}
+
+// The computer can fall asleep anywhere, also in the middle of an extension.
+func TestAnExtensionNeverRevivesAShell(t *testing.T) {
+	for reading := 0; ; reading++ { // 0: just before it
+		c := &fakeClock{boot: time.Hour, wall: time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)}
+		read := 0
+		sleeps := func() {
+			if read++; read == reading {
+				c.pass(3*time.Hour, 3*time.Hour)
+			}
+		}
+		clock := keeperClock{
+			boot: func() time.Duration { defer sleeps(); return c.boot },
+			wall: func() time.Time { defer sleeps(); return c.wall },
+		}
+		awake := keeperClock{boot: func() time.Duration { return c.boot }, wall: func() time.Time { return c.wall }}
+		h := &heldShell{Kept: Kept{Website: &KeptWebsite{}}, line: awake.in(time.Minute), signIn: awake.in(time.Hour)}
+		if reading == 0 {
+			c.pass(3*time.Hour, 3*time.Hour)
+		}
+		h.extendLocked(clock, KeptLeft{LineLeft: 10 * time.Minute, SignInLeft: 24 * time.Hour})
+		if read < reading {
+			if reading < 5 {
+				t.Fatalf("only %d readings", read)
+			}
+			return // it did not sleep: all moments are tried
+		}
+		if !h.isPastLocked(awake) {
+			t.Errorf("asleep after reading %d: it goes on", reading)
+		}
 	}
 }
 
@@ -282,5 +315,77 @@ func TestASignOutWhilePiWebTakesTheShellBack(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A start can take seconds, because the keeper may have to start first.
+func TestAStartWhoseLineHasEndedLeavesNoShell(t *testing.T) {
+	for name, tc := range map[string]struct {
+		happens func(m *Manager, lineEnds func())
+		stays   bool
+	}{
+		"another account by now": {happens: func(m *Manager, lineEnds func()) {
+			lineEnds()
+			m.AllowWebsite(false)
+			m.WebsiteConnects("elsewhere")
+			m.ConfirmWebsite([]string{}, true)
+			m.AllowWebsite(true)
+		}},
+		"the same account, signed out without a line": {happens: func(m *Manager, lineEnds func()) {
+			lineEnds()
+			m.WebsiteConnects("here")
+			m.ConfirmWebsite([]string{}, true)
+			m.AllowWebsite(true)
+		}},
+		"an older website": {happens: func(m *Manager, lineEnds func()) {
+			lineEnds()
+			m.WebsiteConnects("here")
+			m.ConfirmWebsite([]string{}, false)
+			m.AllowWebsite(true)
+		}},
+		"signed out over the line": {happens: func(m *Manager, _ func()) { m.EndOwned("one", true) }},
+		"nothing":                  {happens: func(*Manager, func()) {}, stays: true},
+	} {
+		// The second: the keeper does not answer in time, and the shell becomes a child of pi-web.
+		for _, wait := range []time.Duration{300 * time.Millisecond, 1500 * time.Millisecond} {
+			t.Run(name+", "+wait.String(), func(t *testing.T) {
+				keeper, _ := startKeeper(t, nil)
+				r, slow := startRelay(t, keeper)
+				slow.timeout = time.Second
+				m := piWeb(t, slow)
+				m.WebsiteConnects("here")
+				m.ConfirmWebsite([]string{}, true)
+				m.AllowWebsite(true)
+				m.NoteWebsiteSignIn("one", time.Now().Add(time.Hour))
+				time.Sleep(200 * time.Millisecond)
+				r.hold(true)
+				line, lineEnds := context.WithCancel(t.Context())
+				defer lineEnds()
+				dir := t.TempDir()
+				started, happened := make(chan error, 1), make(chan struct{})
+				go func() { _, err := m.Start(line, "one", dir, 80, 24); started <- err }()
+				time.Sleep(100 * time.Millisecond)
+				go func() { defer close(happened); tc.happens(m, lineEnds) }()
+				time.Sleep(wait)
+				r.hold(false)
+				err := <-started
+				<-happened
+				if tc.stays {
+					if list := m.List("one"); err != nil || len(list) != 1 {
+						t.Errorf("%v, %v", err, list)
+					}
+					return
+				}
+				if err == nil {
+					t.Error("started")
+				}
+				for _, who := range []string{"", "one", "somebody else"} {
+					if list := m.List(who); len(list) > 0 {
+						t.Errorf("%q sees %v", who, list)
+					}
+				}
+				waitFor(t, "end in the keeper", holds(t, keeper, 0))
+			})
+		}
 	}
 }

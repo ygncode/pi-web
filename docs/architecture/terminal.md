@@ -50,6 +50,7 @@ pi-web-keeper-….service   keeper.go ──pty──> shells, newest 1 MiB of o
 | `ready` names its browser in `terminals` | It is back, and in the list before pi-web handles the next frame. **On the website only that browser sees it from then on** |
 | `ready` does not name it, or has no `terminals` | It ends |
 | Signed out meanwhile, also while pi-web gets it from the keeper | It ends |
+| Its start is still under way when the line that asked for it ends | It ends. `hello` could not name it, and the next line can belong to somebody else |
 | The line comes back without a restart | Every shell of the website that `ready` does not name ends. An older website says nothing, and they go on as before there was a keeper |
 
 - **It ends 10 minutes after the website last answered, and with the sign-in of its browser.** Without a line a sign-out cannot reach this computer. The keeper sees to it by itself, also while pi-web is down, hangs or starts again and again. pi-web tells it only how much time is left: after `ready` and after each answered ping.
