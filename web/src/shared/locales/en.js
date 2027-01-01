@@ -65,6 +65,55 @@ export default {
   'index.filterOnDesc': 'Only checked projects appear on the homepage.',
   'index.filterOffDesc': 'All projects are shown. Turn on to show only the checked ones.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Insights',
+  'insights.period': 'Period',
+  'insights.days7': '7 days',
+  'insights.days30': '30 days',
+  'insights.days90': '90 days',
+  'insights.allTime': 'All time',
+  'insights.figure': 'Figure to show',
+  'insights.tokens': 'Tokens',
+  'insights.cost': 'Estimated cost',
+  'insights.time': 'Working time',
+  'insights.sessions': 'Sessions',
+  'insights.chart': '{figure} over time. Use the arrow keys to read each bar.',
+  'insights.weekOf': 'Week of {date}',
+  'insights.most': 'Highest: {when}',
+  'insights.tokensInput': 'Input',
+  'insights.tokensOutput': 'Output',
+  'insights.tokensCacheRead': 'Cache read',
+  'insights.tokensCacheWrite': 'Cache write',
+  'insights.costHint':
+    'What the models cost at their API list prices. With a subscription you do not pay this amount.',
+  'insights.timeHint':
+    'How long pi answered and ran tools. Sessions that ran at the same time are added together.',
+  'insights.sessionsHint': 'Sessions in which pi worked. One can count on several days.',
+  'insights.models': 'Models',
+  'insights.unknownModel': 'Unknown model',
+  'insights.projects': 'Projects',
+  'insights.others': '{count} others',
+  'insights.hours': 'When pi works',
+  'insights.largestSessions': 'Largest sessions',
+  'insights.machines': 'Machines',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Not in these totals:',
+  'insights.noAnswer': 'No answer',
+  'insights.waiting': 'Still waiting for {names}',
+  'insights.sourceAll':
+    'Each machine counts its own sessions, archived ones included, and sends only totals and the names of models. No sessions, no projects.',
+  'insights.loading': 'Reading your sessions. The first time can take a moment.',
+  'insights.failed': 'Could not add up your sessions: {error}',
+  'insights.empty': 'pi was not used in this period.',
+  'insights.noPrice': 'pi knows no price for the models used in this period.',
+  'insights.noFigure': 'The sessions of this period do not say.',
+  'insights.unreadable': 'Not counted, because pi-web could not read them: {count}',
+  'insights.source': 'Counted on this computer from its session files, archived ones included.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

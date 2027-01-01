@@ -26,6 +26,7 @@
     CalendarClock,
     Settings,
     Tag,
+    TrendingUp,
   } from '../../shared/icons.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
@@ -101,6 +102,14 @@
       hasBackButton: true,
       icon: CalendarClock,
       label: 'schedules.navTitle',
+    },
+    // One page for all machines, so it has none in its address.
+    {
+      kind: 'link',
+      href: pageUrl('/insights', ''),
+      hasBackButton: true,
+      icon: TrendingUp,
+      label: 'insights.title',
     },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {

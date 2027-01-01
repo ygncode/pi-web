@@ -2705,9 +2705,15 @@
 
     .tree-container {
       flex: 1;
+      position: relative;
       overflow: auto;
+      overflow-anchor: none;
       padding: 4px 0;
+      --tree-row: 22px;
     }
+
+    /* As high as all rows, of which only those on screen are in the page. */
+    .tree-rows { box-sizing: border-box; }
 
     /* In line with the search field above it. */
     .outline-loading {
@@ -2722,7 +2728,8 @@
       display: flex;
       align-items: baseline;
       font-size: 13px;
-      line-height: 22px;
+      height: var(--tree-row);
+      line-height: var(--tree-row);
       white-space: nowrap;
     }
 
@@ -2889,7 +2896,7 @@
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }
-      .tree-node { line-height: 32px; }
+      .tree-container { --tree-row: 32px; }
       .sidebar-settings-link, .sidebar-session-pagination button { width: 44px; height: 44px; }
     }
     #sidebar:is(:lang(my), :lang(km), :lang(lo), :lang(th))
@@ -6555,8 +6562,12 @@
       flex-direction: column;
       align-items: center;
     }
-    .swarm-you { width: min(720px, 100cqw - 48px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .swarm-you .swarm-cards { max-height: none; margin-bottom: 0; }
+    .swarm-you { width: min(720px, 100cqw - 48px); display: flex; flex-direction: column; align-items: center; }
+    .swarm-you .swarm-cards { max-height: none; margin: 12px 0 0; }
+    .swarm-kept { width: 100%; display: flex; flex-direction: column; }
+    .swarm-kept-cards { display: flow-root; }
+    /* The line to the lead, through what the cards left free. */
+    .swarm-kept::after { content: ''; flex: 1; margin-left: 50%; border-left: var(--swarm-line); }
     .swarm-you-name {
       padding: 6px 16px 6px 12px;
       display: inline-flex;
@@ -6663,6 +6674,7 @@
       .swarm-picture { width: auto; padding: 16px 16px 32px; align-items: stretch; }
       .swarm-you { width: 100%; align-items: flex-start; }
       .swarm-lead { width: auto; padding-bottom: 0; }
+      .swarm-kept::after { margin-left: 20px; }
       .swarm-lead::before { left: 20px; }
       .swarm-lead::after { display: none; }
       .swarm-columns { margin-left: 20px !important; display: block; }

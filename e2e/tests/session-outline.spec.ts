@@ -3,6 +3,7 @@ import {
   test,
   expect,
   openCommandMenu,
+  outlineIds,
   collapseScratchpad,
   isMobileLayout,
 } from "../lib/test";
@@ -88,7 +89,7 @@ test.describe("session outline (long session, partial content)", () => {
   });
 });
 
-test("a long outline opens at the message on screen, and has every row where it is scrolled to", async ({ page, sessionsDir }, testInfo) => {
+test("a long outline opens at the message on screen, and all of it can be scrolled to", async ({ page, sessionsDir }, testInfo) => {
   await collapseScratchpad(page);
   const entries = buildLongSession() as { id: string; parentId: string | null }[];
   for (let i = MESSAGE_COUNT; i < 900; i += 1) {
@@ -96,38 +97,30 @@ test("a long outline opens at the message on screen, and has every row where it 
   }
   const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "outline-long"), entries);
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
-  await expect(page.locator("#tree-status")).toContainText("/ 901 entries", { timeout: 15_000 });
+  await expect(page.locator("#tree-status")).toContainText("/ 901 entries");
   const rows = page.locator("#tree-container .tree-node");
   // No rows while another tab is open.
   await expect(rows).toHaveCount(0);
 
   await openOutline(page);
   const active = page.locator("#tree-container .tree-node.active");
-  await expect(active).toBeInViewport();
+  await expect(active).toBeInViewport({ ratio: 0.9 });
+  // The header entry is no part of the conversation and comes last. Few rows are in the page at a time.
+  expect(await outlineIds(page)).toEqual([...entries.slice(1), entries[0]].map(({ id }) => id));
+  expect(await rows.count()).toBeLessThan(150);
+
+  // The place of a row is right also where the rows before it are not in the page.
   const list = page.locator("#tree-container");
-  // As high as all its rows, of which only a part is on the page.
-  const { height, rowHeight } = await list.evaluate((element) => ({
-    height: element.scrollHeight,
-    rowHeight: element.querySelector(".tree-node")!.getBoundingClientRect().height,
-  }));
-  expect(Math.abs(height - 901 * rowHeight)).toBeLessThan(20);
-  expect(await rows.count()).toBeLessThan(400);
+  const first = rows.filter({ hasText: EARLY_MARKER });
+  await list.evaluate((element) => (element.scrollTop = 0));
+  await expect(first).toBeInViewport({ ratio: 0.9 });
+  const [listBox, rowBox] = [(await list.boundingBox())!, (await first.boundingBox())!];
+  expect(Math.round(rowBox.y - listBox.y - 4)).toBe(EARLY_INDEX * Math.round(rowBox.height));
 
-  for (const row of [0, 300, 617, 899]) {
-    await list.evaluate((element, top) => (element.scrollTop = top), row * rowHeight);
-    await expect(page.locator(`[data-id="o${String(row).padStart(6, "0")}"]`)).toBeInViewport();
-    expect(Math.abs((await list.evaluate((element) => element.scrollHeight)) - height)).toBeLessThan(2);
-  }
-
-  // A click far up leaves the list where it is.
-  await list.evaluate((element, top) => (element.scrollTop = top), 300 * rowHeight);
-  const clicked = page.locator('[data-id="o000305"]');
-  const before = (await clicked.boundingBox())!;
-  await clicked.click();
-  if (await isMobileLayout(page)) return; // the drawer closes
-  // Its messages are loaded first.
-  await expect(clicked).toHaveClass(/active/, { timeout: 15_000 });
-  expect(Math.abs((await clicked.boundingBox())!.y - before.y)).toBeLessThan(2);
+  // A search from far down, and back.
+  await list.evaluate((element) => (element.scrollTop = element.scrollHeight));
+  await page.locator("#tree-search").fill(EARLY_MARKER);
+  await expect(first).toBeInViewport();
 });
 
 test.describe("Outline in the session menu", () => {

@@ -63,6 +63,55 @@ export default {
   'index.filterOnDesc': 'Chỉ các dự án được chọn mới xuất hiện trên trang chủ.',
   'index.filterOffDesc': 'Hiển thị tất cả dự án. Bật để chỉ hiển thị các dự án được chọn.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Thống kê',
+  'insights.period': 'Khoảng thời gian',
+  'insights.days7': '7 ngày',
+  'insights.days30': '30 ngày',
+  'insights.days90': '90 ngày',
+  'insights.allTime': 'Toàn bộ thời gian',
+  'insights.figure': 'Số liệu hiển thị',
+  'insights.tokens': 'Token',
+  'insights.cost': 'Chi phí ước tính',
+  'insights.time': 'Thời gian làm việc',
+  'insights.sessions': 'Phiên',
+  'insights.chart': '{figure} theo thời gian. Dùng các phím mũi tên để đọc từng cột.',
+  'insights.weekOf': 'Tuần của ngày {date}',
+  'insights.most': 'Cao nhất: {when}',
+  'insights.tokensInput': 'Đầu vào',
+  'insights.tokensOutput': 'Đầu ra',
+  'insights.tokensCacheRead': 'Đọc bộ nhớ đệm',
+  'insights.tokensCacheWrite': 'Ghi bộ nhớ đệm',
+  'insights.costHint':
+    'Chi phí của các mô hình theo giá niêm yết của API. Nếu dùng gói đăng ký, bạn không phải trả số tiền này.',
+  'insights.timeHint':
+    'Thời gian pi trả lời và chạy công cụ. Các phiên chạy cùng lúc được cộng dồn.',
+  'insights.sessionsHint': 'Các phiên mà pi đã làm việc. Một phiên có thể được tính ở nhiều ngày.',
+  'insights.models': 'Mô hình',
+  'insights.unknownModel': 'Mô hình không xác định',
+  'insights.projects': 'Dự án',
+  'insights.others': '{count} mục khác',
+  'insights.hours': 'Thời điểm pi làm việc',
+  'insights.largestSessions': 'Các phiên lớn nhất',
+  'insights.machines': 'Máy',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Chưa có trong các tổng số này:',
+  'insights.noAnswer': 'Không phản hồi',
+  'insights.waiting': 'Vẫn đang chờ {names}',
+  'insights.sourceAll':
+    'Mỗi máy tự đếm các phiên của mình, kể cả phiên đã lưu trữ, và chỉ gửi các tổng số cùng tên mô hình. Không gửi phiên hay dự án nào.',
+  'insights.loading': 'Đang đọc các phiên của bạn. Lần đầu có thể mất một lúc.',
+  'insights.failed': 'Không thể tổng hợp các phiên của bạn: {error}',
+  'insights.empty': 'pi không được sử dụng trong khoảng thời gian này.',
+  'insights.noPrice': 'pi không biết giá của các mô hình được dùng trong khoảng thời gian này.',
+  'insights.noFigure': 'Các phiên trong khoảng thời gian này không có số liệu này.',
+  'insights.unreadable': 'Không được tính vì pi-web không đọc được: {count}',
+  'insights.source': 'Được đếm trên máy tính này từ các tệp phiên, kể cả phiên đã lưu trữ.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

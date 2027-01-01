@@ -96,6 +96,14 @@ describe('CommandMenu', () => {
     expect(menuBtn.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('links to the one insights page also from another machine', async () => {
+    window.history.replaceState({}, '', '/m/pirc/session?id=s');
+    render(CommandMenu, { props: { sessionId: 's' } });
+    const link = document.querySelector('#command-menu-popover a[href$="/insights"]');
+    expect(link.getAttribute('href')).toBe('/insights');
+    window.history.replaceState({}, '', '/');
+  });
+
   it.each([
     ['desktop', false, '#command-menu-popover'],
     ['phone', true, '#mobile-command-panel'],
