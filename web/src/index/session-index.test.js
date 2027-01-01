@@ -138,6 +138,25 @@ describe('SessionIndex', () => {
     expect(names(index.swarmsIn('/repo/b'))).toEqual([['tree', ['deep']]]);
   });
 
+  it('gives an answer also when sessions claim to have started each other', async () => {
+    const from = (startedBy, id, project) => ({ ...row(id, id, project), startedBy });
+    const chain = Array.from({ length: 50 }, (_, i) => from(`n${i - 1}`, `n${i}`, '/repo/n'));
+    const { index } = await loadedIndex({
+      sessions: [
+        from('b', 'a', '/repo/a'),
+        from('a', 'b', '/repo/b'),
+        from('a', 'c', '/repo/c'),
+        from('self', 'self', '/repo/c'),
+        ...chain,
+      ],
+    });
+    const ids = (nodes) => nodes.map(({ session }) => session.id).sort();
+    expect(ids(index.swarmsIn('/repo/a'))).toEqual(['a']);
+    expect(ids(index.swarmsIn('/repo/c'))).toEqual(['c', 'self']);
+    const count = (nodes) => nodes.reduce((sum, node) => sum + 1 + count(node.started), 0);
+    expect(count(index.swarmsIn('/repo/n'))).toBe(50);
+  });
+
   it('matches the fields the server search uses', () => {
     const session = {
       name: 'Fix bug',

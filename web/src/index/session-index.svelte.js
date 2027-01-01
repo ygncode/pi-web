@@ -10,6 +10,8 @@
 import { activityMs, normalizeSession } from './sessions.js';
 
 const RETRY_MS = 1000;
+// The server allows two levels. Another computer's list may say anything, also a circle.
+const MAX_LEVELS = 10;
 
 function byActivity(a, b) {
   return b.activityMs - a.activityMs || (a.id < b.id ? 1 : -1);
@@ -56,11 +58,21 @@ export class SessionIndex {
     return groups;
   });
 
+  // The session that started this one, if it is listed and the way up from it ends.
+  #parentOf(session) {
+    const parent = this.#sessions.get(session.startedBy);
+    let up = parent;
+    for (let level = 1; up && level < MAX_LEVELS; level += 1) {
+      up = this.#sessions.get(up.startedBy);
+    }
+    return up ? undefined : parent;
+  }
+
   // Session id → the sessions it started, most recently active first.
   #started = $derived.by(() => {
     const groups = new Map();
     for (const session of [...this.#sessions.values()].sort(byActivity)) {
-      if (!this.#sessions.has(session.startedBy)) continue;
+      if (!this.#parentOf(session)) continue;
       const group = groups.get(session.startedBy);
       if (group) group.push(session);
       else groups.set(session.startedBy, [session]);
@@ -85,7 +97,7 @@ export class SessionIndex {
   // session of another project stays in that project too.
   swarmsIn(project) {
     const inSwarmOf = (session) => {
-      for (let up = session; (up = this.#sessions.get(up.startedBy)); ) {
+      for (let up = session; (up = this.#parentOf(up)); ) {
         if (up.project === project) return true;
       }
       return false;

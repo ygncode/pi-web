@@ -106,7 +106,7 @@ describe('SessionSidebarProjects', () => {
     expect(within(list).getAllByRole('link')).toHaveLength(7);
   });
 
-  it('shows a swarm below its lead, with the sessions that are done behind one row', async () => {
+  it('shows a swarm below its lead, with the idle sessions behind one row', async () => {
     const from = (startedBy, id) => ({ ...row(id, id.toUpperCase()), startedBy });
     const { index, send } = await loadedIndex({
       sessions: [row('lead', 'LEAD'), from('lead', 'a'), from('a', 'a1'), from('lead', 'b')],
@@ -123,13 +123,13 @@ describe('SessionSidebarProjects', () => {
           link.querySelector('.sidebar-project-session-title').textContent,
           link.parentElement.style.getPropertyValue('--swarm-level'),
         ]);
-    // A is done, but A1 runs below it.
+    // A is idle, but A1 runs below it.
     expect(rows()).toEqual([
       ['LEAD', ''],
       ['A', '1'],
       ['A1', '2'],
     ]);
-    const fold = within(list).getByRole('button', { name: '1 done' });
+    const fold = within(list).getByRole('button', { name: '1 idle' });
     expect(fold).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(fold);
     expect(rows().map(([name]) => name)).toContain('B');
@@ -141,9 +141,9 @@ describe('SessionSidebarProjects', () => {
     running.clear();
     await waitFor(() => expect(rows()).toEqual([['LEAD', '']]));
     // The number stays the same while they are shown.
-    await userEvent.click(within(list).getByRole('button', { name: '4 done' }));
+    await userEvent.click(within(list).getByRole('button', { name: '4 idle' }));
     expect(rows()).toHaveLength(5);
-    expect(within(list).getByRole('button', { name: '4 done' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: '4 idle' })).toBeInTheDocument();
   });
 
   it('expands the project of a newly opened session and keeps the others open', async () => {
