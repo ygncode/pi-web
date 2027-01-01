@@ -6,6 +6,7 @@ import RightSidebar from './RightSidebar.svelte';
 import { ActivityView } from '../../session/activity/activity-view.svelte.js';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
 import { previewPanel } from '../../session/preview/preview-panel.svelte.js';
+import { applyShortcutSetting } from '../../shared/keybindings.js';
 import { escapeHtml } from '../../shared/escape.js';
 import { configureSessionMarkdown } from '../../session/render/markdown.js';
 import { sessionRuntime, resetSessionRuntime } from '../../session/session-runtime.js';
@@ -298,6 +299,82 @@ describe('RightSidebar scratchpad preview', () => {
     textarea().blur();
     await writeElsewhere('from pi');
     expect(textarea().hidden).toBe(true);
+  });
+
+  const press = async (key, init = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+    document.activeElement.dispatchEvent(event);
+    await tick();
+    return event.defaultPrevented;
+  };
+
+  it('Escape shows the preview, and i goes back to the cursor', async () => {
+    await open('one\ntwo\nthree');
+    mode().click();
+    textarea().setSelectionRange(5, 5);
+    expect(mode().querySelector('kbd').textContent).toBe('Esc');
+    expect(await press('Escape')).toBe(true);
+    expect(document.activeElement).toBe(preview());
+    expect(mode().querySelector('kbd').textContent).toBe('I');
+
+    // Pi writes above the cursor meanwhile.
+    await writeElsewhere('zero\none\ntwo\nthree');
+    expect(await press('i')).toBe(true);
+    expect(document.activeElement).toBe(textarea());
+    expect(textarea().selectionStart).toBe(10);
+    // From here on it is a letter.
+    expect(await press('i')).toBe(false);
+  });
+
+  it('i works from the button and a task, but not with Ctrl or on another tab', async () => {
+    await open('- [ ] milk');
+    for (const element of [mode(), boxes()[0]]) {
+      element.focus();
+      expect(await press('i', { ctrlKey: true })).toBe(false);
+      expect(await press('I', { shiftKey: true })).toBe(false);
+      expect(await press('i')).toBe(true);
+      await press('Escape');
+    }
+    const tab = document.getElementById('right-tab-notes');
+    tab.click();
+    await tick();
+    tab.focus();
+    expect(await press('i')).toBe(false);
+  });
+
+  it('i is left alone outside the sidebar', async () => {
+    await open('text');
+    document.activeElement.blur();
+    expect(await press('i')).toBe(false);
+    const other = document.body.appendChild(document.createElement('input'));
+    other.focus();
+    expect(await press('i')).toBe(false);
+    expect(document.activeElement).toBe(other);
+    other.remove();
+  });
+
+  it('follows a changed shortcut', async () => {
+    applyShortcutSetting('{"edit-notes":"w"}');
+    await open('text');
+    preview().focus();
+    expect(mode().title).toBe('Edit (W)');
+    expect(await press('i')).toBe(false);
+    expect(await press('w')).toBe(true);
+    applyShortcutSetting('');
+  });
+
+  it('Escape leaves empty notes in the textarea, and an input method its key', async () => {
+    await open('');
+    textarea().focus();
+    expect(await press('Escape')).toBe(true);
+    expect(textarea().hidden).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+
+    await writeElsewhere('text');
+    mode().click();
+    expect(await press('Escape', { isComposing: true })).toBe(false);
+    expect(await press('Escape', { keyCode: 229 })).toBe(false);
+    expect(document.activeElement).toBe(textarea());
   });
 
   it('ticks a task in the text, saves it and keeps the focus on it', async () => {

@@ -365,6 +365,8 @@ clock, and `pi-web-ctl` can compute it for a pi-web that sends none.
   gives the preview a copy. Once the user is in the textarea, text from elsewhere does not bring the
   preview back. Ticking a task changes one character in the textarea like typing does
   (`scratchpad-tasks.js`), and only if rendering the result shows that exactly this box changed.
+  Escape in the textarea shows the preview and focuses it; `i` (`edit-notes`) goes back. Both are handled
+  on the sidebar, so `keyboard-nav.js` leaves Escape in this textarea alone.
 - **The marks are not translated**, because they are part of the notes: a window in another language
   and pi have to recognise them.
 - **Unsaved text** is kept in localStorage per window (`notes-drafts.js`) until it is saved, and the
