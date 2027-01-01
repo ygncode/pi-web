@@ -252,6 +252,9 @@
         if (window.location.href !== askedFrom) return;
         if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
         openNewSession(response.id, machineId);
+        if (options?.newSwarm && !response.swarm) {
+          showToast(t('swarm.tooOld'), { id: 'new-session-toast', duration: 6000 });
+        }
         return;
       }
       showToast(response?.error || t('index.failedCreateSession'), {

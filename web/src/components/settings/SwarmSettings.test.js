@@ -42,6 +42,35 @@ it('saves one text at a time and goes back to the original', async () => {
   await waitFor(() => expect(saves[1]).toEqual({ node: 'Do the task. Quickly.' }));
 });
 
+it('keeps what is typed during a save, and what was not saved when the section is left', async () => {
+  const first = render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
+  const lead = await screen.findByRole('textbox', { name: 'Rules for the lead' });
+  const answerNow = globalThis.fetch;
+  let letGo;
+  vi.stubGlobal('fetch', async (...args) => {
+    await new Promise((resolve) => (letGo = resolve));
+    return answerNow(...args);
+  });
+  await userEvent.type(lead, ' One.');
+  await userEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
+  await userEvent.type(lead, ' Two.');
+  letGo();
+  await waitFor(() => expect(saves).toEqual([{ lead: 'My own. One.' }]));
+  expect(lead).toHaveValue('My own. One. Two.');
+  const leaving = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(leaving);
+  expect(leaving.defaultPrevented).toBe(true);
+
+  vi.stubGlobal('fetch', answerNow);
+  first.unmount();
+  const second = render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
+  const again = await screen.findByRole('textbox', { name: 'Rules for the lead' });
+  expect(again).toHaveValue('My own. One. Two.');
+  await userEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
+  await waitFor(() => expect(saves).toHaveLength(2));
+  second.unmount();
+});
+
 it('saves a limit, and keeps what is saved when the field is empty', async () => {
   render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
   const running = await screen.findByRole('spinbutton', { name: /at the same time/ });
