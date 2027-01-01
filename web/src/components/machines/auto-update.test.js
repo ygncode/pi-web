@@ -175,6 +175,40 @@ describe('on the website', () => {
     expect(q('[data-auto-update-notice]')).toBeNull();
   });
 
+  it('asks until a computer that is back knows how its update ended', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(asked()).toHaveLength(2);
+      expect(q('[data-auto-update-notice]')).toBeNull();
+      answer({ ...off, last, unread: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(q('h2')?.textContent).toContain('on studio updated itself');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not ask without end, nor after the page is left', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(asked()).toHaveLength(30);
+      cleanup();
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      cleanup();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('asks again when the computer comes back', async () => {
     showPage({ ...off, last, unread: false });
     await waitFor(() => expect(asked()).toHaveLength(1));

@@ -593,6 +593,18 @@ func TestAnUpdateIsFinishedOnceTheNewVersionIsFinal(t *testing.T) {
 	}
 
 	s = start(t, newRelease, wait, nil)
+	mux := http.NewServeMux()
+	s.Register(mux)
+	isUpdating := func() any {
+		_, status := callHub(t, mux, http.MethodGet, "/api/auto-update", "")
+		return status["updating"]
+	}
+	if isUpdating() != true {
+		t.Error("a page cannot know that it has to ask again")
+	}
+	if err := os.Remove(s.machineUpdate.path); err != nil { // it is in memory
+		t.Fatal(err)
+	}
 	close(final)
 	for deadline := time.Now().Add(10 * time.Second); s.autoUpdates.read().Last == nil; time.Sleep(time.Millisecond) {
 		if time.Now().After(deadline) {
@@ -601,6 +613,9 @@ func TestAnUpdateIsFinishedOnceTheNewVersionIsFinal(t *testing.T) {
 	}
 	if got := s.machineUpdate.snapshot(); got.FinishedAt.IsZero() || got.Machines[0].Result != resultUpdated || got.Machines[0].Version != newRelease {
 		t.Errorf("%+v", got)
+	}
+	if isUpdating() != nil {
+		t.Error("still updating")
 	}
 }
 
