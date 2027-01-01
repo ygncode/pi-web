@@ -115,6 +115,10 @@ second through `Server.resolveSummary`. Nothing of this is stored on disk, and
 `Forget` drops all of it when a session is deleted or moved. Whether chat is possible
 is checked on every call, since the folder can disappear without a change of the file.
 
+**Conversations do not stay in memory.** A parsed one takes several times the space of its
+file, so the cache frees it five minutes after its last use (`keepConversation`), and the
+next use parses the file again. Summaries stay.
+
 ## Data Flow: Viewing a Session
 
 ```
