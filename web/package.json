@@ -12,6 +12,14 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/language-data": "6.5.2",
+    "@codemirror/merge": "6.13.0",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5",
     "@pierre/diffs": "1.2.10",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",

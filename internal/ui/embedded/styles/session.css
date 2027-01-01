@@ -7404,89 +7404,454 @@
       color: var(--danger);
       border-color: var(--danger);
     }
+    /* ── Files: one frame around a file, like GitHub's. A bar on top, then the
+       text with its line numbers; nothing boxed inside it. ── */
     .pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile) {
-      width: min(calc(100% - 32px), 760px);
+      width: min(calc(100% - 48px), 1200px);
       max-width: none;
-      height: min(72vh, 720px);
+      height: min(calc(100vh - 48px), 960px);
+      max-height: none;
+      background: var(--frame-bg);
     }
-    .pi-sheet-panel.project-file-editor-panel .project-file-editor-body {
+    .pi-sheet-panel.project-file-editor-panel .pi-sheet-body.project-file-editor-body {
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      padding: 12px 16px 16px;
+      overflow: hidden;
+    }
+    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel .pi-sheet-body.project-file-editor-body {
+      gap: 0;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .file-editor-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 36px;
+      font-family: var(--font-interface);
+    }
+    .pi-sheet-mobile .file-editor-header {
+      padding: 6px 8px 6px 16px;
+      border-bottom: 1px solid var(--sheet-line);
+    }
+    .file-editor-path {
+      display: flex;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    /* Cut on the left, where the path is least telling: rtl for the box only, the
+       <bdi> inside keeps the text itself left to right, with its "/" and "." in place. */
+    .file-editor-dir {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-soft);
+      direction: rtl;
+      text-align: left;
+    }
+    .file-editor-dir bdi { direction: ltr; unicode-bidi: isolate; }
+    .file-editor-name {
+      /* Shrinks only once the folder is gone. */
+      flex: 0 1 auto;
+      min-width: min-content;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .file-editor-state {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    /* A phone: one row. The path gives way first, then a message takes a row under it. */
+    .pi-sheet-mobile .file-editor-header { flex-wrap: wrap; row-gap: 0; }
+    .pi-sheet-mobile .file-editor-path { flex: 1 1 0; }
+    .pi-sheet-mobile .file-editor-state:not(:empty) {
+      order: 3;
+      flex-basis: 100%;
+      white-space: normal;
+      padding-bottom: 4px;
+    }
+    /* Just unsaved: the dot, next to the name, says it. */
+    .pi-sheet-mobile .file-editor-state.is-dirty {
+      order: 0;
+      flex: 0 0 auto;
+      padding: 0;
+      font-size: 0;
+    }
+    .pi-sheet-mobile .file-editor-state.is-dirty::before { margin: 0; }
+    .pi-sheet-mobile .file-editor-buttons { margin-inline-start: auto; }
+    .file-editor-state.is-dirty::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-inline-end: 6px;
+      vertical-align: 1px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .file-editor-buttons {
+      display: flex;
+      flex-shrink: 0;
       gap: 8px;
-      padding-inline: 12px;
     }
-    .pi-sheet-panel.pi-sheet-mobile.project-file-editor-panel .pi-sheet-close-x {
-      width: 44px;
-      height: 44px;
+
+    button.file-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--sheet-line);
+      border-radius: 6px;
+      font: 500 13px/1 var(--font-interface);
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .project-file-editor-info {
+    @media (hover: hover) {
+      button.file-button:hover:not(:disabled) { background: var(--surface-2); }
+      button.file-button.file-button-primary:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent) 88%, var(--text));
+      }
+    }
+    button.file-button.file-button-primary {
+      min-width: 72px;
+      color: var(--body-bg);
+      background: var(--accent);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button.file-button.file-button-icon {
+      min-width: 32px;
+      padding: 0;
+      color: var(--text-soft);
+      background: transparent;
+      border-color: transparent;
+    }
+    button.file-button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button.file-button:focus-visible,
+    .file-segmented button:focus-visible,
+    .file-select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .file-frame {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--sheet-bg);
+      border: 1px solid var(--sheet-line);
+      border-radius: 8px;
+      font-family: var(--font-interface);
+    }
+    .pi-sheet-mobile .file-frame {
+      border: 0;
+      border-radius: 0;
+    }
+    .file-frame-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px 12px;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--container-bg);
+      border-bottom: 1px solid var(--sheet-line);
+    }
+    .file-segmented {
+      display: inline-flex;
+      padding: 2px;
+      background: var(--sheet-bg);
+      border: 1px solid var(--sheet-line);
+      border-radius: 6px;
+    }
+    .project-files .file-segmented button,
+    .file-segmented button {
+      min-height: 26px;
+      padding: 0 12px;
       color: var(--text-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      font: 500 13px/1 var(--font-interface);
+      cursor: pointer;
     }
-    .project-file-editor-info p {
+    .project-files .file-segmented button[aria-pressed='true'],
+    .file-segmented button[aria-pressed='true'] {
+      color: var(--text);
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+    .file-frame {
+      container: file-frame / inline-size;
+    }
+    .file-frame-options {
+      display: flex;
+      gap: 6px;
+      margin-inline-start: auto;
+    }
+    /* Too narrow for one row: the options get a row of their own, in halves. */
+    @container file-frame (max-width: 520px) {
+      .file-editor-frame .file-frame-options {
+        flex: 1 1 100%;
+        margin: 0;
+      }
+      .file-editor-frame .file-frame-options .file-select { flex: 1; min-width: 0; }
+    }
+    .file-select {
+      min-height: 28px;
+      padding: 0 24px 0 8px;
+      color: var(--text);
+      background: var(--sheet-bg)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 8px center;
+      border: 1px solid var(--sheet-line);
+      border-radius: 6px;
+      font: 13px var(--font-interface);
+      appearance: none;
+      cursor: pointer;
+    }
+    .file-frame-edit { min-height: 28px; }
+    .project-files .file-frame-bar button.file-button.file-frame-edit {
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--sheet-line);
+      background: var(--sheet-bg);
+    }
+    .file-frame-notice {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
       margin: 0;
+      padding: 8px 12px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--warning) 12%, var(--sheet-bg));
+      border-bottom: 1px solid var(--sheet-line);
+      font-size: 13px;
     }
-    .project-file-editor-info details {
-      width: 100%;
+    .file-frame-notice details { flex: 1 1 100%; }
+    .file-frame-notice summary { cursor: pointer; }
+    .file-frame-notice pre {
+      max-height: min(24vh, 200px);
       overflow: auto;
-    }
-    .project-file-editor-info pre {
-      max-height: min(20vh, 144px);
-      overflow: auto;
-      margin: 4px 0 0;
+      margin: 6px 0 0;
       padding: 8px;
-      background: var(--code-bg);
+      background: var(--sheet-bg);
+      border-radius: 4px;
+      font: 12px/1.5 var(--font-code);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    .project-file-editor-actions {
+    .file-frame-body {
+      position: relative;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
     }
-    button.project-file-editor-button {
-      min-height: 44px;
-      padding: 4px 8px;
+    .file-frame-pane {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .file-frame-pane[hidden] { display: none; }
+    .file-frame-empty {
+      margin: 16px;
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+    .file-frame-hint {
+      margin: 0;
+      padding: 6px 12px;
+      color: var(--text-soft);
+      background: var(--container-bg);
+      border-top: 1px solid var(--sheet-line);
+      font-size: 12px;
+    }
+    .file-frame-hint.is-armed { color: var(--text); }
+    .file-frame-hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      margin: 0 1px;
+      border: 1px solid var(--sheet-line);
+      border-radius: 4px;
+      font: 11px/16px var(--font-code);
+    }
+    @media (pointer: coarse) {
+      /* Touch has its buttons; a hardware keyboard (an iPad case) still gets the Esc step. */
+      .file-frame-hint:not(.is-armed) { display: none; }
+      button.file-button { min-height: 44px; }
+      button.file-button.file-button-icon { min-width: 44px; }
+      .file-segmented button { min-height: 38px; }
+      .file-select { min-height: 40px; font-size: 16px; }
+    }
+
+    /* A short window (a turned phone, an on-screen keyboard): the text gets the room. */
+    @media (max-height: 520px) {
+      .pi-sheet-panel.project-file-editor-panel:not(.pi-sheet-mobile) {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+      .pi-sheet-panel.project-file-editor-panel .pi-sheet-body.project-file-editor-body {
+        gap: 4px;
+        padding: 4px 8px;
+      }
+      .file-frame-hint:not(.is-armed) { display: none; }
+      .file-frame-bar { padding: 2px 6px; }
+    }
+
+    /* The code: CodeMirror, or the plain text until it has loaded. */
+    .file-code {
+      position: relative;
+      flex: 1;
+      min-height: 40px;
+      overflow: hidden;
       color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--dim);
-      border-radius: 6px;
+      font: 13px/20px var(--font-code);
+    }
+    .file-code-plain {
+      box-sizing: border-box;
+      height: 100%;
+      margin: 0;
+      padding: 8px 12px 8px 56px;
+      overflow: auto;
+      white-space: pre;
+      tab-size: 4;
       font: inherit;
+    }
+    .file-code-wrap .file-code-plain {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .file-code .cm-editor {
+      height: 100%;
+      background: transparent;
+      color: var(--text);
+    }
+    .file-code .cm-editor.cm-focused { outline: none; }
+    .file-code .cm-scroller { overscroll-behavior: contain; }
+    .file-code .cm-content {
+      padding: 8px 0;
+      caret-color: var(--text);
+    }
+    .file-code .cm-line { padding: 0 16px 0 12px; }
+    .file-code .cm-gutters {
+      background: var(--sheet-bg);
+      color: var(--text-soft);
+      border: 0;
+      user-select: none;
+    }
+    .file-code .cm-lineNumbers .cm-gutterElement {
+      min-width: 32px;
+      padding: 0 4px 0 12px;
+      opacity: 0.7;
+    }
+    .file-code .cm-activeLine { background: color-mix(in srgb, var(--text) 4%, transparent); }
+    .file-code .cm-activeLineGutter {
+      background: transparent;
+      color: var(--text);
+    }
+    .file-code .cm-activeLineGutter.cm-gutterElement { opacity: 1; }
+    .file-code .cm-cursor { border-left: 2px solid var(--accent); }
+    .file-code .cm-selectionBackground,
+    .file-code .cm-content ::selection {
+      background: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+    }
+    .file-code .cm-selectionMatch { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+    .file-code .cm-matchingBracket {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      outline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .file-code .cm-searchMatch { background: color-mix(in srgb, var(--warning) 30%, transparent); }
+    .file-code .cm-searchMatch-selected { background: color-mix(in srgb, var(--warning) 55%, transparent); }
+    .file-code .cm-panels {
+      background: var(--container-bg);
+      color: var(--text);
+      border-color: var(--sheet-line);
+      font-family: var(--font-interface);
+    }
+    .file-code .cm-panel.cm-search input,
+    .file-code .cm-panel.cm-search button {
+      color: var(--text);
+      background: var(--sheet-bg);
+      border: 1px solid var(--sheet-line);
+      border-radius: 4px;
+      font: 12px var(--font-interface);
+    }
+    .file-code .cm-panel.cm-search input.cm-textfield { font-family: var(--font-code); }
+    /* The diff: added and removed lines in the colours of the diff window. */
+    .file-code .cm-changedLine { background: var(--diff-added-bg) !important; }
+    .file-code .cm-changedText { background: var(--diff-added-word-bg) !important; }
+    .file-code .cm-deletedChunk { background: var(--diff-removed-bg); padding: 0; }
+    .file-code .cm-deletedChunk del {
+      background: var(--diff-removed-word-bg);
+      text-decoration: none;
+    }
+    .file-code .cm-insertedLine { background: var(--diff-added-bg); }
+    .file-code .cm-changeGutter { width: 3px; padding: 0; }
+    .file-code .cm-changedLineGutter { background: var(--success); }
+    .file-code .cm-deletedLineGutter { background: var(--danger); }
+    .file-code .cm-collapsedLines {
+      padding: 4px 12px;
+      color: var(--text-soft);
+      background: var(--container-bg);
+      font: 12px var(--font-interface);
       cursor: pointer;
     }
-    button.project-file-editor-button.project-file-save {
-      min-width: 64px;
-      color: var(--body-bg);
-      background: var(--accent);
-      border-color: var(--accent);
-      font-weight: 600;
+    @media (pointer: coarse) {
+      .file-code { font-size: 14px; line-height: 21px; }
+      /* A field under 16px makes iOS zoom in. */
+      .file-code .cm-content[contenteditable='true'] { font-size: 16px; line-height: 24px; }
     }
-    button.project-file-editor-button:disabled {
-      color: var(--text-soft);
-      background: var(--surface-2);
-      border-color: var(--dim);
-      cursor: default;
-    }
-    .project-file-editor-input {
-      box-sizing: border-box;
+
+    .file-markdown {
       flex: 1;
-      min-height: 72px;
-      width: 100%;
-      resize: none;
-      padding: 12px;
-      border: 1px solid var(--dim);
-      border-radius: 6px;
-      background: var(--input-bg, var(--surface));
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 16px 24px 24px;
       color: var(--text);
-      font-family: var(--font-code, ui-monospace, monospace);
-      font-size: 16px;
-      line-height: 1.5;
-      tab-size: 4;
     }
+    .file-markdown:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .file-markdown .markdown-content { max-width: 880px; }
+    .file-markdown .markdown-content > :first-child { margin-top: 0; }
+
+    /* In the right sidebar: the same frame, a little narrower around. */
+    .project-files-frame {
+      margin: 0 8px 8px;
+    }
+    .project-files .project-files-file-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+    .project-files .file-frame button { overflow-wrap: normal; }
 
     .pi-sheet-panel.diff-sheet-panel {
       max-width: none;
