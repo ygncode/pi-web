@@ -1,6 +1,7 @@
 # pi-web installer for Windows — downloads the binary and sets up auto-start.
 #
-# Standalone (no pi required):
+# On a new computer, in PowerShell. Asks to install pi (its installer brings Node.js) and
+# Git for Windows if they are missing, and adds pi-web's pi package:
 #   irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 #
 # Via pi package (also registers /web, /remote commands):
@@ -12,8 +13,6 @@
 # setup, kept admin-free): a HKCU Run-key entry launches pi-web-start.vbs at
 # login, which runs pi-web-start.ps1 without a console window; the .ps1 loads
 # ~/.config/pi-web/env (PI_WEB_TOKEN, PATH, ...) and starts the binary hidden.
-# Requires the pi CLI plus a bash for pi's shell tool (Git Bash is enough —
-# see pi's docs/windows.md).
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -34,8 +33,102 @@ $LauncherPs1 = Join-Path $ConfigDir 'pi-web-start.ps1'
 $LauncherVbs = Join-Path $ConfigDir 'pi-web-start.vbs'
 $RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 
+$Utf8 = New-Object Text.UTF8Encoding $false
+
 function Info($msg) { Write-Host "-> $msg" }
 function Warn($msg) { Write-Host "!  $msg" -ForegroundColor Yellow }
+
+function Test-CanAsk { [Environment]::UserInteractive -and -not [Console]::IsInputRedirected }
+
+# Only .cmd and .exe: PowerShell's default policy refuses to run pi.ps1.
+function Find-Pi {
+  $found = Get-Command pi.cmd, pi.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($found) { return $found.Source }
+  $agentDir = if ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR } else { Join-Path $HOME '.pi\agent' }
+  foreach ($path in (Join-Path $agentDir 'bin\pi.cmd'), (Join-Path $env:APPDATA 'npm\pi.cmd')) {
+    if (Test-Path -LiteralPath $path) { return $path }
+  }
+}
+
+# An installer changes PATH for new windows; this one needs it too.
+function Update-Path {
+  $known = $env:Path -split ';'
+  $new = foreach ($scope in 'User', 'Machine') { [Environment]::GetEnvironmentVariable('Path', $scope) -split ';' }
+  $new = @($new | Where-Object { $_ -and $_ -notin $known } | Select-Object -Unique)
+  if ($new) { $env:Path = ($new + $known) -join ';' }
+}
+
+# pi-web can be installed without pi, but does nothing useful then. Do not assign or pipe
+# this: what pi's installer shows would come late.
+function Install-Pi {
+  $byHand = 'irm https://pi.dev/install.ps1 | iex'
+  if (-not (Test-CanAsk)) {
+    Warn "pi is not installed, and there is no terminal to ask. pi-web needs it: $byHand"
+    return
+  }
+  Info "pi-web needs pi, which is not installed. pi's official installer, https://pi.dev/install.ps1, can"
+  Info 'also bring Node.js and Git Bash, and asks before each.'
+  if ((Read-Host 'Install pi now? [Y/n]') -match '^\s*n') {
+    Warn "pi-web is installed without pi. To install pi later: $byHand"
+    return
+  }
+  $work = Join-Path ([IO.Path]::GetTempPath()) ('pi-web-' + [IO.Path]::GetRandomFileName())
+  New-Item -ItemType Directory -Path $work | Out-Null
+  try {
+    $installer = Join-Path $work 'pi-install.ps1'
+    Invoke-WebRequest 'https://pi.dev/install.ps1' -OutFile $installer -UseBasicParsing
+    # A process of its own, because it ends with "exit". The same PowerShell as this one.
+    $shell = (Get-Process -Id $PID).Path
+    if ($shell -notmatch '\\(powershell|pwsh)\.exe$') { $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe' }
+    # Without the variable, it uses its own modules. Started from PowerShell 7, Windows
+    # PowerShell otherwise looks in those of 7 and lacks commands the installer needs.
+    $modules = $env:PSModulePath
+    $env:PSModulePath = $null
+    try { & $shell -NoProfile -ExecutionPolicy Bypass -File $installer } finally { $env:PSModulePath = $modules }
+    $status = $LASTEXITCODE
+  } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+  Update-Path
+  if ($status -ne 0) { throw "pi's installer stopped. Fix what it said, then run this again. pi-web was not installed." }
+  if (-not (Find-Pi)) { throw 'pi was not installed, or is not found here. Open a new PowerShell and run this again. pi-web was not installed.' }
+  $script:NewPi = $true
+}
+
+# The places where pi looks, see its docs/windows.md.
+function Test-HasBash {
+  $settings = Join-Path (Get-ServiceAgentDir) 'settings.json'
+  if ((Test-Path -LiteralPath $settings) -and [IO.File]::ReadAllText($settings) -match '"shellPath"\s*:\s*"[^"]') { return $true }
+  foreach ($base in $env:ProgramFiles, ${env:ProgramFiles(x86)}) {
+    if ($base -and (Test-Path -LiteralPath (Join-Path $base 'Git\bin\bash.exe'))) { return $true }
+  }
+  [bool](Get-Command git.exe, bash.exe -CommandType Application -ErrorAction SilentlyContinue |
+      # Windows has a bash.exe of its own, which only works with a Linux installed in WSL.
+      Where-Object { $_.Source -notlike "$env:SystemRoot\*" -and $_.Source -notlike '*\WindowsApps\*' })
+}
+
+function Install-Bash {
+  $byHand = 'Install Git for Windows, https://git-scm.com/download/win. Until then pi cannot run shell commands here.'
+  if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue) -or -not (Test-CanAsk)) {
+    Warn "pi needs a bash. $byHand"
+    return
+  }
+  if ((Read-Host 'pi needs a bash. Install Git for Windows with winget now? (Windows may ask for an administrator) [Y/n]') -notmatch '^\s*n') {
+    & winget.exe install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
+    Update-Path
+    if ($LASTEXITCODE -eq 0) { return }
+  }
+  Warn "Git for Windows was not installed. $byHand"
+}
+
+# pi-web's commands and skill in pi, and its updates. Its installer finds this version in
+# place. Nothing is lost when it fails.
+function Add-PiPackage {
+  $pi = Find-Pi
+  if (-not $pi -or $InstallDir -ne (Join-Path $HOME '.pi\agent\bin')) { return }
+  Info "Adding pi-web's package to pi. This can take some minutes."
+  $ErrorActionPreference = 'Continue'
+  & $pi install npm:@ygncode/pi-web@beta
+  if ($LASTEXITCODE -ne 0) { Warn 'pi-web works without it. To try again: pi install npm:@ygncode/pi-web@beta' }
+}
 
 function Get-Arch {
   $arch = "$env:PROCESSOR_ARCHITECTURE"
@@ -164,7 +257,10 @@ function Install-Binary($src, $tag) {
   # Beside the old one first: a full disk is noticed before that is moved.
   $new = "$Binary.new"
   try {
-    Move-Item $src $new -Force
+    # An antivirus can still hold the download.
+    for ($try = 0; Test-Path $src; $try++) {
+      try { Move-Item $src $new -Force } catch { if ($try -ge 20) { throw } else { Start-Sleep -Milliseconds 500 } }
+    }
     if (Test-Path $Binary) { Move-Item $Binary $old -Force }
     Move-Item $new $Binary -Force
   } catch {
@@ -206,13 +302,19 @@ exit /b 1
 
 function Set-EnvFileVar($file, $key, $value) {
   $lines = @()
-  if (Test-Path $file) { $lines = @(Get-Content $file) }
+  if (Test-Path $file) { $lines = @(Read-EnvLines $file) }
   $found = $false
   $lines = @($lines | ForEach-Object {
     if ($_ -match ('^' + [regex]::Escape($key) + '=')) { $found = $true; "$key=$value" } else { $_ }
   })
   if (-not $found) { $lines += "$key=$value" }
-  Set-Content -Path $file -Value $lines
+  [IO.File]::WriteAllLines($file, [string[]]$lines, $Utf8)
+}
+
+# UTF-8, as pi-web reads it. Before, Windows PowerShell wrote this file in the code page
+# of the computer, so a file that is not valid UTF-8 is read that way.
+function Read-EnvLines($file) {
+  try { [IO.File]::ReadAllLines($file, (New-Object Text.UTF8Encoding $false, $true)) } catch { [IO.File]::ReadAllLines($file, [Text.Encoding]::Default) }
 }
 
 function Initialize-EnvFile {
@@ -243,23 +345,26 @@ function Initialize-Autostart {
   $ps1 = @"
 # Generated by pi-web install.ps1 — starts pi-web hidden with the environment
 # from the env file (PI_WEB_TOKEN, PATH, ...). Regenerated on every install.
-`$envFile = '$EnvFile'
+`$envFile = '$($EnvFile -replace "'", "''")'
 if (Test-Path `$envFile) {
-  foreach (`$line in Get-Content `$envFile) {
+  foreach (`$line in [IO.File]::ReadAllLines(`$envFile)) {
     if (`$line -match '^\s*#' -or `$line -notmatch '=') { continue }
     `$name, `$value = `$line -split '=', 2
     Set-Item -Path ('Env:' + `$name) -Value `$value
   }
 }
-Start-Process -FilePath '$Binary' -WindowStyle Hidden
+Start-Process -FilePath '$($Binary -replace "'", "''")' -WindowStyle Hidden
 "@
-  Set-Content -Path $LauncherPs1 -Value $ps1
+  # With a mark for UTF-8 and UTF-16: without, letters beyond ASCII in a user's name are
+  # read wrong.
+  [IO.File]::WriteAllText($LauncherPs1, "$ps1`r`n", (New-Object Text.UTF8Encoding $true))
 
   # wscript runs the PowerShell launcher with window style 0 so login does not
   # flash a console window.
   $vbs = 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ""' + $LauncherPs1 + '""", 0, False'
-  Set-Content -Path $LauncherVbs -Value $vbs
+  [IO.File]::WriteAllText($LauncherVbs, "$vbs`r`n", [Text.Encoding]::Unicode)
 
+  if (-not (Test-Path $RunKey)) { New-Item -Path $RunKey | Out-Null }
   Set-ItemProperty -Path $RunKey -Name 'pi-web' -Value ('wscript.exe "' + $LauncherVbs + '"')
   Info 'Windows auto-start configured (Run key + hidden launcher)'
 }
@@ -267,7 +372,7 @@ Start-Process -FilePath '$Binary' -WindowStyle Hidden
 function Get-ServiceAgentDir {
   $dir = $null
   if (Test-Path -LiteralPath $EnvFile) {
-    $dir = Get-Content -LiteralPath $EnvFile | Where-Object { $_ -match '^PI_CODING_AGENT_DIR=' } |
+    $dir = Read-EnvLines $EnvFile | Where-Object { $_ -match '^PI_CODING_AGENT_DIR=' } |
       ForEach-Object { ($_ -replace '^PI_CODING_AGENT_DIR=', '').Trim() } | Select-Object -Last 1
   }
   if ($dir) { $dir } else { Join-Path $HOME '.pi\agent' }
@@ -326,7 +431,8 @@ function Write-Result($tag, $seconds = 30) {
     }
     Start-Sleep -Seconds 1
   }
-  Info "Done! pi-web $tag is ready."
+  Info "Done! pi-web $tag is ready: http://127.0.0.1:31415"
+  if ($script:NewPi) { Info 'pi needs a model once: open a new PowerShell, run pi, type /login and choose a provider.' }
 }
 
 function Main {
@@ -346,9 +452,17 @@ function Main {
   $tag = Get-PackageTag
   if ($tag) { Info "Using pi-web package version $tag." } else { $tag = Get-LatestTag }
 
+  # The package comes with pi, and an update must not ask anything.
+  $standalone = -not (Get-PackageTag) -and -not $env:PI_WEB_INPLACE_UPDATE
+  if ($standalone) {
+    if (-not (Find-Pi)) { Install-Pi }
+    if ((Find-Pi) -and -not (Test-HasBash)) { Install-Bash }
+  }
+
   $installed = Get-InstalledVersion
   if ((Test-Path $Binary) -and $installed -eq $tag) {
     Install-Ctl
+    if ($standalone) { Add-PiPackage }
     Info "Already up-to-date ($tag)."
     Write-Host ''
     return
@@ -389,6 +503,7 @@ function Main {
 
   Info 'pi-web will listen on localhost; if Tailscale is running, it will publish HTTPS with Tailscale Serve.'
   Start-PiWeb
+  if ($standalone) { Add-PiPackage }
 
   Write-Result $tag
   Write-Host ''

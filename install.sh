@@ -3,7 +3,8 @@ set -euo pipefail
 
 # pi-web installer — downloads the binary and sets up auto-start
 #
-# Standalone (no pi required):
+# On a new computer. Asks to install pi if it is missing (its installer brings Node.js),
+# and adds pi-web's pi package:
 #   curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 #
 # Via pi package (also registers /remote, /refresh commands):
@@ -14,11 +15,12 @@ set -euo pipefail
 REPO="ygncode/pi-web"
 if [[ -n "${PI_WEB_INSTALL_DIR:-}" ]]; then
   INSTALL_DIR="$PI_WEB_INSTALL_DIR"
-elif [[ -n "${npm_package_name:-}" ]]; then
-  # pi installs npm packages non-interactively; avoid requiring sudo during npm postinstall.
-  INSTALL_DIR="${HOME}/.pi/agent/bin"
+elif [[ -z "${npm_package_name:-}" && -f "${PI_WEB_STANDALONE_DIR:-/usr/local/bin}/pi-web" ]]; then
+  # Where this script put it before it knew the pi package.
+  INSTALL_DIR="${PI_WEB_STANDALONE_DIR:-/usr/local/bin}"
 else
-  INSTALL_DIR="/usr/local/bin"
+  # Needs no sudo, and is where the pi package has its program.
+  INSTALL_DIR="${HOME}/.pi/agent/bin"
 fi
 BINARY="$INSTALL_DIR/pi-web"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -259,6 +261,67 @@ choose_service() {
     fi
   fi
   LAUNCHD_PLIST="${agents}/${LAUNCHD_LABEL}.plist"
+}
+
+# ── pi ──────────────────────────────────────────────────────────────
+find_pi() {
+  if command -v pi &>/dev/null; then return 0; fi
+  # Where pi's installer puts Node.js and pi. This shell got its PATH before.
+  local dir
+  for dir in "${HOME}/bin" "${HOME}/.local/bin" "${PI_CODING_AGENT_DIR:-${HOME}/.pi/agent}/bin" "${XDG_DATA_HOME:-${HOME}/.local/share}/pi-node/current/bin"; do
+    if [[ -d "$dir" && ":${PATH}:" != *":${dir}:"* ]]; then PATH="${dir}:${PATH}"; fi
+  done
+  command -v pi &>/dev/null
+}
+
+# pi-web can be installed without pi, but does nothing useful then.
+ensure_pi() {
+  if find_pi; then return 0; fi
+  local by_hand="curl -fsSL https://pi.dev/install.sh | sh"
+  # Standard input is this script.
+  if [[ ! -t 1 ]] || ! ( : <>/dev/tty ) 2>/dev/null; then
+    warn "pi is not installed, and there is no terminal to ask. pi-web needs it: ${by_hand}"
+    return 0
+  fi
+  info "pi-web needs pi, which is not installed. pi's official installer, https://pi.dev/install.sh, can"
+  info "also bring Node.js, and may ask for your password for apt or apk."
+  local answer="" script
+  read -rp "  Install pi now? [Y/n] " answer </dev/tty || answer=n
+  if [[ "$answer" =~ ^[Nn] ]]; then
+    warn "pi-web is installed without pi. To install pi later: ${by_hand}"
+    return 0
+  fi
+  script="$(mktemp)"
+  # Complete before it runs.
+  if command -v curl &>/dev/null; then
+    curl -fsSL -o "$script" https://pi.dev/install.sh || { err "pi's installer could not be downloaded. Nothing was installed."; exit 1; }
+  else
+    wget -qO "$script" https://pi.dev/install.sh || { err "pi's installer could not be downloaded. Nothing was installed."; exit 1; }
+  fi
+  info "When it asks \"Start pi now?\", answer n: pi-web is installed after it."
+  if ! sh "$script" </dev/tty; then
+    rm -f "$script"
+    err "pi's installer stopped. Fix what it said, then run this again. pi-web was not installed."
+    exit 1
+  fi
+  rm -f "$script"
+  if ! find_pi; then
+    err "pi was not installed, or is not found here. Open a new terminal and run this again. pi-web was not installed."
+    exit 1
+  fi
+  new_pi=1
+}
+
+# The pi package of the same version: pi-web's commands and skill in pi, and its updates.
+# pi-web checks where it was built. Nothing is lost when it fails.
+add_package() {
+  if [[ -n "$(package_tag)" || "$BINARY" != "${HOME}/.pi/agent/bin/pi-web" ]] || ! command -v pi &>/dev/null; then return 0; fi
+  # Asked first: a pi-web without this command would start a server.
+  if [[ "$("$BINARY" -package-protocol 2>/dev/null </dev/null)" != 1 ]]; then return 0; fi
+  info "Adding pi-web's package to pi. This can take some minutes."
+  if ! "$BINARY" package add </dev/null >&2; then
+    warn "pi-web works without it. To try again: ${BINARY} package add"
+  fi
 }
 
 # ── Install binary ──────────────────────────────────────────────────
@@ -620,7 +683,8 @@ report_result() {
   fi
   info "Waiting for pi-web to answer..."
   if wait_until_it_answers "$tag"; then
-    info "Done! pi-web ${tag} is ready."
+    info "Done! pi-web ${tag} is ready: http://127.0.0.1:$(state_value port)"
+    if [[ -n "${new_pi:-}" ]]; then info "pi needs a model once: open a new terminal, run pi, type /login and choose a provider."; fi
     return
   fi
   warn "pi-web ${tag} is installed, but it does not answer yet."
@@ -661,8 +725,12 @@ main() {
     tag="$(latest_tag)"
   fi
 
+  # The package comes with pi, and an update must not ask anything.
+  if [[ -z "$(package_tag)" && -z "${PI_WEB_INPLACE_UPDATE:-}" ]]; then ensure_pi; fi
+
   if ! needs_update "$tag"; then
     install_ctl
+    add_package
     info "Already up-to-date (${tag})."
     echo ""
     exit 0
@@ -719,6 +787,7 @@ main() {
   fi
   stopped_service=""
 
+  add_package
   report_website_keys "$previous_agent_dir"
   report_result "$tag"
   echo ""
