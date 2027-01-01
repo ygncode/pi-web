@@ -84,9 +84,12 @@ Security: `filepath.Base(id) != id` prevents path traversal.
   "chatAvailable": true,
   "chatDisabledReason": "",
   "model": "...",
-  "modelProvider": "..."
+  "modelProvider": "...",
+  "thinkingLevel": "medium"
 }
 ```
+
+`model`, `modelProvider` and `thinkingLevel` are the last ones in the whole file, also when `entries` is only its end.
 
 The page and the bootstrap in the `/session` HTML use the shorter opening reply: 40 entries, no outline, no pictures of tool results. The page then loads the rest by itself; see [Large sessions](../architecture/backend.md#large-sessions).
 
