@@ -1,5 +1,5 @@
-# A trial, not for main: what macOS allows a process whose starter is gone.
-name: Try folder privacy on macOS
+# A trial, not for main: what is kept over a restart, by folder.
+name: Try what is kept on macOS
 on:
   push:
     branches: [try/keeper-macos-runner]
@@ -13,9 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15, macos-15-intel]
+        os: [macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,4 +24,7 @@ jobs:
         with:
           go-version-file: 'go.mod'
           cache: false
-      - run: bash try/tcc.sh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: bash try/kept.sh
