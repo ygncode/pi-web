@@ -8,6 +8,8 @@ Everything here is under **Settings** (`⌘,` or `Ctrl+,`). It applies to every 
 
 pi-web has Dark, Light, Nord, Dracula, and two for the season: Christmas 2026 and New Year 2027. Dark, Light, Nord and Dracula have a new look in beta.64: the conversation stands out, the side panels are quieter, and the themes bring their own fonts. `⌘⇧L` or `Ctrl+Shift+L` switches to the next one.
 
+![The same session in Dark, Light, Nord and Dracula](../assets/media/themes-dark.webp)
+
 ## Make your own theme
 
 The quickest way is to ask pi in any session:

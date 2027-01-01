@@ -141,7 +141,9 @@ On macOS, on Windows and with a pi-web you started by hand, everything ends with
 
 ### Update automatically
 
-pi-web can also update itself at night. This is **off** until you switch it on, for each computer by itself: **Settings → Machines → Update automatically**, or `pi-web-ctl server auto-update on`.
+pi-web updates itself at night. This is **on** unless you switch it off, for each computer by itself: **Settings → Machines → Update automatically**, or `pi-web-ctl server auto-update off`. Once switched off, it stays off.
+
+**You are told before the first update.** A notice in pi-web says it once, with a button to switch it off. The first update comes at least 24 hours after you saw it. A computer whose pi-web nobody opens does not update itself.
 
 It updates only when all of this is true:
 
@@ -151,7 +153,7 @@ It updates only when all of this is true:
 
 The next time you open pi-web, it says once which version it has now, or what went wrong. If the new version does not start, the old one comes back, and pi-web does not try that version again by itself. If it cannot be installed, for example without a network, pi-web tries it on three nights at most. The same if something starts to run on the computer each time.
 
-This does not work on Windows, if you started pi-web by hand, if pi's settings keep pi-web at one version, or if pi uses another package manager than npm. The page then says why.
+This does not work on Windows, if you started pi-web by hand, if pi's settings keep pi-web at one version, or if pi uses another package manager than npm. The switch then says why.
 
 ## Start at login
 
