@@ -241,11 +241,13 @@ func (s *Store) Forget(sessionID string) error {
 		{`DELETE FROM swarm_nodes WHERE id = ?`, []any{id}},
 		{`DELETE FROM swarm_reported WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_waiting WHERE session_id = ?`, []any{sessionID}},
+		{`DELETE FROM swarm_interrupted WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_report_runs WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_report_runs.swarm_id)`, []any{swarmID}},
+		{`DELETE FROM swarm_paused WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_paused.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_options WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_options.swarm_id)`, []any{swarmID}},
 	} {
 		if _, err := tx.Exec(change.statement, change.args...); err != nil {

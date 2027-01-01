@@ -358,6 +358,9 @@ function toolStep(n) {
   ][(n - 1) % 3];
 }
 
+// Set while a run with tools waits for the model.
+let runAnswer = null;
+
 function runTools(userText, reply, tools, toolMs, readsImage) {
   const user = messageEntry("user", userText, lastEntryId());
   appendUserEntry(user.entry);
@@ -377,6 +380,7 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
     assistant.entry.message.stopReason = "toolUse";
     appendEntry(assistant.entry);
     send({ type: "message_end" });
+    send({ type: "tool_execution_start", toolCallId, toolName: call.name });
     nextStage(toolMs, () => {
       const result = messageEntry("toolResult", output, assistant.id);
       Object.assign(result.entry.message, {
@@ -390,6 +394,8 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
         result.entry.message.content.push({ type: "image", data: PIXEL, mimeType: "image/png" });
       appendEntry(result.entry);
       parentId = result.id;
+      send({ type: "tool_execution_end", toolCallId, toolName: call.name });
+      send({ type: "turn_end", toolResults: [result.entry.message] });
       const steers = steersAfterCall.splice(0);
       if (steers.length) sendQueueUpdate();
       for (const steer of steers) {
@@ -397,16 +403,21 @@ function runTools(userText, reply, tools, toolMs, readsImage) {
         appendUserEntry(steered.entry);
         parentId = steered.id;
       }
-      if (n < tools) {
-        startCall();
-        return;
-      }
-      appendEntry(messageEntry("assistant", reply, parentId).entry);
-      send({ type: "message_end" });
-      send({ type: "turn_end" });
-      send({ type: "agent_end" });
-      activeRunTimer = null;
-      send({ type: "agent_settled" });
+      // The model is asked now. An abort in that time ends the run with an empty answer.
+      runAnswer = { parentId: () => parentId };
+      activeRunTimer = setTimeout(() => {
+        runAnswer = null;
+        if (n < tools) {
+          startCall();
+          return;
+        }
+        appendEntry(messageEntry("assistant", reply, parentId).entry);
+        send({ type: "message_end" });
+        send({ type: "turn_end", toolResults: [] });
+        send({ type: "agent_end" });
+        activeRunTimer = null;
+        send({ type: "agent_settled" });
+      }, 50);
     });
   };
   activeRunTimer = setTimeout(startCall, 30);
@@ -803,6 +814,12 @@ function handle(cmd) {
           Object.assign(answer.message, { content: [], stopReason: "aborted" });
           appendEntry(answer);
           unwrittenPrompt = null;
+        }
+        if (runAnswer) {
+          const answer = messageEntry("assistant", "", runAnswer.parentId()).entry;
+          Object.assign(answer.message, { content: [], stopReason: "aborted" });
+          appendEntry(answer);
+          runAnswer = null;
         }
         send({ type: "agent_end" });
         send({ type: "agent_settled" });

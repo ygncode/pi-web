@@ -78,17 +78,19 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
-	isHeld := false
-	if s.stoppedSends.unlessStopped(sendID, func() {
-		var why *noRoom
-		if why, isHeld = s.waitForRoom(r, sessionID); isHeld {
-			s.queueUntilRoom(w, r, sessionID, chatReq, why)
-		}
-	}) {
+	// Looking for room can take seconds, so not under the lock that every Stop needs.
+	if s.stoppedSends.unlessStopped(sendID, func() {}) {
 		writeStoppedSend(w)
 		return
 	}
+	held, isHeld := pausedForAgent, s.isPaused(sessionID)
+	if !isHeld {
+		var why *noRoom
+		why, isHeld = s.waitForRoom(r, sessionID)
+		held = why.forAgent()
+	}
 	if isHeld {
+		s.queueUntilRoom(w, r, sessionID, sendID, chatReq, held)
 		return
 	}
 	isAnswered := false
@@ -322,7 +324,12 @@ func (s *Server) cancelChat(w http.ResponseWriter, r *http.Request, isByUser fun
 		})
 		return
 	}
-	if s.isInSwarm(resolved.Session.ID) && isByUser(r) {
+	// Without a run the mark would stay, and hide the end of a later one.
+	if s.isPaused(resolved.Session.ID) && s.isResponding(resolved.Session.ID) {
+		s.noteStoppedByPause(resolved.Session.ID, true)
+	}
+	// In a paused swarm nothing starts anyway.
+	if s.isInSwarm(resolved.Session.ID) && !s.isPaused(resolved.Session.ID) && isByUser(r) {
 		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.

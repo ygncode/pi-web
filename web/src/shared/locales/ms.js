@@ -207,6 +207,25 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
   'swarm.rulesOriginal': 'Kembali kepada yang asal',
+  'swarm.pause': 'Jeda swarm',
+  'swarm.resume': 'Sambung semula swarm',
+  'swarm.paused': 'Dijeda',
+  'swarm.stopAll': 'Hentikan semua sesi…',
+  'swarm.stop': 'Hentikan semua',
+  'swarm.stopNow': 'Hentikan sekarang',
+  'swarm.stopTitle': 'Hentikan semua sesi “{name}”?',
+  'swarm.stopMessage':
+    'Sesi yang sedang bekerja berhenti serta-merta, walaupun di tengah-tengah perintah, dan tiada apa-apa bermula sehingga anda menyambung semula swarm. Tiada apa-apa dipadamkan. Sebaliknya, “Jeda swarm” menunggu setiap langkah selesai.',
+  'swarm.pausing': 'Sedang menjeda',
+  'swarm.pausingWhy':
+    'Sesi ini menyelesaikan langkah semasa masing-masing. Tiada apa-apa lagi yang bermula.',
+  'swarm.pausedSafe': 'Dijeda. Selamat untuk ditinggalkan.',
+  'swarm.pausedWhy': 'Mesej menunggu sehingga anda menyambung semula swarm, termasuk mesej anda.',
+  'swarm.pausedQuestions':
+    'Soalan untuk anda: {count}. Jawab soalan itu selepas anda menyambung semula swarm.',
+  'swarm.pauseTooOld':
+    'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
+  'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
   'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan hadnya ialah {limit}.',

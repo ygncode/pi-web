@@ -51,6 +51,8 @@ type swarmTold struct {
 	// rulesOnTheWay are the sessions whose first message got the rules and is not in the
 	// session yet.
 	rulesOnTheWay map[string]bool
+	// byPause are the sessions whose current run a pause ends. true: an abort is on its way.
+	byPause map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
 	// or failed.
 	restToldAt map[string]string
@@ -158,6 +160,9 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	}
 	s.swarmTold.mu.Unlock()
 	news = tellSwarm(members, sessionID, isWorking, isUserRun, hadReport)
+	if news.Kind != swarmNeedsYou && s.isPaused(sessionID) {
+		return swarmNews{}, true // the page says when it is paused
+	}
 	if news.Kind == swarmDone || news.Kind == swarmFailed {
 		// When two end together, each finds the other one at rest.
 		last := slices.MaxFunc(members, func(a, b swarmMember) int { return strings.Compare(a.lastActivity, b.lastActivity) }).lastActivity

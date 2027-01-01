@@ -209,6 +209,24 @@ export default {
   'swarm.rulesWords':
     'pi-web setzt {names} ein. Ein Schwarm behält die Regeln, mit denen er begonnen hat. Die Grenzen gelten unabhängig davon, was im Text steht.',
   'swarm.rulesOriginal': 'Zurück zum Original',
+  'swarm.pause': 'Schwarm pausieren',
+  'swarm.resume': 'Schwarm fortsetzen',
+  'swarm.paused': 'Pausiert',
+  'swarm.stopAll': 'Alle Sitzungen stoppen…',
+  'swarm.stop': 'Alle stoppen',
+  'swarm.stopNow': 'Jetzt stoppen',
+  'swarm.stopTitle': 'Alle Sitzungen von „{name}“ stoppen?',
+  'swarm.stopMessage':
+    'Sitzungen, die gerade arbeiten, stoppen sofort, auch mitten in einem Befehl, und nichts startet, bis du den Schwarm fortsetzt. Es wird nichts gelöscht. „Schwarm pausieren“ wartet stattdessen das Ende jedes Schritts ab.',
+  'swarm.pausing': 'Wird pausiert',
+  'swarm.pausingWhy': 'Diese beenden noch ihren aktuellen Schritt. Sonst startet nichts mehr.',
+  'swarm.pausedSafe': 'Pausiert. Du kannst jetzt gefahrlos gehen.',
+  'swarm.pausedWhy': 'Nachrichten warten, bis du den Schwarm fortsetzt, auch deine.',
+  'swarm.pausedQuestions':
+    'Fragen an dich: {count}. Beantworte sie, nachdem du den Schwarm fortgesetzt hast.',
+  'swarm.pauseTooOld':
+    'Das pi-web auf diesem Computer ist dafür zu alt. Es wurde nichts pausiert oder gestoppt.',
+  'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',
   'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
   'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',
   'swarm.noRoomRunning': '{have} Sitzungen von Schwärmen arbeiten gerade, {limit} sind erlaubt.',
