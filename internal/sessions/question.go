@@ -66,6 +66,9 @@ type End struct {
 	IsCutOff bool
 	// ID is the last entry of the conversation, "" without one.
 	ID string
+	// Step is the last tool call of its last answer, such as "bash npm test". It is one
+	// line of a model's text.
+	Step string
 }
 
 func ReadEnd(path string) (End, error) {
@@ -119,6 +122,7 @@ func ReadEnd(path string) (End, error) {
 				if end.StopReason == "" {
 					end.StopReason, end.Error = entry.Message.StopReason, entry.Message.Error
 					end.Text = strings.TrimSpace(extractRawText(entry.Message.Content))
+					end.Step = stepIn(entry.Message.Content)
 				}
 				if end.Question = questionIn(entry, settled); end.Question != nil {
 					return end, nil
@@ -130,6 +134,34 @@ func ReadEnd(path string) (End, error) {
 		}
 	}
 	return end, nil
+}
+
+// stepArguments are what a tool call is about, in the order they are looked for.
+var stepArguments = []string{"command", "path", "file_path", "pattern", "query", "url"}
+
+func stepIn(content json.RawMessage) string {
+	var blocks []struct {
+		Type      string         `json:"type"`
+		Name      string         `json:"name"`
+		Arguments map[string]any `json:"arguments"`
+	}
+	if json.Unmarshal(content, &blocks) != nil {
+		return ""
+	}
+	for _, block := range slices.Backward(blocks) {
+		if block.Type != "toolCall" {
+			continue
+		}
+		step := block.Name
+		for _, name := range stepArguments {
+			if about, ok := block.Arguments[name].(string); ok && about != "" {
+				step += " " + about
+				break
+			}
+		}
+		return PlainLine(step, 200)
+	}
+	return ""
 }
 
 func questionIn(entry questionEntry, settled map[string]bool) *Question {

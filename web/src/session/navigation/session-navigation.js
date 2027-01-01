@@ -9,6 +9,8 @@ export function createSessionNavigator({
   documentImpl = document,
   renderTree = () => {},
   onNavigate = () => {},
+  // Before an entry is scrolled to: something may lie over the chat.
+  onShowEntry = () => {},
   // The element that stands for an entry the page does not show itself.
   findHiddenEntry = () => null,
   setTimeoutImpl = (fn, delay = 0) => setTimeout(fn, delay),
@@ -24,6 +26,7 @@ export function createSessionNavigator({
     // sync (filter/active highlight).
     onNavigate(targetId, scrollToEntryId || targetId);
     renderTree();
+    if (scrollMode === 'target') onShowEntry();
 
     // Scroll after Svelte flushes the reactive render (microtask) so the target
     // entry element exists. A macrotask (setTimeout 0) runs after that flush.

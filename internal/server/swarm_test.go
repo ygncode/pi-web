@@ -18,6 +18,8 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
+
+	"pi-web/internal/sessions"
 )
 
 // swarmSender has one pi, which runs session.
@@ -374,5 +376,22 @@ func TestHangingUpIsNoWayAroundTheLimit(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(s.sessionsDir, "*", "*.jsonl"))
 	if len(files) != 1 {
 		t.Fatalf("%d sessions, want only the lead", len(files))
+	}
+}
+
+func TestHowItEnded(t *testing.T) {
+	for _, tc := range []struct {
+		end  sessions.End
+		want string
+	}{
+		{sessions.End{StopReason: "stop"}, ""},
+		{sessions.End{StopReason: "error"}, "failed"},
+		{sessions.End{StopReason: "aborted"}, "stopped"},
+		{sessions.End{StopReason: "toolUse", IsCutOff: true}, "cut_off"},
+		{sessions.End{StopReason: "toolUse", IsCutOff: true, Question: &sessions.Question{}}, ""},
+	} {
+		if got := howItEnded(tc.end); got != tc.want {
+			t.Errorf("%+v: %q, want %q", tc.end, got, tc.want)
+		}
 	}
 }

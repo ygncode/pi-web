@@ -24,9 +24,11 @@ export function createLiveSessionRuntime({
   documentImpl = document,
   loadImages = null,
   onSessionGone = () => {},
+  onShowEntry,
 } = {}) {
   const navigator = createSessionNavigator({
     documentImpl,
+    onShowEntry,
     onNavigate: (leaf, target) => {
       sessionModel.currentLeafId = leaf;
       sessionModel.currentTargetId = target;
