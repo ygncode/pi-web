@@ -122,7 +122,7 @@ Turning off website terminals does not stop someone with access to your account 
 
 **Whoever is signed in to your account can start an update of every connected computer,** also of one you connected earlier. There is no setting that turns this off. If you do not want it, [disconnect the computer](#disconnect-a-computer).
 
-**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page warns you about that. If the computer has beta.60 or newer, **Update when they are finished** also waits for background jobs that are to wake pi when they finish. pi-web knows only those that an extension of pi reports, and only while pi is open for them, at most two hours after its last answer. It does not wait for other programs.
+**An update restarts pi-web.** That can stop answers that are running and end every open terminal, also those you opened in your own pi-web. Programs that pi started in the background, such as a dev server or a long build, can end too. The page warns you about that. If the computer has beta.60 or newer, **Update when they are finished** also waits for background jobs that are to wake pi when they finish. pi-web knows only those that an extension of pi reports, and only while pi is open for them, at most two hours after its last answer. It does not wait for other programs. [On Linux, sessions and terminals can go on](install.md#on-linux-sessions-go-on-while-pi-web-restarts) during an update.
 
 The website can only ask for an update. It cannot choose a version or a source. Your computer gets our newest published release itself, and checks that pi-web's own release process built it. If that check fails or cannot be made, nothing is installed. This does not limit somebody who has your account: they can run commands there through chat anyway.
 
@@ -145,7 +145,7 @@ Only what pi-web runs counts. A pi in a terminal of its own goes on, and the upd
 - If going back fails, pi-web stays off, and the website shows the computer only as offline.
 - Nobody has tried an update with this button on a Mac yet.
 
-**Update automatically,** under each computer in **Settings → Machines**, lets that computer update itself at night. It is off until you switch it on. [When it updates, and what it says afterwards](install.md#update-automatically) is the same as in pi-web itself. We cannot switch it on for you, and your account's record shows each change asked for here. If you disconnect a computer, the switch stays as it is: turn it off first, or in pi-web on that computer. An older pi-web has no such switch.
+**Update automatically,** under each computer in **Settings → Machines**, lets that computer update itself at night. On a computer with beta.64 or newer, it is on unless you switch it off. The first update comes at least 24 hours after you saw the notice about it in pi-web on that computer. With beta.63, it is off until you switch it on. [When it updates, and what it says afterwards](install.md#update-automatically) is the same as in pi-web itself. We cannot switch it for you, and your account's record shows each change asked for here. If you disconnect a computer, the switch stays as it is: turn it off first, or in pi-web on that computer. An older pi-web has no such switch.
 
 **The website cannot update these:**
 

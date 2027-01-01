@@ -79,6 +79,12 @@ CLAUDE_CODE_OAUTH_TOKEN=your-token-here
 
 Then type `/pi-web restart` in pi. This stops the runs that pi-web started. If you change the variable later, change it in both places.
 
+**If an extension of pi adds the model,** it can need a program, such as `claude`. pi-web has to find that program:
+
+- From beta.64 on, pi-web also looks in `~/.local/bin`, and on Windows in `%APPDATA%\npm`. With an older version on Windows, `claude` can be missing for this reason. Update pi-web.
+- If the program is in another folder, add that folder to `PATH` in `~/.config/pi-web/env`, and type `/pi-web restart` in pi.
+- Check that you are logged in to the program. Then reload the list with the button at the top of the model menu.
+
 ## I can read a session but not write in it
 
 The folder of the session no longer exists, so pi cannot work there. Create the folder again to continue the session.

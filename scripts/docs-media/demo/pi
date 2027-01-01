@@ -3,6 +3,7 @@
 // the run in runs.mjs that matches it, at the speed of a quick model, and writes
 // the session file as pi does. Commands of `really` steps are run, the others not.
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { promisify } from 'node:util';
@@ -93,6 +94,11 @@ const commands = {
   set_thinking_level: ({ level }) => {
     thinkingLevel = level;
     return { thinkingLevel };
+  },
+  set_session_name: ({ name }) => {
+    const id = randomUUID().slice(0, 8);
+    const entry = { type: 'session_info', id, parentId: entries().at(-1).id, timestamp: new Date().toISOString(), name };
+    appendFileSync(sessionPath, JSON.stringify(entry) + '\n');
   },
   abort: () => void (stopped = true),
   get_commands: () => ({
