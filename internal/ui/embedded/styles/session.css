@@ -7161,20 +7161,30 @@
     }
     .file-editor-path {
       display: flex;
+      flex: 0 1 auto;
       min-width: 0;
       margin: 0;
       font-size: 15px;
       font-weight: 400;
       white-space: nowrap;
     }
+    /* Cut on the left, where the path is least telling: rtl for the box only, the
+       <bdi> inside keeps the text itself left to right, with its "/" and "." in place. */
     .file-editor-dir {
+      flex: 0 1 auto;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--text-soft);
       direction: rtl;
+      text-align: left;
     }
+    .file-editor-dir bdi { direction: ltr; unicode-bidi: isolate; }
     .file-editor-name {
-      min-width: 0;
+      /* Shrinks only once the folder is gone. */
+      flex: 0 1 auto;
+      min-width: min-content;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--text);
@@ -7190,8 +7200,9 @@
       color: var(--text-soft);
       font-size: 12px;
     }
-    .file-editor-path { flex: 0 1 auto; }
+    /* A phone: one row. The path gives way first, then a message takes a row under it. */
     .pi-sheet-mobile .file-editor-header { flex-wrap: wrap; row-gap: 0; }
+    .pi-sheet-mobile .file-editor-path { flex: 1 1 0; }
     .pi-sheet-mobile .file-editor-state:not(:empty) {
       order: 3;
       flex-basis: 100%;

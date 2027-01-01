@@ -3,7 +3,7 @@ import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { syntaxHighlighting } from '@codemirror/language';
 import { unifiedMergeView } from '@codemirror/merge';
-import { colours, loadLanguage, look } from './code-view.js';
+import { colours, loadLanguage, look, phrases } from './code-view.js';
 
 /** Both versions in one column, what was taken out and what was put in. */
 export function createDiffView(parent, { before, after, path, label, wrap }) {
@@ -13,6 +13,7 @@ export function createDiffView(parent, { before, after, path, label, wrap }) {
     state: EditorState.create({
       doc: after,
       extensions: [
+        phrases(),
         lineNumbers(),
         syntaxHighlighting(colours, { fallback: true }),
         look,
