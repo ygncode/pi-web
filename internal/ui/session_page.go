@@ -9,6 +9,9 @@ import (
 //go:embed embedded/styles/theme.css
 var liveThemeCss string
 
+//go:embed embedded/styles/built-in-look.css
+var builtInLookCSS string
+
 //go:embed embedded/styles/christmas-2026.css
 var christmas2026Css string
 

@@ -154,6 +154,7 @@ export default {
   'session.back': 'Sesiones',
   'session.toggleTree': 'Alternar árbol de sesión',
   'session.new': 'Nueva',
+  'session.thinking': 'Pensando',
   'session.newSession': 'Iniciar una nueva sesión',
   'session.toggleScratchpad': 'Alternar bloc de notas',
   'session.actions': 'Acciones de sesión',
@@ -741,7 +742,7 @@ export default {
   'settings.userThemeNameHint': 'Letras minúsculas, dígitos y guiones, hasta 32 caracteres.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Aplica estilos al selector [data-theme="{name}"]. Cualquier ajuste que omitas conserva su valor del tema Oscuro.',
+    'Aplica los estilos al selector [data-theme="{name}"]. Los ajustes que omitas conservarán un valor predeterminado oscuro.',
   'settings.userThemeConfirmRemove': '¿Eliminar el tema “{name}”?',
   'settings.userThemeConfirmRemoveMessage': 'Se borrará su archivo CSS. Esto no se puede deshacer.',
   'settings.interfaceFont': 'Fuente de la interfaz',
@@ -750,8 +751,7 @@ export default {
   'settings.contentFontHint':
     'Fuente para la prosa de los mensajes. El código usa la fuente de código.',
   'settings.codeFont': 'Fuente del código',
-  'settings.codeFontHint':
-    'Fuente para código, comandos y salida de herramientas. Monoespaciada por defecto.',
+  'settings.codeFontHint': 'Fuente para código, comandos y salida de herramientas.',
   'settings.interfaceFontSize': 'Tamaño de fuente de la interfaz',
   'settings.interfaceFontSizeHint': 'Tamaño del texto de la interfaz (px).',
   'settings.contentFontSize': 'Tamaño de fuente del contenido',
@@ -763,6 +763,7 @@ export default {
   'settings.fontDetectDenied':
     'No se pudieron leer las fuentes instaladas (permiso denegado). Usa Personalizado…',
   'settings.fontActions': 'Acciones',
+  'settings.fontTheme': 'Del tema',
   'settings.fontMono': 'Monoespaciada',
   'settings.fontSystem': 'Del sistema',
   'settings.fontSans': 'Sans-serif',

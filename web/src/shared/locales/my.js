@@ -154,6 +154,7 @@ export default {
   'session.back': 'ဆက်ရှင်များ',
   'session.toggleTree': 'ဆက်ရှင်သစ်ပင် ပြောင်း',
   'session.new': 'အသစ်',
+  'session.thinking': 'စဉ်းစားနေသည်',
   'session.newSession': 'ဆက်ရှင်အသစ် စတင်',
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
@@ -748,7 +749,7 @@ export default {
     'အင်္ဂလိပ် စာလုံးအသေး၊ ဂဏန်းနှင့် hyphen များ၊ အများဆုံး စာလုံး ၃၂ လုံး။',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    '[data-theme="{name}"] selector ကို style လုပ်ပါ။ သင် ချန်ထားခဲ့သော ဆက်တင်တိုင်းသည် အမှောင် အပြင်အဆင်မှ တန်ဖိုးကို ဆက်လက်အသုံးပြုသည်။',
+    '[data-theme="{name}"] selector ကို ပုံစံသတ်မှတ်ပါ။ သင် ချန်ထားခဲ့သော ဆက်တင်တိုင်းသည် အမှောင် အပြင်အဆင်၏ မူရင်းတန်ဖိုးကို ဆက်လက် အသုံးပြုမည်။',
   'settings.userThemeConfirmRemove': 'အပြင်အဆင် “{name}” ကို ဖယ်ရှားမလား?',
   'settings.userThemeConfirmRemoveMessage':
     '၎င်း၏ CSS ဖိုင်ကို ဖျက်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍ မရပါ။',
@@ -758,8 +759,7 @@ export default {
   'settings.contentFontHint':
     'ပြသထားသော မက်ဆေ့ချ်စာသားအတွက် ဖောင့်။ ကုဒ်သည် ကုဒ်ဖောင့်ကို အသုံးပြုသည်။',
   'settings.codeFont': 'ကုဒ် ဖောင့်',
-  'settings.codeFontHint':
-    'ကုဒ်၊ command များနှင့် tool output အတွက် ဖောင့်။ မူရင်းအားဖြင့် monospace။',
+  'settings.codeFontHint': 'ကုဒ်၊ command များနှင့် tool ရလဒ်များအတွက် ဖောင့်။',
   'settings.interfaceFontSize': 'အင်တာဖေ့စ် ဖောင့်အရွယ်',
   'settings.interfaceFontSizeHint': 'အက်ပ် UI စာသား အရွယ် (px)။',
   'settings.contentFontSize': 'အကြောင်းအရာ ဖောင့်အရွယ်',
@@ -771,6 +771,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'လုပ်ဆောင်ချက်များ',
+  'settings.fontTheme': 'အပြင်အဆင်မှ',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'စနစ်',
   'settings.fontSans': 'Sans-serif',

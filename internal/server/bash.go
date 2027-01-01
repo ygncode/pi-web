@@ -88,8 +88,22 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.markWithoutResponse(sessionID)
+	if !s.followBash(sessionID, run) {
+		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
+		return
+	}
+	s.recomputeAndBroadcastStatus(sessionID)
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "running", "bash": started})
+}
+
+// followBash waits for the end of a command and tells the pages. It returns false when
+// pi-web is shutting down.
+func (s *Server) followBash(sessionID string, run func(context.Context) workers.BashCommand) bool {
 	finish := func(ctx context.Context) {
 		outcome := run(ctx)
+		if outcome.State == workers.BashRunning {
+			return // without this pi-web, see workers.Manager.Leave
+		}
 		if outcome.State == workers.BashFailed {
 			fmt.Fprintf(os.Stderr, "command failed to run for %s; the session in the browser shows why\n", sessionID)
 		}
@@ -100,16 +114,14 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 			s.BroadcastRunEvent(sessionID, rpc.RunEvent{State: rpc.RunStateIdle})
 		}
 	}
-	if !s.startTask(finish) {
-		// Shutting down: release the reservation without asking pi.
-		cancelled, cancel := context.WithCancel(context.Background())
-		cancel()
-		finish(cancelled)
-		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
-		return
+	if s.startTask(finish) {
+		return true
 	}
-	s.recomputeAndBroadcastStatus(sessionID)
-	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "running", "bash": started})
+	// Release the reservation without asking pi.
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	finish(cancelled)
+	return false
 }
 
 // handleStopBash stops the command only. /api/chat/cancel stops the response,

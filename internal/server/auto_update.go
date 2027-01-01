@@ -17,6 +17,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/schedules"
 	"pi-web/internal/updater"
+	"pi-web/internal/workers"
 )
 
 // Updates that this pi-web makes by itself, at night, unless somebody has switched them
@@ -385,6 +386,12 @@ func (s *Server) noteActivity(now time.Time) {
 	if err != nil || unconfirmed(process, &machineUpdateStatus{KeepJobs: true}) != "" {
 		busyAt = now
 	}
+	// Also what goes on while pi-web restarts: Process names only what a restart ends.
+	for _, worker := range s.workerSnapshots() {
+		if worker.State == workers.WorkerStateRunning || worker.BackgroundJobs > 0 {
+			busyAt = now
+		}
+	}
 	// All of them: also in one that outlives pi-web, a command may be running.
 	if s.terminals != nil && len(s.terminals.List("")) > 0 {
 		busyAt = now
@@ -456,6 +463,8 @@ type autoUpdateStatus struct {
 	Last         *autoUpdateResult `json:"last,omitempty"`
 	// Unread is whether the pages still have to tell about Last.
 	Unread bool `json:"unread"`
+	// Updating is while an automatic update is not at its end, so Last can still change.
+	Updating bool `json:"updating,omitempty"`
 }
 
 func (s *Server) handleGetAutoUpdate(w http.ResponseWriter, r *http.Request) {
@@ -479,6 +488,9 @@ func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code in
 	}
 	if byDefault {
 		status.ToldAt, status.ToldBy = file.ToldAt, file.ToldBy
+	}
+	if run := s.machineUpdate.snapshot(); run != nil {
+		status.Updating = run.Automatic && run.FinishedAt.IsZero()
 	}
 	if status.Last != nil && auth.FromRemoteLine(r.Context()) {
 		status.Last.Error = "" // the output of npm, with paths of this computer

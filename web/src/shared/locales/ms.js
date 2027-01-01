@@ -152,6 +152,7 @@ export default {
   'session.back': 'Sesi',
   'session.toggleTree': 'Togol pokok sesi',
   'session.new': 'Baharu',
+  'session.thinking': 'Berfikir',
   'session.newSession': 'Mulakan sesi baharu',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
@@ -736,7 +737,7 @@ export default {
   'settings.userThemeNameHint': 'Huruf kecil, digit dan tanda sempang, sehingga 32 aksara.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Gayakan pemilih [data-theme="{name}"]. Mana-mana tetapan yang anda tinggalkan akan mengekalkan nilainya daripada tema Gelap.',
+    'Gayakan pemilih [data-theme="{name}"]. Mana-mana tetapan yang anda tinggalkan akan mengekalkan nilai lalai gelap.',
   'settings.userThemeConfirmRemove': 'Alih keluar tema “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Fail CSSnya akan dipadamkan. Tindakan ini tidak boleh dibuat asal.',
@@ -745,7 +746,7 @@ export default {
   'settings.contentFont': 'Fon kandungan',
   'settings.contentFontHint': 'Fon untuk teks mesej yang dipaparkan. Kod menggunakan fon kod.',
   'settings.codeFont': 'Fon kod',
-  'settings.codeFontHint': 'Fon untuk kod, arahan, dan output alat. Lalai monospace.',
+  'settings.codeFontHint': 'Fon untuk kod, perintah dan output alat.',
   'settings.interfaceFontSize': 'Saiz fon antara muka',
   'settings.interfaceFontSizeHint': 'Saiz teks antara muka aplikasi (px).',
   'settings.contentFontSize': 'Saiz fon kandungan',
@@ -757,6 +758,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Tindakan',
+  'settings.fontTheme': 'Daripada tema',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Sistem',
   'settings.fontSans': 'Sans-serif',

@@ -94,7 +94,8 @@ describe('VersionController', () => {
 describe('what an update stops', () => {
   const UPDATE = { current: '1.0.0', latest: '1.1.0', hasUpdate: true, canRestart: true };
   let running; // session ids, or null when the count cannot be read
-  let terminals; // the same, or 'off'
+  let terminals; // that end with pi-web, or null when it does not say
+  let survives; // whether a keeper holds the sessions
   let jobs; // background jobs of an idle session
   let writes;
   let onInstall;
@@ -104,14 +105,15 @@ describe('what an update stops', () => {
     if (method === 'POST') writes.push(url);
     if (url === '/api/metrics') {
       if (!running) return jsonResponse({ error: 'made up' }, false, 500);
-      const workers = running.map((id) => ({ session_id: id, state: 'running' }));
-      const quiet = { session_id: 'quiet', state: 'idle', ...(jobs && { background_jobs: jobs }) };
-      return jsonResponse({ workers: [...workers, quiet] });
-    }
-    if (url === '/api/terminals') {
-      if (terminals === 'off') return jsonResponse({ code: 'off' }, false, 403);
-      if (!terminals) return jsonResponse({ error: 'made up' }, false, 500);
-      return jsonResponse({ terminals: terminals.map((id) => ({ id })) });
+      const survives_restart = survives || undefined;
+      const workers = running.map((id) => ({ session_id: id, state: 'running', survives_restart }));
+      const quiet = {
+        session_id: 'quiet',
+        state: 'idle',
+        survives_restart,
+        ...(jobs && { background_jobs: jobs }),
+      };
+      return jsonResponse({ workers: [...workers, quiet], ...(terminals && { terminals }) });
     }
     if (url === '/api/update') onInstall();
     if (url === '/api/restart') return jsonResponse({ error: 'end of test' }, false, 409);
@@ -121,7 +123,8 @@ describe('what an update stops', () => {
   beforeEach(() => {
     running = [];
     jobs = 0;
-    terminals = 'off';
+    terminals = [];
+    survives = false;
     writes = [];
     onInstall = () => {};
     version = UPDATE;
@@ -163,6 +166,17 @@ describe('what an update stops', () => {
     await openWindow();
     expect(notice()).toBe('Running sessions that will be stopped: 2.');
     expect(updateButton()).toHaveAccessibleDescription(expect.stringContaining(notice()));
+  });
+
+  it('does not name what goes on while pi-web restarts', async () => {
+    running = ['a', 'b'];
+    jobs = 2;
+    survives = true;
+    await openWindow();
+    expect(notice()).toBe('');
+    running = ['a', 'b', 'started meanwhile'];
+    await fireEvent.click(updateButton());
+    await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
   });
 
   it('counts the background jobs, and updates all the same', async () => {
@@ -224,7 +238,7 @@ describe('what an update stops', () => {
     render(VersionController, { props: { fetchImpl: slowMetrics } });
     openVersionModal();
     expect(await screen.findByRole('button', { name: 'Update & Restart' })).toBeDisabled();
-    answer(await jsonResponse({ workers: [] }));
+    answer(await jsonResponse({ workers: [], terminals: [] }));
     await waitFor(() => expect(updateButton()).toBeEnabled());
   });
 
@@ -243,7 +257,7 @@ describe('what an update stops', () => {
     await fireEvent.click(updateButton());
     expect(await screen.findByText('Checking…')).toBeVisible();
     isSlow = false;
-    answer(await jsonResponse({ workers: [] }));
+    answer(await jsonResponse({ workers: [], terminals: [] }));
     await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
     expect(screen.queryByText('Checking…')).not.toBeInTheDocument();
   });
@@ -330,16 +344,6 @@ describe('what an update stops', () => {
     expect(writes).toEqual(['/api/update']);
     await fireEvent.click(restartButton());
     await waitFor(() => expect(writes).toEqual(['/api/update', '/api/restart']));
-  });
-
-  it('still notices a new terminal when the sessions cannot be read', async () => {
-    running = null;
-    terminals = [];
-    await openWindow();
-    terminals = ['t1'];
-    await fireEvent.click(updateButton());
-    expect(await screen.findByText(/^Not updated: a terminal was opened/)).toBeInTheDocument();
-    expect(writes).toEqual([]);
   });
 
   async function installWithoutRestart() {

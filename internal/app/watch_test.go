@@ -667,10 +667,47 @@ func TestACompleteUpdateIsFinishedByTheNewVersion(t *testing.T) {
 		t.Fatal("the old version was deleted before the new one serves")
 	}
 
+	isFinal := func() bool {
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		defer cancel()
+		waitUntilFinal(ctx, "v1.2.3")
+		return ctx.Err() == nil
+	}
+	if isFinal() {
+		t.Error("final before it serves")
+	}
+	kept := filepath.Join(box.recoveries(t)[0], keptName)
+	if err := os.WriteFile(kept, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !isFinal() {
+		t.Error("waits for files that somebody has to look at")
+	}
+	if err := os.Remove(kept); err != nil {
+		t.Fatal(err)
+	}
+
+	// A version that the watcher may still take back starts no pi.
+	held, released := false, false
+	hold := func() func() { held = true; return func() { released = true } }
+	final := holdUntilFinal("v1.2.3", hold)
+	if final(false); !held || released {
+		t.Errorf("held %v, released %v by a version that does not answer", held, released)
+	}
+
 	check := newSelfCheck(http.NotFoundHandler())
 	served := httptest.NewServer(check)
 	defer served.Close()
-	finishCommitted(check, served.Listener.Addr(), "v1.2.3")
+	isReady := finishCommitted(check, served.Listener.Addr(), "v1.2.3")
+	if final(isReady); !isReady || !released {
+		t.Errorf("ready %v, released %v", isReady, released)
+	}
+	waitUntilFinal(t.Context(), "v1.2.3")
+	held = false
+	holdUntilFinal("v1.2.3", hold)(true)
+	if held {
+		t.Error("held without an update")
+	}
 	box.nothingLeft(t)
 	if got := box.versions(t); got != "v1.2.3 1.2.3" {
 		t.Errorf("versions %s", got)

@@ -13,6 +13,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/pikeeper"
 	"pi-web/internal/workers"
 )
 
@@ -111,8 +112,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
-		// A compaction started between the check above and the send.
-		if errors.Is(err, workers.ErrCompacting) && s.requeue(sessionID, chatReq) == nil {
+		// A compaction started between the check above and the send, or pi-web is ending:
+		// the next one sends it.
+		if (errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrEnding)) && s.requeue(sessionID, chatReq) == nil {
 			return
 		}
 		s.holdUnsent(sessionID, chatReq)
@@ -206,6 +208,9 @@ type sessionStatusFile struct {
 func (s *Server) readSessionStatus(sessionID string) *workers.WorkerStatus {
 	if sessionID == "" {
 		return nil
+	}
+	if pikeeper.RunsWithoutPiWeb(s.agentDir, sessionID) {
+		return &workers.WorkerStatus{State: workers.WorkerStateRunning}
 	}
 	path := filepath.Join(s.sessionStatusDir(), sessionID)
 	data, err := os.ReadFile(path)

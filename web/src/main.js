@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { openStartSession, opensStartSession } from './routes/start-session.js';
 import { SHORTCUTS_KEY, applyShortcutSetting } from './shared/keybindings.js';
+import { themeFontsLoaded } from './shared/fonts.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
 import { watchInstallOffer } from './shared/install-app.svelte.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
@@ -36,6 +37,12 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
       window.dispatchEvent(new Event('pi:start-failed'));
     }
   };
-  if (opensStartSession()) openStartSession().finally(mountOnPage);
-  else mountOnPage();
+  const start = () => {
+    if (opensStartSession()) openStartSession().finally(mountOnPage);
+    else mountOnPage();
+  };
+  // Before the session is chosen: what becomes of that choice, the app has to hear.
+  const fonts = themeFontsLoaded();
+  if (fonts) fonts.then(start);
+  else start();
 }

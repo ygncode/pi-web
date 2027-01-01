@@ -31,7 +31,7 @@ All of this has to be true. The numbers are constants at the top of the file.
 | | |
 |---|---|
 | Time | From 02:00, the computer's own time. Nothing begins after 04:45 |
-| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. What happened before pi-web started is unknown and counts as work |
+| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. All that also counts when it [goes on while pi-web restarts](running-sessions.md). What happened before pi-web started is unknown and counts as work |
 | Schedules | None is due within 15 minutes: one that is missed during a restart is skipped |
 | Release | The newest of the channel, newer than what runs, **out for 12 hours**, by npm's time for the release and npm's clock for now, so a wrong clock here does not matter, not deprecated there, and not in `update-refused.json` |
 
@@ -66,7 +66,7 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 | | |
 |---|---|
-| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last`, and `unread`: whether its notice is still to be shown. `byDefault`: on without a choice. `tell`: the notice about that is still to be shown |
+| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last`, and `unread`: whether its notice is still to be shown. `byDefault`: on without a choice. `tell`: the notice about that is still to be shown. `updating` while an automatic update has not come to its end: the website's page then asks again every 5 seconds, also after a request that failed, 30 times at most |
 | `POST {on}` | Switches it. On is refused with 409 and `code` where there is a `problem`; off always works |
 | `POST {read}` | The notice about the update with this `at` was closed |
 | `POST {told}` | `shown` or `closed`: the notice about the default. Does nothing once somebody has chosen |

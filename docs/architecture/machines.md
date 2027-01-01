@@ -134,9 +134,9 @@ also update an `outdated` machine. **Keep these working for older hubs too.**
 isDev, canRestart, runningSessions, openTerminals, backgroundJobs, error}]}`, this pi-web first with the id `''`.
 
 - `canRestart` is whether [a service of pi-web](../sequence-flows/server-startup.md#install-and-update) runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
-- `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
+- `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal, and not those that [go on while it restarts](running-sessions.md) (`survives_restart` in `/api/metrics`).
 - `openTerminals` are the [terminals](terminal.md) a restart would end, from `terminals` in `/api/metrics`. It is left out when the version there does not report them. No release has a terminal but no such report, so nothing is said about it.
-- `backgroundJobs` is the number of [background jobs](../sequence-flows/chat.md#8-worker-lifecycle) that are to wake pi, from `background_jobs` in `/api/metrics`. A restart can end them. It is left out when none is known: also with an older version, or an extension that does not name them. The dialog names the number; nothing has to be agreed to.
+- `backgroundJobs` is the number of [background jobs](../sequence-flows/chat.md#8-worker-lifecycle) that are to wake pi, from `background_jobs` in `/api/metrics`. A restart can end them, but not those of a pi that goes on. It is left out when none is known: also with an older version, or an extension that does not name them. The dialog names the number; nothing has to be agreed to.
 - `error` is one of the results below. The version can be known all the same.
 
 `POST /api/machines/update` takes `{machines: [{id, stopSessions, endTerminals}]}` and answers 202
@@ -168,7 +168,9 @@ For each machine, with this pi-web always last:
 
 **The hub's own restart** ends the job. The run is therefore saved after every step, in
 `~/.pi/agent/pi-web/machine-update.json` and without tokens. The next process compares
-its version with the one expected and completes the record. The page polls until then
+its version with the one expected and completes the record. The new version does so only
+once it is final (`waitUntilFinal`): until the watcher has taken it, the run is still
+`restarting`, and no other update or restart from a page begins. The page polls until then
 and reloads itself.
 
 **Without a service** nothing starts pi-web again after `/api/restart`: the process
