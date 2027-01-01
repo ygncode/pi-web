@@ -150,8 +150,12 @@ export function createFollowScrollController({
       lastScrollTop = Math.min(lastScrollTop, before);
     const result = change();
     lastScrollTop += getScrollPosition() - before;
-    // The new end, for a move that the browser makes when the viewport grows next.
-    if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX })) rememberHeights();
+    // The new end, for a move that the browser makes when the viewport grows next. Always with
+    // the position: one it has not reported yet would look like the user scrolling up.
+    if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX })) {
+      lastScrollTop = Math.min(lastScrollTop, getScrollPosition());
+      rememberHeights();
+    }
     return result;
   }
 
