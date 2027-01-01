@@ -142,6 +142,7 @@ func keepTerminals(srv *server.Server, agentDir string) error {
 	return srv.UseTerminalKeeper(&terminal.KeeperClient{
 		FindSocket: find,
 		Launch:     func() error { return launchKeeper(startedFrom, find, agentDir, "Terminals") },
+		MayKeep:    func(dir string) bool { return mayKeepIn(runtime.GOOS, dir) },
 	})
 }
 
@@ -169,7 +170,9 @@ func keepPis(agentDir string) (*pikeeper.Client, error) {
 			}
 			return launchKeeper(startedFrom, find, agentDir, "Running sessions")
 		},
-		Stays: true,
+		// pi also works in the agent folder, which can be a link.
+		MayKeep: func(dir string) bool { return mayKeepIn(runtime.GOOS, dir, agentDir) },
+		Stays:   true,
 	}, nil
 }
 

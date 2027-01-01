@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -23,6 +24,8 @@ type Client struct {
 	FindSocket func() (string, error)
 	// Launch starts a keeper and returns once it listens, or ErrNotWanted.
 	Launch func() error
+	// MayKeep is whether a pi that works in this folder can go on without pi-web. Nil: always.
+	MayKeep func(dir string) bool
 	// Stays tells the keeper that a pi-web is there, for as long as this one runs.
 	Stays bool
 
@@ -133,6 +136,12 @@ func (c *Client) stay() {
 
 // Start ends an older pi of the same session first.
 func (c *Client) Start(what Start) (*Process, error) {
+	if c.MayKeep != nil && (!c.MayKeep(what.Dir) || !c.MayKeep(filepath.Dir(what.SessionPath))) {
+		if err := c.endSession(what.SessionID); err != nil {
+			return nil, err
+		}
+		return nil, &NotStarted{ErrNotWanted}
+	}
 	asked := request{Op: "start", Start: what}
 	conn, decoder, answered, err := c.ask(asked, 2*endLimit+timeout)
 	if IsNotThere(err) {
@@ -146,6 +155,17 @@ func (c *Client) Start(what Start) (*Process, error) {
 	}
 	c.stay()
 	return &Process{Pi: answered.Pi, client: c, conn: conn, decoder: decoder}, nil
+}
+
+// endSession: two pis must not write to one session.
+func (c *Client) endSession(sessionID string) error {
+	held, err := c.List()
+	for _, pi := range held {
+		if err == nil && pi.SessionID == sessionID {
+			err = c.End(pi.ID)
+		}
+	}
+	return err
 }
 
 // ErrNotWanted: pis end with this pi-web, unless a keeper is there already.
