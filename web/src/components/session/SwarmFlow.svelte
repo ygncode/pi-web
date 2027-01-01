@@ -1,0 +1,261 @@
+<script>
+  // The swarm of a lead as a picture, in the place of its chat: the user, the lead, and a
+  // column for each session that it started. Loaded only when it is opened.
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import {
+    icon,
+    CircleAlert,
+    CircleCheck,
+    CircleX,
+    Hourglass,
+    Loader,
+    Pause,
+    Play,
+    Square,
+    UserRound,
+  } from '../../shared/icons.js';
+  import { t } from '../../shared/i18n.js';
+  import { getJSON } from '../../shared/api.js';
+  import { isServiceMode } from '../../shared/line-events.js';
+  import { apiUrl, pageUrl } from '../../shared/machine.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { changeSwarm } from '../../session/sidebar-actions.svelte.js';
+  import { toggleFlow } from '../../session/swarm-flow.svelte.js';
+  import { splitDone, swarmTree } from '../../session/swarm-tree.js';
+  import { viewedMachineName } from '../machines/machine-entries.js';
+  import SwarmQuestions from './SwarmQuestions.svelte';
+  import SystemUsage from './SystemUsage.svelte';
+
+  let { sessionId, machineId } = $props();
+
+  // It asks when something in the swarm has changed, at most this often. On the website
+  // each question costs live time.
+  const interval = isServiceMode() ? 15_000 : 2000;
+
+  const STATES = {
+    needs: { icon: CircleAlert, label: 'swarm.stateNeeds' },
+    working: { icon: Loader, label: 'swarm.stateWorking' },
+    waits: { icon: Hourglass, label: 'swarm.stateWaits' },
+    held: { icon: Hourglass, label: 'swarm.stateHeld' },
+    paused: { icon: Pause, label: 'swarm.paused' },
+    failed: { icon: CircleX, label: 'swarm.stateFailed' },
+    stopped: { icon: Square, label: 'swarm.stateStopped' },
+    done: { icon: CircleCheck, label: 'swarm.stateDone' },
+  };
+
+  let swarm = $state.raw(null);
+  let error = $state('');
+  let timer = null;
+  let askedAt = 0;
+  let loads = 0;
+  let canvas = $state(null);
+
+  const sessions = $derived(machineSessions(machineId));
+  const changes = $derived(
+    [sessionId, ...sessions.index.startedFrom(sessionId)]
+      .map((id) => {
+        const { lastActivity, name, held, paused } = sessions.index.session(id) || {};
+        return [id, sessions.running.has(id), lastActivity, name, held, paused];
+      })
+      .join(),
+  );
+  // beta.64 has swarms, but does not say how a session ended: all would look done.
+  const isTooOld = $derived(!!swarm && !swarm.tellsEnds);
+  const tree = $derived(swarmTree((!isTooOld && swarm) || {}));
+  const counts = $derived(
+    Object.keys(STATES)
+      .map((state) => [state, tree.nodes.filter((node) => node.state === state).length])
+      .filter(([, count]) => count > 0),
+  );
+  const isAtWork = $derived(
+    tree.nodes.some(({ state }) => ['working', 'held', 'waits'].includes(state)),
+  );
+  const leadRow = $derived({ id: sessionId, name: tree.lead?.session.name || '' });
+
+  async function load() {
+    clearTimeout(timer);
+    timer = null;
+    askedAt = Date.now();
+    const number = ++loads;
+    try {
+      const answer = await getJSON(
+        apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId),
+      );
+      if (number !== loads) return; // a newer look is under way, or the picture is closed
+      const isFirst = !swarm;
+      swarm = answer;
+      error = '';
+      if (!isFirst) return;
+      // The lead is in the middle of a picture that can be wider than the window.
+      await tick();
+      if (canvas) canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+    } catch (err) {
+      if (number === loads) error = err.message;
+    }
+  }
+
+  $effect(() => {
+    void changes;
+    untrack(() => {
+      // A hidden page asks when it is seen again.
+      if (timer || document.hidden) return;
+      timer = setTimeout(load, Math.max(100, askedAt + interval - Date.now()));
+    });
+  });
+  onMount(() => {
+    const onSeen = () => !document.hidden && load();
+    const onNews = () => load();
+    document.addEventListener('visibilitychange', onSeen);
+    window.addEventListener('pi-swarm-news', onNews);
+    return () => {
+      document.removeEventListener('visibilitychange', onSeen);
+      window.removeEventListener('pi-swarm-news', onNews);
+    };
+  });
+  onDestroy(() => {
+    loads += 1;
+    clearTimeout(timer);
+  });
+</script>
+
+<!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
+
+{#snippet mark(state)}
+  <span class="swarm-mark swarm-mark--{state}" aria-hidden="true"
+    >{@html icon(STATES[state].icon, { size: 14 })}</span
+  >
+{/snippet}
+
+{#snippet card({ session, state }, isLead = false)}
+  {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+  <a
+    class="swarm-node swarm-node--{state}"
+    class:swarm-node--lead={isLead}
+    {href}
+    onclick={(event) => {
+      if (!isLead) return handleNavClick(event, href);
+      event.preventDefault();
+      toggleFlow(machineId, sessionId); // its chat is behind this
+    }}
+  >
+    <span class="swarm-node-name">{@render mark(state)}<span>{session.name}</span></span>
+    <span class="swarm-node-about"
+      >{[t(STATES[state].label), session.model].filter(Boolean).join(' · ')}</span
+    >
+    {#if session.now}<span class="swarm-node-now" title={session.now}>{session.now}</span>{/if}
+  </a>
+{/snippet}
+
+{#snippet stack(started)}
+  {@const { shown, done } = splitDone(started)}
+  {#if started.length > 0}
+    <ul class="swarm-stack">
+      {#each shown as node (node.session.id)}
+        <li class:swarm-asks={node.asks}>{@render card(node)}{@render stack(node.started)}</li>
+      {/each}
+      {#if done.length > 0}<li>{@render doneList(done)}</li>{/if}
+    </ul>
+  {/if}
+{/snippet}
+
+{#snippet doneLink({ session })}
+  {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+  <a {href} onclick={(event) => handleNavClick(event, href)}>{session.name}</a>
+{/snippet}
+
+{#snippet doneList(done)}
+  {#if done.length === 1}
+    <div class="swarm-done swarm-done--one">
+      {@render mark('done')}<span class="sr-only">{t('swarm.stateDone')}</span>{@render doneLink(
+        done[0],
+      )}
+    </div>
+  {:else}
+    <details class="swarm-done" open={done.length < 4}>
+      <summary>{@render mark('done')}{t('swarm.done', { count: done.length })}</summary>
+      <ul>
+        {#each done as node (node.session.id)}
+          <li>{@render doneLink(node)}</li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+{/snippet}
+
+<section class="swarm-flow" aria-label={t('swarm.flow')}>
+  <header class="swarm-flow-head">
+    <ul class="swarm-counts">
+      {#each counts as [state, count] (state)}
+        <li>
+          {@render mark(state)}<strong>{count}</strong>
+          <span class="swarm-count-label">{t(STATES[state].label)}</span>
+        </li>
+      {/each}
+    </ul>
+    {#if swarm?.paused}
+      <button
+        type="button"
+        class="swarm-question-option"
+        onclick={() => changeSwarm('resume', leadRow, { machineId })}
+        >{@html icon(Play, { size: 14 })}{t('swarm.resume')}</button
+      >
+    {:else if isAtWork}
+      <button
+        type="button"
+        class="swarm-question-option"
+        onclick={() => changeSwarm('pause', leadRow, { machineId })}
+        >{@html icon(Pause, { size: 14 })}{t('swarm.pause')}</button
+      >
+      <button
+        type="button"
+        class="swarm-question-option"
+        onclick={() => changeSwarm('stop', leadRow, { machineId })}
+        >{@html icon(Square, { size: 13 })}{t('swarm.stop')}</button
+      >
+    {/if}
+  </header>
+
+  <div class="swarm-canvas" bind:this={canvas}>
+    {#if error}
+      <div class="swarm-flow-problem" role="alert">
+        {error}
+        <button type="button" class="swarm-question-option" onclick={load}
+          >{t('machines.retry')}</button
+        >
+      </div>
+    {:else if isTooOld}
+      <p class="swarm-flow-problem">{t('swarm.flowTooOld')}</p>
+    {/if}
+    {#if tree.lead}
+      {@const { shown, done } = splitDone(tree.lead.started)}
+      <div class="swarm-picture">
+        <div class="swarm-you" class:swarm-asks={tree.lead.asks}>
+          <span class="swarm-you-name">{@html icon(UserRound, { size: 16 })}{t('swarm.you')}</span>
+          <SwarmQuestions {sessionId} {machineId} />
+        </div>
+        <div class="swarm-lead" class:swarm-lead--alone={tree.lead.started.length === 0}>
+          {@render card(tree.lead, true)}
+        </div>
+        {#if tree.lead.started.length > 0}
+          <ul class="swarm-columns">
+            {#each shown as node (node.session.id)}
+              <li class:swarm-asks={node.asks}>
+                {@render card(node)}{@render stack(node.started)}
+              </li>
+            {/each}
+            {#if done.length > 0}<li>{@render doneList(done)}</li>{/if}
+          </ul>
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  {#if tree.lead}
+    <footer class="swarm-computer">
+      <strong>{viewedMachineName(machineId)}</strong>
+      <SystemUsage />
+      <span>{t('swarm.sessionsOf', { count: swarm.count, max: swarm.maxSessions })}</span>
+    </footer>
+  {/if}
+</section>

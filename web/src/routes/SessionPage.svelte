@@ -1,4 +1,5 @@
 <script module>
+  import { closeFlow } from '../session/swarm-flow.svelte.js';
   import { marked } from 'marked';
   import { configureSessionMarkdown } from '../session/render/markdown.js';
   import { escapeHtml } from '../session/render/session-format.js';
@@ -121,6 +122,7 @@
           windowImpl: window,
         });
         createLiveSessionRuntime({
+          onShowEntry: () => closeFlow(machineId, sessionId),
           sessionModel,
           contentRuntime,
           documentImpl: document,
