@@ -6379,6 +6379,19 @@
       line-height: 1.4;
     }
 
+    .swarm-rules { margin-bottom: 8px; color: var(--text-quiet); font: 400 12px/20px var(--font-interface); }
+    .swarm-rules summary { width: fit-content; cursor: pointer; }
+    .swarm-rules p { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .swarm-new-hint {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 10px;
+      color: var(--text-quiet);
+      font: 400 13px/20px var(--font-interface);
+    }
+    .swarm-new-hint a { color: var(--accent); }
+
     /* Questions of the sessions that this one started, above the message box. */
     .swarm-questions {
       width: 100%;

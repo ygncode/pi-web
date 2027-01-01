@@ -267,5 +267,5 @@ func reportOf(end sessions.End) string {
 	if text == "" {
 		return heading
 	}
-	return heading + " Its last answer:\n\n" + text
+	return heading + " Its last answer:\n\n" + sessions.WithoutRuleLines(text)
 }

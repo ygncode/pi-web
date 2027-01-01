@@ -194,6 +194,20 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Bagong swarm',
+  'swarm.newHint':
+    'Nangunguna ang session na ito sa isang swarm: maaari itong magsimula ng ibang mga session para sa mga bahagi ng gawain. Kasama ng una mong mensahe ang mga patakaran para rito.',
+  'swarm.readRules': 'Basahin o baguhin ang mga ito',
+  'swarm.rules': 'Mga patakaran ng swarm',
+  'swarm.rulesLead': 'Mga patakaran para sa nangungunang session',
+  'swarm.rulesLeadHint':
+    'Inilalagay bago ang una mong mensahe sa isang bagong swarm. Nakukuha rin ang mga ito ng session na kusang nagsisimula ng iba pa.',
+  'swarm.rulesNode': 'Mga patakaran para sa mga session na sinisimulan nito',
+  'swarm.rulesNodeHint': 'Inilalagay bago ang gawain ng bawat session.',
+  'swarm.rulesWords':
+    'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
+  'swarm.rulesOriginal': 'Bumalik sa orihinal',
   'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
   'swarm.reportsWaitWhy':
     'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
@@ -201,12 +215,12 @@ export default {
   'swarm.reports': 'Mga ulat sa nangungunang session…',
   'swarm.reportsTitle': 'Mga ulat kay “{name}”',
   'swarm.reportsOn':
-    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token. Kapag naka-off, darating pa rin ang ulat na naghihintay na.',
   'swarm.reportsOff':
     'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
   'swarm.reportsTurnOff': 'I-off',
   'swarm.reportsTurnOn': 'I-on',
-  'swarm.lead': 'Nagsimula ng iba pang session',
+  'swarm.lead': 'Nangunguna sa isang swarm',
   'swarm.idleOne': '1 walang ginagawa',
   'swarm.idle': '{count} walang ginagawa',
   'session.searchOutline': 'Maghanap sa balangkas…',
@@ -1494,6 +1508,13 @@ export default {
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Sa PowerShell doon, gamit ang karaniwan mong user, hindi bilang administrator. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System ng machine',
+  'service.windowsTried':
+    'Bago: sa Windows Server 2025 pa lang ito nasusubukan, hindi pa sa Windows 10 o 11, sa mga ARM processor, o nang walang karapatan bilang administrator.',
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
@@ -1624,6 +1645,7 @@ export default {
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHintWindows': 'Sa Windows, sa PowerShell:',
   'service.uninstallHint':
     'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':

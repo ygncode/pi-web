@@ -192,6 +192,20 @@ export default {
   'swarm.answerSent': 'Đã gửi tới {name}',
   'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm mới',
+  'swarm.newHint':
+    'Phiên này chủ trì một swarm: nó có thể khởi chạy các phiên khác cho từng phần công việc. Quy tắc cho việc đó được gửi kèm tin nhắn đầu tiên của bạn.',
+  'swarm.readRules': 'Đọc hoặc thay đổi quy tắc',
+  'swarm.rules': 'Quy tắc swarm',
+  'swarm.rulesLead': 'Quy tắc cho phiên chủ trì',
+  'swarm.rulesLeadHint':
+    'Được đặt trước tin nhắn đầu tiên của bạn trong một swarm mới. Phiên nào tự khởi chạy một phiên khác cũng nhận được các quy tắc này.',
+  'swarm.rulesNode': 'Quy tắc cho các phiên do nó khởi chạy',
+  'swarm.rulesNodeHint': 'Được đặt trước nhiệm vụ của mỗi phiên.',
+  'swarm.rulesWords':
+    'pi-web tự điền {names}. Một swarm giữ nguyên các quy tắc có từ lúc bắt đầu. Các giới hạn vẫn có hiệu lực dù văn bản viết gì.',
+  'swarm.rulesOriginal': 'Quay lại bản gốc',
   'swarm.reportsWait': 'Các báo cáo của swarm này đang chờ bạn',
   'swarm.reportsWaitWhy':
     'Báo cáo đã khởi chạy {runs} lượt chạy kể từ lần cuối bạn viết trong swarm này. Hiện đang chờ: {count}. Chúng sẽ tiếp tục khi bạn nhấn nút hoặc viết một tin nhắn.',
@@ -199,12 +213,12 @@ export default {
   'swarm.reports': 'Báo cáo cho phiên chủ trì…',
   'swarm.reportsTitle': 'Báo cáo cho “{name}”',
   'swarm.reportsOn':
-    'Đang bật: khi một phiên trong swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+    'Bật: khi một phiên của swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lượt, tốn token. Khi tắt, báo cáo nào đang chờ sẵn vẫn sẽ được gửi tới.',
   'swarm.reportsOff':
     'Đang tắt: không phiên nào được thông báo khi một phiên trong swarm này kết thúc. Khi bật báo cáo, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
   'swarm.reportsTurnOff': 'Tắt',
   'swarm.reportsTurnOn': 'Bật',
-  'swarm.lead': 'Đã khởi chạy các phiên khác',
+  'swarm.lead': 'Chủ trì một swarm',
   'swarm.idleOne': '1 phiên đang rảnh',
   'swarm.idle': '{count} phiên đang rảnh',
   'session.searchOutline': 'Tìm kiếm đề cương…',
@@ -1463,6 +1477,13 @@ export default {
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Trong PowerShell trên máy đó, bằng người dùng thông thường của bạn, không phải với quyền quản trị viên. Mã chỉ dùng được một lần, trong 10 phút.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Hệ điều hành của máy',
+  'service.windowsTried':
+    'Mới: đến nay mới chỉ được thử trên Windows Server 2025, chưa thử trên Windows 10 hoặc 11, trên bộ xử lý ARM hay khi không có quyền quản trị viên.',
   'service.copy': 'Sao chép',
   'service.copied': 'Đã sao chép',
   'service.waiting': 'Đang chờ máy kết nối…',
@@ -1593,6 +1614,7 @@ export default {
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHintWindows': 'Trên Windows, trong PowerShell:',
   'service.uninstallHint':
     'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':

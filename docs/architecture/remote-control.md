@@ -23,6 +23,7 @@ exists. It makes no connection, and its pages do not change.
 | `connect --code CODE` | As `--code-stdin`, but other users of the computer can see the code in the process list |
 | `terminal on`, `terminal off` | Lets the website open terminals here, or not. On unless the user turned it off; `off` holds when this computer is connected again |
 | `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
+| `control on`, `control off` | Lets other computers of the account [work here](machine-control.md). Off; `on` refuses until the website offers it |
 | `status` | Which website `remote.json` names |
 
 **Which folder.** The key belongs in the agent dir of the pi-web that shall connect. A shell
@@ -234,7 +235,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
 - Settings → Machines is `ServiceMachines.svelte`: one row for each machine; its options are folded. Each machine is asked about automatic updates once when the list opens, because a failed one shows in the row, and again when its options are unfolded.
-- "Add machine" is `AddServiceMachine.svelte`, in the sheet of `AddMachineSheet.svelte`. It shows the command at once. While it is open and the page is visible, it looks every 3 seconds whether the machine is connected, until the code runs out. The code is kept in `addMachineSheet.offer` while the sheet is closed, because the website has only a few open at a time.
+- "Add machine" is `AddServiceMachine.svelte`, in the sheet of `AddMachineSheet.svelte`. It shows the command at once. While it is open and the page is visible, it looks every 3 seconds whether the machine is connected, until the code runs out. With `commands: { unix, windows }` from the website it has a switch, set from the system of the browser; a website that sends only `command` gets none. The Windows line needs PowerShell, and the sheet says where it was not tried: change `service.windowsTried` when that changes. The code is kept in `addMachineSheet.offer` while the sheet is closed, because the website has only a few open at a time.
 - Previews are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
