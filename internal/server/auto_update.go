@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/machines"
 	"pi-web/internal/schedules"
 	"pi-web/internal/updater"
 	"pi-web/internal/workers"
@@ -531,6 +532,11 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	}
 	if !isValid || given != 1 || input.Told != nil && *input.Told != toldShown && *input.Told != toldClosed {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: send on, read or told")
+		return
+	}
+	// Only a page of this pi-web can have shown it, and the first update waits for that.
+	if input.On == nil && r.Header.Get(machines.HubHeader) != "" {
+		writeJSONError(w, http.StatusForbidden, "only the pages of this pi-web can say that something was read")
 		return
 	}
 	if input.On != nil && *input.On {

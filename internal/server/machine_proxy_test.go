@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -398,16 +399,16 @@ func TestMachineProxyPreservesGzipWithoutLeakingEarlyHints(t *testing.T) {
 }
 
 // Every route is either forwarded or refused on purpose. A new route fails here
-// until it is added to forwardedPaths in internal/machines/proxy.go or below.
+// until it is added to a list in internal/machines/proxy.go or below.
 func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	hubOwned := map[string]bool{}
 	for _, path := range []string{
-		"/", "/session", "/settings", "/insights", "/api/insights", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
-		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
-		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/control", "/api/ui/control/wait", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
-		"/metrics", "/api/metrics", "/api/debug/pprof/",
+		"/", "/session", "/settings", "/insights", "/api/insights", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/previews", "/preview-frame", "/sounds/",
+		"/m/", "/api/machines/test", "/api/machines/events",
+		"/api/machines/versions", "/api/ui", "/api/ui/machines", "/api/ui/control", "/api/ui/control/wait", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
+		"/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
-		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control", "/api/control/jobs",
+		"/api/check-update", "/api/update", "/api/self-update", "/api/control", "/api/control/jobs",
 		"/api/push/vapid", "/api/push/subscribe", "/api/push/unsubscribe",
 	} {
 		hubOwned[path] = true
@@ -434,6 +435,9 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 			reached.Store(false)
 			// POST avoids requests that would serve pages on the hub.
 			method := http.MethodPost
+			if methods := hubOnly[path]; methods != "" {
+				method, _, _ = strings.Cut(methods, " ")
+			}
 			if path == "/events" || path == "/api/project-files" || machines.SendsFiles(path) || path == "/api/shown-files" {
 				method = http.MethodGet
 			}
@@ -448,5 +452,65 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	}
 	if routes < 60 {
 		t.Fatalf("found only %d routes; has registration moved?", routes)
+	}
+}
+
+// hubOnly are the requests that a hub may send to a machine and the piremotecontrol
+// website may not.
+var hubOnly = map[string]string{
+	"/api/auto-update": "GET POST", "/api/machines": "GET", "/api/machines/update": "GET", "/api/metrics": "GET",
+	"/api/restart": "POST", "/api/sounds": "GET", "/api/themes": "GET POST", "/api/version": "GET",
+}
+
+func TestHubOnlyPathsHaveTheirMethodsAndAreNotTheWebsites(t *testing.T) {
+	var reached atomic.Bool
+	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		reached.Store(true)
+		writeJSON(w, 0, map[string]any{})
+	}))
+	defer remote.Close()
+	_, hub := startHub(t, remote.URL)
+	contract := machines.ProxyContract().ForwardedPaths
+	for path, methods := range hubOnly {
+		if slices.Contains(contract, path) {
+			t.Errorf("%s is in the list that the website takes", path)
+		}
+		for _, method := range []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"} {
+			if machines.ForwardedPath(path, method) {
+				t.Errorf("the website may send %s %s", method, path)
+			}
+			reached.Store(false)
+			res, _ := do(t, browserRequest(t, t.Context(), method, hub.URL+"/m/pirc"+path, nil))
+			wanted := slices.Contains(strings.Fields(methods), method)
+			if reached.Load() != wanted || !wanted && res.StatusCode != http.StatusForbidden {
+				t.Errorf("%s %s: reached %v, status %d", method, path, reached.Load(), res.StatusCode)
+			}
+		}
+	}
+}
+
+func TestNoRestartThroughAHubWhileItUpdatesItsMachines(t *testing.T) {
+	var restarts atomic.Int32
+	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		restarts.Add(1)
+		writeJSON(w, 0, map[string]any{"status": "restarting"})
+	}))
+	defer remote.Close()
+	hub, srv := startHub(t, remote.URL)
+	restart := func() int {
+		res, _ := do(t, browserRequest(t, t.Context(), http.MethodPost, srv.URL+"/m/pirc/api/restart", nil))
+		return res.StatusCode
+	}
+	hub.machineUpdate.mu.Lock()
+	hub.machineUpdate.run = &machineUpdate{}
+	hub.machineUpdate.mu.Unlock()
+	if code := restart(); code != http.StatusConflict || restarts.Load() != 0 {
+		t.Errorf("during an update: %d, %d restarts", code, restarts.Load())
+	}
+	hub.machineUpdate.mu.Lock()
+	hub.machineUpdate.run.FinishedAt = time.Now()
+	hub.machineUpdate.mu.Unlock()
+	if code := restart(); code != http.StatusOK || restarts.Load() != 1 {
+		t.Errorf("after it: %d, %d restarts", code, restarts.Load())
 	}
 }

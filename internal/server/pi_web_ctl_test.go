@@ -470,7 +470,7 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 			t.Fatalf("auto-title-model here %q, there %q", here, there)
 		}
 		fails(t, "drop --machine", "settings", "set", "theme", "nord", "--machine", "pirc")
-		fails(t, "cannot be sent to another machine", "api", "POST", "/api/restart", "--machine", "pirc")
+		fails(t, "cannot be sent to another machine", "api", "POST", "/api/update", "--machine", "pirc")
 	})
 
 	t.Run("adds, renames and removes a machine, and lists past an offline one", func(t *testing.T) {

@@ -18,9 +18,8 @@ import (
 	"pi-web/internal/render"
 )
 
-// forwardedPaths are the only paths a hub sends to a machine. Everything else
-// is refused: the hub's own data (themes, sounds, push, version, machines),
-// controls that must stay local (update, restart, metrics, debug) and the
+// forwardedPaths may be sent to a machine by a hub and by the piremotecontrol website.
+// What only a hub may send is in hubOnlyPaths. Everything else is refused, also the
 // remote's own /m/, so machines never chain.
 var forwardedPaths = map[string]bool{
 	"/events":                       true,
@@ -76,6 +75,20 @@ var forwardedPaths = map[string]bool{
 	"/api/shown-files":              true,
 	"/api/system-usage":             true,
 	"/api/worker-status":            true,
+}
+
+// hubOnlyPaths are about the pi-web of a machine itself. Never for the website, which
+// takes its list from ForwardedPath and ProxyContract. Each has its methods: through a
+// hub nobody changes which machines another one may use, or starts an update of them.
+var hubOnlyPaths = map[string][]string{
+	"/api/auto-update":     {http.MethodGet, http.MethodPost},
+	"/api/machines":        {http.MethodGet},
+	"/api/machines/update": {http.MethodGet},
+	"/api/metrics":         {http.MethodGet},
+	"/api/restart":         {http.MethodPost},
+	"/api/sounds":          {http.MethodGet},
+	"/api/themes":          {http.MethodGet, http.MethodPost},
+	"/api/version":         {http.MethodGet},
 }
 
 // Both header lists are allowlists, so the hub's credentials and the
@@ -171,7 +184,7 @@ func NewProxy(lookup Lookup) http.Handler {
 		path := "/" + rest
 		// Forwarded paths need no escaping, so RawPath is only set when someone
 		// is disguising one.
-		if !hasPrefix || r.URL.RawPath != "" || !forwardedPaths[path] || !methodForwarded(path, r.Method) {
+		if !hasPrefix || r.URL.RawPath != "" || !ForwardedPath(path, r.Method) && !slices.Contains(hubOnlyPaths[path], r.Method) {
 			writeProxyError(w, http.StatusForbidden, CodePathForbidden, "this request cannot be sent to another machine")
 			return
 		}
@@ -327,15 +340,14 @@ func writeRequestTooLarge(w http.ResponseWriter) {
 	render.WriteJSONError(w, http.StatusRequestEntityTooLarge, "request body is too large")
 }
 
-// ForwardedPath reports whether a hub may send method on path to a machine.
-// The piremotecontrol connector applies the same rule to requests from its
-// website.
+// ForwardedPath reports whether both a hub and the piremotecontrol website may send
+// method on path to a machine.
 func ForwardedPath(path, method string) bool {
 	return forwardedPaths[path] && methodForwarded(path, method)
 }
 
-// Contract is what a hub passes on, for tools that must apply the same rules,
-// such as the piremotecontrol website's build.
+// Contract is what a hub passes on, without hubOnlyPaths, for the piremotecontrol
+// website's build.
 type Contract struct {
 	ForwardedPaths           []string `json:"forwardedPaths"`
 	ForwardedRequestHeaders  []string `json:"forwardedRequestHeaders"`
