@@ -111,7 +111,11 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Before it is added, or the queue drainer could send it first.
-	why, _ := s.waitForRoom(r, sessionID)
+	held := pausedForAgent
+	if !s.isPaused(sessionID) {
+		why, _ := s.waitForRoom(r, sessionID)
+		held = why.forAgent()
+	}
 	message, displayText = sessions.WithoutRuleLines(message), sessions.WithoutRuleLines(displayText)
 	s.noteTold(sessionID, message)
 	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
@@ -135,7 +139,7 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, struct {
 		chatqueue.Item
 		Held string `json:"held,omitempty"`
-	}{item, why.forAgent()})
+	}{item, held})
 }
 
 // handleChatQueueTake atomically removes one queued item and returns it with

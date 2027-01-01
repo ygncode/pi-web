@@ -158,6 +158,9 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	}
 	s.swarmTold.mu.Unlock()
 	news = tellSwarm(members, sessionID, isWorking, isUserRun, hadReport)
+	if news.Kind != swarmNeedsYou && s.isPaused(sessionID) {
+		return swarmNews{}, true // the page says when it is paused
+	}
 	if news.Kind == swarmDone || news.Kind == swarmFailed {
 		// When two end together, each finds the other one at rest.
 		last := slices.MaxFunc(members, func(a, b swarmMember) int { return strings.Compare(a.lastActivity, b.lastActivity) }).lastActivity

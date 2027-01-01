@@ -122,6 +122,10 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		writeJSONError(w, http.StatusConflict, "refused: only a session that this pi-web runs can add one to its swarm")
 		return "", "", false
 	}
+	if caller != "" && s.isPaused(caller) {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "refused: " + pausedForAgent, "reason": "swarm_paused"})
+		return "", "", false
+	}
 	if caller != "" {
 		var err error
 		if before, err := s.swarms.Of(caller); err == nil {
@@ -255,6 +259,10 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			GoOn bool `json:"goOn"`
 			// StartAnyway: this session need not wait for room.
 			StartAnyway bool `json:"startAnyway"`
+			// Pause stops each run at the end of its step, Stop now.
+			Pause  bool `json:"pause"`
+			Stop   bool `json:"stop"`
+			Resume bool `json:"resume"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return
@@ -273,6 +281,22 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			s.startReportsAgain(swarm.ID)
+		}
+		if body.Pause || body.Stop {
+			if err := s.pauseSwarm(swarm, body.Stop); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+		}
+		if body.Resume {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can resume a swarm")
+				return
+			}
+			if err := s.resumeSwarm(swarm); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
 		}
 		if body.StartAnyway {
 			if !s.isByUser(r) {
@@ -332,6 +356,8 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 0, map[string]any{
 		"noRoom":         why,
+		"paused":         s.isPaused(r.URL.Query().Get("id")),
+		"backgroundJobs": s.backgroundJobs(swarm),
 		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,
 		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel, "reports": swarm.Reports,
 	})

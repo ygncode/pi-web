@@ -78,8 +78,12 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	if s.isPaused(sessionID) {
+		s.queueUntilRoom(w, sessionID, chatReq, pausedForAgent)
+		return
+	}
 	if why, isWaiting := s.waitForRoom(r, sessionID); isWaiting {
-		s.queueUntilRoom(w, sessionID, chatReq, why)
+		s.queueUntilRoom(w, sessionID, chatReq, why.forAgent())
 		return
 	}
 	isAnswered := false
@@ -305,7 +309,8 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if s.isInSwarm(resolved.Session.ID) && s.isByUser(r) {
+	// In a paused swarm nothing starts anyway.
+	if s.isInSwarm(resolved.Session.ID) && !s.isPaused(resolved.Session.ID) && s.isByUser(r) {
 		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.

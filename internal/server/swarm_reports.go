@@ -65,6 +65,10 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" || end.ID == "" {
 		return false
 	}
+	// It goes on when the swarm is resumed.
+	if (end.IsCutOff || end.StopReason == "aborted") && s.isPaused(sessionID) {
+		return false
+	}
 	// A file that was written for another reason looks like the end of a run too.
 	if isNew, err := s.swarms.NoteEnd(sessionID, end.ID); err != nil || !isNew {
 		return false

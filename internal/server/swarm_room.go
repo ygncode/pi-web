@@ -186,8 +186,8 @@ func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, is
 	return why, true
 }
 
-// queueUntilRoom answers the request.
-func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message chat.Request, why *noRoom) {
+// queueUntilRoom answers the request. held is for the agent, "" when it starts now.
+func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message chat.Request, held string) {
 	text := message.Message
 	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
 		message.Message = s.withSwarmRules(sessionID, text)
@@ -199,8 +199,8 @@ func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message
 	}
 	s.notifyQueueChanged(sessionID)
 	answer := map[string]any{"ok": true, "status": "queued"}
-	if why != nil {
-		answer["held"] = why.forAgent()
+	if held != "" {
+		answer["held"] = held
 	}
 	writeJSON(w, http.StatusAccepted, answer)
 }
@@ -243,6 +243,9 @@ func (s *Server) startWaiting(ctx context.Context) {
 		if _, err := s.resolveSummary(one.SessionID); err != nil {
 			continue // archived
 		}
+		if s.isPaused(one.SessionID) {
+			continue
+		}
 		if s.lookForRoomLocked(ctx) == nil {
 			s.stopWaitingLocked(one.SessionID)
 			return
@@ -250,7 +253,7 @@ func (s *Server) startWaiting(ctx context.Context) {
 		break
 	}
 	for _, one := range all {
-		if !one.Told && s.now().Sub(one.Since) >= longWait {
+		if !one.Told && !s.isPaused(one.SessionID) && s.now().Sub(one.Since) >= longWait {
 			s.tellLongWait(one.SessionID)
 			return
 		}
