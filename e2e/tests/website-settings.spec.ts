@@ -9,6 +9,7 @@ import {
   startTwoMachines,
   type TwoMachines,
 } from "../lib/machines";
+import { watchForSaved } from "../lib/saved-hint";
 import { expect, test } from "../lib/test";
 
 // Settings and Schedules as the piremotecontrol website shows them right after the first
@@ -72,8 +73,9 @@ test("the only machine gets what is changed, and it is still so after a reload",
   await expect(toggle).toBeAttached();
   const wasOn = await toggle.isChecked();
   expect(String(wasOn)).toBe((await autoTitleOf(remote, REMOTE_TOKEN)) ?? "false");
+  const wasSaved = await watchForSaved(page);
   await page.locator(".settings-toggle", { has: toggle }).click();
-  await expect(page.locator("[data-settings-saved]")).toHaveClass(/visible/);
+  await wasSaved();
   expect(await autoTitleOf(remote, REMOTE_TOKEN)).toBe(String(!wasOn));
   expect(await autoTitleOf(hub, HUB_TOKEN)).toBe(hubBefore);
   await page.reload();

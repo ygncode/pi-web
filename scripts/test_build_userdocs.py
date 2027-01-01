@@ -68,6 +68,14 @@ class FindProblemsTest(unittest.TestCase):
         self.assertTrue(any(each.startswith("left in English") for each in found), found)
 
 
+class AppNamesTest(unittest.TestCase):
+    def test_finds_names_with_a_comma_or_a_quoted_part(self):
+        names = build_userdocs.app_names("chat", "**Update automatically,** and **Sent by the session** with its name, or **3 idle**.", "de")
+        self.assertIn("  - Update automatically = Automatisch aktualisieren\n", names)
+        self.assertIn("  - Sent by the session = Gesendet von der Sitzung\n", names)
+        self.assertIn("  - 3 idle = 3 inaktiv\n", names)
+
+
 class TextPathsTest(unittest.TestCase):
     def test_skips_what_is_for_the_machine(self):
         site = {

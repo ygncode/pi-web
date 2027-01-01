@@ -74,6 +74,8 @@ type SessionSummary struct {
 	// IsNamed is false when Name is the start of the first message, the file's name or one
 	// that is marked as a title of pi-web. Only summaries have it.
 	IsNamed bool `json:"-"`
+	// ThinkingLevel is the last one set. Only parsed sessions have it, not summaries.
+	ThinkingLevel string `json:"-"`
 }
 
 type Session struct {
@@ -218,7 +220,9 @@ func newSessionSummary(dirName, fileName string) SessionSummary {
 func applySummaryContext(s *SessionSummary, path, fileName, sessionInfoName, headerName, firstUserText, headerCwd string) {
 	if s.LastActivity == "" {
 		if info, err := os.Stat(path); err == nil {
-			s.LastActivity = info.ModTime().Format(time.RFC3339)
+			// As pi writes the times of entries. With whole seconds, a new session stood below
+			// one that was active in the same second.
+			s.LastActivity = info.ModTime().UTC().Format("2006-01-02T15:04:05.000Z")
 		}
 	}
 
@@ -690,7 +694,7 @@ func (p *parsedSession) add(line []byte) {
 		}
 		if p.firstUserText == "" {
 			if role, _ := msg["role"].(string); role == "user" {
-				p.firstUserText = extractMessageText(msg["content"])
+				p.firstUserText = withoutSenderMark(extractMessageText(msg["content"]))
 			}
 		}
 	case "model_change":
@@ -700,6 +704,13 @@ func (p *parsedSession) add(line []byte) {
 		if model, _ := raw["modelId"].(string); model != "" {
 			s.Model = model
 			s.ModelProvider, _ = raw["provider"].(string)
+		}
+	case "thinking_level_change":
+		if ts, ok := raw["timestamp"].(string); ok {
+			s.LastActivity = ts
+		}
+		if level, _ := raw["thinkingLevel"].(string); level != "" {
+			s.ThinkingLevel = level
 		}
 	default:
 		if ts, ok := raw["timestamp"].(string); ok {

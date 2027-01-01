@@ -1,3 +1,4 @@
+import { shownSessionName } from '../index/sessions.js';
 import { decodeBase64JSON } from '../session/data/session-data.js';
 import { t } from '../shared/i18n.js';
 import { machineGeneration } from '../shared/machine-generation.svelte.js';
@@ -77,7 +78,7 @@ export function buildSessionPageState({
   const header = data?.header || {};
   const cwd = header.cwd || '';
   const sessionUUID = data?.sessionUUID || data?.SessionUUID || header.id || '';
-  const title = data?.name || sessionId;
+  const title = shownSessionName(data?.name, sessionId);
   const leafId = newestLeaf(entries);
   const total = Number.isInteger(data?.total) ? data.total : entries.length;
   const from = Number.isInteger(data?.from) ? data.from : 0;
@@ -99,6 +100,7 @@ export function buildSessionPageState({
     chatAvailable,
     chatDisabledReason,
     modelLabel: model && provider ? `${model} @ ${provider}` : model,
+    thinkingLevel: data?.thinkingLevel || '',
     payloadBase64: encodePayload(
       {
         header,

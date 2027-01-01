@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SHORTCUTS_KEY } from './keybindings.js';
 import { shortcuts } from './shortcut-overrides.svelte.js';
-import { resetI18n, t } from './i18n.js';
+import { loadActiveLocale, resetI18n, t } from './i18n.js';
 import { applySettingsBoot, SETTINGS_BOOT_ID } from './settings-boot.js';
 import { applySettingsFromServer } from './settings-store.js';
 import { applyRemoteSettings, reloadIfLanguageChanged } from './settings-live.js';
@@ -187,7 +187,7 @@ describe('reloadIfLanguageChanged', () => {
     resetI18n();
   });
 
-  it('does not loop when storage writes fail', () => {
+  it('does not loop when storage writes fail', async () => {
     const storage = {
       getItem: () => null,
       setItem: () => {
@@ -196,6 +196,7 @@ describe('reloadIfLanguageChanged', () => {
     };
     const boot = { 'pi-web:v1:locale': 'ja', 'pi-web:v1:custom-languages': '' };
     applySettingsBoot({ documentImpl: bootDocument(boot), storage });
+    await loadActiveLocale();
     expect(t('settings.title')).toBe('設定');
     const reload = vi.fn();
     expect(applySettingsFromServer({ ...boot }, { storage })).toEqual(boot);

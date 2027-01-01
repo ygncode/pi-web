@@ -18,6 +18,7 @@
   import McpServersSettings from './McpServersSettings.svelte';
   import SessionTitleSettings from './SessionTitleSettings.svelte';
   import DiffReviewSettings from './DiffReviewSettings.svelte';
+  import SwarmSettings from './SwarmSettings.svelte';
 
   let { section, machine, ownValues, onSaving, onSaved } = $props();
 
@@ -118,6 +119,8 @@
     <SessionTitleSettings {...form} machineId={id} />
   {:else if section === 'diffReview'}
     <DiffReviewSettings {...form} machineId={id} />
+  {:else if section === 'swarm'}
+    <SwarmSettings machineId={id} machineName={name} onSaved={savedHere} />
   {:else if section === 'machineOptions'}
     <MachineOptionsSettings {...form} />
   {/if}

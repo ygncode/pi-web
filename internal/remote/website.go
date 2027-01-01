@@ -37,34 +37,39 @@ var (
 // only while remote.json still is of that one. The address is empty while this
 // computer is not connected. A request is never sent twice.
 func askWebsite(ctx context.Context, configPath, enrollment, method, path string, send any) (address string, status int, body []byte, err error) {
+	address, status, _, body, err = askWebsiteFor(ctx, configPath, enrollment, method, path, send, websiteTimeout, maxWebsiteAnswer)
+	return address, status, body, err
+}
+
+func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path string, send any, timeout time.Duration, maxAnswer int64) (address string, status int, header http.Header, body []byte, err error) {
 	config, err := LoadConfig(configPath)
 	if errors.Is(err, os.ErrNotExist) {
-		return "", 0, nil, nil
+		return "", 0, nil, nil, nil
 	}
 	if err != nil {
-		return "", 0, nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
+		return "", 0, nil, nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
 	}
 	if enrollment != "" && config.Enrollment() != enrollment {
-		return "", 0, nil, ErrOtherEnrollment
+		return "", 0, nil, nil, ErrOtherEnrollment
 	}
 	website, err := websiteURL(config.URL)
 	if err != nil {
-		return "", 0, nil, err
+		return "", 0, nil, nil, err
 	}
 	address = website.String()
-	ctx, cancel := context.WithTimeout(ctx, websiteTimeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	var content io.Reader
 	if send != nil {
 		data, err := json.Marshal(send)
 		if err != nil {
-			return address, 0, nil, err
+			return address, 0, nil, nil, err
 		}
 		content = bytes.NewReader(data)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, address+path, content)
 	if err != nil {
-		return address, 0, nil, err
+		return address, 0, nil, nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+config.Key)
 	if send != nil {
@@ -74,14 +79,14 @@ func askWebsite(ctx context.Context, configPath, enrollment, method, path string
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, err := client.Do(req)
 	if err != nil {
-		return address, 0, nil, errNoAnswer
+		return address, 0, nil, nil, errNoAnswer
 	}
 	defer res.Body.Close()
-	body, err = io.ReadAll(io.LimitReader(res.Body, maxWebsiteAnswer+1))
-	if err != nil || len(body) > maxWebsiteAnswer {
-		return address, res.StatusCode, nil, errUnreadable
+	body, err = io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
+	if err != nil || int64(len(body)) > maxAnswer {
+		return address, res.StatusCode, res.Header, nil, errUnreadable
 	}
-	return address, res.StatusCode, body, nil
+	return address, res.StatusCode, res.Header, body, nil
 }
 
 // WebsiteMachines asks the website for the machines of the account. The address is
@@ -129,15 +134,17 @@ func websiteRefusal(status int, address string) error {
 	return errors.New("the website could not answer; try again later")
 }
 
-func printable(name string) string {
+func printable(name string) string { return printableUpTo(name, maxMachineName) }
+
+func printableUpTo(name string, limit int) string {
 	name = strings.Map(func(r rune) rune {
 		if unicode.IsPrint(r) {
 			return r
 		}
 		return -1
 	}, name)
-	if runes := []rune(name); len(runes) > maxMachineName {
-		name = string(runes[:maxMachineName])
+	if runes := []rune(name); len(runes) > limit {
+		name = string(runes[:limit])
 	}
 	return name
 }

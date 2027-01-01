@@ -1,6 +1,29 @@
 # Install pi-web
 
-The quickest way is through pi:
+One line installs what is missing: pi, pi-web and its commands in pi. It asks before it installs pi, and pi's own installer can bring Node.js.
+
+On macOS and Linux, in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
+```
+
+On Windows, in PowerShell, not as administrator:
+
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
+
+Then open `http://127.0.0.1:31415`. If pi is new on this computer, it needs a model once: open a new terminal, run `pi`, type `/login` and choose a provider.
+
+- If a new Linux has no `curl`, install that first, for example with `sudo apt install curl`.
+- On Windows it also offers Git for Windows, which pi needs for shell commands.
+- **On Windows, with beta.64,** the installer can end with "is installed, but it does not answer yet" although pi-web runs. Open the address above to see. The next release corrects this.
+- We tried this on fresh test computers with Linux, macOS (Apple silicon), Windows Server 2025 and Windows 11 on ARM. We have not tried Windows 10, or Windows without administrator rights.
+
+### With pi
+
+If you have pi already, this is the same on all systems:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
@@ -10,7 +33,7 @@ Then open `http://127.0.0.1:31415`, or type `/web` in pi.
 
 ### With npm 12
 
-Check your version with `npm -v`. With npm 12, one more step is needed: start pi in a terminal and type this once.
+Check your version with `npm -v`. With npm 12, `pi install` needs one more step: start pi in a terminal and type this once.
 
 ```text
 /pi-web install
@@ -39,7 +62,7 @@ We have tested this on Linux only.
 
 ## What you need
 
-- **[pi](https://pi.dev)**, version 0.80.5 or newer, logged in to a model provider.
+- **[pi](https://pi.dev)**, version 0.80.5 or newer, logged in to a model provider. The line for a new computer can install it.
 - **macOS, Linux or Windows**, on an Intel/AMD or ARM processor.
 - **On Windows**, a bash shell for pi, for example from [Git for Windows](https://git-scm.com/download/win).
 - **Optional:** [Tailscale](https://tailscale.com) to open pi-web on other devices, and the GitHub CLI `gh` to see and open pull requests.
@@ -63,21 +86,15 @@ pi install -l npm:@ygncode/pi-web@beta
 
 ## Install without the pi package
 
-This installs only the program and starts it at login. The commands in pi and `pi-web-ctl` are not included.
+Until the beginning of January 2027, the line for a new computer installed only the program: into `/usr/local/bin`, or `~/.pi/agent/bin` on Windows. The commands in pi were not included. Now it puts the program into `~/.pi/agent/bin` and adds the pi package. Only if pi is missing and you do not let it install pi, you get the program alone.
 
-macOS and Linux:
+If you have pi-web in `/usr/local/bin`, [the same line](#install-pi-web) updates it there, without the commands in pi. To get them, wait until nothing is running, remove the program and then run [the line](#install-pi-web) again:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
+sudo rm -f /usr/local/bin/pi-web /usr/local/bin/pi-web-ctl ~/.pi/agent/bin/pi-web
 ```
 
-Windows, in PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
-```
-
-It goes to `/usr/local/bin`, or to `~/.pi/agent/bin` on Windows.
+pi-web then starts from `~/.pi/agent/bin`. Your sessions, settings and token stay. Do the same if you have run `pi install` beside the old program: otherwise there are two, and the line updates only the old one.
 
 ## Download the program yourself
 
@@ -122,15 +139,28 @@ pi-web looks for a new version every six hours. When there is one, **Version** i
 
 This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
-An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md). [On Linux, terminals can go on](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
+An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md), except [on Linux, where they go on](#on-linux-sessions-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
 
 If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
 
 **Version** always updates the pi-web you opened, also while you look at a session on another machine. With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines) Computers you connected to the piremotecontrol website can also be [updated from there](remote-access.md#update-pi-web-from-the-website).
 
+### On Linux, sessions go on while pi-web restarts
+
+From beta.64 on, running answers, tool calls and `!` commands go on while pi-web restarts, updates or crashes, and so do background jobs of a session. The page shows them again afterwards. This needs a pi-web that runs as a systemd service, as the installer sets it up. [Terminals do the same](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts).
+
+- The update to beta.64 itself still stops running sessions, because the older version does it. Terminals you opened in beta.63 go on.
+- The window before an update names only what will end.
+- `/pi-web stop` and uninstalling end everything. It also ends if pi-web stays away for 10 minutes, and when the computer restarts.
+- Before you install an older version by hand, type `/pi-web stop`. Otherwise two pi can work on one session.
+
+On macOS, on Windows and with a pi-web you started by hand, everything ends with pi-web.
+
 ### Update automatically
 
-pi-web can also update itself at night. This is **off** until you switch it on, for each computer by itself: **Settings → Machines → Update automatically**, or `pi-web-ctl server auto-update on`.
+pi-web updates itself at night. This is **on** unless you switch it off, for each computer by itself: **Settings → Machines → Update automatically**, or `pi-web-ctl server auto-update off`. Once switched off, it stays off.
+
+**You are told before the first update.** A notice in pi-web says it once, with a button to switch it off. The first update comes at least 24 hours after you saw it. A computer whose pi-web nobody opens does not update itself.
 
 It updates only when all of this is true:
 
@@ -140,7 +170,7 @@ It updates only when all of this is true:
 
 The next time you open pi-web, it says once which version it has now, or what went wrong. If the new version does not start, the old one comes back, and pi-web does not try that version again by itself. If it cannot be installed, for example without a network, pi-web tries it on three nights at most. The same if something starts to run on the computer each time.
 
-This does not work on Windows, if you started pi-web by hand, if pi's settings keep pi-web at one version, or if pi uses another package manager than npm. The page then says why.
+This does not work on Windows, if you started pi-web by hand, if pi's settings keep pi-web at one version, or if pi uses another package manager than npm. The switch then says why.
 
 ## Start at login
 
@@ -179,8 +209,9 @@ Type this in pi, in a terminal:
 /pi-web uninstall
 ```
 
-It asks first. Then it stops pi-web and the runs it started, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
+It asks first. Then it stops pi-web, the runs it started and its open terminals, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
 
+- From beta.64 on, you can also do this in a terminal of pi-web. That terminal ends as the last step. With beta.63 on Linux, use another terminal: there, uninstalling stops halfway.
 - `pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script.
 - If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
 - If you used the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), uninstalling removes its key here. If another pi-web on this computer may use the key, it stays, and the uninstaller says where it is and how to remove it. Remove the computer on the website too, in **Settings → Machines**.

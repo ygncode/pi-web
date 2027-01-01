@@ -3,6 +3,8 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -117,6 +119,49 @@ func TestWithoutPiPackage(t *testing.T) {
 		got, err := WithoutPiPackage([]byte(tc.settings), nil, name, beta)
 		if string(got) != tc.want || (err != nil) != (tc.want == "") {
 			t.Errorf("%s: %q, %v; want %q", title, got, err, tc.want)
+		}
+	}
+}
+
+func TestOtherPiWeb(t *testing.T) {
+	agentDir := t.TempDir()
+	for folder, name := range map[string]string{
+		"clones/mine":               "@ygncode/pi-web",
+		"clones/remote":             "@ygncode/pi-remote",
+		"clones/else":               "something",
+		"git/example.com/me/forked": "@ygncode/pi-web",
+	} {
+		path := filepath.Join(agentDir, folder)
+		if err := os.MkdirAll(path, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(path, "package.json"), []byte(`{"name":"`+name+`"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for source, want := range map[string]bool{
+		"npm:@ygncode/pi-web@beta":               false,
+		"npm:@ygncode/pi-remote":                 false,
+		"npm:@me/pi-web":                         true,
+		"npm:pi-web-tools":                       false,
+		"git:github.com/ygncode/pi-web":          true,
+		"git:github.com/ygncode/pi-web@main":     true,
+		"https://github.com/me/pi-web.git":       true,
+		"git:git@github.com:me/pi-remote":        true,
+		"git:github.com/ygncode/pi-automation":   false,
+		"git:example.com/me/forked":              true,
+		"git:git@example.com:me/forked@v1":       true,
+		"ssh://git@example.com:22/me/forked.git": true,
+		"clones/mine":                            true,
+		"./clones/mine/.pi/extensions/pi-ask.ts": true,
+		"clones/remote":                          true,
+		"clones/else":                            false,
+		"clones/gone":                            false,
+		filepath.Join(agentDir, "clones/mine"):   true,
+	} {
+		settings, _ := json.Marshal(map[string]any{"packages": []any{"npm:other", map[string]any{"source": source, "skills": []string{}}}})
+		if got := OtherPiWeb(settings, agentDir); (got == source) != want || got != "" && got != source {
+			t.Errorf("%s: %q, want it found: %v", source, got, want)
 		}
 	}
 }

@@ -6,6 +6,9 @@ import { copiesOnDevice, forgetCopies, ownCopies } from './draft-store.js';
 
 // Then the other window hangs, and the text twice is better than not at all.
 const OTHER_WINDOW_TIMEOUT_MS = 5000;
+// Another window can still hold an answer of the server from before the copy was deleted,
+// and would take the text a second time if no name said that this one has it.
+const KEEP_NAMES_MS = 30_000;
 
 /** With the message: a session that is deleted and made again counts from 1 again. */
 export const copyName = (sessionId, { position, message }) =>
@@ -23,10 +26,8 @@ export async function listWithoutKept(owner, sessionId, queueApi) {
   for (const { position } of items.filter(isKept)) void queueApi.remove(position).catch(() => {});
 
   const listed = new Set(items.map(nameOf));
-  forgetCopies(
-    owner,
-    named.filter((name) => !listed.has(name)),
-  );
+  const gone = named.filter((name) => !listed.has(name));
+  if (gone.length) setTimeout(() => forgetCopies(owner, gone), KEEP_NAMES_MS);
   return { ...snapshot, items: items.filter((item) => !isKept(item)) };
 }
 

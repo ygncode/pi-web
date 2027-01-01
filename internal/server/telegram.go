@@ -406,7 +406,7 @@ func (b *telegramBot) handle(ctx context.Context, turn int, message *telegram.Me
 	if !message.IsPrivateFromUser() {
 		return
 	}
-	text := strings.TrimSpace(message.Text)
+	text := strings.TrimSpace(sessions.WithoutRuleLines(message.Text))
 	b.mu.Lock()
 	isCurrent, owner := b.turn == turn, b.config.Owner
 	b.mu.Unlock()
@@ -503,6 +503,9 @@ func (b *telegramBot) stop(ctx context.Context) {
 	// First, or the next one would start when pi stops.
 	dropped := b.removeWaiting()
 	b.talkMu.Unlock()
+	if session != "" {
+		b.s.stopControl(session)
+	}
 	if dropped > 0 {
 		b.say(fmt.Sprintf("Waiting messages that were dropped: %d", dropped))
 	}
@@ -514,7 +517,9 @@ func (b *telegramBot) stop(ctx context.Context) {
 		b.say("This session runs outside pi-web. Stop it where it was started.")
 		return
 	}
-	if b.s.isInSwarm(session) {
+	if b.s.isPaused(session) {
+		b.s.noteStoppedByPause(session, true)
+	} else if b.s.isInSwarm(session) {
 		b.s.holdReports(session)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
@@ -585,6 +590,8 @@ func (b *telegramBot) giveToPi(turn int, text string) {
 	b.s.notifyQueueChanged(session)
 	_, isCompact := chat.CompactCommand(text)
 	switch {
+	case b.s.isPaused(session):
+		b.say("The swarm of this session is paused in pi-web, so your message waits there.")
 	case queue.Paused:
 		b.say("The queue of this session is paused in pi-web, so your message waits there.")
 	case isCompact || chat.IsReloadCommand(text):

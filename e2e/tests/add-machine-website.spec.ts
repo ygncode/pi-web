@@ -65,6 +65,32 @@ test("the sheet opens on the command, keeps its code, and names the new machine"
   expect(state.codes).toBe(1);
 });
 
+test("the switch shows the line for Windows, and nothing is cut off", async ({ page }) => {
+  await openWebsite(page, "/settings?section=machines");
+  await page.route("**/api/machines/code", (route) =>
+    route.fulfill({
+      json: {
+        command: "unix line",
+        commands: {
+          unix: "curl -fsSL https://app.example.com/install | PRC_CODE=abcdefghjk sh",
+          windows: "$env:PRC_TOKEN='abcdefghjk'; irm https://app.example.com/install.ps1 | iex",
+        },
+        expiresAt: Date.now() + 600_000,
+      },
+    }),
+  );
+  await page.locator("[data-machine-add-button]").click();
+  await sheet(page).getByRole("button", { name: "Windows" }).click();
+  const command = sheet(page).locator("[data-machine-command]");
+  await expect(command).toHaveText("$env:PRC_TOKEN='abcdefghjk'; irm https://app.example.com/install.ps1 | iex");
+  await expect(command).toBeInViewport({ ratio: 1 });
+  await expect(sheet(page).locator("[data-machine-untried]")).toBeVisible();
+  await sheet(page).getByRole("button", { name: "macOS / Linux" }).click();
+  await expect(command).toContainText("/install | PRC_CODE=");
+  const overflow = await sheet(page).evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test("the sheet leads to the list, and Back to where it was opened", async ({ page }) => {
   await openWebsite(page, "/m/studio/");
   // The menu is in the sidebar, which is closed on a phone.

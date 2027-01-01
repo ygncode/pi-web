@@ -26,6 +26,10 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 	if rest == "events" {
 		proxy = s.endingStream(proxy)
 	}
+	if r.Method == http.MethodPost && createsSession[rest] {
+		s.createAway(w, r, id, proxy)
+		return
+	}
 	proxy(w, r)
 }
 

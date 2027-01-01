@@ -104,8 +104,9 @@ func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) (string, erro
 }
 
 // createSession runs create, and puts the new session below the one that asked for it.
-// It answers the request itself when there is none.
-func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id string, ok bool) {
+// It answers the request itself when there is none. leadRules is for a caller that has
+// just become a lead: it has had its first message already.
+func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id, leadRules string, ok bool) {
 	nodeID := ""
 	caller := ""
 	if s.swarms != nil {
@@ -113,26 +114,27 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		if caller, err = s.callingSession(r); err != nil {
 			// Not outside the swarm instead: that would be a way around its limits.
 			writeJSONError(w, http.StatusServiceUnavailable, "no session was created: "+err.Error()+". Try again")
-			return "", false
+			return "", "", false
 		}
 	}
 	if onlyInSwarm && caller == "" {
 		writeJSONError(w, http.StatusConflict, "refused: only a session that this pi-web runs can add one to its swarm")
-		return "", false
+		return "", "", false
+	}
+	if caller != "" && s.isPaused(caller) {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "refused: " + pausedForAgent, "reason": "swarm_paused"})
+		return "", "", false
 	}
 	if caller != "" {
 		var err error
-		nodeID, err = s.swarms.Reserve(caller, func(id string) bool {
-			_, err := s.resolveSummary(id)
-			return err == nil
-		})
+		nodeID, err = s.swarms.Reserve(caller, s.takesPlace(r.Context(), caller))
 		if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
-			return "", false
+			return "", "", false
 		}
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "could not add the session to its swarm: "+err.Error())
-			return "", false
+			return "", "", false
 		}
 	}
 	id, err := create()
@@ -143,17 +145,18 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 			}
 		}
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
-		return "", false
+		return "", "", false
 	}
 	if nodeID != "" {
 		if err := s.swarms.Fill(nodeID, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)
 			_ = s.swarms.GiveBack(nodeID)
 		}
+		leadRules = s.rulesDue(caller)
 		// The list may have been told of the file before it was known who started it.
 		s.noteSessionChanged(id)
 	}
-	return id, true
+	return id, leadRules, true
 }
 
 // startedBy is the nearest session above this one that is listed: one between them can
@@ -184,11 +187,38 @@ type swarmSession struct {
 	Name      string `json:"name,omitempty"`
 	Project   string `json:"project,omitempty"`
 	StartedBy string `json:"startedBy,omitempty"`
-	Level     int    `json:"level"`
-	// State is running, idle or archived.
+	// Machine is "" for this computer. Of a session elsewhere only the state is known.
+	Machine     string `json:"machine,omitempty"`
+	MachineName string `json:"machineName,omitempty"`
+	Level       int    `json:"level"`
+	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
+	Model    string             `json:"model,omitempty"`
+	// EndKnown: of a session on another machine it is known how its last run ended.
+	EndKnown bool `json:"endKnown,omitempty"`
+	// Ended is how its last run ended when that was not well: failed, stopped or cut_off.
+	Ended string `json:"ended,omitempty"`
+	// Now is the step it is at, or why it failed.
+	Now          string `json:"now,omitempty"`
+	LastActivity string `json:"lastActivity,omitempty"`
+
+	isResponding bool // only of one on another machine
+}
+
+func howItEnded(end sessions.End) string {
+	switch {
+	case end.Question != nil:
+		return ""
+	case end.StopReason == "error":
+		return "failed"
+	case end.StopReason == "aborted":
+		return "stopped"
+	case end.IsCutOff:
+		return "cut_off"
+	}
+	return ""
 }
 
 // sessionEnds remembers what was read from each file until the file changes.
@@ -228,6 +258,10 @@ func (e *sessionEnds) of(path string) sessions.End {
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
+	if machineID := r.URL.Query().Get("machine"); machineID != "" {
+		s.hasAnswerFromAway(w, r, machineID)
+		return
+	}
 	swarm, err := s.swarms.Of(r.URL.Query().Get("id"))
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -244,6 +278,12 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			HasAnswer bool `json:"hasAnswer"`
 			// GoOn: reports that wait for the user may come.
 			GoOn bool `json:"goOn"`
+			// StartAnyway: this session need not wait for room.
+			StartAnyway bool `json:"startAnyway"`
+			// Pause stops each run at the end of its step, Stop now.
+			Pause  bool `json:"pause"`
+			Stop   bool `json:"stop"`
+			Resume bool `json:"resume"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return
@@ -263,6 +303,31 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			}
 			s.startReportsAgain(swarm.ID)
 		}
+		if body.Pause || body.Stop {
+			if err := s.pauseSwarm(swarm, body.Stop); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+		}
+		if body.Resume {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can resume a swarm")
+				return
+			}
+			if err := s.resumeSwarm(swarm); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+		}
+		if body.StartAnyway {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can start a session without room for it")
+				return
+			}
+			s.room.mu.Lock()
+			s.stopWaitingLocked(r.URL.Query().Get("id"))
+			s.room.mu.Unlock()
+		}
 		if body.Reports != nil {
 			if err := s.swarms.SetReports(swarm.ID, *body.Reports); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -271,6 +336,12 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			swarm.Reports = *body.Reports
 		}
 	}
+	isWaiting, err := s.waitingSessions()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	hasHeld := false
 	nodes := make([]swarmSession, 0, len(swarm.Nodes))
 	taken := 0
 	for _, node := range swarm.Nodes {
@@ -282,21 +353,49 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		if resolved, err := s.resolveSummary(node.SessionID); err == nil {
 			taken++
 			session.Name, session.Project = resolved.Session.Name, resolved.Session.Project
+			session.Model, session.LastActivity = resolved.Session.Model, resolved.Session.LastActivity
+			end := s.sessionEnds.of(resolved.Path)
 			session.State = string(workers.WorkerStateIdle)
-			if s.computeRunningStatus(node.SessionID) {
+			if isWaiting[node.SessionID] {
+				session.State, hasHeld = "held", true
+			} else if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
+				if end.IsCutOff { // in the middle of a step, as a run is
+					session.Now = end.Step
+				}
 			} else {
-				session.Question = s.sessionEnds.of(resolved.Path).Question
+				session.Question, session.Ended = end.Question, howItEnded(end)
+				if session.Ended == "failed" {
+					session.Now = sessions.PlainLine(end.Error, 200)
+				}
 			}
 		}
 		nodes = append(nodes, session)
+	}
+	for _, session := range s.awaySessions(r.Context(), swarm.ID, true) {
+		if session.State != "archived" {
+			taken++
+		}
+		if session.ID != "" {
+			nodes = append(nodes, session)
+		}
 	}
 	waitingReports, err := s.swarms.Withheld(swarm.ID)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	var why *noRoom
+	if hasHeld {
+		s.room.mu.Lock()
+		why = s.lookForRoomLocked(r.Context())
+		s.room.mu.Unlock()
+	}
 	writeJSON(w, 0, map[string]any{
+		"noRoom":         why,
+		"tellsEnds":      true, // that `ended` is known here, also where there is none
+		"paused":         s.isPaused(r.URL.Query().Get("id")),
+		"backgroundJobs": s.backgroundJobs(swarm),
 		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,
 		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel, "reports": swarm.Reports,
 	})

@@ -7,9 +7,13 @@
     ChevronRight,
     Folder,
     FolderOpen,
+    Hourglass,
     Network,
+    Pause,
     Pencil,
+    Play,
     Plus,
+    Square,
     Trash2,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -25,6 +29,7 @@
   import {
     askAboutReports,
     askAndRenameSession,
+    changeSwarm,
     runArchiveAction,
   } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
@@ -99,6 +104,7 @@
   function isOfInterest({ session, started }) {
     return (
       isRunning(session.id) ||
+      session.held ||
       session.id === currentSessionId ||
       !!unseenDoneSessionIds?.has(session.id) ||
       started.some(isOfInterest)
@@ -118,7 +124,7 @@
       });
     const rows = below(lead.started, 1);
     return [
-      { session: lead.session, level: 0, isLead: lead.started.length > 0 },
+      { session: lead.session, level: 0, isLead: lead.session.lead || lead.started.length > 0 },
       ...rows,
       ...(folded ? [{ foldOf: lead.session.id, count: folded, isUnfolded }] : []),
     ];
@@ -146,6 +152,12 @@
         label: t('session.new'),
         icon: Plus,
         onSelect: () => startSessionIn(project),
+      },
+      {
+        key: 'swarm',
+        label: t('swarm.new'),
+        icon: Network,
+        onSelect: () => startSessionIn(project, { newSwarm: true }),
       },
       {
         key: 'archive',
@@ -186,6 +198,19 @@
               label: t('swarm.reports'),
               icon: Network,
               onSelect: () => askAboutReports(session, { machineId }),
+            },
+            {
+              key: 'pause',
+              label: t(session.paused ? 'swarm.resume' : 'swarm.pause'),
+              icon: session.paused ? Play : Pause,
+              onSelect: () =>
+                changeSwarm(session.paused ? 'resume' : 'pause', session, { machineId }),
+            },
+            {
+              key: 'stop',
+              label: t('swarm.stopAll'),
+              icon: Square,
+              onSelect: () => changeSwarm('stop', session, { machineId }),
             },
           ]
         : []),
@@ -231,17 +256,22 @@
     if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
   }
 
-  async function startSessionIn(project) {
+  async function startSessionIn(project, options) {
     if (creatingSessionIn) return;
     creatingSessionIn = project.path;
     try {
       const askedFrom = window.location.href;
-      const response = await createSession(project.path, machineId);
+      const response = await (options
+        ? createSession(project.path, machineId, options)
+        : createSession(project.path, machineId));
       if (response?.id) {
         // The user may have opened something else meanwhile.
         if (window.location.href !== askedFrom) return;
         if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
         openNewSession(response.id, machineId);
+        if (options?.newSwarm && !response.swarm) {
+          showToast(t('swarm.tooOld'), { id: 'new-session-toast', duration: 6000 });
+        }
         return;
       }
       showToast(response?.error || t('index.failedCreateSession'), {
@@ -373,6 +403,15 @@
                     >
                   {/if}
                   <span class="sidebar-project-session-title">{session.name}</span>
+                  {#if session.held || (session.paused && row.isLead)}
+                    {@const state = t(session.paused ? 'swarm.paused' : 'swarm.held')}
+                    <span class="sidebar-swarm-lead" role="img" aria-label={state} title={state}
+                      >{@html icon(session.paused ? Pause : Hourglass, {
+                        size: 13,
+                        strokeWidth: 1.8,
+                      })}</span
+                    >
+                  {/if}
                   {#if activeSession}
                     <span
                       class="sidebar-session-indicator"

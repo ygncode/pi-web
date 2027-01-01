@@ -62,6 +62,9 @@ func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func
 	if err != nil {
 		t.Fatal(err)
 	}
+	s.room.mu.Lock()
+	s.room.read = func() roomReading { return roomReading{} } // a busy computer must not change a test
+	s.room.mu.Unlock()
 	t.Cleanup(s.Shutdown)
 	mux := http.NewServeMux()
 	s.Register(mux)
@@ -71,10 +74,10 @@ func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func
 }
 
 // startHub runs a hub with one machine, "pirc", at remoteURL.
-func startHub(t *testing.T, remoteURL string) (*Server, *httptest.Server) {
+func startHub(t *testing.T, remoteURL string, configure ...func(*Deps)) (*Server, *httptest.Server) {
 	t.Helper()
 	t.Setenv(machines.AllowLoopbackEnv, "1")
-	hub, srv := startPiWeb(t, hubToken, nil)
+	hub, srv := startPiWeb(t, hubToken, nil, configure...)
 	list, err := json.Marshal([]machines.Machine{{ID: "pirc", Name: "pirc", URL: remoteURL, Token: remoteToken}})
 	if err != nil {
 		t.Fatal(err)
@@ -401,10 +404,10 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	for _, path := range []string{
 		"/", "/session", "/settings", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
-		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
+		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/control", "/api/ui/control/wait", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
-		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control",
+		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control", "/api/control/jobs",
 		"/api/push/vapid", "/api/push/subscribe", "/api/push/unsubscribe",
 	} {
 		hubOwned[path] = true

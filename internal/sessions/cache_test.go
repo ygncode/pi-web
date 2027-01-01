@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -156,4 +157,61 @@ func TestSessionCacheReturnsCachedProjectForID(t *testing.T) {
 	if !ok || project != summaries[0].Project {
 		t.Fatalf("project = %q, ok = %v; want %q, true", project, ok, summaries[0].Project)
 	}
+}
+
+func TestConversationIsFreedWhenNobodyUsesIt(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		dir := t.TempDir()
+		folder := filepath.Join(dir, "--work--")
+		if err := os.Mkdir(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		lines := `{"type":"session","id":"u1","cwd":"/work"}` + "\n" +
+			`{"type":"message","id":"m1","message":{"role":"user","content":"hello"}}` + "\n"
+		if err := os.WriteFile(filepath.Join(folder, "a.jsonl"), []byte(lines), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		cache := NewCache()
+		resolve := func() Session {
+			t.Helper()
+			resolved, err := cache.Resolve(dir, "a.jsonl")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return resolved.Session
+		}
+		isKept := func() bool {
+			synctest.Wait()
+			entry := cache.sessionCache[filepath.Join(folder, "a.jsonl")]
+			entry.mu.Lock()
+			defer entry.mu.Unlock()
+			return entry.session.Entries != nil && entry.parsed.entries != nil
+		}
+
+		first := resolve()
+		time.Sleep(keepConversation - time.Second)
+		resolve()
+		time.Sleep(keepConversation - time.Second)
+		if !isKept() {
+			t.Fatal("freed although it was used in between")
+		}
+		time.Sleep(2 * time.Second)
+		if isKept() {
+			t.Fatal("still in memory")
+		}
+		if project, ok := cache.ProjectForID("a.jsonl"); !ok || project != "/work" {
+			t.Errorf("project = %q, %v", project, ok)
+		}
+		if len(first.Entries) != 2 {
+			t.Errorf("a session handed out before has %d entries, want 2", len(first.Entries))
+		}
+		if again := resolve(); len(again.Entries) != 2 || again.PrefixHash(2) != first.PrefixHash(2) {
+			t.Errorf("read again: %d entries", len(again.Entries))
+		}
+		// And freed again, also the second time.
+		time.Sleep(keepConversation + time.Second)
+		if isKept() {
+			t.Fatal("still in memory after it was read again")
+		}
+	})
 }

@@ -124,7 +124,6 @@ export const PICTURES = {
       await openSession(page, computers, 'artifacts');
       await page.locator('#right-tab-artifacts').click();
       await page.locator('#right-pane-artifacts [role="tab"]', { hasText: 'elevation' }).click();
-      await page.locator('[data-action="toggle-preview"]').click();
       await page.frameLocator('#right-pane-artifacts iframe').getByRole('heading', { name: 'Ridge Loop' }).waitFor();
     },
   },
@@ -145,6 +144,7 @@ export const PICTURES = {
         body: 'A limit of 0 is ignored here. Compare with undefined.',
       });
       await page.goto(`/session?id=${encodeURIComponent(computers.session('filter'))}&diff=open`);
+      await page.getByRole('dialog').getByText('trails.ts', { exact: true }).first().click();
       await page.locator('.diff-codeview diffs-container').getByText('Compare with undefined').waitFor();
     },
   },

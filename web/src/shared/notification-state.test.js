@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { seedLanguage, resetI18n } from './i18n.js';
+import { loadActiveLocale, seedLanguage, resetI18n } from './i18n.js';
 import {
   noteDoneSound,
   notificationJustSounded,
@@ -26,6 +26,7 @@ describe('notification state', () => {
 
   it("saves the texts in the user's language, placeholders included", async () => {
     seedLanguage({ locale: 'de' });
+    await loadActiveLocale();
     await saveNotificationTexts();
     expect(await stored.get('/texts').json()).toMatchObject({
       responseOne: 'Antwort bereit',

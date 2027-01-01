@@ -15,6 +15,7 @@
   let { onDone } = $props();
 
   const POLL_MS = 3000;
+  const SYSTEMS = { unix: 'macOS / Linux', windows: 'Windows' };
 
   let busy = $state(false);
   let error = $state('');
@@ -28,14 +29,19 @@
 
   // Kept while the sheet is closed: the website gives out only a few codes at a time.
   const offer = $derived(addMachineSheet.offer);
+  // A guess: the computer to add need not be the one with this page.
+  let system = $state(/^win/i.test(navigator.platform) ? 'windows' : 'unix');
+  // An older website has one command, for macOS and Linux.
+  const shownSystem = $derived(offer?.commands?.[system] ? system : 'unix');
+  const command = $derived(offer?.commands?.[shownSystem] ?? offer?.command);
 
   const newMachine = ({ before }) => machinesStore.machines.find(({ id }) => !before.has(id));
 
   async function askForCode() {
     addMachineSheet.offer = null;
     const before = new Set(machinesStore.machines.map(({ id }) => id));
-    const { command, expiresAt } = await postJSON('/api/machines/code', {});
-    addMachineSheet.offer = { command, expiresAt, before };
+    const { command, commands, expiresAt } = await postJSON('/api/machines/code', {});
+    addMachineSheet.offer = { command, commands, expiresAt, before };
   }
 
   async function start() {
@@ -93,7 +99,7 @@
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(offer.command);
+      await navigator.clipboard.writeText(command);
       copied = true;
     } catch {
       copied = false;
@@ -144,9 +150,29 @@
     {#if offer && !busy && !error}
       <div>
         <p class="add-machine-lead">{t('service.runThis')}</p>
-        <p class="hint">{t('service.runThisHint')}</p>
+        <p class="hint">
+          {t(shownSystem === 'windows' ? 'service.runThisHintWindows' : 'service.runThisHint')}
+        </p>
       </div>
-      <code class="service-command" data-machine-command>{offer.command}</code>
+      {#if offer.commands?.windows}
+        <div class="add-machine-systems" role="group" aria-label={t('service.system')}>
+          {#each Object.entries(SYSTEMS) as [id, label] (id)}
+            <button
+              type="button"
+              aria-pressed={shownSystem === id}
+              data-machine-system={id}
+              onclick={() => {
+                system = id;
+                copied = false;
+              }}>{label}</button
+            >
+          {/each}
+        </div>
+      {/if}
+      <code class="service-command" data-machine-command>{command}</code>
+      {#if shownSystem === 'windows'}
+        <p class="hint" data-machine-untried>{t('service.windowsTried')}</p>
+      {/if}
       <div class="add-machine-actions">
         <span class="hint add-machine-waiting" role="status">{t('service.waiting')}</span>
         <button type="button" class="btn-primary" onclick={copy} data-machine-copy
@@ -185,7 +211,11 @@
           <li>{t('service.passesThrough')}</li>
         </ul>
       </details>
-      <a href="/install" target="_blank" rel="noopener">{t('service.readScript')}</a>
+      <a
+        href={shownSystem === 'windows' ? '/install.ps1' : '/install'}
+        target="_blank"
+        rel="noopener">{t('service.readScript')}</a
+      >
     </div>
   </div>
 {/if}

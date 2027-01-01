@@ -7,41 +7,47 @@
 // (pi-web:v1:locale, default English); changing it reloads the page so all
 // chrome — Svelte and the once-rendered vanilla-JS DOM alike — re-renders.
 import en from './locales/en.js';
-import es from './locales/es.js';
-import fr from './locales/fr.js';
-import de from './locales/de.js';
-import zh from './locales/zh.js';
-import ja from './locales/ja.js';
-import id from './locales/id.js';
-import ms from './locales/ms.js';
-import vi from './locales/vi.js';
-import th from './locales/th.js';
-import fil from './locales/fil.js';
-import my from './locales/my.js';
-import km from './locales/km.js';
-import lo from './locales/lo.js';
 
 export const LOCALE_KEY = 'pi-web:v1:locale';
 export const CUSTOM_LANGUAGES_KEY = 'pi-web:v1:custom-languages';
 export const DEFAULT_LOCALE = 'en';
 
-// Built-in locales. `en` is the source of truth and the universal fallback.
+// Built-in locales. `en` is the source of truth and the universal fallback. The others
+// get their strings from loadLocale(): all of them are half the size of the app.
 const BUILTIN = {
   en: { label: 'English', strings: en },
-  es: { label: 'Español', strings: es },
-  fr: { label: 'Français', strings: fr },
-  de: { label: 'Deutsch', strings: de },
-  zh: { label: '中文', strings: zh },
-  ja: { label: '日本語', strings: ja },
-  id: { label: 'Bahasa Indonesia', strings: id },
-  ms: { label: 'Bahasa Melayu', strings: ms },
-  vi: { label: 'Tiếng Việt', strings: vi },
-  th: { label: 'ไทย', strings: th },
-  fil: { label: 'Filipino', strings: fil },
-  my: { label: 'မြန်မာ', strings: my },
-  km: { label: 'ភាសាខ្មែរ', strings: km },
-  lo: { label: 'ລາວ', strings: lo },
+  es: { label: 'Español' },
+  fr: { label: 'Français' },
+  de: { label: 'Deutsch' },
+  zh: { label: '中文' },
+  ja: { label: '日本語' },
+  id: { label: 'Bahasa Indonesia' },
+  ms: { label: 'Bahasa Melayu' },
+  vi: { label: 'Tiếng Việt' },
+  th: { label: 'ไทย' },
+  fil: { label: 'Filipino' },
+  my: { label: 'မြန်မာ' },
+  km: { label: 'ភាសាខ្មែរ' },
+  lo: { label: 'ລາວ' },
 };
+
+const localeFiles = import.meta.glob(
+  ['./locales/*.js', '!./locales/en.js', '!./locales/*.test.js'],
+  {
+    import: 'default',
+  },
+);
+
+/** Fetches the strings of a built-in locale. Without them t() answers in English. */
+export async function loadLocale(code) {
+  const load = localeFiles[`./locales/${code}.js`];
+  if (!load || BUILTIN[code].strings) return;
+  try {
+    BUILTIN[code].strings = await load();
+  } catch (err) {
+    console.warn(`pi-web: could not load the language ${code}`, err);
+  }
+}
 
 // code -> { label, strings, custom? }. User-defined locales are merged in.
 const registry = { ...BUILTIN };
@@ -122,6 +128,12 @@ function ensureInit() {
 export function mountedLanguage() {
   ensureInit();
   return { ...mounted };
+}
+
+/** Loads what t() needs. Call it before anything is on the page. */
+export function loadActiveLocale() {
+  ensureInit();
+  return registry[active].custom ? Promise.resolve() : loadLocale(active);
 }
 
 /** Translate a key. Falls back: active locale → English → the key itself. */

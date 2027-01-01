@@ -25,8 +25,8 @@ const PHONE_SPECS = [
 // A change here can affect every test in every setup.
 const AFFECTS_ALL_SETUPS =
   /^(\.github\/workflows\/ci\.yml|e2e\/(playwright\.config\.ts|package(-lock)?\.json|global-[^/]+|scripts\/ci-plan\.mjs))$/;
-const MAX_SHARDS = 8;
-const MINUTES_PER_SHARD = 16; // of tests, four of which run at once
+const MAX_SHARDS = 12;
+const MINUTES_PER_SHARD = 12; // of tests, four of which run at once
 const UNKNOWN_TEST_MS = 3000;
 
 const runsOnPullRequests = (setup, file) =>

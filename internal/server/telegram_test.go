@@ -154,10 +154,10 @@ func (f *fakeTelegram) messages() []string {
 
 func (f *fakeTelegram) waitFor(t *testing.T, want ...string) {
 	t.Helper()
-	waitUntil(t, func() bool { return slices.Equal(f.messages(), want) }, func() string { return fmt.Sprintf("sent %q, want %q", f.messages(), want) })
+	waitTill(t, func() bool { return slices.Equal(f.messages(), want) }, func() string { return fmt.Sprintf("sent %q, want %q", f.messages(), want) })
 }
 
-func waitUntil(t *testing.T, isDone func() bool, problem func() string) {
+func waitTill(t *testing.T, isDone func() bool, problem func() string) {
 	t.Helper()
 	for end := time.Now().Add(30 * time.Second); !isDone(); time.Sleep(5 * time.Millisecond) {
 		if time.Now().After(end) {
@@ -236,7 +236,7 @@ func (p *writingPi) lastSession() string {
 func (p *writingPi) waitFor(t *testing.T, want ...string) {
 	t.Helper()
 	got := func() []string { p.mu.Lock(); defer p.mu.Unlock(); return slices.Clone(p.got) }
-	waitUntil(t, func() bool { return slices.Equal(got(), want) }, func() string { return fmt.Sprintf("pi got %q, want %q", got(), want) })
+	waitTill(t, func() bool { return slices.Equal(got(), want) }, func() string { return fmt.Sprintf("pi got %q, want %q", got(), want) })
 }
 
 type telegramBox struct {
@@ -449,7 +449,7 @@ func TestNothingShowsTheTelegramToken(t *testing.T) {
 	_, _, status := answerOf(t, request)
 	request, _ = http.NewRequest(http.MethodGet, box.srv.URL+"/api/settings", nil)
 	_, _, settings := answerOf(t, request)
-	waitUntil(t, func() bool { return box.s.telegram.report().State == telegramOffline }, func() string { return box.s.telegram.report().State })
+	waitTill(t, func() bool { return box.s.telegram.report().State == telegramOffline }, func() string { return box.s.telegram.report().State })
 	for name, text := range map[string]string{"form": wrongForm, "unreachable": unreachable, "status": status, "settings": settings, "log": stderr()} {
 		if strings.Contains(text, secret) {
 			t.Errorf("%s: %s", name, text)
@@ -540,7 +540,7 @@ func TestTelegramRefusesABotThatIsInUse(t *testing.T) {
 	box.connect(t)
 	state := func(want string) {
 		t.Helper()
-		waitUntil(t, func() bool { return box.s.telegram.report().State == want }, func() string { return box.s.telegram.report().State })
+		waitTill(t, func() bool { return box.s.telegram.report().State == want }, func() string { return box.s.telegram.report().State })
 	}
 	state(telegramConflict)
 	box.api.set("getUpdates", 0)
@@ -589,7 +589,7 @@ func TestSwitchingTelegramOffDropsWhatWaits(t *testing.T) {
 func (box *telegramBox) waitForQueue(t *testing.T, session string, want int) {
 	t.Helper()
 	count := func() int { queue, _ := box.s.chatQueue.List(session); return len(queue.Items) }
-	waitUntil(t, func() bool { return count() == want }, func() string { return fmt.Sprintf("%d wait, want %d", count(), want) })
+	waitTill(t, func() bool { return count() == want }, func() string { return fmt.Sprintf("%d wait, want %d", count(), want) })
 }
 
 func TestRemovingTelegramDeletesTheToken(t *testing.T) {
@@ -648,7 +648,7 @@ func TestAnswersGoToWhereTheLastMessageCameFrom(t *testing.T) {
 	browser("private")
 	box.pi.waitFor(t, "one", "private")
 	box.pi.end("stop", "only for the browser")
-	waitUntil(t, func() bool { return !box.s.computeRunningStatus(session) }, func() string { return "still running" })
+	waitTill(t, func() bool { return !box.s.computeRunningStatus(session) }, func() string { return "still running" })
 	box.api.write(ownerID, "two")
 	box.pi.waitFor(t, "one", "private", "two")
 	box.pi.end("stop", "second")
@@ -663,7 +663,7 @@ func TestTelegramAnswersAfterARestart(t *testing.T) {
 	box.pi.write(box.pi.lastSession(), map[string]any{"role": "assistant", "stopReason": "stop", "content": "went on"})
 	box.pi.set(nil)
 	box.start(t, box.s.agentDir)
-	waitUntil(t, func() bool { return len(box.api.messages()) > 0 || !box.s.computeRunningStatus(box.pi.lastSession()) }, func() string { return "running" })
+	waitTill(t, func() bool { return len(box.api.messages()) > 0 || !box.s.computeRunningStatus(box.pi.lastSession()) }, func() string { return "running" })
 	box.s.telegram.collect(box.pi.lastSession(), false)
 	box.api.waitFor(t, "42: went on")
 	box.pi.waitFor(t, "one") // and it was not given to pi again
@@ -674,13 +674,13 @@ func TestTelegramTriesAgain(t *testing.T) {
 	box.api.set("sendMessage", http.StatusBadGateway)
 	box.api.write(ownerID, "/start")
 	box.api.write(ownerID, "/stop")
-	waitUntil(t, func() bool {
+	waitTill(t, func() bool {
 		box.api.mu.Lock()
 		defer box.api.mu.Unlock()
 		return slices.Contains(box.api.calls, "sendMessage")
 	}, func() string { return "nothing sent" })
 	box.api.set("sendMessage", 0)
-	waitUntil(t, func() bool { return len(box.api.messages()) == 2 }, func() string { return fmt.Sprint(box.api.messages()) })
+	waitTill(t, func() bool { return len(box.api.messages()) == 2 }, func() string { return fmt.Sprint(box.api.messages()) })
 	if sent := box.api.messages(); !strings.Contains(sent[0], "/new") || sent[1] != "42: pi is not working." {
 		t.Fatalf("%q", sent)
 	}
@@ -690,7 +690,7 @@ func TestTelegramSaysWhenPiGotNothing(t *testing.T) {
 	box := paired(t)
 	box.pi.refuse = errors.New("pi was not found")
 	box.api.write(ownerID, "one")
-	waitUntil(t, func() bool { return len(box.api.messages()) == 1 }, func() string { return fmt.Sprint(box.api.messages()) })
+	waitTill(t, func() bool { return len(box.api.messages()) == 1 }, func() string { return fmt.Sprint(box.api.messages()) })
 	if sent := box.api.messages()[0]; !strings.HasPrefix(sent, "42: pi could not be started, so your message waits in pi-web: ") {
 		t.Fatal(sent)
 	}

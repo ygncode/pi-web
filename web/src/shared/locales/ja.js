@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web を起動できませんでした',
   'start.slow': '通常より時間がかかっています',
   'start.hint': '接続を確認してから、もう一度お試しください。',
+  'start.loading': 'まだ読み込み中です。しばらくお待ちください。',
   'start.retry': '再試行',
 
   // ── Sessions index ──
@@ -156,6 +157,8 @@ export default {
   'session.new': '新規',
   'session.thinking': '思考',
   'session.newSession': '新しいセッションを開始',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': '新しいセッション',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',
@@ -194,6 +197,77 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.title': 'スウォーム',
+  'swarm.new': '新しいスウォーム',
+  'swarm.tooOld':
+    'そのコンピューターの pi-web は古いため、スウォームに対応していません。これは通常のセッションです。',
+  'swarm.newHint':
+    'このセッションはスウォームのリードになり、作業の一部を任せるために他のセッションを開始できます。そのためのルールは最初のメッセージと一緒に送信されます。',
+  'swarm.readRules': 'ルールを確認・変更',
+  'swarm.rules': 'スウォームのルール',
+  'swarm.rulesLead': 'リード向けのルール',
+  'swarm.rulesLeadHint':
+    '新しいスウォームで、最初のメッセージの前に挿入されます。自分の判断で別のセッションを開始したセッションにも適用されます。',
+  'swarm.rulesNode': 'リードが開始するセッション向けのルール',
+  'swarm.rulesNodeHint': '各セッションのタスクの前に挿入されます。',
+  'swarm.rulesWords':
+    '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
+  'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.flowTooOld':
+    'このコンピューターの pi-web は古いため、図を表示できません。各セッションの状況を確認するには、更新してください。',
+  'swarm.flow': 'スウォームの図',
+  'swarm.showFlow': 'スウォームを図で表示',
+  'swarm.you': 'あなた',
+  'swarm.stateNeeds': 'あなたの対応待ち',
+  'swarm.stateWorking': '作業中',
+  'swarm.stateWaits': '開始したセッションを待機中',
+  'swarm.stateHeld': '空き待ち',
+  'swarm.stateFailed': '失敗',
+  'swarm.stateStopped': '停止',
+  'swarm.stateDone': '完了',
+  'swarm.done': '{count} 件完了',
+  'swarm.sessionsOf': 'セッション {count} / {max} 件',
+  'swarm.pause': 'スウォームを一時停止',
+  'swarm.resume': 'スウォームを再開',
+  'swarm.paused': '一時停止中',
+  'swarm.stopAll': 'すべてのセッションを停止…',
+  'swarm.stop': 'すべて停止',
+  'swarm.stopNow': '今すぐ停止',
+  'swarm.stopTitle': '「{name}」のすべてのセッションを停止しますか？',
+  'swarm.stopMessage':
+    '作業中のセッションは、コマンドの実行途中でもただちに停止し、スウォームを再開するまで何も開始されません。削除されるものはありません。「スウォームを一時停止」を使うと、各ステップの終了を待ってから停止します。',
+  'swarm.pausing': '一時停止しています',
+  'swarm.pausingWhy':
+    'これらのセッションは現在のステップを最後まで実行します。それ以外は何も開始されません。',
+  'swarm.pausedSafe': '一時停止しました。このまま離れても問題ありません。',
+  'swarm.pausedWhy':
+    'スウォームを再開するまで、あなたのメッセージも含め、すべてのメッセージは待機します。',
+  'swarm.pausedQuestions': 'あなたへの質問: {count} 件。スウォームを再開してから回答してください。',
+  'swarm.pauseTooOld':
+    'そのコンピューターの pi-web は古いため、この操作に対応していません。一時停止も停止も行われていません。',
+  'swarm.pausedHere': 'このコンピューターでは一時停止中',
+  'swarm.pausedAway': '他のマシンのセッションは、停止するまで動作し続けます。',
+  'swarm.pausedUnknown': '次のセッションは応答がなく、まだ動作中の可能性があります: {names}',
+  'swarm.stateIdle': '停止中',
+  'swarm.stateOffline': 'マシンが応答しません',
+  'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
+  'swarm.held': 'このコンピューターの空きを待っています',
+  'swarm.heldTitle': 'このコンピューターの空き待ち',
+  'swarm.noRoomRunning': 'スウォームのセッションが {have} 件作業中です。上限は {limit} 件です。',
+  'swarm.noRoomMemory': 'メモリの空きは {have} GB ですが、{limit} GB 必要です。',
+  'swarm.noRoomDisk': 'ディスクの空きは {have} GB ですが、{limit} GB 必要です。',
+  'swarm.noRoomLoad':
+    'プロセッサーがビジー状態です。コアあたりの負荷は {have}、上限は {limit} です。',
+  'swarm.lookedAt': '{time} に測定しました。',
+  'swarm.roomSoon': '空きができました。セッションは 1 つずつ順番に開始されます。',
+  'swarm.startAnyway': 'それでも開始',
+  'swarm.limits': 'このコンピューターに空きがあるとみなす条件',
+  'swarm.limitsHint':
+    '別のセッションが開始するセッションは、以下の条件がすべて満たされるまで待機します。0 にするとその項目のチェックは無効になります。',
+  'swarm.limitRunning': '同時に作業するセッション数の上限',
+  'swarm.limitMemory': 'メモリの空き容量の下限 (GB)',
+  'swarm.limitDisk': 'ディスクの空き容量の下限 (GB)',
+  'swarm.limitLoad': 'コアあたりのプロセッサー負荷 (この値未満)',
   'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
   'swarm.reportsWaitWhy':
     'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',
@@ -201,12 +275,12 @@ export default {
   'swarm.reports': 'リードへの報告…',
   'swarm.reportsTitle': '「{name}」への報告',
   'swarm.reportsOn':
-    'オン: このスウォームのセッションが終了すると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
+    'オン: このスウォームのセッションが終了すると、その最後の回答が、そのセッションを開始したセッションに送られます。報告が届くたびに、受け取ったセッションが 1 回実行され、トークンを消費します。オフにしても、すでに待機中の報告は届きます。',
   'swarm.reportsOff':
     'オフ: このスウォームのセッションが終了しても、どこにも通知されません。報告をオンにすると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
   'swarm.reportsTurnOff': 'オフにする',
   'swarm.reportsTurnOn': 'オンにする',
-  'swarm.lead': '他のセッションを開始しました',
+  'swarm.lead': 'スウォームのリード',
   'swarm.idleOne': '1 件が待機中',
   'swarm.idle': '{count} 件が待機中',
   'session.searchOutline': 'アウトラインを検索…',
@@ -407,6 +481,31 @@ export default {
   'sidebar.annotations': '注釈',
   'sidebar.artifacts': 'アーティファクト',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': '検索',
+  'codeEditor.replace': '置換',
+  'codeEditor.next': '次へ',
+  'codeEditor.previous': '前へ',
+  'codeEditor.all': 'すべて',
+  'codeEditor.matchCase': '大文字と小文字を区別',
+  'codeEditor.regexp': '正規表現',
+  'codeEditor.byWord': '単語単位',
+  'codeEditor.replaceOne': '置換',
+  'codeEditor.replaceAll': 'すべて置換',
+  'codeEditor.close': '閉じる',
+  'codeEditor.goToLine': '行へ移動',
+  'codeEditor.go': '移動',
+  'codeEditor.currentMatch': '現在の一致',
+  'codeEditor.onLine': '行',
+  'codeEditor.replacedMatches': '{count} 件の一致を置換しました',
+  'codeEditor.replacedMatchOnLine': '{line} 行目の一致を置換しました',
+  'codeEditor.unchangedLines': '変更のない {count} 行',
+  'codeEditor.moreLines': 'さらに {count} 行',
+  'codeEditor.controlCharacter': '制御文字',
+  'codeEditor.selectionDeleted': '選択範囲を削除しました',
+  'codeEditor.foldedCode': '折りたたまれたコード',
+  'codeEditor.unfold': '展開',
+  'codeEditor.to': '～',
   'projectFiles.title': 'ファイル',
   'projectFiles.all': 'すべてのファイル',
   'projectFiles.changes': '変更',
@@ -434,6 +533,9 @@ export default {
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
   'projectFiles.modified': '変更済み',
   'projectFiles.conflict': '競合',
+  'projectFiles.staged': 'ステージ済み',
+  'projectFiles.unstaged': '未ステージ',
+  'projectFiles.editedHere': 'このセッションで編集済み',
   'projectFiles.edit': '編集',
   'projectFiles.resumeEdit': '編集を再開',
   'projectFiles.editorInput': 'ファイルの内容',
@@ -457,6 +559,24 @@ export default {
   'projectFiles.discardDraft': '下書きを破棄',
   'projectFiles.confirmDiscard': 'このファイルの未保存の編集内容を破棄しますか？',
   'projectFiles.manage': '管理',
+  'projectFiles.showAs': 'ファイルの表示方法',
+  'projectFiles.tabEdit': '編集',
+  'projectFiles.tabCode': 'コード',
+  'projectFiles.tabPreview': 'プレビュー',
+  'projectFiles.tabChanges': '変更',
+  'projectFiles.indentMode': 'インデント方式',
+  'projectFiles.indentSpaces': 'スペース: {size}',
+  'projectFiles.indentTabs': 'タブ: {size}',
+  'projectFiles.wrapMode': '行の折り返し',
+  'projectFiles.noWrap': '折り返しなし',
+  'projectFiles.softWrap': 'ソフト折り返し',
+  'projectFiles.diffError': '変更を表示できませんでした。',
+  'projectFiles.editorLoadError':
+    'エディターを読み込めませんでした。接続を確認してからもう一度「編集」を押すか、pi-web が更新された場合はページを再読み込みしてください。',
+  'projectFiles.keyHint':
+    '{save} で保存します。{tab} でインデントします。{tab} で次へ移動するには、先に {esc} を押すか、{focus} で切り替えてください。',
+  'projectFiles.escapeArmed':
+    '{tab} を押すとテキストから離れます。もう一度 {esc} を押すと閉じます。',
   'projectFiles.newFile': '新規ファイル',
   'projectFiles.newFolder': '新規フォルダー',
   'projectFiles.renameEntry': '名前を変更',
@@ -1398,6 +1518,14 @@ export default {
   'workspace.updateAsked': '{name} の更新がリクエストされました',
   'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
   'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
+  'workspace.controlAllowed': '{name}: 作業をリクエストできるようになりました',
+  'workspace.controlEnded': '{name}: 作業をリクエストできなくなりました',
+  'workspace.controlWithoutAsking': '{name}: あなたに確認せずに作業できるようになりました',
+  'workspace.controlAsks': '{name}: 作業のたびに再びあなたに確認します',
+  'workspace.controlAsked': '{name}: 作業をリクエストしました',
+  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlRead': '{name}: セッション、フォルダー、モデルを参照しました',
+  'workspace.controlRefused': '{name} が、許可されていない操作をリクエストしました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 
@@ -1545,6 +1673,13 @@ export default {
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'そのマシンの PowerShell で、管理者ではなく通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'マシンのシステム',
+  'service.windowsTried':
+    '新機能: これまでに Windows Server 2025 でのみテストされています。Windows 10 や 11、ARM プロセッサ、管理者権限のない環境ではまだテストされていません。',
   'service.copy': 'コピー',
   'service.copied': 'コピーしました',
   'service.waiting': 'マシンの接続を待っています…',
@@ -1591,6 +1726,59 @@ export default {
   'service.displayAllowedHint': 'テーマ、言語、フォント、チャットの表示内容。',
   'service.displayAdd':
     'そのマシンの pi に、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）の変更を許可すること。これは、以前に削除したものも含め、追加するすべてのコンピューターでオンになります。追加後に設定でオフにできます。',
+  'control.startTitle': '{computer} が {machine} での作業の開始を求めています',
+  'control.startTitleHere': '{computer} がこのコンピューターでの作業の開始を求めています',
+  'control.messageTitle': '{computer} が {machine} での作業の続行を求めています',
+  'control.messageTitleHere': '{computer} がこのコンピューターでの作業の続行を求めています',
+  'control.fromSession': 'リクエスト元のセッション',
+  'control.session': 'セッション',
+  'control.folder': 'フォルダー',
+  'control.newFolder': 'このフォルダーはまだ存在しません。新しく作成されます。',
+  'control.model': 'モデル',
+  'control.thinking': '思考レベル',
+  'control.text': 'pi に伝える内容',
+  'control.lines': '{count} 行',
+  'control.rights':
+    'pi はお使いのユーザーの権限で動作し、コマンドを実行できます。「はい」を選ぶと、このセッションへの以降のメッセージも 24 時間許可されます。',
+  'control.readAll': '「はい」を選ぶには、テキストの末尾までスクロールしてください。',
+  'control.yes': 'はい、開始します',
+  'control.yesMessage': 'はい、送信します',
+  'control.no': 'いいえ',
+  'control.later': '後で',
+  'control.more': 'この後にあと {count} 件が待機しています',
+  'control.started': 'pi が作業中です',
+  'control.failed': '開始できませんでした: {error}',
+  'control.switches': '{machine} に作業を依頼できるコンピューター',
+  'control.switchesHint':
+    '許可したコンピューター上の pi は、{machine} 上のセッション、フォルダー、モデルの名前を確認でき、そこでの作業の開始をリクエストできます。',
+  'control.tooOld': '{machine} の pi-web はこの機能に対応していません。先に更新してください。',
+  'control.offThere':
+    'まだ何も動作しません。{machine} ではこの機能がオフになっています。オンにするには、そちらで次を実行してください:',
+  'control.lookAgain': '再確認',
+  'control.needsTwoStep': 'コンピューターを許可するには、先に2段階認証をオンにしてください。',
+  'control.notLoaded': '作業を依頼できるコンピューターを読み込めませんでした。',
+  'control.allowLabel': '{computer} が {machine} に作業を依頼することを許可',
+  'control.allowTitle': '{computer} が {machine} に作業を依頼することを許可しますか?',
+  'control.allowMessage':
+    '作業のたびに確認が求められます。「はい」を選ぶと、pi は {machine} 上でお使いのユーザーの権限で動作し、コマンドを実行できます。これはサンドボックスではありません。',
+  'control.chainOn':
+    '{machine} は {others} に作業を依頼できるため、{computer} もそれらにアクセスできます。',
+  'control.chainBefore':
+    '{others} は {computer} に作業を依頼できるため、{machine} にもアクセスできます。',
+  'control.codeHint':
+    '認証アプリの新しいコードを入力してください。リカバリーコードも使用できますが、使用すると無効になります。',
+  'control.allow': '許可',
+  'control.askEachTime': '作業のたびに確認する',
+  'control.askEachTimeLabel': '{computer} からの作業のたびに確認する',
+  'control.worksWithoutAsking': '{computer} は、確認なしで {machine} 上で作業できます。',
+  'control.withoutTitle': '{computer} が確認なしで {machine} で作業することを許可しますか?',
+  'control.withoutMessage':
+    'そのコンピューターの pi を操作できる人は、いつでも {machine} でコマンドを実行できるようになります。後から記録でしか確認できません。',
+  'control.withoutConfirm': '確認しない',
+  'control.stopTitle': '{computer} が開始した作業も停止しますか? 実行中: {count}',
+  'control.stopOnlyHere':
+    'これにより停止するのは {machine} 上の作業のみです。そちらから他のコンピューターで開始された作業は続行されます。',
+  'control.stop': '停止する',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':
     '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',
@@ -1674,6 +1862,7 @@ export default {
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHintWindows': 'Windows の場合は、PowerShell で:',
   'service.uninstallHint':
     'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':

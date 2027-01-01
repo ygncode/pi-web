@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	"pi-web/internal/control"
@@ -27,11 +28,26 @@ const (
 // what can be asked and never reaches the handlers of Register: those take whoever
 // passes auth for the user.
 func (s *Server) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller remote.ControlCaller) {
-	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}
+	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name, Grant: caller.Grant}
 	var answer http.HandlerFunc
 	switch r.Method + " " + r.URL.Path {
 	case "GET /sessions":
-		answer = s.controlSessions
+		answer = func(w http.ResponseWriter, _ *http.Request) { s.controlSessions(w, from) }
+	case "POST /start":
+		s.controlAsks(w, r, from, caller.WithoutAsking, control.KindStart)
+		return
+	case "POST /message":
+		s.controlAsks(w, r, from, caller.WithoutAsking, control.KindMessage)
+		return
+	case "GET /job":
+		s.controlJob(w, r, from)
+		return
+	case "GET /session":
+		s.controlReads(w, r, from)
+		return
+	case "POST /stop":
+		s.controlStops(w, r, from)
+		return
 	case "GET /projects":
 		answer = s.controlProjects
 	case "GET /models":
@@ -94,17 +110,24 @@ type controlSession struct {
 	Project      string        `json:"project"`
 	LastActivity string        `json:"lastActivity"`
 	State        workers.State `json:"state"`
+	// Own: the computer that asks started it.
+	Own bool `json:"own,omitempty"`
 }
 
-func (s *Server) controlSessions(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) controlSessions(w http.ResponseWriter, from control.Caller) {
 	summaries, ok := s.controlSummaries(w)
 	if !ok {
+		return
+	}
+	own, err := s.control.StartedBy(from)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the sessions could not be read")
 		return
 	}
 	total := len(summaries)
 	list := make([]controlSession, 0, min(total, maxControlSessions))
 	for _, summary := range summaries[:min(total, maxControlSessions)] {
-		session := controlSession{ID: summary.ID, Project: summary.Project, LastActivity: summary.LastActivity, State: workers.WorkerStateIdle}
+		session := controlSession{ID: summary.ID, Project: summary.Project, LastActivity: summary.LastActivity, State: workers.WorkerStateIdle, Own: own[summary.ID]}
 		if summary.IsNamed && !s.mayBeAutoTitle(summary.ID, summary.Name) {
 			session.Name = sessions.PlainLine(summary.Name, maxControlName)
 		}
@@ -174,5 +197,56 @@ func (s *Server) handleControl(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "the log could not be read")
 		return
 	}
-	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log})
+	running, err := s.controlRunning()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the sessions of other computers could not be read")
+		return
+	}
+	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log, "running": running})
+}
+
+// controlRun is a session that works for another computer now: one that it started, or one
+// that such a session started. Computer is the website's
+// id of it, which only the website's page knows.
+type controlRun struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Computer string `json:"computer"`
+}
+
+func (s *Server) controlRunning() ([]controlRun, error) {
+	list := []controlRun{}
+	config, err := remote.LoadConfig(remote.ConfigPath(s.agentDir))
+	if err != nil {
+		return list, nil // not connected
+	}
+	started, err := s.control.AllStarted()
+	if err != nil {
+		return nil, err
+	}
+	startedBy, err := s.swarms.StartedBy()
+	if err != nil {
+		return nil, err
+	}
+	// Also what those sessions started here, however far down.
+	for id := range startedBy {
+		above := startedBy[id]
+		for range 10 {
+			if caller, ok := started[above]; ok && started[id] == "" {
+				started[id] = caller
+			}
+			above = startedBy[above]
+		}
+	}
+	for id, caller := range started {
+		computer, ok := strings.CutPrefix(caller, remote.ControlCaller{}.Scope(config.Enrollment()))
+		if !ok || !s.computeRunningStatus(id) {
+			continue
+		}
+		if resolved, err := s.resolveSummary(id); err == nil {
+			list = append(list, controlRun{ID: id, Name: sessions.PlainLine(resolved.Session.Name, maxControlName), Computer: computer})
+		}
+	}
+	slices.SortFunc(list, func(a, b controlRun) int { return strings.Compare(a.ID, b.ID) })
+	return list, nil
 }

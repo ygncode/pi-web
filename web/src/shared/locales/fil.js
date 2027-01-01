@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Hindi nasimulan ang pi-web',
   'start.slow': 'Mas matagal ito kaysa karaniwan',
   'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.loading': 'Naglo-load pa ito. Mangyaring maghintay.',
   'start.retry': 'Subukan muli',
 
   // ── Sessions index ──
@@ -156,6 +157,8 @@ export default {
   'session.new': 'Bago',
   'session.thinking': 'Nag-iisip',
   'session.newSession': 'Magsimula ng bagong session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Bagong session',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
@@ -194,6 +197,79 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Bagong swarm',
+  'swarm.tooOld':
+    'Masyadong luma ang pi-web sa computer na iyon para sa mga swarm. Karaniwang session ito.',
+  'swarm.newHint':
+    'Nangunguna ang session na ito sa isang swarm: maaari itong magsimula ng ibang mga session para sa mga bahagi ng gawain. Kasama ng una mong mensahe ang mga patakaran para rito.',
+  'swarm.readRules': 'Basahin o baguhin ang mga ito',
+  'swarm.rules': 'Mga patakaran ng swarm',
+  'swarm.rulesLead': 'Mga patakaran para sa nangungunang session',
+  'swarm.rulesLeadHint':
+    'Inilalagay bago ang una mong mensahe sa isang bagong swarm. Nakukuha rin ang mga ito ng session na kusang nagsisimula ng iba pa.',
+  'swarm.rulesNode': 'Mga patakaran para sa mga session na sinisimulan nito',
+  'swarm.rulesNodeHint': 'Inilalagay bago ang gawain ng bawat session.',
+  'swarm.rulesWords':
+    'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
+  'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.flowTooOld':
+    'Masyadong luma ang pi-web sa computer na ito para sa larawan. I-update ito para makita ang kalagayan ng mga session.',
+  'swarm.flow': 'Ang swarm bilang larawan',
+  'swarm.showFlow': 'Ipakita ang swarm bilang larawan',
+  'swarm.you': 'Ikaw',
+  'swarm.stateNeeds': 'Naghihintay sa iyo',
+  'swarm.stateWorking': 'Gumagawa',
+  'swarm.stateWaits': 'Naghihintay sa mga session nito',
+  'swarm.stateHeld': 'Naghihintay ng puwang',
+  'swarm.stateFailed': 'Nabigo',
+  'swarm.stateStopped': 'Inihinto',
+  'swarm.stateDone': 'Tapos na',
+  'swarm.done': '{count} tapos na',
+  'swarm.sessionsOf': '{count} ng {max} session',
+  'swarm.pause': 'I-pause ang swarm',
+  'swarm.resume': 'Ipagpatuloy ang swarm',
+  'swarm.paused': 'Naka-pause',
+  'swarm.stopAll': 'Ihinto ang lahat ng session…',
+  'swarm.stop': 'Ihinto lahat',
+  'swarm.stopNow': 'Ihinto ngayon',
+  'swarm.stopTitle': 'Ihinto ang lahat ng session ng “{name}”?',
+  'swarm.stopMessage':
+    "Hihinto agad ang mga gumagana ngayon, kahit nasa gitna ng isang command, at walang magsisimula hangga't hindi mo ipinagpapatuloy ang swarm. Walang mabubura. Ang “I-pause ang swarm” naman ay naghihintay na matapos ang bawat hakbang.",
+  'swarm.pausing': 'Nagpo-pause',
+  'swarm.pausingWhy':
+    'Tinatapos ng mga ito ang kasalukuyan nilang hakbang. Wala nang ibang magsisimula.',
+  'swarm.pausedSafe': 'Naka-pause. Ligtas nang umalis.',
+  'swarm.pausedWhy':
+    "Maghihintay ang mga mensahe hangga't hindi mo ipinagpapatuloy ang swarm, pati ang sa iyo.",
+  'swarm.pausedQuestions':
+    'Mga tanong para sa iyo: {count}. Sagutin ang mga ito pagkatapos mong ipagpatuloy ang swarm.',
+  'swarm.pauseTooOld':
+    'Masyadong luma ang pi-web sa computer na iyon para dito. Walang na-pause o inihinto.',
+  'swarm.pausedHere': 'Naka-pause sa computer na ito',
+  'swarm.pausedAway':
+    'Magpapatuloy ang mga session sa ibang mga machine hanggang sa ihinto mo ang mga ito.',
+  'swarm.pausedUnknown': 'Hindi sumasagot ang mga ito, at maaaring gumagana pa rin: {names}.',
+  'swarm.stateIdle': 'Hindi gumagana',
+  'swarm.stateOffline': 'Hindi sumasagot ang machine',
+  'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
+  'swarm.held': 'Naghihintay ng puwang sa computer na ito',
+  'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
+  'swarm.noRoomRunning':
+    '{have} session ng mga swarm ang gumagana ngayon, at {limit} ang pinapayagan.',
+  'swarm.noRoomMemory': '{have} GB ng memory ang libre, at {limit} GB ang kailangan.',
+  'swarm.noRoomDisk': '{have} GB ng disk ang libre, at {limit} GB ang kailangan.',
+  'swarm.noRoomLoad': 'Abala ang processor: {have} sa bawat core, at ang limitasyon ay {limit}.',
+  'swarm.lookedAt': 'Sinukat noong {time}.',
+  'swarm.roomSoon': 'May puwang na ngayon. Magsisimula ang mga ito nang sunod-sunod.',
+  'swarm.startAnyway': 'Simulan pa rin',
+  'swarm.limits': 'Kailan may puwang ang computer na ito',
+  'swarm.limitsHint':
+    'Ang session na sinisimulan ng iba pang session ay naghihintay hanggang matugunan ang lahat ng ito. Ino-off ng 0 ang isang pagsusuri.',
+  'swarm.limitRunning': 'Mga session na sabay-sabay na gumagana, hindi hihigit sa',
+  'swarm.limitMemory': 'Libreng memory sa GB, hindi bababa sa',
+  'swarm.limitDisk': 'Libreng espasyo sa disk sa GB, hindi bababa sa',
+  'swarm.limitLoad': 'Load ng processor sa bawat core, mas mababa sa',
   'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
   'swarm.reportsWaitWhy':
     'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
@@ -201,12 +277,12 @@ export default {
   'swarm.reports': 'Mga ulat sa nangungunang session…',
   'swarm.reportsTitle': 'Mga ulat kay “{name}”',
   'swarm.reportsOn':
-    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token. Kapag naka-off, darating pa rin ang ulat na naghihintay na.',
   'swarm.reportsOff':
     'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
   'swarm.reportsTurnOff': 'I-off',
   'swarm.reportsTurnOn': 'I-on',
-  'swarm.lead': 'Nagsimula ng iba pang session',
+  'swarm.lead': 'Nangunguna sa isang swarm',
   'swarm.idleOne': '1 walang ginagawa',
   'swarm.idle': '{count} walang ginagawa',
   'session.searchOutline': 'Maghanap sa balangkas…',
@@ -409,6 +485,31 @@ export default {
   'sidebar.annotations': 'Mga Anotasyon',
   'sidebar.artifacts': 'Mga Artifact',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Hanapin',
+  'codeEditor.replace': 'Palitan',
+  'codeEditor.next': 'susunod',
+  'codeEditor.previous': 'nakaraan',
+  'codeEditor.all': 'lahat',
+  'codeEditor.matchCase': 'itugma ang case',
+  'codeEditor.regexp': 'regular expression',
+  'codeEditor.byWord': 'ayon sa salita',
+  'codeEditor.replaceOne': 'palitan',
+  'codeEditor.replaceAll': 'palitan lahat',
+  'codeEditor.close': 'isara',
+  'codeEditor.goToLine': 'Pumunta sa linya',
+  'codeEditor.go': 'pumunta',
+  'codeEditor.currentMatch': 'kasalukuyang tugma',
+  'codeEditor.onLine': 'sa linya',
+  'codeEditor.replacedMatches': 'napalitan ang {count} tugma',
+  'codeEditor.replacedMatchOnLine': 'napalitan ang tugma sa linya {line}',
+  'codeEditor.unchangedLines': '{count} linyang hindi nabago',
+  'codeEditor.moreLines': '{count} pang linya',
+  'codeEditor.controlCharacter': 'Karakter na pangkontrol',
+  'codeEditor.selectionDeleted': 'Nabura ang napili',
+  'codeEditor.foldedCode': 'naka-fold na code',
+  'codeEditor.unfold': 'i-unfold',
+  'codeEditor.to': 'hanggang',
   'projectFiles.title': 'Mga File',
   'projectFiles.all': 'Lahat ng file',
   'projectFiles.changes': 'Mga Pagbabago',
@@ -436,6 +537,9 @@ export default {
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
   'projectFiles.modified': 'Binago',
   'projectFiles.conflict': 'Salungatan',
+  'projectFiles.staged': 'Naka-stage',
+  'projectFiles.unstaged': 'Hindi naka-stage',
+  'projectFiles.editedHere': 'In-edit sa session na ito',
   'projectFiles.edit': 'I-edit',
   'projectFiles.resumeEdit': 'Ituloy ang pag-edit',
   'projectFiles.editorInput': 'Nilalaman ng file',
@@ -459,6 +563,24 @@ export default {
   'projectFiles.discardDraft': 'I-discard ang draft',
   'projectFiles.confirmDiscard': 'I-discard ang mga hindi na-save na pag-edit mo sa file na ito?',
   'projectFiles.manage': 'Pamahalaan',
+  'projectFiles.showAs': 'Ipakita ang file bilang',
+  'projectFiles.tabEdit': 'I-edit',
+  'projectFiles.tabCode': 'Code',
+  'projectFiles.tabPreview': 'Preview',
+  'projectFiles.tabChanges': 'Mga Pagbabago',
+  'projectFiles.indentMode': 'Mag-indent gamit ang',
+  'projectFiles.indentSpaces': 'Mga space: {size}',
+  'projectFiles.indentTabs': 'Mga tab: {size}',
+  'projectFiles.wrapMode': 'Pag-wrap ng linya',
+  'projectFiles.noWrap': 'Walang wrap',
+  'projectFiles.softWrap': 'Soft wrap',
+  'projectFiles.diffError': 'Hindi maipakita ang mga pagbabago.',
+  'projectFiles.editorLoadError':
+    'Hindi ma-load ang editor. Suriin ang koneksyon at pindutin muli ang I-edit, o i-reload ang page kung na-update ang pi-web.',
+  'projectFiles.keyHint':
+    'Nagse-save ang {save}. Nag-i-indent ang {tab}; para lumipat gamit ang {tab}, pindutin muna ang {esc}, o ang {focus} para magpalit.',
+  'projectFiles.escapeArmed':
+    'Pindutin ang {tab} para umalis sa text, o ang {esc} ulit para isara.',
   'projectFiles.newFile': 'Bagong file',
   'projectFiles.newFolder': 'Bagong folder',
   'projectFiles.renameEntry': 'Palitan ang pangalan',
@@ -1411,6 +1533,15 @@ export default {
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
+  'workspace.controlAllowed': '{name}: maaari na ngayong humiling ng trabaho',
+  'workspace.controlEnded': '{name}: hindi na maaaring humiling ng trabaho',
+  'workspace.controlWithoutAsking':
+    '{name}: maaari na ngayong magtrabaho nang hindi nagtatanong sa iyo',
+  'workspace.controlAsks': '{name}: magtatanong muli sa iyo bago ang bawat trabaho',
+  'workspace.controlAsked': '{name}: humiling ng trabaho',
+  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 
@@ -1554,6 +1685,13 @@ export default {
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Sa PowerShell doon, gamit ang karaniwan mong user, hindi bilang administrator. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System ng machine',
+  'service.windowsTried':
+    'Bago: sa Windows Server 2025 pa lang ito nasusubukan, hindi pa sa Windows 10 o 11, sa mga ARM processor, o nang walang karapatan bilang administrator.',
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
@@ -1601,6 +1739,61 @@ export default {
   'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
     'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
+  'control.startTitle': 'Humihiling ang {computer} na magsimula ng trabaho sa {machine}',
+  'control.startTitleHere': 'Humihiling ang {computer} na magsimula ng trabaho sa computer na ito',
+  'control.messageTitle': 'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa {machine}',
+  'control.messageTitleHere':
+    'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa computer na ito',
+  'control.fromSession': 'Hiniling ng session',
+  'control.session': 'Sesyon',
+  'control.folder': 'Folder',
+  'control.newFolder': 'Wala pa ang folder na ito. Gagawin ito.',
+  'control.model': 'Modelo',
+  'control.thinking': 'Antas ng pag-iisip',
+  'control.text': 'Ang sasabihin kay pi',
+  'control.lines': '{count} linya',
+  'control.rights':
+    'Gagana na ang pi gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Sasaklawin din ng iyong pagsang-ayon ang iba pang mensahe sa session na ito sa loob ng 24 na oras.',
+  'control.readAll': 'I-scroll hanggang dulo ng teksto para makapagsabi ng oo.',
+  'control.yes': 'Oo, simulan ito',
+  'control.yesMessage': 'Oo, ipadala ito',
+  'control.no': 'Hindi',
+  'control.later': 'Mamaya',
+  'control.more': '{count} pa ang naghihintay pagkatapos nito',
+  'control.started': 'Ginagawa na ito ng pi',
+  'control.failed': 'Hindi ito nasimulan: {error}',
+  'control.switches': 'Mga computer na puwedeng humiling ng trabaho sa {machine}',
+  'control.switchesHint':
+    'Ang pi sa isang computer na pinapayagan mo ay nakikita ang mga pangalan ng mga session, folder at modelo sa {machine}, at puwedeng humiling na magsimula ng trabaho doon.',
+  'control.tooOld': 'Masyadong luma ang pi-web sa {machine} para dito. I-update muna ito.',
+  'control.offThere':
+    'Wala pang gumagana: naka-off ito sa {machine}. Para i-on ito, patakbuhin doon ang:',
+  'control.lookAgain': 'Tingnan muli',
+  'control.needsTwoStep': 'Para payagan ang isang computer, i-on muna ang two-step na pag-sign in.',
+  'control.notLoaded': 'Hindi ma-load kung aling mga computer ang puwedeng humiling ng trabaho.',
+  'control.allowLabel': 'Puwedeng humiling ng trabaho ang {computer} sa {machine}',
+  'control.allowTitle': 'Payagan ang {computer} na humiling ng trabaho sa {machine}?',
+  'control.allowMessage':
+    'Tatanungin ka bago ang bawat trabaho. Pagkatapos ng iyong pagsang-ayon, gagana ang pi sa {machine} gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Hindi ito sandbox.',
+  'control.chainOn':
+    'Puwedeng humiling ng trabaho ang {machine} sa {others}, kaya maaabot din sila ng {computer}.',
+  'control.chainBefore':
+    'Puwedeng humiling ng trabaho ang {others} sa {computer}, kaya maaabot din nila ang {machine}.',
+  'control.codeHint':
+    'Mag-type ng bagong code mula sa iyong authenticator app. Puwede rin ang recovery code, at magagamit na ito.',
+  'control.allow': 'Payagan',
+  'control.askEachTime': 'Tanungin ako bago ang bawat trabaho',
+  'control.askEachTimeLabel': 'Tanungin ako bago ang bawat trabaho mula sa {computer}',
+  'control.worksWithoutAsking':
+    'Puwedeng magtrabaho ang {computer} sa {machine} nang hindi humihingi ng pahintulot sa iyo.',
+  'control.withoutTitle': 'Hayaang gumawa ang {computer} sa {machine} nang hindi ka tinatanong?',
+  'control.withoutMessage':
+    'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',
+  'control.withoutConfirm': 'Huwag akong tanungin',
+  'control.stopTitle': 'Ihinto rin ang trabahong sinimulan ng {computer}? Tumatakbo: {count}',
+  'control.stopOnlyHere':
+    'Ang trabaho lang sa {machine} ang ihihinto nito. Magpapatuloy ang trabahong sinimulan mula roon sa ibang mga computer.',
+  'control.stop': 'Ihinto ito',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
@@ -1684,6 +1877,7 @@ export default {
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHintWindows': 'Sa Windows, sa PowerShell:',
   'service.uninstallHint':
     'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':

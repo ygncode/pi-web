@@ -111,6 +111,10 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	data, _ := json.Marshal(s.runningStatusPayload(sessionID, now))
 	s.broadcast(globalSessID, "event: status-delta\ndata: "+string(data))
 
+	if was && !now {
+		s.rulesDidNotGoOut(sessionID)
+	}
+
 	// Transition running → idle: fire a push notification so subscribed
 	// clients learn the response is ready even when the tab is closed
 	// or the device is locked. Scheduled runs get a schedule-specific push
@@ -135,6 +139,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	if s.disableBackgroundJobs {
 		return
 	}
+	s.tellControllerOfRun(sessionID)
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.soundOnPagesOf(sessionID) // used by those of a lead, see swarm_news.go
 		s.startTask(func(context.Context) {
@@ -147,7 +152,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	s.startTask(func(context.Context) {
 		// Writing the file of a new session counts as running for a moment.
 		if s.cache != nil {
-			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
+			if resolved, err := s.resolveSummary(sessionID); err == nil && resolved.Session.MessageCount == 0 {
 				return
 			}
 		}

@@ -1,9 +1,10 @@
 <script>
   // What the sessions below this one asked and wait for, answered from here. An answer is
   // a message to the session that asked, the same as its own page sends.
-  import { onDestroy, onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { icon, ArrowUpRight, ChevronDown } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { showToast } from '../../shared/toast.js';
@@ -11,7 +12,9 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
 
-  let { sessionId, machineId } = $props();
+  // known: { answer, askedAt }, the newest answer of /api/swarm that the page around this
+  // has. Then both always show the same, and nothing below the cards moves.
+  let { sessionId, machineId, known = null } = $props();
 
   // Runs of several sessions often end together.
   const LOAD_DELAY_MS = 150;
@@ -20,6 +23,7 @@
 
   let asked = $state.raw([]);
   let swarm = $state.raw({});
+  let lookedAt = $state.raw(null);
   // What is typed or chosen belongs to this question, and is dropped with it.
   let openKey = $state('');
   let isWriting = $state(false);
@@ -28,20 +32,50 @@
   let chosen = $state({});
   let own = $state({});
   let timer = null;
-  let loads = 0;
+  // When the answer on the page was asked for. Only a newer one replaces it.
+  let shownAt = 0;
 
   const swarmUrl = $derived(apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId));
   const sessions = $derived(machineSessions(machineId));
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
-  const runState = $derived(below.map((id) => (sessions.running.has(id) ? 1 : 0) + id).join());
+  const runState = $derived(
+    // During a pause also those beside and above this one.
+    [sessionId, ...below, ...(swarm.paused ? swarm.sessions.map(({ id }) => id) : [])]
+      .map((id) => {
+        const { held, paused } = sessions.index.session(id) || {};
+        return [id, sessions.running.has(id), held, paused];
+      })
+      .join(),
+  );
+  const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
+  const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
+  // A pause does not reach them.
+  const workingAway = $derived(working.filter(({ machine }) => machine));
+  // Nobody knows whether these work.
+  const unknownAway = $derived((swarm.sessions || []).filter(({ state }) => state === 'offline'));
+  const isSafe = $derived(workingAway.length + unknownAway.length === 0);
+
+  // No event comes from another machine. On the website each look costs live time.
+  const AWAY_MS = 15_000;
+  $effect(() => {
+    if (isServiceMode() || !swarm.paused || isSafe) return;
+    const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
+    return () => clearInterval(look);
+  });
+  const held = $derived(
+    (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
+  );
 
   // A fork has the same entry ids as its source.
-  const keyOf = ({ id, question }) => `${id}/${question.id}`;
+  const keyOf = ({ id, machine, question }) => `${machine || ''}/${id}/${question.id}`;
 
   // Another computer may run another version, or not be trusted.
-  const isUsable = ({ id, question }) =>
-    below.includes(id) &&
+  // The machines of another computer cannot be reached through it.
+  const isBelow = ({ id, machine, startedBy }) =>
+    machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
+  const isUsable = ({ question, ...session }) =>
+    isBelow(session) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -50,21 +84,42 @@
     );
 
   async function load() {
-    const number = ++loads;
+    const askedAt = performance.now();
     const response = await fetch(swarmUrl);
     // An older pi-web does not know it, or the session has just been deleted.
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
-    const answer = response.ok ? await response.json() : {};
-    const all = answer.sessions || [];
-    if (number === loads) swarm = answer;
-    const usable = all.filter(isUsable);
-    if (number === loads) {
-      const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
-      // New ones come last, so that no button moves away under a finger.
-      setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
-    }
-    return usable; // also when a newer look is under way
+    return take(response.ok ? await response.json() : {}, askedAt);
   }
+
+  // Returns the open questions in the answer, also when a newer one is on the page.
+  function take(answer, askedAt) {
+    const all = answer.sessions || [];
+    // A machine that does not answer now has not taken its question back.
+    const isOffline = ({ id, machine }) =>
+      all.some(
+        (now) =>
+          now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
+      );
+    const usable = [
+      ...all.filter(isUsable),
+      ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
+    ];
+    if (askedAt < shownAt) return usable;
+    shownAt = askedAt;
+    swarm = answer;
+    lookedAt = new Date();
+    const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
+    // New ones come last, so that no button moves away under a finger.
+    setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
+    return usable;
+  }
+
+  let hasLook = untrack(() => !!known);
+  // Before the first paint, and with each later answer.
+  $effect.pre(() => {
+    const newest = known;
+    untrack(() => newest && take(newest.answer, newest.askedAt));
+  });
 
   function setAsked(list) {
     asked = list;
@@ -81,7 +136,8 @@
 
   $effect(() => {
     void runState;
-    loadSoon();
+    if (!hasLook) loadSoon();
+    hasLook = false;
   });
   // The server can know of something only after the end of the run was seen here.
   onMount(() => {
@@ -91,7 +147,7 @@
   });
   onDestroy(() => {
     clearTimeout(timer);
-    loads += 1;
+    shownAt = Infinity;
   });
 
   function show(key) {
@@ -119,7 +175,7 @@
   const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
   async function answer(session, answers) {
-    const { id, name, question } = session;
+    const { id, machine, name, question } = session;
     const key = keyOf(session);
     const lines = question.parts.flatMap((part, index) =>
       answers[index]?.length ? [`"${part.question}" = "${answers[index].join(', ')}"`] : [],
@@ -129,19 +185,21 @@
     try {
       // Somebody may have answered it elsewhere meanwhile.
       const now = await load();
-      if (!now.some((other) => keyOf(other) === key)) {
+      const current = now.find((other) => keyOf(other) === key);
+      if (!current) {
         showToast(t('swarm.alreadyAnswered'), { id: 'swarm-answer', duration: 2500 });
         return;
       }
+      if (current.state === 'offline') throw new Error(t('swarm.stateOffline'));
       const form = new FormData();
       form.set('message', lines.join('\n'));
       form.set('quiet', '1'); // what comes of it is told as news of the swarm
-      const response = await createChatApi({ machineId }).sendChat(id, form);
+      const response = await createChatApi({ machineId: machine || machineId }).sendChat(id, form);
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({}));
         throw new Error(error || `HTTP ${response.status}`);
       }
-      loads += 1; // an answer from before it was sent
+      shownAt = performance.now(); // not an answer from before it was sent
       setAsked(asked.filter((other) => keyOf(other) !== key));
       showToast(t('swarm.answerSent', { name }), { id: 'swarm-answer', duration: 2500 });
       // Its next run tells when it has the answer. This is for when that is not seen.
@@ -156,10 +214,48 @@
     }
   }
 
-  async function goOn() {
-    sending = 'reports';
+  function whyHeld({ reason, have, limit } = {}) {
+    const texts = {
+      running: 'swarm.noRoomRunning',
+      memory: 'swarm.noRoomMemory',
+      disk: 'swarm.noRoomDisk',
+      load: 'swarm.noRoomLoad',
+    };
+    if (!texts[reason]) return t('swarm.roomSoon');
+    // 1.96 of 2 must not read as 2 of 2.
+    const rounded = [1, 2, 3].map((digits) => Number(have.toFixed(digits)));
+    return t(texts[reason], { have: rounded.find((one) => one !== limit) ?? have, limit });
+  }
+
+  const resume = () => tell(swarmUrl, { resume: true }, 'resume');
+
+  async function stopNow({ id, machine }) {
+    sending = id;
     try {
-      swarm = await postJSON(swarmUrl, { goOn: true });
+      await postJSON(
+        apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
+        {},
+      );
+      if (machine) loadSoon(0);
+    } catch (err) {
+      showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
+        id: 'swarm-answer',
+        duration: 4000,
+      });
+    } finally {
+      sending = '';
+    }
+  }
+
+  const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
+  const startAnyway = (id) =>
+    tell(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { startAnyway: true }, id);
+
+  async function tell(url, body, what) {
+    sending = what;
+    try {
+      swarm = await postJSON(url, body);
+      shownAt = performance.now();
     } catch (err) {
       showToast(t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
@@ -187,107 +283,192 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
-{#if swarm.waitingReports > 0}
-  <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
-    <div class="swarm-question">
-      <div class="swarm-question-part">
-        <p class="swarm-question-text">{t('swarm.reportsWait')}</p>
-        <p class="swarm-question-reason">
-          {t('swarm.reportsWaitWhy', { runs: swarm.maxReportRuns, count: swarm.waitingReports })}
-        </p>
-      </div>
-      <button type="button" class="swarm-question-send" disabled={!!sending} onclick={goOn}
-        >{t('swarm.goOn')}</button
-      >
-    </div>
-  </section>
-{/if}
-{#if asked.length > 0}
-  <section class="swarm-questions" aria-label={t('swarm.questions')}>
-    {#each asked as session, position (keyOf(session))}
-      {@const { question } = session}
-      {@const first = question.parts[0]}
-      {#if keyOf(session) !== openKey}
-        <button
-          type="button"
-          class="swarm-question swarm-question--closed"
-          aria-expanded="false"
-          onclick={() => show(keyOf(session))}
+<div class="swarm-cards">
+  {#if swarm.paused}
+    {@const isPausing = working.length > workingAway.length}
+    {@const title = t(
+      isPausing ? 'swarm.pausing' : isSafe ? 'swarm.pausedSafe' : 'swarm.pausedHere',
+    )}
+    <section class="swarm-questions" aria-label={title}>
+      <div class="swarm-question swarm-question--quiet">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text" role="status">{title}</p>
+          <p class="swarm-question-reason">
+            {t(isPausing ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
+            {#if workingAway.length > 0}{t('swarm.pausedAway')}{/if}
+            {#if unknownAway.length > 0}{t('swarm.pausedUnknown', {
+                names: unknownAway
+                  .map(({ name, machineName }) => `${name} (${machineName})`)
+                  .join(', '),
+              })}{/if}
+            {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
+            {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
+                count: swarm.backgroundJobs,
+              })}{/if}
+          </p>
+        </div>
+        {#if working.length > 0}
+          <ul class="swarm-held">
+            {#each working as session (`${session.machine}/${session.id}`)}
+              <li>
+                <span class="swarm-question-short"
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}</span
+                >
+                <button
+                  type="button"
+                  class="swarm-question-option"
+                  disabled={!!sending || (!!session.machine && !!machineId)}
+                  onclick={() => stopNow(session)}>{t('swarm.stopNow')}</button
+                >
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
+          >{t('swarm.resume')}</button
         >
-          <span class="swarm-question-short">{first.question}</span>
-          <span class="swarm-question-from">{session.name}</span>
-          {@html icon(ChevronDown, { size: 14 })}
-        </button>
-      {:else}
-        {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
-        <div class="swarm-question">
-          <div class="swarm-question-head">
-            <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-              >{session.name}{@html icon(ArrowUpRight, { size: 12 })}</a
-            >
-            {#if asked.length > 1}
-              <span class="swarm-question-from"
-                >{t('swarm.position', { position: position + 1, count: asked.length })}</span
+      </div>
+    </section>
+  {/if}
+  {#if held.length > 0 && !swarm.paused}
+    <section class="swarm-questions" aria-label={t('swarm.heldTitle')}>
+      <div class="swarm-question swarm-question--quiet">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text">{t('swarm.heldTitle')}</p>
+          <p class="swarm-question-reason">
+            {whyHeld(swarm.noRoom || {})}
+            {#if swarm.noRoom && lookedAt}{t('swarm.lookedAt', {
+                time: lookedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              })}{/if}
+          </p>
+        </div>
+        <ul class="swarm-held">
+          {#each held as session (session.id)}
+            <li>
+              <span class="swarm-question-short">{session.name}</span>
+              <button
+                type="button"
+                class="swarm-question-option"
+                disabled={!!sending}
+                onclick={() => startAnyway(session.id)}>{t('swarm.startAnyway')}</button
+              >
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </section>
+  {/if}
+  {#if swarm.waitingReports > 0 && !swarm.paused}
+    <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
+      <div class="swarm-question">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text">{t('swarm.reportsWait')}</p>
+          <p class="swarm-question-reason">
+            {t('swarm.reportsWaitWhy', { runs: swarm.maxReportRuns, count: swarm.waitingReports })}
+          </p>
+        </div>
+        <button type="button" class="swarm-question-send" disabled={!!sending} onclick={goOn}
+          >{t('swarm.goOn')}</button
+        >
+      </div>
+    </section>
+  {/if}
+  {#if asked.length > 0 && !swarm.paused}
+    <section class="swarm-questions" aria-label={t('swarm.questions')}>
+      {#each asked as session, position (keyOf(session))}
+        {@const { question } = session}
+        {@const first = question.parts[0]}
+        {#if keyOf(session) !== openKey}
+          <button
+            type="button"
+            class="swarm-question swarm-question--closed"
+            aria-expanded="false"
+            onclick={() => show(keyOf(session))}
+          >
+            <span class="swarm-question-short">{first.question}</span>
+            <span class="swarm-question-from">{session.name}</span>
+            {@html icon(ChevronDown, { size: 14 })}
+          </button>
+        {:else}
+          {@const href = pageUrl(
+            `/session?id=${encodeURIComponent(session.id)}`,
+            session.machine || machineId,
+          )}
+          <div class="swarm-question">
+            <div class="swarm-question-head">
+              <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
+                >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
+                  ArrowUpRight,
+                  { size: 12 },
+                )}</a
+              >
+              {#if session.state === 'offline'}
+                <span class="swarm-question-from">{t('swarm.stateOffline')}</span>
+              {/if}
+              {#if asked.length > 1}
+                <span class="swarm-question-from"
+                  >{t('swarm.position', { position: position + 1, count: asked.length })}</span
+                >
+              {/if}
+            </div>
+            {#each question.parts as part, index (index)}
+              <div class="swarm-question-part">
+                <p class="swarm-question-text">{part.question}</p>
+                {#if part.reason}<p class="swarm-question-reason">{part.reason}</p>{/if}
+                <div class="swarm-question-options">
+                  {#each part.options as option (option.label)}
+                    {@const isRecommended = option.label === part.recommended}
+                    <button
+                      type="button"
+                      class="swarm-question-option"
+                      class:swarm-question-option--main={isRecommended && !needsSend(question)}
+                      aria-pressed={needsSend(question)
+                        ? !own[index]?.trim() && !!chosen[index]?.includes(option.label)
+                        : undefined}
+                      disabled={!!sending}
+                      onclick={() =>
+                        needsSend(question)
+                          ? choose(part, index, option.label)
+                          : answer(session, [[option.label]])}
+                    >
+                      <span class="swarm-question-label">{option.label}</span>
+                      {#if isRecommended}<span class="swarm-question-recommended"
+                          >{t('swarm.recommends')}</span
+                        >{/if}
+                      {#if option.description}<span class="swarm-question-description"
+                          >{option.description}</span
+                        >{/if}
+                    </button>
+                  {/each}
+                </div>
+                {#if isWriting || part.options.length === 0}
+                  <input
+                    type="text"
+                    class="swarm-question-own"
+                    bind:value={own[index]}
+                    placeholder={t('swarm.yourAnswer')}
+                    aria-label={t('swarm.yourAnswer')}
+                    onkeydown={(event) => onOwnKeydown(event, session)}
+                  />
+                {/if}
+              </div>
+            {/each}
+            {#if needsSend(question) || isWriting || first.options.length === 0}
+              <button
+                type="button"
+                class="swarm-question-send"
+                disabled={!!sending || !isComplete(question)}
+                onclick={() => answer(session, answersOf(question))}>{t('swarm.sendAnswer')}</button
+              >
+            {/if}
+            {#if !isWriting && question.parts.some(({ options }) => options.length > 0)}
+              <button type="button" class="swarm-question-link" onclick={writeOwn}
+                >{t('swarm.ownWords')}</button
               >
             {/if}
           </div>
-          {#each question.parts as part, index (index)}
-            <div class="swarm-question-part">
-              <p class="swarm-question-text">{part.question}</p>
-              {#if part.reason}<p class="swarm-question-reason">{part.reason}</p>{/if}
-              <div class="swarm-question-options">
-                {#each part.options as option (option.label)}
-                  {@const isRecommended = option.label === part.recommended}
-                  <button
-                    type="button"
-                    class="swarm-question-option"
-                    class:swarm-question-option--main={isRecommended && !needsSend(question)}
-                    aria-pressed={needsSend(question)
-                      ? !own[index]?.trim() && !!chosen[index]?.includes(option.label)
-                      : undefined}
-                    disabled={!!sending}
-                    onclick={() =>
-                      needsSend(question)
-                        ? choose(part, index, option.label)
-                        : answer(session, [[option.label]])}
-                  >
-                    <span class="swarm-question-label">{option.label}</span>
-                    {#if isRecommended}<span class="swarm-question-recommended"
-                        >{t('swarm.recommends')}</span
-                      >{/if}
-                    {#if option.description}<span class="swarm-question-description"
-                        >{option.description}</span
-                      >{/if}
-                  </button>
-                {/each}
-              </div>
-              {#if isWriting || part.options.length === 0}
-                <input
-                  type="text"
-                  class="swarm-question-own"
-                  bind:value={own[index]}
-                  placeholder={t('swarm.yourAnswer')}
-                  aria-label={t('swarm.yourAnswer')}
-                  onkeydown={(event) => onOwnKeydown(event, session)}
-                />
-              {/if}
-            </div>
-          {/each}
-          {#if needsSend(question) || isWriting || first.options.length === 0}
-            <button
-              type="button"
-              class="swarm-question-send"
-              disabled={!!sending || !isComplete(question)}
-              onclick={() => answer(session, answersOf(question))}>{t('swarm.sendAnswer')}</button
-            >
-          {/if}
-          {#if !isWriting && question.parts.some(({ options }) => options.length > 0)}
-            <button type="button" class="swarm-question-link" onclick={writeOwn}
-              >{t('swarm.ownWords')}</button
-            >
-          {/if}
-        </div>
-      {/if}
-    {/each}
-  </section>
-{/if}
+        {/if}
+      {/each}
+    </section>
+  {/if}
+</div>

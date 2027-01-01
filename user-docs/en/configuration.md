@@ -54,7 +54,7 @@ After a change, type `/pi-web restart` in pi. A pi-web that you start by hand on
 | `PI_WEB_TOKEN` | The access token. Without it pi-web answers only on this computer, and refuses what comes through Tailscale or a proxy |
 | `PI_WEB_HEADLESS` | `1` is the same as `-headless` |
 | `PI_CODING_AGENT_DIR` | Where pi keeps its data, if not in `~/.pi/agent` |
-| `PATH` | Where to find `pi`, `git` and `gh`. The installer saves the one you had |
+| `PATH` | Where to find `pi`, `git`, `gh` and programs that extensions of pi need. The installer saves the one you had. From beta.64 on, pi-web also looks in `~/.local/bin`, and on Windows in `%APPDATA%\npm` |
 
 pi-web looks for sessions in the `sessions` folder of pi's data folder. If you moved only the sessions, with `PI_CODING_AGENT_SESSION_DIR` or `--session-dir`, pi-web does not find them.
 

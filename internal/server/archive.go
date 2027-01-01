@@ -178,6 +178,7 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.sendSessionIndexEvent("archive")
+	s.machinePushesChanged() // a machine is followed for a swarm that is there
 	writeJSON(w, 0, map[string]any{"ok": true, "count": moved, "failed": failed})
 }
 

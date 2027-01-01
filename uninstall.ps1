@@ -51,7 +51,7 @@ if (Test-Path -LiteralPath $envFile) {
 }
 if (-not $serviceDir) { $serviceDir = $defaultDir }
 $serviceIsOurs = (Test-Path -LiteralPath $launcher) -and
-  (Get-Content -LiteralPath $launcher -Raw).Contains("'$Binary'")
+  (Get-Content -LiteralPath $launcher -Raw).Contains("'$($Binary -replace "'", "''")'")
 $onPath = Get-Command 'pi-web' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $anotherIsInstalled = ((Test-Path -LiteralPath $launcher) -and -not $serviceIsOurs) -or
   [bool](@((Join-Path $defaultDir 'bin\pi-web.exe'), $onPath.Source) |

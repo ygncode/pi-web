@@ -22,6 +22,10 @@ import {
 } from "../lib/sessions";
 
 test.use(lowDensityInWebKit);
+// With a service worker, Playwright's WebKit sometimes starts a second process for the page when
+// it goes back right after a session was opened. The page then stands still: no timer runs, and
+// nothing reaches the server. See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
 
 // What has the focus after a session opened. No emulator shows an on-screen
 // keyboard; a phone opens it only for a focused text field, so the focus is checked.
@@ -114,6 +118,10 @@ test.describe("on one computer", () => {
     await page.locator("#new-session-header-btn").click();
     await expect(page).not.toHaveURL(new RegExp(FIRST));
     await expect(page.locator("#pi-chat-message")).toBeFocused();
+    // Not the name of its file, which is all the server knows.
+    await expect(page.locator("#session-header-title")).toHaveText("New session");
+    await expect(page).toHaveTitle(/New session/);
+    await expect(page.locator("#sidebar .sidebar-session-title").first()).toHaveText("New session");
 
     await page.goBack();
     await expectOpened(page, "First session", target);

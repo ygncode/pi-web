@@ -100,6 +100,7 @@ func (d *queueDrainer) run() {
 			return
 		case sessionID := <-d.kickCh:
 			d.drainSession(sessionID)
+			d.server.startWaiting(context.Background()) // its run can be over
 		case <-ticker.C:
 			d.drainAll()
 		}
@@ -110,6 +111,8 @@ func (d *queueDrainer) drainAll() {
 	if d.server.chatQueue == nil {
 		return
 	}
+	d.server.keepPaused()
+	d.server.startWaiting(context.Background())
 	ids, err := d.server.chatQueue.SessionsWithItems()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "queue drainer: list sessions: %v\n", err)
@@ -168,6 +171,14 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if paused {
 		return
 	}
+	if d.server.isPaused(sessionID) {
+		return
+	}
+	if d.server.swarms != nil {
+		if isWaiting, err := d.server.swarms.IsWaiting(sessionID); err != nil || isWaiting {
+			return // for room, see startWaiting
+		}
+	}
 	// If a previous Send for this session is still streaming, or another
 	// process (a terminal pi) is running it, skip — we'll come back on the
 	// next idle transition (or tick). A shell command alone is no reason to
@@ -208,6 +219,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		d.server.noteUserMessage(sessionID, item.Source)
+		d.server.noteRulesOnTheWay(sessionID, item.Message)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
 			defer func() {
@@ -258,7 +270,9 @@ func (d *queueDrainer) drainSession(sessionID string) {
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
 			}
-			sent = err == nil
+			if sent = err == nil; !sent {
+				d.server.rulesDidNotGoOut(sessionID)
+			}
 		})
 		if !started {
 			// Shutting down: the item was never sent, keep it for next start.

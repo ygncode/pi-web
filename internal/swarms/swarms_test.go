@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, AwayTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, RulesDueTableDDL, WaitingTableDDL, PausedTableDDL, InterruptedTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -28,7 +28,7 @@ func open(t *testing.T, path string) *Store {
 	return NewStore(db, time.Now)
 }
 
-func all(string) bool { return true }
+func all(string, string) bool { return true }
 
 func start(t *testing.T, s *Store, caller, session string) {
 	t.Helper()
@@ -41,7 +41,7 @@ func start(t *testing.T, s *Store, caller, session string) {
 	}
 }
 
-func refused(t *testing.T, s *Store, caller string, exists func(string) bool) {
+func refused(t *testing.T, s *Store, caller string, exists func(machine, sessionID string) bool) {
 	t.Helper()
 	_, err := s.Reserve(caller, exists)
 	if refusal := Refusal(""); !errors.As(err, &refusal) {
@@ -128,7 +128,7 @@ func TestPlacesComeBack(t *testing.T) {
 		start(t, s, "lead", fmt.Sprint("s", i))
 	}
 	refused(t, s, "lead", all)
-	archived := func(id string) bool { return id != "s3" }
+	archived := func(_, id string) bool { return id != "s3" }
 	node, err := s.Reserve("lead", archived)
 	if err != nil {
 		t.Fatal(err)
@@ -290,6 +290,95 @@ func TestReportRunsAreLimitedUntilTheUserWrites(t *testing.T) {
 	}
 }
 
+func TestTheOneThatWaitsLongestIsFirst(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "lead", "b")
+	at := time.UnixMilli(1000)
+	s.now = func() time.Time { return at }
+	for _, id := range []string{"b", "a", "b"} { // the second time changes nothing
+		if err := s.Wait(id); err != nil {
+			t.Fatal(err)
+		}
+		at = at.Add(time.Second)
+	}
+	if err := s.NoteTold("b"); err != nil {
+		t.Fatal(err)
+	}
+	s.db.Close()
+	s = open(t, path) // also after a restart
+	all, err := s.Waiting()
+	if err != nil || len(all) != 2 || all[0] != (Waiting{"b", time.UnixMilli(1000), true}) || all[1].Told {
+		t.Fatalf("%+v %v", all, err)
+	}
+	if was, err := s.StopWaiting("b"); !was || err != nil {
+		t.Fatal(was, err)
+	}
+	if was, err := s.StopWaiting("b"); was || err != nil {
+		t.Fatal(was, err)
+	}
+	if err := s.Forget("a"); err != nil {
+		t.Fatal(err)
+	}
+	if waits, err := s.IsWaiting("a"); waits || err != nil {
+		t.Fatal("deleted, and it still waits", err)
+	}
+	if started, err := s.Started(); err != nil || len(started) != 1 || !started["b"] {
+		t.Fatal(started, err)
+	}
+}
+
+func TestPauseAndResume(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "other", "b")
+	swarm, _ := s.Of("lead")
+	for _, now := range []bool{false, true, false} { // stopping now is not taken back
+		if err := s.Pause(swarm.ID, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, id := range []string{"a", "b", "a"} {
+		if err := s.NoteInterrupted(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.db.Close()
+	s = open(t, path) // also after a restart
+	all, err := s.PausedSessions()
+	if err != nil || len(all) != 2 || all["lead"] != (Pause{swarm.ID, true}) || all["a"] != all["lead"] {
+		t.Fatal(all, err)
+	}
+	for id, want := range map[string]bool{"a": true, "b": false, "": false} {
+		if got, err := s.IsPaused(id); got != want || err != nil {
+			t.Errorf("%q: %v %v", id, got, err)
+		}
+	}
+	if interrupted, err := s.Resume(swarm.ID); err != nil || fmt.Sprint(interrupted) != "[a]" {
+		t.Fatal(interrupted, err)
+	}
+	if isPaused, err := s.IsPaused("a"); isPaused || err != nil {
+		t.Fatal(isPaused, err)
+	}
+	if interrupted, err := s.Resume(swarm.ID); err != nil || len(interrupted) != 0 {
+		t.Fatal("twice", interrupted, err)
+	}
+	if err := s.Pause(swarm.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"lead", "a"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_paused`).Scan(&left); err != nil || left != 0 {
+		t.Fatal(left, err)
+	}
+}
+
 func TestAnEndIsNotedOnce(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "db")
 	s := open(t, path)
@@ -306,6 +395,41 @@ func TestAnEndIsNotedOnce(t *testing.T) {
 	s.db.Close()
 	if s = open(t, path); note("a", "e2") {
 		t.Fatal("forgotten after a restart")
+	}
+}
+
+func TestASwarmKeepsItsRules(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	rules := Rules{"lead 1", "node 1"}
+	s.NewRules = func() Rules { return rules }
+	if err := s.Begin("button"); err != nil {
+		t.Fatal(err)
+	}
+	start(t, s, "lead", "a")
+	rules = Rules{"lead 2", "node 2"}
+	start(t, s, "button", "b")
+	for _, id := range []string{"b", "a"} {
+		if swarm, err := s.Of(id); err != nil || swarm.Rules != (Rules{"lead 1", "node 1"}) {
+			t.Fatalf("%+v %v", swarm, err)
+		}
+	}
+	leads, err := s.Leads()
+	if err != nil || len(leads) != 2 || !leads["button"] || !leads["lead"] {
+		t.Fatalf("%v %v", leads, err)
+	}
+	for id, want := range map[string]bool{"button": true, "b": false, "": false} {
+		if got, err := s.IsLead(id); err != nil || got != want {
+			t.Errorf("%q: %v %v", id, got, err)
+		}
+	}
+	for _, id := range []string{"button", "b"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_rules`).Scan(&left); err != nil || left != 1 {
+		t.Fatalf("%d rules left, %v", left, err)
 	}
 }
 
@@ -327,5 +451,78 @@ func TestForgettingASession(t *testing.T) {
 	left := 0
 	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarms`).Scan(&left); err != nil || left != 0 {
 		t.Fatalf("%d swarms left, %v", left, err)
+	}
+}
+
+func TestSessionsOnOtherMachinesTakePlaces(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	now := time.Unix(1_000_000, 0)
+	s.now = func() time.Time { return now }
+	id, err := s.ReserveAway("lead", "pirc", all)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FillAway(id, "there"); err != nil {
+		t.Fatal(err)
+	}
+	swarm, err := s.Of("lead")
+	if err != nil || swarm.ID == "" {
+		t.Fatal(swarm, err)
+	}
+	for range MaxSessions - 2 {
+		if _, err := s.ReserveAway("lead", "pirc", all); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refused(t, s, "lead", all)
+	if _, err := s.ReserveAway("lead", "pirc", all); err == nil {
+		t.Fatal("one too many")
+	}
+	// Archived there, it takes up none.
+	if _, err := s.Reserve("lead", func(machine, _ string) bool { return machine == "" }); err != nil {
+		t.Fatal(err)
+	}
+	// Nobody heard of the others again.
+	now = now.Add(UnknownTime + time.Second)
+	away, err := s.Away(swarm.ID)
+	if err != nil || len(away) != 1 || away[0] != (Away{Machine: "pirc", SessionID: "there", StartedBy: "lead", Level: 1}) {
+		t.Fatalf("%+v %v", away, err)
+	}
+	if err := s.Forget("lead"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOnlyReportsOfTheSameSessionAreDropped(t *testing.T) {
+	for name, keep := range map[string]func(s *Store, message string) error{
+		"above the limit": func(s *Store, message string) error {
+			return s.Withhold(Report{SessionID: "lead", Message: message})
+		},
+		"stopped": func(s *Store, message string) error {
+			_, err := s.HoldReport("lead", message)
+			return err
+		},
+	} {
+		s := open(t, filepath.Join(t.TempDir(), "db"))
+		if name == "stopped" {
+			if err := s.Hold("lead"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := keep(s, `[Sent by the session "Here" (one)]`+"\n\nmine"); err != nil {
+			t.Fatal(err)
+		}
+		for i := range maxKept + 20 {
+			// Its name can change, and its text can name another.
+			message := fmt.Sprintf("[Sent by the session \"(one) %d\" (two)]\n\n(one)] %d", i, i)
+			if err := keep(s, message); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var ones, twos int
+		err := s.db.QueryRow(`SELECT SUM(message LIKE '%(one)]%mine'), SUM(message LIKE '%(two)]%') FROM swarm_held_reports`).Scan(&ones, &twos)
+		if err != nil || ones != 1 || twos != maxKept {
+			t.Errorf("%s: %d and %d, %v", name, ones, twos, err)
+		}
 	}
 }

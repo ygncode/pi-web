@@ -135,8 +135,17 @@ type Server struct {
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
 	control               *control.Store
+	controlCallers        controlCallers
+	controlMessages       sync.Mutex // a message of another computer, or the user's Stop
+	controlOut            controlNewsOut
+	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
+	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
+	awayEnds              sync.Map // awayKey → awayEnd
+	allowancesMu          sync.Mutex
+	allowances            map[string]machineAllowance // by machine id, see mayTell
 	swarmTold             swarmTold
+	room                  swarmRoom
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
@@ -155,7 +164,7 @@ type Server struct {
 	autoUpdates           autoUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
-	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
+	mcpConfigMu           sync.Mutex                  // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
@@ -253,6 +262,8 @@ func New(deps Deps) (*Server, error) {
 		chatQueue:             chatqueue.NewStore(db),
 		swarms:                swarms.NewStore(db, now),
 		control:               control.NewStore(db, now),
+		controlOut:            controlNewsOut{added: make(chan struct{})},
+		controlIn:             newControlNewsIn(),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -287,6 +298,7 @@ func New(deps Deps) (*Server, error) {
 	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
 	s.telegram = newTelegramBot(s, deps.TelegramAPI)
 	s.schedules.Now = now
+	s.swarms.NewRules = s.swarmRules
 	s.chatQueue.Now = now
 	s.owner = owner
 	s.chatQueue.Owner = owner.ID
@@ -336,6 +348,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.control.FailUnfinished(); err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	}
 	s.wg.Add(3)
 	go func() {
 		defer s.wg.Done()
@@ -359,13 +374,11 @@ func (s *Server) StartBackgroundJobs() {
 	if !s.headless {
 		s.telegram.start()
 	}
-	if s.push != nil {
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			s.followMachineRuns(s.taskCtx)
-		}()
-	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		s.followMachineRuns(s.taskCtx)
+	}()
 }
 
 // initDB opens the SQLite database and creates the schema. Any failure is
@@ -393,6 +406,11 @@ func initDB(agentDir string) (*sql.DB, error) {
 	if _, err := db.Exec(`PRAGMA busy_timeout=5000`); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("set busy_timeout: %w", err)
+	}
+	// Deleted text, such as a request of another computer, is also gone from the file.
+	if _, err := db.Exec(`PRAGMA secure_delete=ON`); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("set secure_delete: %w", err)
 	}
 
 	schema := []struct {
@@ -427,13 +445,21 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 		{"control_log table", control.LogTableDDL},
+		{"control_jobs table", control.JobsTableDDL},
+		{"control_sessions table", control.SessionsTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
+		{"swarm_away table", swarms.AwayTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
+		{"swarm_rules table", swarms.RulesTableDDL},
+		{"swarm_rules_due table", swarms.RulesDueTableDDL},
 		{"swarm_reported table", swarms.ReportedTableDDL},
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
 		{"swarm_report_runs table", swarms.ReportRunsTableDDL},
+		{"swarm_waiting table", swarms.WaitingTableDDL},
+		{"swarm_paused table", swarms.PausedTableDDL},
+		{"swarm_interrupted table", swarms.InterruptedTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -545,6 +571,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
+	mux.HandleFunc("/api/swarm-rules", s.getPostHandler(s.handleSwarmRules, s.handleSwarmRules))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
 	mux.HandleFunc("/api/rename-session", s.auth.Wrap(s.handleRenameSession))
@@ -573,9 +600,12 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
 	mux.HandleFunc("/api/ui", s.auth.Wrap(s.handleChosenUI))
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
+	mux.HandleFunc("/api/ui/control", s.auth.Wrap(s.handleControlOthers))
+	mux.HandleFunc("/api/ui/control/wait", s.auth.Wrap(s.handleWaitForControl))
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))
+	mux.HandleFunc("/api/control/jobs", s.auth.Wrap(s.handleControlJobs))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

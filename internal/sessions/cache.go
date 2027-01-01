@@ -8,6 +8,11 @@ import (
 	"time"
 )
 
+// keepConversation is how long a parsed conversation stays in memory after its last use.
+// It takes several times the space of its file. An open page of a running session asks
+// again with every change; after a longer pause the file is parsed again.
+const keepConversation = 5 * time.Minute
+
 type cacheEntry struct {
 	modTime time.Time
 	size    int64
@@ -26,6 +31,7 @@ type sessionCacheEntry struct {
 	size    int64
 	session Session
 	parsed  parsedSession
+	unused  *time.Timer // frees session and parsed
 
 	project string // of session; guarded by Cache.mu
 }
@@ -224,6 +230,14 @@ func (c *Cache) ProjectForID(name string) (string, bool) {
 	return "", false
 }
 
+// free forgets the conversation, but not which project it belongs to. Sessions that were
+// handed out before stay as they are.
+func (e *sessionCacheEntry) free() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.session, e.parsed = Session{}, parsedSession{}
+}
+
 // Resolve resolves a session by filename ID. It tries the in-memory path index
 // first (O(1)) and falls back to a directory scan if the index is cold.
 // Parsed sessions are cached by modtime so repeated reads of unchanged files
@@ -249,6 +263,11 @@ func (c *Cache) Resolve(sessionsDir, id string) (ResolvedSession, error) {
 
 	entry.mu.Lock()
 	defer entry.mu.Unlock()
+	if entry.unused == nil {
+		entry.unused = time.AfterFunc(keepConversation, entry.free)
+	} else {
+		defer entry.unused.Reset(keepConversation)
+	}
 	info, err := os.Stat(path)
 	if err != nil {
 		return ResolvedSession{}, err

@@ -18,12 +18,16 @@ const notes = { question: 'Publish the notes?', options: [{ label: 'Yes' }, { la
 
 let swarm;
 let waitingReports;
+let noRoom;
+let paused;
 let sent;
 let chatAnswer;
 
 beforeEach(async () => {
   sent = [];
   waitingReports = 0;
+  noRoom = null;
+  paused = false;
   chatAnswer = () => Response.json({ ok: true }, { status: 202 });
   vi.stubGlobal('fetch', async (url, options = {}) => {
     if (url.startsWith('/api/session-index')) {
@@ -35,12 +39,20 @@ beforeEach(async () => {
         sessions: [row('lead'), row('login', 'lead'), row('docs', 'login'), row('other')],
       });
     }
-    if (url.startsWith('/api/swarm?id=lead')) {
+    if (url.startsWith('/api/swarm?id=login')) {
+      sent.push([url, JSON.parse(options.body)]);
+      return Response.json({ sessions: [] });
+    }
+    if (url.includes('/api/chat/cancel')) {
+      sent.push([url, JSON.parse(options.body)]);
+      return Response.json({});
+    }
+    if (/^\/api\/swarm\?id=(lead|docs)$/.test(url)) {
       if (options.method === 'POST') {
         sent.push(JSON.parse(options.body));
         waitingReports = 0;
       }
-      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30 });
+      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30, noRoom, paused });
     }
     sent.push([url, options.body.get('message')]);
     return chatAnswer();
@@ -69,6 +81,41 @@ describe('SwarmQuestions', () => {
     );
     expect(await screen.findByRole('button', { name: 'Yes' })).toBeInTheDocument();
     expect(screen.queryByText('Merge the login PR?')).not.toBeInTheDocument();
+  });
+
+  it('answers a question on another machine there', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', startedBy: 'lead' };
+    swarm = [{ id: 'lead' }, { ...ask('arm', 'Arm build', [merge]), ...away }];
+    show();
+    const from = await screen.findByRole('link', { name: 'Arm build · pirc' });
+    expect(from).toHaveAttribute('href', '/m/pirc/session?id=arm');
+    await userEvent.click(screen.getByRole('button', { name: 'Wait' }));
+    await waitFor(() =>
+      expect(sent).toEqual([['/m/pirc/api/chat?id=arm', '"Merge the login PR?" = "Wait"']]),
+    );
+  });
+
+  it('keeps a question, and what is typed, while its machine does not answer', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', startedBy: 'lead' };
+    const arm = { ...ask('arm', 'Arm build', [merge]), ...away };
+    swarm = [{ id: 'lead' }, arm];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Answer in your own words' }));
+    const input = screen.getByRole('textbox', { name: 'Your answer' });
+    await userEvent.type(input, 'After lunch');
+    swarm = [{ id: 'lead' }, { id: 'arm', name: 'Arm build', ...away, state: 'offline' }];
+    await userEvent.type(input, '{Enter}');
+    expect(
+      await screen.findByText('Your answer was not sent: Machine does not answer'),
+    ).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('After lunch');
+    expect(screen.getByText('Machine does not answer')).toBeInTheDocument();
+    swarm = [{ id: 'lead' }, arm];
+    await userEvent.type(input, '{Enter}');
+    await waitFor(() =>
+      expect(sent).toEqual([['/m/pirc/api/chat?id=arm', '"Merge the login PR?" = "After lunch"']]),
+    );
   });
 
   it('sends own words with Enter', async () => {
@@ -152,6 +199,94 @@ describe('SwarmQuestions', () => {
     waitingReports = 1;
     window.dispatchEvent(new CustomEvent('pi-swarm-news'));
     expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
+  });
+
+  it('says who still works during a pause, and then that it is safe', async () => {
+    paused = true;
+    swarm = [{ id: 'login', name: 'Login review', state: 'running' }, ask('docs', 'N', [notes])];
+    show();
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.queryByText('Publish the notes?')).not.toBeInTheDocument(); // it would wait
+    swarm = [{ id: 'login', name: 'Login review', state: 'idle' }];
+    machineSessions('').running.set('login', '/p');
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Stop now' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume swarm' }));
+    expect(sent).toEqual([{ resume: true }]);
+  });
+
+  it('follows the whole swarm during a pause, and says that questions wait', async () => {
+    paused = true;
+    swarm = [{ id: 'lead', name: 'Lead', state: 'running' }, ask('login', 'L', [merge])];
+    machineSessions('').running.set('lead', '/p');
+    render(SwarmQuestions, { props: { sessionId: 'docs', machineId: '' } }); // below the lead
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.getByText(/Questions for you: 1\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Stop now' }));
+    expect(sent).toEqual([['/api/chat/cancel?id=lead', {}]]);
+    swarm = [{ id: 'lead', name: 'Lead', state: 'idle' }];
+    machineSessions('').running.delete('lead');
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+  });
+
+  it('does not call a pause safe while another machine works', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'running' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/other machines go on until you stop them/)).toBeInTheDocument();
+    expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
+    expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('does not call a pause safe while a machine does not answer', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'offline' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
+  });
+
+  it('looks again after Stop now on another machine', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    const lead = { id: 'lead', name: 'Lead', state: 'idle' };
+    swarm = [lead, { ...away, state: 'running' }];
+    show();
+    const stop = await screen.findByRole('button', { name: 'Stop now' });
+    swarm = [lead, { ...away, state: 'idle' }];
+    await userEvent.click(stop);
+    expect(sent).toEqual([['/m/pirc/api/chat/cancel?id=arm', {}]]);
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+  });
+
+  it('says why a session waits, and starts it anyway', async () => {
+    swarm = [
+      { id: 'login', name: 'Login review', state: 'held' },
+      { id: 'other', state: 'held' },
+    ];
+    noRoom = { reason: 'memory', have: 1.2345, limit: 2 };
+    show();
+    expect(
+      await screen.findByText(/^1\.2 GB of memory are free, and 2 GB are needed\. Measured at /),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start anyway' })); // only one
+    expect(sent).toEqual([['/api/swarm?id=login', { startAnyway: true }]]);
+  });
+
+  it('does not round up to the limit', async () => {
+    swarm = [{ id: 'login', name: 'Login review', state: 'held' }];
+    noRoom = { reason: 'memory', have: 1.96, limit: 2 };
+    show();
+    expect(await screen.findByText(/^1\.96 GB of memory are free/)).toBeInTheDocument();
   });
 
   it('skips a question it cannot show', async () => {

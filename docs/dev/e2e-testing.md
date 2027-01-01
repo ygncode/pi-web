@@ -92,9 +92,9 @@ or conflicting cases across every project:
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
   Chrome because all projects share one global settings store.
-- The user-theme case in `settings.spec.ts` runs only on Desktop Chrome and on
-  its own server: the theme setting is server-wide and open tabs follow it
-  live, and the custom-stylesheet case changes it from every project.
+- The user-theme case in `settings.spec.ts` runs only on Desktop Chrome. It and the
+  custom-stylesheet case have their own server: the theme setting is server-wide, and
+  open tabs follow it live.
 - The "session display defaults" cases in `settings.spec.ts` run only on Desktop
   Chrome and on their own server: they switch the activity view off server-wide,
   and open pages follow that live.
@@ -488,7 +488,7 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
 1. `E2E build` runs `make build` once and passes the binary and the plan on as artifacts. The run's
    summary says which setups it has.
 2. `E2E shard N` runs its list with 4 workers in the Playwright container image, which has the
-   browsers and their OS libraries. There are up to 8 shards, fewer for a pull request.
+   browsers and their OS libraries. There are up to 12 shards, fewer for a pull request.
 3. `E2E (Playwright)` succeeds only if every shard did and every planned test has a result: a
    failed, cancelled or skipped shard fails it. After a full run its summary also names the tests
    that pull requests do not run. It is the one status to look at. It merges the shard
@@ -499,7 +499,7 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
 browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
-says so. `Test`, `Test (Windows)` and `E2E build` always run. Nothing else is skipped by kind of
+says so. The two `Test` jobs (the halves of `make check`), `Test (Windows)` and `E2E build` always run. Nothing else is skipped by kind of
 change: Go tests read files of `web/`, frontend tests read Go files, and the specs share a server,
 so one that changes can disturb another.
 
@@ -541,6 +541,17 @@ of that kind in a listed spec gets `{ tag: REAL_DENSITY }`.
 | `schedule-run-now`, `scratchpad-moves`, `scratchpad-preview`, `session-links` | What is started, saved and opened | A link scrolls to its entry; the Edit button is large enough |
 | `steer-queue` | Order and state of the queue | The panel is as wide as the composer |
 | `user-commands` | What runs, and its states | No sideways scrolling, buttons large enough to tap |
+
+## Back and forward in WebKit
+
+When a test goes back right after the app moved to another page, WebKit sometimes puts the page
+into a second process, and the page stands still: no timer, no frame, no request. Measured on
+GitHub's computers in January 2027 with `open-focus.spec.ts`, Desktop Safari: 25 of 1,800 runs,
+always with two page processes instead of one. Without the service worker it was 0 of 1,350, and
+with 1.5 seconds before each step back or forward 0 of 900. A bare page with a small service
+worker did not do it in 7,200 runs, so what of pi-web has a part in it is not known, and neither
+is whether Safari on a Mac or iPhone does it. A spec that goes back or forward and does not need
+the service worker blocks it: `test.use({ serviceWorkers: "block" })`.
 
 ## Adding a test
 

@@ -1,4 +1,5 @@
 <script module>
+  import { closeFlow } from '../session/swarm-flow.svelte.js';
   import { marked } from 'marked';
   import { configureSessionMarkdown } from '../session/render/markdown.js';
   import { escapeHtml } from '../session/render/session-format.js';
@@ -81,6 +82,7 @@
   let chatAvailable = $state(true);
   let chatDisabledReason = $state('');
   let modelLabel = $state('');
+  let thinkingLevel = $state('');
   let dataEl = $state(null);
 
   onMount(() => {
@@ -112,6 +114,7 @@
         chatAvailable = state.chatAvailable;
         chatDisabledReason = state.chatDisabledReason;
         modelLabel = state.modelLabel;
+        thinkingLevel = state.thinkingLevel;
         hydrateSessionModel({
           sessionModel,
           payloadBase64,
@@ -119,6 +122,7 @@
           windowImpl: window,
         });
         createLiveSessionRuntime({
+          onShowEntry: () => closeFlow(machineId, sessionId),
           sessionModel,
           contentRuntime,
           documentImpl: document,
@@ -217,6 +221,7 @@
     {chatAvailable}
     {chatDisabledReason}
     {modelLabel}
+    {thinkingLevel}
     {runningSessionIds}
     {offline}
     {onRetry}

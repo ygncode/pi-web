@@ -54,8 +54,10 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	}
 	s.swarmTold.mu.Lock()
 	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
+	_, isByPause := s.swarmTold.byPause[sessionID]
 	delete(s.swarmTold.startedByUser, sessionID)
 	delete(s.swarmTold.wroteAt, sessionID)
+	delete(s.swarmTold.byPause, sessionID)
 	s.swarmTold.mu.Unlock()
 	resolved, err := s.resolveSummary(sessionID)
 	if err != nil {
@@ -63,6 +65,10 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	}
 	end := s.sessionEnds.of(resolved.Path)
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" || end.ID == "" {
+		return false
+	}
+	// It goes on when the swarm is resumed, or has been told to already.
+	if (end.IsCutOff || end.StopReason == "aborted") && (isByPause || s.isPaused(sessionID)) {
 		return false
 	}
 	// A file that was written for another reason looks like the end of a run too.
@@ -80,19 +86,27 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if end.Question != nil {
 		return false // the user is asked
 	}
-	isWhole := !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
-	if isWhole && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
+	if isWhole(end) && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
 		return false
 	}
-	uuid := strings.TrimSuffix(sessionID[strings.LastIndex(sessionID, "_")+1:], ".jsonl")
-	message := sessions.SenderMark(resolved.Session.Name, uuid) + "\n\n" + reportOf(end)
+	return s.deliverReport(sessionID, parent, resolved.Session.Name, end)
+}
+
+func isWhole(end sessions.End) bool {
+	return !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
+}
+
+// deliverReport: sessionID can be an awayKey.
+func (s *Server) deliverReport(sessionID, parent, name string, end sessions.End) (isWithheld bool) {
+	uuid := strings.TrimSuffix(sessionID[strings.LastIndexAny(sessionID, "_/")+1:], ".jsonl")
+	message := sessions.SenderMark(name, uuid) + "\n\n" + reportOf(end)
 	if isHeld, err := s.swarms.HoldReport(parent, message); err != nil || isHeld {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "report of %s to %s: %v\n", sessionID, parent, err)
 		}
 		return false
 	}
-	if !isWhole {
+	if !isWhole(end) {
 		sessionID = "" // also a parent that waited must hear of it
 	}
 	return s.queueReport(sessionID, parent, message)
@@ -240,7 +254,7 @@ func (s *Server) dropReport(caller, sessionID string) {
 	}
 	if err := s.chatQueue.Remove(report.parent, report.position); err != nil {
 		fmt.Fprintf(os.Stderr, "report of %s: %v\n", sessionID, err)
-	} else if swarm, err := s.swarms.Of(sessionID); err == nil {
+	} else if swarm, err := s.swarms.Of(report.parent); err == nil {
 		_ = s.swarms.GiveBackReportRun(swarm.ID)
 	}
 	s.notifyQueueChanged(report.parent)
@@ -262,7 +276,7 @@ func reportOf(end sessions.End) string {
 	heading := reportHeading + "this session has finished its run."
 	switch {
 	case end.StopReason == "error":
-		heading = reportHeading + "the run of this session failed: " + sessions.PlainLine(end.Error, 500)
+		heading = reportHeading + "the run of this session failed: " + sessions.WithoutRuleLines(sessions.PlainLine(end.Error, 500))
 	case end.StopReason == "aborted":
 		heading = reportHeading + "the run of this session was stopped. Do not start it again on your own."
 	case end.IsCutOff:
@@ -271,5 +285,5 @@ func reportOf(end sessions.End) string {
 	if text == "" {
 		return heading
 	}
-	return heading + " Its last answer:\n\n" + text
+	return heading + " Its last answer:\n\n" + sessions.WithoutRuleLines(text)
 }

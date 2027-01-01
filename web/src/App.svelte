@@ -11,6 +11,7 @@
   import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import DeletionNotice from './components/account/DeletionNotice.svelte';
   import WebsiteNotices from './components/machines/WebsiteNotices.svelte';
+  import ControlJobs from './components/machines/ControlJobs.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { machineErrorFromProbe } from './shared/api.js';
@@ -227,6 +228,9 @@
     knownUrls = urls;
   });
 
+  // How long a new page waits for its animation to start.
+  const TRANSITION_START_MS = 300;
+
   const showsSession = (somePath) => ['/', '/session'].includes(routePath(somePath));
 
   // <SessionLayout> does this for a session.
@@ -316,7 +320,15 @@
         return;
       }
       doc.documentElement.dataset.piNav = 'route';
-      const transition = doc.startViewTransition(updateView);
+      // The browser asks for the new view when it draws its next frame, and a busy Safari can
+      // draw none for seconds. Without the animation it asks at once.
+      const skipTimer = setTimeout(() => transition.skipTransition(), TRANSITION_START_MS);
+      const transition = doc.startViewTransition(() => {
+        clearTimeout(skipTimer);
+        return updateView();
+      });
+      // Says that it was skipped.
+      transition.ready?.catch(() => {});
       activeTransition = transition;
       transition.finished
         .catch(() => {})
@@ -408,6 +420,9 @@
 {/if}
 
 <VersionController />
+{#if !machineId || isServiceMode()}
+  {#key machineId}<ControlJobs {machineId} />{/key}
+{/if}
 <ConfirmDialog />
 <AddMachineSheet />
 {#if isServiceMode()}

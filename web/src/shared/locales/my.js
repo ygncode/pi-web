@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web ကို စတင်၍ မရပါ',
   'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
   'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.loading': 'ဖွင့်နေဆဲဖြစ်ပါသည်။ ခဏစောင့်ပါ။',
   'start.retry': 'ထပ်မံကြိုးစားရန်',
 
   // ── Sessions index ──
@@ -156,6 +157,8 @@ export default {
   'session.new': 'အသစ်',
   'session.thinking': 'စဉ်းစားနေသည်',
   'session.newSession': 'ဆက်ရှင်အသစ် စတင်',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'ဆက်ရှင်အသစ်',
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',
@@ -194,6 +197,80 @@ export default {
   'swarm.answerSent': '{name} သို့ ပို့ပြီးပါပြီ',
   'swarm.alreadyAnswered': 'ဤမေးခွန်းကို ဖြေပြီးသားဖြစ်သည်',
   'swarm.answerFailed': 'သင့်အဖြေကို မပို့နိုင်ခဲ့ပါ: {error}',
+  'swarm.title': 'Session အုပ်စု (Swarm)',
+  'swarm.new': 'swarm အသစ်',
+  'swarm.tooOld':
+    'ထိုကွန်ပျူတာရှိ pi-web သည် swarm များအတွက် ဗားရှင်းဟောင်းလွန်းသည်။ ဤသည်မှာ သာမန် session တစ်ခုဖြစ်သည်။',
+  'swarm.newHint':
+    'ဤ session သည် swarm တစ်ခုကို ဦးဆောင်သည်: အလုပ်၏ အစိတ်အပိုင်းများအတွက် အခြား session များကို စတင်နိုင်သည်။ ထိုအတွက် စည်းမျဉ်းများကို သင့်ပထမဆုံး မက်ဆေ့ချ်နှင့်အတူ ပို့ပေးသည်။',
+  'swarm.readRules': 'ဖတ်ရန် သို့မဟုတ် ပြောင်းရန်',
+  'swarm.rules': 'Swarm စည်းမျဉ်းများ',
+  'swarm.rulesLead': 'ဦးဆောင် session အတွက် စည်းမျဉ်းများ',
+  'swarm.rulesLeadHint':
+    'swarm အသစ်တွင် သင့်ပထမဆုံး မက်ဆေ့ချ်၏ ရှေ့တွင် ထည့်ပေးသည်။ အခြား session တစ်ခုကို မိမိဘာသာ စတင်သော session သည်လည်း ၎င်းတို့ကို ရရှိသည်။',
+  'swarm.rulesNode': '၎င်း စတင်သော session များအတွက် စည်းမျဉ်းများ',
+  'swarm.rulesNodeHint': 'session တစ်ခုစီ၏ အလုပ်တာဝန် ရှေ့တွင် ထည့်ပေးသည်။',
+  'swarm.rulesWords':
+    '{names} ကို pi-web က ဖြည့်ပေးသည်။ swarm တစ်ခုသည် စတင်ချိန်က စည်းမျဉ်းများကို ဆက်လက်သုံးသည်။ စာသားတွင် မည်သို့ပင် ရေးထားစေကာမူ ကန့်သတ်ချက်များ အကျုံးဝင်သည်။',
+  'swarm.rulesOriginal': 'မူရင်းသို့ ပြန်သွားရန်',
+  'swarm.flowTooOld':
+    'ဤကွန်ပျူတာရှိ pi-web သည် ပုံဖြင့် ဖော်ပြရန်အတွက် ဗားရှင်းဟောင်းလွန်းသည်။ session များ၏ အခြေအနေကို ကြည့်ရန် ၎င်းကို အပ်ဒိတ်လုပ်ပါ။',
+  'swarm.flow': 'Swarm ကို ပုံဖြင့် ဖော်ပြချက်',
+  'swarm.showFlow': 'Swarm ကို ပုံဖြင့် ပြရန်',
+  'swarm.you': 'သင်',
+  'swarm.stateNeeds': 'သင့်ကို စောင့်နေသည်',
+  'swarm.stateWorking': 'အလုပ်လုပ်နေသည်',
+  'swarm.stateWaits': '၎င်း၏ session များကို စောင့်နေသည်',
+  'swarm.stateHeld': 'နေရာလွတ်ကို စောင့်နေသည်',
+  'swarm.stateFailed': 'မအောင်မြင်ပါ',
+  'swarm.stateStopped': 'ရပ်ထားသည်',
+  'swarm.stateDone': 'ပြီးပါပြီ',
+  'swarm.done': '{count} ခု ပြီးပါပြီ',
+  'swarm.sessionsOf': 'session {max} ခုအနက် {count} ခု',
+  'swarm.pause': 'Swarm ကို ခဏရပ်ရန်',
+  'swarm.resume': 'Swarm ကို ဆက်လုပ်ရန်',
+  'swarm.paused': 'ခဏရပ်ထားသည်',
+  'swarm.stopAll': 'session အားလုံးကို ရပ်ရန်…',
+  'swarm.stop': 'အားလုံးရပ်ရန်',
+  'swarm.stopNow': 'ယခုရပ်ရန်',
+  'swarm.stopTitle': '“{name}” ၏ session အားလုံးကို ရပ်မလား။',
+  'swarm.stopMessage':
+    'အလုပ်လုပ်နေသော session များသည် command တစ်ခု လုပ်ဆောင်နေဆဲဖြစ်လျှင်ပင် ချက်ချင်းရပ်သွားမည်ဖြစ်ပြီး swarm ကို သင် ဆက်မလုပ်မချင်း မည်သည့်အရာမျှ စတင်မည်မဟုတ်ပါ။ မည်သည့်အရာကိုမျှ မဖျက်ပါ။ “Swarm ကို ခဏရပ်ရန်” ကမူ အဆင့်တစ်ခုစီ ပြီးဆုံးသည်အထိ စောင့်ပေးသည်။',
+  'swarm.pausing': 'ခဏရပ်နေသည်',
+  'swarm.pausingWhy':
+    'ဤ session များသည် လက်ရှိအဆင့်ကို အပြီးသတ်နေသည်။ အခြားမည်သည့်အရာမျှ စတင်မည်မဟုတ်ပါ။',
+  'swarm.pausedSafe': 'ခဏရပ်ထားသည်။ စိတ်ချစွာ ထွက်ခွာနိုင်ပါသည်။',
+  'swarm.pausedWhy':
+    'swarm ကို သင် ဆက်မလုပ်မချင်း မက်ဆေ့ချ်များ စောင့်နေမည်ဖြစ်ပြီး သင့်မက်ဆေ့ချ်များလည်း အပါအဝင်ဖြစ်သည်။',
+  'swarm.pausedQuestions':
+    'သင့်အတွက် မေးခွန်းများ: {count}။ swarm ကို ဆက်လုပ်ပြီးမှ ၎င်းတို့ကို ဖြေပါ။',
+  'swarm.pauseTooOld':
+    'ထိုကွန်ပျူတာရှိ pi-web သည် ဤလုပ်ဆောင်ချက်အတွက် ဗားရှင်းဟောင်းလွန်းသည်။ မည်သည့်အရာကိုမျှ ခဏရပ်ခြင်း သို့မဟုတ် ရပ်ခြင်း မပြုခဲ့ပါ။',
+  'swarm.pausedHere': 'ဤကွန်ပျူတာတွင် ခေတ္တရပ်ထားသည်',
+  'swarm.pausedAway': 'အခြားစက်များရှိ session များသည် သင် ရပ်တန့်သည်အထိ ဆက်လက်အလုပ်လုပ်နေမည်။',
+  'swarm.pausedUnknown':
+    'ဤ session များသည် တုံ့ပြန်မှုမရှိပါ၊ သို့သော် အလုပ်လုပ်နေဆဲ ဖြစ်နိုင်သည်: {names}။',
+  'swarm.stateIdle': 'အလုပ်မလုပ်နေပါ',
+  'swarm.stateOffline': 'စက်က တုံ့ပြန်မှုမရှိပါ',
+  'swarm.pausedJobs': 'နောက်ခံတွင် လုပ်ဆောင်နေဆဲ ပရိုဂရမ်များ: {count} ခု။',
+  'swarm.held': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
+  'swarm.heldTitle': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
+  'swarm.noRoomRunning':
+    'swarm များ၏ session {have} ခု အလုပ်လုပ်နေပြီး {limit} ခုအထိသာ ခွင့်ပြုထားသည်။',
+  'swarm.noRoomMemory': 'မှတ်ဉာဏ် {have} GB လွတ်နေပြီး {limit} GB လိုအပ်သည်။',
+  'swarm.noRoomDisk': 'ဒစ်ခ်တွင် {have} GB လွတ်နေပြီး {limit} GB လိုအပ်သည်။',
+  'swarm.noRoomLoad':
+    'ပရိုဆက်ဆာ အလုပ်များနေသည်: core တစ်ခုစီအတွက် {have} ဖြစ်ပြီး ကန့်သတ်ချက်မှာ {limit} ဖြစ်သည်။',
+  'swarm.lookedAt': '{time} တွင် တိုင်းတာထားသည်။',
+  'swarm.roomSoon': 'ယခု နေရာလွတ်ရှိပါပြီ။ ၎င်းတို့ တစ်ခုပြီးတစ်ခု စတင်မည်။',
+  'swarm.startAnyway': 'မည်သို့ပင်ဖြစ်စေ စတင်ရန်',
+  'swarm.limits': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရှိသည်ဟု သတ်မှတ်ချိန်',
+  'swarm.limitsHint':
+    'အခြား session တစ်ခုက စတင်သော session သည် ဤအချက်အားလုံး ပြည့်စုံသည်အထိ စောင့်သည်။ 0 ထားလျှင် ထိုစစ်ဆေးမှုကို ပိတ်သည်။',
+  'swarm.limitRunning': 'တစ်ချိန်တည်း အလုပ်လုပ်နေသော session အများဆုံး အရေအတွက်',
+  'swarm.limitMemory': 'လွတ်နေသော မှတ်ဉာဏ် အနည်းဆုံး (GB)',
+  'swarm.limitDisk': 'လွတ်နေသော ဒစ်ခ်နေရာ အနည်းဆုံး (GB)',
+  'swarm.limitLoad': 'core တစ်ခုစီအတွက် ပရိုဆက်ဆာ ဝန်အား၊ ဤပမာဏအောက်',
   'swarm.reportsWait': 'ဤ swarm ၏ အစီရင်ခံမှုများသည် သင့်ကို စောင့်နေသည်',
   'swarm.reportsWaitWhy':
     'ဤ swarm တွင် သင် နောက်ဆုံး ရေးခဲ့ပြီးနောက် အစီရင်ခံမှုများကြောင့် အလုပ်လုပ်ခြင်း {runs} ကြိမ် စတင်ခဲ့သည်။ ယခု စောင့်နေသည်: {count} ခု။ သင် ခလုတ်ကို နှိပ်သည့်အခါ သို့မဟုတ် မက်ဆေ့ချ် ရေးသည့်အခါ ၎င်းတို့ ဆက်သွားမည်။',
@@ -201,12 +278,12 @@ export default {
   'swarm.reports': 'ဦးဆောင် session သို့ အစီရင်ခံမှုများ…',
   'swarm.reportsTitle': '“{name}” သို့ အစီရင်ခံမှုများ',
   'swarm.reportsOn':
-    'ဖွင့်ထားသည်: ဤ swarm ရှိ session တစ်ခု ပြီးဆုံးသည့်အခါ ၎င်း၏ နောက်ဆုံးအဖြေကို ၎င်းအား စတင်ခဲ့သော session သို့ ပို့ပေးသည်။ အစီရင်ခံမှုတစ်ခုစီသည် ထို session ကို တစ်ကြိမ် အလုပ်လုပ်စေပြီး token များ ကုန်ကျသည်။',
+    'ဖွင့်ထားလျှင်: ဤ swarm ၏ session တစ်ခု ပြီးဆုံးသည့်အခါ ၎င်း၏ နောက်ဆုံးအဖြေကို ၎င်းအား စတင်ခဲ့သော session သို့ ပို့ပေးသည်။ အစီရင်ခံမှုတစ်ခုစီသည် ထို session ကို တစ်ကြိမ် အလုပ်လုပ်စေပြီး token များ ကုန်ကျသည်။ ပိတ်ထားလျှင်လည်း စောင့်နေပြီးသား အစီရင်ခံမှုသည် ရောက်လာဦးမည်။',
   'swarm.reportsOff':
     'ပိတ်ထားသည်: ဤ swarm ရှိ session တစ်ခု ပြီးဆုံးသည့်အခါ မည်သူ့ကိုမျှ အသိမပေးပါ။ အစီရင်ခံမှုများကို ဖွင့်ထားပါက ၎င်း၏ နောက်ဆုံးအဖြေကို ၎င်းအား စတင်ခဲ့သော session သို့ ပို့ပေးသည်။ အစီရင်ခံမှုတစ်ခုစီသည် ထို session ကို တစ်ကြိမ် အလုပ်လုပ်စေပြီး token များ ကုန်ကျသည်။',
   'swarm.reportsTurnOff': 'ပိတ်ရန်',
   'swarm.reportsTurnOn': 'ဖွင့်ရန်',
-  'swarm.lead': 'အခြား session များကို စတင်ခဲ့သည်',
+  'swarm.lead': 'swarm တစ်ခုကို ဦးဆောင်သည်',
   'swarm.idleOne': '1 ခု အားနေသည်',
   'swarm.idle': '{count} ခု အားနေသည်',
   'session.searchOutline': 'ကောက်ကြောင်းတွင် ရှာဖွေ…',
@@ -409,6 +486,31 @@ export default {
   'sidebar.annotations': 'မှတ်ချက်များ',
   'sidebar.artifacts': 'အာတိဖက်များ',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'ရှာရန်',
+  'codeEditor.replace': 'အစားထိုးရန်',
+  'codeEditor.next': 'နောက်တစ်ခု',
+  'codeEditor.previous': 'ယခင်တစ်ခု',
+  'codeEditor.all': 'အားလုံး',
+  'codeEditor.matchCase': 'စာလုံးအကြီးအသေး ကိုက်ညီရန်',
+  'codeEditor.regexp': 'ပုံမှန်ဖော်ပြချက်',
+  'codeEditor.byWord': 'စကားလုံးအလိုက်',
+  'codeEditor.replaceOne': 'အစားထိုးရန်',
+  'codeEditor.replaceAll': 'အားလုံး အစားထိုးရန်',
+  'codeEditor.close': 'ပိတ်ရန်',
+  'codeEditor.goToLine': 'စာကြောင်းသို့ သွားရန်',
+  'codeEditor.go': 'သွားရန်',
+  'codeEditor.currentMatch': 'လက်ရှိ ကိုက်ညီမှု',
+  'codeEditor.onLine': 'စာကြောင်းပေါ်တွင်',
+  'codeEditor.replacedMatches': 'ကိုက်ညီမှု {count} ခုကို အစားထိုးပြီးပါပြီ',
+  'codeEditor.replacedMatchOnLine': 'စာကြောင်း {line} ရှိ ကိုက်ညီမှုကို အစားထိုးပြီးပါပြီ',
+  'codeEditor.unchangedLines': 'မပြောင်းလဲသော စာကြောင်း {count} ကြောင်း',
+  'codeEditor.moreLines': 'နောက်ထပ် စာကြောင်း {count} ကြောင်း',
+  'codeEditor.controlCharacter': 'ထိန်းချုပ်စာလုံး',
+  'codeEditor.selectionDeleted': 'ရွေးထားသည်ကို ဖျက်ပြီးပါပြီ',
+  'codeEditor.foldedCode': 'ခေါက်ထားသော ကုဒ်',
+  'codeEditor.unfold': 'ဖြန့်ရန်',
+  'codeEditor.to': 'မှ',
   'projectFiles.title': 'ဖိုင်များ',
   'projectFiles.all': 'ဖိုင်အားလုံး',
   'projectFiles.changes': 'ပြောင်းလဲမှုများ',
@@ -436,6 +538,9 @@ export default {
     'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
   'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
   'projectFiles.conflict': 'ကွဲလွဲမှု',
+  'projectFiles.staged': 'Stage လုပ်ထားသည်',
+  'projectFiles.unstaged': 'Stage မလုပ်ရသေးပါ',
+  'projectFiles.editedHere': 'ဤဆက်ရှင်တွင် တည်းဖြတ်ထားသည်',
   'projectFiles.edit': 'တည်းဖြတ်ရန်',
   'projectFiles.resumeEdit': 'ဆက်လက် တည်းဖြတ်ရန်',
   'projectFiles.editorInput': 'ဖိုင်အကြောင်းအရာ',
@@ -461,6 +566,24 @@ export default {
   'projectFiles.discardDraft': 'မူကြမ်းကို စွန့်ပစ်ရန်',
   'projectFiles.confirmDiscard': 'ဤဖိုင်အတွက် မသိမ်းရသေးသော တည်းဖြတ်မှုများကို စွန့်ပစ်မလား?',
   'projectFiles.manage': 'စီမံရန်',
+  'projectFiles.showAs': 'ဖိုင်ကို ပြသမည့်ပုံစံ',
+  'projectFiles.tabEdit': 'တည်းဖြတ်ရန်',
+  'projectFiles.tabCode': 'ကုဒ်',
+  'projectFiles.tabPreview': 'အစမ်းကြည့်ရန်',
+  'projectFiles.tabChanges': 'ပြောင်းလဲမှုများ',
+  'projectFiles.indentMode': 'အင်ဒင့်ပြုလုပ်ရန်',
+  'projectFiles.indentSpaces': 'Space: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'စာကြောင်း ခေါက်ခြင်း',
+  'projectFiles.noWrap': 'မခေါက်ပါ',
+  'projectFiles.softWrap': 'အလိုအလျောက် ခေါက်ရန်',
+  'projectFiles.diffError': 'ပြောင်းလဲမှုများကို ပြ၍မရပါ။',
+  'projectFiles.editorLoadError':
+    'တည်းဖြတ်ကိရိယာကို ဖွင့်၍မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး တည်းဖြတ်ရန် ကို ထပ်နှိပ်ပါ၊ သို့မဟုတ် pi-web ကို အပ်ဒိတ်လုပ်ထားပါက စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+  'projectFiles.keyHint':
+    '{save} ဖြင့် သိမ်းသည်။ {tab} ဖြင့် အင်ဒင့်ပြုလုပ်သည်။ {tab} ဖြင့် ရှေ့ဆက်သွားရန် {esc} ကို အရင်နှိပ်ပါ၊ သို့မဟုတ် ပြောင်းရန် {focus} ကို နှိပ်ပါ။',
+  'projectFiles.escapeArmed':
+    'စာသားမှ ထွက်ရန် {tab} ကို နှိပ်ပါ၊ သို့မဟုတ် ပိတ်ရန် {esc} ကို ထပ်နှိပ်ပါ။',
   'projectFiles.newFile': 'ဖိုင်အသစ်',
   'projectFiles.newFolder': 'ဖိုင်တွဲအသစ်',
   'projectFiles.renameEntry': 'အမည်ပြောင်းရန်',
@@ -1410,6 +1533,15 @@ export default {
   'workspace.updateAsked': '{name} ကို အပ်ဒိတ်လုပ်ရန် တောင်းဆိုခဲ့သည်',
   'workspace.autoUpdateOn': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ဖွင့်ရန် တောင်းဆိုခဲ့သည်',
   'workspace.autoUpdateOff': '{name} ၏ အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်ရန် တောင်းဆိုခဲ့သည်',
+  'workspace.controlAllowed': '{name}: ယခုအခါ အလုပ်တောင်းဆိုခွင့် ရှိသည်',
+  'workspace.controlEnded': '{name}: အလုပ်တောင်းဆိုခွင့် မရှိတော့ပါ',
+  'workspace.controlWithoutAsking': '{name}: ယခုအခါ သင့်ကို မမေးဘဲ အလုပ်လုပ်ခွင့် ရှိသည်',
+  'workspace.controlAsks': '{name}: အလုပ်တစ်ခုစီမတိုင်မီ သင့်ကို ထပ်မံမေးမြန်းမည်',
+  'workspace.controlAsked': '{name}: အလုပ်တောင်းဆိုခဲ့သည်',
+  'workspace.controlStopped': '{name}: စတင်ထားသော အလုပ်ကို ရပ်တန့်ခဲ့သည်',
+  'workspace.controlRead':
+    '{name}: စက်ရှင်များ၊ ဖိုလ်ဒါများ သို့မဟုတ် မော်ဒယ်များကို ကြည့်ရှုခဲ့သည်',
+  'workspace.controlRefused': '{name} သည် လုပ်ခွင့်မရှိသော အရာတစ်ခုကို တောင်းဆိုခဲ့သည်',
   'workspace.lineReplaced':
     '{name} သည် ယခင်ချိတ်ဆက်မှု ပွင့်နေဆဲတွင် ထပ်မံချိတ်ဆက်ခဲ့သည်။ ကွန်ရက်ပြတ်တောက်ပြီးနောက် ဤသို့ဖြစ်ခြင်းမှာ ပုံမှန်ဖြစ်သည်။ ထပ်ခါထပ်ခါ ဖြစ်နေပါက ၎င်း၏ကီးကို အခြားကွန်ပျူတာတစ်လုံးတွင် အသုံးပြုနေခြင်း ဖြစ်နိုင်သည်- {name} ကို ဖယ်ရှားပြီး ပြန်လည်ထည့်သွင်းပါ။',
 
@@ -1554,6 +1686,13 @@ export default {
   'service.runThis': 'ဤ command ကို စက်တွင် run ပါ',
   'service.runThisHint':
     'ထိုစက်ရှိ terminal တွင် သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'ထိုစက်ရှိ PowerShell တွင် administrator အဖြစ်မဟုတ်ဘဲ သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'စက်၏ စနစ်',
+  'service.windowsTried':
+    'အသစ်- ယခုအချိန်အထိ Windows Server 2025 တွင်သာ စမ်းသပ်ထားပြီး Windows 10 သို့မဟုတ် 11 တွင်လည်းကောင်း၊ ARM processor များတွင်လည်းကောင်း၊ administrator အခွင့်အရေးမရှိဘဲလည်းကောင်း မစမ်းသပ်ရသေးပါ။',
   'service.copy': 'ကူးယူရန်',
   'service.copied': 'ကူးယူပြီးပါပြီ',
   'service.waiting': 'စက် ချိတ်ဆက်လာသည်ကို စောင့်နေသည်…',
@@ -1602,6 +1741,63 @@ export default {
   'service.displayAllowedHint': 'Theme၊ ဘာသာစကား၊ ဖောင့်များနှင့် chat တွင် ပြသည့်အရာများ။',
   'service.displayAdd':
     'ထိုစက်ရှိ pi အား ဤဝဘ်ဆိုက်၏ အသွင်အပြင်ဖြစ်သော theme၊ ဘာသာစကား၊ ဖောင့်များနှင့် chat တွင် ပြသည့်အရာများကို ပြောင်းလဲခွင့်ပြုသည်။ သင်ထည့်သော ကွန်ပျူတာတိုင်းအတွက် ဤအရာကို ဖွင့်ထားပြီး ယခင်က ဖယ်ရှားခဲ့ဖူးသော ကွန်ပျူတာအတွက်လည်း ဖွင့်ထားသည်။ နောက်ပိုင်းတွင် ဆက်တင်များ ထဲ၌ ပိတ်နိုင်သည်။',
+  'control.startTitle': '{computer} က {machine} ပေါ်တွင် အလုပ်စတင်ရန် တောင်းဆိုနေသည်',
+  'control.startTitleHere': '{computer} က ဤကွန်ပျူတာပေါ်တွင် အလုပ်စတင်ရန် တောင်းဆိုနေသည်',
+  'control.messageTitle': '{computer} က {machine} ပေါ်တွင် ၎င်း၏အလုပ်ကို ဆက်လုပ်ရန် တောင်းဆိုနေသည်',
+  'control.messageTitleHere':
+    '{computer} က ဤကွန်ပျူတာပေါ်တွင် ၎င်း၏အလုပ်ကို ဆက်လုပ်ရန် တောင်းဆိုနေသည်',
+  'control.fromSession': 'တောင်းဆိုသော セッション',
+  'control.session': 'စက်ရှင်',
+  'control.folder': 'ဖိုလ်ဒါ',
+  'control.newFolder': 'ဤဖိုလ်ဒါ မရှိသေးပါ။ ဖန်တီးပေးမည်။',
+  'control.model': 'မော်ဒယ်',
+  'control.thinking': 'တွေးခေါ်မှုအဆင့်',
+  'control.text': 'pi ကို ပြောမည့်စာသား',
+  'control.lines': '{count} လိုင်း',
+  'control.rights':
+    'ထို့နောက် pi သည် သင့်အသုံးပြုသူ၏ အခွင့်အရေးများဖြင့် အလုပ်လုပ်ပြီး အမိန့်များကို လည်ပတ်စေနိုင်သည်။ သင်၏ ဟုတ်ကဲ့ ဆိုသည်မှာ ဤစက်ရှင်သို့ နောက်ထပ်ပို့မည့် မက်ဆေ့ချ်များကိုပါ ၂၄ နာရီအထိ ခွင့်ပြုသည်။',
+  'control.readAll': 'ဟုတ်ကဲ့ ဟု ပြောရန် စာသား၏ အဆုံးအထိ လှိမ့်ဖတ်ပါ။',
+  'control.yes': 'ဟုတ်ကဲ့၊ စတင်ပါ',
+  'control.yesMessage': 'ဟုတ်ကဲ့၊ ပို့ပါ',
+  'control.no': 'မလုပ်ပါ',
+  'control.later': 'နောက်မှ',
+  'control.more': '၎င်းနောက်တွင် နောက်ထပ် {count} ခု စောင့်နေသည်',
+  'control.started': 'pi က လုပ်ဆောင်နေသည်',
+  'control.failed': 'မစတင်နိုင်ပါ- {error}',
+  'control.switches': '{machine} ထံ အလုပ်တောင်းဆိုခွင့်ရှိသော ကွန်ပျူတာများ',
+  'control.switchesHint':
+    'သင်ခွင့်ပြုထားသော ကွန်ပျူတာပေါ်ရှိ pi သည် {machine} ပေါ်ရှိ စက်ရှင်များ၊ ဖိုလ်ဒါများနှင့် မော်ဒယ်များ၏ အမည်များကို မြင်နိုင်ပြီး ထိုနေရာတွင် အလုပ်စတင်ရန် တောင်းဆိုနိုင်သည်။',
+  'control.tooOld':
+    '{machine} ပေါ်ရှိ pi-web သည် ဤလုပ်ဆောင်ချက်အတွက် ဗားရှင်းဟောင်းလွန်းသည်။ အရင်ဆုံး အပ်ဒိတ်လုပ်ပါ။',
+  'control.offThere':
+    'မည်သည့်အရာမျှ မအလုပ်လုပ်သေးပါ- ၎င်းကို {machine} ပေါ်တွင် ပိတ်ထားသည်။ ဖွင့်ရန် ထိုနေရာတွင် ဤအမိန့်ကို လည်ပတ်ပါ-',
+  'control.lookAgain': 'ထပ်ကြည့်ပါ',
+  'control.needsTwoStep':
+    'ကွန်ပျူတာတစ်လုံးကို ခွင့်ပြုရန် နှစ်ဆင့်အတည်ပြု လက်မှတ်ထိုးဝင်မှုကို အရင်ဖွင့်ပါ။',
+  'control.notLoaded': 'မည်သည့်ကွန်ပျူတာများ အလုပ်တောင်းဆိုခွင့်ရှိသည်ကို မဖတ်ယူနိုင်ပါ။',
+  'control.allowLabel': '{computer} သည် {machine} ထံ အလုပ်တောင်းဆိုခွင့်ရှိသည်',
+  'control.allowTitle': '{computer} ကို {machine} ထံ အလုပ်တောင်းဆိုခွင့် ပေးမလား။',
+  'control.allowMessage':
+    'အလုပ်တစ်ခုစီမတိုင်မီ သင့်ကို မေးမည်။ သင် ဟုတ်ကဲ့ ဟုပြောပြီးနောက် pi သည် {machine} ပေါ်တွင် သင့်အသုံးပြုသူ၏ အခွင့်အရေးများဖြင့် အလုပ်လုပ်ပြီး အမိန့်များကို လည်ပတ်စေနိုင်သည်။ ၎င်းသည် sandbox မဟုတ်ပါ။',
+  'control.chainOn':
+    '{machine} သည် {others} ထံ အလုပ်တောင်းဆိုခွင့်ရှိသဖြင့် {computer} သည်လည်း ၎င်းတို့ထံ ရောက်ရှိနိုင်သည်။',
+  'control.chainBefore':
+    '{others} သည် {computer} ထံ အလုပ်တောင်းဆိုခွင့်ရှိသဖြင့် ၎င်းတို့သည်လည်း {machine} ထံ ရောက်ရှိနိုင်သည်။',
+  'control.codeHint':
+    'သင့် authenticator အက်ပ်မှ ကုဒ်အသစ်ကို ရိုက်ထည့်ပါ။ ပြန်လည်ရယူရေးကုဒ်လည်း အသုံးပြုနိုင်ပြီး ထိုအခါ ၎င်းကို သုံးပြီးသားဖြစ်သွားမည်။',
+  'control.allow': 'ခွင့်ပြုပါ',
+  'control.askEachTime': 'အလုပ်တစ်ခုစီမတိုင်မီ ကျွန်ုပ်ကို မေးပါ',
+  'control.askEachTimeLabel': '{computer} မှ အလုပ်တစ်ခုစီမတိုင်မီ ကျွန်ုပ်ကို မေးပါ',
+  'control.worksWithoutAsking':
+    '{computer} သည် သင့်ကို မမေးဘဲ {machine} ပေါ်တွင် အလုပ်လုပ်နိုင်သည်။',
+  'control.withoutTitle': '{computer} ကို သင့်ကိုမမေးဘဲ {machine} ပေါ်တွင် အလုပ်လုပ်ခွင့် ပေးမလား။',
+  'control.withoutMessage':
+    'ထိုကွန်ပျူတာပေါ်ရှိ pi ကို ထိန်းချုပ်သူမည်သူမဆို {machine} ပေါ်တွင် အချိန်မရွေး အမိန့်များကို လည်ပတ်စေနိုင်မည်။ နောက်ပိုင်းတွင် မှတ်တမ်းတွင်သာ ပြသမည်။',
+  'control.withoutConfirm': 'ကျွန်ုပ်ကို မမေးပါနှင့်',
+  'control.stopTitle': '{computer} စတင်ခဲ့သော အလုပ်ကိုလည်း ရပ်မလား။ လည်ပတ်နေသည်- {count}',
+  'control.stopOnlyHere':
+    '၎င်းသည် {machine} ပေါ်ရှိ အလုပ်ကိုသာ ရပ်တန့်စေသည်။ ထိုနေရာမှ အခြားကွန်ပျူတာများပေါ်တွင် စတင်ထားသော အလုပ်များမူ ဆက်လက်လုပ်ဆောင်နေမည်။',
+  'control.stop': 'ရပ်ပါ',
   'service.changesTitle': 'pi က ဤဝဘ်ဆိုက်၏ အသွင်အပြင်ကို ပြောင်းလဲခဲ့သည်',
   'service.changeSetting':
     '{machines} ပေါ်ရှိ pi က “{setting}” ကို {before} မှ {value} သို့ ပြောင်းခဲ့သည်။',
@@ -1687,6 +1883,7 @@ export default {
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',
   'service.confirmRemoveMessage':
     '၎င်းကို ချက်ချင်း ချိတ်ဆက်မှု ဖြတ်တောက်မည်ဖြစ်ပြီး ဤဝဘ်ဆိုက်မှ ဖွင့်ထားသော terminal များ ပြီးဆုံးသွားပါမည်။ pi-web၊ သင့် session များ၊ အချိန်ဇယားများနှင့် လုပ်ဆောင်နေဆဲ အလုပ်များသည် {name} ပေါ်တွင် ကျန်ရှိပြီး ထိုစက်တွင် ဆက်လက် လုပ်ဆောင်နေပါမည်။ ဤနေရာတွင် ပြန်လည် အသုံးပြုလိုပါက ၎င်းကို ထပ်ထည့်ပါ။',
+  'service.uninstallHintWindows': 'Windows တွင် PowerShell ၌-',
   'service.uninstallHint':
     'setup command က ထည့်သွင်းခဲ့သည့်အရာများကိုပါ ဖယ်ရှားလိုပါက ဤ command ကို {name} တွင် run ပါ။ pi-web ကို ထို setup command က ထည့်သွင်းခဲ့ခြင်းဖြစ်ပါက ထိုစက်ရှိ pi-web ကို ရပ်တန့်ပါမည်။',
   'machines.intro':

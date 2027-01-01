@@ -116,6 +116,7 @@ func TestPackageAddThatIsRefusedChangesNothing(t *testing.T) {
 		"an own build":       {version: "v1.2.3-4-gabcdef-dirty", status: packageAddNotPossible, want: "not a published version"},
 		"development":        {version: "dev", status: packageAddNotPossible, want: "not a published version"},
 		"pinned to another":  {source: "npm:@ygncode/pi-web@1.2.2", status: packageAddNotPossible, want: "1.2.2; to follow new versions"},
+		"from git":           {source: "git:github.com/ygncode/pi-web", status: packageAddNotPossible, want: "pi has pi-web from git:github.com/ygncode/pi-web"},
 		"no npm":             {change: func(t *testing.T, _ updateBox) { t.Setenv("PATH", t.TempDir()) }, status: packageAddNotPossible, want: "npm was not found"},
 		"no proof":           {change: func(t *testing.T, _ updateBox) { allowProvenance(t, errors.New("no proof")) }, status: packageAddFailed, want: "no proof"},
 		"npm has another":    {change: func(t *testing.T, _ updateBox) { t.Setenv("VERSION", "1.2.4") }, status: packageAddFailed, want: "1.2.4 instead of 1.2.3"},

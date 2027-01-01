@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"pi-web/internal/swarms"
 )
 
 // What the user is told about a swarm. Its sessions are silent otherwise.
@@ -46,6 +48,11 @@ type swarmTold struct {
 	reports map[string]queuedReport
 	// afterReport are the sessions that got a report since the swarm was last at rest.
 	afterReport map[string]bool
+	// rulesOnTheWay are the sessions whose first message got the rules and is not in the
+	// session yet.
+	rulesOnTheWay map[string]bool
+	// byPause are the sessions whose current run a pause ends. true: an abort is on its way.
+	byPause map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
 	// or failed.
 	restToldAt map[string]string
@@ -122,6 +129,11 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 		fmt.Fprintf(os.Stderr, "swarm of %s: %v\n", sessionID, err)
 		return swarmNews{}, false // telling too much is better than too little
 	}
+	return s.newsIn(swarm, sessionID)
+}
+
+// newsIn: sessionID can be an awayKey.
+func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, ok bool) {
 	var members []swarmMember
 	isWorking := false
 	waiting := s.sessionsWithQueue()
@@ -140,8 +152,34 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 		}
 		members = append(members, member)
 	}
-	if len(members) < 2 {
+	isAway := strings.Contains(sessionID, "/")
+	elsewhere, err := s.swarms.Away(swarm.ID)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "sessions on other machines: %v\n", err)
+	}
+	isAsked := slices.ContainsFunc(members, func(member swarmMember) bool { return member.id == sessionID && member.question })
+	isUnknown := false // whether all of them are done
+	// Asking the machines takes seconds, so only when their answer matters.
+	needsAway := len(elsewhere) > 0 && len(members) > 0 && (isAway || !isWorking && !isAsked)
+	if needsAway {
+		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true) {
+			if away.ID == "" || away.State == "archived" {
+				continue
+			}
+			isWorking = isWorking || away.isResponding
+			isUnknown = isUnknown || away.State == "offline"
+			members = append(members, swarmMember{
+				id: awayKey(away.Machine, away.ID), name: away.Name, lastActivity: away.LastActivity,
+				question: away.Question != nil, isAborted: away.Ended == "stopped",
+				hasFailed: away.Ended == "failed" || away.Ended == "cut_off",
+			})
+		}
+	}
+	if len(members) < 2 && (needsAway || len(elsewhere) == 0) || len(members) == 0 {
 		return swarmNews{}, false
+	}
+	if len(elsewhere) > 0 && !needsAway {
+		isWorking = true // nobody looked whether it is at rest
 	}
 	if waitingReports, err := s.swarms.Withheld(swarm.ID); err == nil && waitingReports > 0 {
 		isWorking = true // not at rest: it goes on when the user says so, and he was told
@@ -154,6 +192,12 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	}
 	s.swarmTold.mu.Unlock()
 	news = tellSwarm(members, sessionID, isWorking, isUserRun, hadReport)
+	if news.Kind == swarmDone && isUnknown {
+		news.Kind = "" // "Response ready" of the lead is true in any case
+	}
+	if news.Kind != swarmNeedsYou && s.isPaused(swarm.Nodes[0].SessionID) {
+		return swarmNews{}, true // the page says when it is paused
+	}
 	if news.Kind == swarmDone || news.Kind == swarmFailed {
 		// When two end together, each finds the other one at rest.
 		last := slices.MaxFunc(members, func(a, b swarmMember) int { return strings.Compare(a.lastActivity, b.lastActivity) }).lastActivity
@@ -225,6 +269,10 @@ func (s *Server) tellReportsWait(sessionID string) {
 	if isFirst, err := s.swarms.NoteReportsWait(swarm.ID); err == nil && !isFirst {
 		return // better told twice than never
 	}
+	s.tellNeedsYou(swarm, sessionID)
+}
+
+func (s *Server) tellNeedsYou(swarm swarms.Swarm, sessionID string) {
 	lead := swarm.Nodes[0].SessionID
 	name := ""
 	if resolved, err := s.resolveSummary(lead); err == nil {

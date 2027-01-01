@@ -34,7 +34,9 @@ type piRPCWorker struct {
 	stdin       io.WriteCloser
 	status      workers.WorkerStatus
 	runActive   bool // between agent_start and agent_settled
-	steering    []string
+	// See StopWhenSafe.
+	toolsRunning, pauseWanted, pauseAborted bool
+	steering                                []string
 	// steersSent are the messages sent during the current run that pi has not said it
 	// queued, queued those it has. See asSentLocked.
 	steersSent []chat.Request
@@ -878,6 +880,10 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 		return
 	}
 	w.reportWrittenCopies()
+	switch meta.Type {
+	case "tool_execution_start", "turn_end", "agent_settled":
+		w.noteStepForPause(meta.Type, line)
+	}
 	switch meta.Type {
 	case "response":
 		var res response

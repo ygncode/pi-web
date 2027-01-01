@@ -173,6 +173,55 @@ describe('SessionSidebarProjects', () => {
     vi.unstubAllGlobals();
   });
 
+  it('starts a swarm from the menu of a project, and marks a lead without others', async () => {
+    const { index } = await loadedIndex({ sessions: [{ ...row('lead', 'Lead'), lead: true }] });
+    const createSession = vi.fn().mockResolvedValue({ id: 'fresh.jsonl' });
+    const pushState = vi.spyOn(window.history, 'pushState');
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+    expect(screen.getByRole('img', { name: 'Leads a swarm' })).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'More actions' })[0]);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'New swarm' }));
+    expect(createSession).toHaveBeenCalledWith('/repo/a', '', { newSwarm: true });
+    await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=fresh.jsonl'));
+    // This answer is one of an older pi-web.
+    expect(await screen.findByText(/too old for swarms/)).toBeInTheDocument();
+    pushState.mockRestore();
+  });
+
+  it('pauses, resumes and stops a swarm in the menu of its lead', async () => {
+    const lead = { ...row('lead', 'Lead'), lead: true };
+    const { index, send } = await loadedIndex({ sessions: [lead] });
+    const requests = [];
+    let isOld = false;
+    vi.stubGlobal('fetch', async (_url, { body }) => {
+      requests.push(JSON.parse(body));
+      return Response.json(isOld ? {} : { paused: !requests.at(-1).resume });
+    });
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    const choose = async (name) => {
+      const link = screen.getByRole('link', { name: /Lead/ });
+      await userEvent.click(within(link.parentElement).getByRole('button'));
+      await userEvent.click(screen.getByRole('menuitem', { name }));
+    };
+    await choose('Pause swarm');
+    await waitFor(() => expect(requests).toEqual([{ pause: true }]));
+    send({ type: 'upsert', session: { ...lead, paused: true } });
+    expect(await screen.findByRole('img', { name: 'Paused' })).toBeInTheDocument();
+    await choose('Resume swarm');
+    await waitFor(() => expect(requests.at(-1)).toEqual({ resume: true }));
+    await choose('Stop all sessions…');
+    await waitFor(() => expect(confirmRequest.current?.danger).toBe(true));
+    expect(requests).toHaveLength(2); // asked first
+    settleConfirm(true);
+    await waitFor(() => expect(requests.at(-1)).toEqual({ stop: true }));
+    expect(screen.queryByText(/Nothing was paused/)).not.toBeInTheDocument();
+    isOld = true;
+    send({ type: 'upsert', session: lead });
+    await choose('Pause swarm');
+    expect(await screen.findByText(/too old for this\. Nothing was paused/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it('expands the project of a newly opened session and keeps the others open', async () => {
     const { index } = await twoProjects();
     const props = { cwd: '/repo/a', currentSessionId: 'a1', index };
@@ -212,7 +261,12 @@ describe('SessionSidebarProjects', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     const items = screen.getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'Archive', 'Delete…']);
+    expect(items.map((item) => item.textContent.trim())).toEqual([
+      'New',
+      'New swarm',
+      'Archive',
+      'Delete…',
+    ]);
     await userEvent.click(items[0]);
 
     expect(createSession).toHaveBeenCalledWith('/repo/other', '');

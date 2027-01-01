@@ -52,6 +52,7 @@ func overTheLine(t *testing.T, s *Server, ready string) func(lineRequest) int {
 		t.Fatal(err)
 	}
 	s.runEnds = newRunEnds(time.Now) // for "push"
+	s.controlIn = newControlNewsIn()
 	mux := http.NewServeMux()
 	s.Register(mux)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

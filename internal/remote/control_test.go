@@ -2,6 +2,7 @@ package remote
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -71,7 +72,7 @@ func switchControlOn(t *testing.T, path string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(controlOnPath(path), []byte(config.Enrollment()+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(controlOnPath(path), []byte(config.Enrollment()+"\n"+rand.Text()+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -116,7 +117,7 @@ func TestAnotherComputerNeedsTheSwitchAndThePair(t *testing.T) {
 			}
 			config, _ := LoadConfig(path)
 			got := <-asked
-			if got.path != "/sessions?a=1" || got.caller != win || got.enrollment != config.Enrollment() || got.marked {
+			if got.path != "/sessions?a=1" || got.caller.ID != win.ID || got.caller.Name != win.Name || got.caller.Grant == "" || got.enrollment != config.Enrollment() || got.marked {
 				t.Fatalf("%+v", got)
 			}
 		})
@@ -124,7 +125,7 @@ func TestAnotherComputerNeedsTheSwitchAndThePair(t *testing.T) {
 }
 
 func TestEndingControlCutsWhatIsOpen(t *testing.T) {
-	both := frame{Callers: callers(ControlCaller{winID, "win"}, ControlCaller{macID, "mac"})}
+	both := frame{Callers: callers(ControlCaller{ID: winID, Name: "win"}, ControlCaller{ID: macID, Name: "mac"})}
 	open := func(end *lineEnd, asked chan controlAnswer) {
 		end.send(frame{T: "control", ID: 1, From: winID, Method: "GET", Path: "/wait"},
 			frame{T: "control", ID: 2, From: macID, Method: "GET", Path: "/wait"})
@@ -134,7 +135,7 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 	t.Run("one computer, on the website", func(t *testing.T) {
 		end, _, asked := controlled(t, true, both)
 		open(end, asked)
-		end.send(frame{T: "callers", Callers: callers(ControlCaller{macID, "mac"})})
+		end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: macID, Name: "mac"})})
 		end.refused(t, 1, codeControlRefused)
 		end.send(frame{T: "control", ID: 3, From: winID, Method: "GET", Path: "/sessions"})
 		end.refused(t, 3, codeControlRefused)
@@ -164,7 +165,7 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 }
 
 func TestAtMostAFewRequestsOfOtherComputersAtOnce(t *testing.T) {
-	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{winID, "win"}, ControlCaller{macID, "mac"})})
+	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{ID: winID, Name: "win"}, ControlCaller{ID: macID, Name: "mac"})})
 	for id := range maxControlRequests {
 		end.send(frame{T: "control", ID: uint32(id + 1), From: winID, Method: "GET", Path: "/wait"})
 		<-asked
@@ -277,5 +278,155 @@ func TestARequestOfAnotherComputerIsAFrameOfItsOwn(t *testing.T) {
 	if frames, _ := end.readAll(200 * time.Millisecond); len(frames) != 0 {
 		data, _ := json.Marshal(frames)
 		t.Fatalf("answered: %s", data)
+	}
+}
+
+func TestTheMachineHearsWhoMayAsk(t *testing.T) {
+	machine := newFakeMachine(http.NotFoundHandler())
+	setTiming(t, &configCheck, 20*time.Millisecond)
+	w := newWebsite(t)
+	path := startClientWith(t, w, machine, true)
+	end, _ := w.acceptHello()
+	end.send(frame{T: "ready", V: ProtocolVersion, Callers: callers(ControlCaller{ID: winID, Name: "win"})})
+	told := func(want string) {
+		t.Helper()
+		waitFor(t, want, func() bool {
+			machine.mu.Lock()
+			defer machine.mu.Unlock()
+			if len(machine.callers) == 0 {
+				return false
+			}
+			last := machine.callers[len(machine.callers)-1]
+			switch want {
+			case "one":
+				return len(last) == 1 && !last[0].WithoutAsking
+			case "without asking":
+				return len(last) == 1 && last[0].WithoutAsking
+			case "nobody":
+				return last != nil && len(last) == 0
+			}
+			return last == nil
+		})
+	}
+	told("one")
+	end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: winID, Name: "win", WithoutAsking: true})})
+	told("without asking")
+	if err := forbidControl(path); err != nil {
+		t.Fatal(err)
+	}
+	told("nobody")
+	switchControlOn(t, path)
+	told("without asking")
+	end.conn.CloseNow()
+	told("no line")
+}
+
+// What the user agreed to before must not count after he switched it off and on, also when
+// nobody was there to see that it was off.
+func TestEachSwitchOnAndEachPermissionIsANewGrant(t *testing.T) {
+	end, path, asked := controlled(t, true, frame{Callers: callers(ControlCaller{ID: winID, Name: "win", Grant: "g1"})})
+	id := uint32(0)
+	grant := func() string {
+		t.Helper()
+		id++
+		end.send(frame{T: "control", ID: id, From: winID, Method: "GET", Path: "/sessions"})
+		select {
+		case got := <-asked:
+			return got.caller.Grant
+		case <-time.After(5 * time.Second):
+			t.Fatal("not asked")
+			return ""
+		}
+	}
+	first := grant()
+	if first != grant() || !strings.HasPrefix(first, "g1/") {
+		t.Fatalf("%q", first)
+	}
+	switchControlOn(t, path) // off and on, unseen
+	second := grant()
+	end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: winID, Name: "win", Grant: "g2"})})
+	third := grant()
+	if second == first || third == second || !strings.HasPrefix(third, "g2/") {
+		t.Fatalf("%q %q %q", first, second, third)
+	}
+}
+
+func TestNewsGoesOnlyToThoseWhoMayAsk(t *testing.T) {
+	machine := newFakeMachine(http.NotFoundHandler())
+	w := newWebsite(t)
+	startClientWith(t, w, machine, true)
+	end, _ := w.acceptHello()
+	end.send(frame{T: "ready", V: ProtocolVersion, Callers: callers(ControlCaller{ID: winID, Name: "win"})})
+	machine.news <- ControlNews{Computer: macID, SessionID: "s", State: "finished"}
+	machine.news <- ControlNews{Computer: winID, Number: "1", SessionID: "s", State: "started"}
+	if f := end.read(); f.T != "control-news" || f.To != winID || f.Number != "1" || f.Session != "s" || f.State != "started" {
+		t.Fatalf("%+v", f)
+	}
+	// Another computer must not be able to close this one's line.
+	end.send(frame{T: "control-news", From: "mini", Session: strings.Repeat("a", 201), State: "finished"})
+	end.send(frame{T: "control-news", From: "mini\x1b", Number: "2", State: "refused"})
+	waitFor(t, "the news", func() bool {
+		machine.mu.Lock()
+		defer machine.mu.Unlock()
+		// nil first: the line is up.
+		return len(machine.heard) == 2 && machine.heard[0] == nil && machine.heard[1].Computer == "mini" && machine.heard[1].Number == "2"
+	})
+}
+
+func TestAskingAnotherComputer(t *testing.T) {
+	for name, tc := range map[string]struct {
+		status int
+		body   string
+		want   ControlAnswer
+		says   string
+	}{
+		"its answer":           {202, `{"state":"waiting"}`, ControlAnswer{Status: 202, Body: []byte(`{"state":"waiting"}`)}, ""},
+		"its refusal":          {403, `{"error":"may not"}`, ControlAnswer{Status: 403}, "may not"},
+		"the website's":        {403, `{"error":"words of the website","code":"control_off"}`, ControlAnswer{Status: 403}, "remote control on"},
+		"an unknown code":      {418, `{"error":"words of the website","code":"new"}`, ControlAnswer{Status: 418}, "could not answer"},
+		"its own fault":        {500, `{"error":"nothing was started"}`, ControlAnswer{Status: 500}, `{"error":"nothing was started"}`},
+		"a brake in between":   {429, `error code: 1015`, ControlAnswer{Status: 429}, codeControlWebsite},
+		"JSON of a stranger":   {403, `{"error":"words of the website"}`, ControlAnswer{Status: 403}, codeControlWebsite},
+		"a 200 of a stranger":  {200, `{"state":"started"}`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"an older website":     {404, `not found`, ControlAnswer{Status: 404}, "does not offer"},
+		"a page":               {200, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy in between":   {502, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy that gave up": {524, ``, ControlAnswer{Status: 524}, CodeControlUnconfirmed},
+		"a fault there":        {500, `{"error":"internal error"}`, ControlAnswer{Status: 500}, CodeControlUnconfirmed},
+		"too long":             {413, `{"error":"x","code":"control_too_large"}`, ControlAnswer{Status: 413}, "64 KiB"},
+		"paused":               {403, `{"error":"x","code":"account_paused"}`, ControlAnswer{Status: 403}, "live time"},
+		"offline, said so":     {502, `{"error":"x","code":"machine_offline"}`, ControlAnswer{Status: 502}, "not connected"},
+		"a key that ended":     {401, `{"error":"unauthorized"}`, ControlAnswer{Status: 401}, "does not accept"},
+		"not known if it came": {504, `{"code":"machine_unconfirmed"}`, ControlAnswer{Status: 504}, "not known"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path, _ := connectedTo(t, func(w http.ResponseWriter, r *http.Request) {
+				body, _ := io.ReadAll(r.Body)
+				if r.Method != http.MethodPost || r.URL.String() != "/line/control" || string(body) != `{"to":"mini","method":"POST","path":"/start","body":{"a":1}}` {
+					t.Errorf("%s %s %s", r.Method, r.URL, body)
+				}
+				if strings.HasPrefix(name, "its ") {
+					w.Header().Set(controlAnswerHeader, "1")
+				}
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			})
+			got, err := Control(t.Context(), path, "mini", "POST", "/start", []byte(`{"a":1}`))
+			if err != nil || got.Status != tc.want.Status || tc.want.Body != nil && string(got.Body) != string(tc.want.Body) ||
+				!strings.Contains(string(got.Body), tc.says) || strings.Contains(string(got.Body), "words of the website") {
+				t.Fatalf("%d %s %v", got.Status, got.Body, err)
+			}
+		})
+	}
+	if _, err := Control(t.Context(), ConfigPath(t.TempDir()), "mini", "GET", "/sessions", nil); err == nil {
+		t.Fatal("asked without a connection")
+	}
+}
+
+func TestALostAnswerIsNotAFailure(t *testing.T) {
+	path, _ := connectedTo(t, func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) })
+	got, err := Control(t.Context(), path, "mini", "POST", "/start", []byte(`{}`))
+	if err != nil || !strings.Contains(string(got.Body), CodeControlUnconfirmed) {
+		t.Fatalf("%d %s %v", got.Status, got.Body, err)
 	}
 }

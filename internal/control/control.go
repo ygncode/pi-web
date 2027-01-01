@@ -5,6 +5,7 @@ package control
 import (
 	"database/sql"
 	"fmt"
+	"sync"
 	"time"
 )
 
@@ -28,8 +29,13 @@ const LogTableDDL = `CREATE TABLE IF NOT EXISTS control_log (
 type Kind string
 
 const (
-	Looked  Kind = "looked"  // lists of sessions, projects and models; how busy it is here
-	Refused Kind = "refused" // something it may not do
+	Looked   Kind = "looked"   // lists of sessions, projects and models; how busy it is here; its own sessions
+	Refused  Kind = "refused"  // something it may not do
+	Asked    Kind = "asked"    // for work that waits for the user
+	Declined Kind = "declined" // the user said no
+	Began    Kind = "started"  // a session
+	Messaged Kind = "message"  // to a session it started
+	Stopped  Kind = "stopped"  // a session it started
 )
 
 // Caller is the computer that asks. ID is that of the website, for one connection of
@@ -37,6 +43,8 @@ const (
 type Caller struct {
 	ID   string
 	Name string
+	// Grant is the permission it has now, see remote.ControlCaller. Not in the log.
+	Grant string
 }
 
 // Entry is one line of the log.
@@ -51,9 +59,18 @@ type Entry struct {
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
+	mu  sync.Mutex // one change of a job at a time
 }
 
 func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, now: now} }
+
+// wipe takes a deleted text out of the file as well: PRAGMA secure_delete, which initDB
+// sets, writes over it, and this empties the log that still has the old pages. A program
+// that reads the database at this moment can hold it up until the next time.
+func (s *Store) wipe() error {
+	_, err := s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
+	return err
+}
 
 // Note adds to the log.
 func (s *Store) Note(caller Caller, kind Kind, sessionID string) error {

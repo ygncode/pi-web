@@ -14,6 +14,7 @@ import (
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/pikeeper"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -66,6 +67,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeChatRequestError(w, err)
 		return
 	}
+	chatReq.Message = sessions.WithoutRuleLines(chatReq.Message)
 	chatReq.Source = s.messageSource(r)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
@@ -76,6 +78,21 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	// Looking for room can take seconds, so not under the lock that every Stop needs.
+	if s.stoppedSends.unlessStopped(sendID, func() {}) {
+		writeStoppedSend(w)
+		return
+	}
+	held, isHeld, opens := pausedForAgent, s.isPaused(sessionID), false
+	if !isHeld {
+		var why *noRoom
+		why, isHeld, opens = s.waitForRoom(r, sessionID)
+		held = why.forAgent()
+	}
+	if isHeld {
+		s.queueUntilRoom(w, r, sessionID, sendID, chatReq, held, opens)
+		return
+	}
 	isAnswered := false
 	if s.stoppedSends.unlessStopped(sendID, func() { isAnswered = s.compactOrQueueInsteadOfChat(w, sessionID, sessionPath, chatReq) }) {
 		writeStoppedSend(w)
@@ -94,6 +111,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	var send func(context.Context, func(error)) error
 	var startErr error
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
+		chatReq.Message = s.withSwarmRules(sessionID, chatReq.Message)
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			if r.FormValue("quiet") == "" {
 				s.noteUserMessage(sessionID, chatReq.Source)
@@ -108,6 +126,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		s.rulesDidNotGoOut(sessionID)
 		fmt.Fprintf(os.Stderr, "message for %s could not be saved: %v\n", sessionID, err)
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
@@ -119,6 +138,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
+		s.rulesDidNotGoOut(sessionID)
 		s.messageDidNotGoOut(sessionID)
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
@@ -129,10 +149,14 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.startTask(func(ctx context.Context) {
 		err := send(ctx, keep)
+		if err != nil {
+			s.rulesDidNotGoOut(sessionID) // also when it was stopped before pi had it
+		}
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
+		s.rulesDidNotGoOut(sessionID)
 		// Release the place in line without asking pi.
 		cancelled, cancel := context.WithCancel(context.Background())
 		cancel()
@@ -267,6 +291,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
+	if resolved, err := s.resolveSummary(r.URL.Query().Get("id")); err == nil {
+		s.stopControl(resolved.Session.ID)
+	}
+	s.cancelChat(w, r, s.isByUser)
+}
+
+// cancelChat: a stop that is not by the user does not hold reports of a swarm back.
+func (s *Server) cancelChat(w http.ResponseWriter, r *http.Request, isByUser func(*http.Request) bool) {
 	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
@@ -292,7 +324,12 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if s.isInSwarm(resolved.Session.ID) && s.isByUser(r) {
+	// Without a run the mark would stay, and hide the end of a later one.
+	if s.isPaused(resolved.Session.ID) && s.isResponding(resolved.Session.ID) {
+		s.noteStoppedByPause(resolved.Session.ID, true)
+	}
+	// In a paused swarm nothing starts anyway.
+	if s.isInSwarm(resolved.Session.ID) && !s.isPaused(resolved.Session.ID) && isByUser(r) {
 		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.

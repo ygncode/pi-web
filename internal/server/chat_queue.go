@@ -9,6 +9,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/sessions"
 )
 
 // /api/chat/queue: single endpoint that demuxes on method.
@@ -109,7 +110,19 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
+	// Before it is added, or the queue drainer could send it first.
+	held, opens := pausedForAgent, false
+	if !s.isPaused(sessionID) {
+		var why *noRoom
+		why, _, opens = s.waitForRoom(r, sessionID)
+		held = why.forAgent()
+	}
+	message, displayText = sessions.WithoutRuleLines(message), sessions.WithoutRuleLines(displayText)
 	s.noteTold(sessionID, message)
+	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
+		message = s.withSwarmRules(sessionID, message)
+		s.rulesDidNotGoOut(sessionID) // it can still be deleted here
+	}
 	item, err := s.chatQueue.Add(sessionID, message, displayText, images, s.messageSource(r))
 	switch {
 	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
@@ -122,9 +135,15 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 		return
 	}
+	if opens {
+		s.letIn(sessionID)
+	}
 	s.releaseReports(r, sessionID, message)
 	s.notifyQueueChanged(sessionID)
-	writeJSON(w, http.StatusCreated, item)
+	writeJSON(w, http.StatusCreated, struct {
+		chatqueue.Item
+		Held string `json:"held,omitempty"`
+	}{item, held})
 }
 
 // handleChatQueueTake atomically removes one queued item and returns it with
@@ -159,6 +178,7 @@ func (s *Server) handleChatQueueTake(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusNotFound, "queue item not found")
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	images := item.Images
 	if images == nil {
@@ -197,6 +217,7 @@ func (s *Server) handleChatQueueDelete(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "remove queue item: "+err.Error())
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

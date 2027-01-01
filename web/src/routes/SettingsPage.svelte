@@ -93,6 +93,7 @@
     { id: 'schedules', labelKey: 'schedules.title' },
     { id: 'sessionTitles', labelKey: 'settings.sessionTitles' },
     { id: 'diffReview', labelKey: 'settings.diffReview' },
+    { id: 'swarm', labelKey: 'swarm.title' },
     { id: 'machineOptions', labelKey: 'settings.machineOptions' },
   ];
   const sections = [...sharedSections, ...machineSections];

@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web tidak dapat dimulakan',
   'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
   'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.loading': 'Masih dimuatkan. Sila tunggu.',
   'start.retry': 'Cuba lagi',
 
   // ── Sessions index ──
@@ -154,6 +155,8 @@ export default {
   'session.new': 'Baharu',
   'session.thinking': 'Berfikir',
   'session.newSession': 'Mulakan sesi baharu',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Sesi baharu',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
@@ -192,6 +195,75 @@ export default {
   'swarm.answerSent': 'Dihantar kepada {name}',
   'swarm.alreadyAnswered': 'Soalan ini sudah dijawab',
   'swarm.answerFailed': 'Jawapan anda tidak dihantar: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm baharu',
+  'swarm.tooOld': 'pi-web pada komputer itu terlalu lama untuk swarm. Ini ialah sesi biasa.',
+  'swarm.newHint':
+    'Sesi ini mengetuai swarm: ia boleh memulakan sesi lain untuk sebahagian daripada kerja. Peraturan untuk itu dihantar bersama mesej pertama anda.',
+  'swarm.readRules': 'Baca atau ubah peraturan',
+  'swarm.rules': 'Peraturan swarm',
+  'swarm.rulesLead': 'Peraturan untuk ketua',
+  'swarm.rulesLeadHint':
+    'Diletakkan sebelum mesej pertama anda dalam swarm baharu. Sesi yang memulakan sesi lain dengan sendirinya juga menerimanya.',
+  'swarm.rulesNode': 'Peraturan untuk sesi yang dimulakannya',
+  'swarm.rulesNodeHint': 'Diletakkan sebelum tugasan setiap sesi.',
+  'swarm.rulesWords':
+    'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
+  'swarm.rulesOriginal': 'Kembali kepada yang asal',
+  'swarm.flowTooOld':
+    'pi-web pada komputer ini terlalu lama untuk gambar ini. Kemas kini pi-web untuk melihat keadaan sesi-sesi.',
+  'swarm.flow': 'Swarm sebagai gambar',
+  'swarm.showFlow': 'Tunjukkan swarm sebagai gambar',
+  'swarm.you': 'Anda',
+  'swarm.stateNeeds': 'Menunggu anda',
+  'swarm.stateWorking': 'Sedang bekerja',
+  'swarm.stateWaits': 'Menunggu sesi-sesinya',
+  'swarm.stateHeld': 'Menunggu ruang',
+  'swarm.stateFailed': 'Gagal',
+  'swarm.stateStopped': 'Dihentikan',
+  'swarm.stateDone': 'Selesai',
+  'swarm.done': '{count} selesai',
+  'swarm.sessionsOf': '{count} daripada {max} sesi',
+  'swarm.pause': 'Jeda swarm',
+  'swarm.resume': 'Sambung semula swarm',
+  'swarm.paused': 'Dijeda',
+  'swarm.stopAll': 'Hentikan semua sesi…',
+  'swarm.stop': 'Hentikan semua',
+  'swarm.stopNow': 'Hentikan sekarang',
+  'swarm.stopTitle': 'Hentikan semua sesi “{name}”?',
+  'swarm.stopMessage':
+    'Sesi yang sedang bekerja berhenti serta-merta, walaupun di tengah-tengah perintah, dan tiada apa-apa bermula sehingga anda menyambung semula swarm. Tiada apa-apa dipadamkan. Sebaliknya, “Jeda swarm” menunggu setiap langkah selesai.',
+  'swarm.pausing': 'Sedang menjeda',
+  'swarm.pausingWhy':
+    'Sesi ini menyelesaikan langkah semasa masing-masing. Tiada apa-apa lagi yang bermula.',
+  'swarm.pausedSafe': 'Dijeda. Selamat untuk ditinggalkan.',
+  'swarm.pausedWhy': 'Mesej menunggu sehingga anda menyambung semula swarm, termasuk mesej anda.',
+  'swarm.pausedQuestions':
+    'Soalan untuk anda: {count}. Jawab soalan itu selepas anda menyambung semula swarm.',
+  'swarm.pauseTooOld':
+    'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
+  'swarm.pausedHere': 'Dijeda pada komputer ini',
+  'swarm.pausedAway': 'Sesi pada mesin lain akan terus berjalan sehingga anda menghentikannya.',
+  'swarm.pausedUnknown': 'Sesi ini tidak menjawab dan mungkin masih bekerja: {names}.',
+  'swarm.stateIdle': 'Tidak bekerja',
+  'swarm.stateOffline': 'Mesin tidak menjawab',
+  'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
+  'swarm.held': 'Menunggu ruang pada komputer ini',
+  'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
+  'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan hadnya ialah {limit}.',
+  'swarm.noRoomMemory': '{have} GB memori kosong, dan {limit} GB diperlukan.',
+  'swarm.noRoomDisk': '{have} GB ruang cakera kosong, dan {limit} GB diperlukan.',
+  'swarm.noRoomLoad': 'Pemproses sedang sibuk: {have} bagi setiap teras, dan hadnya ialah {limit}.',
+  'swarm.lookedAt': 'Diukur pada {time}.',
+  'swarm.roomSoon': 'Kini sudah ada ruang. Sesi akan bermula satu demi satu.',
+  'swarm.startAnyway': 'Mulakan juga',
+  'swarm.limits': 'Apabila komputer ini mempunyai ruang',
+  'swarm.limitsHint':
+    'Sesi yang dimulakan oleh sesi lain akan menunggu sehingga semua syarat ini dipenuhi. 0 mematikan sesuatu semakan.',
+  'swarm.limitRunning': 'Sesi yang bekerja pada masa yang sama, paling banyak',
+  'swarm.limitMemory': 'Memori kosong dalam GB, sekurang-kurangnya',
+  'swarm.limitDisk': 'Ruang cakera kosong dalam GB, sekurang-kurangnya',
+  'swarm.limitLoad': 'Beban pemproses bagi setiap teras, di bawah',
   'swarm.reportsWait': 'Laporan swarm ini menunggu anda',
   'swarm.reportsWaitWhy':
     'Laporan telah memulakan {runs} larian sejak kali terakhir anda menulis dalam swarm ini. Sedang menunggu: {count}. Laporan akan diteruskan apabila anda menekan butang atau menulis mesej.',
@@ -199,12 +271,12 @@ export default {
   'swarm.reports': 'Laporan kepada ketua…',
   'swarm.reportsTitle': 'Laporan kepada “{name}”',
   'swarm.reportsOn':
-    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
+    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan menyebabkan sesi itu membuat satu larian, yang menggunakan token. Jika dimatikan, laporan yang sudah sedia menunggu tetap akan dihantar.',
   'swarm.reportsOff':
     'Mati: tiada siapa dimaklumkan apabila sesi dalam swarm ini tamat. Apabila laporan dihidupkan, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
   'swarm.reportsTurnOff': 'Matikan',
   'swarm.reportsTurnOn': 'Hidupkan',
-  'swarm.lead': 'Memulakan sesi lain',
+  'swarm.lead': 'Mengetuai swarm',
   'swarm.idleOne': '1 melahu',
   'swarm.idle': '{count} melahu',
   'session.searchOutline': 'Cari rangka…',
@@ -406,6 +478,31 @@ export default {
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artifak',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Cari',
+  'codeEditor.replace': 'Ganti',
+  'codeEditor.next': 'seterusnya',
+  'codeEditor.previous': 'sebelumnya',
+  'codeEditor.all': 'semua',
+  'codeEditor.matchCase': 'padankan huruf besar/kecil',
+  'codeEditor.regexp': 'ungkapan nalar',
+  'codeEditor.byWord': 'ikut perkataan',
+  'codeEditor.replaceOne': 'ganti',
+  'codeEditor.replaceAll': 'ganti semua',
+  'codeEditor.close': 'tutup',
+  'codeEditor.goToLine': 'Pergi ke baris',
+  'codeEditor.go': 'pergi',
+  'codeEditor.currentMatch': 'padanan semasa',
+  'codeEditor.onLine': 'pada baris',
+  'codeEditor.replacedMatches': '{count} padanan telah diganti',
+  'codeEditor.replacedMatchOnLine': 'padanan pada baris {line} telah diganti',
+  'codeEditor.unchangedLines': '{count} baris tidak berubah',
+  'codeEditor.moreLines': '{count} baris lagi',
+  'codeEditor.controlCharacter': 'Aksara kawalan',
+  'codeEditor.selectionDeleted': 'Pilihan dipadam',
+  'codeEditor.foldedCode': 'kod dilipat',
+  'codeEditor.unfold': 'buka lipatan',
+  'codeEditor.to': 'hingga',
   'projectFiles.title': 'Fail',
   'projectFiles.all': 'Semua fail',
   'projectFiles.changes': 'Perubahan',
@@ -434,6 +531,9 @@ export default {
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
   'projectFiles.modified': 'Diubah suai',
   'projectFiles.conflict': 'Konflik',
+  'projectFiles.staged': 'Telah distage',
+  'projectFiles.unstaged': 'Belum distage',
+  'projectFiles.editedHere': 'Disunting dalam sesi ini',
   'projectFiles.edit': 'Sunting',
   'projectFiles.resumeEdit': 'Sambung edit',
   'projectFiles.editorInput': 'Kandungan fail',
@@ -457,6 +557,24 @@ export default {
   'projectFiles.discardDraft': 'Buang draf',
   'projectFiles.confirmDiscard': 'Buang suntingan anda yang belum disimpan pada fail ini?',
   'projectFiles.manage': 'Urus',
+  'projectFiles.showAs': 'Tunjukkan fail sebagai',
+  'projectFiles.tabEdit': 'Sunting',
+  'projectFiles.tabCode': 'Kod',
+  'projectFiles.tabPreview': 'Pratonton',
+  'projectFiles.tabChanges': 'Perubahan',
+  'projectFiles.indentMode': 'Inden dengan',
+  'projectFiles.indentSpaces': 'Ruang: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'Balut baris',
+  'projectFiles.noWrap': 'Tiada balut',
+  'projectFiles.softWrap': 'Balut lembut',
+  'projectFiles.diffError': 'Perubahan tidak dapat ditunjukkan.',
+  'projectFiles.editorLoadError':
+    'Editor tidak dapat dimuatkan. Semak sambungan dan tekan Sunting sekali lagi, atau muat semula halaman jika pi-web telah dikemas kini.',
+  'projectFiles.keyHint':
+    '{save} menyimpan. {tab} menginden; untuk beralih dengan {tab}, tekan {esc} dahulu, atau {focus} untuk bertukar.',
+  'projectFiles.escapeArmed':
+    'Tekan {tab} untuk meninggalkan teks, atau {esc} sekali lagi untuk menutup.',
   'projectFiles.newFile': 'Fail baharu',
   'projectFiles.newFolder': 'Folder baharu',
   'projectFiles.renameEntry': 'Namakan semula',
@@ -1392,6 +1510,14 @@ export default {
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
   'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
   'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
+  'workspace.controlAllowed': '{name}: kini boleh meminta kerja',
+  'workspace.controlEnded': '{name}: tidak lagi boleh meminta kerja',
+  'workspace.controlWithoutAsking': '{name}: kini boleh bekerja tanpa bertanya kepada anda',
+  'workspace.controlAsks': '{name}: bertanya kepada anda semula sebelum setiap kerja',
+  'workspace.controlAsked': '{name}: telah meminta kerja',
+  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlRead': '{name}: melihat sesi, folder atau model',
+  'workspace.controlRefused': '{name} meminta sesuatu yang tidak dibenarkan baginya',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
@@ -1535,6 +1661,13 @@ export default {
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Dalam PowerShell di sana, sebagai pengguna biasa anda, bukan sebagai pentadbir. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin tersebut',
+  'service.windowsTried':
+    'Baharu: setakat ini hanya diuji pada Windows Server 2025, belum lagi pada Windows 10 atau 11, pada pemproses ARM atau tanpa hak pentadbir.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
@@ -1583,6 +1716,61 @@ export default {
   'service.displayAllowedHint': 'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang.',
   'service.displayAdd':
     'Benarkan pi di sana mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam Tetapan selepas itu.',
+  'control.startTitle': '{computer} meminta untuk memulakan kerja pada {machine}',
+  'control.startTitleHere': '{computer} meminta untuk memulakan kerja pada komputer ini',
+  'control.messageTitle': '{computer} meminta untuk meneruskan kerjanya pada {machine}',
+  'control.messageTitleHere': '{computer} meminta untuk meneruskan kerjanya pada komputer ini',
+  'control.fromSession': 'Diminta oleh sesi',
+  'control.session': 'Sesi',
+  'control.folder': 'Folder',
+  'control.newFolder': 'Folder ini belum wujud. Ia akan dicipta.',
+  'control.model': 'Model',
+  'control.thinking': 'Tahap pemikiran',
+  'control.text': 'Apa yang akan dimaklumkan kepada pi',
+  'control.lines': '{count} baris',
+  'control.rights':
+    'pi kemudian bekerja dengan hak pengguna anda dan boleh menjalankan arahan. Persetujuan anda juga meliputi mesej seterusnya kepada sesi ini selama 24 jam.',
+  'control.readAll': 'Tatal ke penghujung teks untuk bersetuju.',
+  'control.yes': 'Ya, mulakan',
+  'control.yesMessage': 'Ya, hantar',
+  'control.no': 'Tidak',
+  'control.later': 'Nanti',
+  'control.more': '{count} lagi menunggu selepas ini',
+  'control.started': 'pi sedang mengusahakannya',
+  'control.failed': 'Ia tidak dimulakan: {error}',
+  'control.switches': 'Komputer yang boleh meminta {machine} untuk melakukan kerja',
+  'control.switchesHint':
+    'pi pada komputer yang anda benarkan dapat melihat nama sesi, folder dan model pada {machine}, dan boleh meminta untuk memulakan kerja di sana.',
+  'control.tooOld': 'pi-web pada {machine} terlalu lama untuk ini. Kemas kininya dahulu.',
+  'control.offThere':
+    'Belum ada yang berfungsi: ini dimatikan pada {machine}. Untuk menghidupkannya, jalankan di sana:',
+  'control.lookAgain': 'Semak semula',
+  'control.needsTwoStep': 'Untuk membenarkan komputer, hidupkan log masuk dua langkah dahulu.',
+  'control.notLoaded': 'Komputer yang boleh meminta kerja tidak dapat dimuatkan.',
+  'control.allowLabel': '{computer} boleh meminta {machine} untuk melakukan kerja',
+  'control.allowTitle': 'Benarkan {computer} meminta {machine} untuk melakukan kerja?',
+  'control.allowMessage':
+    'Anda akan ditanya sebelum setiap kerja. Selepas anda bersetuju, pi bekerja pada {machine} dengan hak pengguna anda dan boleh menjalankan arahan. Ini bukan sandbox.',
+  'control.chainOn':
+    '{machine} boleh meminta {others} untuk melakukan kerja, jadi {computer} juga boleh mencapai mereka.',
+  'control.chainBefore':
+    '{others} boleh meminta {computer} untuk melakukan kerja, jadi mereka juga boleh mencapai {machine}.',
+  'control.codeHint':
+    'Taip kod baharu daripada aplikasi pengesah anda. Kod pemulihan juga boleh digunakan dan akan dihabiskan selepas itu.',
+  'control.allow': 'Benarkan',
+  'control.askEachTime': 'Tanya saya sebelum setiap kerja',
+  'control.askEachTimeLabel': 'Tanya saya sebelum setiap kerja daripada {computer}',
+  'control.worksWithoutAsking':
+    '{computer} boleh bekerja pada {machine} tanpa bertanya kepada anda.',
+  'control.withoutTitle': 'Benarkan {computer} bekerja pada {machine} tanpa bertanya kepada anda?',
+  'control.withoutMessage':
+    'Sesiapa yang mengawal pi pada komputer itu kemudian boleh menjalankan arahan pada {machine} pada bila-bila masa. Hanya rekod yang menunjukkannya selepas itu.',
+  'control.withoutConfirm': 'Jangan tanya saya',
+  'control.stopTitle':
+    'Hentikan juga kerja yang dimulakan oleh {computer}? Sedang berjalan: {count}',
+  'control.stopOnlyHere':
+    'Ini hanya menghentikan kerja pada {machine}. Kerja yang dimulakan dari sana pada komputer lain diteruskan.',
+  'control.stop': 'Hentikan',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',
@@ -1667,6 +1855,7 @@ export default {
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHintWindows': 'Pada Windows, dalam PowerShell:',
   'service.uninstallHint':
     'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':

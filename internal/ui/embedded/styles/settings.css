@@ -898,6 +898,44 @@ form.settings-row.settings-preview-add {
 .add-machine-about code span {
     white-space: nowrap;
 }
+.machine-control {
+    display: grid;
+    gap: 8px;
+}
+.machine-control > p,
+.machine-control > .hint {
+    max-width: 75ch;
+}
+.machine-control .settings-link {
+    margin-top: 8px;
+}
+.machine-control .service-machine-option {
+    align-items: center;
+}
+.machine-control .service-machine-option > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.machine-control .machine-control-asking {
+    padding-inline-start: 16px;
+}
+.machine-control p {
+    margin: 0;
+}
+.machine-control .machine-control-warning {
+    padding-inline-start: 16px;
+    color: var(--warning);
+    font-weight: 600;
+}
+@media (pointer: coarse) {
+    /* A finger must not reach the switch above or below. */
+    .machine-control .settings-toggle {
+        height: 44px;
+    }
+    .machine-control .settings-toggle .slider {
+        inset: 10px 0;
+    }
+}
 .service-machines-empty {
     display: grid;
     justify-items: start;
@@ -973,6 +1011,34 @@ form.settings-row.settings-preview-add {
     background: var(--surface-2);
     color: var(--text);
     font-size: 13px;
+}
+.add-machine-systems {
+    display: flex;
+    gap: 4px;
+}
+.add-machine-systems button {
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.add-machine-systems button:hover {
+    color: var(--text);
+}
+.add-machine-systems button[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+}
+@media (pointer: coarse) {
+    .add-machine-systems button {
+        min-height: 44px;
+    }
 }
 .add-machine-actions {
     display: flex;
@@ -1135,6 +1201,106 @@ form.settings-row.settings-preview-add {
 }
 .display-changes button:disabled {
     opacity: 0.6;
+}
+/* ControlJobs.svelte: above the notices, below DisplayChanges. */
+.control-job {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100dvh - 96px);
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: start;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 900px) {
+    /* Not over the message box. */
+    .control-job {
+        top: 64px;
+        bottom: auto;
+    }
+}
+.control-job h2 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.control-job h3 {
+    margin: 0;
+    font-size: 14px;
+}
+.control-job p {
+    margin: 0;
+}
+.control-job dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 0;
+}
+.control-job dt,
+.control-job-quiet {
+    color: var(--text-soft);
+}
+.control-job dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.control-job pre {
+    flex: 1 1 auto;
+    min-height: 96px;
+    max-height: 40dvh;
+    margin: 0;
+    overflow: auto;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    color: var(--text);
+    font: 13px/1.5 var(--font-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.control-job-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.control-job button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--dim);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+.control-job button.control-job-yes {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+.control-job button.control-job-later {
+    border-color: transparent;
+    color: var(--text-soft);
+}
+.control-job button:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
 /* TerminalNotice, MachineNamesNotice and LiveTimeNotice.svelte, on the website. */
 .terminal-new {
@@ -1549,4 +1715,40 @@ body.pi-session-page .terminal-new {
   .settings-telegram-quiet {
     min-height: 44px;
   }
+}
+
+/* Settings → Swarm */
+.swarm-rules-field { padding: 12px 18px; display: grid; gap: 4px; }
+.swarm-rules-note { padding: 4px 18px 18px; }
+.swarm-rules-field label { color: var(--text); font-weight: 600; }
+.swarm-rules-field p, .swarm-rules-note { margin: 0; color: var(--text-quiet); }
+.swarm-rules-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  font: 400 13px/20px var(--font-code);
+  resize: vertical;
+}
+.swarm-rules-actions { min-height: 32px; margin-top: 4px; display: flex; gap: 16px; }
+.swarm-limit {
+  width: 88px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  font: inherit;
+  text-align: right;
+  appearance: textfield;
+}
+.swarm-limit::-webkit-inner-spin-button { display: none; }
+.settings-row.swarm-limit-row { flex-direction: row; align-items: center; }
+/* iOS zooms into a smaller field. */
+@media (pointer: coarse) {
+  .swarm-rules-field textarea, .swarm-limit { font-size: 16px; }
 }

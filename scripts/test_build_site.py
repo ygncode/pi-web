@@ -90,10 +90,25 @@ class LinkSectionsTest(unittest.TestCase):
                 mock.patch.object(build_site, "USER_DOCS", Path(folder)),
                 mock.patch.object(build_site, "has_english_sections", return_value=True),
             ):
-                page = build_site.link_sections_in_english("# Tee\n\n## Tee kochen\n\n### Mit Milch\n\n#### Von Hand\n", "de", "chat")
+                page = build_site.link_sections_in_english("# Tee\n\n## Tee kochen\n\n### Mit Milch\n\n#### Von Hand\n\n```\n# Wasser\n```\n", "de", "chat")
         self.assertEqual(
-            page, "# Tee\n\n## Tee kochen {#make-tea}\n\n### Mit Milch {#with-milk}\n\n#### Von Hand {#by-hand}\n"
+            page,
+            "# Tee {#tea}\n\n## Tee kochen {#make-tea}\n\n### Mit Milch {#with-milk}\n\n#### Von Hand {#by-hand}\n\n```\n# Wasser\n```\n",
         )
+
+
+class BoldTest(unittest.TestCase):
+    def test_bold_text_that_markdown_would_not_see_gets_tags(self):
+        for text, expected in [
+            ("**更新：**从 beta.49 起", "<strong>更新：</strong>从 beta.49 起"),
+            ("にある**「編集」**を", "にある<strong>「編集」</strong>を"),
+            ("- **`!!` 的输出。**它", "- <strong>`!!` 的输出。</strong>它"),
+            ("**Updates:** from **New**, `**a.**b`", None),
+            ("**更新**从", None),
+            ("```\n**更新：**从\n```", None),
+        ]:
+            with self.subTest(text):
+                self.assertEqual(build_site.bold_beside_punctuation(text), expected or text)
 
 
 if __name__ == "__main__":

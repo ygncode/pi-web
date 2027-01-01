@@ -18,6 +18,7 @@
   import { PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { knowsAutoUpdate } from './auto-update.js';
+  import MachineControl from './MachineControl.svelte';
   import AutoUpdateFailure from './AutoUpdateFailure.svelte';
   import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import {
@@ -56,6 +57,7 @@
   let told = $state(updatesTold());
   const hasOptions = (machine) =>
     typeof machine.displayAllowed === 'boolean' ||
+    typeof machine.control === 'number' ||
     (machine.status !== 'offline' &&
       (typeof machine.terminal === 'boolean' || knowsAutoUpdate(machine)));
   const known = $derived(machinesStore.machines.filter(knowsUpdates));
@@ -159,8 +161,16 @@
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
       message: t('service.confirmRemoveMessage', { name: machine.name }),
-      command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
-      commandHint: t('service.uninstallHint', { name: machine.name }),
+      commands: [
+        {
+          hint: t('service.uninstallHint', { name: machine.name }),
+          command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
+        },
+        {
+          hint: t('service.uninstallHintWindows'),
+          command: `irm ${location.origin}/uninstall.ps1 | iex`,
+        },
+      ],
       confirmLabel: t('machines.remove', { name: machine.name }),
       danger: true,
     });
@@ -289,6 +299,9 @@
         </div>
         <span class="hint">{t(machine.terminal ? 'service.on' : 'service.off')}</span>
       </div>
+    {/if}
+    {#if typeof machine.control === 'number'}
+      <MachineControl {machine} machines={machinesStore.machines} {fetchImpl} />
     {/if}
   </div>
 {/snippet}

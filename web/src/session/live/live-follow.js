@@ -125,13 +125,13 @@ export function createFollowScrollController({
     }
     return scrolled;
   }
-  function rememberScroll(
-    top = getScrollPosition(),
-    viewportHeight = contentEl?.clientHeight ?? 0,
-  ) {
-    lastScrollTop = top;
+  function rememberHeights(viewportHeight = contentEl?.clientHeight ?? 0) {
     lastViewportHeight = viewportHeight;
     lastContentHeight = contentEl?.scrollHeight ?? 0;
+  }
+  function rememberScroll(top = getScrollPosition(), viewportHeight) {
+    lastScrollTop = top;
+    rememberHeights(viewportHeight);
   }
   rememberScroll();
 
@@ -150,6 +150,12 @@ export function createFollowScrollController({
       lastScrollTop = Math.min(lastScrollTop, before);
     const result = change();
     lastScrollTop += getScrollPosition() - before;
+    // The new end, for a move that the browser makes when the viewport grows next. Always with
+    // the position: one it has not reported yet would look like the user scrolling up.
+    if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX })) {
+      lastScrollTop = Math.min(lastScrollTop, getScrollPosition());
+      rememberHeights();
+    }
     return result;
   }
 
@@ -268,6 +274,9 @@ export function createFollowScrollController({
       wantsNewest = true;
       held = false;
       forcePreviewFollowUntil = Date.now() + ms;
+      // Sending makes the message box smaller, and the browser may not have reported yet
+      // that it moved the page. Only what comes after this is the user leaving.
+      rememberScroll();
     },
     incrementPending: (count) => {
       pendingCount += count;

@@ -22,6 +22,7 @@ export default {
   'start.failed': "pi-web n'a pas pu démarrer",
   'start.slow': "Cela prend plus de temps que d'habitude",
   'start.hint': 'Vérifiez la connexion, puis réessayez.',
+  'start.loading': 'Le chargement est toujours en cours. Veuillez patienter.',
   'start.retry': 'Réessayer',
 
   // ── Sessions index ──
@@ -156,6 +157,8 @@ export default {
   'session.new': 'Nouveau',
   'session.thinking': 'Réflexion',
   'session.newSession': 'Démarrer une nouvelle session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Nouvelle session',
   'session.toggleScratchpad': 'Basculer le bloc-notes',
   'session.actions': 'Actions de session',
   'session.activityView': 'Activité',
@@ -194,6 +197,76 @@ export default {
   'swarm.answerSent': 'Envoyé à {name}',
   'swarm.alreadyAnswered': 'Cette question a déjà reçu une réponse',
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
+  'swarm.title': 'Essaim',
+  'swarm.new': 'Nouvel essaim',
+  'swarm.tooOld':
+    'Le pi-web de cet ordinateur est trop ancien pour les essaims. Ceci est une session ordinaire.',
+  'swarm.newHint':
+    "Cette session dirige un essaim : elle peut démarrer d'autres sessions pour des parties du travail. Les règles correspondantes accompagnent votre premier message.",
+  'swarm.readRules': 'Les lire ou les modifier',
+  'swarm.rules': "Règles de l'essaim",
+  'swarm.rulesLead': 'Règles pour la session principale',
+  'swarm.rulesLeadHint':
+    "Placées avant votre premier message dans un nouvel essaim. Une session qui en démarre une autre d'elle-même les reçoit aussi.",
+  'swarm.rulesNode': "Règles pour les sessions qu'elle démarre",
+  'swarm.rulesNodeHint': 'Placées avant la tâche de chaque session.',
+  'swarm.rulesWords':
+    "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
+  'swarm.rulesOriginal': "Revenir à l'original",
+  'swarm.flowTooOld':
+    "Le pi-web de cet ordinateur est trop ancien pour l'image. Mettez-le à jour pour voir où en sont les sessions.",
+  'swarm.flow': "L'essaim en image",
+  'swarm.showFlow': "Afficher l'essaim en image",
+  'swarm.you': 'Vous',
+  'swarm.stateNeeds': 'Vous attend',
+  'swarm.stateWorking': 'En cours',
+  'swarm.stateWaits': 'Attend ses sessions',
+  'swarm.stateHeld': 'Attend une place',
+  'swarm.stateFailed': 'Échec',
+  'swarm.stateStopped': 'Arrêtée',
+  'swarm.stateDone': 'Terminée',
+  'swarm.done': '{count} terminées',
+  'swarm.sessionsOf': '{count} sessions sur {max}',
+  'swarm.pause': "Mettre l'essaim en pause",
+  'swarm.resume': "Reprendre l'essaim",
+  'swarm.paused': 'En pause',
+  'swarm.stopAll': 'Arrêter toutes les sessions…',
+  'swarm.stop': 'Tout arrêter',
+  'swarm.stopNow': 'Arrêter maintenant',
+  'swarm.stopTitle': 'Arrêter toutes les sessions de « {name} » ?',
+  'swarm.stopMessage':
+    "Celles qui sont au travail s'arrêtent immédiatement, même au milieu d'une commande, et rien ne démarre tant que vous n'avez pas repris l'essaim. Rien n'est supprimé. « Mettre l'essaim en pause » attend plutôt la fin de chaque étape.",
+  'swarm.pausing': 'Mise en pause',
+  'swarm.pausingWhy': "Celles-ci terminent l'étape en cours. Rien d'autre ne démarre.",
+  'swarm.pausedSafe': 'En pause. Vous pouvez partir sans risque.',
+  'swarm.pausedWhy': "Les messages attendent que vous repreniez l'essaim, les vôtres aussi.",
+  'swarm.pausedQuestions': "Questions pour vous : {count}. Répondez-y après avoir repris l'essaim.",
+  'swarm.pauseTooOld':
+    "Le pi-web de cet ordinateur est trop ancien pour cela. Rien n'a été mis en pause ni arrêté.",
+  'swarm.pausedHere': 'En pause sur cet ordinateur',
+  'swarm.pausedAway':
+    "Les sessions sur d'autres machines continuent jusqu'à ce que vous les arrêtiez.",
+  'swarm.pausedUnknown':
+    'Celles-ci ne répondent pas et sont peut-être encore en train de travailler : {names}.',
+  'swarm.stateIdle': 'Ne travaille pas',
+  'swarm.stateOffline': 'La machine ne répond pas',
+  'swarm.pausedJobs': "Programmes encore en cours d'exécution en arrière-plan : {count}.",
+  'swarm.held': 'Attend de la place sur cet ordinateur',
+  'swarm.heldTitle': 'En attente de place sur cet ordinateur',
+  'swarm.noRoomRunning': "{have} sessions d'essaims sont au travail, et la limite est de {limit}.",
+  'swarm.noRoomMemory': '{have} Go de mémoire sont libres, et il en faut {limit} Go.',
+  'swarm.noRoomDisk': '{have} Go du disque sont libres, et il en faut {limit} Go.',
+  'swarm.noRoomLoad': 'Le processeur est occupé : {have} par cœur, et la limite est de {limit}.',
+  'swarm.lookedAt': 'Mesuré à {time}.',
+  'swarm.roomSoon': "Il y a de la place maintenant. Elles démarrent l'une après l'autre.",
+  'swarm.startAnyway': 'Démarrer quand même',
+  'swarm.limits': 'Quand cet ordinateur a de la place',
+  'swarm.limitsHint':
+    'Une session démarrée par une autre attend que toutes ces conditions soient remplies. 0 désactive une vérification.',
+  'swarm.limitRunning': 'Sessions au travail en même temps, au maximum',
+  'swarm.limitMemory': 'Mémoire libre en Go, au minimum',
+  'swarm.limitDisk': 'Espace disque libre en Go, au minimum',
+  'swarm.limitLoad': 'Charge du processeur par cœur, inférieure à',
   'swarm.reportsWait': 'Les rapports de cet essaim vous attendent',
   'swarm.reportsWaitWhy':
     'Les rapports ont lancé {runs} exécutions depuis votre dernier message dans cet essaim. En attente actuellement : {count}. Ils reprendront quand vous appuierez sur le bouton ou écrirez un message.',
@@ -201,12 +274,12 @@ export default {
   'swarm.reports': 'Rapports à la session principale…',
   'swarm.reportsTitle': 'Rapports à « {name} »',
   'swarm.reportsOn':
-    "Activé : quand une session de cet essaim se termine, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
+    "Activé : quand une session de cet essaim se termine, sa dernière réponse est envoyée à la session qui l'a démarrée. Chaque rapport déclenche une exécution de cette session, ce qui consomme des tokens. Une fois désactivé, un rapport déjà en attente arrive quand même.",
   'swarm.reportsOff':
     "Désactivé : personne n'est prévenu quand une session de cet essaim se termine. Avec les rapports activés, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
   'swarm.reportsTurnOff': 'Désactiver',
   'swarm.reportsTurnOn': 'Activer',
-  'swarm.lead': "A démarré d'autres sessions",
+  'swarm.lead': 'Dirige un essaim',
   'swarm.idleOne': '1 inactive',
   'swarm.idle': '{count} inactives',
   'session.searchOutline': 'Rechercher dans le plan…',
@@ -409,6 +482,31 @@ export default {
   'sidebar.annotations': 'Annotations',
   'sidebar.artifacts': 'Artefacts',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Rechercher',
+  'codeEditor.replace': 'Remplacer',
+  'codeEditor.next': 'suivant',
+  'codeEditor.previous': 'précédent',
+  'codeEditor.all': 'tout',
+  'codeEditor.matchCase': 'respecter la casse',
+  'codeEditor.regexp': 'expr. régulière',
+  'codeEditor.byWord': 'mot entier',
+  'codeEditor.replaceOne': 'remplacer',
+  'codeEditor.replaceAll': 'tout remplacer',
+  'codeEditor.close': 'fermer',
+  'codeEditor.goToLine': 'Aller à la ligne',
+  'codeEditor.go': 'aller',
+  'codeEditor.currentMatch': 'correspondance actuelle',
+  'codeEditor.onLine': 'à la ligne',
+  'codeEditor.replacedMatches': '{count} correspondances remplacées',
+  'codeEditor.replacedMatchOnLine': 'correspondance remplacée à la ligne {line}',
+  'codeEditor.unchangedLines': '{count} lignes inchangées',
+  'codeEditor.moreLines': '{count} lignes de plus',
+  'codeEditor.controlCharacter': 'Caractère de contrôle',
+  'codeEditor.selectionDeleted': 'Sélection supprimée',
+  'codeEditor.foldedCode': 'code replié',
+  'codeEditor.unfold': 'déplier',
+  'codeEditor.to': 'à',
   'projectFiles.title': 'Fichiers',
   'projectFiles.all': 'Tous les fichiers',
   'projectFiles.changes': 'Modifications',
@@ -437,6 +535,9 @@ export default {
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
   'projectFiles.modified': 'Modifié',
   'projectFiles.conflict': 'Conflit',
+  'projectFiles.staged': 'Indexé',
+  'projectFiles.unstaged': 'Non indexé',
+  'projectFiles.editedHere': 'Modifié dans cette session',
   'projectFiles.edit': 'Modifier',
   'projectFiles.resumeEdit': 'Reprendre la modification',
   'projectFiles.editorInput': 'Contenu du fichier',
@@ -462,6 +563,24 @@ export default {
   'projectFiles.discardDraft': 'Abandonner le brouillon',
   'projectFiles.confirmDiscard': 'Abandonner vos modifications non enregistrées de ce fichier ?',
   'projectFiles.manage': 'Gérer',
+  'projectFiles.showAs': 'Afficher le fichier en',
+  'projectFiles.tabEdit': 'Modifier',
+  'projectFiles.tabCode': 'Code',
+  'projectFiles.tabPreview': 'Aperçu',
+  'projectFiles.tabChanges': 'Modifications',
+  'projectFiles.indentMode': 'Indenter avec',
+  'projectFiles.indentSpaces': 'Espaces : {size}',
+  'projectFiles.indentTabs': 'Tabulations : {size}',
+  'projectFiles.wrapMode': 'Retour à la ligne',
+  'projectFiles.noWrap': 'Pas de retour à la ligne',
+  'projectFiles.softWrap': 'Retour à la ligne automatique',
+  'projectFiles.diffError': 'Impossible d’afficher les modifications.',
+  'projectFiles.editorLoadError':
+    'Impossible de charger l’éditeur. Vérifiez la connexion et appuyez à nouveau sur Modifier, ou rechargez la page si pi-web a été mis à jour.',
+  'projectFiles.keyHint':
+    '{save} enregistre. {tab} indente ; pour passer à la suite avec {tab}, appuyez d’abord sur {esc}, ou sur {focus} pour changer de zone.',
+  'projectFiles.escapeArmed':
+    'Appuyez sur {tab} pour quitter le texte, ou de nouveau sur {esc} pour fermer.',
   'projectFiles.newFile': 'Nouveau fichier',
   'projectFiles.newFolder': 'Nouveau dossier',
   'projectFiles.renameEntry': 'Renommer',
@@ -1419,6 +1538,14 @@ export default {
   'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
   'workspace.autoUpdateOff':
     'La désactivation des mises à jour automatiques de {name} a été demandée',
+  'workspace.controlAllowed': '{name} : peut désormais demander du travail',
+  'workspace.controlEnded': '{name} : ne peut plus demander de travail',
+  'workspace.controlWithoutAsking': '{name} : peut désormais travailler sans vous demander',
+  'workspace.controlAsks': '{name} : vous demandera de nouveau avant chaque tâche',
+  'workspace.controlAsked': '{name} : a demandé du travail',
+  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlRead': '{name} : a consulté des sessions, des dossiers ou des modèles',
+  'workspace.controlRefused': '{name} a demandé quelque chose qu’elle n’a pas le droit de faire',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 
@@ -1563,6 +1690,13 @@ export default {
   'service.runThis': 'Exécutez ceci sur la machine',
   'service.runThisHint':
     'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    "Dans PowerShell sur celle-ci, avec votre utilisateur habituel, et non en tant qu'administrateur. Le code fonctionne une seule fois, pendant 10 minutes.",
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Système de la machine',
+  'service.windowsTried':
+    "Nouveau : testé pour l'instant uniquement sur Windows Server 2025, pas encore sur Windows 10 ou 11, sur des processeurs ARM ni sans droits d'administrateur.",
   'service.copy': 'Copier',
   'service.copied': 'Copié',
   'service.waiting': 'En attente de la connexion de la machine…',
@@ -1609,6 +1743,61 @@ export default {
   'service.displayAllowedHint': 'Thème, langue, polices et ce que le chat affiche.',
   'service.displayAdd':
     "Autoriser pi sur cette machine à modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez le désactiver ensuite dans Paramètres.",
+  'control.startTitle': '{computer} demande de démarrer un travail sur {machine}',
+  'control.startTitleHere': '{computer} demande de démarrer un travail sur cet ordinateur',
+  'control.messageTitle': '{computer} demande de poursuivre son travail sur {machine}',
+  'control.messageTitleHere': '{computer} demande de poursuivre son travail sur cet ordinateur',
+  'control.fromSession': 'Demandé par la session',
+  'control.session': 'Session',
+  'control.folder': 'Dossier',
+  'control.newFolder': "Ce dossier n'existe pas encore. Il sera créé.",
+  'control.model': 'Modèle',
+  'control.thinking': 'Niveau de réflexion',
+  'control.text': 'Ce qui sera transmis à pi',
+  'control.lines': '{count} lignes',
+  'control.rights':
+    'pi travaille alors avec les droits de votre utilisateur et peut exécuter des commandes. Votre accord vaut aussi pour les messages suivants envoyés à cette session pendant 24 heures.',
+  'control.readAll': "Faites défiler jusqu'à la fin du texte pour accepter.",
+  'control.yes': 'Oui, le démarrer',
+  'control.yesMessage': "Oui, l'envoyer",
+  'control.no': 'Non',
+  'control.later': 'Plus tard',
+  'control.more': '{count} autres en attente après celle-ci',
+  'control.started': "pi s'en occupe",
+  'control.failed': 'Le démarrage a échoué : {error}',
+  'control.switches': 'Ordinateurs autorisés à demander du travail à {machine}',
+  'control.switchesHint':
+    "pi sur un ordinateur que vous autorisez voit les noms des sessions, des dossiers et des modèles sur {machine}, et peut demander d'y démarrer un travail.",
+  'control.tooOld': "pi-web sur {machine} est trop ancien pour cela. Mettez-le d'abord à jour.",
+  'control.offThere':
+    "Rien ne fonctionne encore : c'est désactivé sur {machine}. Pour l'activer, exécutez là-bas :",
+  'control.lookAgain': 'Vérifier à nouveau',
+  'control.needsTwoStep':
+    "Pour autoriser un ordinateur, activez d'abord la connexion en deux étapes.",
+  'control.notLoaded':
+    'Impossible de charger la liste des ordinateurs autorisés à demander du travail.',
+  'control.allowLabel': '{computer} peut demander du travail à {machine}',
+  'control.allowTitle': 'Laisser {computer} demander du travail à {machine} ?',
+  'control.allowMessage':
+    "Votre accord vous est demandé avant chaque travail. Après votre accord, pi travaille sur {machine} avec les droits de votre utilisateur et peut exécuter des commandes. Ce n'est pas un bac à sable.",
+  'control.chainOn':
+    '{machine} peut demander du travail à {others}, donc {computer} peut aussi les joindre.',
+  'control.chainBefore':
+    '{others} peuvent demander du travail à {computer}, donc ils peuvent aussi joindre {machine}.',
+  'control.codeHint':
+    "Saisissez un nouveau code de votre application d'authentification. Un code de récupération fonctionne aussi et est alors épuisé.",
+  'control.allow': 'Autoriser',
+  'control.askEachTime': 'Me demander avant chaque travail',
+  'control.askEachTimeLabel': 'Me demander avant chaque travail de {computer}',
+  'control.worksWithoutAsking': '{computer} peut travailler sur {machine} sans vous demander.',
+  'control.withoutTitle': 'Laisser {computer} travailler sur {machine} sans vous demander ?',
+  'control.withoutMessage':
+    'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',
+  'control.withoutConfirm': 'Ne pas me demander',
+  'control.stopTitle': 'Arrêter aussi le travail démarré par {computer} ? En cours : {count}',
+  'control.stopOnlyHere':
+    "Cela n'arrête que le travail sur {machine}. Le travail qui a été démarré depuis cet ordinateur sur d'autres ordinateurs continue.",
+  'control.stop': "L'arrêter",
   'service.changesTitle': "pi a modifié l'apparence de ce site web",
   'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
   'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',
@@ -1692,6 +1881,7 @@ export default {
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
+  'service.uninstallHintWindows': 'Sous Windows, dans PowerShell :',
   'service.uninstallHint':
     "Pour supprimer aussi ce que la commande d'installation a installé, exécutez ceci sur {name}. Cela y arrête pi-web si c'est la commande qui l'a installé.",
   'machines.intro':
