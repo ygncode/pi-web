@@ -106,6 +106,20 @@ pi-web-ctl session download SESSION --output FILE.jsonl
 - Entry ids for `fork`, `label` and annotations come from `session read SESSION --json`.
 - Also: `session commands`, `label`, `git`, `diff`, `rename-branch`, `files`.
 
+## Swarms
+
+A session that you start with `session new` belongs to yours: the user sees it below your session in the sidebar. Together they are a swarm.
+
+```bash
+pi-web-ctl swarm status [SESSION]        # every session of the swarm, its state, and how many it may have
+pi-web-ctl swarm add --name NAME --message TEXT   # session new, but fails when it cannot go below your session
+```
+
+- A swarm has at most 20 sessions, its lead included, and two levels below the lead. Archived sessions do not count.
+- `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
+- A fork or a clone that you make counts too. What the user starts on a page does not.
+- Sessions on another machine (`--machine`) and those started by a pi in a terminal are in no swarm yet.
+
 ## Projects and the archive
 
 ```bash
