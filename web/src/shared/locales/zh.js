@@ -219,6 +219,8 @@ export default {
   'swarm.pausingWhy': '这些会话会完成当前步骤。不会再启动其他内容。',
   'swarm.pausedSafe': '已暂停。可以放心离开。',
   'swarm.pausedWhy': '在你恢复群组之前,消息会一直等待,包括你发送的消息。',
+  'swarm.pausedQuestions': '等待你回答的问题:{count} 个。请在恢复群组后回答。',
+  'swarm.pauseTooOld': '那台计算机上的 pi-web 版本过旧,不支持此操作。没有暂停或停止任何会话。',
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',
   'swarm.held': '等待此计算机有空余资源',
   'swarm.heldTitle': '正在等待此计算机有空余资源',

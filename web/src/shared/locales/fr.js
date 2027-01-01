@@ -223,6 +223,9 @@ export default {
   'swarm.pausingWhy': "Celles-ci terminent l'étape en cours. Rien d'autre ne démarre.",
   'swarm.pausedSafe': 'En pause. Vous pouvez partir sans risque.',
   'swarm.pausedWhy': "Les messages attendent que vous repreniez l'essaim, les vôtres aussi.",
+  'swarm.pausedQuestions': "Questions pour vous : {count}. Répondez-y après avoir repris l'essaim.",
+  'swarm.pauseTooOld':
+    "Le pi-web de cet ordinateur est trop ancien pour cela. Rien n'a été mis en pause ni arrêté.",
   'swarm.pausedJobs': "Programmes encore en cours d'exécution en arrière-plan : {count}.",
   'swarm.held': 'Attend de la place sur cet ordinateur',
   'swarm.heldTitle': 'En attente de place sur cet ordinateur',

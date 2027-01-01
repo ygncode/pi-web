@@ -222,6 +222,9 @@ export default {
     'Sesi-sesi ini menyelesaikan langkah yang sedang dikerjakan. Tidak ada hal lain yang dimulai.',
   'swarm.pausedSafe': 'Dijeda. Aman untuk ditinggalkan.',
   'swarm.pausedWhy': 'Pesan menunggu sampai Anda melanjutkan swarm, termasuk pesan Anda.',
+  'swarm.pausedQuestions': 'Pertanyaan untuk Anda: {count}. Jawab setelah Anda melanjutkan swarm.',
+  'swarm.pauseTooOld':
+    'pi-web di komputer itu terlalu lama untuk ini. Tidak ada yang dijeda atau dihentikan.',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang di komputer ini',
   'swarm.heldTitle': 'Menunggu ruang di komputer ini',
