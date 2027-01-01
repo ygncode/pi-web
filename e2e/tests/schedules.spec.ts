@@ -19,15 +19,12 @@ function uniqueName(testInfo: import("@playwright/test").TestInfo): string {
 }
 
 // The "new schedule" entry point is responsive: a header button on desktop, a
-// floating + on mobile (where the header button is hidden). Click whichever is
-// visible so the spec runs across every project's viewport.
+// floating + on mobile (where the header button is hidden). Click whichever becomes
+// visible: looking once, before the page has drawn either, picks the wrong one.
 async function openCreateEditor(page: import("@playwright/test").Page) {
-  const header = page.locator('[data-testid="schedule-new"]');
-  if (await header.isVisible()) {
-    await header.click();
-  } else {
-    await page.locator('[data-testid="schedule-new-fab"]').click();
-  }
+  await page
+    .locator('[data-testid="schedule-new"]:visible, [data-testid="schedule-new-fab"]:visible')
+    .click();
 }
 
 test.describe("schedules (stubbed pi)", () => {

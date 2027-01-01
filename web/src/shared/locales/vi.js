@@ -437,6 +437,31 @@ export default {
   'sidebar.annotations': 'Chú thích',
   'sidebar.artifacts': 'Tạo phẩm',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Tìm',
+  'codeEditor.replace': 'Thay thế',
+  'codeEditor.next': 'tiếp',
+  'codeEditor.previous': 'trước',
+  'codeEditor.all': 'tất cả',
+  'codeEditor.matchCase': 'khớp chữ hoa/thường',
+  'codeEditor.regexp': 'biểu thức chính quy',
+  'codeEditor.byWord': 'theo từ',
+  'codeEditor.replaceOne': 'thay thế',
+  'codeEditor.replaceAll': 'thay thế tất cả',
+  'codeEditor.close': 'đóng',
+  'codeEditor.goToLine': 'Đi đến dòng',
+  'codeEditor.go': 'đi',
+  'codeEditor.currentMatch': 'kết quả hiện tại',
+  'codeEditor.onLine': 'trên dòng',
+  'codeEditor.replacedMatches': 'đã thay thế {count} kết quả',
+  'codeEditor.replacedMatchOnLine': 'đã thay thế kết quả trên dòng {line}',
+  'codeEditor.unchangedLines': '{count} dòng không thay đổi',
+  'codeEditor.moreLines': 'thêm {count} dòng',
+  'codeEditor.controlCharacter': 'Ký tự điều khiển',
+  'codeEditor.selectionDeleted': 'Đã xóa vùng chọn',
+  'codeEditor.foldedCode': 'mã đã thu gọn',
+  'codeEditor.unfold': 'mở rộng',
+  'codeEditor.to': 'đến',
   'projectFiles.title': 'Tệp',
   'projectFiles.all': 'Tất cả tệp',
   'projectFiles.changes': 'Thay đổi',
@@ -485,6 +510,23 @@ export default {
   'projectFiles.discardDraft': 'Hủy bản nháp',
   'projectFiles.confirmDiscard': 'Hủy các chỉnh sửa chưa lưu của bạn đối với tệp này?',
   'projectFiles.manage': 'Quản lý',
+  'projectFiles.showAs': 'Hiển thị tệp dưới dạng',
+  'projectFiles.tabEdit': 'Chỉnh sửa',
+  'projectFiles.tabCode': 'Mã',
+  'projectFiles.tabPreview': 'Xem trước',
+  'projectFiles.tabChanges': 'Thay đổi',
+  'projectFiles.indentMode': 'Thụt lề bằng',
+  'projectFiles.indentSpaces': 'Dấu cách: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'Ngắt dòng',
+  'projectFiles.noWrap': 'Không ngắt dòng',
+  'projectFiles.softWrap': 'Ngắt dòng mềm',
+  'projectFiles.diffError': 'Không thể hiển thị các thay đổi.',
+  'projectFiles.editorLoadError':
+    'Không thể tải trình chỉnh sửa. Hãy kiểm tra kết nối rồi nhấn Chỉnh sửa lần nữa, hoặc tải lại trang nếu pi-web vừa được cập nhật.',
+  'projectFiles.keyHint':
+    '{save} để lưu. {tab} để thụt lề; để chuyển tiếp bằng {tab}, hãy nhấn {esc} trước, hoặc {focus} để chuyển đổi.',
+  'projectFiles.escapeArmed': 'Nhấn {tab} để rời khỏi văn bản, hoặc nhấn {esc} lần nữa để đóng.',
   'projectFiles.newFile': 'Tệp mới',
   'projectFiles.newFolder': 'Thư mục mới',
   'projectFiles.renameEntry': 'Đổi tên',
@@ -1494,6 +1536,13 @@ export default {
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Trong PowerShell trên máy đó, bằng người dùng thông thường của bạn, không phải với quyền quản trị viên. Mã chỉ dùng được một lần, trong 10 phút.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Hệ điều hành của máy',
+  'service.windowsTried':
+    'Mới: đến nay mới chỉ được thử trên Windows Server 2025, chưa thử trên Windows 10 hoặc 11, trên bộ xử lý ARM hay khi không có quyền quản trị viên.',
   'service.copy': 'Sao chép',
   'service.copied': 'Đã sao chép',
   'service.waiting': 'Đang chờ máy kết nối…',
@@ -1624,6 +1673,7 @@ export default {
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHintWindows': 'Trên Windows, trong PowerShell:',
   'service.uninstallHint':
     'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':

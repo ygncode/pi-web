@@ -6,7 +6,9 @@ Everything here is under **Settings** (`⌘,` or `Ctrl+,`). It applies to every 
 
 ## Themes
 
-pi-web has Dark, Light, Nord, Dracula, and two for the season: Christmas 2026 and New Year 2027. `⌘⇧L` or `Ctrl+Shift+L` switches to the next one.
+pi-web has Dark, Light, Nord, Dracula, and two for the season: Christmas 2026 and New Year 2027. Dark, Light, Nord and Dracula have a new look in beta.64: the conversation stands out, the side panels are quieter, and the themes bring their own fonts. `⌘⇧L` or `Ctrl+Shift+L` switches to the next one.
+
+![The same session in Dark, Light, Nord and Dracula](../assets/media/themes-dark.webp)
 
 ## Make your own theme
 
@@ -32,14 +34,14 @@ To write one yourself, open **Settings → Appearance → Your themes** and choo
 ```
 
 - The name in the brackets has to be the name of the theme.
-- A color you leave out keeps its value from the Dark theme. A light theme therefore has to set them all.
+- A color you leave out keeps a dark default value. A light theme therefore has to set them all.
 - Do not set `--line-height`. The layout depends on it.
 
 All color names are in the [skill that pi uses](https://github.com/ygncode/pi-web/blob/main/.pi/skills/pi-web/SKILL.md#themes). Themes are files in `~/.pi/agent/pi-web/themes`. You can also put a `.css` file there yourself; it appears the next time you load the page.
 
 ## Fonts
 
-You can set three fonts under **Settings → Appearance**: for the interface, for messages and for code. The first two also have a size. **Detect installed fonts** lists the fonts on your computer, in browsers that allow it. In the others, choose **Custom** and type a name.
+You can set three fonts under **Settings → Appearance**: for the interface, for messages and for code. **From the theme** is the default. A font you choose yourself is used in every theme. The first two also have a size. **Detect installed fonts** lists the fonts on your computer, in browsers that allow it. In the others, choose **Custom** and type a name.
 
 ## Language
 

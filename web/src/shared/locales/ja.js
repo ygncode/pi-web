@@ -440,6 +440,31 @@ export default {
   'sidebar.annotations': '注釈',
   'sidebar.artifacts': 'アーティファクト',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': '検索',
+  'codeEditor.replace': '置換',
+  'codeEditor.next': '次へ',
+  'codeEditor.previous': '前へ',
+  'codeEditor.all': 'すべて',
+  'codeEditor.matchCase': '大文字と小文字を区別',
+  'codeEditor.regexp': '正規表現',
+  'codeEditor.byWord': '単語単位',
+  'codeEditor.replaceOne': '置換',
+  'codeEditor.replaceAll': 'すべて置換',
+  'codeEditor.close': '閉じる',
+  'codeEditor.goToLine': '行へ移動',
+  'codeEditor.go': '移動',
+  'codeEditor.currentMatch': '現在の一致',
+  'codeEditor.onLine': '行',
+  'codeEditor.replacedMatches': '{count} 件の一致を置換しました',
+  'codeEditor.replacedMatchOnLine': '{line} 行目の一致を置換しました',
+  'codeEditor.unchangedLines': '変更のない {count} 行',
+  'codeEditor.moreLines': 'さらに {count} 行',
+  'codeEditor.controlCharacter': '制御文字',
+  'codeEditor.selectionDeleted': '選択範囲を削除しました',
+  'codeEditor.foldedCode': '折りたたまれたコード',
+  'codeEditor.unfold': '展開',
+  'codeEditor.to': '～',
   'projectFiles.title': 'ファイル',
   'projectFiles.all': 'すべてのファイル',
   'projectFiles.changes': '変更',
@@ -490,6 +515,24 @@ export default {
   'projectFiles.discardDraft': '下書きを破棄',
   'projectFiles.confirmDiscard': 'このファイルの未保存の編集内容を破棄しますか？',
   'projectFiles.manage': '管理',
+  'projectFiles.showAs': 'ファイルの表示方法',
+  'projectFiles.tabEdit': '編集',
+  'projectFiles.tabCode': 'コード',
+  'projectFiles.tabPreview': 'プレビュー',
+  'projectFiles.tabChanges': '変更',
+  'projectFiles.indentMode': 'インデント方式',
+  'projectFiles.indentSpaces': 'スペース: {size}',
+  'projectFiles.indentTabs': 'タブ: {size}',
+  'projectFiles.wrapMode': '行の折り返し',
+  'projectFiles.noWrap': '折り返しなし',
+  'projectFiles.softWrap': 'ソフト折り返し',
+  'projectFiles.diffError': '変更を表示できませんでした。',
+  'projectFiles.editorLoadError':
+    'エディターを読み込めませんでした。接続を確認してからもう一度「編集」を押すか、pi-web が更新された場合はページを再読み込みしてください。',
+  'projectFiles.keyHint':
+    '{save} で保存します。{tab} でインデントします。{tab} で次へ移動するには、先に {esc} を押すか、{focus} で切り替えてください。',
+  'projectFiles.escapeArmed':
+    '{tab} を押すとテキストから離れます。もう一度 {esc} を押すと閉じます。',
   'projectFiles.newFile': '新規ファイル',
   'projectFiles.newFolder': '新規フォルダー',
   'projectFiles.renameEntry': '名前を変更',
@@ -1518,6 +1561,13 @@ export default {
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'そのマシンの PowerShell で、管理者ではなく通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'マシンのシステム',
+  'service.windowsTried':
+    '新機能: これまでに Windows Server 2025 でのみテストされています。Windows 10 や 11、ARM プロセッサ、管理者権限のない環境ではまだテストされていません。',
   'service.copy': 'コピー',
   'service.copied': 'コピーしました',
   'service.waiting': 'マシンの接続を待っています…',
@@ -1647,6 +1697,7 @@ export default {
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHintWindows': 'Windows の場合は、PowerShell で:',
   'service.uninstallHint':
     'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':

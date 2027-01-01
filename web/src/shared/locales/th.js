@@ -434,6 +434,31 @@ export default {
   'sidebar.annotations': 'คำอธิบายประกอบ',
   'sidebar.artifacts': 'อาร์ติแฟกต์',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'ค้นหา',
+  'codeEditor.replace': 'แทนที่',
+  'codeEditor.next': 'ถัดไป',
+  'codeEditor.previous': 'ก่อนหน้า',
+  'codeEditor.all': 'ทั้งหมด',
+  'codeEditor.matchCase': 'ตรงตามตัวพิมพ์',
+  'codeEditor.regexp': 'นิพจน์ปกติ',
+  'codeEditor.byWord': 'ทั้งคำ',
+  'codeEditor.replaceOne': 'แทนที่',
+  'codeEditor.replaceAll': 'แทนที่ทั้งหมด',
+  'codeEditor.close': 'ปิด',
+  'codeEditor.goToLine': 'ไปที่บรรทัด',
+  'codeEditor.go': 'ไป',
+  'codeEditor.currentMatch': 'รายการที่ตรงกันปัจจุบัน',
+  'codeEditor.onLine': 'ในบรรทัด',
+  'codeEditor.replacedMatches': 'แทนที่ {count} รายการที่ตรงกันแล้ว',
+  'codeEditor.replacedMatchOnLine': 'แทนที่รายการที่ตรงกันในบรรทัด {line} แล้ว',
+  'codeEditor.unchangedLines': '{count} บรรทัดที่ไม่เปลี่ยนแปลง',
+  'codeEditor.moreLines': 'อีก {count} บรรทัด',
+  'codeEditor.controlCharacter': 'อักขระควบคุม',
+  'codeEditor.selectionDeleted': 'ลบส่วนที่เลือกแล้ว',
+  'codeEditor.foldedCode': 'โค้ดที่ถูกพับ',
+  'codeEditor.unfold': 'คลี่ออก',
+  'codeEditor.to': 'ถึง',
   'projectFiles.title': 'ไฟล์',
   'projectFiles.all': 'ไฟล์ทั้งหมด',
   'projectFiles.changes': 'การเปลี่ยนแปลง',
@@ -481,6 +506,23 @@ export default {
   'projectFiles.discardDraft': 'ทิ้งฉบับร่าง',
   'projectFiles.confirmDiscard': 'ทิ้งการแก้ไขไฟล์นี้ที่ยังไม่ได้บันทึกหรือไม่?',
   'projectFiles.manage': 'จัดการ',
+  'projectFiles.showAs': 'แสดงไฟล์เป็น',
+  'projectFiles.tabEdit': 'แก้ไข',
+  'projectFiles.tabCode': 'โค้ด',
+  'projectFiles.tabPreview': 'ตัวอย่าง',
+  'projectFiles.tabChanges': 'การเปลี่ยนแปลง',
+  'projectFiles.indentMode': 'เยื้องด้วย',
+  'projectFiles.indentSpaces': 'ช่องว่าง: {size}',
+  'projectFiles.indentTabs': 'แท็บ: {size}',
+  'projectFiles.wrapMode': 'การตัดบรรทัด',
+  'projectFiles.noWrap': 'ไม่ตัดบรรทัด',
+  'projectFiles.softWrap': 'ตัดบรรทัดอัตโนมัติ',
+  'projectFiles.diffError': 'ไม่สามารถแสดงการเปลี่ยนแปลงได้',
+  'projectFiles.editorLoadError':
+    'ไม่สามารถโหลดตัวแก้ไขได้ ตรวจสอบการเชื่อมต่อแล้วกด แก้ไข อีกครั้ง หรือโหลดหน้าใหม่หาก pi-web ได้รับการอัปเดต',
+  'projectFiles.keyHint':
+    '{save} เพื่อบันทึก {tab} เพื่อเยื้อง หากต้องการไปต่อด้วย {tab} ให้กด {esc} ก่อน หรือกด {focus} เพื่อสลับ',
+  'projectFiles.escapeArmed': 'กด {tab} เพื่อออกจากข้อความ หรือกด {esc} อีกครั้งเพื่อปิด',
   'projectFiles.newFile': 'ไฟล์ใหม่',
   'projectFiles.newFolder': 'โฟลเดอร์ใหม่',
   'projectFiles.renameEntry': 'เปลี่ยนชื่อ',
@@ -1471,6 +1513,13 @@ export default {
   'service.runThis': 'รันคำสั่งนี้บนเครื่อง',
   'service.runThisHint':
     'รันในเทอร์มินัลของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'รันใน PowerShell ของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ ไม่ใช่ในฐานะผู้ดูแลระบบ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'ระบบของเครื่อง',
+  'service.windowsTried':
+    'ใหม่: ขณะนี้ทดสอบบน Windows Server 2025 เท่านั้น ยังไม่ได้ทดสอบบน Windows 10 หรือ 11 บนโปรเซสเซอร์ ARM หรือแบบไม่มีสิทธิ์ผู้ดูแลระบบ',
   'service.copy': 'คัดลอก',
   'service.copied': 'คัดลอกแล้ว',
   'service.waiting': 'กำลังรอให้เครื่องเชื่อมต่อ…',
@@ -1592,6 +1641,7 @@ export default {
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':
     'เครื่องจะถูกตัดการเชื่อมต่อทันที และเทอร์มินัลที่เปิดจากเว็บไซต์นี้จะสิ้นสุดลง ส่วน pi-web เซสชัน กำหนดเวลา และงานที่กำลังรันของคุณจะยังอยู่บน {name} และทำงานต่อที่นั่น หากต้องการใช้เครื่องนี้ที่นี่อีกครั้ง ให้เพิ่มเครื่องใหม่',
+  'service.uninstallHintWindows': 'บน Windows ให้รันใน PowerShell:',
   'service.uninstallHint':
     'หากต้องการลบสิ่งที่คำสั่งตั้งค่าติดตั้งไว้ด้วย ให้รันคำสั่งนี้บน {name} คำสั่งนี้จะหยุด pi-web บนเครื่องนั้น หาก pi-web ถูกติดตั้งโดยคำสั่งตั้งค่า',
   'machines.intro':

@@ -1,12 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { fileDraftKey } from '../../session/project-file-draft.js';
+import { EditorView } from '@codemirror/view';
 import ProjectFiles from './ProjectFiles.svelte';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// jsdom has no layout; CodeMirror measures text with these.
+Range.prototype.getClientRects ??= () => /** @type {any} */ ([]);
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -193,7 +198,9 @@ it.each([
   });
   await openFile();
   await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-  await fireEvent.input(await screen.findByRole('textbox'), { target: { value: 'changed' } });
+  const field = await screen.findByRole('textbox', { name: 'File contents' });
+  const view = EditorView.findFromDOM(field.closest('.cm-editor'));
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: 'changed' } });
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByText('Saved to disk');
   await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));

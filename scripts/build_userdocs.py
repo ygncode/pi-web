@@ -165,7 +165,7 @@ APP_EXAMPLES = ["onboarding.intro", "machines.offlineMessage", "settings.catEnab
 
 def app_names(doc: str, body: str, code: str) -> str:
     english, translated = (load_locale(LOCALES_DIR / f"{each}.js") for each in ("en", code))
-    in_bold = {part.strip() for bold in re.findall(r"\*\*(.+?)\*\*", body) for part in bold.split("→")}
+    in_bold = {part.strip(" ,.:") for bold in re.findall(r"\*\*(.+?)\*\*", body) for part in bold.split("→")}
     in_bold |= set(re.findall(r"\b([A-Z]\w+) tab\b", body))
     # Tables list choices and states without bold text.
     first_cells = re.findall(r"^\| ([^|`]+?) \|", body, re.MULTILINE)
@@ -173,6 +173,7 @@ def app_names(doc: str, body: str, code: str) -> str:
     choices: dict[str, Counter] = {}
     for key, text in english.items():
         name, word = text.removesuffix(" (cron)"), translated.get(key, "")
+        name, word = name.replace("“{name}”", "{name}"), re.sub(r"\W?\s?\{name\}\s?[”“»」’]", "{name}", word)
         if name.endswith(" {name}"):
             name = name.removesuffix(" {name}")
             word = word.removeprefix("{name} ").removesuffix(" {name}").replace("{name}", "…")

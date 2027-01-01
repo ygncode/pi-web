@@ -437,6 +437,31 @@ export default {
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artifak',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Cari',
+  'codeEditor.replace': 'Ganti',
+  'codeEditor.next': 'seterusnya',
+  'codeEditor.previous': 'sebelumnya',
+  'codeEditor.all': 'semua',
+  'codeEditor.matchCase': 'padankan huruf besar/kecil',
+  'codeEditor.regexp': 'ungkapan nalar',
+  'codeEditor.byWord': 'ikut perkataan',
+  'codeEditor.replaceOne': 'ganti',
+  'codeEditor.replaceAll': 'ganti semua',
+  'codeEditor.close': 'tutup',
+  'codeEditor.goToLine': 'Pergi ke baris',
+  'codeEditor.go': 'pergi',
+  'codeEditor.currentMatch': 'padanan semasa',
+  'codeEditor.onLine': 'pada baris',
+  'codeEditor.replacedMatches': '{count} padanan telah diganti',
+  'codeEditor.replacedMatchOnLine': 'padanan pada baris {line} telah diganti',
+  'codeEditor.unchangedLines': '{count} baris tidak berubah',
+  'codeEditor.moreLines': '{count} baris lagi',
+  'codeEditor.controlCharacter': 'Aksara kawalan',
+  'codeEditor.selectionDeleted': 'Pilihan dipadam',
+  'codeEditor.foldedCode': 'kod dilipat',
+  'codeEditor.unfold': 'buka lipatan',
+  'codeEditor.to': 'hingga',
   'projectFiles.title': 'Fail',
   'projectFiles.all': 'Semua fail',
   'projectFiles.changes': 'Perubahan',
@@ -488,6 +513,24 @@ export default {
   'projectFiles.discardDraft': 'Buang draf',
   'projectFiles.confirmDiscard': 'Buang suntingan anda yang belum disimpan pada fail ini?',
   'projectFiles.manage': 'Urus',
+  'projectFiles.showAs': 'Tunjukkan fail sebagai',
+  'projectFiles.tabEdit': 'Sunting',
+  'projectFiles.tabCode': 'Kod',
+  'projectFiles.tabPreview': 'Pratonton',
+  'projectFiles.tabChanges': 'Perubahan',
+  'projectFiles.indentMode': 'Inden dengan',
+  'projectFiles.indentSpaces': 'Ruang: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'Balut baris',
+  'projectFiles.noWrap': 'Tiada balut',
+  'projectFiles.softWrap': 'Balut lembut',
+  'projectFiles.diffError': 'Perubahan tidak dapat ditunjukkan.',
+  'projectFiles.editorLoadError':
+    'Editor tidak dapat dimuatkan. Semak sambungan dan tekan Sunting sekali lagi, atau muat semula halaman jika pi-web telah dikemas kini.',
+  'projectFiles.keyHint':
+    '{save} menyimpan. {tab} menginden; untuk beralih dengan {tab}, tekan {esc} dahulu, atau {focus} untuk bertukar.',
+  'projectFiles.escapeArmed':
+    'Tekan {tab} untuk meninggalkan teks, atau {esc} sekali lagi untuk menutup.',
   'projectFiles.newFile': 'Fail baharu',
   'projectFiles.newFolder': 'Folder baharu',
   'projectFiles.renameEntry': 'Namakan semula',
@@ -1508,6 +1551,13 @@ export default {
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Dalam PowerShell di sana, sebagai pengguna biasa anda, bukan sebagai pentadbir. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin tersebut',
+  'service.windowsTried':
+    'Baharu: setakat ini hanya diuji pada Windows Server 2025, belum lagi pada Windows 10 atau 11, pada pemproses ARM atau tanpa hak pentadbir.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
@@ -1640,6 +1690,7 @@ export default {
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHintWindows': 'Pada Windows, dalam PowerShell:',
   'service.uninstallHint':
     'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':

@@ -432,6 +432,31 @@ export default {
   'sidebar.annotations': 'ຄຳອະທິບາຍ',
   'sidebar.artifacts': 'ອາທິແຟັກ',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'ຊອກຫາ',
+  'codeEditor.replace': 'ແທນທີ່',
+  'codeEditor.next': 'ຖັດໄປ',
+  'codeEditor.previous': 'ກ່ອນໜ້າ',
+  'codeEditor.all': 'ທັງໝົດ',
+  'codeEditor.matchCase': 'ກົງກັບຕົວພິມໃຫຍ່-ນ້ອຍ',
+  'codeEditor.regexp': 'ນິພົດປົກກະຕິ',
+  'codeEditor.byWord': 'ຕາມຄຳ',
+  'codeEditor.replaceOne': 'ແທນທີ່',
+  'codeEditor.replaceAll': 'ແທນທີ່ທັງໝົດ',
+  'codeEditor.close': 'ປິດ',
+  'codeEditor.goToLine': 'ໄປຫາແຖວ',
+  'codeEditor.go': 'ໄປ',
+  'codeEditor.currentMatch': 'ລາຍການທີ່ກົງກັນປັດຈຸບັນ',
+  'codeEditor.onLine': 'ຢູ່ແຖວ',
+  'codeEditor.replacedMatches': 'ແທນທີ່ {count} ລາຍການທີ່ກົງກັນແລ້ວ',
+  'codeEditor.replacedMatchOnLine': 'ແທນທີ່ລາຍການທີ່ກົງກັນຢູ່ແຖວ {line} ແລ້ວ',
+  'codeEditor.unchangedLines': '{count} ແຖວທີ່ບໍ່ມີການປ່ຽນແປງ',
+  'codeEditor.moreLines': 'ອີກ {count} ແຖວ',
+  'codeEditor.controlCharacter': 'ຕົວອັກສອນຄວບຄຸມ',
+  'codeEditor.selectionDeleted': 'ລຶບສ່ວນທີ່ເລືອກແລ້ວ',
+  'codeEditor.foldedCode': 'ໂຄດທີ່ພັບໄວ້',
+  'codeEditor.unfold': 'ຂະຫຍາຍ',
+  'codeEditor.to': 'ຫາ',
   'projectFiles.title': 'ໄຟລ໌',
   'projectFiles.all': 'ໄຟລ໌ທັງໝົດ',
   'projectFiles.changes': 'ການປ່ຽນແປງ',
@@ -479,6 +504,23 @@ export default {
   'projectFiles.discardDraft': 'ຍົກເລີກສະບັບຮ່າງ',
   'projectFiles.confirmDiscard': 'ຍົກເລີກການແກ້ໄຂໄຟລ໌ນີ້ທີ່ຍັງບໍ່ໄດ້ບັນທຶກບໍ?',
   'projectFiles.manage': 'ຈັດການ',
+  'projectFiles.showAs': 'ສະແດງໄຟລ໌ເປັນ',
+  'projectFiles.tabEdit': 'ແກ້ໄຂ',
+  'projectFiles.tabCode': 'ໂຄດ',
+  'projectFiles.tabPreview': 'ສະແດງຕົວຢ່າງ',
+  'projectFiles.tabChanges': 'ການປ່ຽນແປງ',
+  'projectFiles.indentMode': 'ຍໍ່ໜ້າດ້ວຍ',
+  'projectFiles.indentSpaces': 'ຍະຫວ່າງ: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'ການຕັດແຖວ',
+  'projectFiles.noWrap': 'ບໍ່ຕັດແຖວ',
+  'projectFiles.softWrap': 'ຕັດແຖວອັດຕະໂນມັດ',
+  'projectFiles.diffError': 'ບໍ່ສາມາດສະແດງການປ່ຽນແປງໄດ້.',
+  'projectFiles.editorLoadError':
+    'ບໍ່ສາມາດໂຫຼດຕົວແກ້ໄຂໄດ້. ກວດສອບການເຊື່ອມຕໍ່ ແລ້ວກົດ ແກ້ໄຂ ອີກຄັ້ງ, ຫຼື ໂຫຼດໜ້າຄືນໃໝ່ ຖ້າ pi-web ຖືກອັບເດດແລ້ວ.',
+  'projectFiles.keyHint':
+    '{save} ເພື່ອບັນທຶກ. {tab} ເພື່ອຍໍ່ໜ້າ; ເພື່ອໄປຕໍ່ດ້ວຍ {tab}, ໃຫ້ກົດ {esc} ກ່ອນ, ຫຼື {focus} ເພື່ອສະຫຼັບ.',
+  'projectFiles.escapeArmed': 'ກົດ {tab} ເພື່ອອອກຈາກຂໍ້ຄວາມ, ຫຼື ກົດ {esc} ອີກຄັ້ງເພື່ອປິດ.',
   'projectFiles.newFile': 'ໄຟລ໌ໃໝ່',
   'projectFiles.newFolder': 'ໂຟນເດີໃໝ່',
   'projectFiles.renameEntry': 'ປ່ຽນຊື່',
@@ -1477,6 +1519,13 @@ export default {
   'service.runThis': 'ສັ່ງຄຳສັ່ງນີ້ໃນເຄື່ອງ',
   'service.runThisHint':
     'ໃນເທີມິນັນຂອງເຄື່ອງນັ້ນ ດ້ວຍຜູ້ໃຊ້ປົກກະຕິຂອງທ່ານ. ລະຫັດໃຊ້ໄດ້ຄັ້ງດຽວ ພາຍໃນ 10 ນາທີ.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'ໃນ PowerShell ຂອງເຄື່ອງນັ້ນ ດ້ວຍຜູ້ໃຊ້ປົກກະຕິຂອງທ່ານ ບໍ່ແມ່ນໃນຖານະຜູ້ເບິ່ງແຍງລະບົບ. ລະຫັດໃຊ້ໄດ້ຄັ້ງດຽວ ພາຍໃນ 10 ນາທີ.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'ລະບົບຂອງເຄື່ອງ',
+  'service.windowsTried':
+    'ໃໝ່: ຈົນເຖິງປັດຈຸບັນໄດ້ທົດສອບແຕ່ໃນ Windows Server 2025 ເທົ່ານັ້ນ, ຍັງບໍ່ໄດ້ທົດສອບໃນ Windows 10 ຫຼື 11, ໃນໂປຣເຊດເຊີ ARM ຫຼື ໂດຍບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ.',
   'service.copy': 'ສຳເນົາ',
   'service.copied': 'ສຳເນົາແລ້ວ',
   'service.waiting': 'ກຳລັງລໍຖ້າໃຫ້ເຄື່ອງເຊື່ອມຕໍ່…',
@@ -1600,6 +1649,7 @@ export default {
   'service.confirmRemove': 'ລຶບ {name} ອອກບໍ?',
   'service.confirmRemoveMessage':
     'ເຄື່ອງຈະຖືກຕັດການເຊື່ອມຕໍ່ທັນທີ ແລະ ເທີມິນັນທີ່ເປີດຈາກເວັບໄຊນີ້ຈະສິ້ນສຸດລົງ. pi-web, ເຊດຊັນ, ກຳນົດເວລາ ແລະ ວຽກທີ່ກຳລັງເຮັດຢູ່ຂອງທ່ານ ຍັງຄົງຢູ່ໃນ {name} ແລະ ດຳເນີນຕໍ່ໄປຢູ່ທີ່ນັ້ນ. ເພື່ອໃຊ້ເຄື່ອງນີ້ຢູ່ນີ້ອີກ, ໃຫ້ເພີ່ມມັນຄືນໃໝ່.',
+  'service.uninstallHintWindows': 'ໃນ Windows, ໃຫ້ໃຊ້ PowerShell:',
   'service.uninstallHint':
     'ເພື່ອລຶບສິ່ງທີ່ຄຳສັ່ງຕິດຕັ້ງໄດ້ຕິດຕັ້ງໄວ້ອອກນຳ, ໃຫ້ສັ່ງຄຳສັ່ງນີ້ໃນ {name}. ມັນຈະຢຸດ pi-web ຢູ່ທີ່ນັ້ນ ຖ້າຄຳສັ່ງຕິດຕັ້ງເປັນຜູ້ຕິດຕັ້ງມັນ.',
   'machines.intro':

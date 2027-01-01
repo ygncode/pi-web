@@ -435,6 +435,31 @@ export default {
   'sidebar.annotations': 'Annotations',
   'sidebar.artifacts': 'Artifacts',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Find',
+  'codeEditor.replace': 'Replace',
+  'codeEditor.next': 'next',
+  'codeEditor.previous': 'previous',
+  'codeEditor.all': 'all',
+  'codeEditor.matchCase': 'match case',
+  'codeEditor.regexp': 'regexp',
+  'codeEditor.byWord': 'by word',
+  'codeEditor.replaceOne': 'replace',
+  'codeEditor.replaceAll': 'replace all',
+  'codeEditor.close': 'close',
+  'codeEditor.goToLine': 'Go to line',
+  'codeEditor.go': 'go',
+  'codeEditor.currentMatch': 'current match',
+  'codeEditor.onLine': 'on line',
+  'codeEditor.replacedMatches': 'replaced {count} matches',
+  'codeEditor.replacedMatchOnLine': 'replaced match on line {line}',
+  'codeEditor.unchangedLines': '{count} unchanged lines',
+  'codeEditor.moreLines': '{count} more lines',
+  'codeEditor.controlCharacter': 'Control character',
+  'codeEditor.selectionDeleted': 'Selection deleted',
+  'codeEditor.foldedCode': 'folded code',
+  'codeEditor.unfold': 'unfold',
+  'codeEditor.to': 'to',
   'projectFiles.title': 'Files',
   'projectFiles.all': 'All files',
   'projectFiles.changes': 'Changes',
@@ -482,6 +507,23 @@ export default {
   'projectFiles.discardDraft': 'Discard draft',
   'projectFiles.confirmDiscard': 'Discard your unsaved edits to this file?',
   'projectFiles.manage': 'Manage',
+  'projectFiles.showAs': 'Show file as',
+  'projectFiles.tabEdit': 'Edit',
+  'projectFiles.tabCode': 'Code',
+  'projectFiles.tabPreview': 'Preview',
+  'projectFiles.tabChanges': 'Changes',
+  'projectFiles.indentMode': 'Indent with',
+  'projectFiles.indentSpaces': 'Spaces: {size}',
+  'projectFiles.indentTabs': 'Tabs: {size}',
+  'projectFiles.wrapMode': 'Line wrap',
+  'projectFiles.noWrap': 'No wrap',
+  'projectFiles.softWrap': 'Soft wrap',
+  'projectFiles.diffError': 'The changes could not be shown.',
+  'projectFiles.editorLoadError':
+    'The editor could not be loaded. Check the connection and press Edit again, or reload the page if pi-web was updated.',
+  'projectFiles.keyHint':
+    '{save} saves. {tab} indents; to move on with {tab}, press {esc} first, or {focus} to switch.',
+  'projectFiles.escapeArmed': 'Press {tab} to leave the text, or {esc} again to close.',
   'projectFiles.newFile': 'New file',
   'projectFiles.newFolder': 'New folder',
   'projectFiles.renameEntry': 'Rename',
@@ -1475,6 +1517,13 @@ export default {
   'service.runThis': 'Run this on the machine',
   'service.runThisHint':
     'In a terminal there, as your normal user. The code works once, for 10 minutes.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'In PowerShell there, as your normal user, not as administrator. The code works once, for 10 minutes.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System of the machine',
+  'service.windowsTried':
+    'New: tested so far only on Windows Server 2025, not yet on Windows 10 or 11, on ARM processors or without administrator rights.',
   'service.copy': 'Copy',
   'service.copied': 'Copied',
   'service.waiting': 'Waiting for the machine to connect…',
@@ -1596,6 +1645,7 @@ export default {
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
+  'service.uninstallHintWindows': 'On Windows, in PowerShell:',
   'service.uninstallHint':
     'To also remove what the setup command installed, run this on {name}. It stops pi-web there if the command installed it.',
   'machines.intro':

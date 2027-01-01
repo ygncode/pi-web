@@ -16,11 +16,11 @@
   let cancelEl = $state(null);
   let inputEl = $state(null);
   let pressedInDialog = false;
-  let copied = $state(false);
+  let copied = $state('');
 
   $effect(() => {
     if (!request) return;
-    copied = false;
+    copied = '';
     const previouslyFocused = document.activeElement;
     (inputEl || cancelEl)?.focus();
     inputEl?.select();
@@ -54,12 +54,12 @@
     };
   });
 
-  async function copyCommand() {
+  async function copyCommand(command) {
     try {
-      await navigator.clipboard.writeText(request.command);
-      copied = true;
+      await navigator.clipboard.writeText(command);
+      copied = command;
     } catch {
-      copied = false;
+      copied = '';
     }
   }
 
@@ -96,17 +96,21 @@
         {#if request.message}
           <p id="confirm-dialog-message" class="confirm-dialog-message">{request.message}</p>
         {/if}
-        {#if request.command}
-          <p class="confirm-dialog-hint">{request.commandHint}</p>
+        {#each request.commands as { hint, command } (command)}
+          <p class="confirm-dialog-hint">{hint}</p>
           <div class="service-command">
-            <code data-confirm-command>{request.command}</code>
-            <button type="button" class="settings-link" onclick={copyCommand} data-confirm-copy
+            <code data-confirm-command>{command}</code>
+            <button
+              type="button"
+              class="settings-link"
+              onclick={() => copyCommand(command)}
+              data-confirm-copy
               >{@html icon(Copy, { size: 14 })}<span
-                >{copied ? t('service.copied') : t('service.copy')}</span
+                >{copied === command ? t('service.copied') : t('service.copy')}</span
               ></button
             >
           </div>
-        {/if}
+        {/each}
         <form onsubmit={onSubmit}>
           {#if request.choices}
             <div

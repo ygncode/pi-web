@@ -443,6 +443,31 @@ export default {
   'sidebar.annotations': 'မှတ်ချက်များ',
   'sidebar.artifacts': 'အာတိဖက်များ',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'ရှာရန်',
+  'codeEditor.replace': 'အစားထိုးရန်',
+  'codeEditor.next': 'နောက်တစ်ခု',
+  'codeEditor.previous': 'ယခင်တစ်ခု',
+  'codeEditor.all': 'အားလုံး',
+  'codeEditor.matchCase': 'စာလုံးအကြီးအသေး ကိုက်ညီရန်',
+  'codeEditor.regexp': 'ပုံမှန်ဖော်ပြချက်',
+  'codeEditor.byWord': 'စကားလုံးအလိုက်',
+  'codeEditor.replaceOne': 'အစားထိုးရန်',
+  'codeEditor.replaceAll': 'အားလုံး အစားထိုးရန်',
+  'codeEditor.close': 'ပိတ်ရန်',
+  'codeEditor.goToLine': 'စာကြောင်းသို့ သွားရန်',
+  'codeEditor.go': 'သွားရန်',
+  'codeEditor.currentMatch': 'လက်ရှိ ကိုက်ညီမှု',
+  'codeEditor.onLine': 'စာကြောင်းပေါ်တွင်',
+  'codeEditor.replacedMatches': 'ကိုက်ညီမှု {count} ခုကို အစားထိုးပြီးပါပြီ',
+  'codeEditor.replacedMatchOnLine': 'စာကြောင်း {line} ရှိ ကိုက်ညီမှုကို အစားထိုးပြီးပါပြီ',
+  'codeEditor.unchangedLines': 'မပြောင်းလဲသော စာကြောင်း {count} ကြောင်း',
+  'codeEditor.moreLines': 'နောက်ထပ် စာကြောင်း {count} ကြောင်း',
+  'codeEditor.controlCharacter': 'ထိန်းချုပ်စာလုံး',
+  'codeEditor.selectionDeleted': 'ရွေးထားသည်ကို ဖျက်ပြီးပါပြီ',
+  'codeEditor.foldedCode': 'ခေါက်ထားသော ကုဒ်',
+  'codeEditor.unfold': 'ဖြန့်ရန်',
+  'codeEditor.to': 'မှ',
   'projectFiles.title': 'ဖိုင်များ',
   'projectFiles.all': 'ဖိုင်အားလုံး',
   'projectFiles.changes': 'ပြောင်းလဲမှုများ',
@@ -495,6 +520,24 @@ export default {
   'projectFiles.discardDraft': 'မူကြမ်းကို စွန့်ပစ်ရန်',
   'projectFiles.confirmDiscard': 'ဤဖိုင်အတွက် မသိမ်းရသေးသော တည်းဖြတ်မှုများကို စွန့်ပစ်မလား?',
   'projectFiles.manage': 'စီမံရန်',
+  'projectFiles.showAs': 'ဖိုင်ကို ပြသမည့်ပုံစံ',
+  'projectFiles.tabEdit': 'တည်းဖြတ်ရန်',
+  'projectFiles.tabCode': 'ကုဒ်',
+  'projectFiles.tabPreview': 'အစမ်းကြည့်ရန်',
+  'projectFiles.tabChanges': 'ပြောင်းလဲမှုများ',
+  'projectFiles.indentMode': 'အင်ဒင့်ပြုလုပ်ရန်',
+  'projectFiles.indentSpaces': 'Space: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'စာကြောင်း ခေါက်ခြင်း',
+  'projectFiles.noWrap': 'မခေါက်ပါ',
+  'projectFiles.softWrap': 'အလိုအလျောက် ခေါက်ရန်',
+  'projectFiles.diffError': 'ပြောင်းလဲမှုများကို ပြ၍မရပါ။',
+  'projectFiles.editorLoadError':
+    'တည်းဖြတ်ကိရိယာကို ဖွင့်၍မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး တည်းဖြတ်ရန် ကို ထပ်နှိပ်ပါ၊ သို့မဟုတ် pi-web ကို အပ်ဒိတ်လုပ်ထားပါက စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
+  'projectFiles.keyHint':
+    '{save} ဖြင့် သိမ်းသည်။ {tab} ဖြင့် အင်ဒင့်ပြုလုပ်သည်။ {tab} ဖြင့် ရှေ့ဆက်သွားရန် {esc} ကို အရင်နှိပ်ပါ၊ သို့မဟုတ် ပြောင်းရန် {focus} ကို နှိပ်ပါ။',
+  'projectFiles.escapeArmed':
+    'စာသားမှ ထွက်ရန် {tab} ကို နှိပ်ပါ၊ သို့မဟုတ် ပိတ်ရန် {esc} ကို ထပ်နှိပ်ပါ။',
   'projectFiles.newFile': 'ဖိုင်အသစ်',
   'projectFiles.newFolder': 'ဖိုင်တွဲအသစ်',
   'projectFiles.renameEntry': 'အမည်ပြောင်းရန်',
@@ -1528,6 +1571,13 @@ export default {
   'service.runThis': 'ဤ command ကို စက်တွင် run ပါ',
   'service.runThisHint':
     'ထိုစက်ရှိ terminal တွင် သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'ထိုစက်ရှိ PowerShell တွင် administrator အဖြစ်မဟုတ်ဘဲ သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'စက်၏ စနစ်',
+  'service.windowsTried':
+    'အသစ်- ယခုအချိန်အထိ Windows Server 2025 တွင်သာ စမ်းသပ်ထားပြီး Windows 10 သို့မဟုတ် 11 တွင်လည်းကောင်း၊ ARM processor များတွင်လည်းကောင်း၊ administrator အခွင့်အရေးမရှိဘဲလည်းကောင်း မစမ်းသပ်ရသေးပါ။',
   'service.copy': 'ကူးယူရန်',
   'service.copied': 'ကူးယူပြီးပါပြီ',
   'service.waiting': 'စက် ချိတ်ဆက်လာသည်ကို စောင့်နေသည်…',
@@ -1661,6 +1711,7 @@ export default {
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',
   'service.confirmRemoveMessage':
     '၎င်းကို ချက်ချင်း ချိတ်ဆက်မှု ဖြတ်တောက်မည်ဖြစ်ပြီး ဤဝဘ်ဆိုက်မှ ဖွင့်ထားသော terminal များ ပြီးဆုံးသွားပါမည်။ pi-web၊ သင့် session များ၊ အချိန်ဇယားများနှင့် လုပ်ဆောင်နေဆဲ အလုပ်များသည် {name} ပေါ်တွင် ကျန်ရှိပြီး ထိုစက်တွင် ဆက်လက် လုပ်ဆောင်နေပါမည်။ ဤနေရာတွင် ပြန်လည် အသုံးပြုလိုပါက ၎င်းကို ထပ်ထည့်ပါ။',
+  'service.uninstallHintWindows': 'Windows တွင် PowerShell ၌-',
   'service.uninstallHint':
     'setup command က ထည့်သွင်းခဲ့သည့်အရာများကိုပါ ဖယ်ရှားလိုပါက ဤ command ကို {name} တွင် run ပါ။ pi-web ကို ထို setup command က ထည့်သွင်းခဲ့ခြင်းဖြစ်ပါက ထိုစက်ရှိ pi-web ကို ရပ်တန့်ပါမည်။',
   'machines.intro':
