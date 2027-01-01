@@ -19,7 +19,7 @@ mkdir "$work/src"
   xargs -0 cp --parents -t "$work/src")
 waits="$work/src/internal/server/auto_update.go"
 build() { (cd "$work/src" && CGO_ENABLED=0 go build -ldflags="-X main.version=$old" -o "$work/$1" ./cmd/pi-web); }
-sed -i -E 's/(autoUpdateIdle +=).*/\1 20 * time.Second/; s/(autoUpdateLook +=).*/\1 20 * time.Second/; s/(autoUpdateLast +=).*/\1 24 * time.Hour/; s/(autoUpdateFrom +=).*/\1 time.Duration(0)/' "$waits"
+sed -i -E 's/(autoUpdateIdle +=).*/\1 20 * time.Second/; s/(autoUpdateLook +=).*/\1 20 * time.Second/; s/(autoUpdateLast +=).*/\1 24 * time.Hour/; s/(autoUpdateFrom +=).*/\1 time.Duration(0)/; s/(autoUpdateToldBefore +=).*/\1 40 * time.Second/' "$waits"
 build strict
 sed -i -E 's/(autoUpdateReleaseAge +=).*/\1 time.Minute/' "$waits"
 build eager

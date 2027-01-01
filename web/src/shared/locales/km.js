@@ -152,6 +152,7 @@ export default {
   'session.back': 'វគ្គ',
   'session.toggleTree': 'បិទ/បើកមែកធាងវគ្គ',
   'session.new': 'ថ្មី',
+  'session.thinking': 'កំពុងគិត',
   'session.newSession': 'ចាប់ផ្ដើមវគ្គថ្មី',
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
@@ -726,7 +727,7 @@ export default {
   'settings.userThemeNameHint': 'អក្សរតូច លេខ និងសហសញ្ញា (-) រហូតដល់ 32 តួអក្សរ។',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'កំណត់រចនាប័ទ្មឱ្យ selector [data-theme="{name}"]។ ការកំណត់ណាដែលអ្នកមិនបានដាក់ នឹងរក្សាតម្លៃពីស្បែកងងឹត។',
+    'កំណត់រចនាប័ទ្មលើ selector [data-theme="{name}"]។ ការកំណត់ណាដែលអ្នកមិនបានដាក់ នឹងរក្សាតម្លៃលំនាំដើមរបស់ស្បែកងងឹត។',
   'settings.userThemeConfirmRemove': 'ដកស្បែក “{name}” ចេញ?',
   'settings.userThemeConfirmRemoveMessage':
     'ឯកសារ CSS របស់វានឹងត្រូវបានលុប។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
@@ -735,7 +736,7 @@ export default {
   'settings.contentFont': 'ពុម្ពអក្សរមាតិកា',
   'settings.contentFontHint': 'ពុម្ពអក្សរសម្រាប់អត្ថបទសារដែលបង្ហាញ។ កូដប្រើពុម្ពអក្សរកូដ។',
   'settings.codeFont': 'ពុម្ពអក្សរកូដ',
-  'settings.codeFontHint': 'ពុម្ពអក្សរសម្រាប់កូដ ពាក្យបញ្ជា និងលទ្ធផលឧបករណ៍។ លំនាំដើម monospace។',
+  'settings.codeFontHint': 'ពុម្ពអក្សរសម្រាប់កូដ ពាក្យបញ្ជា និងលទ្ធផលឧបករណ៍។',
   'settings.interfaceFontSize': 'ទំហំពុម្ពអក្សរផ្ទៃប្រទាក់',
   'settings.interfaceFontSizeHint': 'ទំហំអត្ថបទ UI កម្មវិធី (px)។',
   'settings.contentFontSize': 'ទំហំពុម្ពអក្សរមាតិកា',
@@ -747,6 +748,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'សកម្មភាព',
+  'settings.fontTheme': 'តាមរចនាប័ទ្ម',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ប្រព័ន្ធ',
   'settings.fontSans': 'Sans-serif',
@@ -1505,7 +1507,7 @@ export default {
     'អ្នកចាប់ផ្តើមវានៅទីនេះ បន្ទាប់មកកុំព្យូទ័រនីមួយៗទាញយកកំណែចេញផ្សាយថ្មីបំផុតដោយខ្លួនឯង ហើយពិនិត្យថាវាត្រូវបានបង្កើតដោយដំណើរការចេញផ្សាយផ្ទាល់របស់ pi-web។ គេហទំព័រនេះមិនអាចជ្រើសរើសកំណែ ឬប្រភពបានទេ។ ការធ្វើបច្ចុប្បន្នភាពនឹងចាប់ផ្តើម pi-web នៅទីនោះឡើងវិញ៖ ចម្លើយដែលកំពុងដំណើរការ និងទែមីណាល់ដែលកំពុងបើកអាចត្រូវបញ្ចប់ជាមួយវា រួមទាំងអ្វីដែលមិនបានបើកពីទីនេះផងដែរ។ អ្នកណាដែលអាចប្រើគណនីរបស់អ្នក ក៏អាចចាប់ផ្តើមការធ្វើបច្ចុប្បន្នភាពបានដែរ។',
   'service.updatesConfirm': 'ខ្ញុំយល់ហើយ',
   'service.updatesAdding':
-    'ចាប់ផ្តើមការធ្វើបច្ចុប្បន្នភាព pi-web។ ម៉ាស៊ីនទាញយកកំណែចេញផ្សាយថ្មីបំផុតដោយខ្លួនឯង ហើយពិនិត្យថាអ្នកណាបានបង្កើតវា។ ការធ្វើបច្ចុប្បន្នភាពចាប់ផ្តើម pi-web ឡើងវិញ ដែលអាចបញ្ចប់ការឆ្លើយតបដែលកំពុងដំណើរការ និងទែមីណាល់ដែលបើកទាំងអស់។',
+    'ចាប់ផ្តើមការអាប់ដេត pi-web។ ម៉ាស៊ីននោះទាញយកកំណែថ្មីបំផុតដោយខ្លួនឯង ហើយពិនិត្យថាអ្នកណាបានបង្កើតវា។ ការអាប់ដេតនឹងចាប់ផ្តើម pi-web ឡើងវិញ ដែលអាចបញ្ចប់ការឆ្លើយតបដែលកំពុងដំណើរការ និងទែមីណាល់ទាំងអស់ដែលកំពុងបើក។ pi-web នៅទីនោះក៏អាប់ដេតខ្លួនឯងនៅពេលយប់ផងដែរ នៅពេលគ្មានអ្វីកំពុងដំណើរការ លុះត្រាតែអ្នកបិទមុខងារនោះ។',
   'service.updateByHand':
     'កំណែនេះមិនអាចធ្វើបច្ចុប្បន្នភាពពីទីនេះបានទេ។ សូមធ្វើបច្ចុប្បន្នភាពវានៅក្នុងទែមីណាល់ផ្ទាល់របស់ម៉ាស៊ីននោះ ឬតាម ssh មិនមែននៅក្នុងទែមីណាល់របស់ pi-web ឬរបស់គេហទំព័រនេះទេ។',
   'service.updateByHandGuide': 'របៀបធ្វើបច្ចុប្បន្នភាពវានៅទីនោះ',
@@ -1676,11 +1678,23 @@ export default {
   'autoUpdate.titleOn': 'ធ្វើបច្ចុប្បន្នភាព pi-web លើ {name} ដោយស្វ័យប្រវត្តិ',
   'autoUpdate.hint':
     'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
+  'autoUpdate.byDefault': 'បើក លុះត្រាតែអ្នកបិទវា។',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'អ្នកត្រូវបានជូនដំណឹងនៅលើកុំព្យូទ័រនេះនៅ {when}។',
+  'autoUpdate.toldOnWebsite': 'អ្នកត្រូវបានជូនដំណឹងនៅលើគេហទំព័រនៅ {when}។',
   'autoUpdate.onFromHere': 'បានបើកនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
   'autoUpdate.offFromHere': 'បានបិទនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.offFromWebsite': 'បានបិទពីគេហទំព័រនៅ {when}។',
   'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web ធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងនៅពេលយប់',
+  'autoUpdate.defaultTitleOn': 'pi-web នៅលើ {name} ធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងនៅពេលយប់',
+  'autoUpdate.defaultWhen':
+    'ចន្លោះម៉ោង {from} និង {until} នៅពេលគ្មានអ្វីកំពុងដំណើរការលើកុំព្យូទ័រ។ pi-web នឹងចាប់ផ្តើមឡើងវិញនៅពេលនោះ។ ការធ្វើបច្ចុប្បន្នភាពលើកដំបូងនឹងមកដល់យ៉ាងតិច 24 ម៉ោងក្រោយពេលអ្នកបានឃើញសារនេះជាលើកដំបូង។',
+  'autoUpdate.defaultOff':
+    'ប្រសិនបើអ្នកមិនចង់បានការនេះទេ សូមបិទវានៅទីនេះ ឬនៅពេលណាក៏បាននៅក្នុង ការកំណត់ → ម៉ាស៊ីន → ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ។',
+  'autoUpdate.switchOff': 'បិទ',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'មិនអាចប្រើបានលើ Windows ទេ ព្រោះនៅទីនោះ pi-web មិនអាចត្រឡប់ទៅកំណែមុនវិញបានទេ នៅពេលកំណែថ្មីមិនចាប់ផ្តើម។',

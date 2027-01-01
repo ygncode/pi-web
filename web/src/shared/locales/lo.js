@@ -152,6 +152,7 @@ export default {
   'session.back': 'ເຊດຊັນ',
   'session.toggleTree': 'ສະຫຼັບແຜນຜັງເຊດຊັນ',
   'session.new': 'ໃໝ່',
+  'session.thinking': 'ກຳລັງຄິດ',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
@@ -719,7 +720,7 @@ export default {
   'settings.userThemeNameHint': 'ຕົວອັກສອນພິມນ້ອຍ, ຕົວເລກ ແລະ ຂີດຕໍ່, ສູງສຸດ 32 ຕົວອັກສອນ.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'ກຳນົດຮູບແບບໃຫ້ selector [data-theme="{name}"]. ການຕັ້ງຄ່າໃດທີ່ທ່ານບໍ່ໄດ້ລະບຸຈະໃຊ້ຄ່າຈາກຮູບແບບມືດ.',
+    'ຂຽນສະໄຕລ໌ໃຫ້ selector [data-theme="{name}"]. ການຕັ້ງຄ່າໃດທີ່ທ່ານບໍ່ໄດ້ໃສ່ ຈະໃຊ້ຄ່າເລີ່ມຕົ້ນແບບມືດຕໍ່ໄປ.',
   'settings.userThemeConfirmRemove': 'ລຶບຮູບແບບ “{name}” ບໍ?',
   'settings.userThemeConfirmRemoveMessage':
     'ໄຟລ໌ CSS ຂອງມັນຈະຖືກລຶບ. ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.',
@@ -728,7 +729,7 @@ export default {
   'settings.contentFont': 'ຟອນເນື້ອຫາ',
   'settings.contentFontHint': 'ຟອນສຳລັບຂໍ້ຄວາມທີ່ສະແດງ. ໂຄ້ດໃຊ້ຟອນໂຄ້ດ.',
   'settings.codeFont': 'ຟອນໂຄ້ດ',
-  'settings.codeFontHint': 'ຟອນສຳລັບໂຄ້ດ, ຄຳສັ່ງ ແລະ ຜົນອອກຂອງເຄື່ອງມື. ຄ່າເລີ່ມຕົ້ນ monospace.',
+  'settings.codeFontHint': 'ຟອນສຳລັບໂຄ້ດ, ຄຳສັ່ງ ແລະ ຜົນລັບຂອງເຄື່ອງມື.',
   'settings.interfaceFontSize': 'ຂະໜາດຟອນອິນເຕີເຟດ',
   'settings.interfaceFontSizeHint': 'ຂະໜາດຂໍ້ຄວາມ UI ແອັບ (px).',
   'settings.contentFontSize': 'ຂະໜາດຟອນເນື້ອຫາ',
@@ -740,6 +741,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'ການກະທຳ',
+  'settings.fontTheme': 'ຈາກຮູບແບບສີ',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ລະບົບ',
   'settings.fontSans': 'Sans-serif',
@@ -1492,7 +1494,7 @@ export default {
     'ທ່ານເລີ່ມການອັບເດດຢູ່ນີ້, ຈາກນັ້ນຄອມພິວເຕີແຕ່ລະເຄື່ອງຈະດາວໂຫຼດເວີຊັນໃໝ່ສຸດດ້ວຍຕົວມັນເອງ ແລະ ກວດສອບວ່າມັນຖືກສ້າງຂຶ້ນໂດຍຂະບວນການອອກເວີຊັນຂອງ pi-web ເອງ. ເວັບໄຊບໍ່ສາມາດເລືອກເວີຊັນ ຫຼື ແຫຼ່ງທີ່ມາໄດ້. ການອັບເດດຈະເລີ່ມ pi-web ຢູ່ທີ່ນັ້ນຄືນໃໝ່: ຄຳຕອບທີ່ກຳລັງເຮັດວຽກຢູ່ ແລະ ເທີມິນັນທີ່ເປີດຢູ່ອາດສິ້ນສຸດລົງໄປນຳ, ລວມທັງອັນທີ່ບໍ່ໄດ້ເປີດຈາກທີ່ນີ້. ຜູ້ທີ່ສາມາດໃຊ້ບັນຊີຂອງທ່ານກໍສາມາດເລີ່ມການອັບເດດໄດ້ເຊັ່ນກັນ.',
   'service.updatesConfirm': 'ຂ້ອຍເຂົ້າໃຈແລ້ວ',
   'service.updatesAdding':
-    'ເລີ່ມການອັບເດດ pi-web. ເຄື່ອງຈະດຶງລຸ້ນໃໝ່ລ່າສຸດມາເອງ ແລະ ກວດສອບວ່າໃຜເປັນຜູ້ສ້າງມັນ. ການອັບເດດຈະເປີດ pi-web ຄືນໃໝ່ ເຊິ່ງອາດເຮັດໃຫ້ການຕອບກັບທີ່ກຳລັງດຳເນີນຢູ່ ແລະ ເທີມິນັນທັງໝົດທີ່ເປີດຢູ່ສິ້ນສຸດລົງ.',
+    'ເລີ່ມການອັບເດດ pi-web. ເຄື່ອງຈະດາວໂຫຼດລຸ້ນໃໝ່ສຸດດ້ວຍຕົວເອງ ແລະ ກວດສອບວ່າໃຜເປັນຜູ້ສ້າງມັນ. ການອັບເດດຈະເປີດ pi-web ຄືນໃໝ່ ເຊິ່ງອາດເຮັດໃຫ້ການຕອບກັບທີ່ກຳລັງດຳເນີນຢູ່ ແລະ ເທີມິນັນທີ່ເປີດຢູ່ທັງໝົດສິ້ນສຸດລົງ. pi-web ໃນເຄື່ອງນັ້ນຍັງອັບເດດຕົວເອງໃນຕອນກາງຄືນ ເມື່ອບໍ່ມີຫຍັງກຳລັງເຮັດວຽກຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະປິດມັນໄວ້.',
   'service.updateByHand':
     'ເວີຊັນນີ້ບໍ່ສາມາດອັບເດດຈາກທີ່ນີ້ໄດ້. ໃຫ້ອັບເດດມັນໃນເທີມິນັນຂອງເຄື່ອງນັ້ນເອງ ຫຼື ຜ່ານ ssh, ບໍ່ແມ່ນໃນເທີມິນັນຂອງ pi-web ຫຼື ຂອງເວັບໄຊນີ້.',
   'service.updateByHandGuide': 'ວິທີອັບເດດມັນຢູ່ທີ່ນັ້ນ',
@@ -1656,11 +1658,23 @@ export default {
   'autoUpdate.titleOn': 'ອັບເດດ pi-web ໃນ {name} ອັດຕະໂນມັດ',
   'autoUpdate.hint':
     'ລະຫວ່າງ {from} ຫາ {until} ໃນຕອນກາງຄືນ, ຖ້າຄອມພິວເຕີນີ້ເປີດຢູ່ ແລະ ບໍ່ມີຫຍັງເຮັດວຽກຢູ່ໃນເຄື່ອງເປັນເວລາ {minutes} ນາທີ. ລຸ້ນໃໝ່ຈະລໍຖ້າ {hours} ຊົ່ວໂມງກ່ອນ.',
+  'autoUpdate.byDefault': 'ເປີດຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະປິດມັນ.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'ທ່ານໄດ້ຮັບແຈ້ງຢູ່ຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.toldOnWebsite': 'ທ່ານໄດ້ຮັບແຈ້ງຢູ່ເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.onFromHere': 'ເປີດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
   'autoUpdate.onFromWebsite': 'ເປີດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.offFromHere': 'ປິດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
   'autoUpdate.offFromWebsite': 'ປິດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.saveFailed': 'ບໍ່ໄດ້ປ່ຽນ: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web ອັບເດດຕົວເອງໃນຕອນກາງຄືນ',
+  'autoUpdate.defaultTitleOn': 'pi-web ໃນ {name} ອັບເດດຕົວເອງໃນຕອນກາງຄືນ',
+  'autoUpdate.defaultWhen':
+    'ລະຫວ່າງ {from} ຫາ {until}, ເມື່ອບໍ່ມີຫຍັງເຮັດວຽກຢູ່ໃນຄອມພິວເຕີ. ຈາກນັ້ນ pi-web ຈະເປີດຄືນໃໝ່. ການອັບເດດຄັ້ງທຳອິດຈະມີຂຶ້ນຢ່າງໜ້ອຍ 24 ຊົ່ວໂມງຫຼັງຈາກທີ່ທ່ານເຫັນຂໍ້ຄວາມນີ້ຄັ້ງທຳອິດ.',
+  'autoUpdate.defaultOff':
+    'ຖ້າທ່ານບໍ່ຕ້ອງການແບບນັ້ນ, ໃຫ້ປິດມັນຢູ່ນີ້ ຫຼື ປິດໄດ້ທຸກເວລາໃນ ການຕັ້ງຄ່າ → ເຄື່ອງ → ອັບເດດອັດຕະໂນມັດ.',
+  'autoUpdate.switchOff': 'ປິດ',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'ໃຊ້ບໍ່ໄດ້ໃນ Windows ເພາະ pi-web ບໍ່ສາມາດກັບໄປໃຊ້ລຸ້ນເກົ່າໄດ້ເມື່ອລຸ້ນໃໝ່ບໍ່ເລີ່ມເຮັດວຽກ.',

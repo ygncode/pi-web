@@ -31,10 +31,22 @@ token="$(sed -n 's/^PI_WEB_TOKEN=//p' "$HOME/.config/pi-web/env")"
 want="$(curl -fsS "https://registry.npmjs.org/@ygncode/$package" | jq -r '."dist-tags".beta')"
 say "npm's newest is $want, out since $(curl -fsS "https://registry.npmjs.org/@ygncode/$package" | jq -r ".time[\"$want\"]"), now $(date -u +%FT%TZ)"
 
-say "== off: nothing happens"
+tell() { ask -H 'Content-Type: application/json' -d "{\"told\":\"$1\"}" http://127.0.0.1:31415/api/auto-update | jq -c '{on,byDefault,tell}'; }
+
+say "== on by default, but nobody was told: nothing happens"
 check "$OLD runs as a service" put eager
-sleep 60
+say "$(status | jq -c '{on,byDefault,tell}')"
+sleep 75
 check "still $OLD, nothing tried" runs "$OLD"
+check "no record" is result none
+
+say "== switched off: nothing happens, also after a restart"
+say "$(tell shown)"; say "$(switch false)"
+systemctl --user restart pi-web.service
+check "$OLD runs" until_true 60 runs "$OLD"
+sleep 90
+check "still $OLD, nothing tried" runs "$OLD"
+check "still off" is 'status | jq -r .on' false
 check "no record" is result none
 
 say "== a release that is younger than 12 hours (skipped when it is older)"
@@ -65,13 +77,15 @@ rm -r "$unit"; systemctl --user daemon-reload
 
 say "== the update"
 check "$OLD runs" put eager
-say "$(switch true)"
+say "$(tell shown)"
+sleep 30
+check "not at once after it was told" is result none
 check "v$want runs" until_true 420 runs "v$want"
 sleep 5
 check "its package" is installed "$want"
 check "pi's entry is not pinned" grep -q "@ygncode/$package@beta" "$agent/settings.json"
 check "nothing left over" until_true 20 no_leftovers
-check "the switch is still on" is 'jq -r .on "$agent/pi-web/auto-update.json"' true
+check "still on by default" is 'jq -r .byDefault "$agent/pi-web/auto-update.json"' true
 say "machine-update.json: $(cat "$agent/pi-web/machine-update.json")"
 
 ((bad)) && { journalctl --user --no-pager -n 80 -o cat; say "FAILED"; exit 1; }

@@ -154,6 +154,7 @@ export default {
   'session.back': 'Sessions',
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
+  'session.thinking': 'Thinking',
   'session.newSession': 'Start a new session',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
@@ -724,7 +725,7 @@ export default {
   'settings.userThemeNameHint': 'Lowercase letters, digits and hyphens, up to 32 characters.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Style the selector [data-theme="{name}"]. Any setting you leave out keeps its value from the Dark theme.',
+    'Style the selector [data-theme="{name}"]. Any setting you leave out keeps a dark default value.',
   'settings.userThemeConfirmRemove': 'Remove theme “{name}”?',
   'settings.userThemeConfirmRemoveMessage': 'Its CSS file is deleted. This cannot be undone.',
   'settings.interfaceFont': 'Interface font',
@@ -732,7 +733,7 @@ export default {
   'settings.contentFont': 'Content font',
   'settings.contentFontHint': 'Font for rendered message prose. Code uses the code font.',
   'settings.codeFont': 'Code font',
-  'settings.codeFontHint': 'Font for code, commands, and tool output. Defaults to monospace.',
+  'settings.codeFontHint': 'Font for code, commands, and tool output.',
   'settings.interfaceFontSize': 'Interface font size',
   'settings.interfaceFontSizeHint': 'Size of the app UI text (px).',
   'settings.contentFontSize': 'Content font size',
@@ -744,6 +745,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Actions',
+  'settings.fontTheme': 'From the theme',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'System',
   'settings.fontSans': 'Sans-serif',
@@ -1489,7 +1491,7 @@ export default {
     'You start it here, and each computer then gets the newest release itself and checks that it was built by pi-web’s own release process. The website cannot choose a version or a source. An update restarts pi-web there: responses that are running and open terminals can be ended with it, also those not opened here. Whoever can use your account can start updates too.',
   'service.updatesConfirm': 'I understand',
   'service.updatesAdding':
-    'Start updates of pi-web. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
+    'Start updates of pi-web. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal. pi-web there also updates itself at night, when nothing is running, unless you switch that off.',
   'service.updateByHand':
     'This version cannot be updated from here. Update it in that machine’s own terminal or over ssh, not in a terminal of pi-web or of this website.',
   'service.updateByHandGuide': 'How to update it there',
@@ -1654,11 +1656,23 @@ export default {
   'autoUpdate.titleOn': 'Update pi-web on {name} automatically',
   'autoUpdate.hint':
     'Between {from} and {until} at night, if this computer is on and nothing has run on it for {minutes} minutes. A new release waits {hours} hours first.',
+  'autoUpdate.byDefault': 'On unless you switch it off.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'You were told at this computer on {when}.',
+  'autoUpdate.toldOnWebsite': 'You were told on the website on {when}.',
   'autoUpdate.onFromHere': 'Switched on at this computer on {when}.',
   'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
   'autoUpdate.offFromHere': 'Switched off at this computer on {when}.',
   'autoUpdate.offFromWebsite': 'Switched off from the website on {when}.',
   'autoUpdate.saveFailed': 'Not changed: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web updates itself at night',
+  'autoUpdate.defaultTitleOn': 'pi-web on {name} updates itself at night',
+  'autoUpdate.defaultWhen':
+    'Between {from} and {until}, when nothing is running on the computer. pi-web restarts then. The first update comes at least 24 hours after you first saw this.',
+  'autoUpdate.defaultOff':
+    'If you do not want that, switch it off here, or at any time in Settings → Machines → Update automatically.',
+  'autoUpdate.switchOff': 'Switch off',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Not available on Windows, because pi-web cannot go back there when a new version does not start.',

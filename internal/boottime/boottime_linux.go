@@ -1,4 +1,6 @@
-package terminal
+// Package boottime is a clock that nobody can set, and that goes on while the computer
+// sleeps. It has the same time in every process.
+package boottime
 
 import (
 	"time"
@@ -6,7 +8,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func sinceBoot() time.Duration {
+func Now() time.Duration {
 	var now unix.Timespec
 	if unix.ClockGettime(unix.CLOCK_BOOTTIME, &now) != nil {
 		return 1<<63 - 1 // everything has passed

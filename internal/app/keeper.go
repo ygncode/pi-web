@@ -19,11 +19,14 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/pikeeper"
 	"pi-web/internal/server"
 	"pi-web/internal/terminal"
 )
 
-// `pi-web keep SOCKET AGENT-FOLDER` is a keeper, see internal/terminal/keeper.go. systemd
+// `pi-web keep SOCKET AGENT-FOLDER` is a keeper: of terminals, see
+// internal/terminal/keeper.go, or of pis, see internal/pikeeper. The name of the socket says
+// which. They are two, so that a fault in one does not end what the other holds. systemd
 // ends every process of a service with it, so the keeper is a unit of its own. The folder
 // is there for whoever has to find it: /pi-web stop and uninstall.sh.
 
@@ -33,13 +36,15 @@ const (
 	keeperStartLimit = 5 * time.Second
 	// maxSocketPath is what the systems allow, 104 on macOS.
 	maxSocketPath = 100
+	// pisSocketMark is in the name of the socket of the keeper that holds pis.
+	pisSocketMark = "-pi-"
 )
 
 // keeperSocket is in the folder that the system makes for this user's running programs.
 // Whoever reaches the socket has a shell, so it must not be in the agent folder: people
 // share that with containers, and a shared folder brings its sockets along, also a
 // read-only one. There is no other place to fall back to.
-func keeperSocket(agentDir string) (string, error) {
+func keeperSocket(agentDir, name string) (string, error) {
 	runtimeDir := os.Getenv("XDG_RUNTIME_DIR")
 	if !filepath.IsAbs(runtimeDir) {
 		return "", errors.New("this system has no folder for a user's running programs (XDG_RUNTIME_DIR)")
@@ -60,7 +65,7 @@ func keeperSocket(agentDir string) (string, error) {
 		return "", err
 	}
 	sum := sha256.Sum256([]byte(agentDir))
-	socket := filepath.Join(folder, fmt.Sprintf("%x-%d.sock", sum[:8], terminal.KeeperProtocol))
+	socket := filepath.Join(folder, fmt.Sprintf("%x%s.sock", sum[:8], name))
 	if len(socket) > maxSocketPath {
 		return "", fmt.Errorf("the path %s is too long for a socket", socket)
 	}
@@ -76,19 +81,47 @@ func keepTerminals(srv *server.Server, agentDir string) error {
 	if isService, err := runsAsService(); err != nil || !isService {
 		return err
 	}
-	socket, err := keeperSocket(agentDir)
+	socket, err := keeperSocket(agentDir, fmt.Sprintf("-%d", terminal.KeeperProtocol))
 	if err != nil {
 		return err
 	}
 	return srv.UseTerminalKeeper(&terminal.KeeperClient{
 		Socket: socket,
-		Launch: func() error { return launchKeeper(startedFrom, socket, agentDir) },
+		Launch: func() error { return launchKeeper(startedFrom, socket, agentDir, "Terminals") },
 	})
+}
+
+// keepPis is the same for the sessions that run. It returns nil where no keeper can be.
+// Whether a service runs pi-web counts only for starting one: a keeper that is there has
+// pis of an earlier pi-web, also when this one was started by hand or the service manager
+// does not answer now.
+func keepPis(agentDir string) (*pikeeper.Client, error) {
+	if runtime.GOOS != "linux" {
+		return nil, nil
+	}
+	socket, err := keeperSocket(agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
+	if err != nil {
+		return nil, err
+	}
+	return &pikeeper.Client{
+		Socket: socket,
+		Launch: func() error {
+			isService, err := runsAsService()
+			if err != nil {
+				return fmt.Errorf("the service manager does not answer: %w", err)
+			}
+			if !isService {
+				return pikeeper.ErrNotWanted
+			}
+			return launchKeeper(startedFrom, socket, agentDir, "Running sessions")
+		},
+		Stays: true,
+	}, nil
 }
 
 // launchKeeper runs program under a name of its own: the installer ends every process
 // that has the path of pi-web in its command.
-func launchKeeper(program, socket, agentDir string) error {
+func launchKeeper(program, socket, agentDir, what string) error {
 	own := filepath.Join(agentdir.WebDir(agentDir), "pi-web-keeper-"+rand.Text())
 	if err := os.Link(program, own); err != nil {
 		if err := copyProgram(program, own); err != nil {
@@ -100,7 +133,7 @@ func launchKeeper(program, socket, agentDir string) error {
 	defer cancel()
 	unit := keeperUnitPrefix + strings.ToLower(rand.Text()[:8])
 	cmd := exec.CommandContext(ctx, "systemd-run", "--user", "--collect", "--quiet", "--unit="+unit,
-		"--description=Terminals of pi-web that go on while it restarts", "--property=Type=exec",
+		"--description="+what+" of pi-web that go on while it restarts", "--property=Type=exec",
 		// One program that takes all memory must not end the other terminals.
 		"--property=OOMPolicy=continue", own, keepCommand, socket, agentDir)
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -142,7 +175,12 @@ func runKeeper(args []string) int {
 		return 1
 	}
 	defer release()
-	terminal.NewKeeper(func() bool { return hasOthersInUnit("/proc/self/cgroup", "/sys/fs/cgroup") }).Serve(ctx, listener)
+	hasJobs := func() bool { return hasOthersInUnit("/proc/self/cgroup", "/sys/fs/cgroup") }
+	if strings.Contains(filepath.Base(args[0]), pisSocketMark) {
+		servePis(ctx, listener, args[1], hasJobs)
+	} else {
+		terminal.NewKeeper(hasJobs).Serve(ctx, listener)
+	}
 	return 0
 }
 

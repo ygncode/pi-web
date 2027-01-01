@@ -154,6 +154,7 @@ export default {
   'session.back': 'Mga Session',
   'session.toggleTree': 'I-toggle ang session tree',
   'session.new': 'Bago',
+  'session.thinking': 'Nag-iisip',
   'session.newSession': 'Magsimula ng bagong session',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
@@ -742,7 +743,7 @@ export default {
   'settings.userThemeNameHint': 'Maliliit na titik, mga numero, at gitling, hanggang 32 character.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'I-style ang selector na [data-theme="{name}"]. Anumang setting na hindi mo isasama ay mananatili sa value nito mula sa Madilim na tema.',
+    'I-style ang selector na [data-theme="{name}"]. Ang anumang setting na hindi mo isasama ay mananatili sa madilim na default na value.',
   'settings.userThemeConfirmRemove': 'Alisin ang temang “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Buburahin ang CSS file nito. Hindi na ito maaaring bawiin.',
@@ -751,8 +752,7 @@ export default {
   'settings.contentFont': 'Font ng nilalaman',
   'settings.contentFontHint': 'Font para sa teksto ng mensahe. Gumagamit ang code ng code font.',
   'settings.codeFont': 'Font ng code',
-  'settings.codeFontHint':
-    'Font para sa code, mga command, at output ng tool. Monospace bilang default.',
+  'settings.codeFontHint': 'Font para sa code, mga command, at output ng tool.',
   'settings.interfaceFontSize': 'Laki ng font ng interface',
   'settings.interfaceFontSizeHint': 'Laki ng teksto ng app UI (px).',
   'settings.contentFontSize': 'Laki ng font ng nilalaman',
@@ -764,6 +764,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Mga Aksyon',
+  'settings.fontTheme': 'Mula sa tema',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'System',
   'settings.fontSans': 'Sans-serif',
@@ -1547,7 +1548,7 @@ export default {
     'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
   'service.updatesConfirm': 'Nauunawaan ko',
   'service.updatesAdding':
-    'Magsimula ng mga update ng pi-web. Ang machine mismo ang kumukuha ng pinakabagong release at tinitingnan nito kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong tugon at sa bawat nakabukas na terminal.',
+    'Magsimula ng mga update ng pi-web. Ang machine mismo ang kumukuha ng pinakabagong release at tumitingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong tugon at sa lahat ng bukas na terminal. Kusa ring nag-a-update ang pi-web doon sa gabi, kapag walang tumatakbo, maliban kung i-off mo iyon.',
   'service.updateByHand':
     'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
   'service.updateByHandGuide': 'Paano ito i-update doon',
@@ -1718,11 +1719,23 @@ export default {
   'autoUpdate.titleOn': 'Awtomatikong i-update ang pi-web sa {name}',
   'autoUpdate.hint':
     'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
+  'autoUpdate.byDefault': 'Naka-on maliban kung i-off mo.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Ipinaalam ito sa iyo sa computer na ito noong {when}.',
+  'autoUpdate.toldOnWebsite': 'Ipinaalam ito sa iyo sa website noong {when}.',
   'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
   'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
   'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
   'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
   'autoUpdate.saveFailed': 'Hindi nabago: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'Kusang nag-a-update ang pi-web sa gabi',
+  'autoUpdate.defaultTitleOn': 'Kusang nag-a-update sa gabi ang pi-web sa {name}',
+  'autoUpdate.defaultWhen':
+    'Sa pagitan ng {from} at {until}, kapag walang tumatakbo sa computer. Magre-restart ang pi-web sa oras na iyon. Darating ang unang update nang hindi bababa sa 24 na oras matapos mo itong unang makita.',
+  'autoUpdate.defaultOff':
+    'Kung ayaw mo nito, i-off ito rito, o anumang oras sa Mga Setting → Mga machine → Awtomatikong mag-update.',
+  'autoUpdate.switchOff': 'I-off',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Hindi available sa Windows, dahil hindi makakabalik ang pi-web sa dating bersyon doon kapag hindi nagsimula ang bagong bersyon.',

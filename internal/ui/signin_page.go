@@ -120,5 +120,5 @@ func RenderServiceSignIn(w io.Writer) error {
 }
 
 func signInThemeCSS(nonce string) string {
-	return `<style nonce="` + template.HTMLEscapeString(nonce) + `">` + "\n" + liveThemeCss + "\n</style>\n"
+	return `<style nonce="` + template.HTMLEscapeString(nonce) + `">` + "\n" + fontsCSS + "\n" + liveThemeCss + "\n</style>\n"
 }

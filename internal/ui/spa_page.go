@@ -21,7 +21,7 @@ func SetOwnAddresses(origins []string) {
 }
 
 func appStylesheets() template.HTML {
-	return template.HTML("<style>\n" + liveThemeCss + "\n" + indexCSS + "\n" + settingsCSS + "\n" + schedulesCSS + "\n" + liveSessionCss + "\n" + liveMenuCss + "\n" + livePaletteCss + "\n" + startLogoCSS + "\n</style>")
+	return template.HTML("<style>\n" + fontsCSS + "\n" + liveThemeCss + "\n" + indexCSS + "\n" + settingsCSS + "\n" + schedulesCSS + "\n" + liveSessionCss + "\n" + liveMenuCss + "\n" + livePaletteCss + "\n" + startLogoCSS + "\n" + builtInLookCSS + "\n</style>")
 }
 
 // RenderAppShell renders the Svelte SPA host document. It deliberately reuses

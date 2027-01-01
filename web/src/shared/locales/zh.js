@@ -152,6 +152,7 @@ export default {
   'session.back': '会话',
   'session.toggleTree': '切换会话树',
   'session.new': '新建',
+  'session.thinking': '思考中',
   'session.newSession': '开始新会话',
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
@@ -697,7 +698,7 @@ export default {
   'settings.userThemeNameHint': '小写字母、数字和连字符，最多 32 个字符。',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    '为选择器 [data-theme="{name}"] 编写样式。任何未设置的项都会沿用深色主题中的值。',
+    '请为选择器 [data-theme="{name}"] 编写样式。未写明的设置项将保留深色默认值。',
   'settings.userThemeConfirmRemove': '移除主题“{name}”？',
   'settings.userThemeConfirmRemoveMessage': '其 CSS 文件将被删除。此操作无法撤销。',
   'settings.interfaceFont': '界面字体',
@@ -705,7 +706,7 @@ export default {
   'settings.contentFont': '内容字体',
   'settings.contentFontHint': '渲染消息正文的字体。代码使用代码字体。',
   'settings.codeFont': '代码字体',
-  'settings.codeFontHint': '代码、命令和工具输出的字体。默认等宽。',
+  'settings.codeFontHint': '用于代码、命令和工具输出的字体。',
   'settings.interfaceFontSize': '界面字号',
   'settings.interfaceFontSizeHint': '应用界面文字的大小（px）。',
   'settings.contentFontSize': '内容字号',
@@ -715,6 +716,7 @@ export default {
   'settings.fontDetectUnsupported': '此浏览器无法列出已安装字体。请使用自定义…输入字体名称。',
   'settings.fontDetectDenied': '无法读取已安装字体（权限被拒绝）。请使用自定义…',
   'settings.fontActions': '操作',
+  'settings.fontTheme': '跟随主题',
   'settings.fontMono': '等宽',
   'settings.fontSystem': '系统',
   'settings.fontSans': '无衬线',
@@ -1423,7 +1425,7 @@ export default {
     '更新由您在此处启动，随后每台电脑会自行获取最新版本，并检查它是否由 pi-web 自己的发布流程构建。本网站无法选择版本或来源。更新会重启该电脑上的 pi-web：正在运行的回答和打开的终端可能会随之结束，包括并非在此处打开的那些。任何能使用您此处账户的人也都可以启动更新。',
   'service.updatesConfirm': '我已了解',
   'service.updatesAdding':
-    '启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会中断正在运行的回复并关闭所有打开的终端。',
+    '启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会中断正在运行的回复并关闭所有打开的终端。该机器上的 pi-web 还会在夜间没有任何内容运行时自行更新，除非您将其关闭。',
   'service.updateByHand':
     '此版本无法从这里更新。请在该机器自己的终端中或通过 ssh 更新，不要在 pi-web 或本网站的终端中更新。',
   'service.updateByHandGuide': '如何在该机器上更新',
@@ -1579,11 +1581,23 @@ export default {
   'autoUpdate.titleOn': '自动更新 {name} 上的 pi-web',
   'autoUpdate.hint':
     '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
+  'autoUpdate.byDefault': '默认开启，除非您将其关闭。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '已于 {when} 在这台电脑上告知您。',
+  'autoUpdate.toldOnWebsite': '已于 {when} 在网站上告知您。',
   'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
   'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',
   'autoUpdate.offFromWebsite': '已于 {when} 通过网站关闭。',
   'autoUpdate.saveFailed': '未更改：{error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web 会在夜间自行更新',
+  'autoUpdate.defaultTitleOn': '{name} 上的 pi-web 会在夜间自行更新',
+  'autoUpdate.defaultWhen':
+    '更新时间为 {from} 至 {until} 之间，且电脑上没有运行任何任务时。届时 pi-web 会重新启动。首次更新最早会在您第一次看到此提示的 24 小时之后进行。',
+  'autoUpdate.defaultOff':
+    '如果您不希望这样，请在此处关闭，或随时在“设置 → 机器 → 自动更新”中关闭。',
+  'autoUpdate.switchOff': '关闭',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     '在 Windows 上不可用，因为新版本无法启动时，pi-web 无法在该系统上回退到旧版本。',

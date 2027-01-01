@@ -183,13 +183,14 @@ func TestThemeBackground(t *testing.T) {
 			[data-theme="commented"] .box { --body-bg: red; }`,
 		"computed": `[data-theme="computed"] { --body-bg: color-mix(in srgb, red, blue); }`,
 		"circular": `[data-theme="circular"] { --body-bg: var(--a); --a: var(--body-bg); }`,
+		"plain":    `[data-theme="plain"] { --text: red; }`,
 		"hostile":  `[data-theme="hostile"] { --body-bg: "><script>alert(1)</script>; }`,
 	})
 	for theme, want := range map[string]string{
-		"dark": "#111116", "light": "#f6f5f2", "nord": "#2e3440", "dracula": "#282a36",
+		"dark": "#182033", "light": "#f2f5fb", "nord": "#2e3440", "dracula": "#282a36",
 		"christmas-2026": "#0f1f1a", "2027-new-year": "#0b0e23",
 		"custom": "rgb(26, 27, 38)", "imported": "#FFEEDD", "indirect": "#fafafa", "commented": "teal",
-		"computed": "#111116", "circular": "#111116", "hostile": "#111116", "removed": "#111116", "": "#111116",
+		"computed": "#111116", "circular": "#111116", "hostile": "#111116", "removed": "#111116", "plain": "#111116", "": "#182033",
 	} {
 		if got := ThemeBackground(theme); got != want {
 			t.Errorf("ThemeBackground(%q) = %q, want %q", theme, got, want)
@@ -199,7 +200,7 @@ func TestThemeBackground(t *testing.T) {
 
 func TestShellTitleBarHasTheThemeFromTheFirstHTML(t *testing.T) {
 	withTheme(t, "light")
-	if html := renderShell(t); !strings.Contains(html, `<meta name="theme-color" content="#f6f5f2">`) {
+	if html := renderShell(t); !strings.Contains(html, `<meta name="theme-color" content="#f2f5fb">`) {
 		t.Fatal("the title bar does not start in the color of the theme")
 	}
 }
@@ -208,7 +209,7 @@ func TestManifestHasTheThemeOnlyForWhoIsSignedIn(t *testing.T) {
 	withTheme(t, "light")
 	mux := http.NewServeMux()
 	RegisterPWAHandlers(mux, func(r *http.Request) bool { return r.Header.Get("Cookie") == "signed-in" })
-	for cookie, want := range map[string]string{"signed-in": "#f6f5f2", "": manifestColor} {
+	for cookie, want := range map[string]string{"signed-in": "#f2f5fb", "": manifestColor} {
 		request := httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil)
 		request.Header.Set("Cookie", cookie)
 		response := httptest.NewRecorder()
@@ -248,5 +249,50 @@ func TestSkillListsTheThemeTokens(t *testing.T) {
 	}
 	if !slices.Equal(listed, ThemeTokens) {
 		t.Errorf("SKILL.md lists %v, ThemeTokens has %v", listed, ThemeTokens)
+	}
+}
+
+// The boot scripts and theme.js have to know these before a stylesheet is there.
+func TestBootColorsAreThoseOfTheStylesheet(t *testing.T) {
+	themeJS, err := os.ReadFile(filepath.Join("..", "..", "web", "src", "shared", "theme.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, theme := range []string{"dark", "light", "nord", "dracula"} {
+		variables := themeVariables(liveThemeCss, theme)
+		page, bar := variables["--c-paper"], variables["--c-side"]
+		for what, test := range map[string]struct{ text, want string }{
+			"body, head script":  {wcoBootScript, theme + ":'" + page + "'"},
+			"bar, head script":   {wcoBootScript, theme + ":'" + bar + "'"},
+			"body script":        {string(liveThemeBootScript()), "chromeBg = '" + bar + "'"},
+			"body, body script":  {string(liveThemeBootScript()), "bodyBg = '" + page + "'"},
+			"body, theme.js":     {string(themeJS), theme + ": '" + page + "'"},
+			"top bar, theme.js ": {string(themeJS), theme + ": '" + bar + "'"},
+		} {
+			if !strings.Contains(test.text, test.want) {
+				t.Errorf("%s: %s lacks %q", theme, what, test.want)
+			}
+		}
+	}
+}
+
+// What the built-in themes change beyond tokens must not reach any other theme.
+func TestTheBuiltInLookIsOnlyForTheFourThemes(t *testing.T) {
+	scope := `:is([data-theme="dark"], [data-theme="light"], [data-theme="nord"], [data-theme="dracula"]) {`
+	css := strings.TrimSpace(withoutCSSComments(builtInLookCSS))
+	if !strings.HasPrefix(css, scope) {
+		t.Fatalf("starts with %.120s", css)
+	}
+	depth := 0
+	for i, char := range css {
+		switch char {
+		case '{':
+			depth++
+		case '}':
+			depth--
+		}
+		if depth == 0 && i > len(scope) && i < len(css)-1 {
+			t.Fatalf("rules outside the scope: %.120s", css[i+1:])
+		}
 	}
 }

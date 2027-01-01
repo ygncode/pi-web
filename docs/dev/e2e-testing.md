@@ -430,7 +430,7 @@ leaves them out. Not part of `make check` or CI.
 ## Automatic update check (real update)
 
 `e2e/auto-update/run.sh` lets the program of this checkout update itself to npm's newest
-release, in a container with a systemd of its own (rootless `podman`): off, too young a
+release, in a container with a systemd of its own (rootless `podman`): nobody was told yet, off, too young a
 release, a new version that does not start, and the update. npm, the signature check, the
 service and the watcher are real; only the waits are shorter. Run it when
 `auto_update.go`, `watch.go` or `checked_update.go` change:

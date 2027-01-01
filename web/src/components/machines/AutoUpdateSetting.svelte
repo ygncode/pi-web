@@ -3,6 +3,7 @@
   // pi-web of this page.
   import { t } from '../../shared/i18n.js';
   import {
+    AUTO_UPDATE_SWITCHED,
     autoUpdateProblem,
     describeAutoUpdate,
     formatWhen,
@@ -12,6 +13,9 @@
 
   let { machineId = '', name, onSaved = () => {} } = $props();
 
+  const ASK_AGAIN_MS = 5000;
+  const ASK_AGAIN_TIMES = 12;
+
   let status = $state.raw(null);
   let busy = $state(false);
   let error = $state('');
@@ -20,11 +24,30 @@
   const id = $derived(machineId);
   $effect(() => {
     let isCurrent = true;
-    loadAutoUpdate(id).then(
-      (loaded) => isCurrent && (status = loaded),
-      () => {}, // Not shown: this page cannot say whether it is on.
-    );
-    return () => (isCurrent = false);
+    let timer;
+    // An answer can be lost, for example just after that pi-web has restarted. Without one
+    // the switch is not shown: this page cannot say whether it is on.
+    const ask = (triesLeft) =>
+      loadAutoUpdate(id).then(
+        (loaded) => isCurrent && (status = loaded),
+        () => {
+          if (isCurrent && triesLeft) timer = setTimeout(ask, ASK_AGAIN_MS, triesLeft - 1);
+        },
+      );
+    ask(ASK_AGAIN_TIMES);
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  });
+
+  // The notice has a button for it too.
+  $effect(() => {
+    const onSwitched = ({ detail }) => {
+      if (detail.machineId === machineId) status = detail.status;
+    };
+    window.addEventListener(AUTO_UPDATE_SWITCHED, onSwitched);
+    return () => window.removeEventListener(AUTO_UPDATE_SWITCHED, onSwitched);
   });
 
   const last = $derived(status?.last && describeAutoUpdate(status.last));
@@ -36,7 +59,7 @@
     busy = true;
     error = '';
     try {
-      status = await switchAutoUpdate(machineId, wanted);
+      await switchAutoUpdate(machineId, wanted);
       onSaved();
     } catch (err) {
       error = t('autoUpdate.saveFailed', { error: err.message });
@@ -64,7 +87,15 @@
           })}</span
         >
       {/if}
-      {#if status.changedAt}
+      {#if status.byDefault}
+        <span class="hint" data-auto-update-by-default
+          >{t('autoUpdate.byDefault')}
+          {#if status.toldAt}{t(
+              status.toldBy === 'website' ? 'autoUpdate.toldOnWebsite' : 'autoUpdate.toldHere',
+              { when: formatWhen(status.toldAt) },
+            )}{/if}</span
+        >
+      {:else if status.changedAt}
         <span class="hint" data-auto-update-changed
           >{t(
             `autoUpdate.${status.on ? 'on' : 'off'}From${status.changedBy === 'website' ? 'Website' : 'Here'}`,

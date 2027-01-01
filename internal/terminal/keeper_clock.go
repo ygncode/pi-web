@@ -3,6 +3,8 @@ package terminal
 import (
 	"slices"
 	"time"
+
+	"pi-web/internal/boottime"
 )
 
 // keeperClock measures how long a shell of the website may still run. No single clock will
@@ -13,7 +15,7 @@ type keeperClock struct {
 	wall func() time.Time
 }
 
-var realClock = keeperClock{boot: sinceBoot, wall: time.Now}
+var realClock = keeperClock{boot: boottime.Now, wall: time.Now}
 
 // deadline has passed as soon as one of the two clocks says so.
 type deadline struct {

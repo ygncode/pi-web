@@ -228,7 +228,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
 					err = send(ctx, func(err error) {
 						// Or shutting down. Those are restored below, at their old place.
-						outOfTime = ctx.Err() != nil
+						outOfTime = ctx.Err() != nil || errors.Is(err, workers.ErrEnding)
 						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
 							d.server.holdUnsent(sessionID, req)
 						}

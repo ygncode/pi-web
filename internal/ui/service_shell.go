@@ -31,9 +31,7 @@ func RenderServiceShell(w *bytes.Buffer) error {
 		themeProvider, localeProvider, fontProvider, userThemesProvider, ownAddresses = savedTheme, savedLocale, savedFonts, savedUser, savedAddresses
 	}()
 	themeProvider = func() string { return ServiceThemePlaceholder }
-	fontProvider = func() (string, string, string, string, string, string) {
-		return ServiceFontsPlaceholder, "", "", "", "", ""
-	}
+	fontProvider = func() FontChoice { return FontChoice{} }
 	localeProvider = func() (string, string, bool) { return "en", "", false }
 	userThemesProvider = func() []string { return nil }
 	ownAddresses = nil

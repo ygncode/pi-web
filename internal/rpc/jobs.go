@@ -27,7 +27,7 @@ func (w *piRPCWorker) setBackgroundJobs(line string) {
 		}
 	}
 	w.mu.Lock()
-	w.backgroundJobs = jobs
+	w.backgroundJobs, w.jobsUnknown = jobs, false
 	w.mu.Unlock()
 }
 
@@ -35,8 +35,11 @@ func (w *piRPCWorker) setBackgroundJobs(line string) {
 // runs and is a child of this pi. So an ID that another program got since does not.
 func (w *piRPCWorker) BackgroundJobs() (running int) {
 	w.mu.Lock()
-	jobs := w.backgroundJobs
+	jobs, isUnknown := w.backgroundJobs, w.jobsUnknown
 	w.mu.Unlock()
+	if isUnknown {
+		return 1 // better a pi too many than a job that ends
+	}
 	pi := w.PID()
 	for i, pid := range jobs {
 		job := process.Process{Pid: int32(pid)}

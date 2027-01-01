@@ -39,6 +39,7 @@ import {
   lastSessionModel,
   noteSessionModel,
   startModelRestore,
+  refuseInput,
 } from "./lib/terminal-live.ts";
 import {
   PACKAGE_NAMES,
@@ -54,6 +55,7 @@ import {
 } from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
 import { registerPreviewTool } from "./lib/preview-tool.ts";
+import { runsWithoutPiWeb } from "./lib/kept-session.ts";
 import { isRpcMode } from "./pi-ask.ts";
 
 interface PiWebState {
@@ -1081,6 +1083,7 @@ function registerPiWeb(pi: ExtensionAPI) {
       sessionFile,
       baseUrl: localPiWebBaseUrl(detected.host, detected.port),
       token: readPiWebToken(),
+      isKept: () => isKept(sessionFile),
       panelAllowed: !pi.getFlag("no-pi-web-live") && !terminalLiveDisabledByEnv(),
       ensureModel: async () => {
         // The model this session had before a sync replaced the runtime.
@@ -1101,7 +1104,12 @@ function registerPiWeb(pi: ExtensionAPI) {
     terminalLive = undefined;
   });
 
+  const isKept = (sessionFile: string | undefined) => runsWithoutPiWeb(agentDir(), sessionFile);
+
   pi.on("input", async (event, ctx) => {
+    if (ctx.mode !== "rpc" && event.source === "interactive" && !event.streamingBehavior && isKept(ctx.sessionManager.getSessionFile())) {
+      return refuseInput(event, ctx);
+    }
     if (!terminalLive) return { action: "continue" };
     return terminalLive.guardInput(event, ctx);
   });
@@ -1338,7 +1346,7 @@ function registerPiWeb(pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web and stops the sessions it is running. Programs that they started in the background may end too.",
+            "This restarts pi-web. Where a systemd service runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }

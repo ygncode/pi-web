@@ -152,6 +152,7 @@ export default {
   'session.back': 'เซสชัน',
   'session.toggleTree': 'สลับแผนผังเซสชัน',
   'session.new': 'ใหม่',
+  'session.thinking': 'กำลังคิด',
   'session.newSession': 'เริ่มเซสชันใหม่',
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
@@ -719,7 +720,7 @@ export default {
   'settings.userThemeNameHint': 'ตัวอักษรภาษาอังกฤษพิมพ์เล็ก ตัวเลข และยัติภังค์ ไม่เกิน 32 อักขระ',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'กำหนดสไตล์ให้ selector [data-theme="{name}"] การตั้งค่าใดที่คุณไม่ได้ระบุจะใช้ค่าจากธีมมืด',
+    'กำหนดสไตล์ให้ตัวเลือก [data-theme="{name}"] การตั้งค่าใดที่คุณไม่ได้ระบุจะใช้ค่าเริ่มต้นแบบมืด',
   'settings.userThemeConfirmRemove': 'ลบธีม “{name}” หรือไม่',
   'settings.userThemeConfirmRemoveMessage':
     'ไฟล์ CSS ของธีมจะถูกลบ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
@@ -728,8 +729,7 @@ export default {
   'settings.contentFont': 'ฟอนต์เนื้อหา',
   'settings.contentFontHint': 'ฟอนต์สำหรับข้อความที่แสดง โค้ดใช้ฟอนต์โค้ด',
   'settings.codeFont': 'ฟอนต์โค้ด',
-  'settings.codeFontHint':
-    'ฟอนต์สำหรับโค้ด คำสั่ง และผลลัพธ์ของเครื่องมือ ค่าเริ่มต้นเป็น monospace',
+  'settings.codeFontHint': 'ฟอนต์สำหรับโค้ด คำสั่ง และเอาต์พุตของเครื่องมือ',
   'settings.interfaceFontSize': 'ขนาดฟอนต์อินเทอร์เฟซ',
   'settings.interfaceFontSizeHint': 'ขนาดข้อความ UI ของแอป (px)',
   'settings.contentFontSize': 'ขนาดฟอนต์เนื้อหา',
@@ -741,6 +741,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'การดำเนินการ',
+  'settings.fontTheme': 'ตามธีม',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ระบบ',
   'settings.fontSans': 'Sans-serif',
@@ -1486,7 +1487,7 @@ export default {
     'คุณเป็นผู้เริ่มการอัปเดตที่นี่ จากนั้นคอมพิวเตอร์แต่ละเครื่องจะดึงรุ่นใหม่ล่าสุดมาเอง และตรวจสอบว่ารุ่นนั้นสร้างขึ้นโดยกระบวนการออกรุ่นของ pi-web เอง เว็บไซต์ไม่สามารถเลือกเวอร์ชันหรือแหล่งที่มาได้ การอัปเดตจะรีสตาร์ท pi-web บนเครื่องนั้น คำตอบที่กำลังรันและเทอร์มินัลที่เปิดอยู่อาจสิ้นสุดลงไปด้วย รวมถึงรายการที่ไม่ได้เปิดจากที่นี่ ใครก็ตามที่ใช้บัญชีของคุณได้ก็เริ่มการอัปเดตได้เช่นกัน',
   'service.updatesConfirm': 'ฉันเข้าใจแล้ว',
   'service.updatesAdding':
-    'เริ่มการอัปเดต pi-web เครื่องจะดาวน์โหลดรุ่นล่าสุดเองและตรวจสอบว่าใครเป็นผู้สร้าง การอัปเดตจะรีสตาร์ท pi-web ซึ่งอาจทำให้การตอบกลับที่กำลังทำงานอยู่และเทอร์มินัลที่เปิดอยู่ทั้งหมดสิ้นสุดลง',
+    'เริ่มการอัปเดต pi-web เครื่องจะดาวน์โหลดรุ่นล่าสุดเองและตรวจสอบว่าใครเป็นผู้สร้าง การอัปเดตจะรีสตาร์ท pi-web ซึ่งอาจทำให้การตอบกลับที่กำลังทำงานอยู่และเทอร์มินัลที่เปิดอยู่ทั้งหมดสิ้นสุดลง นอกจากนี้ pi-web บนเครื่องนั้นยังอัปเดตตัวเองในเวลากลางคืนเมื่อไม่มีอะไรทำงานอยู่ เว้นแต่คุณจะปิดการทำงานนี้',
   'service.updateByHand':
     'เวอร์ชันนี้ไม่สามารถอัปเดตจากที่นี่ได้ ให้อัปเดตในเทอร์มินัลของเครื่องนั้นเองหรือผ่าน ssh ไม่ใช่ในเทอร์มินัลของ pi-web หรือของเว็บไซต์นี้',
   'service.updateByHandGuide': 'วิธีอัปเดตบนเครื่องนั้น',
@@ -1647,11 +1648,23 @@ export default {
   'autoUpdate.titleOn': 'อัปเดต pi-web บน {name} โดยอัตโนมัติ',
   'autoUpdate.hint':
     'ช่วงกลางคืนระหว่าง {from} ถึง {until} หากคอมพิวเตอร์เครื่องนี้เปิดอยู่และไม่มีงานใดทำงานมาแล้ว {minutes} นาที รุ่นใหม่จะรอ {hours} ชั่วโมงก่อนติดตั้ง',
+  'autoUpdate.byDefault': 'เปิดอยู่ เว้นแต่คุณจะปิด',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'แจ้งให้คุณทราบที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
+  'autoUpdate.toldOnWebsite': 'แจ้งให้คุณทราบบนเว็บไซต์เมื่อ {when}',
   'autoUpdate.onFromHere': 'เปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
   'autoUpdate.offFromHere': 'ปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.offFromWebsite': 'ปิดใช้จากเว็บไซต์เมื่อ {when}',
   'autoUpdate.saveFailed': 'ไม่ได้เปลี่ยนแปลง: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web อัปเดตตัวเองในเวลากลางคืน',
+  'autoUpdate.defaultTitleOn': 'pi-web บน {name} อัปเดตตัวเองในเวลากลางคืน',
+  'autoUpdate.defaultWhen':
+    'ระหว่าง {from} ถึง {until} เมื่อไม่มีงานใดทำงานอยู่บนคอมพิวเตอร์ pi-web จะรีสตาร์ทในตอนนั้น การอัปเดตครั้งแรกจะเกิดขึ้นอย่างน้อย 24 ชั่วโมงหลังจากที่คุณเห็นข้อความนี้ครั้งแรก',
+  'autoUpdate.defaultOff':
+    'หากคุณไม่ต้องการให้เป็นเช่นนี้ ให้ปิดที่นี่ หรือปิดเมื่อใดก็ได้ในการตั้งค่า → เครื่อง → อัปเดตอัตโนมัติ',
+  'autoUpdate.switchOff': 'ปิด',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'ใช้ไม่ได้บน Windows เพราะ pi-web ย้อนกลับไปเวอร์ชันเดิมบนระบบนี้ไม่ได้เมื่อเวอร์ชันใหม่เริ่มทำงานไม่ได้',

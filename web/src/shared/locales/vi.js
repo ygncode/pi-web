@@ -152,6 +152,7 @@ export default {
   'session.back': 'Phiên',
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
+  'session.thinking': 'Suy nghĩ',
   'session.newSession': 'Bắt đầu phiên mới',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
@@ -731,7 +732,7 @@ export default {
   'settings.userThemeNameHint': 'Chữ thường, chữ số và dấu gạch nối, tối đa 32 ký tự.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị của chủ đề Tối.',
+    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị mặc định của chủ đề tối.',
   'settings.userThemeConfirmRemove': 'Xóa chủ đề “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Tệp CSS của chủ đề sẽ bị xóa. Không thể hoàn tác thao tác này.',
@@ -740,7 +741,7 @@ export default {
   'settings.contentFont': 'Phông nội dung',
   'settings.contentFontHint': 'Phông cho văn bản tin nhắn hiển thị. Mã dùng phông mã.',
   'settings.codeFont': 'Phông mã',
-  'settings.codeFontHint': 'Phông cho mã, lệnh và đầu ra công cụ. Mặc định monospace.',
+  'settings.codeFontHint': 'Phông chữ cho mã, lệnh và kết quả công cụ.',
   'settings.interfaceFontSize': 'Cỡ phông giao diện',
   'settings.interfaceFontSizeHint': 'Cỡ chữ giao diện ứng dụng (px).',
   'settings.contentFontSize': 'Cỡ phông nội dung',
@@ -752,6 +753,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Hành động',
+  'settings.fontTheme': 'Theo chủ đề',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Hệ thống',
   'settings.fontSans': 'Sans-serif',
@@ -1515,7 +1517,7 @@ export default {
     'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
   'service.updatesConfirm': 'Tôi hiểu',
   'service.updatesAdding':
-    'Bắt đầu cập nhật pi-web. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+    'Bắt đầu cập nhật pi-web. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Mỗi lần cập nhật sẽ khởi động lại pi-web, có thể làm dừng các phản hồi đang chạy và mọi terminal đang mở. pi-web trên máy đó cũng tự cập nhật vào ban đêm, khi không có gì đang chạy, trừ khi bạn tắt tính năng này.',
   'service.updateByHand':
     'Không thể cập nhật phiên bản này từ đây. Hãy cập nhật trong terminal của chính máy đó hoặc qua ssh, không phải trong terminal của pi-web hay của trang web này.',
   'service.updateByHandGuide': 'Cách cập nhật trên máy đó',
@@ -1685,11 +1687,23 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
+  'autoUpdate.byDefault': 'Bật, trừ khi bạn tắt đi.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Bạn đã được thông báo tại máy tính này vào {when}.',
+  'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
   'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web tự cập nhật vào ban đêm',
+  'autoUpdate.defaultTitleOn': 'pi-web trên {name} tự cập nhật vào ban đêm',
+  'autoUpdate.defaultWhen':
+    'Từ {from} đến {until}, khi không có gì đang chạy trên máy tính. Khi đó pi-web sẽ khởi động lại. Lần cập nhật đầu tiên diễn ra sớm nhất là 24 giờ sau khi bạn thấy thông báo này lần đầu.',
+  'autoUpdate.defaultOff':
+    'Nếu bạn không muốn điều đó, hãy tắt tại đây, hoặc bất cứ lúc nào trong Cài đặt → Máy → Tự động cập nhật.',
+  'autoUpdate.switchOff': 'Tắt',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Không khả dụng trên Windows, vì pi-web không thể quay lại phiên bản cũ ở đó khi phiên bản mới không khởi động được.',
