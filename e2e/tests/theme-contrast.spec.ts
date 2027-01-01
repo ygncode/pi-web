@@ -29,6 +29,8 @@ async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
           !pseudo &&
           getComputedStyle(element).backgroundColor === "rgba(0, 0, 0, 0)";
         while (isTransparent() && element.parentElement) element = element.parentElement;
+        // A see-through text lets what was painted before it shine through: paint the back first.
+        canvas.globalAlpha = property === "color" ? Number(getComputedStyle(element, pseudo).opacity) : 1;
         canvas.fillStyle = getComputedStyle(element, pseudo)[property];
         canvas.fillRect(0, 0, 1, 1);
         const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((value) => {
@@ -40,7 +42,7 @@ async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
       const shown = document.documentElement.dataset.theme;
       const result = themes.map((theme) => {
         document.documentElement.dataset.theme = theme;
-        const [dark, light] = [luminance(front), luminance(back)].sort((a, b) => a - b);
+        const [dark, light] = [luminance(back), luminance(front)].sort((a, b) => a - b);
         return { theme, contrast: (light + 0.05) / (dark + 0.05) };
       });
       document.documentElement.dataset.theme = shown;
@@ -102,7 +104,6 @@ test("the small texts in the message box are readable in every theme", async ({ 
       { selector: ".pi-chat-shell", property: "backgroundColor" },
     );
     expect(measured.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
-    await expect(page.locator(selector)).toHaveCSS("opacity", "1");
   }
 });
 
