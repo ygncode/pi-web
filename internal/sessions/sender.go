@@ -31,10 +31,16 @@ func WithoutRuleLines(text string) string {
 func WithRules(rules, message string) string {
 	rules = rulesBegin + "\n" + WithoutRuleLines(rules) + "\n" + rulesEnd
 	if strings.HasPrefix(message, "/") {
+		if !strings.Contains(message, " ") {
+			return message + " " + rules // pi ends the name only at a space
+		}
 		return message + "\n\n" + rules
 	}
 	return rules + "\n\n" + message
 }
+
+// HasRules is only for a text that went through WithoutRuleLines first.
+func HasRules(message string) bool { return withoutRules(message) != strings.TrimSpace(message) }
 
 func withoutRules(text string) string {
 	text = strings.TrimSpace(text)

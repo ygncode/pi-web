@@ -13,6 +13,7 @@
   import { isAtBottom, scrollToBottom } from '../../session/live/live-scroll.js';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { getSessionModel } from '../../session/session-context.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { focusOpenedSession } from '../../session/open-focus.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
@@ -54,7 +55,14 @@
   const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
   const row = $derived(machineSessions(machineId).index.session(sessionId));
-  const isNewSwarm = $derived(!!row?.lead && row.messageCount === 0);
+  const sessionModel = getSessionModel();
+  // The chat knows of the first message before the list does. A "!" command is none.
+  const isNewSwarm = $derived(
+    !!row?.lead &&
+      !!sessionModel &&
+      !sessionModel.isOutlineMissing &&
+      !sessionModel.mergedEntries.some((entry) => entry.message?.role === 'user'),
+  );
   const rulesHref = pageUrl('/settings?section=swarm', machineId);
   const hasStartedOthers = $derived(
     machineSessions(machineId).index.startedFrom(sessionId).length > 0,

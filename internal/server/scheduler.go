@@ -203,7 +203,7 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		ModelProvider: sc.ModelProvider,
 		ModelID:       sc.ModelID,
 		ThinkingLevel: sc.ThinkingLevel,
-		Request:       chat.Request{Message: sc.Instructions},
+		Request:       chat.Request{Message: sessions.WithoutRuleLines(sc.Instructions)},
 		Failed:        failed,
 	})
 	if err != nil {

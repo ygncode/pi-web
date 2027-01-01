@@ -134,6 +134,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.startTask(func(ctx context.Context) {
 		err := send(ctx, keep)
+		if err != nil {
+			s.rulesDidNotGoOut(sessionID) // also when it was stopped before pi had it
+		}
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}

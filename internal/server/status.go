@@ -110,6 +110,10 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 	data, _ := json.Marshal(s.runningStatusPayload(sessionID, now))
 	s.broadcast(globalSessID, "event: status-delta\ndata: "+string(data))
 
+	if was && !now {
+		s.rulesDidNotGoOut(sessionID)
+	}
+
 	// Transition running → idle: fire a push notification so subscribed
 	// clients learn the response is ready even when the tab is closed
 	// or the device is locked. Scheduled runs get a schedule-specific push

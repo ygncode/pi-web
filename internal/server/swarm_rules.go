@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
@@ -14,7 +15,7 @@ import (
 const (
 	settingSwarmRulesLead = "swarm-rules:lead"
 	settingSwarmRulesNode = "swarm-rules:node"
-	maxSwarmRules         = 8000
+	maxSwarmRules         = 8000 // characters
 )
 
 const originalLeadRules = `You lead a swarm. You may start other sessions for parts of this work. They are shown below you, and the user sees all of them.
@@ -95,7 +96,11 @@ func (s *Server) withSwarmRules(sessionID, message string) string {
 		return message
 	}
 	resolved, err := s.resolveSummary(sessionID)
-	if err != nil || resolved.Session.MessageCount > 0 {
+	if err != nil || s.cache == nil {
+		return message
+	}
+	// A "!" command is no message of the user, and the model has not read anything yet.
+	if said, err := s.cache.TitleInputs(resolved.Path); err != nil || said.UserMsgCount > 0 {
 		return message
 	}
 	rules := s.rulesFor(sessionID)
@@ -114,6 +119,21 @@ func (s *Server) withSwarmRules(sessionID, message string) string {
 	return sessions.WithRules(rules, message)
 }
 
+// noteRulesOnTheWay is for a message from the queue, which got the rules there.
+func (s *Server) noteRulesOnTheWay(sessionID, message string) {
+	if !sessions.HasRules(message) {
+		return
+	}
+	s.swarmTold.mu.Lock()
+	defer s.swarmTold.mu.Unlock()
+	if s.swarmTold.rulesOnTheWay == nil {
+		s.swarmTold.rulesOnTheWay = make(map[string]bool)
+	}
+	s.swarmTold.rulesOnTheWay[sessionID] = true
+}
+
+// rulesDidNotGoOut is also called at the end of each run: by then the first message is in
+// the session, or it never will be.
 func (s *Server) rulesDidNotGoOut(sessionID string) {
 	s.swarmTold.mu.Lock()
 	defer s.swarmTold.mu.Unlock()
@@ -143,7 +163,7 @@ func (s *Server) handleSwarmRules(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			text := strings.TrimSpace(strings.ReplaceAll(*change.text, "\r\n", "\n"))
-			if len(text) > maxSwarmRules {
+			if utf8.RuneCountInString(text) > maxSwarmRules {
 				writeJSONError(w, http.StatusRequestEntityTooLarge, "the rules are too long")
 				return
 			}

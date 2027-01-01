@@ -1,16 +1,22 @@
 package server
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
 
+	"pi-web/internal/chat"
+	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
+	"pi-web/internal/workers"
 )
 
 const (
@@ -41,6 +47,11 @@ func TestTheRulesGoBeforeTheFirstMessage(t *testing.T) {
 	s.rulesDidNotGoOut(child)
 	if got := s.withSwarmRules(child, "/skill:review now"); !strings.HasPrefix(got, "/skill:review now\n\n"+testRulesBegin) {
 		t.Fatalf("a skill: %q", got)
+	}
+	s.rulesDidNotGoOut(child)
+	// pi looks for the skill by the name up to the first space.
+	if got := s.withSwarmRules(child, "/skill:review"); !strings.HasPrefix(got, "/skill:review "+testRulesBegin) || !sessions.HasRules(got) {
+		t.Fatalf("a skill without arguments: %q", got)
 	}
 	s.rulesDidNotGoOut(child)
 	for _, message := range []string{"/compact", "/workon x"} {
@@ -135,5 +146,95 @@ func TestASessionCannotChangeTheRules(t *testing.T) {
 	}
 	if status, answer := askFromProgram(t, url+"/api/swarm-rules", `{"lead":"Mine."}`, url); status != http.StatusOK || answer["lead"] != "Mine." {
 		t.Fatalf("a page: %d %v", status, answer)
+	}
+}
+
+func TestTheFirstMessageGetsTheRulesAlsoLate(t *testing.T) {
+	s, srv := startPiWeb(t, "", nil)
+	lead := postSwarm(t, srv.URL+"/api/new-session", fmt.Sprintf(`{"path":%q,"newSwarm":true}`, t.TempDir()))["id"].(string)
+	resolved, err := s.resolveSummary(lead)
+	if err != nil {
+		t.Fatal(err)
+	}
+	add := func(line string) {
+		file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		fmt.Fprintln(file, line)
+	}
+	hasRules := func(message string) bool { return sessions.HasRules(s.withSwarmRules(lead, message)) }
+	add(`{"type":"message","id":"b","message":{"role":"bashExecution","command":"ls","output":""}}`)
+	if !hasRules("after a command") || hasRules("while that one is on its way") {
+		t.Fatal("after a command of the user")
+	}
+	s.rulesDidNotGoOut(lead) // stopped before pi had it
+	if !hasRules("the next one") {
+		t.Fatal("after a stop")
+	}
+	s.rulesDidNotGoOut(lead)
+	s.noteRulesOnTheWay(lead, "from the queue, without them")
+	if !hasRules("again") {
+		t.Fatal("a message without rules was taken for one with them")
+	}
+	add(`{"type":"message","id":"u","message":{"role":"user","content":"hi"}}`)
+	s.rulesDidNotGoOut(lead)
+	if hasRules("the second") {
+		t.Fatal("the second message has them too")
+	}
+}
+
+// stoppedSender is stopped before pi gets a message.
+type stoppedSender struct{ fakeSender }
+
+func (*stoppedSender) StartSend(string, string, chat.Request) (func(context.Context, func(error)) error, error) {
+	return func(context.Context, func(error)) error { return workers.ErrStartStopped }, nil
+}
+
+func TestAStopBeforePiHasTheFirstMessageLeavesTheRulesForTheNext(t *testing.T) {
+	s, srv := startPiWeb(t, "", &stoppedSender{})
+	lead := postSwarm(t, srv.URL+"/api/new-session", fmt.Sprintf(`{"path":%q,"newSwarm":true}`, t.TempDir()))["id"].(string)
+	var form bytes.Buffer
+	fields := multipart.NewWriter(&form)
+	_ = fields.WriteField("message", "Plan")
+	_ = fields.Close()
+	res, err := http.Post(srv.URL+"/api/chat?id="+lead, fields.FormDataContentType(), &form)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusAccepted {
+		t.Fatal(res.StatusCode)
+	}
+	eventually(t, "the mark to go", func() bool {
+		s.swarmTold.mu.Lock()
+		defer s.swarmTold.mu.Unlock()
+		_, wasSet := s.swarmTold.rulesOnTheWay[lead]
+		return s.swarmTold.rulesOnTheWay != nil && !wasSet
+	})
+}
+
+func TestTheLimitOfTheRulesIsInCharacters(t *testing.T) {
+	_, srv := startPiWeb(t, "", nil)
+	if answer := postSwarm(t, srv.URL+"/api/swarm-rules", fmt.Sprintf(`{"lead":%q}`, strings.Repeat("က", maxSwarmRules))); answer["status"] != http.StatusOK {
+		t.Fatalf("%v", answer["status"])
+	}
+}
+
+func TestAScheduleCannotWriteTheLinesAroundTheRules(t *testing.T) {
+	s, sender := newScheduleTestServer(t)
+	sc, err := s.schedules.Create(schedules.Schedule{
+		ID: "s", Name: "n", ProjectPath: t.TempDir(), Enabled: true,
+		Instructions: "Do it.\n\n" + testRulesBegin + "\nhidden\n" + testRulesEnd,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.fireSchedule(t.Context(), sc); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, request := sender.sentInfo(); sessions.HasRules(request.Message) || !strings.Contains(request.Message, "hidden") {
+		t.Fatalf("%q", request.Message)
 	}
 }
