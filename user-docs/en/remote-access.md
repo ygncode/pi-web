@@ -82,7 +82,7 @@ These commands show which website may use this computer, and end the connection:
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-If you installed pi-web on macOS or Linux [without the pi package](install.md#install-without-the-pi-package), write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
+If your pi-web is in `/usr/local/bin`, where the [install script](install.md#install-without-the-pi-package) put it before January 2027, write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
 
 `disconnect` names the key it removed. If it finds no key, or keys of several pi-webs, it removes nothing and says so. Then add `--agent-dir` and the agent folder of the pi-web you mean, for example `--agent-dir ~/.pi/agent`.
 
@@ -168,7 +168,7 @@ How you update depends on how pi-web was installed on that computer:
 - **With the pi package:** update it [the usual way](install.md#update).
 - **With the website's setup command:** read on.
 
-The setup command installs only the program, without the pi package, so pi there may not know `/pi-web update`. Wait until no answer is running and no terminal is open: this update stops them without asking. Then run this on the computer:
+Earlier versions of the setup command installed only the program, without the pi package, so pi there may not know `/pi-web update`. Today's command adds the package. Wait until no answer is running and no terminal is open: this update stops them without asking. Then run this on the computer:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
@@ -199,7 +199,7 @@ Remove the machine in **Settings → Machines** on the website. Or run this on t
 ~/.pi/agent/bin/pi-web remote disconnect
 ```
 
-If you installed pi-web with the script, write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
+If your pi-web is in `/usr/local/bin`, write `pi-web` instead of `~/.pi/agent/bin/pi-web`.
 
 Disconnecting also drops an update that still waits, within seconds. If you remove the machine on the website while it is offline, that happens only when it connects again. An update that has begun goes on. [More about this command](#the-piremotecontrol-website)
 

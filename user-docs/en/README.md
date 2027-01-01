@@ -12,7 +12,7 @@ pi-web is a web interface for [pi](https://pi.dev), the open-source coding agent
 
 ## Install
 
-You need [pi](https://pi.dev) first. Then run this in a terminal:
+**No pi yet?** [One line installs pi and pi-web](install.md). If you have [pi](https://pi.dev), run this in a terminal:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta

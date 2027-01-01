@@ -1,6 +1,29 @@
 # Install pi-web
 
-The quickest way is through pi:
+One line installs what is missing: pi, pi-web and its commands in pi. It asks before it installs pi, and pi's own installer can bring Node.js.
+
+On macOS and Linux, in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
+```
+
+On Windows, in PowerShell, not as administrator:
+
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
+
+Then open `http://127.0.0.1:31415`. If pi is new on this computer, it needs a model once: open a new terminal, run `pi`, type `/login` and choose a provider.
+
+- If a new Linux has no `curl`, install that first, for example with `sudo apt install curl`.
+- On Windows it also offers Git for Windows, which pi needs for shell commands.
+- **On Windows, with beta.64,** the installer can end with "is installed, but it does not answer yet" although pi-web runs. Open the address above to see. The next release corrects this.
+- We tried this on fresh test computers with Linux, macOS (Apple silicon), Windows Server 2025 and Windows 11 on ARM. We have not tried Windows 10, or Windows without administrator rights.
+
+### With pi
+
+If you have pi already, this is the same on all systems:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
@@ -10,7 +33,7 @@ Then open `http://127.0.0.1:31415`, or type `/web` in pi.
 
 ### With npm 12
 
-Check your version with `npm -v`. With npm 12, one more step is needed: start pi in a terminal and type this once.
+Check your version with `npm -v`. With npm 12, `pi install` needs one more step: start pi in a terminal and type this once.
 
 ```text
 /pi-web install
@@ -39,7 +62,7 @@ We have tested this on Linux only.
 
 ## What you need
 
-- **[pi](https://pi.dev)**, version 0.80.5 or newer, logged in to a model provider.
+- **[pi](https://pi.dev)**, version 0.80.5 or newer, logged in to a model provider. The line for a new computer can install it.
 - **macOS, Linux or Windows**, on an Intel/AMD or ARM processor.
 - **On Windows**, a bash shell for pi, for example from [Git for Windows](https://git-scm.com/download/win).
 - **Optional:** [Tailscale](https://tailscale.com) to open pi-web on other devices, and the GitHub CLI `gh` to see and open pull requests.
@@ -63,21 +86,9 @@ pi install -l npm:@ygncode/pi-web@beta
 
 ## Install without the pi package
 
-This installs only the program and starts it at login. The commands in pi and `pi-web-ctl` are not included.
+Until the beginning of January 2027, the line for a new computer installed only the program: into `/usr/local/bin`, or `~/.pi/agent/bin` on Windows. The commands in pi were not included. Now it puts the program into `~/.pi/agent/bin` and adds the pi package. Only if pi is missing and you do not let it install pi, you get the program alone.
 
-macOS and Linux:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
-```
-
-Windows, in PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
-```
-
-It goes to `/usr/local/bin`, or to `~/.pi/agent/bin` on Windows.
+If you have pi-web in `/usr/local/bin`, [the same line](#install-pi-web) updates it there. To get the commands too, run [`pi install`](#with-pi).
 
 ## Download the program yourself
 
