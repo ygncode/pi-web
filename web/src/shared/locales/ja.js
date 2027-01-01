@@ -210,6 +210,22 @@ export default {
   'swarm.rulesWords':
     '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
   'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.pause': 'スウォームを一時停止',
+  'swarm.resume': 'スウォームを再開',
+  'swarm.paused': '一時停止中',
+  'swarm.stopAll': 'すべてのセッションを停止…',
+  'swarm.stop': 'すべて停止',
+  'swarm.stopNow': '今すぐ停止',
+  'swarm.stopTitle': '「{name}」のすべてのセッションを停止しますか？',
+  'swarm.stopMessage':
+    '作業中のセッションは、コマンドの実行途中でもただちに停止し、スウォームを再開するまで何も開始されません。削除されるものはありません。「スウォームを一時停止」を使うと、各ステップの終了を待ってから停止します。',
+  'swarm.pausing': '一時停止しています',
+  'swarm.pausingWhy':
+    'これらのセッションは現在のステップを最後まで実行します。それ以外は何も開始されません。',
+  'swarm.pausedSafe': '一時停止しました。このまま離れても問題ありません。',
+  'swarm.pausedWhy':
+    'スウォームを再開するまで、あなたのメッセージも含め、すべてのメッセージは待機します。',
+  'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',
   'swarm.noRoomRunning': 'スウォームのセッションが {have} 件作業中です。上限は {limit} 件です。',

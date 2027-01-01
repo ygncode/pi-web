@@ -183,7 +183,7 @@
     disabled={!chatAvailable}
   />
   {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
-  {#if hasStartedOthers}
+  {#if hasStartedOthers || row?.paused}
     {#await import('./SwarmQuestions.svelte') then { default: SwarmQuestions }}
       <SwarmQuestions {sessionId} {machineId} />
     {/await}

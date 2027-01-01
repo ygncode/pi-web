@@ -19,6 +19,7 @@ const notes = { question: 'Publish the notes?', options: [{ label: 'Yes' }, { la
 let swarm;
 let waitingReports;
 let noRoom;
+let paused;
 let sent;
 let chatAnswer;
 
@@ -26,6 +27,7 @@ beforeEach(async () => {
   sent = [];
   waitingReports = 0;
   noRoom = null;
+  paused = false;
   chatAnswer = () => Response.json({ ok: true }, { status: 202 });
   vi.stubGlobal('fetch', async (url, options = {}) => {
     if (url.startsWith('/api/session-index')) {
@@ -46,7 +48,7 @@ beforeEach(async () => {
         sent.push(JSON.parse(options.body));
         waitingReports = 0;
       }
-      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30, noRoom });
+      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30, noRoom, paused });
     }
     sent.push([url, options.body.get('message')]);
     return chatAnswer();
@@ -158,6 +160,20 @@ describe('SwarmQuestions', () => {
     waitingReports = 1;
     window.dispatchEvent(new CustomEvent('pi-swarm-news'));
     expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
+  });
+
+  it('says who still works during a pause, and then that it is safe', async () => {
+    paused = true;
+    swarm = [{ id: 'login', name: 'Login review', state: 'running' }, ask('docs', 'N', [notes])];
+    show();
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.queryByText('Publish the notes?')).not.toBeInTheDocument(); // it would wait
+    swarm = [{ id: 'login', name: 'Login review', state: 'idle' }];
+    machineSessions('').running.set('login', '/p');
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Stop now' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume swarm' }));
+    expect(sent).toEqual([{ resume: true }]);
   });
 
   it('says why a session waits, and starts it anyway', async () => {

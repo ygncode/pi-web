@@ -52,6 +52,19 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
 - Only the first message is checked. Later ones, reports and sessions in no swarm are not.
 
+## Pause and Stop all
+
+`pauseSwarm` (`internal/server/swarm_pause.go`), from the menu of the lead or `pi-web-ctl swarm pause|stop`:
+
+- **Nothing starts.** The queue drainer leaves the sessions of a paused swarm alone, so every message waits in its chat queue, also one of the user. New sessions are refused.
+- **Pause is safe.** A run ends when no tool runs: at once while the model writes, else at the end of the step (`StopWhenSafe` in `internal/rpc/pause.go`). pi sends `turn_end` once the results of all tools of a step are in the session, and then asks the model; the abort hits only that answer, which pi leaves out of what the model gets later. An abort that comes when pi is just about to begin a tool stops that tool from running. Only one that began in the same millisecond can still be cut off.
+- **Stop all** ends every run at once, also in the middle of a command.
+- **The page** of every session of the swarm says "Pausing", with those still at work and "Stop now" for each, and then "Paused. Safe to leave."
+- **Resume** is for the user only. The sessions that were at work when it was paused, and were stopped by it, get a message to go on and to check a step that was cut off. One that came to its own end gets none.
+- It is on disk (`swarm_paused`, `swarm_interrupted`). The queue drainer asks the runs again every 5 seconds: for a message that was on its way, and after a restart of pi-web. Then nobody knows whether a tool runs, and the end of the next step is awaited.
+- Programs that a session left in the background go on; the page says how many pi-web knows of. A schedule is no part of the swarm.
+- Nothing is told and nothing reported while it is paused, but a question is.
+
 ## Rules
 
 Text for the model (`internal/server/swarm_rules.go`), put before the first message of a session in a swarm: one for the lead, one for the others. The chat shows it folded above the message, as "Swarm rules". It is no lock; the limits hold without it.

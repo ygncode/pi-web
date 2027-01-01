@@ -602,6 +602,13 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertEqual(json.loads(self.run_cli("swarm", "status"))["count"], 2)
         self.assertIn("id=2026-01-01T00-00-00.000Z_cur.jsonl", self.sent("GET", "/api/swarm")[0][1])
 
+    def test_swarm_pause_and_stop(self):
+        self.routes[("POST", "/api/swarm")] = {"id": "s1", "paused": True, "sessions": [{"id": "a", "state": "running"}, {"id": "b", "state": "idle"}]}
+        for how in ("pause", "stop"):
+            self.calls.clear()
+            self.assertEqual(json.loads(self.run_cli("swarm", how)), {"swarm": "s1", "paused": True, "working": ["a"]})
+            self.assertEqual(json.loads(self.sent("POST", "/api/swarm")[0][2]), {how: True})
+
     def test_swarm_reports_are_shown_and_switched(self):
         self.routes[("GET", "/api/swarm")] = {"id": "s1", "reports": True}
         self.routes[("POST", "/api/swarm")] = {"id": "s1", "reports": False}

@@ -166,3 +166,24 @@ export async function askAboutReports({ id, name }, { machineId }) {
     });
   }
 }
+
+/** what: 'pause', 'stop' or 'resume', for the swarm that this session leads. */
+export async function changeSwarm(what, { id, name }, { machineId }) {
+  const isConfirmed =
+    what !== 'stop' ||
+    (await confirmDialog({
+      title: t('swarm.stopTitle', { name }),
+      message: t('swarm.stopMessage'),
+      confirmLabel: t('swarm.stop'),
+      danger: true,
+    }));
+  if (!isConfirmed) return;
+  try {
+    await postJSON(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { [what]: true });
+  } catch (err) {
+    showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
+      id: 'sidebar-action',
+      duration: 4000,
+    });
+  }
+}

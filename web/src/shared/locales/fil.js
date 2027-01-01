@@ -210,6 +210,22 @@ export default {
   'swarm.rulesWords':
     'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
   'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.pause': 'I-pause ang swarm',
+  'swarm.resume': 'Ipagpatuloy ang swarm',
+  'swarm.paused': 'Naka-pause',
+  'swarm.stopAll': 'Ihinto ang lahat ng session…',
+  'swarm.stop': 'Ihinto lahat',
+  'swarm.stopNow': 'Ihinto ngayon',
+  'swarm.stopTitle': 'Ihinto ang lahat ng session ng “{name}”?',
+  'swarm.stopMessage':
+    "Hihinto agad ang mga gumagana ngayon, kahit nasa gitna ng isang command, at walang magsisimula hangga't hindi mo ipinagpapatuloy ang swarm. Walang mabubura. Ang “I-pause ang swarm” naman ay naghihintay na matapos ang bawat hakbang.",
+  'swarm.pausing': 'Nagpo-pause',
+  'swarm.pausingWhy':
+    'Tinatapos ng mga ito ang kasalukuyan nilang hakbang. Wala nang ibang magsisimula.',
+  'swarm.pausedSafe': 'Naka-pause. Ligtas nang umalis.',
+  'swarm.pausedWhy':
+    "Maghihintay ang mga mensahe hangga't hindi mo ipinagpapatuloy ang swarm, pati ang sa iyo.",
+  'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
   'swarm.noRoomRunning':

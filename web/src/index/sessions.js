@@ -20,6 +20,7 @@ export function normalizeSession(raw = {}) {
     startedBy: raw.startedBy || '',
     lead: !!raw.lead,
     held: !!raw.held,
+    paused: !!raw.paused,
     chatAvailable: raw.chatAvailable ?? raw.ChatAvailable ?? true,
     chatDisabledReason: raw.chatDisabledReason || raw.ChatDisabledReason || '',
   };

@@ -1187,6 +1187,13 @@ def cmd_swarm_status(client, args):
     emit(client.request("GET", _query("/api/swarm", id=resolve_session(client, args.target))))
 
 
+def cmd_swarm_stop(client, args):
+    path = _query("/api/swarm", id=resolve_session(client, args.target))
+    answer = client.request("POST", path, {args.how: True})
+    emit({"swarm": answer["id"], "paused": answer.get("paused"),
+          "working": [s["id"] for s in answer.get("sessions") or [] if s.get("state") == "running"]})
+
+
 def cmd_swarm_reports(client, args):
     path = _query("/api/swarm", id=resolve_session(client, args.target))
     answer = client.request("POST", path, {"reports": args.state == "on"}) if args.state else client.request("GET", path)
@@ -2133,6 +2140,13 @@ def build_parser():
     p = swarm.add_parser("status", help="Every session of the swarm, and how many it may have")
     p.add_argument("target", nargs="?", default="current", help=session_help)
     p.set_defaults(func=cmd_swarm_status)
+    for name, text in (
+        ("pause", "Stop every session of the swarm at the end of its step, and start nothing. Only the user can resume"),
+        ("stop", "The same, but at once, also in the middle of a command"),
+    ):
+        p = swarm.add_parser(name, help=text)
+        p.add_argument("target", nargs="?", default="current", help="Any session of the swarm: " + session_help)
+        p.set_defaults(func=cmd_swarm_stop, how=name)
     p = swarm.add_parser("reports", help="Whether a session gets the last answer of each one that it started. Each report makes it run once")
     p.add_argument("state", nargs="?", choices=("on", "off"))
     p.add_argument("--session", dest="target", default="current", help="Any session of the swarm: " + session_help)
