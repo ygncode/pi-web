@@ -606,14 +606,15 @@ async function uninstallPiWeb(
     );
     return;
   }
-  // What happened to a key for the website. Nothing on a computer without one.
-  const aboutWebsite = stripVTControlCharacters(`${uninstaller.stdout}\n${uninstaller.stderr}`)
+  // What happened to a key for the website and to a Telegram bot. Nothing on a computer
+  // without them.
+  const aboutKeys = stripVTControlCharacters(`${uninstaller.stdout}\n${uninstaller.stderr}`)
     .split(/\r?\n/)
-    .filter((line) => line.includes("piremotecontrol website"))
+    .filter((line) => /piremotecontrol website|Telegram bot/.test(line))
     .map((line) => `\n${line.replace(/^\W+/, "")}`)
     .join("");
   ctx.ui.notify(
-    `pi-web is uninstalled. Restart pi to drop its commands.${aboutWebsite}`,
+    `pi-web is uninstalled. Restart pi to drop its commands.${aboutKeys}`,
     "info",
   );
 }

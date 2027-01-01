@@ -106,6 +106,7 @@ func (s *Server) recomputeAndBroadcastStatus(sessionID string) {
 		delete(s.lastKnown, sessionID)
 	}
 	s.lastKnownMu.Unlock()
+	s.telegram.noteRunning(sessionID, now)
 
 	data, _ := json.Marshal(s.runningStatusPayload(sessionID, now))
 	s.broadcast(globalSessID, "event: status-delta\ndata: "+string(data))

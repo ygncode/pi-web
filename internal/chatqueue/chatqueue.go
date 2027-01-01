@@ -317,6 +317,39 @@ func (s *Store) Remove(sessionID string, position int64) error {
 	return tx.Commit()
 }
 
+// RemoveFrom deletes the messages of one source that wait for pi, and says how many.
+func (s *Store) RemoveFrom(sessionID, source string) (int, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return 0, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT q.position FROM chat_queue_items q
+		JOIN chat_queue_source f ON f.session_id = q.session_id AND f.position = q.position
+		WHERE q.session_id = ? AND f.source = ? AND`+notSent, sessionID, source)
+	if err != nil {
+		return 0, fmt.Errorf("query items: %w", err)
+	}
+	var positions []int64
+	for rows.Next() {
+		var position int64
+		if err := rows.Scan(&position); err != nil {
+			rows.Close()
+			return 0, fmt.Errorf("scan item: %w", err)
+		}
+		positions = append(positions, position)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return 0, fmt.Errorf("iterate items: %w", err)
+	}
+	for _, position := range positions {
+		if err := deleteItem(tx, sessionID, position); err != nil {
+			return 0, err
+		}
+	}
+	return len(positions), tx.Commit()
+}
+
 func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 	if _, err := tx.Exec(
 		`DELETE FROM chat_queue_images WHERE session_id = ? AND position = ?`,

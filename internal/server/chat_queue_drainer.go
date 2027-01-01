@@ -212,6 +212,8 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			sent := false
 			defer func() {
 				d.setDispatching(sessionID, false)
+				// A run that ended before Send returned.
+				d.server.telegram.noteRunning(sessionID, false)
 				if sent {
 					// A short run can settle before Send returns, and its wake-up
 					// is skipped while dispatching, so look again now.
@@ -233,6 +235,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 						outOfTime = ctx.Err() != nil || errors.Is(err, workers.ErrEnding)
 						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
 							d.server.holdUnsent(sessionID, req)
+							d.server.telegram.noteUnsent(req, err)
 						}
 					})
 				}

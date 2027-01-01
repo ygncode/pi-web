@@ -183,6 +183,10 @@ func (s *Server) holdReports(sessionID string) {
 // it, the reports that waited for that follow it, and the swarm may have all its runs by
 // reports again.
 func (s *Server) releaseReports(r *http.Request, sessionID, message string) {
+	s.releaseReportsFor(sessionID, message, func() bool { return s.isByUser(r) })
+}
+
+func (s *Server) releaseReportsFor(sessionID, message string, isByUser func() bool) {
 	if s.swarms == nil || s.chatQueue == nil || sessions.SenderOf(message) != "" {
 		return
 	}
@@ -197,7 +201,7 @@ func (s *Server) releaseReports(r *http.Request, sessionID, message string) {
 		return
 	}
 	// Who it was takes time to find out, so only when it matters.
-	if (!isHeld && runs == 0) || !s.isByUser(r) {
+	if (!isHeld && runs == 0) || !isByUser() {
 		return
 	}
 	s.startReportsAgain(swarm.ID)

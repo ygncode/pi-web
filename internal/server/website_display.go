@@ -45,7 +45,7 @@ func (s *Server) chosenUI(r *http.Request) (ui, enrollment string, err error) {
 		return "", "", errUIHub
 	case configErr == nil && source == config.Enrollment():
 		return uiWebsite, source, nil
-	case configErr != nil && source == "":
+	case configErr != nil && (source == "" || source == sourceTelegram):
 		return uiThis, "", nil // there are no other pages, as before
 	}
 	return "", "", errUIUnknown

@@ -82,6 +82,9 @@ type Deps struct {
 	// DisableBackgroundJobs keeps the development server from duplicating the
 	// installed server's scheduler, queue drainer, auto-titles, and pushes.
 	DisableBackgroundJobs bool
+	// TelegramAPI is the address of Telegram's API, "" for the real one. It can only be
+	// one on this computer.
+	TelegramAPI string
 	// Headless serves only the API, for a machine used through a hub.
 	Headless bool
 }
@@ -172,6 +175,7 @@ type Server struct {
 	nameLocks   sync.Map // session ID to *sync.Mutex, see lockName
 
 	terminals *terminal.Manager
+	telegram  *telegramBot
 
 	// index numbers live session-list changes (see session_index.go).
 	index sessionIndex
@@ -281,6 +285,7 @@ func New(deps Deps) (*Server, error) {
 		s.machineUpdate.path = filepath.Join(agentdir.WebDir(agentDir), "machine-update.json")
 	}
 	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
+	s.telegram = newTelegramBot(s, deps.TelegramAPI)
 	s.schedules.Now = now
 	s.chatQueue.Now = now
 	s.owner = owner
@@ -351,6 +356,9 @@ func (s *Server) StartBackgroundJobs() {
 	// Autonomous queue drainer: drains chat_queue items into the worker even
 	// when nobody has the session open in a browser. Stop in Shutdown.
 	s.queueDrainer.start()
+	if !s.headless {
+		s.telegram.start()
+	}
 	if s.push != nil {
 		s.wg.Add(1)
 		go func() {
@@ -619,6 +627,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/api/previews", s.getPostHandler(s.handleGetPreviews, s.handleUpdatePreviews))
 	mux.HandleFunc("/api/terminals", s.terminalHandler(s.handleTerminals))
 	mux.HandleFunc("/api/terminals/socket", s.terminalHandler(s.handleTerminalSocket))
+	mux.HandleFunc("/api/telegram", s.auth.Wrap(s.handleTelegram))
 	mux.HandleFunc("/metrics", s.auth.Wrap(s.handleMetricsPage))
 	s.registerPprof(mux)
 	if s.push != nil {

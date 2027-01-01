@@ -19,6 +19,7 @@ import (
 const (
 	sourceThisPage = "this"
 	sourceHub      = "hub"
+	sourceTelegram = "telegram"
 
 	// localPIDHeader names the process of pi-web-ctl. It is a hint: a program here can
 	// name any. It decides where a change goes, never whether it is allowed.

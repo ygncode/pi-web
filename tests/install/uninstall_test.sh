@@ -118,13 +118,14 @@ for os in Linux Darwin; do
       environment) agent="$work/other agent"; extra=("PI_CODING_AGENT_DIR=$agent") ;;
     esac
     mkdir -p "$agent/pi-web" "$agent/sessions"
-    touch "$agent/pi-web/remote.json" "$agent/sessions/kept.jsonl"
+    touch "$agent/pi-web/remote.json" "$agent/pi-web/telegram.json" "$agent/sessions/kept.jsonl"
     printf '{\n  "on": false,\n  "byDefault": true\n}' > "$agent/pi-web/auto-update.json"
     # A pi-web of ours that is still stopping.
     start "$package_binary" pi-web "$agent/pi-web/pi-web-state.json"
     run "${extra[@]}"
     end
     [[ ! -e "$agent/pi-web/remote.json" ]] || fail "[$os, $where] the website's key is still there"
+    [[ ! -e "$agent/pi-web/telegram.json" ]] || fail "[$os, $where] the token of the Telegram bot is still there"
     [[ ! -e "$agent/pi-web/auto-update.json" ]] || fail "[$os, $where] nobody would be told again"
     [[ -e "$agent/sessions/kept.jsonl" ]] || fail "[$os, $where] removed a session"
     grep -q "still lists this computer" "$work/out.log" || fail "[$os, $where] does not say what the website keeps"
@@ -143,12 +144,13 @@ for os in Linux Darwin; do
   for where in service development; do
     for command in "$standalone_binary" pi-web; do
       setup "$package_binary"
-      touch "$home/.pi/agent/pi-web/remote.json" "$home/.pi/agent/pi-web/auto-update.json"
+      touch "$home/.pi/agent/pi-web/"{remote,telegram,auto-update}.json
       [[ "$where" == service ]] && file="$state" || file="${state/state.json/state-dev.json}"
       start "$standalone_binary" "$command" "$file"
       run npm_package_name=@ygncode/pi-web
       end
       kept "$home/.pi/agent/pi-web/remote.json" || fail "[$os, $where, $command] the other pi-web's key is not kept and named"
+      [[ -e "$home/.pi/agent/pi-web/telegram.json" ]] && grep -qF "Kept the token of the Telegram bot, because another pi-web may use it: $home/.pi/agent/pi-web/telegram.json." "$work/out.log" || fail "[$os, $where, $command] the other pi-web's Telegram bot is not kept and named"
       [[ -e "$home/.pi/agent/pi-web/auto-update.json" ]] || fail "[$os, $where, $command] the other pi-web's switch for automatic updates is gone"
     done
   done

@@ -4,6 +4,6 @@ package server
 
 import "os"
 
-func createLocalCLIKeyFile(dir string) (*os.File, error) {
-	return os.CreateTemp(dir, ".local-cli-*") // mode 0600
+func createPrivateFile(dir string) (*os.File, error) {
+	return os.CreateTemp(dir, ".private-*") // mode 0600
 }
