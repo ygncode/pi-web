@@ -31,8 +31,6 @@ There is now a machine button at the bottom of the sidebar, in all three tabs.
 
 ![The machine menu at the bottom of the sidebar, with "All machines", this machine and one connected machine](../assets/media/machines-dark.webp)
 
-The picture is from an earlier version: the menu now stays inside the sidebar.
-
 - **All machines** shows the projects and sessions of every machine in one sidebar, and `⌘K` searches all of them.
 - Choose one machine to see only that one. The browser remembers your choice.
 - **With the keyboard:** open `⌘K`, hold `⌘` to see a number beside each machine, and press it, for example `⌘1`. On Windows and Linux, use `Ctrl`.
