@@ -24,6 +24,15 @@ beforeEach(async () => {
       { id: 'c', name: 'Notes', startedBy: 'lead', state: 'idle' },
     ],
   };
+  // jsdom has none. That the cards stay where they are is for the browser tests.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
     if (url.startsWith('/api/session-index')) {
       const sessions = swarm.sessions.map(({ id, name, startedBy }) => ({

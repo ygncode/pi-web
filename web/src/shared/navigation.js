@@ -50,7 +50,7 @@ export function backState({ windowImpl } = {}) {
 
 // Pathnames rendered by the SPA router in App.svelte. Anything else (/metrics,
 // /api/…, static assets) is server-handled and needs a real load.
-const SPA_ROUTES = new Set(['/', '/session', '/settings', '/schedules']);
+const SPA_ROUTES = new Set(['/', '/session', '/settings', '/schedules', '/insights']);
 
 // Whether clicking `anchor` should stay inside the SPA: a same-origin link to
 // an SPA route that doesn't ask for a new browsing context, a download, or an

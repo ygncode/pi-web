@@ -125,9 +125,15 @@ function anchor(attrs) {
 describe('isSpaRouteLink', () => {
   const context = { origin: ORIGIN, currentUrl: `${ORIGIN}/session?id=a` };
 
-  it.each(['/', '/session?id=b', '/settings', '/settings?section=fonts', '/schedules'])(
-    'accepts the SPA route %s',
-    (href) => expect(isSpaRouteLink(anchor({ href }), context)).toBe(true),
+  it.each([
+    '/',
+    '/session?id=b',
+    '/settings',
+    '/settings?section=fonts',
+    '/schedules',
+    '/insights',
+  ])('accepts the SPA route %s', (href) =>
+    expect(isSpaRouteLink(anchor({ href }), context)).toBe(true),
   );
 
   it('accepts an absolute same-origin url', () => {
