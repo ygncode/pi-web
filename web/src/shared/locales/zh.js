@@ -1341,10 +1341,7 @@ export default {
 
   // ── Machines ──
   'machines.title': '机器',
-  'service.intro':
-    '您自己的电脑，连接到本网站。每台电脑都运行 pi 和 pi-web，并由其主动建立连接：无需开放端口，也无需 Tailscale。',
-  'service.securityNote':
-    '任何能使用您此处账户的人，都可以在这些电脑上运行命令。您看到的内容会经过本网站传输，但本网站不会存储任何内容。',
+  'service.securityNote': '任何能使用您账户的人都可以在这些电脑上运行命令。',
   'service.emptyTitle': '还没有机器',
   'service.empty': '添加一台：在该机器上运行一条命令，它就会出现在这里。',
   'service.machineNeeded': '这些设置和定时任务属于某台机器。请先添加一台。',
@@ -1355,13 +1352,22 @@ export default {
   'service.copy': '复制',
   'service.copied': '已复制',
   'service.waiting': '正在等待机器连接…',
+  'service.preparing': '正在获取代码…',
+  'service.codeExpired': '此代码已失效。',
+  'service.newCode': '新代码',
+  // The new machine has made its connection.
+  'service.added': '{name} 已连接',
+  'service.addNote': '任何能使用您账户的人都可以在该机器上运行命令，包括在终端中运行。',
+  'service.whatItCan': '本网站可以在该机器上做什么',
+  'service.passesThrough': '您看到的内容会经过本网站传输，但本网站不会存储其中任何内容。',
+  'service.manage': '管理机器',
+  'service.options': '{name} 的选项',
   'service.readScript': '先阅读脚本',
   'service.rename': '重命名 {name}',
-  'service.terminalOn': '终端：已开启。如需关闭，请在该机器上运行：',
-  'service.terminalOff':
-    '终端：已关闭。如需开启，请在该机器上的 pi-web 中检查 {place}，然后在该机器上运行：',
+  'service.terminalOn': '若要关闭，请在该机器上运行：',
+  'service.terminalOff': '若要开启，请在该机器上的 pi-web 中勾选 {place}，并在该机器上运行：',
   'service.terminalNotice':
-    '随后，本网站还可以在该机器上打开终端：这是一个具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果已安装此版本或更新版本的 pi-web，则在连接之前也可以这样做。如果 pi-web 不在该文件夹中，请使用它自己的路径；安装命令会打印该路径。',
+    '在该机器上打开终端：这是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。若要关闭，请在该机器上运行：',
   'service.terminalNewTitle': '本网站可以在 {names} 上打开终端',
   'service.terminalNew':
     '该机器上的终端是具有您用户权限的真实 shell。任何会话都不会记录它，在 pi 中设置的限制也不适用，您在其中输入的密码会经过本网站传输。如果您不希望这样，请在该机器上运行下面的命令。如果 pi-web 不在该文件夹中，该机器上 pi-web 的日志会显示完整命令。',
@@ -1382,10 +1388,10 @@ export default {
   'service.displayOff':
     '此功能对每台电脑都已开启。您可以为每台电脑单独关闭，在确认之前也可以：{place}。',
   'service.displayAllowed': '{name} 上的 pi 可以更改本网站的外观',
-  'service.displayAllowedHint':
-    '主题、语言、字体以及聊天中显示的内容。移除后重新添加的电脑，此项默认开启。',
+  'service.displayAllowedShort': 'pi 可以更改本网站的外观',
+  'service.displayAllowedHint': '主题、语言、字体以及聊天中显示的内容。',
   'service.displayAdd':
-    '该机器上的 pi 还可以更改本网站的外观：主题、语言、字体以及聊天中显示的内容。此功能对您添加的每台电脑都会开启，包括您之前移除过的电脑。之后您可以在此列表中将其关闭。',
+    '允许该机器上的 pi 更改本网站的外观：主题、语言、字体以及聊天中显示的内容。此功能对您添加的每台电脑都会开启，包括您之前移除过的电脑。之后您可以在“设置”中将其关闭。',
   'service.changesTitle': 'pi 更改了本网站的外观',
   'service.changeSetting': '{machines} 上的 pi 将“{setting}”从 {before} 更改为 {value}。',
   'service.changeThemeAdded': '{machines} 上的 pi 添加了主题“{theme}”。',
@@ -1422,7 +1428,7 @@ export default {
     '更新由您在此处启动，随后每台电脑会自行获取最新版本，并检查它是否由 pi-web 自己的发布流程构建。本网站无法选择版本或来源。更新会重启该电脑上的 pi-web：正在运行的回答和打开的终端可能会随之结束，包括并非在此处打开的那些。任何能使用您此处账户的人也都可以启动更新。',
   'service.updatesConfirm': '我已了解',
   'service.updatesAdding':
-    '本网站还可以在该机器上启动 pi-web 更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会中断正在运行的回复以及所有打开的终端。该机器上的 pi-web 还会在夜间没有任何任务运行时自行更新，除非您将其关闭。',
+    '启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会中断正在运行的回复并关闭所有打开的终端。该机器上的 pi-web 还会在夜间没有任何内容运行时自行更新，除非您将其关闭。',
   'service.updateByHand':
     '此版本无法从这里更新。请在该机器自己的终端中或通过 ssh 更新，不要在 pi-web 或本网站的终端中更新。',
   'service.updateByHandGuide': '如何在该机器上更新',

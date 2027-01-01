@@ -1464,10 +1464,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
-  'service.intro':
-    'Vos propres ordinateurs, connectés à ce site web. Chacun exécute pi et pi-web, et ouvre lui-même la connexion : aucun port ouvert, pas de Tailscale.',
   'service.securityNote':
-    "Toute personne pouvant utiliser votre compte ici peut exécuter des commandes sur ces ordinateurs. Ce que vous voyez passe par ce site web, qui n'en conserve rien.",
+    'Quiconque peut utiliser votre compte peut exécuter des commandes sur ces ordinateurs.',
   'service.emptyTitle': "Aucune machine pour l'instant",
   'service.empty': 'Ajoutez-en une : vous y exécutez une seule commande, et elle apparaît ici.',
   'service.machineNeeded':
@@ -1479,13 +1477,24 @@ export default {
   'service.copy': 'Copier',
   'service.copied': 'Copié',
   'service.waiting': 'En attente de la connexion de la machine…',
+  'service.preparing': "Obtention d'un code…",
+  'service.codeExpired': 'Ce code a expiré.',
+  'service.newCode': 'Nouveau code',
+  // The new machine has made its connection.
+  'service.added': '{name} est connecté',
+  'service.addNote':
+    'Quiconque peut utiliser votre compte peut y exécuter des commandes, y compris dans un terminal.',
+  'service.whatItCan': 'Ce que ce site web peut y faire',
+  'service.passesThrough': "Ce que vous voyez passe par ce site web, qui n'en conserve rien.",
+  'service.manage': 'Gérer les machines',
+  'service.options': 'Options pour {name}',
   'service.readScript': "Lire d'abord le script",
   'service.rename': 'Renommer {name}',
-  'service.terminalOn': 'Terminal : activé. Pour le désactiver, exécutez là-bas :',
+  'service.terminalOn': 'Pour le désactiver, exécutez là-bas :',
   'service.terminalOff':
-    "Terminal : désactivé. Pour l'activer, vérifiez {place} dans pi-web sur cette machine, et exécutez là-bas :",
+    "Pour l'activer, vérifiez {place} dans pi-web sur cette machine, et exécutez là-bas :",
   'service.terminalNotice':
-    "Ce site web peut alors aussi ouvrir un terminal là-bas : un vrai shell avec les droits de votre utilisateur. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Pour le désactiver, exécutez la commande ci-dessous là-bas. Si cette version de pi-web ou une version plus récente est déjà installée, cela fonctionne aussi avant la connexion. Si pi-web n'est pas dans ce dossier, utilisez son propre chemin ; la commande d'installation l'affiche.",
+    "Ouvrir un terminal là-bas : un vrai shell avec les droits de votre utilisateur. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Pour le désactiver, exécutez là-bas :",
   'service.terminalNewTitle': 'Ce site web peut ouvrir un terminal sur {names}',
   'service.terminalNew':
     "Il s'agit d'un vrai shell avec les droits de votre utilisateur là-bas. Aucune session ne l'enregistre, les limites définies dans pi ne s'appliquent pas, et les mots de passe que vous y saisissez passent par ce site web. Si vous ne voulez pas de cela, exécutez la commande ci-dessous là-bas. Si pi-web n'est pas dans ce dossier, son journal là-bas affiche la commande complète.",
@@ -1507,10 +1516,10 @@ export default {
   'service.displayOff':
     "Ceci est activé pour tous les ordinateurs. Vous pouvez le désactiver pour chacun d'eux, même avant de confirmer : {place}.",
   'service.displayAllowed': "pi sur {name} peut modifier l'apparence de ce site web",
-  'service.displayAllowedHint':
-    "Thème, langue, polices et ce que le chat affiche. Si vous retirez un ordinateur puis l'ajoutez de nouveau, ceci y est activé au départ.",
+  'service.displayAllowedShort': "pi peut modifier l'apparence de ce site web",
+  'service.displayAllowedHint': 'Thème, langue, polices et ce que le chat affiche.',
   'service.displayAdd':
-    "pi sur cette machine peut aussi modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez ensuite le désactiver dans cette liste.",
+    "Autoriser pi sur cette machine à modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez le désactiver ensuite dans Paramètres.",
   'service.changesTitle': "pi a modifié l'apparence de ce site web",
   'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
   'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',
@@ -1549,7 +1558,7 @@ export default {
     "Vous la lancez ici, puis chaque ordinateur récupère lui-même la dernière version et vérifie qu'elle a été produite par le propre processus de publication de pi-web. Le site web ne peut choisir ni la version ni la source. Une mise à jour redémarre pi-web là-bas : les réponses en cours et les terminaux ouverts peuvent être interrompus, y compris ceux qui n'ont pas été ouverts ici. Toute personne pouvant utiliser votre compte peut aussi lancer des mises à jour.",
   'service.updatesConfirm': "J'ai compris",
   'service.updatesAdding':
-    "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a créée. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts. pi-web s'y met aussi à jour tout seul la nuit, quand rien n'est en cours d'exécution, sauf si vous désactivez cette option.",
+    "Lancer les mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a compilée. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts. Là-bas, pi-web se met aussi à jour de lui-même la nuit, quand rien n'est en cours d'exécution, sauf si vous désactivez cette option.",
   'service.updateByHand':
     "Cette version ne peut pas être mise à jour d'ici. Mettez-la à jour dans le propre terminal de cette machine ou via ssh, pas dans un terminal de pi-web ou de ce site web.",
   'service.updateByHandGuide': 'Comment la mettre à jour là-bas',

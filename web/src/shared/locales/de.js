@@ -1459,10 +1459,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Rechner',
-  'service.intro':
-    'Deine eigenen Computer, verbunden mit dieser Website. Auf jedem laufen pi und pi-web, und jeder baut die Verbindung selbst auf: kein offener Port, kein Tailscale.',
   'service.securityNote':
-    'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
+    'Wer dein Konto verwenden kann, kann auf diesen Computern Befehle ausführen.',
   'service.emptyTitle': 'Noch kein Rechner',
   'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
   'service.machineNeeded':
@@ -1474,13 +1472,24 @@ export default {
   'service.copy': 'Kopieren',
   'service.copied': 'Kopiert',
   'service.waiting': 'Warten auf die Verbindung des Rechners…',
+  'service.preparing': 'Code wird abgerufen…',
+  'service.codeExpired': 'Dieser Code ist abgelaufen.',
+  'service.newCode': 'Neuer Code',
+  // The new machine has made its connection.
+  'service.added': '{name} ist verbunden',
+  'service.addNote':
+    'Wer dein Konto verwenden kann, kann darauf Befehle ausführen, auch in einem Terminal.',
+  'service.whatItCan': 'Was diese Website dort tun kann',
+  'service.passesThrough': 'Was du siehst, läuft über diese Website, die nichts davon speichert.',
+  'service.manage': 'Rechner verwalten',
+  'service.options': 'Optionen für {name}',
   'service.readScript': 'Zuerst das Skript lesen',
   'service.rename': '{name} umbenennen',
-  'service.terminalOn': 'Terminal: an. Zum Ausschalten führe dort aus:',
+  'service.terminalOn': 'Um es auszuschalten, führe dort aus:',
   'service.terminalOff':
-    'Terminal: aus. Zum Einschalten prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
+    'Um es einzuschalten, prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
   'service.terminalNotice':
-    'Diese Website kann dann auch ein Terminal dort öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Ist bereits diese oder eine neuere Version von pi-web installiert, funktioniert das auch schon vor dem Verbinden. Ist pi-web nicht in diesem Ordner, verwende seinen eigenen Pfad; der Einrichtungsbefehl gibt ihn aus.',
+    'Dort ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Um es auszuschalten, führe dort aus:',
   'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
   'service.terminalNew':
     'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
@@ -1502,10 +1511,10 @@ export default {
   'service.displayOff':
     'Dies ist für jeden Computer eingeschaltet. Du kannst es für jeden einzeln ausschalten, auch bevor du bestätigst: {place}.',
   'service.displayAllowed': 'pi auf {name} darf das Aussehen dieser Website ändern',
-  'service.displayAllowedHint':
-    'Theme, Sprache, Schriftarten und was der Chat anzeigt. Bei einem Computer, den du entfernst und erneut hinzufügst, ist dies zunächst eingeschaltet.',
+  'service.displayAllowedShort': 'pi darf das Aussehen dieser Website ändern',
+  'service.displayAllowedHint': 'Theme, Sprache, Schriftarten und was der Chat anzeigt.',
   'service.displayAdd':
-    'pi darf dort auch das Aussehen dieser Website ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in dieser Liste ausschalten.',
+    'pi dort erlauben, das Aussehen dieser Website zu ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in den Einstellungen ausschalten.',
   'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
   'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
   'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',
@@ -1545,7 +1554,7 @@ export default {
     'Du startest es hier, und jeder Computer holt sich dann selbst die neueste Version und prüft, ob sie vom eigenen Release-Prozess von pi-web gebaut wurde. Die Website kann weder eine Version noch eine Quelle auswählen. Ein Update startet pi-web dort neu: Laufende Antworten und offene Terminals können dadurch beendet werden, auch solche, die nicht hier geöffnet wurden. Wer dein Konto nutzen kann, kann auch Updates starten.',
   'service.updatesConfirm': 'Verstanden',
   'service.updatesAdding':
-    'Diese Website kann dort auch Updates von pi-web starten. Der Rechner holt sich die neueste Version selbst und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann. Außerdem aktualisiert sich pi-web dort nachts selbst, wenn nichts läuft, es sei denn, du schaltest das aus.',
+    'Updates von pi-web starten. Der Rechner holt sich die neueste Version selbst und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann. Außerdem aktualisiert sich pi-web dort nachts selbst, wenn nichts läuft, es sei denn, du schaltest das aus.',
   'service.updateByHand':
     'Diese Version kann nicht von hier aus aktualisiert werden. Aktualisiere sie im eigenen Terminal dieses Rechners oder über ssh, nicht in einem Terminal von pi-web oder dieser Website.',
   'service.updateByHandGuide': 'So aktualisierst du sie dort',

@@ -3,12 +3,21 @@
   // machine they could belong to: the list is loading, could not be loaded or is empty.
   import { t } from '../../shared/i18n.js';
   import { pageUrl } from '../../shared/machine.js';
-  import { machinesStore, refreshMachines } from '../../shared/machines-store.svelte.js';
+  import {
+    addMachineSheet,
+    machinesStore,
+    refreshMachines,
+  } from '../../shared/machines-store.svelte.js';
   import { navigate } from '../../shared/navigation.js';
 
   let { onAdd = () => navigate(pageUrl('/settings?section=machines', '')) } = $props();
 
   let checking = $state(false);
+
+  function add() {
+    onAdd();
+    addMachineSheet.open = true;
+  }
 
   async function checkAgain() {
     checking = true;
@@ -25,7 +34,7 @@
         <span class="hint">{t('service.machineNeeded')}</span>
       </div>
       <div class="settings-control">
-        <button type="button" class="settings-link" data-machine-needed-add onclick={onAdd}
+        <button type="button" class="settings-link" data-machine-needed-add onclick={add}
           >{t('machines.add')}</button
         >
       </div>

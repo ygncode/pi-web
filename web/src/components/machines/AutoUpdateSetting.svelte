@@ -20,8 +20,9 @@
   let busy = $state(false);
   let error = $state('');
 
+  // Derived, so that reading the list of machines again does not ask the computer again.
+  const id = $derived(machineId);
   $effect(() => {
-    const id = machineId;
     let isCurrent = true;
     let timer;
     // An answer can be lost, for example just after that pi-web has restarted. Without one
