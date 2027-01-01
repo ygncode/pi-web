@@ -23,11 +23,46 @@ export async function fetchInsights(days, machineId) {
     signal: AbortSignal.timeout?.(ANSWER_MS),
   });
   try {
-    return await parseJSONResponse(response);
+    const answer = await parseJSONResponse(response);
+    if (!isAnswer(answer, days)) throw new Error('unexpected answer');
+    return answer;
   } catch (err) {
     err.isOutdated = [403, 404].includes(response.status) && err.code !== 'machine_unknown';
     throw err;
   }
+}
+
+const UNITS = ['day', 'week', 'month'];
+const USE = ['sessions', 'input', 'output', 'cacheRead', 'cacheWrite', 'cost', 'workSeconds'];
+
+const isUse = (use) => USE.every((field) => Number.isFinite(use?.[field]));
+const isList = (list, isItem) => Array.isArray(list) && list.every(isItem);
+const isPeriods = (list) =>
+  isList(
+    list,
+    (period) =>
+      isUse(period) && /^\d{4}-\d\d-\d\d$/.test(period.start) && !isNaN(Date.parse(period.start)),
+  ) && list.length > 0;
+
+// Another computer can run any version of pi-web. One odd answer must not take away what
+// the others said, so everything that is added up is looked at first.
+function isAnswer(answer, days) {
+  const unit = UNITS.indexOf(answer?.unit);
+  // Only "all time" can have bars of another length on another computer.
+  const longerUnits = days === 0 ? UNITS.slice(unit + 1) : [];
+  return (
+    (days === 0 ? unit >= 0 : answer?.unit === (days > 32 ? 'week' : 'day')) &&
+    isUse(answer.totals) &&
+    isPeriods(answer.periods) &&
+    longerUnits.every((longer) => isPeriods(answer.coarser?.[longer])) &&
+    isList(
+      answer.models,
+      (row) => isUse(row) && typeof row.provider === 'string' && typeof row.model === 'string',
+    ) &&
+    isList(answer.hours, (hours) => isList(hours, Number.isFinite) && hours.length === 24) &&
+    answer.hours.length === 7 &&
+    Number.isFinite(answer.unreadable)
+  );
 }
 
 // A language the user added can have a code that Intl refuses.
@@ -118,8 +153,6 @@ export function largestRows(rows, valueOf, count) {
   };
 }
 
-const USE = ['sessions', 'input', 'output', 'cacheRead', 'cacheWrite', 'cost', 'workSeconds'];
-
 function addUse(sum, use) {
   for (const field of USE) sum[field] = (sum[field] || 0) + use[field];
   return sum;
@@ -134,8 +167,6 @@ function addRows(lists, keyOf) {
   }
   return [...rows.values()];
 }
-
-const UNITS = ['day', 'week', 'month'];
 
 // What several computers answered, as one answer. It has no projects and sessions.
 export function addComputers(answers) {

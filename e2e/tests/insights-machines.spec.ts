@@ -77,4 +77,8 @@ test("all machines are added up, and one that is off is named", async ({ page })
   await page.getByRole("button", { name: "7 days" }).click();
   await expect(page.locator(".insights-missing")).toContainText("pirc (Offline)");
   await expect(tokens).toHaveText("3M");
+  // Also for the period for which it had answered before it was off.
+  await page.getByRole("button", { name: "30 days" }).click();
+  await expect(page.locator(".insights-missing")).toContainText("pirc (Offline)");
+  await expect(tokens).toHaveText("3M");
 });

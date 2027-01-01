@@ -68,6 +68,8 @@
     } catch (err) {
       const problem = err.isOutdated ? 'outdated' : PROBLEMS[err.code] || 'failed';
       answers.set(key, { problem, error: err.message || String(err) });
+      // The list may still call it ready, and what it answered before would count.
+      if (PROBLEMS[err.code]) refreshMachines();
     }
   }
 
@@ -91,11 +93,20 @@
     machines.filter(isUsable).forEach(ask);
   }
 
-  // Until the chosen period has its first answer, the one before stays, paler.
+  const waiting = $derived(
+    machines.filter((m) => (isUsable(m) ? !answers.has(keyOf(days, m)) : !m.status)),
+  );
+  // A machine that is off now does not count, also when it has answered before: each one
+  // is either in the totals or named as missing.
+  const answered = (period) =>
+    machines.filter((m) => isUsable(m) && answers.get(keyOf(period, m))?.data);
+  // The period before stays, paler, until the chosen one has an answer or nobody is left
+  // to give one.
   let lastShownDays = cached?.days;
-  const answered = (period) => machines.filter((m) => answers.get(keyOf(period, m))?.data);
   const shownDays = $derived.by(() => {
-    if (answered(days).length || lastShownDays === undefined) lastShownDays = days;
+    if (answered(days).length || !waiting.length || lastShownDays === undefined) {
+      lastShownDays = days;
+    }
     return lastShownDays;
   });
   const loading = $derived(shownDays !== days);
@@ -109,15 +120,12 @@
         : undefined
       : counted[0]?.data,
   );
-  const waiting = $derived(
-    machines.filter((m) => (isUsable(m) ? !answers.has(keyOf(days, m)) : !m.status)),
-  );
   const missing = $derived(
     machines.flatMap((machine) => {
       if (!isUsable(machine)) {
         return machine.status ? [{ ...machine, reason: machineStatusLabel(machine.status) }] : [];
       }
-      const { problem, error } = answers.get(keyOf(days, machine)) || {};
+      const { problem, error } = answers.get(keyOf(shownDays, machine)) || {};
       if (!problem) return [];
       const reason = problem === 'failed' ? t('insights.noAnswer') : machineStatusLabel(problem);
       return [{ ...machine, reason, error }];
