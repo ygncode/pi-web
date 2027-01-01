@@ -904,6 +904,62 @@ export default {
   'settings.catSleep': 'ການເຕືອນໃຫ້ນອນ (ນາທີ)',
   'settings.catSleepHint': 'ແມວທີ່ເຫງົານອນຢູ່ດົນປານໃດກ່ອນລັອກ.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'ຂຽນຫາ pi ຈາກແອັບ Telegram. ຂໍ້ຄວາມຂອງທ່ານຈະໄປຫາເຊສຊັນສະເພາະຂອງມັນຢູ່ທີ່ນີ້ ແລະ ຄຳຕອບຈະກັບມາຫາແຊັດ.',
+  'telegram.warning':
+    'ຜູ້ໃດກໍຕາມທີ່ໃຊ້ບັນຊີ Telegram ຂອງທ່ານໄດ້ ຈະສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີນີ້ໄດ້. ເປີດການຢືນຢັນສອງຂັ້ນຕອນໃນ Telegram ກ່ອນ. Telegram ເກັບຂໍ້ຄວາມໄວ້ ແລະ ສາມາດອ່ານໄດ້.',
+  'telegram.stepBot': 'ໃນ Telegram, ເປີດ @BotFather ແລ້ວສົ່ງ /newbot. ຢ່າໃຊ້ບັອດນີ້ເພື່ອຢ່າງອື່ນ.',
+  'telegram.stepToken': 'ສຳເນົາໂທເຄັນທີ່ BotFather ໃຫ້ທ່ານມາໃສ່ບ່ອນນີ້.',
+  'telegram.stepPair': 'ຈາກນັ້ນເຊື່ອມຕໍ່ບັນຊີຂອງທ່ານເອງ. ບັອດຈະບໍ່ຕອບຜູ້ອື່ນ.',
+  'telegram.token': 'ໂທເຄັນຂອງບັອດ',
+  'telegram.tokenHint':
+    'ມັນຈະຢູ່ໃນໄຟລ໌ທີ່ມີແຕ່ຜູ້ໃຊ້ຂອງທ່ານໃນຄອມພິວເຕີນີ້ອ່ານໄດ້ ແລະ ຈະບໍ່ສະແດງອີກ.',
+  'telegram.folder': 'ໂຟນເດີ',
+  'telegram.folderHint':
+    'ບ່ອນທີ່ pi ເລີ່ມເຮັດວຽກ. ຈະຖືກສ້າງຂຶ້ນຖ້າຍັງບໍ່ມີ. ມັນບໍ່ໄດ້ກັນ pi ຈາກໂຟນເດີອື່ນ.',
+  'telegram.connect': 'ເຊື່ອມຕໍ່ບັອດ',
+  'telegram.connecting': 'ກຳລັງເຊື່ອມຕໍ່…',
+  'telegram.stateOff': 'ປິດ',
+  'telegram.stateOnline': 'ເຊື່ອມຕໍ່ແລ້ວ',
+  'telegram.stateOffline': 'ບໍ່ສາມາດຕິດຕໍ່ Telegram ໄດ້. ກຳລັງລອງໃໝ່…',
+  'telegram.stateConflict':
+    'ມີໂປຣແກຣມອື່ນໃຊ້ບັອດນີ້ຢູ່ ເຊັ່ນ ສ່ວນຂະຫຍາຍ Telegram ຂອງ pi. ໃຊ້ບັອດອື່ນຢູ່ທີ່ນີ້ ຫຼື ຢຸດມັນຢູ່ບ່ອນນັ້ນ.',
+  'telegram.stateToken': 'Telegram ບໍ່ຍອມຮັບໂທເຄັນນີ້ອີກແລ້ວ. ໃສ່ໂທເຄັນໃໝ່ຈາກ @BotFather.',
+  'telegram.stateFile':
+    'ບໍ່ສາມາດໃຊ້ໄຟລ໌ telegram.json ໄດ້. ມັນເສຍຫາຍ ຫຼື ຜູ້ໃຊ້ອື່ນຂອງຄອມພິວເຕີນີ້ສາມາດອ່ານໄດ້. ຕັ້ງຄ່າບັອດໃໝ່ອີກຄັ້ງ.',
+  'telegram.stateNotHere':
+    'ບັອດບໍ່ສາມາດເຮັດວຽກໃນ pi-web ນີ້ໄດ້ຕອນນີ້. ເປີດ pi-web ຄືນໃໝ່. ໃນເຊີບເວີສຳລັບການພັດທະນາ ມັນຈະບໍ່ເຮັດວຽກເລີຍ.',
+  'telegram.switch': 'ໃຊ້ບັອດ Telegram {name}',
+  'telegram.pairName': 'ເຊື່ອມຕໍ່ບັນຊີ Telegram ຂອງທ່ານ',
+  'telegram.pairHint': 'ບັອດຈະບໍ່ຕອບຜູ້ໃດຈົນກວ່າທ່ານຈະເຮັດຂັ້ນຕອນນີ້.',
+  'telegram.pairStart': 'ສະແດງລິ້ງ',
+  'telegram.pairOpen': 'ເປີດ Telegram',
+  'telegram.pairSteps':
+    'ເປີດລິ້ງນີ້ແລ້ວກົດ Start ໃນ Telegram ຫຼື ສົ່ງລະຫັດນີ້ໃຫ້ບັອດ. ໃຊ້ໄດ້ຄັ້ງດຽວ ພາຍໃນ 10 ນາທີ. ຢ່າແບ່ງປັນໃຫ້ຜູ້ອື່ນ.',
+  'telegram.pairWaiting': 'ກຳລັງລໍຖ້າຂໍ້ຄວາມຂອງທ່ານ…',
+  'telegram.pairExpired': 'ລະຫັດໝົດອາຍຸແລ້ວ.',
+  'telegram.owner': 'ມີແຕ່ {name} ທີ່ໃຊ້ບັອດໄດ້',
+  'telegram.ownerHint': 'ຜູ້ອື່ນທັງໝົດຈະບໍ່ໄດ້ຮັບຄຳຕອບ.',
+  'telegram.unpair': 'ຕັດການເຊື່ອມຕໍ່ບັນຊີ',
+  'telegram.unpairTitle': 'ຕັດການເຊື່ອມຕໍ່ {name} ບໍ?',
+  'telegram.unpairMessage':
+    'ບັອດຈະຢຸດຕອບບັນຊີນີ້ ແລະ ຂໍ້ຄວາມທີ່ຍັງລໍຖ້າຢູ່ຈະຖືກຍົກເລີກ. ສິ່ງທີ່ pi ກຳລັງເຮັດຢູ່ຈະດຳເນີນຕໍ່ໄປ.',
+  'telegram.openSession': 'ເປີດເຊສຊັນ',
+  'telegram.change': 'ປ່ຽນ',
+  'telegram.newToken': 'ໃສ່ໂທເຄັນໃໝ່',
+  'telegram.remove': 'ລຶບບັອດອອກ',
+  'telegram.removeTitle': 'ລຶບບັອດ Telegram ອອກບໍ?',
+  'telegram.removeMessage':
+    'ການກະທຳນີ້ຈະລຶບໂທເຄັນອອກຈາກຄອມພິວເຕີນີ້. ເຊສຊັນຈະຍັງຢູ່. ເພື່ອລຶບຕົວບັອດເອງ ໃຫ້ໃຊ້ @BotFather ໃນ Telegram.',
+  'telegram.errorFolder': 'ໃສ່ເສັ້ນທາງເຕັມ ເຊັ່ນ ~/pi-telegram.',
+  'telegram.errorTokenForm': 'ນີ້ບໍ່ແມ່ນໂທເຄັນ. ໂທເຄັນມີລັກສະນະຄື 123456789:AbC…',
+  'telegram.errorToken': 'Telegram ບໍ່ຍອມຮັບໂທເຄັນນີ້.',
+  'telegram.errorWebhook': 'ມີໂປຣແກຣມອື່ນຮັບຂໍ້ຄວາມຂອງບັອດນີ້ຢູ່. ສ້າງບັອດໃໝ່ສຳລັບ pi-web.',
+  'telegram.errorUnreachable': 'ບໍ່ສາມາດຕິດຕໍ່ Telegram ໄດ້. ລອງໃໝ່ອີກຄັ້ງ.',
+  'telegram.errorNotSaved': 'ບໍ່ສາມາດບັນທຶກສິ່ງນີ້ໃນຄອມພິວເຕີໄດ້.',
+  'telegram.errorGone': 'ສິ່ງນີ້ຖືກປ່ຽນແປງໃນໜ້າຕ່າງອື່ນແລ້ວ.',
+
   'previews.title': 'ຕົວຢ່າງ',
   'previews.name': 'ຕົວຢ່າງແອັບທີ່ກຳລັງເຮັດວຽກ',
   'previews.hint':

@@ -926,6 +926,64 @@ export default {
   'settings.catSleep': 'Peringatan tidur (minit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Tulis kepada pi dari aplikasi Telegram. Mesej anda masuk ke sesi tersendiri di sini, dan jawapannya dihantar semula ke sembang itu.',
+  'telegram.warning':
+    'Sesiapa yang boleh menggunakan akaun Telegram anda akan dapat menjalankan perintah pada komputer ini. Hidupkan pengesahan dua langkah dalam Telegram dahulu. Telegram menyimpan mesej dan boleh membacanya.',
+  'telegram.stepBot':
+    'Dalam Telegram, buka @BotFather dan hantar /newbot. Jangan gunakan bot ini untuk perkara lain.',
+  'telegram.stepToken': 'Salin token yang diberikan oleh BotFather ke sini.',
+  'telegram.stepPair': 'Kemudian sambungkan akaun anda sendiri. Bot tidak menjawab orang lain.',
+  'telegram.token': 'Token bot',
+  'telegram.tokenHint':
+    'Token disimpan dalam fail yang hanya boleh dibaca oleh pengguna anda pada komputer ini, dan tidak akan dipaparkan lagi.',
+  'telegram.folder': 'Folder',
+  'telegram.folderHint':
+    'Tempat pi mula bekerja. Folder ini dicipta jika belum wujud. Ini tidak menghalang pi daripada mengakses folder lain.',
+  'telegram.connect': 'Sambungkan bot',
+  'telegram.connecting': 'Menyambung…',
+  'telegram.stateOff': 'Mati',
+  'telegram.stateOnline': 'Bersambung',
+  'telegram.stateOffline': 'Telegram tidak dapat dihubungi. Mencuba lagi…',
+  'telegram.stateConflict':
+    'Program lain sedang menggunakan bot ini, seperti sambungan Telegram untuk pi. Gunakan bot lain di sini, atau hentikannya di sana.',
+  'telegram.stateToken':
+    'Telegram tidak lagi menerima token ini. Masukkan token baharu daripada @BotFather.',
+  'telegram.stateFile':
+    'Fail telegram.json tidak dapat digunakan. Fail itu rosak, atau pengguna lain komputer ini boleh membacanya. Sediakan bot sekali lagi.',
+  'telegram.stateNotHere':
+    'Bot tidak dapat berjalan dalam pi-web ini sekarang. Mulakan semula pi-web. Bot tidak pernah berjalan dalam pelayan pembangunan.',
+  'telegram.switch': 'Gunakan bot Telegram {name}',
+  'telegram.pairName': 'Sambungkan akaun Telegram anda',
+  'telegram.pairHint': 'Bot tidak menjawab sesiapa sehingga anda melakukan ini.',
+  'telegram.pairStart': 'Tunjukkan pautan',
+  'telegram.pairOpen': 'Buka Telegram',
+  'telegram.pairSteps':
+    'Buka pautan ini dan tekan Start dalam Telegram, atau hantar kod ini kepada bot. Kod ini hanya boleh digunakan sekali, dalam masa 10 minit. Jangan kongsikannya.',
+  'telegram.pairWaiting': 'Menunggu mesej anda…',
+  'telegram.pairExpired': 'Kod telah tamat tempoh.',
+  'telegram.owner': 'Hanya {name} boleh menggunakan bot',
+  'telegram.ownerHint': 'Orang lain tidak akan mendapat jawapan.',
+  'telegram.unpair': 'Putuskan sambungan akaun',
+  'telegram.unpairTitle': 'Putuskan sambungan {name}?',
+  'telegram.unpairMessage':
+    'Bot berhenti menjawab akaun ini, dan mesej yang masih menunggu akan dibuang. Kerja yang sedang dilakukan oleh pi akan diteruskan.',
+  'telegram.openSession': 'Buka sesi',
+  'telegram.change': 'Tukar',
+  'telegram.newToken': 'Masukkan token baharu',
+  'telegram.remove': 'Alih keluar bot',
+  'telegram.removeTitle': 'Alih keluar bot Telegram?',
+  'telegram.removeMessage':
+    'Ini memadamkan token daripada komputer ini. Sesi akan kekal. Untuk memadamkan bot itu sendiri, gunakan @BotFather dalam Telegram.',
+  'telegram.errorFolder': 'Masukkan laluan penuh, seperti ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Ini bukan token. Token kelihatan seperti 123456789:AbC…',
+  'telegram.errorToken': 'Telegram tidak menerima token ini.',
+  'telegram.errorWebhook': 'Program lain menerima mesej bot ini. Cipta bot baharu untuk pi-web.',
+  'telegram.errorUnreachable': 'Telegram tidak dapat dihubungi. Cuba lagi.',
+  'telegram.errorNotSaved': 'Ini tidak dapat disimpan pada komputer.',
+  'telegram.errorGone': 'Ini telah diubah dalam tetingkap lain.',
+
   'previews.title': 'Pratonton',
   'previews.name': 'Pratonton aplikasi yang sedang berjalan',
   'previews.hint':

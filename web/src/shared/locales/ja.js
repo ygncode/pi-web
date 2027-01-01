@@ -927,6 +927,66 @@ export default {
   'settings.catSleep': '睡眠リマインダー（分）',
   'settings.catSleepHint': '眠そうなネコがロックするまで留まる時間。',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Telegram アプリから pi にメッセージを送れます。メッセージはここにある専用のセッションに届き、回答はチャットに返ってきます。',
+  'telegram.warning':
+    '有効にすると、あなたの Telegram アカウントを使える人は誰でも、このコンピューターでコマンドを実行できるようになります。先に Telegram で2段階認証を有効にしてください。Telegram はメッセージを保存し、その内容を読むことができます。',
+  'telegram.stepBot':
+    'Telegram で @BotFather を開き、/newbot を送信します。このボットは他の用途に使わないでください。',
+  'telegram.stepToken': 'BotFather から受け取ったトークンをここにコピーします。',
+  'telegram.stepPair': '次に、自分のアカウントを接続します。ボットは他の人には応答しません。',
+  'telegram.token': 'ボットのトークン',
+  'telegram.tokenHint':
+    'このコンピューター上の、あなたのユーザーだけが読み取れるファイルに保存され、再び表示されることはありません。',
+  'telegram.folder': 'フォルダー',
+  'telegram.folderHint':
+    'pi が作業を開始する場所です。存在しない場合は作成されます。pi が他のフォルダーにアクセスするのを防ぐものではありません。',
+  'telegram.connect': 'ボットを接続',
+  'telegram.connecting': '接続中…',
+  'telegram.stateOff': 'オフ',
+  'telegram.stateOnline': '接続済み',
+  'telegram.stateOffline': 'Telegram に接続できません。再試行しています…',
+  'telegram.stateConflict':
+    'pi の Telegram 拡張機能など、別のプログラムがこのボットを使用しています。ここで別のボットを使うか、そのプログラムでの使用を停止してください。',
+  'telegram.stateToken':
+    'Telegram がこのトークンを受け付けなくなりました。@BotFather から受け取った新しいトークンを入力してください。',
+  'telegram.stateFile':
+    'ファイル telegram.json を使用できません。破損しているか、このコンピューターの他のユーザーが読み取れる状態です。ボットをもう一度設定してください。',
+  'telegram.stateNotHere':
+    '現在、この pi-web ではボットを実行できません。pi-web を再起動してください。開発サーバーでは、ボットは実行されません。',
+  'telegram.switch': 'Telegram ボット {name} を使用',
+  'telegram.pairName': 'Telegram アカウントを接続',
+  'telegram.pairHint': '接続するまで、ボットは誰にも応答しません。',
+  'telegram.pairStart': 'リンクを表示',
+  'telegram.pairOpen': 'Telegram を開く',
+  'telegram.pairSteps':
+    'このリンクを開いて Telegram で「開始」を押すか、このコードをボットに送信してください。有効期間は10分間で、1回だけ使えます。他の人と共有しないでください。',
+  'telegram.pairWaiting': 'メッセージを待っています…',
+  'telegram.pairExpired': 'コードの有効期限が切れました。',
+  'telegram.owner': '{name} だけがボットを使用できます',
+  'telegram.ownerHint': '他の人には応答しません。',
+  'telegram.unpair': 'アカウントの接続を解除',
+  'telegram.unpairTitle': '{name} の接続を解除しますか？',
+  'telegram.unpairMessage':
+    'ボットはこのアカウントに応答しなくなり、待機中のメッセージは破棄されます。pi が現在実行中の作業は続行されます。',
+  'telegram.openSession': 'セッションを開く',
+  'telegram.change': '変更',
+  'telegram.newToken': '新しいトークンを入力',
+  'telegram.remove': 'ボットを削除',
+  'telegram.removeTitle': 'Telegram ボットを削除しますか？',
+  'telegram.removeMessage':
+    'このコンピューターからトークンが削除されます。セッションは残ります。ボット自体を削除するには、Telegram で @BotFather を使用してください。',
+  'telegram.errorFolder': '~/pi-telegram のようなフルパスを入力してください。',
+  'telegram.errorTokenForm':
+    'これはトークンではありません。トークンは 123456789:AbC… のような形式です。',
+  'telegram.errorToken': 'Telegram がこのトークンを受け付けません。',
+  'telegram.errorWebhook':
+    '別のプログラムがこのボットのメッセージを受信しています。pi-web 用に新しいボットを作成してください。',
+  'telegram.errorUnreachable': 'Telegram に接続できませんでした。もう一度お試しください。',
+  'telegram.errorNotSaved': 'コンピューターに保存できませんでした。',
+  'telegram.errorGone': '別のウィンドウで変更されました。',
+
   'previews.title': 'プレビュー',
   'previews.name': '実行中のアプリのプレビュー',
   'previews.hint':

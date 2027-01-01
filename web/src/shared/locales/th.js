@@ -902,6 +902,62 @@ export default {
   'settings.catSleep': 'เตือนการนอน (นาที)',
   'settings.catSleepHint': 'แมวง่วงนอนอยู่นานแค่ไหนก่อนล็อก',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'เขียนถึง pi จากแอป Telegram ข้อความของคุณจะไปยังเซสชันเฉพาะที่นี่ และคำตอบจะส่งกลับไปที่แชท',
+  'telegram.warning':
+    'เมื่อเปิดใช้แล้ว ใครก็ตามที่ใช้บัญชี Telegram ของคุณได้จะสามารถรันคำสั่งบนคอมพิวเตอร์เครื่องนี้ได้ โปรดเปิดการยืนยันแบบสองขั้นตอนใน Telegram ก่อน Telegram จัดเก็บข้อความและสามารถอ่านข้อความเหล่านั้นได้',
+  'telegram.stepBot': 'ใน Telegram ให้เปิด @BotFather แล้วส่ง /newbot อย่าใช้บอทนี้กับสิ่งอื่น',
+  'telegram.stepToken': 'คัดลอกโทเค็นที่ BotFather ให้มาวางที่นี่',
+  'telegram.stepPair': 'จากนั้นเชื่อมต่อบัญชีของคุณเอง บอทจะไม่ตอบคนอื่น',
+  'telegram.token': 'โทเค็นของบอท',
+  'telegram.tokenHint':
+    'โทเค็นจะอยู่ในไฟล์ที่มีเพียงผู้ใช้ของคุณบนคอมพิวเตอร์เครื่องนี้เท่านั้นที่อ่านได้ และจะไม่แสดงอีก',
+  'telegram.folder': 'โฟลเดอร์',
+  'telegram.folderHint':
+    'ตำแหน่งที่ pi เริ่มทำงาน หากไม่มีโฟลเดอร์นี้ ระบบจะสร้างให้ การตั้งค่านี้ไม่ได้กัน pi ออกจากโฟลเดอร์อื่น',
+  'telegram.connect': 'เชื่อมต่อบอท',
+  'telegram.connecting': 'กำลังเชื่อมต่อ…',
+  'telegram.stateOff': 'ปิด',
+  'telegram.stateOnline': 'เชื่อมต่อแล้ว',
+  'telegram.stateOffline': 'ติดต่อ Telegram ไม่ได้ กำลังลองใหม่…',
+  'telegram.stateConflict':
+    'มีโปรแกรมอื่นใช้บอทนี้อยู่ เช่น ส่วนขยาย Telegram ของ pi ให้ใช้บอทอื่นที่นี่ หรือหยุดใช้บอทนี้ในโปรแกรมนั้น',
+  'telegram.stateToken': 'Telegram ไม่ยอมรับโทเค็นนี้แล้ว ป้อนโทเค็นใหม่จาก @BotFather',
+  'telegram.stateFile':
+    'ใช้ไฟล์ telegram.json ไม่ได้ ไฟล์เสียหาย หรือผู้ใช้อื่นของคอมพิวเตอร์เครื่องนี้อ่านไฟล์ได้ โปรดตั้งค่าบอทใหม่',
+  'telegram.stateNotHere':
+    'ตอนนี้บอททำงานใน pi-web นี้ไม่ได้ ให้รีสตาร์ท pi-web บอทจะไม่ทำงานในเซิร์ฟเวอร์สำหรับการพัฒนา',
+  'telegram.switch': 'ใช้บอท Telegram {name}',
+  'telegram.pairName': 'เชื่อมต่อบัญชี Telegram ของคุณ',
+  'telegram.pairHint': 'บอทจะไม่ตอบใครจนกว่าคุณจะทำขั้นตอนนี้',
+  'telegram.pairStart': 'แสดงลิงก์',
+  'telegram.pairOpen': 'เปิด Telegram',
+  'telegram.pairSteps':
+    'เปิดลิงก์นี้แล้วกด Start ใน Telegram หรือส่งรหัสนี้ไปที่บอท ใช้ได้ครั้งเดียวภายใน 10 นาที อย่าแชร์ให้ผู้อื่น',
+  'telegram.pairWaiting': 'กำลังรอข้อความของคุณ…',
+  'telegram.pairExpired': 'รหัสหมดอายุแล้ว',
+  'telegram.owner': 'มีเพียง {name} เท่านั้นที่ใช้บอทได้',
+  'telegram.ownerHint': 'คนอื่นจะไม่ได้รับคำตอบ',
+  'telegram.unpair': 'ยกเลิกการเชื่อมต่อบัญชี',
+  'telegram.unpairTitle': 'ยกเลิกการเชื่อมต่อ {name} หรือไม่?',
+  'telegram.unpairMessage':
+    'บอทจะหยุดตอบบัญชีนี้ และข้อความที่ยังรออยู่จะถูกทิ้ง ส่วนสิ่งที่ pi กำลังทำอยู่จะดำเนินต่อไป',
+  'telegram.openSession': 'เปิดเซสชัน',
+  'telegram.change': 'เปลี่ยน',
+  'telegram.newToken': 'ป้อนโทเค็นใหม่',
+  'telegram.remove': 'ลบบอท',
+  'telegram.removeTitle': 'ลบบอท Telegram หรือไม่?',
+  'telegram.removeMessage':
+    'การดำเนินการนี้จะลบโทเค็นออกจากคอมพิวเตอร์เครื่องนี้ เซสชันจะยังคงอยู่ หากต้องการลบตัวบอทเอง ให้ใช้ @BotFather ใน Telegram',
+  'telegram.errorFolder': 'ป้อนพาธแบบเต็ม เช่น ~/pi-telegram',
+  'telegram.errorTokenForm': 'นี่ไม่ใช่โทเค็น โทเค็นมีลักษณะเช่น 123456789:AbC…',
+  'telegram.errorToken': 'Telegram ไม่ยอมรับโทเค็นนี้',
+  'telegram.errorWebhook': 'มีโปรแกรมอื่นรับข้อความของบอทนี้อยู่ ให้สร้างบอทใหม่สำหรับ pi-web',
+  'telegram.errorUnreachable': 'ติดต่อ Telegram ไม่ได้ โปรดลองอีกครั้ง',
+  'telegram.errorNotSaved': 'บันทึกข้อมูลนี้ลงในคอมพิวเตอร์ไม่ได้',
+  'telegram.errorGone': 'มีการเปลี่ยนแปลงข้อมูลนี้ในหน้าต่างอื่นแล้ว',
+
   'previews.title': 'พรีวิว',
   'previews.name': 'พรีวิวแอปที่กำลังทำงาน',
   'previews.hint':

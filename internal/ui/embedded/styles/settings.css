@@ -1489,11 +1489,15 @@ body.pi-session-page .terminal-new {
 .settings-row-label .settings-telegram-problem {
   color: var(--danger, #e06c75);
 }
+.settings-telegram .settings-mcp-form > * {
+  max-width: 62ch;
+}
+.settings-telegram .settings-custom-languages-actions {
+  justify-content: flex-start;
+}
 .settings-telegram-code {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--input-bg, var(--surface-2));
   color: var(--text);
+  font-size: 1.2em;
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -1538,10 +1542,11 @@ body.pi-session-page .terminal-new {
     flex-direction: row;
     align-items: center;
   }
+  .settings-telegram .settings-telegram-actions {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
   .settings-telegram-quiet {
     min-height: 44px;
-  }
-  .settings-telegram-last {
-    flex-direction: row;
   }
 }

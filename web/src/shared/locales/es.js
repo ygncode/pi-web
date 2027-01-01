@@ -930,6 +930,64 @@ export default {
   'settings.catSleep': 'Recordatorio de sueño (minutos)',
   'settings.catSleepHint': 'Cuánto tiempo permanece el gato somnoliento antes de bloquear.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Escribe a pi desde la aplicación de Telegram. Tus mensajes van a una sesión propia aquí, y las respuestas vuelven al chat.',
+  'telegram.warning':
+    'Quien pueda usar tu cuenta de Telegram podrá ejecutar comandos en este ordenador. Activa antes la verificación en dos pasos en Telegram. Telegram almacena los mensajes y puede leerlos.',
+  'telegram.stepBot':
+    'En Telegram, abre @BotFather y envía /newbot. No uses este bot para nada más.',
+  'telegram.stepToken': 'Copia aquí el token que te da BotFather.',
+  'telegram.stepPair': 'Después, conecta tu propia cuenta. El bot no responde a nadie más.',
+  'telegram.token': 'Token del bot',
+  'telegram.tokenHint':
+    'Se guarda en un archivo que solo tu usuario de este ordenador puede leer, y no se vuelve a mostrar nunca.',
+  'telegram.folder': 'Carpeta',
+  'telegram.folderHint':
+    'Donde pi empieza a trabajar. Se crea si no existe. No impide que pi acceda a otras carpetas.',
+  'telegram.connect': 'Conectar bot',
+  'telegram.connecting': 'Conectando…',
+  'telegram.stateOff': 'Desactivado',
+  'telegram.stateOnline': 'Conectado',
+  'telegram.stateOffline': 'No se puede contactar con Telegram. Reintentando…',
+  'telegram.stateConflict':
+    'Otro programa usa este bot, como la extensión de Telegram de pi. Usa otro bot aquí o detenlo allí.',
+  'telegram.stateToken': 'Telegram ya no acepta el token. Introduce el nuevo de @BotFather.',
+  'telegram.stateFile':
+    'No se puede usar el archivo telegram.json. Está dañado u otros usuarios de este ordenador pueden leerlo. Configura el bot de nuevo.',
+  'telegram.stateNotHere':
+    'El bot no puede ejecutarse ahora en este pi-web. Reinicia pi-web. En el servidor de desarrollo no se ejecuta nunca.',
+  'telegram.switch': 'Usar el bot de Telegram {name}',
+  'telegram.pairName': 'Conecta tu cuenta de Telegram',
+  'telegram.pairHint': 'El bot no responde a nadie hasta que lo hagas.',
+  'telegram.pairStart': 'Mostrar enlace',
+  'telegram.pairOpen': 'Abrir Telegram',
+  'telegram.pairSteps':
+    'Abre este enlace y pulsa Iniciar en Telegram, o envía este código al bot. Funciona una sola vez, durante 10 minutos. No lo compartas.',
+  'telegram.pairWaiting': 'Esperando tu mensaje…',
+  'telegram.pairExpired': 'El código ha caducado.',
+  'telegram.owner': 'Solo {name} puede usar el bot',
+  'telegram.ownerHint': 'Nadie más recibe respuesta.',
+  'telegram.unpair': 'Desconectar cuenta',
+  'telegram.unpairTitle': '¿Desconectar a {name}?',
+  'telegram.unpairMessage':
+    'El bot deja de responder a esta cuenta y se descartan los mensajes que aún están en espera. Lo que pi está haciendo ahora continúa.',
+  'telegram.openSession': 'Abrir sesión',
+  'telegram.change': 'Cambiar',
+  'telegram.newToken': 'Introducir un token nuevo',
+  'telegram.remove': 'Eliminar bot',
+  'telegram.removeTitle': '¿Eliminar el bot de Telegram?',
+  'telegram.removeMessage':
+    'Esto borra el token de este ordenador. Las sesiones se conservan. Para eliminar el bot en sí, usa @BotFather en Telegram.',
+  'telegram.errorFolder': 'Introduce una ruta completa, como ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Esto no es un token. Tiene un aspecto como 123456789:AbC…',
+  'telegram.errorToken': 'Telegram no acepta este token.',
+  'telegram.errorWebhook':
+    'Otro programa recibe los mensajes de este bot. Crea un bot nuevo para pi-web.',
+  'telegram.errorUnreachable': 'No se pudo contactar con Telegram. Inténtalo de nuevo.',
+  'telegram.errorNotSaved': 'No se pudo guardar en el ordenador.',
+  'telegram.errorGone': 'Esto se cambió en otra ventana.',
+
   'previews.title': 'Vista previa',
   'previews.name': 'Vista previa de aplicaciones en ejecución',
   'previews.hint':

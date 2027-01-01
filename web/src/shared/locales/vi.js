@@ -917,6 +917,65 @@ export default {
   'settings.catSleep': 'Nhắc ngủ (phút)',
   'settings.catSleepHint': 'Con mèo buồn ngủ ở lại bao lâu trước khi khóa.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Viết cho pi từ ứng dụng Telegram. Tin nhắn của bạn được đưa vào một phiên riêng tại đây, và câu trả lời được gửi lại vào cuộc trò chuyện.',
+  'telegram.warning':
+    'Khi đó, bất kỳ ai dùng được tài khoản Telegram của bạn đều có thể chạy lệnh trên máy tính này. Hãy bật xác minh hai bước trong Telegram trước. Telegram lưu trữ các tin nhắn và có thể đọc chúng.',
+  'telegram.stepBot':
+    'Trong Telegram, mở @BotFather và gửi /newbot. Không dùng bot này cho việc nào khác.',
+  'telegram.stepToken': 'Sao chép token mà BotFather cấp cho bạn vào đây.',
+  'telegram.stepPair': 'Sau đó kết nối tài khoản của chính bạn. Bot không trả lời ai khác.',
+  'telegram.token': 'Token của bot',
+  'telegram.tokenHint':
+    'Token nằm trong một tệp mà chỉ người dùng của bạn trên máy tính này đọc được, và không bao giờ được hiển thị lại.',
+  'telegram.folder': 'Thư mục',
+  'telegram.folderHint':
+    'Nơi pi bắt đầu làm việc. Thư mục sẽ được tạo nếu chưa tồn tại. Điều này không ngăn pi truy cập các thư mục khác.',
+  'telegram.connect': 'Kết nối bot',
+  'telegram.connecting': 'Đang kết nối…',
+  'telegram.stateOff': 'Tắt',
+  'telegram.stateOnline': 'Đã kết nối',
+  'telegram.stateOffline': 'Không thể kết nối tới Telegram. Đang thử lại…',
+  'telegram.stateConflict':
+    'Một chương trình khác đang dùng bot này, chẳng hạn như tiện ích mở rộng Telegram của pi. Hãy dùng bot khác ở đây, hoặc dừng bot ở chương trình kia.',
+  'telegram.stateToken':
+    'Telegram không còn chấp nhận token này. Hãy nhập token mới từ @BotFather.',
+  'telegram.stateFile':
+    'Không thể dùng tệp telegram.json. Tệp bị hỏng, hoặc những người dùng khác của máy tính này có thể đọc nó. Hãy thiết lập lại bot.',
+  'telegram.stateNotHere':
+    'Hiện bot không thể chạy trong pi-web này. Hãy khởi động lại pi-web. Bot không bao giờ chạy trong máy chủ phát triển.',
+  'telegram.switch': 'Dùng bot Telegram {name}',
+  'telegram.pairName': 'Kết nối tài khoản Telegram của bạn',
+  'telegram.pairHint': 'Bot không trả lời ai cho đến khi bạn làm việc này.',
+  'telegram.pairStart': 'Hiện liên kết',
+  'telegram.pairOpen': 'Mở Telegram',
+  'telegram.pairSteps':
+    'Mở liên kết này và nhấn Start trong Telegram, hoặc gửi mã này cho bot. Mã chỉ dùng được một lần, trong 10 phút. Không chia sẻ mã này.',
+  'telegram.pairWaiting': 'Đang chờ tin nhắn của bạn…',
+  'telegram.pairExpired': 'Mã đã hết hạn.',
+  'telegram.owner': 'Chỉ {name} có thể dùng bot',
+  'telegram.ownerHint': 'Những người khác không nhận được câu trả lời.',
+  'telegram.unpair': 'Ngắt kết nối tài khoản',
+  'telegram.unpairTitle': 'Ngắt kết nối {name}?',
+  'telegram.unpairMessage':
+    'Bot ngừng trả lời tài khoản này, và các tin nhắn còn đang chờ sẽ bị bỏ. Việc pi đang làm vẫn tiếp tục.',
+  'telegram.openSession': 'Mở phiên',
+  'telegram.change': 'Thay đổi',
+  'telegram.newToken': 'Nhập token mới',
+  'telegram.remove': 'Gỡ bot',
+  'telegram.removeTitle': 'Gỡ bot Telegram?',
+  'telegram.removeMessage':
+    'Thao tác này xóa token khỏi máy tính này. Các phiên vẫn được giữ lại. Để xóa chính bot đó, hãy dùng @BotFather trong Telegram.',
+  'telegram.errorFolder': 'Nhập đường dẫn đầy đủ, chẳng hạn như ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Đây không phải là token. Token có dạng 123456789:AbC…',
+  'telegram.errorToken': 'Telegram không chấp nhận token này.',
+  'telegram.errorWebhook':
+    'Một chương trình khác đang nhận tin nhắn của bot này. Hãy tạo bot mới cho pi-web.',
+  'telegram.errorUnreachable': 'Không thể kết nối tới Telegram. Hãy thử lại.',
+  'telegram.errorNotSaved': 'Không thể lưu nội dung này trên máy tính.',
+  'telegram.errorGone': 'Mục này đã được thay đổi trong một cửa sổ khác.',
+
   'previews.title': 'Xem trước',
   'previews.name': 'Xem trước ứng dụng đang chạy',
   'previews.hint':

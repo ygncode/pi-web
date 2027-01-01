@@ -12,6 +12,11 @@ test.describe("the Telegram bot", () => {
     telegram = await startFakeTelegram();
     const { agentDir } = seedAgentDir(`telegram-${testInfo.workerIndex}`);
     server = await launchServer(agentDir, await reservePort(), { env: { PI_WEB_TELEGRAM_API: telegram.url } });
+    await fetch(`${server.baseURL}/api/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings: { "pi-web:v1:cat:enabled": "false", "pi-web:v1:greetings:enabled": "false" } }),
+    });
   });
 
   test.afterEach(async () => {
@@ -21,7 +26,6 @@ test.describe("the Telegram bot", () => {
   });
 
   test("is set up, paired, answers its owner, and is removed", async ({ page }, testInfo) => {
-    await page.addInitScript(() => localStorage.setItem("pi-web:v1:cat:enabled", "false"));
     const shoot = async (name: string) => {
       const dir = process.env.TELEGRAM_SCREENSHOTS;
       if (dir) await page.screenshot({ path: join(dir, `${testInfo.project.name}-${name}.png`), fullPage: true });
@@ -60,7 +64,7 @@ test.describe("the Telegram bot", () => {
 
     await page.goto(`${server.baseURL}/settings?section=telegram`);
     await page.locator("[data-telegram-remove]").click();
-    await page.getByRole("dialog").getByRole("button", { name: "Remove bot" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove bot" }).click();
     await expect(page.locator("[data-telegram-warning]")).toBeVisible();
     expect(statSync(file, { throwIfNoEntry: false })).toBeUndefined();
   });

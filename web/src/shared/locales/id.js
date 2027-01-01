@@ -923,6 +923,64 @@ export default {
   'settings.catSleep': 'Pengingat tidur (menit)',
   'settings.catSleepHint': 'Berapa lama kucing yang mengantuk bertahan sebelum mengunci.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Tulis ke pi dari aplikasi Telegram. Pesan Anda masuk ke sesi tersendiri di sini, dan jawabannya dikirim kembali ke obrolan.',
+  'telegram.warning':
+    'Siapa pun yang dapat menggunakan akun Telegram Anda akan dapat menjalankan perintah di komputer ini. Aktifkan dulu verifikasi dua langkah di Telegram. Telegram menyimpan pesan-pesan tersebut dan dapat membacanya.',
+  'telegram.stepBot':
+    'Di Telegram, buka @BotFather dan kirim /newbot. Jangan gunakan bot ini untuk hal lain.',
+  'telegram.stepToken': 'Salin token yang diberikan BotFather ke sini.',
+  'telegram.stepPair': 'Lalu hubungkan akun Anda sendiri. Bot tidak menjawab orang lain.',
+  'telegram.token': 'Token bot',
+  'telegram.tokenHint':
+    'Token disimpan dalam file yang hanya dapat dibaca oleh pengguna Anda di komputer ini, dan tidak pernah ditampilkan lagi.',
+  'telegram.folder': 'Folder',
+  'telegram.folderHint':
+    'Tempat pi mulai bekerja. Folder dibuat jika belum ada. Ini tidak mencegah pi mengakses folder lain.',
+  'telegram.connect': 'Hubungkan bot',
+  'telegram.connecting': 'Menghubungkan…',
+  'telegram.stateOff': 'Nonaktif',
+  'telegram.stateOnline': 'Terhubung',
+  'telegram.stateOffline': 'Telegram tidak dapat dijangkau. Mencoba lagi…',
+  'telegram.stateConflict':
+    'Program lain menggunakan bot ini, misalnya ekstensi Telegram untuk pi. Gunakan bot lain di sini, atau hentikan di sana.',
+  'telegram.stateToken':
+    'Telegram tidak lagi menerima token ini. Masukkan token baru dari @BotFather.',
+  'telegram.stateFile':
+    'File telegram.json tidak dapat digunakan. File tersebut rusak, atau pengguna lain di komputer ini dapat membacanya. Siapkan bot lagi.',
+  'telegram.stateNotHere':
+    'Bot tidak dapat berjalan di pi-web ini sekarang. Mulai ulang pi-web. Di server pengembangan, bot tidak pernah berjalan.',
+  'telegram.switch': 'Gunakan bot Telegram {name}',
+  'telegram.pairName': 'Hubungkan akun Telegram Anda',
+  'telegram.pairHint': 'Bot tidak menjawab siapa pun sampai Anda melakukan ini.',
+  'telegram.pairStart': 'Tampilkan tautan',
+  'telegram.pairOpen': 'Buka Telegram',
+  'telegram.pairSteps':
+    'Buka tautan ini dan tekan Start di Telegram, atau kirim kode ini ke bot. Kode hanya berlaku sekali, selama 10 menit. Jangan bagikan.',
+  'telegram.pairWaiting': 'Menunggu pesan Anda…',
+  'telegram.pairExpired': 'Kode sudah kedaluwarsa.',
+  'telegram.owner': 'Hanya {name} yang dapat menggunakan bot',
+  'telegram.ownerHint': 'Orang lain tidak mendapat jawaban.',
+  'telegram.unpair': 'Putuskan akun',
+  'telegram.unpairTitle': 'Putuskan {name}?',
+  'telegram.unpairMessage':
+    'Bot berhenti menjawab akun ini, dan pesan yang masih menunggu akan dibuang. Yang sedang dikerjakan pi tetap berlanjut.',
+  'telegram.openSession': 'Buka sesi',
+  'telegram.change': 'Ubah',
+  'telegram.newToken': 'Masukkan token baru',
+  'telegram.remove': 'Hapus bot',
+  'telegram.removeTitle': 'Hapus bot Telegram?',
+  'telegram.removeMessage':
+    'Ini menghapus token dari komputer ini. Sesi tetap ada. Untuk menghapus bot itu sendiri, gunakan @BotFather di Telegram.',
+  'telegram.errorFolder': 'Masukkan path lengkap, misalnya ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Ini bukan token. Bentuk token seperti 123456789:AbC…',
+  'telegram.errorToken': 'Telegram tidak menerima token ini.',
+  'telegram.errorWebhook': 'Program lain menerima pesan dari bot ini. Buat bot baru untuk pi-web.',
+  'telegram.errorUnreachable': 'Telegram tidak dapat dijangkau. Coba lagi.',
+  'telegram.errorNotSaved': 'Ini tidak dapat disimpan di komputer.',
+  'telegram.errorGone': 'Ini telah diubah di jendela lain.',
+
   'previews.title': 'Pratinjau',
   'previews.name': 'Pratinjau aplikasi yang sedang berjalan',
   'previews.hint':
