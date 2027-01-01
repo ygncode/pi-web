@@ -92,8 +92,9 @@ export function themeFontsLoaded({ documentImpl = document, windowImpl = window 
     stack.includes('pi-web '),
   );
   if (!stacks.length || !documentImpl.fonts) return null;
+  // A letter, because the files for other languages have the space too.
   const fonts = stacks.flatMap((stack) =>
-    [400, 500, 600, 700].map((weight) => documentImpl.fonts.load(`${weight} 1em ${stack}`)),
+    [400, 500, 600, 700].map((weight) => documentImpl.fonts.load(`${weight} 1em ${stack}`, 'a')),
   );
   return Promise.race([
     Promise.allSettled(fonts),

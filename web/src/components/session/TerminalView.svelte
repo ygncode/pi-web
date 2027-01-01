@@ -240,7 +240,7 @@
   // xterm measures a letter once, so the font has to be there before. A font that
   // cannot be loaded is replaced by the next one of the stack.
   function loadFont({ fontFamily, fontSize }) {
-    return document.fonts?.load(`${fontSize}px ${fontFamily}`).catch(() => {});
+    return document.fonts?.load(`${fontSize}px ${fontFamily}`, 'a').catch(() => {});
   }
 
   let mounted = true;
