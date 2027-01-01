@@ -1228,8 +1228,7 @@ def cmd_session_new(client, args):
         sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
         if sent.get("held"):
-            # Nobody knows when there is room, so this does not wait for it.
-            out["held"] = sent["held"] + "; it starts by itself when there is room"
+            out["held"] = _held(sent)
         elif wait:
             try:
                 out.update(_outcome(wait_for_reply(client, sid, before_total, args.timeout)))
@@ -1441,6 +1440,12 @@ def cmd_session_rename(client, args):
     emit(client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name}))
 
 
+def _held(sent):
+    """Why a session has not begun. --wait does not wait for it: nobody knows when there is
+    room, and what is written to its file until then is no reply."""
+    return sent["held"] + "; it starts by itself when there is room"
+
+
 def _outcome(entries):
     """How the run that wrote these entries ended, and its reply."""
     outcome = {"status": "done", "reply": last_assistant_text(entries)}
@@ -1466,7 +1471,9 @@ def cmd_session_send(client, args):
     before_total = _session_total(client, sid) if args.wait else 0
     sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
     sent.update(id=sid, url=session_url(client, sid))
-    if args.wait:
+    if sent.get("held"):
+        sent["held"] = _held(sent)
+    elif args.wait:
         try:
             entries = wait_for_reply(client, sid, before_total, args.timeout)
         except CtlError as err:

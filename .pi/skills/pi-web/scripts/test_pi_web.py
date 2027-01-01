@@ -1472,13 +1472,20 @@ class TestWebsiteMachines(MachinesTestCase):
         listed = self.ok("session", "list", "--machine", "mini-pc", "--query", "priv")
         self.assertEqual([s["startedFromHere"] for s in listed["sessions"]], [False])
 
-    def test_a_local_session_that_waits_for_room_is_not_waited_for(self):
+    def test_a_session_that_waits_for_room_is_no_finished_run(self):
         self.routes[("POST", "/api/new-session")] = {"id": self.OWN}
-        self.routes[("GET", "/api/session")] = {"total": 0}
-        self.routes[("POST", "/api/chat")] = {"ok": True, "held": "no memory"}
-        out = self.ok("session", "new", "--project", "/w", "--message", "go", "--wait")
-        self.assertIn("starts by itself", out["held"])
-        self.assertNotIn("reply", out)
+        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": "no memory"}
+        # Its file grows although nothing runs, such as by a name.
+        totals = iter(range(100))
+        self.routes[("GET", "/api/session")] = lambda: {"total": next(totals), "entries": []}
+        for argv in (("session", "new", "--project", "/w"), ("session", "send", self.OWN)):
+            for wait in ((), ("--wait",)):
+                with self.subTest(argv=argv, wait=wait):
+                    out = self.ok(*argv, "--message", "go", *wait)
+                    self.assertEqual(out["held"], "no memory; it starts by itself when there is room")
+                    self.assertNotIn("reply", out)
+                    self.assertNotEqual(out.get("status"), "done")
+                    self.assertEqual(self.sent("GET", "/api/worker-status"), [])
 
     def test_usage(self):
         self.answers[("GET", "/usage")] = (200, {"cpuPercent": 5, "memoryPercent": 50, "memoryTotalBytes": 2**30})

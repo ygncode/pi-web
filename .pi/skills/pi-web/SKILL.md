@@ -112,7 +112,7 @@ pi-web-ctl session delete SESSION --yes        # permanent
 pi-web-ctl session download SESSION --output FILE.jsonl
 ```
 
-- `session new --wait` and `session send --wait` block until the run ends. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
+- `session new --wait` and `session send --wait` block until the run ends, but not when the answer has `held`: the session then starts by itself once the computer has room. Do not send it again. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
 - `session new --message` starts the session working at once and returns; follow it with `session status` or `session read`.
 - `session send --wait` blocks until the run ends and prints its `status` (`done`, `failed` with `error`, or `stopped`) and reply (`--timeout` seconds, default 600). Without `--wait` it returns as soon as the prompt is accepted.
 - A prompt sent to another session starts with none of this conversation. Write it to stand alone. For long prompts use `--message-file FILE` (`-` reads stdin).
