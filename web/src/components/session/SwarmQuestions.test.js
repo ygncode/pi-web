@@ -252,6 +252,24 @@ describe('SwarmQuestions', () => {
     expect(sent).toEqual([['/m/pirc/api/swarm?id=arm', { startAnyway: true }]]);
   });
 
+  it('sees that a session elsewhere has come to rest after the pause', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      paused = true;
+      const lead = { id: 'lead', name: 'Lead', state: 'idle' };
+      const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+      swarm = [lead, { ...away, state: 'running', pause: 'done' }];
+      show();
+      expect(await screen.findByText('Pausing')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2000); // the looks that follow the first answer
+      swarm = [lead, { ...away, state: 'idle', pause: 'done' }];
+      await vi.advanceTimersByTimeAsync(16_000);
+      expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('waits for another machine that the pause has reached', async () => {
     paused = true;
     const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };

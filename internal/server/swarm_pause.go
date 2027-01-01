@@ -38,6 +38,9 @@ func (s *Server) stopForPause(sessionID string, now bool) {
 	if err := s.swarms.NoteInterrupted(sessionID); err != nil {
 		fmt.Fprintf(os.Stderr, "pause %s: %v\n", sessionID, err)
 	}
+	if err := s.swarms.NoteEndMade(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "pause %s: %v\n", sessionID, err)
+	}
 	s.noteStoppedByPause(sessionID, now)
 	if now {
 		s.startTask(func(ctx context.Context) {

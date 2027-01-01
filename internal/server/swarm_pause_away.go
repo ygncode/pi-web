@@ -101,7 +101,7 @@ func stopOlder(ctx context.Context, remote machines.Remote, order swarms.Order) 
 	if errors.Is(err, machines.ErrUnsupported) || errors.As(err, &refused) {
 		return order.Made, nil // it is gone, or runs in a terminal: asking again changes nothing
 	}
-	return order.Number, err
+	return max(order.Made, order.Seen) + 1, err
 }
 
 // orderLock is held while an order is on its way to a machine, and while it is decided
@@ -161,6 +161,15 @@ func wasStopped(end sessions.End) bool {
 
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		_, made, err := s.swarms.OrderHere(r.URL.Query().Get("id"))
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, 0, map[string]any{"ok": true, "made": made})
+		return
+	}
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -184,7 +193,7 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // followOrder follows each order once. One that was overtaken by a newer one is answered,
-// but not followed. made is the order that has ended a run of the session last.
+// but not followed. made: see swarms.OrdersHereTableDDL.
 func (s *Server) followOrder(sessionID, what string, number int64) (made int64, err error) {
 	s.ordersHereMu.Lock()
 	defer s.ordersHereMu.Unlock()
@@ -192,17 +201,19 @@ func (s *Server) followOrder(sessionID, what string, number int64) (made int64, 
 	if err != nil || number <= newest {
 		return made, err
 	}
-	endsRun := false
+	// The ends that it makes are counted from now on.
+	if err := s.swarms.NoteOrderHere(sessionID, newest); err != nil {
+		return 0, err
+	}
 	if what == swarms.OrderResume {
 		err = s.resumeHere(sessionID)
 	} else { // also for one that is archived by now: it can come back
-		endsRun = s.isResponding(sessionID)
 		err = s.pauseHere(sessionID, what == swarms.OrderStop)
 	}
-	if err != nil {
-		return 0, err
+	if err == nil {
+		err = s.swarms.NoteOrderHere(sessionID, number)
 	}
-	if err := s.swarms.NoteOrderHere(sessionID, number, endsRun); err != nil {
+	if err != nil {
 		return 0, err
 	}
 	_, made, err = s.swarms.OrderHere(sessionID)

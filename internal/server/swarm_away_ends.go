@@ -163,7 +163,7 @@ func (s *Server) lookAway(ctx context.Context, machine machines.Machine, seen ma
 			continue
 		}
 		away.Name = sessions.PlainLine(row.Name, 200)
-		if err := s.endedAway(away, machine.Name, end, !work.IsResponding); err != nil {
+		if err := s.endedAway(ctx, remote, away, end, !work.IsResponding); err != nil {
 			failed = err
 			continue
 		}
@@ -256,7 +256,7 @@ func shortEntryID(id string) string {
 
 // endedAway does for a session on another machine what notifyResponseDone does for one
 // of this computer.
-func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.End, isOver bool) error {
+func (s *Server) endedAway(ctx context.Context, remote machines.Remote, away swarms.Away, end sessions.End, isOver bool) error {
 	if end.ID == "" {
 		return nil
 	}
@@ -266,13 +266,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	isNew, err := s.swarms.IsNewEnd(key, entryID)
 	isByPause := false
 	if err == nil && isNew {
-		var isOpen bool
-		if isOpen, err = s.swarms.HasOpenOrder(away.Machine, away.SessionID); err == nil && isOpen {
-			err = errors.New("the machine has not answered to an order yet")
-		}
-		if err == nil {
-			isByPause, err = s.swarms.TakeEndByPause(away.Machine, away.SessionID, wasStopped(end), isOver)
-		}
+		isByPause, err = s.isEndByPause(ctx, remote, away, end, isOver)
 		if err == nil {
 			isNew, err = s.swarms.NoteEnd(key, entryID)
 		}
@@ -289,7 +283,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	if err != nil || swarm.ID == "" {
 		return err
 	}
-	name := strings.TrimSpace(away.Name + " on " + sessions.PlainLine(machineName, 80))
+	name := strings.TrimSpace(away.Name + " on " + sessions.PlainLine(remote.Machine.Name, 80))
 	if end.Question == nil && swarm.Reports && s.deliverReport(key, parent, name, end) {
 		s.tellReportsWait(parent)
 		return nil
@@ -298,6 +292,23 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 		s.tellSwarmNews(key, news)
 	}
 	return nil
+}
+
+// isEndByPause asks the machine, which knows what its pause has ended, also when a run
+// began during the pause or the user resumed the session there.
+func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away swarms.Away, end sessions.End, isOver bool) (bool, error) {
+	known, hasOrder, err := s.swarms.HasOrder(away.Machine, away.SessionID)
+	if err != nil || !hasOrder {
+		return false, err
+	}
+	made, err := remote.MadeEnd(ctx, away.SessionID)
+	if errors.Is(err, machines.ErrUnsupported) {
+		made, err = known, nil // an older pi-web: what Stop all did there
+	}
+	if err != nil {
+		return false, err
+	}
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isOver)
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

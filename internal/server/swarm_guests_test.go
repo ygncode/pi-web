@@ -122,7 +122,7 @@ func TestEqualIDsOnTwoMachinesAreTwoSenders(t *testing.T) {
 	hub.deliverReport("2027_same.jsonl", "lead.jsonl", "Here", sessions.End{StopReason: "stop", Text: "mine"})
 	away := swarms.Away{Machine: "pirc", SessionID: "x_same.jsonl", StartedBy: "lead.jsonl", Level: 1}
 	for i := range 60 {
-		if err := hub.endedAway(away, "pirc", sessions.End{ID: fmt.Sprint(i), StopReason: "stop", Text: "there"}, true); err != nil {
+		if err := hub.endedAway(t.Context(), pirc(t, hub), away, sessions.End{ID: fmt.Sprint(i), StopReason: "stop", Text: "there"}, true); err != nil {
 			t.Fatal(err)
 		}
 	}

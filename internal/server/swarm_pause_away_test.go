@@ -384,8 +384,8 @@ func TestAPauseWhoseAnswerWasLost(t *testing.T) {
 	}
 	restThere(there, id)
 	saysThere(t, remote, id, "e2", "e1", stoppedThere)
-	if err := hub.lookAway(t.Context(), machine, map[string]string{}); err == nil {
-		t.Fatal("nobody knows yet who made that end")
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the machine knows who made that end", got)
 	}
 	order(t, hub, url, "resume")
 	if got := reportsOf(t, hub); got != 0 || !isResumed(queueOf(t, remote, id)) {
@@ -475,5 +475,46 @@ func TestAnOlderPiWebThatCannotStopItIsNotAskedForEver(t *testing.T) {
 		if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "too_old" || orders[0].Made != 0 {
 			t.Fatal(orders, err)
 		}
+	}
+}
+
+// A background job wakes pi during the pause, and the pause ends that run too.
+func TestARunThatBeginsDuringThePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal(got)
+	}
+	order(t, hub, url, "pause")
+	last := "e2"
+	for _, entry := range []string{"e3", "e4"} { // twice
+		there.set(map[string]workers.WorkerStatus{id: responding})
+		remote.keepPaused()
+		remote.keepPaused()
+		restThere(there, id)
+		saysThere(t, remote, id, entry, last, stoppedThere)
+		remote.reportToParent(id) // as at the end of each run
+		last = entry
+		if got := reportsOf(t, hub); got != 1 {
+			t.Fatal("the lead is told of the pause", entry, got)
+		}
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e5", last, stoppedThere)
+	if got := reportsOf(t, hub); got != 2 {
+		t.Fatal("his own stop is hidden", got)
+	}
+}
+
+// He resumes it there before its run has stopped, and stops that run later himself.
+func TestAStopAfterAResumeOnItsOwnPageIsTold(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	byUser(t, url+"/m/pirc/api/swarm?id="+id, `{"resume":true}`)
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal(got)
 	}
 }

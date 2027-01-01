@@ -14,8 +14,8 @@ const PausedHereTableDDL = `CREATE TABLE IF NOT EXISTS swarm_paused_here (
 )`
 
 // OrdersTableDDL is for the computer of the lead: what a session on another machine is to
-// do. It is repeated until that machine has confirmed it. made: the order that has ended a
-// run there last, as the machine says. seen: the one whose end was seen here. While made is
+// do. It is repeated until that machine has confirmed it. made: which end a pause has made
+// there last, as the machine says. seen: the last one that was seen here. While made is
 // higher, the next end is that of a pause, and is not told.
 const OrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_orders (
 	machine      TEXT NOT NULL,
@@ -33,13 +33,16 @@ const OrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_orders (
 // that are settled and gone.
 const OrderNumbersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_order_numbers (number INTEGER PRIMARY KEY AUTOINCREMENT)`
 
-// OrdersHereTableDDL is for the other machine: the newest order of each session, and the
-// one that has ended a run last, 0 without one. An order that arrives after a newer one is
-// not followed.
+// OrdersHereTableDDL is for the other machine: the newest order of each session. One that
+// arrives after a newer one is not followed. ends counts the runs that a pause has ended.
+// made: the last of them, 0 when that run went on after all or came to its own end.
+// is_ending: that run is not over, so it is not counted again.
 const OrdersHereTableDDL = `CREATE TABLE IF NOT EXISTS swarm_orders_here (
 	session_id TEXT PRIMARY KEY,
 	number     INTEGER NOT NULL,
-	made       INTEGER NOT NULL
+	ends       INTEGER NOT NULL DEFAULT 0,
+	made       INTEGER NOT NULL DEFAULT 0,
+	is_ending  INTEGER NOT NULL DEFAULT 0
 )`
 
 // What an order says, and how far it is.
@@ -68,16 +71,29 @@ func (s *Store) OrderHere(sessionID string) (number, made int64, err error) {
 	return number, made, err
 }
 
-// NoteOrderHere: endsRun says that this order ends a run.
-func (s *Store) NoteOrderHere(sessionID string, number int64, endsRun bool) error {
-	_, err := s.db.Exec(`INSERT INTO swarm_orders_here (session_id, number, made) VALUES (?1, ?2, CASE WHEN ?3 THEN ?2 ELSE 0 END)
-		ON CONFLICT(session_id) DO UPDATE SET number = ?2, made = CASE WHEN ?3 THEN ?2 ELSE made END`, sessionID, number, endsRun)
+// NoteOrderHere never lowers the number.
+func (s *Store) NoteOrderHere(sessionID string, number int64) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_orders_here (session_id, number) VALUES (?, ?)
+		ON CONFLICT(session_id) DO UPDATE SET number = MAX(number, excluded.number)`, sessionID, number)
+	return err
+}
+
+// NoteEndMade is for a run that a pause ends, as often as it is asked to end. It does
+// nothing for a session that never got an order.
+func (s *Store) NoteEndMade(sessionID string) error {
+	_, err := s.db.Exec(`UPDATE swarm_orders_here SET ends = ends + 1, made = ends + 1, is_ending = 1 WHERE session_id = ? AND NOT is_ending`, sessionID)
+	return err
+}
+
+// NoteRunOver is for the end of any run.
+func (s *Store) NoteRunOver(sessionID string) error {
+	_, err := s.db.Exec(`UPDATE swarm_orders_here SET is_ending = 0 WHERE session_id = ? AND is_ending`, sessionID)
 	return err
 }
 
 // NoteMadeNoEnd is for a run that went on after a pause, or had come to its own end.
 func (s *Store) NoteMadeNoEnd(sessionID string) error {
-	_, err := s.db.Exec(`UPDATE swarm_orders_here SET made = 0 WHERE session_id = ?`, sessionID)
+	_, err := s.db.Exec(`UPDATE swarm_orders_here SET made = 0, is_ending = 0 WHERE session_id = ?`, sessionID)
 	return err
 }
 
@@ -175,19 +191,21 @@ func (s *Store) SettleOrder(order Order, state string, made int64) error {
 	return err
 }
 
-// HasOpenOrder: the machine has not said yet whether it ends a run.
-func (s *Store) HasOpenOrder(machine, sessionID string) (bool, error) {
-	var count int
-	err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_away_orders WHERE machine = ? AND session_id = ? AND state = 'open'`, machine, sessionID).Scan(&count)
-	return count > 0, err
+// HasOrder: a pause may have made an end there.
+func (s *Store) HasOrder(machine, sessionID string) (made int64, hasOrder bool, err error) {
+	err = s.db.QueryRow(`SELECT made FROM swarm_away_orders WHERE machine = ? AND session_id = ?`, machine, sessionID).Scan(&made)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	return made, err == nil, err
 }
 
 // TakeEndByPause is asked when a new end of a session on another machine is seen. It is
 // true for the one that a pause made. isOver: nothing runs there, so the end is that of the
 // last run. Else it is that of the run before, which a pause made only if it was resumed.
-func (s *Store) TakeEndByPause(machine, sessionID string, wasStopped, isOver bool) (isByPause bool, err error) {
-	result, err := s.db.Exec(`UPDATE swarm_away_orders SET seen = made
-		WHERE machine = ?1 AND session_id = ?2 AND made > seen AND (?3 OR ?4 AND what = 'resume')`, machine, sessionID, isOver, wasStopped)
+func (s *Store) TakeEndByPause(machine, sessionID string, made int64, wasStopped, isOver bool) (isByPause bool, err error) {
+	result, err := s.db.Exec(`UPDATE swarm_away_orders SET seen = ?5, made = ?5
+		WHERE machine = ?1 AND session_id = ?2 AND ?5 > seen AND (?3 OR ?4 AND what = 'resume')`, machine, sessionID, isOver, wasStopped, made)
 	if err != nil {
 		return false, err
 	}
