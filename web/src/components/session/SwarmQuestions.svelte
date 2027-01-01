@@ -12,8 +12,8 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
 
-  // known: the answer of /api/swarm that the page around this has just got. Then the cards
-  // are there at once, and nothing below them moves.
+  // known: { answer, askedAt }, the newest answer of /api/swarm that the page around this
+  // has. Then both always show the same, and nothing below the cards moves.
   let { sessionId, machineId, known = null } = $props();
 
   // Runs of several sessions often end together.
@@ -32,10 +32,8 @@
   let chosen = $state({});
   let own = $state({});
   let timer = null;
-  let loads = 0;
-  // The newest look that is on the page. Not "the last one asked": with a slow machine
-  // each answer would be overtaken.
-  let shown = 0;
+  // When the answer on the page was asked for. Only a newer one replaces it.
+  let shownAt = 0;
 
   const swarmUrl = $derived(apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId));
   const sessions = $derived(machineSessions(machineId));
@@ -83,29 +81,32 @@
     );
 
   async function load() {
-    const number = ++loads;
+    const askedAt = performance.now();
     const response = await fetch(swarmUrl);
     // An older pi-web does not know it, or the session has just been deleted.
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
-    const answer = response.ok ? await response.json() : {};
-    const usable = (answer.sessions || []).filter(isUsable);
-    if (number > shown) {
-      shown = number;
-      take(answer, usable);
-    }
-    return usable; // also when a newer look is under way
+    return take(response.ok ? await response.json() : {}, askedAt);
   }
 
-  function take(answer, usable) {
+  // Returns the open questions in the answer, also when a newer one is on the page.
+  function take(answer, askedAt) {
+    const usable = (answer.sessions || []).filter(isUsable);
+    if (askedAt < shownAt) return usable;
+    shownAt = askedAt;
     swarm = answer;
     lookedAt = new Date();
     const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
     // New ones come last, so that no button moves away under a finger.
     setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
+    return usable;
   }
 
   let hasLook = untrack(() => !!known);
-  untrack(() => known && take(known, (known.sessions || []).filter(isUsable)));
+  // Before the first paint, and with each later answer.
+  $effect.pre(() => {
+    const newest = known;
+    untrack(() => newest && take(newest.answer, newest.askedAt));
+  });
 
   function setAsked(list) {
     asked = list;
@@ -133,7 +134,7 @@
   });
   onDestroy(() => {
     clearTimeout(timer);
-    shown = Infinity;
+    shownAt = Infinity;
   });
 
   function show(key) {
@@ -183,7 +184,7 @@
         const { error } = await response.json().catch(() => ({}));
         throw new Error(error || `HTTP ${response.status}`);
       }
-      shown = loads; // not an answer from before it was sent
+      shownAt = performance.now(); // not an answer from before it was sent
       setAsked(asked.filter((other) => keyOf(other) !== key));
       showToast(t('swarm.answerSent', { name }), { id: 'swarm-answer', duration: 2500 });
       // Its next run tells when it has the answer. This is for when that is not seen.
@@ -239,7 +240,7 @@
     sending = what;
     try {
       swarm = await postJSON(url, body);
-      shown = loads;
+      shownAt = performance.now();
     } catch (err) {
       showToast(t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
