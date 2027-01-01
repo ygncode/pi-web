@@ -111,9 +111,10 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Before it is added, or the queue drainer could send it first.
-	held := pausedForAgent
+	held, opens := pausedForAgent, false
 	if !s.isPaused(sessionID) {
-		why, _ := s.waitForRoom(r, sessionID)
+		var why *noRoom
+		why, _, opens = s.waitForRoom(r, sessionID)
 		held = why.forAgent()
 	}
 	message, displayText = sessions.WithoutRuleLines(message), sessions.WithoutRuleLines(displayText)
@@ -133,6 +134,9 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 		return
+	}
+	if opens {
+		s.letIn(sessionID)
 	}
 	s.releaseReports(r, sessionID, message)
 	s.notifyQueueChanged(sessionID)

@@ -43,6 +43,10 @@ const RulesTableDDL = `CREATE TABLE IF NOT EXISTS swarm_rules (
 	node_rules TEXT NOT NULL
 )`
 
+// RulesDueTableDDL has the swarms that began when their lead started a session: the lead
+// has had its first message, so it gets its rules with the first session.
+const RulesDueTableDDL = `CREATE TABLE IF NOT EXISTS swarm_rules_due (swarm_id TEXT PRIMARY KEY)`
+
 // Rules are the texts that the sessions of a swarm get, see internal/server/swarm_rules.go.
 type Rules struct{ Lead, Node string }
 
@@ -121,7 +125,7 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 		return "", err
 	}
 	for _, away := range elsewhere {
-		if away.SessionID == "" || exists(away.Machine, away.SessionID) {
+		if exists(away.Machine, away.SessionID) {
 			taken++
 		}
 	}
@@ -137,6 +141,9 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 	defer tx.Rollback()
 	if swarm.ID == "" {
 		if swarm.ID, err = s.begin(tx, caller, rules); err != nil {
+			return "", err
+		}
+		if _, err := tx.Exec(`INSERT INTO swarm_rules_due (swarm_id) VALUES (?)`, swarm.ID); err != nil {
 			return "", err
 		}
 	}
@@ -165,6 +172,17 @@ func (s *Store) begin(tx *sql.Tx, lead string, rules Rules) (swarmID string, err
 	}
 	_, err = s.insert(tx, swarmID, "", 0, lead)
 	return swarmID, err
+}
+
+// TakeRulesDue is true once for a swarm whose lead has not had its rules.
+func (s *Store) TakeRulesDue(lead string) (bool, error) {
+	result, err := s.db.Exec(`DELETE FROM swarm_rules_due WHERE swarm_id =
+		(SELECT swarm_id FROM swarm_nodes WHERE session_id = ? AND level = 0)`, lead)
+	if err != nil {
+		return false, err
+	}
+	count, err := result.RowsAffected()
+	return count > 0, err
 }
 
 func (s *Store) newRules() Rules {
@@ -269,6 +287,7 @@ func (s *Store) Forget(sessionID string) error {
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
 		{`DELETE FROM swarm_away WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away.swarm_id)`, []any{swarmID}},
+		{`DELETE FROM swarm_rules_due WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules_due.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_report_runs WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_report_runs.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_paused WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_paused.swarm_id)`, []any{swarmID}},

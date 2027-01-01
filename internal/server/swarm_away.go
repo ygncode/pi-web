@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptrace"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"pi-web/internal/machines"
@@ -68,12 +70,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		return
 	}
 
-	before, err := s.swarms.Of(caller)
-	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	place, err := s.swarms.ReserveAway(caller, machineID, s.takesPlace(r.Context(), before.ID))
+	place, err := s.swarms.ReserveAway(caller, machineID, s.takesPlace(r.Context(), caller))
 	if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 		return
@@ -86,6 +83,8 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	// A program that hangs up must not leave a session that nobody counts.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), awayNewTimeout)
 	defer cancel()
+	var isSent atomic.Bool // there was a connection, so the request may have arrived
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{GotConn: func(httptrace.GotConnInfo) { isSent.Store(true) }})
 	request := r.Clone(ctx)
 	request.Body, request.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
 	request.Header.Del("Accept-Encoding") // the answer is read here
@@ -100,15 +99,13 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
 		}
-		if before.ID == "" {
-			if rules := s.rulesFor(caller); rules != "" {
-				created["swarmRules"] = rules
-			}
+		if rules := s.rulesDue(caller); rules != "" {
+			created["swarmRules"] = rules
 		}
-		s.noteSessionChanged(caller)
+		created["noReport"] = noReportFromAway
 		writeJSON(w, answer.status, created)
 		return
-	case answer.status >= 400 && created["code"] != machines.CodeOffline:
+	case !isSent.Load() || isRefusal(answer.status, created):
 		if err := s.swarms.GiveBackAway(place); err != nil {
 			fmt.Fprintf(os.Stderr, "give back a place in a swarm: %v\n", err)
 		}
@@ -124,6 +121,16 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	}
 	w.WriteHeader(answer.status)
 	_, _ = w.Write(answer.body.Bytes())
+}
+
+const noReportFromAway = "pi-web sends no report of a session on another machine, and its questions do not reach the user here. " +
+	"Look yourself before you end your turn: pi-web-ctl --machine NAME session status ID, then session read ID"
+
+// isRefusal is true when the machine surely created nothing. Something between here and
+// there can answer 5xx too, after the machine got the request.
+func isRefusal(status int, answer map[string]any) bool {
+	message, _ := answer["error"].(string)
+	return status >= 400 && status < 500 || status >= 500 && message != "" && answer["code"] != machines.CodeOffline
 }
 
 // heldResponse keeps a small answer.
@@ -148,12 +155,18 @@ func (h *heldResponse) Write(part []byte) (int, error) {
 	return h.body.Write(part)
 }
 
-// takesPlace says which sessions of a swarm still take up a place: those that are not
-// archived. A machine that does not answer keeps its places.
-func (s *Server) takesPlace(ctx context.Context, swarmID string) func(machineID, sessionID string) bool {
+// takesPlace says which sessions of caller's swarm still take up a place: those that are
+// not archived. A machine that does not answer keeps its places.
+func (s *Server) takesPlace(ctx context.Context, caller string) func(machineID, sessionID string) bool {
 	isGone := map[[2]string]bool{}
-	for _, session := range s.awaySessions(ctx, swarmID) {
-		isGone[[2]string{session.Machine, session.ID}] = session.State == "archived"
+	swarm, err := s.swarms.Of(caller)
+	if err == nil && swarm.ID != "" {
+		// Asking takes seconds, so only when the swarm could be full.
+		if all, err := s.swarms.Away(swarm.ID); err == nil && len(swarm.Nodes)+len(all) >= swarm.MaxSessions {
+			for _, session := range s.awaySessions(ctx, swarm.ID, false) {
+				isGone[[2]string{session.Machine, session.ID}] = session.State == "archived"
+			}
+		}
 	}
 	return func(machineID, sessionID string) bool {
 		if machineID != "" {
@@ -165,8 +178,8 @@ func (s *Server) takesPlace(ctx context.Context, swarmID string) func(machineID,
 }
 
 // awaySessions asks the other machines of a swarm, all at the same time, how its sessions
-// there stand.
-func (s *Server) awaySessions(ctx context.Context, swarmID string) []swarmSession {
+// there stand. withRuns: also whether each one runs, which is one more request for each.
+func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool) []swarmSession {
 	if swarmID == "" {
 		return nil
 	}
@@ -201,13 +214,13 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string) []swarmSessio
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
 			continue
 		}
-		asking.Go(func() { s.askMachine(ctx, machines.Remote{Machine: machine}, answer, places) })
+		asking.Go(func() { s.askMachine(ctx, machines.Remote{Machine: machine}, answer, places, withRuns) })
 	}
 	asking.Wait()
 	return answer
 }
 
-func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int) {
+func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int, withRuns bool) {
 	listed, err := remote.Sessions(ctx)
 	if err != nil {
 		if ctx.Err() == nil {
@@ -237,8 +250,11 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 				fmt.Fprintf(os.Stderr, "name of a session on %s: %v\n", session.Machine, err)
 			}
 		}
-		session.Name, session.Project, session.LastActivity = name, row.Project, row.LastActivity
+		session.Name, session.Project, session.LastActivity = name, sessions.PlainLine(row.Project, 1000), sessions.PlainLine(row.LastActivity, 64)
 		session.Model = sessions.PlainLine(row.Model, 100)
+		if !withRuns {
+			continue
+		}
 		asking.Go(func() {
 			if isRunning, err := remote.IsRunning(ctx, session.ID); err == nil {
 				session.State = string(workers.WorkerStateIdle)

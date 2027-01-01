@@ -109,7 +109,6 @@ func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) (string, erro
 func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id, leadRules string, ok bool) {
 	nodeID := ""
 	caller := ""
-	isNewSwarm := false
 	if s.swarms != nil {
 		var err error
 		if caller, err = s.callingSession(r); err != nil {
@@ -127,13 +126,8 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		return "", "", false
 	}
 	if caller != "" {
-		before, err := s.swarms.Of(caller)
-		if err != nil {
-			writeJSONError(w, http.StatusInternalServerError, err.Error())
-			return "", "", false
-		}
-		isNewSwarm = before.ID == ""
-		nodeID, err = s.swarms.Reserve(caller, s.takesPlace(r.Context(), before.ID))
+		var err error
+		nodeID, err = s.swarms.Reserve(caller, s.takesPlace(r.Context(), caller))
 		if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 			return "", "", false
@@ -158,10 +152,7 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)
 			_ = s.swarms.GiveBack(nodeID)
 		}
-		if isNewSwarm {
-			leadRules = s.rulesFor(caller)
-			s.noteSessionChanged(caller)
-		}
+		leadRules = s.rulesDue(caller)
 		// The list may have been told of the file before it was known who started it.
 		s.noteSessionChanged(id)
 	}
@@ -373,7 +364,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		}
 		nodes = append(nodes, session)
 	}
-	for _, session := range s.awaySessions(r.Context(), swarm.ID) {
+	for _, session := range s.awaySessions(r.Context(), swarm.ID, true) {
 		if session.State != "archived" {
 			taken++
 		}

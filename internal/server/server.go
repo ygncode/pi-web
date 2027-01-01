@@ -443,6 +443,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_away table", swarms.AwayTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
 		{"swarm_rules table", swarms.RulesTableDDL},
+		{"swarm_rules_due table", swarms.RulesDueTableDDL},
 		{"swarm_reported table", swarms.ReportedTableDDL},
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},

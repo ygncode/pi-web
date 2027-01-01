@@ -49,7 +49,7 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **No room:** the session exists, and its message waits in its chat queue, closed by a row in `swarm_waiting`. So both survive a restart. The agent gets `held` with the reason, the sidebar marks the session, and the chat of the lead says why, with "Start anyway".
 - **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
 - **Longer than 10 minutes:** the user is told "NAME needs you", once.
-- **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
+- **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. When he stops that message before it is in the queue, the session goes on waiting. Only he can use "Start anyway", by the process that asks.
 - Only the first message is checked. Later ones, reports and sessions in no swarm are not, nor is a fork or a clone: it has a message of the user from the start.
 - When the message that waits is deleted or taken back, the session waits no more, and its next message is checked anew.
 
@@ -73,7 +73,7 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 Text for the model (`internal/server/swarm_rules.go`), put before the first message of a session in a swarm: one for the lead, one for the others. The chat shows it folded above the message, as "Swarm rules". It is no lock; the limits hold without it.
 
 - **New swarm** (menu of a project) creates a session that leads a swarm without others yet (`newSwarm`), and its first message gets the lead's rules. Asked by a session, the new one goes below that session instead, or it could lead as many swarms as it likes.
-- **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`).
+- **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`), with the first session that is really there (`swarm_rules_due`).
 - Settings → Swarm changes both for that computer (`/api/swarm-rules`). A swarm keeps the rules it began with (`swarm_rules`).
 - Two lines stand around the rules. By them titles and copied text leave the rules out (`session-sender.js`, `sender.go`), and the chat folds them, only in the first message of the user in a session. So that nobody can hide text that way, pi-web changes these lines in every other text: messages, reports and the rules themselves (`WithoutRuleLines`).
 - Only the user can change the rules, by the process that asks. Like the limits this is no lock.
@@ -144,8 +144,8 @@ The button in the header of a lead shows its swarm in the place of the chat (`Sw
 A session can start one on another machine through this pi-web (`pi-web-ctl --machine`, `/m/ID/api/new-session`, fork and clone). `createAway` (`internal/server/swarm_away.go`) asks who calls before the proxy passes it on. The swarm stays on the computer of the lead, in `swarm_away`; the other machine only runs the session and knows of no swarm, so it can be an older pi-web.
 
 - **The same limits:** 20 sessions on all machines together, 2 levels, nothing while the swarm is paused.
-- **No clear answer** (the line broke): the session may exist, so its place stays taken for 10 minutes. A machine that said no gives it back.
-- **How they stand** is asked when `/api/swarm` is, all machines at the same time, 4 seconds at most for each request: the session list, and whether each one runs. One that did not answer is not asked again for 15 seconds, and its sessions are shown as offline with their last name. A session that is missing in the list is archived; so are all of a machine that the user removed.
+- **No clear answer:** once there was a connection, the request may have arrived. Then only a 4xx or an error that pi-web wrote itself is a no; after anything else the session may exist, and its place stays taken for 10 minutes. Without a connection the place is free at once, so a machine that is off uses up nothing.
+- **How they stand** is asked when `/api/swarm` is, all machines at the same time, 4 seconds at most for each request: the session list, and whether each one runs. A new session waits for the list only when the swarm could be full. One that did not answer is not asked again for 15 seconds, and its sessions are shown as offline with their last name. A session that is missing in the list is archived; so are all of a machine that the user removed.
 - Nothing tells this computer when something changes there, so the picture asks every 15 seconds while it is open, not on the website.
 
-Not there yet, and said where it matters: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now"). What such a session starts itself is not in this swarm: it has no way here.
+Not there yet, and said to the agent with the answer (`noReport`), in the rules and in the skill: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now"). What such a session starts itself is not in this swarm: it has no way here.
