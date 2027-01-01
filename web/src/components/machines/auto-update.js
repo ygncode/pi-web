@@ -53,6 +53,8 @@ export function checkedAutoUpdate(answer, machineId = '') {
   const last = checkedUpdate(answer.last, machineId);
   return {
     on: answer.on,
+    byDefault: answer.on && answer.byDefault === true,
+    tell: answer.on && answer.byDefault === true && answer.tell === true,
     changedAt: dateOf(answer.changedAt),
     changedBy: answer.changedBy === 'website' ? 'website' : 'here',
     problem: answer.problem ? textLike(answer.problem, CODE) || 'unknown' : '',
@@ -67,9 +69,18 @@ export function checkedAutoUpdate(answer, machineId = '') {
 
 export const loadAutoUpdate = async (machineId) =>
   checkedAutoUpdate(await request(machineId, { cache: 'no-store' }), machineId);
-export const switchAutoUpdate = async (machineId, on) =>
-  checkedAutoUpdate(await post(machineId, { on }), machineId);
+/** Sent to this page with { machineId, status } once a computer was switched. */
+export const AUTO_UPDATE_SWITCHED = 'pi:auto-update-switched';
+
+export async function switchAutoUpdate(machineId, on) {
+  const status = checkedAutoUpdate(await post(machineId, { on }), machineId);
+  window.dispatchEvent(new CustomEvent(AUTO_UPDATE_SWITCHED, { detail: { machineId, status } }));
+  return status;
+}
 export const markAutoUpdateRead = (machineId, at) => post(machineId, { read: at });
+
+/** Notes that the notice about the default was 'shown' or 'closed'. */
+export const tellAutoUpdateDefault = (machineId, told) => post(machineId, { told });
 
 /** The website says of a connected machine which form of the request it knows. */
 export const knowsAutoUpdate = (machine) =>

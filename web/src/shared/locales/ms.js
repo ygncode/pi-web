@@ -1519,7 +1519,7 @@ export default {
     'Anda memulakannya di sini, kemudian setiap komputer mendapatkan sendiri keluaran terbaharu dan menyemak bahawa ia dibina oleh proses keluaran pi-web sendiri. Laman web ini tidak boleh memilih versi atau sumber. Kemas kini memulakan semula pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka boleh turut ditamatkan, termasuk yang tidak dibuka di sini. Sesiapa yang boleh menggunakan akaun anda juga boleh memulakan kemas kini.',
   'service.updatesConfirm': 'Saya faham',
   'service.updatesAdding':
-    'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
+    'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu sendiri mendapatkan keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini akan memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka. pi-web di sana juga mengemas kini dirinya sendiri pada waktu malam, apabila tiada apa-apa yang sedang berjalan, melainkan anda mematikannya.',
   'service.updateByHand':
     'Versi ini tidak boleh dikemas kini dari sini. Kemas kininya dalam terminal mesin itu sendiri atau melalui ssh, bukan dalam terminal pi-web atau laman web ini.',
   'service.updateByHandGuide': 'Cara mengemas kininya di sana',
@@ -1694,11 +1694,20 @@ export default {
   'autoUpdate.titleOn': 'Kemas kini pi-web pada {name} secara automatik',
   'autoUpdate.hint':
     'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
+  'autoUpdate.byDefault': 'Hidup melainkan anda mematikannya.',
   'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
   'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',
   'autoUpdate.offFromWebsite': 'Dimatikan dari laman web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web mengemas kini dirinya sendiri pada waktu malam',
+  'autoUpdate.defaultTitleOn': 'pi-web pada {name} mengemas kini dirinya sendiri pada waktu malam',
+  'autoUpdate.defaultWhen':
+    'Antara {from} dan {until}, apabila tiada apa-apa sedang berjalan pada komputer. pi-web akan dimulakan semula pada masa itu. Kemas kini pertama berlaku sekurang-kurangnya 24 jam selepas anda pertama kali melihat mesej ini.',
+  'autoUpdate.defaultOff':
+    'Jika anda tidak mahu ini, matikannya di sini, atau pada bila-bila masa di Tetapan → Mesin → Kemas kini secara automatik.',
+  'autoUpdate.switchOff': 'Matikan',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Tidak tersedia pada Windows, kerana pi-web tidak dapat kembali ke versi sebelumnya di sana apabila versi baharu tidak dapat dimulakan.',

@@ -3,6 +3,7 @@
   // pi-web of this page.
   import { t } from '../../shared/i18n.js';
   import {
+    AUTO_UPDATE_SWITCHED,
     autoUpdateProblem,
     describeAutoUpdate,
     formatWhen,
@@ -26,6 +27,15 @@
     return () => (isCurrent = false);
   });
 
+  // The notice has a button for it too.
+  $effect(() => {
+    const onSwitched = ({ detail }) => {
+      if (detail.machineId === machineId) status = detail.status;
+    };
+    window.addEventListener(AUTO_UPDATE_SWITCHED, onSwitched);
+    return () => window.removeEventListener(AUTO_UPDATE_SWITCHED, onSwitched);
+  });
+
   const last = $derived(status?.last && describeAutoUpdate(status.last));
 
   async function change(event) {
@@ -35,7 +45,7 @@
     busy = true;
     error = '';
     try {
-      status = await switchAutoUpdate(machineId, wanted);
+      await switchAutoUpdate(machineId, wanted);
       onSaved();
     } catch (err) {
       error = t('autoUpdate.saveFailed', { error: err.message });
@@ -63,7 +73,9 @@
           })}</span
         >
       {/if}
-      {#if status.changedAt}
+      {#if status.byDefault}
+        <span class="hint" data-auto-update-by-default>{t('autoUpdate.byDefault')}</span>
+      {:else if status.changedAt}
         <span class="hint" data-auto-update-changed
           >{t(
             `autoUpdate.${status.on ? 'on' : 'off'}From${status.changedBy === 'website' ? 'Website' : 'Here'}`,

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import AutoUpdateDefaultNotice from './AutoUpdateDefaultNotice.svelte';
 import AutoUpdateNotice from './AutoUpdateNotice.svelte';
 import AutoUpdateSetting from './AutoUpdateSetting.svelte';
 import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
@@ -98,6 +99,86 @@ describe('the switch for automatic updates', () => {
     expect(q('[data-auto-update-changed]').textContent).toContain('from the website');
     expect(q('[data-auto-update-last]').textContent).toContain('v0.0.1-beta.63');
     expect(q('[data-auto-update-last]').textContent).toContain('npm: no space');
+  });
+});
+
+describe('the notice that it is on by default', () => {
+  const hours = { from: '02:00', until: '05:00' };
+  let see;
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback) {
+          see = (isIntersecting) => callback([{ isIntersecting }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  const byDefault = { ...off, on: true, byDefault: true, tell: true };
+  const notice = () => q('[data-auto-update-default]');
+
+  it('counts as told only once it was on the screen, and is closed for good', async () => {
+    const requests = answer(byDefault);
+    render(AutoUpdateDefaultNotice, { hours });
+    for (const part of ['02:00', '05:00', 'restarts', '24 hours', 'Settings → Machines']) {
+      expect(notice().textContent).toContain(part);
+    }
+    see(false);
+    expect(requests).toEqual([]);
+    see(true);
+    await waitFor(() => expect(requests.map(({ body }) => body)).toEqual([{ told: 'shown' }]));
+    await fireEvent.click(q('[data-auto-update-default-close]'));
+    expect(notice()).toBeNull();
+    expect(requests.at(-1).body).toEqual({ told: 'closed' });
+  });
+
+  it('switches it off, and the switch in Settings follows', async () => {
+    const requests = answer(byDefault);
+    render(AutoUpdateSetting, { name: 'mini' });
+    render(AutoUpdateDefaultNotice, { hours });
+    await waitFor(() => expect(q('[data-auto-update-by-default]')).not.toBeNull());
+    expect(q('[data-auto-update-switch]').checked).toBe(true);
+    vi.mocked(fetch).mockImplementation(async (url, init) => {
+      requests.push({ url, body: JSON.parse(init.body) });
+      return jsonResponse(off);
+    });
+    await fireEvent.click(q('[data-auto-update-switch-off]'));
+    await waitFor(() => expect(notice()).toBeNull());
+    expect(requests.at(-1)).toEqual({ url: '/api/auto-update', body: { on: false } });
+    expect(q('[data-auto-update-switch]').checked).toBe(false);
+  });
+
+  it('stays and says so when it could not be switched off', async () => {
+    answer(byDefault, () => jsonResponse({ error: 'this could not be saved' }, 500));
+    render(AutoUpdateDefaultNotice, { hours });
+    await fireEvent.click(q('[data-auto-update-switch-off]'));
+    await waitFor(() => expect(q('[role="alert"]')?.textContent).toContain('could not be saved'));
+    expect(notice()).not.toBeNull();
+  });
+
+  it('on the website, tells for each computer by itself', async () => {
+    const machines = ['studio', 'mini'].map((id) => ({
+      id,
+      name: id,
+      status: 'ready',
+      autoUpdate: 1,
+    }));
+    const requests = answer(byDefault);
+    setPageMachine('studio');
+    setMachines(machines);
+    render(ServiceAutoUpdateNotice);
+    await waitFor(() => expect(notice()?.textContent).toContain('on studio'));
+    await fireEvent.click(q('[data-auto-update-default-close]'));
+    setPageMachine('mini');
+    await waitFor(() => expect(notice()?.textContent).toContain('on mini'));
+    expect(requests).toEqual([{ url: '/m/studio/api/auto-update', body: { told: 'closed' } }]);
+    setPageMachine(null);
+    resetMachines();
   });
 });
 

@@ -1,9 +1,11 @@
 <script>
-  // On the piremotecontrol website: what the computer of this page did by itself at night.
+  // On the piremotecontrol website: what the computer of this page did by itself at night,
+  // and before that, once, that it does so.
   // Asked once, and again when that computer comes back, as it does after an update.
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { knowsAutoUpdate, loadAutoUpdate } from './auto-update.js';
+  import AutoUpdateDefaultNotice from './AutoUpdateDefaultNotice.svelte';
   import AutoUpdateNotice from './AutoUpdateNotice.svelte';
   import { untoldTerminals } from './terminal-told.svelte.js';
 
@@ -16,7 +18,9 @@
     if (!id) return;
     let isCurrent = true;
     loadAutoUpdate(id).then(
-      ({ unread, last }) => isCurrent && (told = unread ? { id, last } : null),
+      ({ tell, unread, last, from, until }) => {
+        if (isCurrent) told = { id, last: unread && last, hours: tell && { from, until } };
+      },
       () => {},
     );
     return () => (isCurrent = false);
@@ -31,6 +35,10 @@
   );
 </script>
 
-{#if told && isShown}
+{#if told?.hours && isShown}
+  {#key told.id}
+    <AutoUpdateDefaultNotice hours={told.hours} machineId={told.id} name={machine.name} />
+  {/key}
+{:else if told?.last && isShown}
   <AutoUpdateNotice update={told.last} machineId={told.id} name={machine.name} />
 {/if}

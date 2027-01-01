@@ -53,6 +53,34 @@ test("a pi-web without a service says why it cannot update itself", async ({ pag
   await expect(page.locator("[data-auto-update-switch]")).toBeDisabled();
 });
 
+test("the notice that it is on by default counts once it is seen, and can switch it off", async ({ page }) => {
+  const sent: unknown[] = [];
+  let choice: object = { ...OFF, on: true, byDefault: true, tell: true };
+  let told: object | undefined = { from: "02:00", until: "05:00" };
+  await page.route("**/api/auto-update", async (route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      if (body.on === false) [choice, told] = [{ ...OFF, changedAt: AT, changedBy: "here" }, undefined];
+    }
+    await route.fulfill({ json: choice });
+  });
+  await page.route("**/api/version", (route) =>
+    route.fulfill({ json: { current: "v0.0.1-beta.64", latest: "0.0.1-beta.64", autoUpdateDefault: told } }),
+  );
+  await page.goto("/settings?section=machines");
+  const notice = page.locator("[data-auto-update-default]");
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => sent).toEqual([{ told: "shown" }]);
+  await expect(page.locator("[data-auto-update-by-default]")).toBeVisible();
+  await notice.locator("[data-auto-update-switch-off]").click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.locator("[data-auto-update-switch]")).not.toBeChecked();
+  await page.reload();
+  await expect(page.locator("[data-auto-update]")).toContainText("Switched off at this computer");
+  await expect(notice).toHaveCount(0);
+});
+
 for (const { result, title } of [
   { result: "updated", title: "pi-web updated itself to v0.0.1-beta.63" },
   { result: "rolled_back", title: "pi-web could not update itself to v0.0.1-beta.63" },
