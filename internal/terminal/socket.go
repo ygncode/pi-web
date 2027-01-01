@@ -69,9 +69,7 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 	}()
-	if t.serve(ctx, query, socketConn{socket}) {
-		_ = socket.Close(websocket.StatusNormalClosure, "")
-	}
+	t.serve(ctx, query, socketConn{socket}, func() { _ = socket.Close(websocket.StatusNormalClosure, "") })
 	return nil
 }
 
@@ -82,7 +80,7 @@ func (m *Manager) Serve(ctx context.Context, owner string, query url.Values, con
 	if err != nil {
 		return err
 	}
-	t.serve(ctx, query, conn)
+	t.serve(ctx, query, conn, func() {})
 	return nil
 }
 
@@ -101,8 +99,10 @@ func (c socketConn) Write(ctx context.Context, binary bool, data []byte) error {
 	return c.socket.Write(ctx, kind, data)
 }
 
-// serve reports whether the terminal ended and the page has everything.
-func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn) bool {
+// serve calls finish when the terminal has ended and everything was sent. Until finish
+// returns, the page is still read: ending a read cuts the connection, and what the page has
+// not received yet, such as the message about the end, can be lost with it.
+func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn, finish func()) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cols, _ := strconv.Atoi(query.Get("cols"))
@@ -115,7 +115,9 @@ func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn) bool 
 		defer cancel()
 		v.receive(ctx, conn, pongs)
 	}()
-	return v.send(ctx, conn, pongs)
+	if v.send(ctx, conn, pongs) {
+		finish()
+	}
 }
 
 func (v *viewer) receive(ctx context.Context, conn Conn, pongs chan<- struct{}) {
