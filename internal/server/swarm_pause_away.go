@@ -69,14 +69,14 @@ func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) er
 		}
 		sending.Go(func() {
 			state := swarms.OrderDone
-			made, err := remote.Order(ctx, order.SessionID, order.What, order.Number)
+			order, made, isNewest, err := s.giveOrder(ctx, remote, order)
 			if errors.Is(err, machines.ErrUnsupported) {
 				state, made, err = swarms.OrderTooOld, order.Made, nil
 				if order.What == swarms.OrderStop {
 					made, err = stopOlder(ctx, remote, order)
 				}
 			}
-			if err == nil {
+			if err == nil && isNewest {
 				err = s.swarms.SettleOrder(order, state, made)
 			}
 			errs[i] = err
@@ -84,6 +84,21 @@ func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) er
 	}
 	sending.Wait()
 	return errors.Join(errs...)
+}
+
+// giveOrder sends it until the machine has followed it, with a higher number when that one
+// has had a higher one already. isNewest is false when there is another order by now.
+func (s *Server) giveOrder(ctx context.Context, remote machines.Remote, order swarms.Order) (sent swarms.Order, made int64, isNewest bool, err error) {
+	for range 3 {
+		answer, err := remote.Order(ctx, order.SessionID, order.What, order.Number)
+		if err != nil || answer.Newest <= order.Number {
+			return order, answer.Made, true, err
+		}
+		if order, isNewest, err = s.swarms.Renumber(order, answer.Newest); err != nil || !isNewest {
+			return order, 0, false, err
+		}
+	}
+	return order, 0, true, errors.New("the machine does not follow an order")
 }
 
 // stopOlder is Stop all for a pi-web that knows no orders.
@@ -176,48 +191,58 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	id, what := r.URL.Query().Get("id"), r.URL.Query().Get("do")
 	number, err := strconv.ParseInt(r.URL.Query().Get("number"), 10, 64)
-	if err != nil || number < 1 || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
-		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume, with the number of the order")
+	if err != nil || number < 1 || number > swarms.MaxOrderNumber || !validMachineSessionID(id) || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
+		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume, with the id of the session and the number of the order")
+		return
+	}
+	// Its numbers could put a session out of the user's reach.
+	if caller, err := s.callingSession(r); err != nil || caller != "" {
+		writeJSONError(w, http.StatusForbidden, "only the computer of a swarm's lead can do this")
 		return
 	}
 	if what == swarms.OrderResume && !s.isByUser(r) {
 		writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
 		return
 	}
-	made, err := s.followOrder(id, what, number)
+	newest, made, err := s.followOrder(id, what, number)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, 0, map[string]any{"ok": true, "made": made})
+	writeJSON(w, 0, map[string]any{"ok": true, "newest": newest, "made": made})
 }
 
-// followOrder follows each order once. One that was overtaken by a newer one is answered,
-// but not followed. made: see swarms.OrdersHereTableDDL.
-func (s *Server) followOrder(sessionID, what string, number int64) (made int64, err error) {
+// followOrder follows each order once. One with a lower number than the newest is not
+// followed, and the answer says so. made: see swarms.OrdersHereTableDDL.
+func (s *Server) followOrder(sessionID, what string, number int64) (newest, made int64, err error) {
 	s.ordersHereMu.Lock()
 	defer s.ordersHereMu.Unlock()
-	newest, made, err := s.swarms.OrderHere(sessionID)
-	if err != nil || number <= newest {
-		return made, err
+	if _, err := s.resolveSummary(sessionID); err != nil { // an archived one can come back
+		if _, err := sessions.ResolveByID(s.archivesDir(), sessionID); err != nil {
+			return number, 0, nil // it was deleted, or never there: nothing of it runs
+		}
+	}
+	// Nothing is above the highest number, so that one is always followed.
+	newest, made, err = s.swarms.OrderHere(sessionID)
+	if err != nil || number <= newest && number < swarms.MaxOrderNumber {
+		return newest, made, err
 	}
 	// The ends that it makes are counted from now on.
 	if err := s.swarms.NoteOrderHere(sessionID, newest); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	if what == swarms.OrderResume {
 		err = s.resumeHere(sessionID)
-	} else { // also for one that is archived by now: it can come back
+	} else {
 		err = s.pauseHere(sessionID, what == swarms.OrderStop)
 	}
 	if err == nil {
 		err = s.swarms.NoteOrderHere(sessionID, number)
 	}
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	_, made, err = s.swarms.OrderHere(sessionID)
-	return made, err
+	return s.swarms.OrderHere(sessionID)
 }
 
 // pauseHere is safe to repeat. What the session started on this computer is paused too.

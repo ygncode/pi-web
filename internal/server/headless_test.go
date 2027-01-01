@@ -121,7 +121,7 @@ func TestHeadlessKeepsTheAPI(t *testing.T) {
 	for _, path := range []string{
 		"/api/sessions", "/api/session-index", "/api/projects", "/api/archive", "/api/recent-locations", "/api/models",
 		"/api/schedules", "/api/settings", "/api/mcp-servers", "/api/default-model", "/api/version", "/api/metrics",
-		"/api/system-usage", "/api/scratchpad?project=/w",
+		"/api/system-usage", "/api/insights/totals?days=7", "/api/scratchpad?project=/w",
 	} {
 		headers := map[string]string{"X-Pi-Token": hubToken}
 		got, want := get(headless, path, headers), get(normal, path, headers)

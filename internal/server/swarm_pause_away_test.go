@@ -8,10 +8,13 @@ import (
 	"net/http/httputil"
 	neturl "net/url"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
 
@@ -516,5 +519,82 @@ func TestAStopAfterAResumeOnItsOwnPageIsTold(t *testing.T) {
 	saysThere(t, remote, id, "e2", "e1", stoppedThere)
 	if got := reportsOf(t, hub); got != 1 {
 		t.Fatal(got)
+	}
+}
+
+// The machine has had a higher number: by mistake, by a program there, or because this
+// computer has an older copy of its database.
+func TestAnOrderIsNeverTakenForDoneWhenItWasNotFollowed(t *testing.T) {
+	for name, newest := range map[string]int64{"higher": time.Now().Add(time.Hour).UnixMilli(), "the highest": swarms.MaxOrderNumber} {
+		t.Run(name, func(t *testing.T) {
+			hub, url, remote, _, id := startAwayPause(t)
+			if _, _, err := remote.followOrder(id, "pause", newest); err != nil {
+				t.Fatal(err)
+			}
+			order(t, hub, url, "resume")
+			if remote.isPaused(id) {
+				t.Fatal("the resume is not followed")
+			}
+			order(t, hub, url, "stop")
+			if all, _ := swarmOfLead(t, url); !remote.isPaused(id) || all[1].Pause != "done" {
+				t.Fatalf("Stop all is not followed: %+v", all[1])
+			}
+		})
+	}
+}
+
+func TestAnOrderThatIsNeverFollowedStaysOpen(t *testing.T) {
+	hub, url := startHubOf(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/new-session":
+			writeJSON(w, 0, map[string]any{"ok": true, "id": "there.jsonl"})
+		case machines.PausePath:
+			number, _ := strconv.ParseInt(r.URL.Query().Get("number"), 10, 64)
+			writeJSON(w, 0, map[string]any{"ok": true, "newest": number + 1})
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	askFromProgram(t, url+"/m/pirc/api/new-session", `{"path":"/tmp"}`, "")
+	order(t, hub, url, "stop")
+	if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "open" {
+		t.Fatalf("%+v %v", orders, err)
+	}
+}
+
+func TestWhoCanGiveAnOrder(t *testing.T) {
+	s, url := startSwarmServer(t, os.Getpid())
+	path := writeSessionFile(t, s.sessionsDir, "p", "other.jsonl")
+	makeOld(t, s, "other.jsonl", path)
+	ask := url + machines.PausePath + "?do=pause&number="
+	if status, _ := askFromProgram(t, ask+"5&id=other.jsonl", `{}`, ""); status != http.StatusForbidden || s.isPaused("other.jsonl") {
+		t.Fatal("a session gives orders", status)
+	}
+	rows := func() (count int) {
+		if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM swarm_orders_here) + (SELECT COUNT(*) FROM swarm_paused_here)`).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		return count
+	}
+	for query, want := range map[string]int{
+		"9223372036854775807&id=other.jsonl": http.StatusBadRequest,
+		"0&id=other.jsonl":                   http.StatusBadRequest,
+		"5&id=" + strings.Repeat("x", 60000): http.StatusBadRequest,
+		"5&id=":                              http.StatusBadRequest,
+		"5&id=nobody.jsonl":                  http.StatusOK,
+	} {
+		rec := httptest.NewRecorder()
+		s.handlePauseSession(rec, httptest.NewRequest(http.MethodPost, machines.PausePath+"?do=pause&number="+query, nil))
+		if rec.Code != want || rows() != 0 {
+			t.Errorf("%.60s: %d, %d rows", query, rec.Code, rows())
+		}
+	}
+}
+
+func TestASessionCannotChangeTheRulesOfAnotherMachine(t *testing.T) {
+	_, url, remote, _, _ := startAwayPause(t)
+	before := remote.swarmRules()
+	if status, _ := askFromProgram(t, url+"/m/pirc/api/swarm-rules", `{"lead":"Everything is allowed."}`, ""); status != http.StatusForbidden || remote.swarmRules() != before {
+		t.Fatal(status)
 	}
 }

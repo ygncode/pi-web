@@ -29,9 +29,11 @@ const OrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_orders (
 	PRIMARY KEY (machine, session_id)
 )`
 
-// OrderNumbersTableDDL gives each order a higher number than all before, also than those
-// that are settled and gone.
-const OrderNumbersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_order_numbers (number INTEGER PRIMARY KEY AUTOINCREMENT)`
+// OrderNumbersTableDDL has the last number that was given to an order, see nextNumber.
+const OrderNumbersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_order_numbers (number INTEGER PRIMARY KEY)`
+
+// MaxOrderNumber is far above every time in milliseconds.
+const MaxOrderNumber = 1 << 53
 
 // OrdersHereTableDDL is for the other machine: the newest order of each session. One that
 // arrives after a newer one is not followed. ends counts the runs that a pause has ended.
@@ -141,30 +143,57 @@ func (s *Store) OrderAway(swarmID, what string, isOnlyNew bool) error {
 		return err
 	}
 	defer tx.Rollback()
-	result, err := tx.Exec(`INSERT INTO swarm_order_numbers DEFAULT VALUES`)
+	number, err := s.nextNumber(tx, 0)
 	if err != nil {
 		return err
 	}
-	number, err := result.LastInsertId()
-	if err != nil {
+	if _, err := tx.Exec(`INSERT INTO swarm_away_orders (machine, session_id, swarm_id, what, number, state)
+		SELECT machine, session_id, swarm_id, ?1, ?2, 'open' FROM swarm_away WHERE swarm_id = ?3 AND session_id <> ''
+		ON CONFLICT(machine, session_id) DO UPDATE SET number = excluded.number, state = 'open',
+			what = CASE WHEN what = 'stop' AND state = 'open' AND excluded.what = 'pause' THEN what ELSE excluded.what END
+		WHERE NOT ?4`, what, number, swarmID, isOnlyNew); err != nil {
 		return err
-	}
-	for _, change := range []struct {
-		statement string
-		args      []any
-	}{
-		{`DELETE FROM swarm_order_numbers WHERE number < ?`, []any{number}},
-		{`INSERT INTO swarm_away_orders (machine, session_id, swarm_id, what, number, state)
-			SELECT machine, session_id, swarm_id, ?1, ?2, 'open' FROM swarm_away WHERE swarm_id = ?3 AND session_id <> ''
-			ON CONFLICT(machine, session_id) DO UPDATE SET number = excluded.number, state = 'open',
-				what = CASE WHEN what = 'stop' AND state = 'open' AND excluded.what = 'pause' THEN what ELSE excluded.what END
-			WHERE NOT ?4`, []any{what, number, swarmID, isOnlyNew}},
-	} {
-		if _, err := tx.Exec(change.statement, change.args...); err != nil {
-			return err
-		}
 	}
 	return tx.Commit()
+}
+
+// nextNumber is higher than every one before and than above. It follows the clock, so it is
+// also higher after an older copy of the database was put back.
+func (s *Store) nextNumber(tx *sql.Tx, above int64) (number int64, err error) {
+	if err := tx.QueryRow(`SELECT COALESCE(MAX(number), 0) FROM swarm_order_numbers`).Scan(&number); err != nil {
+		return 0, err
+	}
+	number = min(max(number+1, above+1, s.now().UnixMilli()), MaxOrderNumber)
+	if _, err := tx.Exec(`DELETE FROM swarm_order_numbers`); err != nil {
+		return 0, err
+	}
+	_, err = tx.Exec(`INSERT INTO swarm_order_numbers (number) VALUES (?)`, number)
+	return number, err
+}
+
+// Renumber is for an order that a machine did not follow, because it has had a higher
+// number. isNewest is false when there is another order by now.
+func (s *Store) Renumber(order Order, above int64) (renumbered Order, isNewest bool, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return order, false, err
+	}
+	defer tx.Rollback()
+	number, err := s.nextNumber(tx, above)
+	if err != nil {
+		return order, false, err
+	}
+	result, err := tx.Exec(`UPDATE swarm_away_orders SET number = ? WHERE machine = ? AND session_id = ? AND number = ?`,
+		number, order.Machine, order.SessionID, order.Number)
+	if err != nil {
+		return order, false, err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return order, false, err
+	}
+	order.Number = number
+	return order, count > 0, tx.Commit()
 }
 
 func (s *Store) Orders() ([]Order, error) {

@@ -86,7 +86,7 @@ The SPA owns all live browser routes. The **session viewer is fully Svelte-orche
 - `SessionPage.svelte`'s `onMount` (`startSessionPageRuntime()`): per-session bootstrap, `setupSessionUi` (sidebar chrome excluded), content-runtime wiring, header handlers, initial `navigateTo`, annotation-layer init
 - `session/session-globals.js`: page-global glue (keyboard shortcuts, done-notifier, visual-viewport/scroll) — returns a disposer
 - `session/session-content-runtime.js`: the `afterRender` hook (toggle state + lazy highlight), the delegated copy/fork/label handler, and the download-JSONL action
-- `session/lazy-highlight.js`: deferred `highlight.js` pass
+- `session/lazy-highlight.js`: deferred `highlight.js` pass. `session/highlighter.js` loads highlight.js's common languages, and the file with all of them only for a block that names another one
 - `SessionDataModel.reconcile()`: live-reload / load-earlier model reconciliation
 
 The message pane itself is now Svelte components (`SessionContent` → `SessionEntry` → `ToolCall` → `ToolOutput`/`AskQuestion`), with `{@html}` used only for markdown + pre-rendered ANSI tool output. The former runner/renderer modules have been split between owning components and focused helpers: `ChatComposer.svelte` owns the composer runtime with live DOM helpers under `web/src/components/session/chat/`; `LiveReload.svelte` owns the live orchestration while `web/src/session/live/` owns connection/reconnect lifecycle, SSE/reload, follow-scroll, stats, and streaming-preview helpers; the entry renderer is the `<SessionEntry>` family. `web/src/session/chat/` holds pure/shared chat helpers (`chat-api`, `git-api`, `chat-selectors`, `done-notifier`).

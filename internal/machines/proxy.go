@@ -47,6 +47,7 @@ var forwardedPaths = map[string]bool{
 	"/api/git/diff":                 true,
 	"/api/git/info":                 true,
 	"/api/git/rename-branch":        true,
+	"/api/insights/totals":          true,
 	"/api/label-session":            true,
 	"/api/machine-info":             true,
 	"/api/mcp-servers":              true,
