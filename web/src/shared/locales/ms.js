@@ -615,6 +615,9 @@ export default {
   'composer.expand': 'Kembangkan editor',
   'composer.searchModels': 'Cari model…',
   'composer.refreshModels': 'Muat semula senarai model daripada pi',
+  'composer.noModels': 'pi tiada model yang sedia digunakan',
+  'composer.noModelsHint':
+    'Log masuk ke penyedia dengan /login dalam pi. Jika model anda ditambah oleh sambungan, periksa bahawa pi-web menemui program yang diperlukannya (PATH dalam ~/.config/pi-web/env) dan bahawa anda telah log masuk kepadanya. Kemudian muat semula senarai ini.',
   'composer.switchModel': 'Tukar model',
   'composer.switchEffort': 'Tukar tahap usaha',
   'composer.modelPlaceholder': 'Model',

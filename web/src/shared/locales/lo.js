@@ -602,6 +602,9 @@ export default {
   'composer.expand': 'ຂະຫຍາຍຕົວຂຽນ',
   'composer.searchModels': 'ຄົ້ນຫາໂມເດວ…',
   'composer.refreshModels': 'ໂຫຼດລາຍການໂມເດວຄືນໃໝ່ຈາກ pi',
+  'composer.noModels': 'pi ບໍ່ມີໂມເດວທີ່ພ້ອມໃຊ້ງານ',
+  'composer.noModelsHint':
+    'ເຂົ້າສູ່ລະບົບຜູ້ໃຫ້ບໍລິການດ້ວຍ /login ໃນ pi. ຖ້າສ່ວນຂະຫຍາຍເປັນຜູ້ເພີ່ມໂມເດວຂອງທ່ານ, ໃຫ້ກວດສອບວ່າ pi-web ຊອກຫາໂປຣແກຣມທີ່ມັນຕ້ອງການພົບ (PATH ໃນ ~/.config/pi-web/env) ແລະ ທ່ານໄດ້ເຂົ້າສູ່ລະບົບໂປຣແກຣມນັ້ນແລ້ວ. ຈາກນັ້ນໂຫຼດລາຍການນີ້ຄືນໃໝ່.',
   'composer.switchModel': 'ສະຫຼັບໂມເດວ',
   'composer.switchEffort': 'ສະຫຼັບລະດັບຄວາມພະຍາຍາມ',
   'composer.modelPlaceholder': 'ໂມເດວ',
