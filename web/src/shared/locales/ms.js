@@ -1434,10 +1434,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mesin',
-  'service.intro':
-    'Komputer anda sendiri, disambungkan ke laman web ini. Setiap satu menjalankan pi dan pi-web, serta membuka sambungan itu sendiri: tiada port terbuka, tiada Tailscale.',
   'service.securityNote':
-    'Sesiapa yang boleh menggunakan akaun anda di sini boleh menjalankan perintah pada komputer-komputer ini. Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa daripadanya.',
+    'Sesiapa yang boleh menggunakan akaun anda boleh menjalankan arahan pada komputer-komputer ini.',
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty': 'Tambah satu: anda jalankan satu perintah padanya, dan ia akan muncul di sini.',
   'service.machineNeeded': 'Tetapan dan jadual ini milik sesebuah mesin. Tambah satu mesin dahulu.',
@@ -1448,13 +1446,25 @@ export default {
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
+  'service.preparing': 'Mendapatkan kod…',
+  'service.codeExpired': 'Kod ini telah tamat tempoh.',
+  'service.newCode': 'Kod baharu',
+  // The new machine has made its connection.
+  'service.added': '{name} telah disambungkan',
+  'service.addNote':
+    'Sesiapa yang boleh menggunakan akaun anda boleh menjalankan arahan padanya, juga dalam terminal.',
+  'service.whatItCan': 'Perkara yang laman web ini boleh lakukan di sana',
+  'service.passesThrough':
+    'Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa pun daripadanya.',
+  'service.manage': 'Urus mesin',
+  'service.options': 'Pilihan untuk {name}',
   'service.readScript': 'Baca skrip dahulu',
   'service.rename': 'Namakan semula {name}',
-  'service.terminalOn': 'Terminal: dihidupkan. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOn': 'Untuk mematikannya, jalankan di sana:',
   'service.terminalOff':
-    'Terminal: dimatikan. Untuk menghidupkannya, semak {place} dalam pi-web pada mesin tersebut, dan jalankan di sana:',
+    'Untuk menghidupkannya, semak {place} dalam pi-web pada mesin itu, dan jalankan di sana:',
   'service.terminalNotice':
-    'Laman web ini kemudian juga boleh membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan arahan di bawah di sana. Jika versi pi-web ini atau yang lebih baharu sudah dipasang, itu juga berfungsi sebelum menyambung. Jika pi-web tiada dalam folder itu, gunakan laluan sendirinya; arahan persediaan akan memaparkannya.',
+    'Membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan di sana:',
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
@@ -1477,10 +1487,10 @@ export default {
   'service.displayOff':
     'Ini dihidupkan untuk setiap komputer. Anda boleh mematikannya untuk setiap satu, juga sebelum anda mengesahkan: {place}.',
   'service.displayAllowed': 'pi pada {name} boleh mengubah rupa laman web ini',
-  'service.displayAllowedHint':
-    'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Komputer yang anda alih keluar dan tambah semula bermula dengan ini dihidupkan.',
+  'service.displayAllowedShort': 'pi boleh mengubah rupa laman web ini',
+  'service.displayAllowedHint': 'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang.',
   'service.displayAdd':
-    'pi di sana juga boleh mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam senarai ini selepas itu.',
+    'Benarkan pi di sana mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam Tetapan selepas itu.',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',
@@ -1519,7 +1529,7 @@ export default {
     'Anda memulakannya di sini, kemudian setiap komputer mendapatkan sendiri keluaran terbaharu dan menyemak bahawa ia dibina oleh proses keluaran pi-web sendiri. Laman web ini tidak boleh memilih versi atau sumber. Kemas kini memulakan semula pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka boleh turut ditamatkan, termasuk yang tidak dibuka di sini. Sesiapa yang boleh menggunakan akaun anda juga boleh memulakan kemas kini.',
   'service.updatesConfirm': 'Saya faham',
   'service.updatesAdding':
-    'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
+    'Memulakan kemas kini pi-web. Mesin itu sendiri mendapatkan keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
   'service.updateByHand':
     'Versi ini tidak boleh dikemas kini dari sini. Kemas kininya dalam terminal mesin itu sendiri atau melalui ssh, bukan dalam terminal pi-web atau laman web ini.',
   'service.updateByHandGuide': 'Cara mengemas kininya di sana',

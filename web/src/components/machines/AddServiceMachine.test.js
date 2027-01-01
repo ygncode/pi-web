@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import { machinesStore } from '../../shared/machines-store.svelte.js';
+import AddServiceMachine from './AddServiceMachine.svelte';
+import { jsonResponse, pirc, resetMachines } from './machines.test-helpers.js';
+
+const q = (selector) => document.querySelector(selector);
+const studio = { ...pirc, id: 'studio', name: 'studio' };
+
+let machines;
+let codes;
+let codeAnswer;
+let requests;
+let onDone;
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  machines = [pirc];
+  codes = 0;
+  codeAnswer = null;
+  requests = [];
+  onDone = vi.fn();
+  vi.stubGlobal('fetch', async (url, init) => {
+    requests.push({ url, body: init?.body && JSON.parse(init.body) });
+    if (url === '/api/machines')
+      return jsonResponse({ self: null, machines, displayNotice: false });
+    if (url !== '/api/machines/code') return jsonResponse({ ok: true });
+    codes++;
+    return (
+      codeAnswer?.() ??
+      jsonResponse({ command: `run code-${codes}`, expiresAt: Date.now() + 600_000 })
+    );
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  resetMachines();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+const open = () => render(AddServiceMachine, { onDone });
+const command = () => q('[data-machine-command]')?.textContent;
+const shows = (text) => waitFor(() => expect(command()).toBe(text));
+const listRequests = () => requests.filter(({ url }) => url === '/api/machines').length;
+
+it('shows the command at once, and copies it', async () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  open();
+  await shows('run code-1');
+  await fireEvent.click(q('[data-machine-copy]'));
+  expect(writeText).toHaveBeenCalledWith('run code-1');
+  await waitFor(() => expect(q('[data-machine-copy]').textContent).toContain('Copied'));
+});
+
+it('says in one line who can run commands there, and the rest on request', async () => {
+  open();
+  await shows('run code-1');
+  expect(q('.add-machine-about > p').textContent).toMatch(/can run commands on it.*terminal/);
+  expect(q('details').open).toBe(false);
+  const terminal = q('[data-machine-terminal-notice]').textContent;
+  expect(terminal).toMatch(/real shell.*No session records it.*limits.*passwords.*this website/);
+  expect(terminal).toContain('~/.pi/agent/bin/pi-web remote terminal off');
+  expect(q('[data-machine-updates-notice]').textContent).toMatch(
+    /updates of pi-web.*running responses and every open terminal/,
+  );
+  expect(q('[data-machine-display-notice]').textContent).toMatch(/one you removed before/);
+});
+
+it('waits until the machine is connected, not only listed, and then names it', async () => {
+  open();
+  await shows('run code-1');
+  machines = [pirc, { ...studio, status: 'offline' }];
+  await vi.advanceTimersByTimeAsync(3100);
+  expect(q('[data-machine-added]')).toBeNull();
+  machines = [pirc, studio];
+  await vi.advanceTimersByTimeAsync(3100);
+  await waitFor(() => expect(q('[data-machine-added]')?.textContent).toContain('studio'));
+  const asked = listRequests();
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(listRequests()).toBe(asked);
+  await fireEvent.input(q('[data-machine-name-input]'), { target: { value: 'Workshop' } });
+  await fireEvent.submit(q('[data-machine-added]'));
+  await waitFor(() => expect(onDone).toHaveBeenCalled());
+  expect(requests.find(({ url }) => url === '/api/machines/rename').body).toEqual({
+    id: 'studio',
+    name: 'Workshop',
+  });
+});
+
+it('keeps the code while it is closed, and takes a new one once it was used', async () => {
+  open();
+  await shows('run code-1');
+  cleanup();
+  const asked = requests.length;
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(requests).toHaveLength(asked);
+  open();
+  await shows('run code-1');
+  expect(codes).toBe(1);
+  cleanup();
+  machines = [pirc, studio];
+  open();
+  await shows('run code-2');
+});
+
+it('asks nothing while the page is hidden', async () => {
+  open();
+  await shows('run code-1');
+  const asked = listRequests();
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(listRequests()).toBe(asked);
+  visibility.mockReturnValue('visible');
+  await vi.advanceTimersByTimeAsync(3100);
+  expect(listRequests()).toBe(asked + 1);
+});
+
+it('offers a new code when the time is over', async () => {
+  open();
+  await shows('run code-1');
+  await vi.advanceTimersByTimeAsync(606_000);
+  await waitFor(() => expect(q('[data-machine-code-expired]')).not.toBeNull());
+  const asked = listRequests();
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(listRequests()).toBe(asked);
+  await fireEvent.click(q('[data-machine-new-code]'));
+  await shows('run code-2');
+});
+
+it('says why there is no code, and tries again', async () => {
+  codeAnswer = () => jsonResponse({ error: 'This account can have 5 machines.' }, 409);
+  open();
+  await waitFor(() => expect(q('[data-machine-error]')?.textContent).toContain('5 machines'));
+  expect(command()).toBeUndefined();
+  codeAnswer = null;
+  await fireEvent.click(q('[data-machine-new-code]'));
+  await shows('run code-2');
+});
+
+it('takes no machine for new that was there, when the list could not be loaded', async () => {
+  const answer = fetch;
+  let fails = true;
+  vi.stubGlobal('fetch', async (url, init) => {
+    if (url === '/api/machines' && fails) throw new Error('network');
+    return answer(url, init);
+  });
+  open();
+  await waitFor(() => expect(q('[data-machine-error]')).not.toBeNull());
+  expect(codes).toBe(0);
+  expect(machinesStore.machines).toEqual([]);
+  fails = false;
+  await fireEvent.click(q('[data-machine-new-code]'));
+  await shows('run code-1');
+});

@@ -1451,10 +1451,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mga Machine',
-  'service.intro':
-    'Ang sarili mong mga computer, nakakonekta sa website na ito. Bawat isa ay nagpapatakbo ng pi at pi-web, at ito mismo ang nagbubukas ng koneksyon: walang bukas na port, walang Tailscale.',
   'service.securityNote':
-    'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+    'Sinumang makakagamit ng account mo ay maaaring magpatakbo ng mga command sa mga computer na ito.',
   'service.emptyTitle': 'Wala pang machine',
   'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
   'service.machineNeeded':
@@ -1466,13 +1464,25 @@ export default {
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
+  'service.preparing': 'Kumukuha ng code…',
+  'service.codeExpired': 'Nag-expire na ang code na ito.',
+  'service.newCode': 'Bagong code',
+  // The new machine has made its connection.
+  'service.added': 'Nakakonekta na ang {name}',
+  'service.addNote':
+    'Sinumang makakagamit ng account mo ay maaaring magpatakbo ng mga command dito, pati sa terminal.',
+  'service.whatItCan': 'Ano ang magagawa roon ng website na ito',
+  'service.passesThrough':
+    'Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+  'service.manage': 'Pamahalaan ang mga machine',
+  'service.options': 'Mga opsyon para sa {name}',
   'service.readScript': 'Basahin muna ang script',
   'service.rename': 'Palitan ang pangalan ng {name}',
-  'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
+  'service.terminalOn': 'Para i-off ito, patakbuhin doon:',
   'service.terminalOff':
-    'Terminal: naka-off. Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
+    'Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
   'service.terminalNotice':
-    'Maaari ring magbukas dito ang website na ito ng terminal: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin ang command sa ibaba doon. Kung naka-install na ang bersyong ito ng pi-web o mas bago, gumagana rin iyon bago kumonekta. Kung wala ang pi-web sa folder na iyon, gamitin ang sarili nitong path; ipinapakita ito ng setup command.',
+    'Magbukas ng terminal doon: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi ito saklaw ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin doon:',
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
@@ -1494,10 +1504,10 @@ export default {
   'service.displayOff':
     'Naka-on ito para sa bawat computer. Maaari mo itong i-off para sa bawat isa, kahit bago ka magkumpirma: {place}.',
   'service.displayAllowed': 'Maaaring baguhin ng pi sa {name} ang hitsura ng website na ito',
-  'service.displayAllowedHint':
-    'Theme, wika, mga font at kung ano ang ipinapakita ng chat. Kapag inalis mo ang isang computer at idinagdag ulit, naka-on ito sa simula.',
+  'service.displayAllowedShort': 'Maaaring baguhin ng pi ang hitsura ng website na ito',
+  'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
-    'Maaari ring baguhin ng pi roon ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idinaragdag mo, pati sa inalis mo na dati. Maaari mo itong i-off sa listahang ito pagkatapos.',
+    'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
@@ -1537,7 +1547,7 @@ export default {
     'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
   'service.updatesConfirm': 'Nauunawaan ko',
   'service.updatesAdding':
-    'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
+    'Magsimula ng mga update ng pi-web. Ang machine mismo ang kumukuha ng pinakabagong release at tinitingnan nito kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong tugon at sa bawat nakabukas na terminal.',
   'service.updateByHand':
     'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
   'service.updateByHandGuide': 'Paano ito i-update doon',

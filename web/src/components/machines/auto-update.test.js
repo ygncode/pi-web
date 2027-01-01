@@ -4,7 +4,7 @@ import AutoUpdateNotice from './AutoUpdateNotice.svelte';
 import AutoUpdateSetting from './AutoUpdateSetting.svelte';
 import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
 import ServiceMachines from './ServiceMachines.svelte';
-import { jsonResponse, resetMachines, setMachines } from './machines.test-helpers.js';
+import { jsonResponse, resetMachines, setMachines, openOptions } from './machines.test-helpers.js';
 import { setPageMachine } from '../../shared/view-machine.svelte.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -209,12 +209,15 @@ describe('on the website', () => {
       url === '/api/machines' ? jsonResponse({ self: null, machines }) : reply(url, init),
     );
     render(ServiceMachines, {});
+    await openOptions('mini');
     await waitFor(() => expect(q('[data-auto-update="mini"]')).not.toBeNull());
     await fireEvent.click(q('[data-auto-update="mini"] [data-auto-update-switch]'));
     await waitFor(() =>
       expect(q('[data-auto-update="mini"] [data-auto-update-switch]').checked).toBe(true),
     );
     expect(requests).toEqual([{ url: '/m/mini/api/auto-update', body: { on: true } }]);
+    await openOptions('studio');
+    await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
     expect(q('[data-auto-update="studio"] [data-auto-update-switch]').checked).toBe(false);
   });
 
@@ -258,15 +261,17 @@ describe('on the website', () => {
         );
       });
       render(ServiceMachines, {});
-      await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
-      await waitFor(() => expect(asked()).toHaveLength(2));
+      await openOptions('bad');
+      await waitFor(() => expect(asked()).toHaveLength(1));
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(q('[data-auto-update="studio"] [data-auto-update-switch]').disabled).toBe(false);
       const text = q('[data-machine-row="bad"]').parentElement.textContent;
       expect(text.length).toBeLessThan(5000);
       expect(text).not.toMatch(/native code|evil|wwww/);
       // Its switch is there too, except when it says nothing of use.
       expect(!!q('[data-auto-update="bad"]')).toBe(given !== null);
+      await openOptions('studio');
+      await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
+      expect(q('[data-auto-update="studio"] [data-auto-update-switch]').disabled).toBe(false);
     },
   );
 
