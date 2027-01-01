@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -76,6 +79,58 @@ func HasPiPackage(settings []byte, name string) bool {
 		source := strings.TrimSpace(piPackageSource(entry))
 		return source == "npm:"+name || strings.HasPrefix(source, "npm:"+name+"@")
 	})
+}
+
+var (
+	sourceOfPiWeb = regexp.MustCompile(`[/:]pi-(web|remote)(\.git)?([@#][^/]*)?$`)
+	gitSource     = regexp.MustCompile(`^(?:git:)?(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)(?::\d+/|[:/])(.+?)(?:\.git)?(?:[@#][^/]*)?$`)
+	piWebName     = regexp.MustCompile(`^@ygncode/pi-(web|remote)$`)
+)
+
+// OtherPiWeb is the entry of pi's settings that is a pi-web from a folder or from git,
+// also of a fork, or "". pi does not start with two packages that have the same tools.
+func OtherPiWeb(settings []byte, agentDir string) string {
+	var root struct {
+		Packages []json.RawMessage `json:"packages"`
+	}
+	_ = json.Unmarshal(bytes.TrimPrefix(settings, []byte("\xef\xbb\xbf")), &root)
+	home, _ := os.UserHomeDir()
+	for _, entry := range root.Packages {
+		source := strings.TrimSpace(piPackageSource(entry))
+		if source == "" || strings.HasPrefix(source, "npm:@ygncode/") {
+			continue
+		}
+		folder := source
+		if rest, ok := strings.CutPrefix(source, "~/"); ok {
+			folder = filepath.Join(home, rest)
+		} else if !filepath.IsAbs(source) {
+			folder = filepath.Join(agentDir, source)
+		}
+		folders := []string{folder}
+		if parts := gitSource.FindStringSubmatch(source); parts != nil {
+			folders = append(folders, filepath.Join(agentDir, "git", parts[1], parts[2]))
+		}
+		if sourceOfPiWeb.MatchString(source) || slices.ContainsFunc(folders, isInPiWeb) {
+			return source
+		}
+	}
+	return ""
+}
+
+// isInPiWeb also finds the package of an entry for one file in it.
+func isInPiWeb(path string) bool {
+	for ; ; path = filepath.Dir(path) {
+		var manifest struct {
+			Name string `json:"name"`
+		}
+		content, err := os.ReadFile(filepath.Join(path, "package.json"))
+		if err == nil && json.Unmarshal(content, &manifest) == nil && piWebName.MatchString(manifest.Name) {
+			return true
+		}
+		if path == filepath.Dir(path) {
+			return false
+		}
+	}
 }
 
 // withPackageSource keeps what else the user set for the entry.

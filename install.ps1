@@ -120,17 +120,62 @@ function Install-Bash {
   Warn "Git for Windows was not installed. $byHand"
 }
 
+# What pi's settings have of pi-web: the sources, also of a folder, of git and of a fork.
+function Get-PiWebSources($pi) {
+  $ErrorActionPreference = 'Continue'
+  $encoding = [Console]::OutputEncoding
+  # In a folder that is no project, whose packages pi would list too.
+  Push-Location -LiteralPath $InstallDir
+  try {
+    # pi writes UTF-8, which matters for folders with letters beyond ASCII.
+    [Console]::OutputEncoding = $Utf8
+    $listed = @(& $pi list 2>$null)
+    if ($LASTEXITCODE -ne 0) { throw 'pi list failed' }
+  } finally {
+    [Console]::OutputEncoding = $encoding
+    Pop-Location
+  }
+  $source = ''
+  $found = foreach ($line in $listed) {
+    if ($line -match '^    (\S.*)$') {
+      for ($folder = $Matches[1]; $folder; $folder = Split-Path $folder) {
+        $manifest = Join-Path $folder 'package.json'
+        if ((Test-Path -LiteralPath $manifest -PathType Leaf) -and
+          [IO.File]::ReadAllText($manifest) -match '(?m)^\s*"name": *"@ygncode/pi-(web|remote)"') { $source; break }
+      }
+    } elseif ($line -match '^  (\S.*)$') {
+      $source = $Matches[1]
+      # Not downloaded yet: then it has no folder.
+      if (($source -replace ' \(filtered\)$', '') -match '[/:\\]pi-(web|remote)(\.git)?([@#][^/\\]*)?$') { $source }
+    }
+  }
+  $found | Select-Object -Unique
+}
+
 # pi-web's commands and skill in pi, and its updates. Its installer finds this version in
 # place. Nothing is lost when it fails.
 function Add-PiPackage {
   $pi = Find-Pi
   if (-not $pi -or $InstallDir -ne (Join-Path $HOME '.pi\agent\bin')) { return }
+  $package = 'npm:@ygncode/pi-web@beta'
+  try { $sources = @(Get-PiWebSources $pi) } catch {
+    Warn "pi did not say which packages it has, so pi-web's package was not added. To add it: pi install $package"
+    return
+  }
+  # pi does not start with two packages that have the same tools. And an entry with a
+  # version, for pi-remote or with a filter is the user's choice.
+  $other = @($sources | Where-Object { $_ -notin 'npm:@ygncode/pi-web', $package })
+  if ($other) {
+    Info "pi has pi-web from $($other[0]), which stays as it is. The package $package is not added."
+    return
+  }
+  if ($sources) { $package = $sources[0] }
   Info "Adding pi-web's package to pi. This can take some minutes."
   $ErrorActionPreference = 'Continue'
   # In a folder that is no project: in one, pi asks first whether to trust it.
   Push-Location -LiteralPath $InstallDir
-  try { & $pi install npm:@ygncode/pi-web@beta } finally { Pop-Location }
-  if ($LASTEXITCODE -ne 0) { Warn 'pi-web works without it. To try again: pi install npm:@ygncode/pi-web@beta' }
+  try { & $pi install $package } finally { Pop-Location }
+  if ($LASTEXITCODE -ne 0) { Warn "pi-web works without it. To try again: pi install $package" }
 }
 
 function Get-Arch {
@@ -437,6 +482,7 @@ function Test-PiWebAnswers($tag) {
   } catch { return $false }
   # Versions before beta.57 do not write theirs.
   if (-not $state.port -or ($state.version -and $state.version -ne $tag)) { return $false }
+  $script:Port = $state.port
   $address = if ($state.host -and $state.host -notin '0.0.0.0', '::') { $state.host } else { '127.0.0.1' }
   if ($address -like '*:*') { $address = "[$address]" }
   try {
@@ -462,7 +508,7 @@ function Write-Result($tag, $seconds = 30) {
     }
     Start-Sleep -Seconds 1
   }
-  Info "Done! pi-web $tag is ready: http://127.0.0.1:31415"
+  Info "Done! pi-web $tag is ready: http://127.0.0.1:$script:Port"
   if ($script:NewPi) { Info 'pi needs a model once: open a new PowerShell, run pi, type /login and choose a provider.' }
 }
 

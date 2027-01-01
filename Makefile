@@ -67,6 +67,7 @@ install-test:
 	bash tests/install/checksum_test.sh
 	bash tests/install/path_test.sh
 	bash tests/install/npm_fallback_test.sh
+	bash tests/install/other_pi_web_test.sh
 	bash tests/install/write_checksums_test.sh
 	bash tests/install/dev_install_test.sh
 	bash tests/install/uninstall_test.sh

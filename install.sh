@@ -329,16 +329,57 @@ ensure_pi() {
   new_pi=1
 }
 
+# The entry of pi's settings that is a pi-web from a folder or from git, also of a fork. pi
+# does not start with two packages that have the same tools. Fails when pi does not tell.
+other_pi_web() {
+  local listed line source="" folder
+  # In a folder that is no project, whose packages pi would list too.
+  listed="$(cd "$INSTALL_DIR" && pi list 2>/dev/null </dev/null)" || return 1
+  while IFS= read -r line; do
+    case "$line" in
+      "    "*)
+        folder="${line#    }"
+        while [[ "$source" != npm:@ygncode/* && "$folder" == /?* ]]; do
+          if grep -qsE '^[[:space:]]*"name": *"@ygncode/pi-(web|remote)"' "$folder/package.json"; then
+            echo "$source"
+            return 0
+          fi
+          folder="${folder%/*}"
+        done
+        ;;
+      "  "*)
+        source="${line#  }"
+        # Not downloaded yet: then it has no folder.
+        if [[ "$source" != npm:@ygncode/* && "${source% (filtered)}" =~ [/:]pi-(web|remote)(\.git)?([@#][^/]*)?$ ]]; then
+          echo "$source"
+          return 0
+        fi
+        ;;
+    esac
+  done <<< "$listed"
+}
+
 # The pi package of the same version: pi-web's commands and skill in pi, and its updates.
 # pi-web checks where it was built. Nothing is lost when it fails.
 add_package() {
   if [[ -n "$(package_tag)" || "$BINARY" != "${HOME}/.pi/agent/bin/pi-web" ]] || ! command -v pi &>/dev/null; then return 0; fi
   # Asked first: a pi-web without this command would start a server.
   if [[ "$("$BINARY" -package-protocol 2>/dev/null </dev/null)" != 1 ]]; then return 0; fi
-  info "Adding pi-web's package to pi. This can take some minutes."
-  if ! "$BINARY" package add </dev/null >&2; then
-    warn "pi-web works without it. To try again: ${BINARY} package add"
+  local other status=0
+  if ! other="$(other_pi_web)"; then
+    warn "pi did not say which packages it has, so pi-web's package was not added. To add it: pi install npm:@ygncode/pi-web@beta"
+    return 0
   fi
+  if [[ -n "$other" ]]; then
+    info "pi has pi-web from ${other}, so its package from npm is not added: pi does not start with both."
+    return 0
+  fi
+  info "Adding pi-web's package to pi. This can take some minutes."
+  "$BINARY" package add </dev/null >&2 || status=$?
+  case "$status" in
+    0 | 3) ;; # 3: it said why, and trying again changes nothing
+    *) warn "pi-web works without it. To try again: ${BINARY} package add" ;;
+  esac
 }
 
 # ── Install binary ──────────────────────────────────────────────────
