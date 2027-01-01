@@ -1,5 +1,6 @@
 import { pressStop } from "../lib/chat";
-import type { Page, TestInfo } from "@playwright/test";
+import { hold } from "../lib/hold";
+import type { Page, Request, TestInfo } from "@playwright/test";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { buildSession, realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
@@ -84,6 +85,7 @@ async function loseDeletes(page: Page, what: "request" | "answer") {
   return () => isLost;
 }
 
+const pathOf = (request: Request) => new URL(request.url()).pathname;
 const timesIn = (text: string) => text.split(TEXT).length - 1;
 
 async function expectOnce(page: Page, where: Where) {
@@ -170,6 +172,28 @@ test("btw: with two tabs one of them gets the text", async ({ page, context, ses
   await page.waitForTimeout(3000);
   expect(timesIn((await values()).join())).toBe(1);
   await expect.poll(copies).toBe(0);
+});
+
+test("btw: the tab that stopped gets its answer after another tab took the text", async ({ page, context, sessionsDir, baseURL }, testInfo) => {
+  await context.route(
+    (url) => url.pathname === "/events" && url.searchParams.get("id") === "__all__",
+    () => {},
+  );
+  const { path, copies } = await start(page, sessionsDir, baseURL!, testInfo, "btw");
+  const other = await context.newPage();
+  await open(other, path, "btw");
+  const answer = await hold(page, (request) => pathOf(request) === "/api/chat/cancel", "reply");
+  // This tab hears of it from the answer only.
+  await hold(page, (request) => pathOf(request) === "/api/chat/queue", "request");
+  await stop(page, "btw");
+  await expect(box(other, "btw")).toHaveValue(new RegExp(TEXT));
+  await expect.poll(copies).toBe(0);
+  // The other tab has heard that the copy is gone.
+  await page.waitForTimeout(1000);
+  await answer.release();
+  await page.waitForTimeout(2000);
+  expect(timesIn(await box(page, "btw").inputValue())).toBe(0);
+  expect(timesIn(await box(other, "btw").inputValue())).toBe(1);
 });
 
 test("main: an image that does not fit on the device stays on the server", async ({

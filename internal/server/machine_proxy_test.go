@@ -74,10 +74,10 @@ func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func
 }
 
 // startHub runs a hub with one machine, "pirc", at remoteURL.
-func startHub(t *testing.T, remoteURL string) (*Server, *httptest.Server) {
+func startHub(t *testing.T, remoteURL string, configure ...func(*Deps)) (*Server, *httptest.Server) {
 	t.Helper()
 	t.Setenv(machines.AllowLoopbackEnv, "1")
-	hub, srv := startPiWeb(t, hubToken, nil)
+	hub, srv := startPiWeb(t, hubToken, nil, configure...)
 	list, err := json.Marshal([]machines.Machine{{ID: "pirc", Name: "pirc", URL: remoteURL, Token: remoteToken}})
 	if err != nil {
 		t.Fatal(err)

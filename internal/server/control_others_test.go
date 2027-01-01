@@ -340,7 +340,7 @@ func TestASessionOfAnotherComputerIsNoStepToAThird(t *testing.T) {
 	if err := s.control.Began(job, "lead.jsonl", false); err != nil {
 		t.Fatal(err)
 	}
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err != nil {
 		t.Fatal(err)
 	}

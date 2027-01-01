@@ -49,6 +49,7 @@ function setup({
   onCreate = null,
   onSend = null,
   onAddToChat = null,
+  onShow = null,
   init = true,
 } = {}) {
   const messages = document.createElement('div');
@@ -73,6 +74,7 @@ function setup({
         onCreate,
         onSend,
         onAddToChat,
+        onShow,
         selectionDelayMs,
       }
     : {};
@@ -119,6 +121,20 @@ describe('AnnotationLayer', () => {
     expect(messages.querySelector('mark.pi-annotation[data-annotation-id="a1"]').textContent).toBe(
       'hello',
     );
+  });
+
+  it('says so before it shows the text of a note', async () => {
+    const onShow = vi.fn();
+    const { layer } = setup({ onShow });
+    const scroll = vi.fn(() => expect(onShow).toHaveBeenCalledOnce());
+    document.getElementById('entry-e1').scrollIntoView = scroll;
+    layer.setAnnotations([
+      { id: 'n1', anchorId: 'entry-e1', original: 'world', note: 'x', start: 6, end: 11 },
+    ]);
+    await tick();
+    document.querySelector('[data-annotation-id="n1"]:not(mark)').click();
+    await tick();
+    expect(scroll).toHaveBeenCalledOnce();
   });
 
   it('creates a comment from a selection through the popover', async () => {

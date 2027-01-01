@@ -12,7 +12,7 @@
 
 </div>
 
-pi-web là giao diện web dành cho [pi](https://pi.dev), tác nhân lập trình mã nguồn mở. Nó chạy trên máy tính của bạn, ngay bên cạnh pi. Đọc, tiếp tục và bắt đầu các phiên pi của bạn trên trình duyệt, trên điện thoại hoặc trên một máy tính khác.
+pi-web là giao diện web cho [pi](https://pi.dev), trợ lý lập trình mã nguồn mở. Nó chạy trên máy tính của bạn, ngay cạnh pi. Bạn có thể đọc, tiếp tục và bắt đầu các phiên pi trên trình duyệt, trên điện thoại hoặc trên một máy tính khác.
 
 <a href="https://ygncode.github.io/pi-web/">
   <picture>
@@ -24,45 +24,57 @@ pi-web là giao diện web dành cho [pi](https://pi.dev), tác nhân lập trì
 **[Trang web](https://ygncode.github.io/pi-web/)** · **[Tài liệu](https://ygncode.github.io/pi-web/guide)** · **[Nhóm Telegram](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> pi-web đang ở giai đoạn **beta**. Mọi thứ có thể thay đổi và đôi khi bị lỗi.
+> pi-web đang ở giai đoạn **beta**. Mọi thứ còn thay đổi, và đôi khi bị lỗi.
 
 ## Cài đặt
 
-Bạn cần có [pi](https://pi.dev). Sau đó chạy:
+Trên macOS và Linux, trong terminal:
 
 ```bash
-pi install npm:@ygncode/pi-web@beta
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-pi-web sẽ tự khởi động và khởi động lại mỗi khi đăng nhập. **Với npm 12,** hãy khởi động pi và gõ `/pi-web install` một lần. Kiểm tra bằng `npm -v`. [Tại sao](../en/install.md#with-npm-12)
+Trên Windows, trong PowerShell:
 
-Mở `http://127.0.0.1:31415`, hoặc gõ `/web` trong pi. Hoạt động trên macOS, Linux và Windows. [Các cách cài đặt khác](../en/install.md)
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
 
-**Trên điện thoại của bạn:** kết nối cả hai thiết bị với [Tailscale](https://tailscale.com), gõ `/remote` trong pi và quét mã. [Hướng dẫn từng bước](../en/phone.md)
+Trình cài đặt sẽ hỏi để cài [pi](https://pi.dev) nếu máy chưa có. pi-web khởi động ngay, và tự khởi động lại mỗi lần bạn đăng nhập.
+
+Nếu bạn đã có pi, lệnh `pi install npm:@ygncode/pi-web@beta` cũng làm được việc tương tự. **Với npm 12,** sau đó hãy khởi động pi và gõ `/pi-web install` một lần. Kiểm tra bằng `npm -v`. [Vì sao](../en/install.md#with-npm-12)
+
+Mở `http://127.0.0.1:31415`, hoặc gõ `/web` trong pi. pi-web chạy trên macOS, Linux và Windows. [Các cách cài đặt khác](../en/install.md)
+
+**Trên điện thoại:** kết nối cả hai thiết bị vào [Tailscale](https://tailscale.com), gõ `/remote` trong pi và quét mã. [Hướng dẫn từng bước](../en/phone.md)
 
 > [!CAUTION]
-> Bất kỳ ai có thể mở pi-web của bạn đều có thể chạy lệnh trên máy tính của bạn. Theo mặc định, chỉ chính máy tính đó mới truy cập được. [Đọc về bảo mật](../en/security.md) trước khi bạn thay đổi điều này.
+> Bất kỳ ai mở được pi-web của bạn đều có thể chạy lệnh trên máy tính của bạn. Theo mặc định, chỉ chính máy tính đó mới mở được. [Đọc về bảo mật](../en/security.md) trước khi thay đổi thiết lập này.
 
 ## Tính năng
 
-- **[Hiển thị câu trả lời trước.](../en/follow-work.md)** Mỗi lượt làm việc của tác nhân là một dòng. Mở ra để xem mọi lệnh, chỉnh sửa và suy nghĩ.
-- **[Hoạt động trên điện thoại.](../en/phone.md)** Thêm vào màn hình chính và nhận thông báo khi pi hoàn thành.
-- **[Cho phép bạn đổi hướng.](../en/chat.md)** Xếp hàng tin nhắn tiếp theo hoặc điều hướng trong khi pi đang làm việc. Thêm hình ảnh, tệp và lệnh.
-- **[Đánh giá mã nguồn.](../en/review-changes.md)** Bình luận trên các dòng của diff, gửi đánh giá cho pi, sau đó commit và mở pull request.
-- **[Kết nối các máy tính của bạn.](../en/machines.md)** Các phiên của tất cả máy tính trong cùng một thanh bên.
-- **[Cho phép một phiên quản lý các phiên khác.](../en/manage-sessions.md)** Giao cho nó nhiều công việc. Nó sẽ mở một phiên cho từng việc, kiểm tra kết quả và báo cáo lại cho bạn.
-- **[Chạy theo lịch trình.](../en/schedules.md)** Gửi prompt vào mỗi buổi sáng hoặc theo biểu thức cron.
-- **[Chia sẻ phiên với terminal.](../en/terminal.md)** Bắt đầu ở một nơi, tiếp tục ở nơi còn lại.
-- **[Nhận lệnh từ pi.](../en/pi-web-ctl.md)** "Bắt đầu một phiên trong ~/blog", "chuyển sang chế độ tối": chỉ cần yêu cầu.
-- **[Giao diện theo ý bạn.](../en/customize.md)** Chủ đề của riêng bạn, phông chữ và 14 ngôn ngữ.
+- **[Hiển thị câu trả lời trước tiên.](../en/follow-work.md)** Mỗi lượt làm việc của agent gói gọn trong một dòng. Mở ra để xem mọi lệnh, chỉnh sửa và suy nghĩ.
+- **[Dùng được trên điện thoại.](../en/phone.md)** Thêm vào màn hình chính và nhận thông báo khi pi làm xong, trên bất kỳ máy nào của bạn.
+- **[Cho phép bạn đổi hướng.](../en/chat.md)** Xếp sẵn tin nhắn tiếp theo vào hàng đợi hoặc điều hướng trong lúc pi đang làm việc. Thêm ảnh và tệp, hoặc chạy lệnh bằng `!`.
+- **[Review code.](../en/review-changes.md)** Đọc diff theo từng tệp và nhờ mô hình giải thích. Bình luận trên từng dòng, gửi bản review cho pi, rồi commit và mở pull request. Đọc các tệp khác của dự án [ngay bên cạnh cuộc trò chuyện](../en/follow-work.md#look-through-the-files-of-a-project).
+- **[Có sẵn terminal.](../en/browser-terminal.md)** Mở shell trong thư mục của một phiên, cả trên điện thoại.
+- **[Hiển thị ứng dụng của bạn.](../en/preview.md)** Mở dev server đang chạy trên máy tính từ bất kỳ thiết bị nào của bạn.
+- **[Kết nối các máy tính của bạn.](../en/machines.md)** Phiên trên mọi máy đều nằm trong cùng một thanh bên.
+- **[Cho một phiên quản lý các phiên khác.](../en/manage-sessions.md)** Giao cho nó nhiều công việc. Nó mở một phiên cho mỗi việc, kiểm tra kết quả và báo cáo lại cho bạn.
+- **[Chạy theo lịch.](../en/schedules.md)** Gửi prompt mỗi sáng, hoặc theo biểu thức cron.
+- **[Dùng chung phiên với terminal.](../en/terminal.md)** Bắt đầu ở bên này, tiếp tục ở bên kia.
+- **[Nhận lệnh từ pi.](../en/pi-web-ctl.md)** "Mở một phiên trong ~/blog", "chuyển sang chế độ tối": chỉ cần nói.
+- **[Giao diện theo ý bạn.](../en/customize.md)** Theme của riêng bạn, phông chữ và 14 ngôn ngữ.
 
 ## Ảnh chụp màn hình
 
-| Xem lại các thay đổi | Tất cả máy tính trong một thanh bên |
+Một số hình được chụp từ phiên bản cũ và vẫn còn mục **Schedules** ở đầu trang. Hiện mục này nằm trong menu của phiên (**⋯**).
+
+| Mọi máy trong một thanh bên | Tệp do pi tạo ra |
 |---|---|
-| ![Hai tệp đã thay đổi đặt cạnh nhau, với một bình luận trên một dòng](../assets/media/diff-dark.webp) | ![Các dự án của hai máy tính trong một thanh bên](../assets/media/machines-dark.webp) |
-| **Lịch trình** | **Các tệp do pi tạo** |
-| ![Ba lịch trình cùng thời điểm chạy tiếp theo](../assets/media/schedules-light.webp) | ![Bản xem trước của một trang HTML do pi tạo](../assets/media/artifacts-light.webp) |
+| ![Dự án của hai máy trong cùng một thanh bên](../assets/media/machines-dark.webp) | ![Bản xem trước của một trang HTML do pi tạo](../assets/media/artifacts-light.webp) |
+
+![Ba lịch chạy kèm lần chạy tiếp theo](../assets/media/schedules-light.webp)
 
 ![pi-web trên điện thoại: một cuộc trò chuyện, các bước của một lượt chạy và danh sách dự án](../assets/pi-web-mobile-screenshot.png)
 
@@ -70,10 +82,10 @@ Mở `http://127.0.0.1:31415`, hoặc gõ `/web` trong pi. Hoạt động trên 
 
 | Lệnh | Chức năng |
 |---|---|
-| `/web` | Mở phiên hiện tại trong trình duyệt |
-| `/remote` | Hiển thị mã để mở trên điện thoại của bạn |
-| `/pi-web` | Hiển thị trạng thái. `/pi-web help` liệt kê các lệnh con: start, stop, restart, install, update, uninstall, token và nhiều hơn nữa |
-| `/refresh` | Tải các tin nhắn từ trình duyệt vào phiên terminal |
+| `/web` | Mở phiên hiện tại trên trình duyệt |
+| `/remote` | Hiển thị mã để mở phiên trên điện thoại |
+| `/pi-web` | Hiển thị trạng thái. `/pi-web help` liệt kê các lệnh con: start, stop, restart, install, update, uninstall, token và nhiều lệnh khác |
+| `/refresh` | Nạp các tin nhắn từ trình duyệt vào phiên trên terminal |
 
 ## Cách hoạt động
 
@@ -91,21 +103,21 @@ Mở `http://127.0.0.1:31415`, hoặc gõ `/web` trong pi. Hoạt động trên 
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** ghi mỗi phiên vào một tệp trong `~/.pi/agent/sessions/`. pi-web đọc cùng các tệp đó, vì vậy terminal và trình duyệt hiển thị cùng các phiên.
-- Với mỗi phiên bạn trò chuyện trên trình duyệt, pi-web khởi chạy một tiến trình **`pi --mode rpc`**. Tiến trình nhàn rỗi sẽ kết thúc sau 10 phút.
-- **Tailscale Serve** cung cấp cho pi-web một địa chỉ HTTPS mà chỉ các thiết bị của riêng bạn mới có thể mở.
+- **pi** ghi mỗi phiên vào một tệp trong `~/.pi/agent/sessions/`. pi-web đọc chính những tệp đó, nên terminal và trình duyệt hiển thị cùng các phiên.
+- Với mỗi phiên bạn trò chuyện trên trình duyệt, pi-web khởi động một tiến trình **`pi --mode rpc`**. Tiến trình không hoạt động sẽ tự kết thúc sau 10 phút.
+- **Tailscale Serve** cấp cho pi-web một địa chỉ HTTPS mà chỉ các thiết bị của bạn mới mở được.
 
 [Kiến trúc](../../docs/architecture/README.md) · [Cấu hình](../en/configuration.md)
 
 ## Trợ giúp
 
-Bắt đầu với [Khắc phục sự cố](../en/troubleshooting.md). Đặt câu hỏi trong [nhóm Telegram](https://t.me/+NJvFOTTa0wNjNTc9), hoặc [mở một issue](https://github.com/ygncode/pi-web/issues).
+Hãy bắt đầu với [Khắc phục sự cố](../en/troubleshooting.md). Đặt câu hỏi trong [nhóm Telegram](https://t.me/+NJvFOTTa0wNjNTc9), hoặc [tạo issue](https://github.com/ygncode/pi-web/issues).
 
-Nếu pi-web hữu ích với bạn, một ngôi sao sẽ giúp người khác tìm thấy nó, và việc [tài trợ](https://github.com/sponsors/setkyar) hoặc mời một [ly cà phê](https://buymeacoffee.com/setkyar) sẽ giúp duy trì dự án.
+Nếu pi-web hữu ích với bạn, một ngôi sao sẽ giúp người khác tìm thấy dự án, còn một khoản [tài trợ](https://github.com/sponsors/setkyar) hoặc một [ly cà phê](https://buymeacoffee.com/setkyar) sẽ giúp dự án tiếp tục phát triển.
 
 ## Phát triển
 
-pi-web đang ở giai đoạn đầu. Vui lòng [mở một issue](../../CONTRIBUTING.md) trước khi bạn viết mã.
+pi-web đang ở giai đoạn đầu. Vui lòng [tạo issue](../../CONTRIBUTING.md) trước khi viết code.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -113,9 +125,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### Chạy bản dựng của riêng bạn
+### Chạy bản build của riêng bạn
 
-Để sử dụng mã mới nhất trước khi được phát hành, hãy chạy bản dựng từ bản checkout này làm pi-web chính của bạn:
+Để dùng mã mới nhất trước khi được phát hành, hãy chạy bản build từ checkout này làm pi-web chính của bạn:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -123,8 +135,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Nó sử dụng cùng dịch vụ, cổng, token và dữ liệu như bản cài đặt thông thường, vì vậy URL Tailscale của bạn vẫn tiếp tục hoạt động. Phiên bản sẽ hiển thị là bản dựng dev (ví dụ `v0.0.1-beta.40-3-gabc1234`), và trình cập nhật trong ứng dụng sẽ không đụng đến các bản dựng dev. Lần chạy `make dev-install` đầu tiên sẽ giữ lại tệp nhị phân phát hành tại `~/.pi/agent/bin/pi-web.release`. Sau đó, chạy `pi install npm:@ygncode/pi-web@beta` (hoặc `/pi-web update`) sẽ khôi phục tệp nhị phân phát hành; chạy lại `make dev-install` để chuyển về bản dựng của bạn.
+Bản này dùng cùng service, cổng, token và dữ liệu với bản cài đặt thông thường, nên URL Tailscale của bạn vẫn hoạt động. Phiên bản được hiển thị dưới dạng bản dev build (ví dụ `v0.0.1-beta.40-3-gabc1234`), và trình cập nhật trong ứng dụng không động đến các bản dev build. Lần chạy `make dev-install` đầu tiên sẽ giữ lại binary phát hành dưới tên `~/.pi/agent/bin/pi-web.release`. Nếu sau đó bạn chạy `pi install npm:@ygncode/pi-web@beta` (hoặc `/pi-web update`), binary phát hành sẽ được đặt trở lại; hãy chạy lại `make dev-install` để chuyển về bản build của bạn.
 
 ## Giấy phép
 
-[MIT](../../LICENSE). pi-web là một dự án cộng đồng và không liên kết với pi.
+[MIT](../../LICENSE). pi-web là dự án cộng đồng và không liên kết với pi.

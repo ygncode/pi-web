@@ -88,7 +88,13 @@ pi install -l npm:@ygncode/pi-web@beta
 
 Until the beginning of January 2027, the line for a new computer installed only the program: into `/usr/local/bin`, or `~/.pi/agent/bin` on Windows. The commands in pi were not included. Now it puts the program into `~/.pi/agent/bin` and adds the pi package. Only if pi is missing and you do not let it install pi, you get the program alone.
 
-If you have pi-web in `/usr/local/bin`, [the same line](#install-pi-web) updates it there. To get the commands too, run [`pi install`](#with-pi).
+If you have pi-web in `/usr/local/bin`, [the same line](#install-pi-web) updates it there, without the commands in pi. To get them, wait until nothing is running, remove the program and then run [the line](#install-pi-web) again:
+
+```bash
+sudo rm -f /usr/local/bin/pi-web /usr/local/bin/pi-web-ctl ~/.pi/agent/bin/pi-web
+```
+
+pi-web then starts from `~/.pi/agent/bin`. Your sessions, settings and token stay. Do the same if you have run `pi install` beside the old program: otherwise there are two, and the line updates only the old one.
 
 ## Download the program yourself
 

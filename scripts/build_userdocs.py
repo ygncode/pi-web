@@ -174,6 +174,11 @@ def app_names(doc: str, body: str, code: str) -> str:
     for key, text in english.items():
         name, word = text.removesuffix(" (cron)"), translated.get(key, "")
         name, word = name.replace("“{name}”", "{name}"), re.sub(r"\W?\s?\{name\}\s?[”“»」’]", "{name}", word)
+        if "{count}" in name:  # "3 idle" is "{count} idle"
+            example = re.compile(re.escape(name).replace(re.escape("{count}"), r"(\d+)"))
+            found = next(filter(None, map(example.fullmatch, sorted(in_bold))), None)
+            if found:
+                name, word = found[0], word.replace("{count}", found[1])
         if name.endswith(" {name}"):
             name = name.removesuffix(" {name}")
             word = word.removeprefix("{name} ").removesuffix(" {name}").replace("{name}", "…")

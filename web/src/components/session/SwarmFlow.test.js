@@ -100,20 +100,30 @@ describe('SwarmFlow', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('keeps the newest answer', async () => {
-    show();
-    await screen.findByRole('link', { name: /Filter/ });
+  it('shows an answer that takes long, and looks once more after it', async () => {
     const answers = [];
     vi.stubGlobal('fetch', () => new Promise((resolve) => answers.push(resolve)));
     const named = (name) => Response.json({ ...swarm, sessions: [{ ...swarm.sessions[0], name }] });
-    window.dispatchEvent(new Event('pi-swarm-news'));
-    window.dispatchEvent(new Event('pi-swarm-news'));
-    const [older, newer] = answers.slice(0, 2);
-    answers.slice(2).forEach((resolve) => resolve(named('New')));
-    newer(named('New'));
-    expect(await screen.findByText('New')).toBeInTheDocument();
-    older(named('Old'));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(screen.queryByText('Old')).not.toBeInTheDocument();
+    show();
+    const news = () => window.dispatchEvent(new Event('pi-swarm-news'));
+    news();
+    news();
+    news();
+    expect(answers).toHaveLength(1);
+    answers[0](named('Old'));
+    expect(await screen.findByText('Old')).toBeInTheDocument();
+    await waitFor(() => expect(answers).toHaveLength(2), { timeout: 4000 });
+    // The cards of the questions ask for themselves.
+    vi.stubGlobal('fetch', async () => named('New'));
+    answers.slice(1).forEach((resolve) => resolve(named('New')));
+    expect(await screen.findByText('New', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('leads to a session on another machine there', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', state: 'running' };
+    swarm.sessions.push({ id: 'd', name: 'Arm build', startedBy: 'lead', ...away });
+    show();
+    const card = await screen.findByRole('link', { name: /Arm build.*Working · pirc/ });
+    expect(card).toHaveAttribute('href', '/m/pirc/session?id=d');
   });
 });

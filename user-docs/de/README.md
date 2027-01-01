@@ -6,26 +6,26 @@
 
 </div>
 
-pi-web ist eine Weboberfläche für [pi](https://pi.dev), den Open-Source-Coding-Agenten. Es läuft auf deinem Computer neben pi und zeigt deine pi-Sitzungen im Browser. Du kannst sie lesen, fortsetzen und neue starten, von diesem Computer oder von deinem Handy aus.
+pi-web ist eine Weboberfläche für [pi](https://pi.dev), den Open-Source-Coding-Agenten. Es läuft auf deinem Computer neben pi und zeigt deine pi-Sitzungen im Browser. Du kannst sie lesen, fortsetzen und neue starten, an diesem Computer oder auf deinem Handy.
 
 [![In pi-web wird eine Nachricht gesendet, und die Schritte der Antwort erscheinen nacheinander in einem Bereich rechts](../assets/media/run-poster-dark.webp)](../assets/media/run-dark.mp4)
 
 ## Installation
 
-Zuerst brauchst du [pi](https://pi.dev). Führe dann das hier in einem Terminal aus:
+**Noch kein pi?** [Eine Zeile installiert pi und pi-web](install.md). Wenn du [pi](https://pi.dev) schon hast, führe das in einem Terminal aus:
 
 ```bash
 pi install npm:@ygncode/pi-web@beta
 ```
 
-Damit wird pi-web heruntergeladen und gestartet, und es startet danach bei jeder Anmeldung wieder. **Mit npm 12** musst du einmal pi starten und `/pi-web install` eingeben. Deine Version prüfst du mit `npm -v`. [Warum](install.md#with-npm-12) Es läuft unter macOS, Linux und Windows. [Andere Installationswege](install.md)
+Damit wird pi-web heruntergeladen und gestartet, und bei jeder Anmeldung startet es erneut. **Mit npm 12** startest du pi und gibst einmal `/pi-web install` ein. Deine Version prüfst du mit `npm -v`. [Warum](install.md#with-npm-12) Es läuft unter macOS, Linux und Windows. [Weitere Installationswege](install.md)
 
 ## pi-web öffnen
 
-- **Auf demselben Computer:** Rufe `http://127.0.0.1:31415` auf oder gib in pi `/web` ein, um die Sitzung zu öffnen, in der du gerade bist. Wenn pi-web nach einem Token fragt, zeigt ihn dir `/pi-web token` in pi an.
-- **Auf deinem Handy:** Verbinde beide Geräte mit [Tailscale](https://tailscale.com), gib in pi `/remote` ein und scanne den Code. [pi auf dem Handy nutzen](phone.md)
+- **Am selben Computer:** Öffne `http://127.0.0.1:31415` oder gib in pi `/web` ein, um die Sitzung zu öffnen, in der du gerade bist. Fragt pi-web nach einem Token, zeigt ihn dir `/pi-web token` in pi an.
+- **Auf dem Handy:** Verbinde beide Geräte mit [Tailscale](https://tailscale.com), gib in pi `/remote` ein und scanne den Code. [pi auf dem Handy nutzen](phone.md)
 
-Noch keine Sitzung? pi-web fragt nach einem Projektordner und startet dort deine erste. Sitzungen, die du im Terminal gestartet hast, stehen schon in der Liste.
+Noch keine Sitzung? pi-web fragt dich nach einem Projektordner und startet dort deine erste. Sitzungen, die du im Terminal gestartet hast, sind schon aufgelistet.
 
 ## Was du mit pi-web machen kannst
 
@@ -33,27 +33,27 @@ Noch keine Sitzung? pi-web fragt nach einem Projektordner und startet dort deine
 |---|---|
 | Vom Sofa oder aus dem Zug arbeiten | [pi auf dem Handy nutzen](phone.md) |
 | Nachrichten, Bilder und Befehle senden oder die Richtung ändern, während pi arbeitet | [Mit pi chatten](chat.md) |
-| Schritt für Schritt sehen, was pi getan hat | [Die Arbeit verfolgen](follow-work.md) |
+| Schritt für Schritt sehen, was pi gemacht hat | [Die Arbeit verfolgen](follow-work.md) |
 | Den Code vor dem Commit prüfen oder ihn dir erklären lassen | [Änderungen prüfen](review-changes.md) |
 | Die Dateien eines Projekts lesen und bearbeiten | [Der Tab „Dateien“](follow-work.md#look-through-the-files-of-a-project) |
 | Dir die App ansehen, die pi gerade baut | [Vorschau laufender Apps](preview.md) |
 | Selbst Befehle eingeben | [Terminal nutzen](browser-terminal.md) |
-| Eine Sitzung finden, forken, archivieren oder herunterladen | [Sitzungen verwalten](sessions.md) |
-| Jeden Morgen einen Prompt ausführen | [Zeitpläne](schedules.md) |
+| Eine Sitzung suchen, forken, archivieren oder herunterladen | [Sitzungen verwalten](sessions.md) |
+| Jeden Morgen einen Prompt ausführen lassen | [Zeitpläne](schedules.md) |
 | pi auf mehreren Computern von einer Seite aus nutzen | [Mehrere Rechner](machines.md) |
-| Eine Sitzung andere starten und überprüfen lassen | [Sitzung steuert Sitzungen](manage-sessions.md) |
+| Eine Sitzung andere starten und kontrollieren lassen | [Sitzung steuert Sitzungen](manage-sessions.md) |
 | Zwischen Terminal und Browser hin- und herwechseln | [Terminal und Browser](terminal.md) |
 | Einen Assistenten haben, der mehr kann als Code | [Persönlicher Assistent](personal-assistant.md) |
-| Modelle wählen oder pi mehr Werkzeuge geben | [Modelle und MCP-Server](models-and-mcp.md) |
+| Modelle auswählen oder pi mehr Werkzeuge geben | [Modelle und MCP](models-and-mcp.md) |
 | Das Aussehen an deinen Geschmack anpassen | [Designs, Schriften und Sprache](customize.md) |
-| pi pi-web für dich steuern lassen | [pi-web-ctl](pi-web-ctl.md) |
+| pi die Steuerung von pi-web überlassen | [pi-web-ctl](pi-web-ctl.md) |
 
 ## Gut zu wissen
 
-- **pi-web ist in der Beta-Phase.** Manches ändert sich, und manchmal geht etwas kaputt. Wenn etwas nicht funktioniert, schau zuerst unter [Fehlerbehebung](troubleshooting.md) nach.
-- **Es ist ein Community-Projekt.** Es stammt nicht von den Entwicklern von pi.
-- **Wer dein pi-web öffnen kann, kann auf deinem Computer Befehle ausführen,** weil pi das kann. Lies [Sicherheit](security.md), bevor du eine Adresse weitergibst.
-- **Eine Katze verdeckt vielleicht die Seite.** Sie bittet dich, nach 25 Minuten eine Pause zu machen und um 23:00 Uhr schlafen zu gehen. Unter **Einstellungen → Katzen-Wächter** kannst du die Zeiten ändern oder die Funktion ausschalten.
+- **pi-web ist in der Beta.** Dinge ändern sich, und manchmal geht etwas kaputt. Wenn etwas nicht funktioniert, schau zuerst unter [Fehlerbehebung](troubleshooting.md) nach.
+- **Es ist ein Community-Projekt.** Es stammt nicht von den Machern von pi.
+- **Wer dein pi-web öffnen kann, kann Befehle auf deinem Computer ausführen,** denn pi kann das. Lies [Sicherheit](security.md), bevor du eine Adresse weitergibst.
+- **Eine Katze kann die Seite verdecken.** Sie bittet dich, nach 25 Minuten eine Pause zu machen und um 23:00 Uhr schlafen zu gehen. Unter **Einstellungen → Katzen-Wächter** kannst du die Zeiten ändern oder die Katze ausschalten.
 
 ## Das Projekt unterstützen
 

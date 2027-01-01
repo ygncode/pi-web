@@ -168,6 +168,64 @@ describe('createFollowScrollController', () => {
     },
   );
 
+  // The heights of a run on a GitHub computer: the message box gets smaller, and before the
+  // browser reports that it moved the page, the line "Working…" goes away and the reply lands.
+  it.each([
+    ['moved to the new end', 0, true],
+    ['scrolled farther up', 40, false],
+  ])('a move before the page took something away is not the reader: %s', (_, extra, follows) => {
+    const { documentImpl, fire, controller } = setup();
+    const content = documentImpl.getElementById('content');
+    let height = 3380;
+    let viewport = 748;
+    Object.defineProperties(content, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => viewport },
+    });
+    content.scrollTo = vi.fn(({ top }) => (content.scrollTop = Math.min(top, height - viewport)));
+    content.scrollTop = height - viewport;
+    fire('scroll');
+    controller.extendPreviewFollow();
+
+    viewport = 802;
+    content.scrollTop = height - viewport - extra;
+    height = 3671;
+    controller.withoutOwnMove(() => (height = 3380));
+    height = 3867;
+    fire('scroll');
+
+    expect(controller.shouldFollow()).toBe(follows);
+  });
+
+  // Also from such a run: sending makes the message box smaller, and the queue row makes it
+  // larger again before the browser reports that it moved the page.
+  it.each([
+    ['before the message was sent', 0, true],
+    ['up after the message was sent', 40, false],
+  ])('a move %s', (_, extra, follows) => {
+    const { documentImpl, fire, controller } = setup();
+    const content = documentImpl.getElementById('content');
+    let height = 3424;
+    let viewport = 478;
+    Object.defineProperties(content, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => viewport },
+    });
+    content.scrollTo = vi.fn(({ top }) => (content.scrollTop = Math.min(top, height - viewport)));
+    content.scrollTop = height - viewport;
+    fire('scroll');
+
+    viewport = 532;
+    content.scrollTop = height - viewport;
+    controller.extendPreviewFollow();
+    viewport = 440;
+    height = 3765;
+    content.scrollTop = 3424 - 532 - extra;
+    fire('scroll');
+
+    expect(controller.shouldFollow()).toBe(follows);
+  });
+
   it('clicking the follow button re-follows and removes the button', () => {
     const { documentImpl, windowImpl, fire, controller } = setup();
     fire('scroll');
