@@ -593,9 +593,9 @@ class TestSessionCommands(RoutedClientTestCase):
 
     def test_new_says_that_the_session_waits_for_room(self):
         self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
-        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": "the computer is full"}
+        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": "the computer is full; it starts later"}
         out = json.loads(self.run_cli("session", "new", "--project", "/tmp/blog", "--message", "go"))
-        self.assertEqual(out["held"], "the computer is full; it starts by itself when there is room")
+        self.assertEqual(out["held"], "the computer is full; it starts later")
 
     def test_swarm_status_is_about_this_session(self):
         self.routes[("GET", "/api/swarm")] = {"count": 2, "maxSessions": 20, "sessions": []}
@@ -1479,9 +1479,11 @@ class TestWebsiteMachines(MachinesTestCase):
         listed = self.ok("session", "list", "--machine", "mini-pc", "--query", "priv")
         self.assertEqual([s["startedFromHere"] for s in listed["sessions"]], [False])
 
-    def test_a_session_that_waits_for_room_is_no_finished_run(self):
+    PAUSED = "the user has paused this swarm; it goes on when he resumes it"
+
+    def test_a_held_message_is_no_finished_run(self):
         self.routes[("POST", "/api/new-session")] = {"id": self.OWN}
-        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": "no memory"}
+        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": self.PAUSED}
         # Its file grows although nothing runs, such as by a name.
         totals = iter(range(100))
         self.routes[("GET", "/api/session")] = lambda: {"total": next(totals), "entries": []}
@@ -1489,7 +1491,7 @@ class TestWebsiteMachines(MachinesTestCase):
             for wait in ((), ("--wait",)):
                 with self.subTest(argv=argv, wait=wait):
                     out = self.ok(*argv, "--message", "go", *wait)
-                    self.assertEqual(out["held"], "no memory; it starts by itself when there is room")
+                    self.assertEqual(out["held"], self.PAUSED)  # as the server says it
                     self.assertNotIn("reply", out)
                     self.assertNotEqual(out.get("status"), "done")
                     self.assertEqual(self.sent("GET", "/api/worker-status"), [])

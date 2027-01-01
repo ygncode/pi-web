@@ -60,20 +60,22 @@ type noRoom struct {
 	Limit  float64 `json:"limit"`
 }
 
-// forAgent is for the session that asked for the new one.
+// forAgent is for the session that asked for the new one: the whole sentence, as
+// pausedForAgent is, so that nobody else has to know what a held message waits for.
 func (n *noRoom) forAgent() string {
 	if n == nil {
 		return ""
 	}
+	why := fmt.Sprintf("the load of this computer is %.2f for each core, and %g is the limit", n.Have, n.Limit)
 	switch n.Reason {
 	case "running":
-		return fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
+		why = fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
 	case "memory":
-		return fmt.Sprintf("%.2f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
+		why = fmt.Sprintf("%.2f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
 	case "disk":
-		return fmt.Sprintf("%.2f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
+		why = fmt.Sprintf("%.2f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
 	}
-	return fmt.Sprintf("the load of this computer is %.2f for each core, and %g is the limit", n.Have, n.Limit)
+	return why + "; it starts by itself when there is room"
 }
 
 // roomReading has nil for what the system does not say. That holds nobody up.
