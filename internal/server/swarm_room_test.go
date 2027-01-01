@@ -105,6 +105,13 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	s.queueDrainer = newQueueDrainer(s) // its loop does not run: the test looks
 	child := newBelowLead(t, url)
 	setRoom(s, 1, 50, 0)
+	// Its file was just written, as always when the message follows at once.
+	s.fileModMu.Lock()
+	s.fileMod[child] = time.Now().Add(time.Hour)
+	s.fileModMu.Unlock()
+	if !s.computeRunningStatus(child) {
+		t.Fatal("it does not count as running")
+	}
 	queued := func() int {
 		list, err := s.chatQueue.List(child)
 		if err != nil {
@@ -137,6 +144,9 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		t.Fatalf("a session starts it anyway: %d", status)
 	}
 	setRoom(s, 10, 50, 0)
+	s.fileModMu.Lock()
+	delete(s.fileMod, child)
+	s.fileModMu.Unlock()
 	s.startWaiting(t.Context())
 	if waits, err := s.swarms.IsWaiting(child); waits || err != nil {
 		t.Fatal("it still waits", err)
