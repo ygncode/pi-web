@@ -155,8 +155,17 @@ function sayNotSaved(answer) {
 // localStorage already holds the values. A save that fails is sent again, or an older one
 // that did arrive would stay. The server takes a repeat only in place of such an older one
 // of this page, never over what somebody else saved meanwhile.
-async function postSettingsInBackground(url, settings, quiet) {
+async function postSettingsInBackground(url, settings, quiet, machineId) {
   if (!syncFetch) return;
+  const answered = noteSave(Object.keys(settings).map((key) => settingStorageKey(key, machineId)));
+  try {
+    await sendUntilAnswered(url, settings, quiet);
+  } finally {
+    answered();
+  }
+}
+
+async function sendUntilAnswered(url, settings, quiet) {
   const change = nextSettingsChange();
   const nameOf = (key) => `${url} ${key}`;
   for (const key of Object.keys(settings)) lastChanges.set(nameOf(key), change.number);
@@ -208,13 +217,18 @@ export async function writeSettingAsync(
 ) {
   const str = String(value);
   if (syncFetch && SERVER_SETTING_KEYS.includes(key)) {
-    const resp = await postSettings(settingsUrl(key, machineId), {
-      settings: { [key]: str },
-      change: nextSettingsChange(),
-    });
-    if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
-    const data = await resp.json();
-    if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
+    const answered = noteSave([settingStorageKey(key, machineId)]);
+    try {
+      const resp = await postSettings(settingsUrl(key, machineId), {
+        settings: { [key]: str },
+        change: nextSettingsChange(),
+      });
+      if (!resp?.ok) throw new Error(`saving ${key} failed: HTTP ${resp?.status}`);
+      const data = await resp.json();
+      if (data?.settings?.[key] !== str) throw new Error(`saving ${key} failed: not persisted`);
+    } finally {
+      answered();
+    }
   }
   try {
     storage?.setItem(settingStorageKey(key, machineId), str);
@@ -245,18 +259,46 @@ export function writeSettings(
       byUrl.get(url)[key] = str;
     }
   }
-  for (const [url, settings] of byUrl) void postSettingsInBackground(url, settings, quiet);
+  for (const [url, settings] of byUrl)
+    void postSettingsInBackground(url, settings, quiet, machineId);
 }
 
+// What this page knows of each setting (by storage key), so that an answer that is older
+// does not win. Ticks count what happens on this page, not time.
+let tick = 0;
+const knownSince = new Map();
+const unansweredSaves = new Map();
+// The value an answer put into storage, `at` which tick: that change is not another tab's.
+const storedByAnswer = new Map();
+
+function noteSave(names) {
+  for (const name of names) unansweredSaves.set(name, (unansweredSaves.get(name) ?? 0) + 1);
+  return () => {
+    tick += 1;
+    for (const name of names) {
+      const left = unansweredSaves.get(name) - 1;
+      if (left) unansweredSaves.set(name, left);
+      else unansweredSaves.delete(name);
+      knownSince.set(name, tick);
+    }
+  };
+}
+
+/** `asOf`: for the answer to a request, the tick at which it was sent. */
 export function applySettingsFromServer(
   settings,
-  { storage = defaultStorage(), machineId = pageMachineId() } = {},
+  { storage = defaultStorage(), machineId = pageMachineId(), asOf = (tick += 1) } = {},
 ) {
   if (!settings || typeof settings !== 'object') return null;
   for (const key of SERVER_SETTING_KEYS) {
     if (key in settings && settings[key] != null) {
+      const name = settingStorageKey(key, machineId);
+      knownSince.set(name, Math.max(knownSince.get(name) ?? 0, asOf));
+      const value = String(settings[key]);
       try {
-        storage?.setItem(settingStorageKey(key, machineId), String(settings[key]));
+        // A value that readSettings kept is there already, and is not the answer's.
+        if (storage?.getItem(name) !== value) storedByAnswer.set(name, { value, asOf, at: tick });
+        storage?.setItem(name, value);
       } catch {
         // ignore
       }
@@ -267,13 +309,51 @@ export function applySettingsFromServer(
 }
 
 /**
+ * The settings of one owner, or null on failure. The answer can be older than what this
+ * page knows by then: a value that an event brought meanwhile, that another tab saved, or
+ * whose save by this page was still under way, is the one in storage.
+ */
+export async function readSettings(
+  url,
+  owner,
+  { fetchImpl = globalThis.fetch, storage = defaultStorage(), machineId = pageMachineId() } = {},
+) {
+  const asOf = (tick += 1);
+  const storedAtRequest = readStoredSettings({ storage, machineId });
+  try {
+    const resp = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const settings = settingsForOwner(data?.settings, owner);
+    if (!settings) return null;
+    const isNewerHere = (key, value) => {
+      const name = settingStorageKey(key, machineId);
+      const stored = storedByAnswer.get(name);
+      const isFromOlderAnswer = stored?.value === value && stored.asOf < asOf && stored.at >= asOf;
+      return (
+        (value !== storedAtRequest[key] && !isFromOlderAnswer) ||
+        unansweredSaves.has(name) ||
+        knownSince.get(name) > asOf
+      );
+    };
+    const newerHere = Object.fromEntries(
+      Object.entries(readStoredSettings({ storage, machineId })).filter(
+        ([key, value]) => key in settings && isNewerHere(key, value),
+      ),
+    );
+    return { settings: { ...settings, ...newerHere }, asOf };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Pull server-backed settings from the server and seed the localStorage cache.
  * Call once on page load. Resolves to the settings object (or null on failure).
  * Writes are done directly to storage (not via writeSetting) so hydration does
  * not echo the values straight back to the server.
  *
- * A setting saved while the request is in flight, by this tab or another one,
- * is newer than the reply, so it is kept and returned instead of the reply's.
+ * What is newer here than the reply is kept, and returned instead (readSettings).
  */
 export async function hydrateSettings({
   fetchImpl = syncFetch,
@@ -281,23 +361,9 @@ export async function hydrateSettings({
   machineId = pageMachineId(),
 } = {}) {
   if (!fetchImpl) return null;
-  const storedAtRequest = readStoredSettings({ storage, machineId });
   async function load(url, owner) {
-    try {
-      const resp = await fetchImpl(url, { headers: { Accept: 'application/json' } });
-      if (!resp.ok) return null;
-      const data = await resp.json();
-      const settings = settingsForOwner(data?.settings, owner);
-      if (!settings) return null;
-      const savedSinceRequest = Object.fromEntries(
-        Object.entries(readStoredSettings({ storage, machineId })).filter(
-          ([key, value]) => key in settings && value !== storedAtRequest[key],
-        ),
-      );
-      return applySettingsFromServer({ ...settings, ...savedSinceRequest }, { storage, machineId });
-    } catch {
-      return null;
-    }
+    const read = await readSettings(url, owner, { fetchImpl, storage, machineId });
+    return read && applySettingsFromServer(read.settings, { storage, machineId, asOf: read.asOf });
   }
 
   if (!machineId) return load(SETTINGS_URL, 'all');

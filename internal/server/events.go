@@ -34,6 +34,7 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	flusher.Flush()
 
 	if sessID == globalSessID {
+		// Only after addClient: on the snapshot, pages read the settings again.
 		s.writeStatusSnapshot(w)
 		s.writeSessionIndexHello(w)
 		flusher.Flush()

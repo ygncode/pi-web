@@ -49,6 +49,27 @@ export function reloadIfLanguageChanged(
   return true;
 }
 
+/** Theme and fonts as in `settings`, also when storage has them already: the page may not. */
+export function showSettings(settings, { documentImpl, windowImpl }) {
+  const theme = settings?.['pi-web-theme'];
+  if (!documentImpl || !settings) return;
+  if (theme && documentImpl.documentElement) {
+    showTheme(windowImpl ?? globalThis, documentImpl, theme);
+    try {
+      documentImpl.cookie = `pi-web-theme=${theme};path=/;SameSite=Lax;max-age=31536000`;
+    } catch {
+      // ignore
+    }
+  }
+  applyFonts(documentImpl, {
+    ui: settings['pi-web:v1:font-ui'],
+    content: settings['pi-web:v1:font-content'],
+    code: settings['pi-web:v1:font-code'],
+    uiSize: settings['pi-web:v1:font-ui-size'],
+    contentSize: settings['pi-web:v1:font-content-size'],
+  });
+}
+
 /**
  * Apply a settings SSE payload the same way the Settings UI does:
  * theme and fonts update live; locale/custom-languages reload the page
@@ -66,29 +87,10 @@ export function applyRemoteSettings(
   } = {},
 ) {
   const settings = payload?.settings;
-  const applied = applySettingsFromServer(settings, { storage, machineId });
+  const applied = applySettingsFromServer(settings, { storage, machineId, asOf: payload?.asOf });
   if (!applied) return null;
 
-  const theme = applied['pi-web-theme'];
-  if (theme && documentImpl?.documentElement) {
-    showTheme(windowImpl ?? globalThis, documentImpl, theme);
-    try {
-      documentImpl.cookie = `pi-web-theme=${theme};path=/;SameSite=Lax;max-age=31536000`;
-    } catch {
-      // ignore
-    }
-  }
-
-  if (documentImpl) {
-    applyFonts(documentImpl, {
-      ui: applied['pi-web:v1:font-ui'],
-      content: applied['pi-web:v1:font-content'],
-      code: applied['pi-web:v1:font-code'],
-      uiSize: applied['pi-web:v1:font-ui-size'],
-      contentSize: applied['pi-web:v1:font-content-size'],
-    });
-  }
-
+  showSettings(applied, { documentImpl, windowImpl });
   reloadIfLanguageChanged(applied, { windowImpl, mounted, reload });
   return applied;
 }

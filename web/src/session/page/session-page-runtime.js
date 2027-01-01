@@ -7,7 +7,11 @@ import * as sidebarApi from '../ui/sidebar.js';
 import * as searchFiltersApi from '../ui/search-filters.js';
 import * as toggleStateApi from '../ui/toggle-state.js';
 import { configureSettingsSync, hydrateSettings } from '../../shared/settings-store.js';
-import { applyRemoteSettings, reloadIfLanguageChanged } from '../../shared/settings-live.js';
+import {
+  applyRemoteSettings,
+  reloadIfLanguageChanged,
+  showSettings,
+} from '../../shared/settings-live.js';
 import { createAppEvents } from '../../shared/app-events.js';
 import { getSessionRuntime } from '../session-runtime-context.js';
 import { showActivityView } from './reading-position.js';
@@ -126,6 +130,7 @@ export function startSessionPageRuntime({
     if (disposed) return;
     if (reloadIfLanguageChanged(settings, { windowImpl })) return;
     if (!settings) return;
+    showSettings(settings, { documentImpl, windowImpl });
     ui.toggleController.reload();
     readTerminalSetting(windowImpl.localStorage);
   });

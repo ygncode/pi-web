@@ -1,7 +1,6 @@
-import { getJSON } from './api.js';
 import { ACCOUNT_CHANGED, isServiceMode } from './line-events.js';
 import { apiUrl } from './machine.js';
-import { settingsForOwner } from './settings-store.js';
+import { readSettings, settingsForOwner } from './settings-store.js';
 import { fetchThemes } from './user-themes.js';
 import { pageMachineId } from './view-machine.svelte.js';
 
@@ -89,6 +88,9 @@ function openStream(EventSourceImpl, url, entry) {
       merged ? `/api/machines/events?page=${entry.machineId}` : url,
     ));
     entry.attached = new Set();
+    // Not `open`: the merged stream is open before the server listens for its own events.
+    // The snapshot is sent when it does, and again when events were dropped.
+    stream.addEventListener('status-snapshot', () => catchUpWithSettings(entry, stream));
     bindPageLifecycle(EventSourceImpl, url, entry);
     if (entry.machineId) {
       stream.addEventListener('error', () => {
@@ -103,6 +105,21 @@ function openStream(EventSourceImpl, url, entry) {
     }
   }
   for (const event of entry.listeners.keys()) attachDispatcher(entry, event);
+}
+
+// What was saved while this stream was not there, or not yet, came as no event. One request
+// for all that listen.
+async function catchUpWithSettings(entry, stream) {
+  if (entry.stream !== stream || !entry.listeners.has('settings')) return;
+  const { machineId } = entry;
+  const request = (entry.settingsRequest = {});
+  const read = await readSettings(
+    apiUrl('/api/settings', machineId),
+    machineId ? 'machine' : 'all',
+    { machineId },
+  );
+  if (!read || entry.settingsRequest !== request || entry.stream !== stream) return;
+  for (const handler of entry.listeners.get('settings') ?? []) handler(read);
 }
 
 function closeStream(entry) {
@@ -134,6 +151,12 @@ function unbindPageLifecycle(entry) {
   if (entry.pageshowHandler) windowImpl.removeEventListener('pageshow', entry.pageshowHandler);
   entry.pagehideHandler = null;
   entry.pageshowHandler = null;
+}
+
+async function loadSettingsOf(owner, machineId) {
+  const read = await readSettings('/api/settings', owner, { machineId });
+  if (!read) throw new Error('settings not loaded');
+  return read;
 }
 
 function onPageShown(windowImpl, load, onPayload) {
@@ -227,14 +250,13 @@ export function createAppEvents({
         onEvent(changed ? { ...payload, changed } : payload);
       });
     } else if (isWebsite && event === 'settings') {
-      stopHubRefresh = onPageShown(windowImpl, () => getJSON('/api/settings'), onEvent);
+      stopHubRefresh = onPageShown(windowImpl, () => loadSettingsOf('all', machineId), onEvent);
     } else if (machineId && event === 'settings') {
-      const settingsOf = (owner) => (payload) => {
-        const settings = settingsForOwner(payload?.settings, owner);
+      subscribe(url, machineId, (payload) => {
+        const settings = settingsForOwner(payload?.settings, 'machine');
         if (settings) onEvent({ ...payload, settings });
-      };
-      subscribe(url, machineId, settingsOf('machine'));
-      stopHubRefresh = onPageShown(windowImpl, () => getJSON('/api/settings'), settingsOf('hub'));
+      });
+      stopHubRefresh = onPageShown(windowImpl, () => loadSettingsOf('hub', machineId), onEvent);
     } else {
       subscribe(url, machineId, onEvent);
     }

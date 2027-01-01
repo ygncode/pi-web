@@ -212,7 +212,12 @@ The [terminal](terminal.md) panel is part of `SessionShell` too, below the compo
 - `web/src/shared/status-events.js` — index-wide `__all__` SSE lifecycle, including reopening a silent stream
 - `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad, themes,
   settings) multiplexed onto one EventSource per topic, so extra consumers do not eat
-  the browser's six-connection-per-host budget
+  the browser's six-connection-per-host budget. A setting saved while that connection was not there comes
+  as no event, so the settings are read again each time the server listens for the page: on every
+  `status-snapshot`, one request for all listeners. `readSettings()` in `settings-store.js` keeps what is newer
+  here than the answer: a value from an event, from another tab, or one this page is saving. A page of another
+  machine reads that machine's settings this way, and the hub's when it is shown again; the website has no
+  connection for its own settings and is told by `pi:account-changed`
 - `web/src/shared/storage.js` — localStorage helpers
 - `web/src/shared/escape.js` — HTML escaping
 - `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/christmas-2026/2027-new-year/custom, then the user's themes); `showTheme()` fetches a seasonal theme's stylesheet before switching to it
