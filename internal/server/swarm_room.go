@@ -195,13 +195,21 @@ func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, is
 }
 
 // queueUntilRoom answers the request. held is for the agent, "" when it starts now.
-func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionID string, message chat.Request, held string) {
+func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionID, sendID string, message chat.Request, held string) {
 	text := message.Message
-	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
-		message.Message = s.withSwarmRules(sessionID, text)
-		s.rulesDidNotGoOut(sessionID) // it can still be deleted there
+	var err error
+	if s.stoppedSends.unlessStopped(sendID, func() {
+		if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
+			message.Message = s.withSwarmRules(sessionID, text)
+			s.rulesDidNotGoOut(sessionID) // it can still be deleted there
+		}
+		_, err = s.chatQueue.Add(sessionID, message.Message, text, message.Images, message.Source)
+	}) {
+		s.queueEmptied(sessionID) // it may have begun to wait for this message
+		writeStoppedSend(w)
+		return
 	}
-	if _, err := s.chatQueue.Add(sessionID, message.Message, text, message.Images, message.Source); err != nil {
+	if err != nil {
 		s.writeQueueAddError(w, err)
 		return
 	}

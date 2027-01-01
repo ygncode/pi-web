@@ -78,21 +78,19 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
-	isHeld := false
-	if s.stoppedSends.unlessStopped(sendID, func() {
-		if isHeld = s.isPaused(sessionID); isHeld {
-			s.queueUntilRoom(w, r, sessionID, chatReq, pausedForAgent)
-			return
-		}
-		var why *noRoom
-		if why, isHeld = s.waitForRoom(r, sessionID); isHeld {
-			s.queueUntilRoom(w, r, sessionID, chatReq, why.forAgent())
-		}
-	}) {
+	// Looking for room can take seconds, so not under the lock that every Stop needs.
+	if s.stoppedSends.unlessStopped(sendID, func() {}) {
 		writeStoppedSend(w)
 		return
 	}
+	held, isHeld := pausedForAgent, s.isPaused(sessionID)
+	if !isHeld {
+		var why *noRoom
+		why, isHeld = s.waitForRoom(r, sessionID)
+		held = why.forAgent()
+	}
 	if isHeld {
+		s.queueUntilRoom(w, r, sessionID, sendID, chatReq, held)
 		return
 	}
 	isAnswered := false
@@ -301,9 +299,6 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
 	}
-	if s.isPaused(resolved.Session.ID) {
-		s.noteStoppedByPause(resolved.Session.ID, true)
-	}
 	unanswered := r.URL.Query()["unanswered"]
 	s.stoppedSends.add(unanswered)
 	// A command among them that has started already. A message has no command's id.
@@ -320,6 +315,10 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 			"external": true,
 		})
 		return
+	}
+	// Without a run the mark would stay, and hide the end of a later one.
+	if s.isPaused(resolved.Session.ID) && s.isResponding(resolved.Session.ID) {
+		s.noteStoppedByPause(resolved.Session.ID, true)
 	}
 	// In a paused swarm nothing starts anyway.
 	if s.isInSwarm(resolved.Session.ID) && !s.isPaused(resolved.Session.ID) && s.isByUser(r) {

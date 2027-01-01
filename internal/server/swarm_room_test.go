@@ -373,3 +373,35 @@ func TestWhatHeWritesToOneThatWaitsStartsTheReportRunsAgain(t *testing.T) {
 		t.Fatal(runs, err)
 	}
 }
+
+// Every Stop and every message takes the lock of the stopped sends.
+func TestLookingForRoomHoldsUpNoStop(t *testing.T) {
+	s, url, _ := startRoomServer(t)
+	child := newBelowLead(t, url)
+	s.room.mu.Lock()
+	sent := make(chan struct{})
+	go func() {
+		defer close(sent)
+		postChat(t, url, child, map[string]string{"message": "Build it", "sendId": "a"})
+	}()
+	time.Sleep(time.Second) // it waits for the room now
+	stopped := make(chan struct{})
+	go func() {
+		s.stoppedSends.add([]string{"a"})
+		close(stopped)
+	}()
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Error("a Stop waits for the room")
+	}
+	s.room.mu.Unlock()
+	<-sent
+	<-stopped
+	if list, err := s.chatQueue.List(child); err != nil || len(list.Items) != 0 {
+		t.Fatalf("stopped while it looked for room, and sent all the same: %+v %v", list.Items, err)
+	}
+	if waits, _ := s.swarms.IsWaiting(child); waits {
+		t.Fatal("it waits for nothing")
+	}
+}
