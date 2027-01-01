@@ -210,6 +210,8 @@ export default {
   'swarm.rulesWords':
     "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
   'swarm.rulesOriginal': "Revenir à l'original",
+  'swarm.flowTooOld':
+    "Le pi-web de cet ordinateur est trop ancien pour l'image. Mettez-le à jour pour voir où en sont les sessions.",
   'swarm.flow': "L'essaim en image",
   'swarm.showFlow': "Afficher l'essaim en image",
   'swarm.you': 'Vous',

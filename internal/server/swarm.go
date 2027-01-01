@@ -384,6 +384,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 0, map[string]any{
 		"noRoom":         why,
+		"tellsEnds":      true, // that `ended` is known here, also where there is none
 		"paused":         s.isPaused(r.URL.Query().Get("id")),
 		"backgroundJobs": s.backgroundJobs(swarm),
 		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,

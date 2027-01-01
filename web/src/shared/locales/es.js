@@ -210,6 +210,8 @@ export default {
   'swarm.rulesWords':
     'pi-web rellena {names}. Un enjambre conserva las reglas con las que empezó. Los límites se aplican diga lo que diga el texto.',
   'swarm.rulesOriginal': 'Volver al original',
+  'swarm.flowTooOld':
+    'El pi-web de este equipo es demasiado antiguo para mostrar la imagen. Actualízalo para ver cómo van las sesiones.',
   'swarm.flow': 'El enjambre en imagen',
   'swarm.showFlow': 'Mostrar el enjambre en imagen',
   'swarm.you': 'Tú',

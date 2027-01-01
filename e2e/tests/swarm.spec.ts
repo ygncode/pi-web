@@ -7,6 +7,7 @@ import {
   collapseScratchpad,
   expect,
   isMobileLayout,
+  openSessionOutline,
   testWithOwnServer as test,
 } from "../lib/test";
 import { buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
@@ -442,4 +443,35 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await picture.getByRole("link", { name: /Release 2.0/ }).click();
   await expect(picture).toBeHidden();
   await expect(page.locator("#pi-chat-composer")).toBeVisible();
+
+  // What shows a place in the chat shows the chat.
+  await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
+  await expect(picture).toBeVisible();
+  await openSessionOutline(page);
+  await page.locator("#tree-container .tree-node").first().dispatchEvent("click");
+  await expect(picture).toBeHidden();
+});
+
+test("a wide picture opens at its lead", async ({ page, ownServer }, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  for (let i = 1; i <= 9; i += 1) {
+    const id = await startFrom(ownServer, lead, `Part ${i}`, cwd);
+    await startFrom(ownServer, id, `Below ${i}`, cwd);
+  }
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  test.skip(await isMobileLayout(page), "one column there");
+  await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
+  const canvas = page.locator(".swarm-canvas");
+  const card = canvas.getByRole("link", { name: /Release 2.0/ });
+  await expect(card).toBeVisible();
+  await expect.poll(() => canvas.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(200);
+  const offMiddle = async () => {
+    const [outer, inner] = [await canvas.boundingBox(), await card.boundingBox()];
+    return Math.abs(outer!.x + outer!.width / 2 - inner!.x - inner!.width / 2);
+  };
+  await expect.poll(offMiddle).toBeLessThan(20);
+  await page.screenshot({ path: testInfo.outputPath("swarm-wide.png") });
 });

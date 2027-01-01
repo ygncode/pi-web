@@ -209,6 +209,8 @@ export default {
   'swarm.rulesWords':
     'pi-web setzt {names} ein. Ein Schwarm behält die Regeln, mit denen er begonnen hat. Die Grenzen gelten unabhängig davon, was im Text steht.',
   'swarm.rulesOriginal': 'Zurück zum Original',
+  'swarm.flowTooOld':
+    'Das pi-web auf diesem Computer ist zu alt für das Bild. Aktualisiere es, um zu sehen, wie es um die Sitzungen steht.',
   'swarm.flow': 'Der Schwarm als Bild',
   'swarm.showFlow': 'Den Schwarm als Bild anzeigen',
   'swarm.you': 'Du',

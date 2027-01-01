@@ -1,5 +1,5 @@
 <script>
-  import { isFlowOpen } from '../../session/swarm-flow.svelte.js';
+  import { closeFlow, isFlowOpen } from '../../session/swarm-flow.svelte.js';
   import ChatComposer from './ChatComposer.svelte';
   import LiveCommandList from './LiveCommands.svelte';
   import LiveReload from './LiveReload.svelte';
@@ -31,7 +31,7 @@
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { LiveCommands } from '../../session/live/live-commands.svelte.js';
   import { ActivityView } from '../../session/activity/activity-view.svelte.js';
   import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
@@ -179,9 +179,10 @@
     previewPanel.sheetOpen = false;
     const composer = document.getElementById('pi-chat-message');
     if (!composer) return;
+    closeFlow(machineId, sessionId);
     composer.value = composer.value.trim() ? `${composer.value.trimEnd()}\n${text}` : text;
     composer.dispatchEvent(new Event('input', { bubbles: true }));
-    composer.focus();
+    tick().then(() => composer.focus()); // it may have been behind the swarm
   }
 
   onMount(() => {

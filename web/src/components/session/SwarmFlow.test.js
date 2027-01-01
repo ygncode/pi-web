@@ -14,6 +14,7 @@ let requests;
 beforeEach(async () => {
   requests = [];
   swarm = {
+    tellsEnds: true,
     count: 4,
     maxSessions: 20,
     sessions: [
@@ -78,5 +79,41 @@ describe('SwarmFlow', () => {
     swarm.sessions[1].now = 'edit src/a.js';
     machineSessions('').running.set('a', '/p');
     expect(await screen.findByText('edit src/a.js', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('claims nothing of a pi-web that does not say how a session ended', async () => {
+    delete swarm.tellsEnds;
+    show();
+    expect(await screen.findByText(/too old for the picture/)).toBeInTheDocument();
+    expect(screen.queryByText('Done')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('can be asked again when there was no answer', async () => {
+    const good = swarm;
+    swarm = undefined; // no JSON
+    show();
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    swarm = good;
+    await userEvent.click(again);
+    expect(await screen.findByRole('link', { name: /Filter/ })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('keeps the newest answer', async () => {
+    show();
+    await screen.findByRole('link', { name: /Filter/ });
+    const answers = [];
+    vi.stubGlobal('fetch', () => new Promise((resolve) => answers.push(resolve)));
+    const named = (name) => Response.json({ ...swarm, sessions: [{ ...swarm.sessions[0], name }] });
+    window.dispatchEvent(new Event('pi-swarm-news'));
+    window.dispatchEvent(new Event('pi-swarm-news'));
+    const [older, newer] = answers.slice(0, 2);
+    answers.slice(2).forEach((resolve) => resolve(named('New')));
+    newer(named('New'));
+    expect(await screen.findByText('New')).toBeInTheDocument();
+    older(named('Old'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText('Old')).not.toBeInTheDocument();
   });
 });

@@ -210,6 +210,8 @@ export default {
   'swarm.rulesWords':
     '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
   'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.flowTooOld':
+    'このコンピューターの pi-web は古いため、図を表示できません。各セッションの状況を確認するには、更新してください。',
   'swarm.flow': 'スウォームの図',
   'swarm.showFlow': 'スウォームを図で表示',
   'swarm.you': 'あなた',

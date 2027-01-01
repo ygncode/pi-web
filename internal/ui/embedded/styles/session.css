@@ -6516,8 +6516,8 @@
     }
     @keyframes swarm-turn { to { transform: rotate(360deg); } }
 
-    .swarm-canvas { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-    .swarm-flow-error { margin: 24px; color: var(--error); }
+    .swarm-canvas { container-type: inline-size; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+    .swarm-flow-problem { margin: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     /* As wide as its columns, so that the lead stays in the middle of them. */
     .swarm-picture {
       --swarm-line: 1px solid var(--dim);
@@ -6529,7 +6529,7 @@
       flex-direction: column;
       align-items: center;
     }
-    .swarm-you { width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .swarm-you { width: min(720px, 100cqw - 48px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .swarm-you .swarm-cards { max-height: none; margin-bottom: 0; }
     .swarm-you-name {
       padding: 6px 16px 6px 12px;

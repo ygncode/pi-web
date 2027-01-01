@@ -1,7 +1,7 @@
 <script>
   // The swarm of a lead as a picture, in the place of its chat: the user, the lead, and a
   // column for each session that it started. Loaded only when it is opened.
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import {
     icon,
     CircleAlert,
@@ -48,7 +48,8 @@
   let error = $state('');
   let timer = null;
   let askedAt = 0;
-  let isGone = false;
+  let loads = 0;
+  let canvas = $state(null);
 
   const sessions = $derived(machineSessions(machineId));
   const changes = $derived(
@@ -59,7 +60,9 @@
       })
       .join(),
   );
-  const tree = $derived(swarmTree(swarm || {}));
+  // beta.64 has swarms, but does not say how a session ended: all would look done.
+  const isTooOld = $derived(!!swarm && !swarm.tellsEnds);
+  const tree = $derived(swarmTree((!isTooOld && swarm) || {}));
   const counts = $derived(
     Object.keys(STATES)
       .map((state) => [state, tree.nodes.filter((node) => node.state === state).length])
@@ -74,15 +77,21 @@
     clearTimeout(timer);
     timer = null;
     askedAt = Date.now();
+    const number = ++loads;
     try {
       const answer = await getJSON(
         apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId),
       );
-      if (isGone) return;
+      if (number !== loads) return; // a newer look is under way, or the picture is closed
+      const isFirst = !swarm;
       swarm = answer;
       error = '';
+      if (!isFirst) return;
+      // The lead is in the middle of a picture that can be wider than the window.
+      await tick();
+      if (canvas) canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
     } catch (err) {
-      if (!isGone) error = err.message;
+      if (number === loads) error = err.message;
     }
   }
 
@@ -105,7 +114,7 @@
     };
   });
   onDestroy(() => {
-    isGone = true;
+    loads += 1;
     clearTimeout(timer);
   });
 </script>
@@ -207,9 +216,16 @@
     {/if}
   </header>
 
-  <div class="swarm-canvas">
-    {#if error && !swarm}
-      <p class="swarm-flow-error" role="alert">{error}</p>
+  <div class="swarm-canvas" bind:this={canvas}>
+    {#if error}
+      <div class="swarm-flow-problem" role="alert">
+        {error}
+        <button type="button" class="swarm-question-option" onclick={load}
+          >{t('machines.retry')}</button
+        >
+      </div>
+    {:else if isTooOld}
+      <p class="swarm-flow-problem">{t('swarm.flowTooOld')}</p>
     {/if}
     {#if tree.lead}
       {@const { shown, done } = splitDone(tree.lead.started)}
@@ -235,7 +251,7 @@
     {/if}
   </div>
 
-  {#if swarm}
+  {#if tree.lead}
     <footer class="swarm-computer">
       <strong>{viewedMachineName(machineId)}</strong>
       <SystemUsage />

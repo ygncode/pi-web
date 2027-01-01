@@ -209,6 +209,8 @@ export default {
   'swarm.rulesWords':
     'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
   'swarm.rulesOriginal': 'Back to the original',
+  'swarm.flowTooOld':
+    'The pi-web on this computer is too old for the picture. Update it to see how the sessions stand.',
   'swarm.flow': 'The swarm as a picture',
   'swarm.showFlow': 'Show the swarm as a picture',
   'swarm.you': 'You',

@@ -207,6 +207,8 @@ export default {
   'swarm.rulesWords':
     'pi-web tự điền {names}. Một swarm giữ nguyên các quy tắc có từ lúc bắt đầu. Các giới hạn vẫn có hiệu lực dù văn bản viết gì.',
   'swarm.rulesOriginal': 'Quay lại bản gốc',
+  'swarm.flowTooOld':
+    'pi-web trên máy tính này quá cũ để hiển thị hình ảnh. Hãy cập nhật để xem tình trạng của các phiên.',
   'swarm.flow': 'Swarm dưới dạng hình ảnh',
   'swarm.showFlow': 'Hiển thị swarm dưới dạng hình ảnh',
   'swarm.you': 'Bạn',

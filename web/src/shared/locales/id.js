@@ -208,6 +208,8 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Sebuah swarm tetap memakai aturan yang berlaku saat dimulai. Batasannya tetap berlaku apa pun isi teksnya.',
   'swarm.rulesOriginal': 'Kembali ke aslinya',
+  'swarm.flowTooOld':
+    'pi-web di komputer ini terlalu lama untuk menampilkan gambar. Perbarui untuk melihat keadaan sesi-sesinya.',
   'swarm.flow': 'Swarm dalam bentuk gambar',
   'swarm.showFlow': 'Tampilkan swarm dalam bentuk gambar',
   'swarm.you': 'Anda',

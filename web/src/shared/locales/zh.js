@@ -206,6 +206,7 @@ export default {
   'swarm.rulesWords':
     'pi-web 会自动填入 {names}。群组会一直沿用其开始时的规则。无论文本内容如何,限制始终有效。',
   'swarm.rulesOriginal': '恢复为原始内容',
+  'swarm.flowTooOld': '这台计算机上的 pi-web 版本过旧,无法显示图示。请更新它以查看各会话的状态。',
   'swarm.flow': '群组图示',
   'swarm.showFlow': '以图示显示群组',
   'swarm.you': '你',

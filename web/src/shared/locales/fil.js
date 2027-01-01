@@ -210,6 +210,8 @@ export default {
   'swarm.rulesWords':
     'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
   'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.flowTooOld':
+    'Masyadong luma ang pi-web sa computer na ito para sa larawan. I-update ito para makita ang kalagayan ng mga session.',
   'swarm.flow': 'Ang swarm bilang larawan',
   'swarm.showFlow': 'Ipakita ang swarm bilang larawan',
   'swarm.you': 'Ikaw',
