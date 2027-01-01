@@ -64,6 +64,51 @@ export default {
   'index.filterOnDesc': 'Nur angehakte Projekte erscheinen auf der Startseite.',
   'index.filterOffDesc': 'Alle Projekte werden angezeigt. Einschalten, um nur angehakte zu zeigen.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Statistiken',
+  'insights.period': 'Zeitraum',
+  'insights.days7': '7 Tage',
+  'insights.days30': '30 Tage',
+  'insights.days90': '90 Tage',
+  'insights.allTime': 'Gesamter Zeitraum',
+  'insights.figure': 'Angezeigter Wert',
+  'insights.tokens': 'Tokens',
+  'insights.cost': 'Geschätzte Kosten',
+  'insights.time': 'Arbeitszeit',
+  'insights.sessions': 'Sitzungen',
+  'insights.chart': '{figure} im Zeitverlauf. Mit den Pfeiltasten lässt sich jeder Balken ablesen.',
+  'insights.weekOf': 'Woche ab {date}',
+  'insights.most': 'Höchstwert: {when}',
+  'insights.tokensInput': 'Eingabe',
+  'insights.tokensOutput': 'Ausgabe',
+  'insights.tokensCacheRead': 'Cache gelesen',
+  'insights.tokensCacheWrite': 'Cache geschrieben',
+  'insights.costHint':
+    'Was die Modelle zu ihren API-Listenpreisen kosten. Mit einem Abonnement zahlst du diesen Betrag nicht.',
+  'insights.timeHint':
+    'Wie lange pi geantwortet und Tools ausgeführt hat. Gleichzeitig laufende Sitzungen werden zusammengezählt.',
+  'insights.sessionsHint':
+    'Sitzungen, in denen pi gearbeitet hat. Eine Sitzung kann an mehreren Tagen zählen.',
+  'insights.models': 'Modelle',
+  'insights.unknownModel': 'Unbekanntes Modell',
+  'insights.projects': 'Projekte',
+  'insights.others': '{count} weitere',
+  'insights.hours': 'Wann pi arbeitet',
+  'insights.largestSessions': 'Größte Sitzungen',
+  'insights.loading':
+    'Deine Sitzungen werden gelesen. Beim ersten Mal kann das einen Moment dauern.',
+  'insights.failed': 'Deine Sitzungen konnten nicht ausgewertet werden: {error}',
+  'insights.empty': 'pi wurde in diesem Zeitraum nicht verwendet.',
+  'insights.noPrice': 'pi kennt keinen Preis für die in diesem Zeitraum verwendeten Modelle.',
+  'insights.noFigure': 'Die Sitzungen dieses Zeitraums enthalten dazu keine Angaben.',
+  'insights.unreadable': 'Nicht mitgezählt, weil pi-web sie nicht lesen konnte: {count}',
+  'insights.source':
+    'Auf diesem Computer aus seinen Sitzungsdateien berechnet, einschließlich der archivierten. Es wird nichts übertragen.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

@@ -9,6 +9,7 @@
 | How one computer of an account works on another through the website | [architecture/machine-control.md](architecture/machine-control.md) |
 | How the Telegram bot works | [architecture/telegram.md](architecture/telegram.md) |
 | How a session's own sessions are kept and limited (swarms) | [architecture/swarms.md](architecture/swarms.md) |
+| How the use of pi is added up (Insights) | [architecture/insights.md](architecture/insights.md) |
 | How pi-web updates itself at night | [architecture/auto-update.md](architecture/auto-update.md) |
 | What happens at runtime (startup, chat, live reload, sharing) | [sequence-flows/](sequence-flows/) |
 | Frontend build details (templates vs. web) | [dev/](dev/) |

@@ -1,0 +1,311 @@
+/* The Insights page. One accent, no boxes: space and weight separate the parts. */
+.insights-page {
+  --quiet: var(--text-quiet, var(--text-soft));
+  --mark: var(--c-accent, var(--accent));
+  --track: color-mix(in srgb, var(--text) 9%, transparent);
+  max-width: 880px;
+  margin: 0 auto;
+  padding: calc(52px + env(safe-area-inset-top) + 24px + var(--deletion-space, 0px)) 20px 64px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.insights-page button {
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  cursor: pointer;
+}
+.insights-page :is(button, a, .insights-chart):focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+.insights-page :is(h2, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.insights-page :is(ul, ol) {
+  list-style: none;
+}
+.insights-page h2 {
+  margin-bottom: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.insights-periods {
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px 32px;
+}
+.insights-periods button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.insights-periods button:hover {
+  color: var(--text);
+}
+.insights-periods button[aria-pressed='true'] {
+  background: var(--track);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.insights-content {
+  transition: opacity 0.15s;
+}
+.insights-old {
+  opacity: 0.5;
+}
+
+.insights-figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.insights-page .insights-figures button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 0 12px;
+  border-radius: 0;
+  text-align: start;
+  box-shadow: inset 0 -1px 0 var(--track);
+}
+.insights-figures button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--mark);
+}
+.insights-figure-value {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.insights-figures button:is(:hover, [aria-pressed='true']) .insights-figure-value {
+  color: var(--text);
+}
+.insights-figure-label {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.insights-section {
+  min-width: 0;
+  margin-bottom: 48px;
+}
+.insights-readout {
+  min-height: 20px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.insights-page .insights-readout {
+  margin-bottom: 12px;
+}
+.insights-readout strong {
+  margin-inline-end: 4px;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.insights-chart {
+  display: flex;
+  height: 176px;
+  border-bottom: 1px solid var(--track);
+  touch-action: pan-y;
+}
+.insights-column {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+.insights-column > span {
+  width: calc(100% - clamp(1px, 20%, 6px));
+  max-width: 48px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--mark) 50%, var(--body-bg));
+}
+.insights-column > .used {
+  min-height: 2px;
+}
+.insights-column.pointed > span {
+  background: var(--mark);
+}
+.insights-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 16px;
+}
+.insights-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.insights-page :is(.insights-kinds, .insights-axis + .insights-note) {
+  margin-top: 16px;
+}
+.insights-kinds > div {
+  display: flex;
+  gap: 6px;
+}
+.insights-kinds dd {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.insights-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+.insights-bars {
+  display: grid;
+  gap: 12px;
+}
+.insights-bars li,
+.insights-sessions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+}
+.insights-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insights-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.insights-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.insights-bar::before {
+  content: '';
+  display: block;
+  width: calc(var(--share, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mark);
+}
+.insights-others {
+  color: var(--quiet);
+}
+
+.insights-hours {
+  display: grid;
+  grid-template-columns: max-content repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 16px;
+}
+.insights-weekday {
+  padding-inline-end: 8px;
+}
+.insights-hour {
+  height: 20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.insights-hour.used {
+  background: color-mix(in srgb, var(--mark) calc(18% + var(--share, 0) * 82%), var(--body-bg));
+}
+.insights-hour:hover {
+  outline: 1px solid var(--text);
+}
+.insights-hour-label {
+  grid-column: span 6;
+  margin-top: 4px;
+}
+
+.insights-sessions li {
+  gap: 0 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--track);
+}
+.insights-sessions li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.insights-sessions a {
+  color: var(--text);
+  text-decoration: none;
+}
+.insights-sessions a:hover {
+  color: var(--mark);
+  text-decoration: underline;
+}
+.insights-where {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.insights-note {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.insights-empty {
+  padding: 48px 0;
+}
+.insights-error {
+  color: var(--danger, var(--red));
+}
+
+@media (max-width: 700px) {
+  .insights-page {
+    padding-top: calc(52px + env(safe-area-inset-top) + 16px + var(--deletion-space, 0px));
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  }
+  .insights-periods {
+    margin-bottom: 24px;
+  }
+  .insights-periods button {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 4px;
+  }
+  .insights-figures {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    margin-bottom: 32px;
+  }
+  .insights-figure-value {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .insights-section {
+    margin-bottom: 40px;
+  }
+  .insights-chart {
+    height: 144px;
+  }
+  .insights-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .insights-hours {
+    gap: 2px;
+  }
+  .insights-weekday {
+    padding-inline-end: 4px;
+  }
+}

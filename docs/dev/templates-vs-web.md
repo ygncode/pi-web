@@ -51,6 +51,7 @@ The live SPA shell inlines the core CSS needed by all migrated routes:
 - `styles/index.css`
 - `styles/settings.css`
 - `styles/schedules.css`
+- `styles/insights.css`
 - `styles/session.css`
 - `styles/menu.css`
 - `styles/palette.css`
