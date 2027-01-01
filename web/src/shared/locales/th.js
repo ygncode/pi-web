@@ -63,6 +63,49 @@ export default {
   'index.filterOnDesc': 'มีเพียงโปรเจกต์ที่เลือกเท่านั้นที่ปรากฏบนหน้าแรก',
   'index.filterOffDesc': 'แสดงโปรเจกต์ทั้งหมด เปิดเพื่อแสดงเฉพาะที่เลือกไว้',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'ข้อมูลเชิงลึก',
+  'insights.period': 'ช่วงเวลา',
+  'insights.days7': '7 วัน',
+  'insights.days30': '30 วัน',
+  'insights.days90': '90 วัน',
+  'insights.allTime': 'ทั้งหมด',
+  'insights.figure': 'ตัวเลขที่จะแสดง',
+  'insights.tokens': 'โทเค็น',
+  'insights.cost': 'ค่าใช้จ่ายโดยประมาณ',
+  'insights.time': 'เวลาทำงาน',
+  'insights.sessions': 'เซสชัน',
+  'insights.chart': '{figure}ตามช่วงเวลา ใช้ปุ่มลูกศรเพื่ออ่านค่าแต่ละแท่ง',
+  'insights.weekOf': 'สัปดาห์ของวันที่ {date}',
+  'insights.most': 'สูงสุด: {when}',
+  'insights.tokensInput': 'อินพุต',
+  'insights.tokensOutput': 'เอาต์พุต',
+  'insights.tokensCacheRead': 'อ่านแคช',
+  'insights.tokensCacheWrite': 'เขียนแคช',
+  'insights.costHint':
+    'ค่าใช้จ่ายของโมเดลตามราคา API ที่ประกาศไว้ หากใช้แบบสมัครสมาชิก คุณไม่ต้องจ่ายตามจำนวนนี้',
+  'insights.timeHint':
+    'ระยะเวลาที่ pi ตอบและเรียกใช้เครื่องมือ เซสชันที่ทำงานพร้อมกันจะนับเวลารวมกัน',
+  'insights.sessionsHint': 'เซสชันที่ pi ได้ทำงาน หนึ่งเซสชันอาจถูกนับในหลายวัน',
+  'insights.models': 'โมเดล',
+  'insights.unknownModel': 'โมเดลที่ไม่รู้จัก',
+  'insights.projects': 'โปรเจกต์',
+  'insights.others': 'อื่นๆ อีก {count} รายการ',
+  'insights.hours': 'ช่วงเวลาที่ pi ทำงาน',
+  'insights.largestSessions': 'เซสชันที่ใหญ่ที่สุด',
+  'insights.loading': 'กำลังอ่านเซสชันของคุณ ครั้งแรกอาจใช้เวลาสักครู่',
+  'insights.failed': 'ไม่สามารถรวมข้อมูลเซสชันของคุณได้: {error}',
+  'insights.empty': 'ไม่มีการใช้งาน pi ในช่วงเวลานี้',
+  'insights.noPrice': 'pi ไม่มีข้อมูลราคาของโมเดลที่ใช้ในช่วงเวลานี้',
+  'insights.noFigure': 'เซสชันในช่วงเวลานี้ไม่มีข้อมูลนี้',
+  'insights.unreadable': 'ไม่ได้นับรวม เนื่องจาก pi-web อ่านไม่ได้: {count}',
+  'insights.source':
+    'นับบนคอมพิวเตอร์เครื่องนี้จากไฟล์เซสชัน รวมถึงเซสชันที่เก็บถาวรแล้ว ไม่มีการส่งข้อมูลไปที่ใด',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

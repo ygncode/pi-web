@@ -57,6 +57,6 @@ This directory contains the architecture documentation for **pi-web**, a local w
 
 3. **Chat via RPC workers**: Each session gets a dedicated `pi --mode rpc` subprocess. Workers are cached and reaped after 10 minutes of idle time.
 
-4. **Single Svelte SPA**: All live browser routes (`/`, `/session`, `/settings`, `/schedules`) are Svelte 5 components built by Vite and served by one embedded shell (`internal/ui/embedded/app.html`). The pre-auth token prompt is the only other HTML page, rendered by the Go auth middleware.
+4. **Single Svelte SPA**: All live browser routes (`/`, `/session`, `/settings`, `/schedules`, `/insights`) are Svelte 5 components built by Vite and served by one embedded shell (`internal/ui/embedded/app.html`). The pre-auth token prompt is the only other HTML page, rendered by the Go auth middleware.
 
 5. **Security**: Token-based auth (`PI_WEB_TOKEN`) is required when binding to non-loopback addresses (e.g., Tailscale).

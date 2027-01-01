@@ -57,6 +57,14 @@
   let isStale = false;
   let isGone = false;
   let canvas = $state(null);
+  // What the cards for the user took stays free after he answered, as long as the picture
+  // is open: nothing below them moves up under his next click.
+  let cardsHeight = $state(0);
+  let tallest = 0;
+  const keptHeight = $derived.by(() => {
+    if (cardsHeight > tallest) tallest = cardsHeight;
+    return tallest;
+  });
 
   const sessions = $derived(machineSessions(machineId));
   const changes = $derived(
@@ -274,7 +282,11 @@
       <div class="swarm-picture">
         <div class="swarm-you" class:swarm-asks={tree.lead.asks}>
           <span class="swarm-you-name">{@html icon(UserRound, { size: 16 })}{t('swarm.you')}</span>
-          <SwarmQuestions {sessionId} {machineId} known={newest} />
+          <div class="swarm-kept" style:min-height="{keptHeight}px">
+            <div class="swarm-kept-cards" bind:offsetHeight={cardsHeight}>
+              <SwarmQuestions {sessionId} {machineId} known={newest} />
+            </div>
+          </div>
         </div>
         <div class="swarm-lead" class:swarm-lead--alone={tree.lead.started.length === 0}>
           {@render card(tree.lead, true)}

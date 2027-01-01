@@ -136,6 +136,7 @@ The button in the header of a lead shows its swarm in the place of the chat (`Sw
 - It asks again when the session list says that something in the swarm has changed, at most every 2 seconds, on the website every 15, and not while the page is hidden.
 - Sessions that are done and started nobody are in one column. A card leads to its session, and Back to the picture (`swarm-flow.svelte.js`, for the life of the page).
 - The step is a model's text: one line, cut to 200 characters.
+- **No card moves under a click.** The cards for the user take each answer of the picture (`known`), so both are there at once. What they took stays free after he answered, until the picture is opened anew. Only a new question moves the picture down.
 - What shows a place in the chat (the outline, the search, a link to an entry) closes the picture first (`onShowEntry` of the navigator).
 - An answer without `tellsEnds` is of an older pi-web, which does not say how a session ended. The picture then says so and shows no session, because a failed one would look done.
 

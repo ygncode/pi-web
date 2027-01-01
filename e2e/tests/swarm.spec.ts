@@ -429,12 +429,18 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   if (await isMobileLayout(page)) expect(overflow).toBeLessThanOrEqual(0);
 
   // A question is answered here too.
+  const leadTop = () => page.locator(".swarm-lead a").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const before = await leadTop();
   await picture.getByRole("button", { name: /^Merge/ }).click();
   await expect(picture.getByText("Merge the login PR?")).toBeHidden();
+  expect(await leadTop()).toBe(before);
+  await page.screenshot({ path: testInfo.outputPath("swarm-answered.png") });
 
   // To a session and back to the picture, then to the chat.
   await picture.getByRole("link", { name: "Slider on phone" }).click();
   await expect(page).toHaveURL(new RegExp(encodeURIComponent(slider).slice(-20)));
+  // The address changes first. What is recorded must not be the picture that was left.
+  await expect(picture).toBeHidden();
   // No card moves once it is there, or a click hits another one.
   await page.evaluate(() => {
     const tops = ((window as any).leadTops = [] as number[]);
