@@ -44,6 +44,20 @@ A session asks with the question tool (`pi-ask.ts`), which ends its run. The ans
 - Before it sends, it looks whether the question is still open. Two devices that answer in the same moment can still both send.
 - Not there yet: undo, a question that goes to the parent first, and questions of a computer that is off.
 
+## Reports
+
+When a run in a swarm ends, `reportToParent` (`internal/server/swarm_reports.go`) puts its last answer, 4,000 characters at most, or why it failed, into the chat queue of the session that started it. So it is on disk, waits for the end of the parent's own run, and wakes a parent that is idle. It looks like any message from a session.
+
+- **Not reported:** a question (the user is asked), a run that the user started in that session, and one whose session still has messages waiting. A message of the user into a run of the parent, or his answer to its question, leaves the run the parent's.
+- **Its own report:** a run that ended well, and in which the session wrote to its parent within the last 2 minutes. That is known by the line with the sender, which is only a hint; a wrong one costs a report.
+- **Stop holds.** When the user stops a session, its reports go to a table of their own (`swarm_held_reports`), also those that were in the queue, and come after the next message that he sends it. A session that stops another one holds nothing back.
+- **Once.** The last entry of each run that was looked at is on disk (`swarm_reported`). So a file that was only written looks like an end, but gives no report, also after a restart.
+- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks, and only the report of a run that ended well. When the wait runs out of time, the report comes.
+- While the parent's queue is paused, its reports wait and the user is told "NAME is done" without them. So do those of a lead that he stopped.
+- Each report starts a run of the parent and so costs something.
+- **30 runs.** Two sessions can wake each other for ever, and the limits of a swarm count sessions, not runs. So reports start at most 30 runs in a swarm (`swarms.MaxReportRuns`, counted on disk in `swarm_report_runs`) until the user writes in it. Then they wait, he is told "NAME needs you", and the lead's chat says why, with "Go on". Only he can let them go on: by that button or by a message to any session of the swarm. A message of a session does not count. As with the other limits, this is no lock: the known ways to look like a page or to detach from one's pi work here too.
+- **The switch.** Reports can be turned off for one swarm (`swarm_options`, `POST /api/swarm?id=` with `reports`, the menu of the lead in the sidebar, `pi-web-ctl swarm reports off`). A report that is in the queue already still goes out.
+
 ## What the user is told
 
 Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) decides at the end of each run, at the one place that sends pushes (`notifyResponseDone`):
@@ -54,12 +68,13 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 | Others still work on a response or have queued messages | Nothing, also when it was the lead's or one that failed. A shell command or a manual compaction is no work here |
 | It was the last, and nothing is asked | "NAME is done" |
 | The lead failed or was cut off, or another one after the lead's last run | "NAME stopped because of an error", once nothing works. Cut off: the file ends with a message, a tool call or its result |
-| The lead's, and nothing works | "Response ready", as for any session |
+| The lead's, and nothing works | "NAME is done" when it got a report since the swarm was last at rest, else "Response ready" |
 | The user stopped it | Nothing |
 | The user had written to that session himself | "Response ready", as for any session. An answer on a card does not count (`quiet`) |
 
 - The push names the swarm, never the question. It is not shown to somebody who looks at the lead or at the session that asked.
 - **The sound in the page:** a page of a session in a swarm does not decide by itself. The server sends it `swarm-news` when there is something to tell.
+- After an interruption a hub can tell of a question that is answered by then, for at most 5 minutes after it was asked.
 - **Hubs** get `swarm` in the run end, one of three words, and write their own text. An older hub shows "Response ready", and so does the piremotecontrol website until it knows the word.
 - Who wrote to which session, and what was told, is in memory only: after a restart it can be told once too often or too little.
 

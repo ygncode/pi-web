@@ -46,6 +46,25 @@ async function startFrom(server: StartedServer, parent: string, name: string, cw
   return started.id as string;
 }
 
+/** A program that one session's pi runs writes to another session, as pi-web-ctl does. */
+async function startFromPi(server: StartedServer, from: string, to: string, round: number) {
+  const body = JSON.stringify({
+    id: `round-${round}`,
+    command: `curl -s -F 'message=Round ${round}' '${server.baseURL}/api/chat?id=${to}'`,
+  });
+  // 409 while the command of the round before is not over yet.
+  await expect
+    .poll(async () => {
+      const answer = await fetch(`${server.baseURL}/api/bash?id=${encodeURIComponent(from)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      return answer.status;
+    })
+    .toBe(202);
+}
+
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
   page.locator(".sidebar-project-sessions .sidebar-row-with-menu").evaluateAll((all) =>
@@ -158,4 +177,59 @@ test("a question of a session below is answered in the chat of the lead", async 
     .toContain('Merge the login PR?');
   await expect(page).toHaveURL(new RegExp(`id=${lead}`));
   await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+});
+
+test("the lead gets the last answer of a session that it started", async ({ page, ownServer }) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+
+  // As pi-web-ctl sends it: no page, so it is not the user's own message.
+  const form = new FormData();
+  form.set("message", "Build the filter");
+  const sent = await fetch(`${ownServer.baseURL}/api/chat?id=${encodeURIComponent(filter)}`, { method: "POST", body: form });
+  expect(sent.ok).toBe(true);
+
+  const report = page.locator(".user-message.from-session").filter({ hasText: "pi-web reports" });
+  await expect(report).toContainText("Length filter");
+  await expect(report).toContainText("Build the filter"); // the stub's answer repeats it
+  await expect(report).toHaveCount(1);
+  // It started a run of the lead, which answered it.
+  await expect(page.locator(".assistant-message").last()).toContainText("pi-web reports");
+});
+
+test("two sessions that wake each other stop until the user says go on", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  test.slow(); // 30 real runs of the lead
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const swarm = async () =>
+    (await fetch(`${ownServer.baseURL}/api/swarm?id=${encodeURIComponent(lead)}`)).json();
+  const reportsIn = async () => {
+    const all = await (await fetch(`${ownServer.baseURL}/api/session?id=${lead}`)).json();
+    return all.entries.filter(
+      ({ message }) => message?.role === "user" && JSON.stringify(message.content).includes("pi-web reports"),
+    ).length;
+  };
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  for (let round = 1; round <= 30; round++) {
+    await startFromPi(ownServer, lead, filter, round);
+    await expect.poll(reportsIn).toBe(round);
+  }
+  await startFromPi(ownServer, lead, filter, 31);
+  await expect.poll(async () => (await swarm()).waitingReports).toBe(1);
+  await expect(page.getByText("The reports of this swarm wait for you")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-limit.png") });
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect.poll(reportsIn).toBe(31);
+  await expect(page.getByRole("button", { name: "Go on" })).toBeHidden();
 });

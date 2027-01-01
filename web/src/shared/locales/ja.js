@@ -194,6 +194,18 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
+  'swarm.reportsWaitWhy':
+    'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',
+  'swarm.goOn': '続行',
+  'swarm.reports': 'リードへの報告…',
+  'swarm.reportsTitle': '「{name}」への報告',
+  'swarm.reportsOn':
+    'オン: このスウォームのセッションが終了すると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
+  'swarm.reportsOff':
+    'オフ: このスウォームのセッションが終了しても、どこにも通知されません。報告をオンにすると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
+  'swarm.reportsTurnOff': 'オフにする',
+  'swarm.reportsTurnOn': 'オンにする',
   'swarm.lead': '他のセッションを開始しました',
   'swarm.idleOne': '1 件が待機中',
   'swarm.idle': '{count} 件が待機中',

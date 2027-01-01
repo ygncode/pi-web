@@ -417,6 +417,11 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
+		{"swarm_options table", swarms.OptionsTableDDL},
+		{"swarm_reported table", swarms.ReportedTableDDL},
+		{"swarm_holds table", swarms.HoldsTableDDL},
+		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
+		{"swarm_report_runs table", swarms.ReportRunsTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -527,7 +532,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
-	mux.HandleFunc("/api/swarm", s.auth.Wrap(s.handleSwarm))
+	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
 	mux.HandleFunc("/api/rename-session", s.auth.Wrap(s.handleRenameSession))

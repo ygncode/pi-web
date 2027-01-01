@@ -171,6 +171,14 @@ func (s *Server) startedBy(sessionID string) (string, error) {
 	}
 }
 
+func (s *Server) isInSwarm(sessionID string) bool {
+	if s.swarms == nil {
+		return false
+	}
+	swarm, err := s.swarms.Of(sessionID)
+	return err == nil && swarm.ID != ""
+}
+
 type swarmSession struct {
 	ID        string `json:"id"`
 	Name      string `json:"name,omitempty"`
@@ -220,11 +228,6 @@ func (e *sessionEnds) of(path string) sessions.End {
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", "GET")
-		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
-		return
-	}
 	swarm, err := s.swarms.Of(r.URL.Query().Get("id"))
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -233,6 +236,40 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 	if swarm.ID == "" {
 		writeJSONError(w, http.StatusNotFound, "this session is in no swarm")
 		return
+	}
+	if r.Method == http.MethodPost {
+		var body struct {
+			Reports *bool `json:"reports"`
+			// HasAnswer: the session that asks has the answer of this one and needs no report.
+			HasAnswer bool `json:"hasAnswer"`
+			// GoOn: reports that wait for the user may come.
+			GoOn bool `json:"goOn"`
+		}
+		if !decodeJSONBody(w, r, &body) {
+			return
+		}
+		if body.HasAnswer {
+			caller, err := s.callingSession(r)
+			if err != nil {
+				writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+				return
+			}
+			s.dropReport(caller, r.URL.Query().Get("id"))
+		}
+		if body.GoOn {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can let the reports of a swarm go on")
+				return
+			}
+			s.startReportsAgain(swarm.ID)
+		}
+		if body.Reports != nil {
+			if err := s.swarms.SetReports(swarm.ID, *body.Reports); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			swarm.Reports = *body.Reports
+		}
 	}
 	nodes := make([]swarmSession, 0, len(swarm.Nodes))
 	taken := 0
@@ -254,7 +291,13 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		}
 		nodes = append(nodes, session)
 	}
+	waitingReports, err := s.swarms.Withheld(swarm.ID)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	writeJSON(w, 0, map[string]any{
-		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel,
+		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,
+		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel, "reports": swarm.Reports,
 	})
 }

@@ -6,6 +6,7 @@ import SessionSidebarProjects from './SessionSidebarProjects.svelte';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import { SessionIndex } from '../../index/session-index.svelte.js';
+import { confirmRequest, settleConfirm } from '../../shared/confirm-dialog.svelte.js';
 import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
 import { resetMachineSessionsForTests } from '../../index/machine-sessions.svelte.js';
 import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
@@ -144,6 +145,32 @@ describe('SessionSidebarProjects', () => {
     await userEvent.click(within(list).getByRole('button', { name: '4 idle' }));
     expect(rows()).toHaveLength(5);
     expect(within(list).getByRole('button', { name: '4 idle' })).toBeInTheDocument();
+  });
+
+  it('turns the reports of a swarm off in the menu of its lead', async () => {
+    const { index } = await loadedIndex({
+      sessions: [row('lead', 'Lead'), { ...row('a', 'Alone'), startedBy: 'lead' }],
+    });
+    const requests = [];
+    vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
+      requests.push([method, url, body]);
+      return Response.json({ reports: true });
+    });
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', currentSessionId: 'a', index } });
+    const [lead, started] = within(screen.getByRole('region', { name: 'a sessions' }))
+      .getAllByRole('link')
+      .map((link) => within(link.parentElement).getByRole('button'));
+    await userEvent.click(started);
+    expect(screen.queryByRole('menuitem', { name: /Reports/ })).not.toBeInTheDocument();
+    await userEvent.click(lead);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Reports to the lead…' }));
+    await waitFor(() => expect(confirmRequest.current?.confirmLabel).toBe('Turn off'));
+    expect(confirmRequest.current.message).toContain('makes that session run once');
+    settleConfirm(true);
+    await waitFor(() =>
+      expect(requests.at(-1)).toEqual(['POST', '/api/swarm?id=lead', '{"reports":false}']),
+    );
+    vi.unstubAllGlobals();
   });
 
   it('expands the project of a newly opened session and keeps the others open', async () => {

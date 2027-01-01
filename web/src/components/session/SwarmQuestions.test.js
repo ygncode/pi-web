@@ -17,11 +17,13 @@ const merge = {
 const notes = { question: 'Publish the notes?', options: [{ label: 'Yes' }, { label: 'No' }] };
 
 let swarm;
+let waitingReports;
 let sent;
 let chatAnswer;
 
 beforeEach(async () => {
   sent = [];
+  waitingReports = 0;
   chatAnswer = () => Response.json({ ok: true }, { status: 202 });
   vi.stubGlobal('fetch', async (url, options = {}) => {
     if (url.startsWith('/api/session-index')) {
@@ -33,7 +35,13 @@ beforeEach(async () => {
         sessions: [row('lead'), row('login', 'lead'), row('docs', 'login'), row('other')],
       });
     }
-    if (url.startsWith('/api/swarm?id=lead')) return Response.json({ sessions: swarm });
+    if (url.startsWith('/api/swarm?id=lead')) {
+      if (options.method === 'POST') {
+        sent.push(JSON.parse(options.body));
+        waitingReports = 0;
+      }
+      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30 });
+    }
     sent.push([url, options.body.get('message')]);
     return chatAnswer();
   });
@@ -124,6 +132,26 @@ describe('SwarmQuestions', () => {
       expect(sent).toEqual([['/api/chat?id=login', '"Merge the login PR?" = "after lunch"']]),
     );
     expect(await screen.findByRole('button', { name: 'Yes' })).toBeInTheDocument();
+  });
+
+  it('says that reports wait, and lets them go on', async () => {
+    swarm = [];
+    waitingReports = 2;
+    show();
+    expect(await screen.findByText(/started 30 runs.*Waiting now: 2/)).toBeInTheDocument();
+    const goOn = screen.getByRole('button', { name: 'Go on' });
+    await userEvent.click(goOn);
+    await waitFor(() => expect(goOn).not.toBeInTheDocument());
+    expect(sent).toEqual([{ goOn: true }]);
+  });
+
+  it('looks again when the server has news after the run has ended', async () => {
+    swarm = [];
+    show();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    waitingReports = 1;
+    window.dispatchEvent(new CustomEvent('pi-swarm-news'));
+    expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
   });
 
   it('skips a question it cannot show', async () => {

@@ -1182,6 +1182,12 @@ def cmd_swarm_status(client, args):
     emit(client.request("GET", _query("/api/swarm", id=resolve_session(client, args.target))))
 
 
+def cmd_swarm_reports(client, args):
+    path = _query("/api/swarm", id=resolve_session(client, args.target))
+    answer = client.request("POST", path, {"reports": args.state == "on"}) if args.state else client.request("GET", path)
+    emit({"swarm": answer["id"], "reports": answer.get("reports")})
+
+
 def cmd_session_rename(client, args):
     sid = resolve_session(client, args.target)
     emit(client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name}))
@@ -1209,6 +1215,18 @@ def cmd_session_send(client, args):
             # A lost connection must not look like a message that was never sent.
             raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(status="done", reply=last_assistant_text(entries))
+        messages = [e["message"] for e in entries if isinstance(e.get("message"), dict)]
+        answers = [m for m in messages if m.get("role") == "assistant"]
+        last = answers[-1] if answers else {}
+        if last.get("stopReason") in ("error", "aborted"):
+            sent["status"] = "failed" if last["stopReason"] == "error" else "stopped"
+            if last.get("errorMessage"):
+                sent["error"] = last["errorMessage"]
+        elif client.machine is None and client.env.get("PI_SESSION_FILE"):
+            try:  # It is printed here, so a session that this one started need not report it too.
+                client.request("POST", _query("/api/swarm", id=sid), {"hasAnswer": True})
+            except CtlError:
+                pass  # In no swarm, or an older pi-web.
     emit(sent)
 
 
@@ -2110,6 +2128,10 @@ def build_parser():
     p = swarm.add_parser("status", help="Every session of the swarm, and how many it may have")
     p.add_argument("target", nargs="?", default="current", help=session_help)
     p.set_defaults(func=cmd_swarm_status)
+    p = swarm.add_parser("reports", help="Whether a session gets the last answer of each one that it started. Each report makes it run once")
+    p.add_argument("state", nargs="?", choices=("on", "off"))
+    p.add_argument("--session", dest="target", default="current", help="Any session of the swarm: " + session_help)
+    p.set_defaults(func=cmd_swarm_reports)
 
     queue = group("queue", "Messages queued behind a session's current run")
     command(queue, "list", cmd_queue_list, "Queued messages and the paused flag")

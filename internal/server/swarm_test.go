@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
-	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
@@ -231,11 +230,21 @@ func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	question := func() *sessions.Question {
-		var swarm struct{ Sessions []swarmSession }
-		eventually(t, "the session to be idle", func() bool { return !s.computeRunningStatus("child.jsonl") })
-		getSwarmJSON(t, url+"/api/swarm?id=lead.jsonl", &swarm)
-		return swarm.Sessions[1].Question
+	// A file that was just written counts as running for a moment, and then has no question.
+	asks := func(want string) {
+		t.Helper()
+		eventually(t, "the question "+want, func() bool {
+			var swarm struct{ Sessions []swarmSession }
+			getSwarmJSON(t, url+"/api/swarm?id=lead.jsonl", &swarm)
+			child := swarm.Sessions[1]
+			if child.State != string(workers.WorkerStateIdle) {
+				return false
+			}
+			if want == "" {
+				return child.Question == nil
+			}
+			return child.Question != nil && child.Question.Parts[0].Question == want
+		})
 	}
 	add := func(line string) {
 		file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
@@ -247,17 +256,11 @@ func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got := question(); got != nil {
-		t.Fatalf("%+v", got)
-	}
+	asks("")
 	add(`{"type":"message","id":"q","parentId":"aaaaaaaa","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"}]}]}}]}}`)
-	if got := question(); got == nil || got.Parts[0].Question != "Merge?" {
-		t.Fatalf("%+v", got)
-	}
+	asks("Merge?")
 	add(`{"type":"message","id":"u","parentId":"q","message":{"role":"user","content":"Yes"}}`)
-	if got := question(); got != nil {
-		t.Fatalf("still %+v", got)
-	}
+	asks("")
 }
 
 // Lead, mid and leaf: without mid, leaf is below the lead, and open pages are told.

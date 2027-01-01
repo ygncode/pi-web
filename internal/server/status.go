@@ -150,6 +150,11 @@ func (s *Server) notifyResponseDone(sessionID string) {
 				return
 			}
 		}
+		// First: the parent has work to do then.
+		if s.reportToParent(sessionID) {
+			s.tellReportsWait(sessionID)
+			return
+		}
 		if news, ok := s.newsOfSwarm(sessionID); ok {
 			s.tellSwarmNews(sessionID, news)
 			return

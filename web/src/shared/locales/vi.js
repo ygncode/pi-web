@@ -192,6 +192,18 @@ export default {
   'swarm.answerSent': 'Đã gửi tới {name}',
   'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.reportsWait': 'Các báo cáo của swarm này đang chờ bạn',
+  'swarm.reportsWaitWhy':
+    'Báo cáo đã khởi chạy {runs} lượt chạy kể từ lần cuối bạn viết trong swarm này. Hiện đang chờ: {count}. Chúng sẽ tiếp tục khi bạn nhấn nút hoặc viết một tin nhắn.',
+  'swarm.goOn': 'Tiếp tục',
+  'swarm.reports': 'Báo cáo cho phiên chủ trì…',
+  'swarm.reportsTitle': 'Báo cáo cho “{name}”',
+  'swarm.reportsOn':
+    'Đang bật: khi một phiên trong swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+  'swarm.reportsOff':
+    'Đang tắt: không phiên nào được thông báo khi một phiên trong swarm này kết thúc. Khi bật báo cáo, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+  'swarm.reportsTurnOff': 'Tắt',
+  'swarm.reportsTurnOn': 'Bật',
   'swarm.lead': 'Đã khởi chạy các phiên khác',
   'swarm.idleOne': '1 phiên đang rảnh',
   'swarm.idle': '{count} phiên đang rảnh',

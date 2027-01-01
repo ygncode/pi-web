@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -41,9 +42,16 @@ func TestWhatIsToldAboutASwarm(t *testing.T) {
 		"one failed, the user stops the last":  {[]swarmMember{lead, member("b", "error", "3"), member("a", "aborted", "4")}, "a", false, false, hasFailed},
 		"the user stopped it":                  {[]swarmMember{lead, member("a", "aborted", "3")}, "a", false, false, swarmNews{}},
 	} {
-		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun); got != tc.want {
+		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun, false); got != tc.want {
 			t.Errorf("%s: %+v, want %+v", name, got, tc.want)
 		}
+	}
+}
+
+func TestTheSwarmIsDoneWhenTheLeadHasReadTheReports(t *testing.T) {
+	members := []swarmMember{{id: "lead", name: "R", lastActivity: "4"}, {id: "a", lastActivity: "3"}}
+	if got, want := tellSwarm(members, "lead", false, false, true), (swarmNews{"lead", swarmDone, "R"}); got != want {
+		t.Fatalf("%+v", got)
 	}
 }
 
@@ -85,8 +93,17 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 		for len(pushes) > 0 {
 			<-pushes
 		}
+		_ = s.chatQueue.Clear("lead.jsonl") // reports of those ends
 	}
 	rest()
+	// Or the lead would have them to read each time.
+	swarm, err := s.swarms.Of("lead.jsonl")
+	if err == nil {
+		err = s.swarms.SetReports(swarm.ID, false)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 	page := s.addClient("lead.jsonl")
 	defer s.removeClient(page)
 
@@ -137,10 +154,21 @@ func TestAHubTellsNewsOfASwarmInItsOwnWords(t *testing.T) {
 // statusSender says how each session is.
 type statusSender struct {
 	fakeSender
-	busy map[string]workers.WorkerStatus
+	statusMu sync.Mutex
+	busy     map[string]workers.WorkerStatus
 }
 
-func (s *statusSender) Status(sessionID string) workers.WorkerStatus { return s.busy[sessionID] }
+func (s *statusSender) Status(sessionID string) workers.WorkerStatus {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	return s.busy[sessionID]
+}
+
+func (s *statusSender) set(busy map[string]workers.WorkerStatus) {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	s.busy = busy
+}
 
 func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
 	running := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m"}

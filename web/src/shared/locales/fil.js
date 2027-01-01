@@ -194,6 +194,18 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
+  'swarm.reportsWaitWhy':
+    'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
+  'swarm.goOn': 'Magpatuloy',
+  'swarm.reports': 'Mga ulat sa nangungunang session…',
+  'swarm.reportsTitle': 'Mga ulat kay “{name}”',
+  'swarm.reportsOn':
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+  'swarm.reportsOff':
+    'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+  'swarm.reportsTurnOff': 'I-off',
+  'swarm.reportsTurnOn': 'I-on',
   'swarm.lead': 'Nagsimula ng iba pang session',
   'swarm.idleOne': '1 walang ginagawa',
   'swarm.idle': '{count} walang ginagawa',
