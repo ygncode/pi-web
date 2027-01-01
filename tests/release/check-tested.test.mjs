@@ -7,7 +7,7 @@ import { delimiter, join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 
 const SCRIPT = join(import.meta.dirname, "../../scripts/check-tested.mjs");
-const ALL_JOBS = ["Test", "Test (Windows)", "E2E build", "E2E (Playwright)"];
+const ALL_JOBS = ["Test (check-web)", "Test (check-rest)", "Test (Windows)", "E2E build", "E2E (Playwright)"];
 
 const work = mkdtempSync(join(tmpdir(), "check-tested-"));
 after(() => rmSync(work, { recursive: true, force: true }));
