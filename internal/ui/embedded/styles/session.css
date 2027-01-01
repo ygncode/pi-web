@@ -950,6 +950,12 @@
       .scratchpad-mode:hover { background: var(--hover); }
     }
     .scratchpad-mode:focus-visible { outline: 2px solid var(--accent); }
+    /* Only while the key works. */
+    .scratchpad-mode kbd { visibility: hidden; color: var(--muted); font: inherit; font-weight: 400; }
+    .right-sidebar:focus-within .scratchpad-mode kbd { visibility: visible; }
+    @media (max-width: 900px), (pointer: coarse) {
+      .scratchpad-mode kbd { display: none; }
+    }
     @media (pointer: coarse) {
       .scratchpad-mode { min-height: 34px; }
       .scratchpad-mode::before { content: ""; position: absolute; inset: -5px 0; }

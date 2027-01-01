@@ -116,6 +116,15 @@ export const KEY_ACTIONS = [
     plain: true,
   },
 
+  // Scratchpad. Only while the focus is in it, and before the keys above.
+  {
+    id: 'edit-notes',
+    label: 'shortcuts.editNotes',
+    category: 'scratchpad',
+    combo: 'i',
+    literalKey: true,
+  },
+
   // Diff window. It handles these before the navigation keys above, which use the
   // same letters for the chat behind it.
   {
