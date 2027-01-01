@@ -68,6 +68,7 @@ var controlProblems = map[string]string{
 	"machine_offline":        "that computer is not connected. Nothing was kept for later",
 	"machine_busy":           "that computer is busy; try again in a moment",
 	"machine_path_forbidden": "another computer may not do that there",
+	"control_too_large":      "the request is too long: at most 64 KiB of text",
 	"account_paused":         "the live time of the account is used up",
 	CodeControlUnconfirmed:   "the answer got lost, so it is not known whether the request arrived",
 }
