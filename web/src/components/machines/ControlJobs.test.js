@@ -49,12 +49,13 @@ beforeEach(() => {
   vi.stubGlobal('EventSource', FakeEventSource);
 });
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.unstubAllGlobals();
 });
 
-async function show(site, { machineId = '', settleMs = 10 } = {}) {
-  render(ControlJobs, { machineId, settleMs, fetchImpl: site.fetchImpl });
+async function show(site) {
+  render(ControlJobs, { machineId: '', settleMs: 10, fetchImpl: site.fetchImpl });
   tell(1);
   await waitFor(() => expect(card()).not.toBeNull());
 }
@@ -81,11 +82,19 @@ it('shows all of it as plain text', async () => {
 });
 
 it('says yes to the job that is shown, and a second tap does not reach the next', async () => {
+  // The test holds the clock: however slow the computer is, only tick() lets time pass.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const until = async (isSo) => {
+    while (!isSo()) await new Promise((resolve) => setImmediate(resolve));
+  };
+  const tick = (ms) => vi.advanceTimersByTimeAsync(ms);
   const site = computer([first, second]);
-  // Long enough for a busy computer between the next job and the tap.
-  await show(site, { machineId: 'mini', settleMs: 2000 });
+  render(ControlJobs, { machineId: 'mini', fetchImpl: site.fetchImpl });
+  tell(1);
+  await until(card);
   expect(yes().disabled).toBe(true);
-  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
+  await tick(800);
+  expect(yes().disabled).toBe(false);
   await fireEvent.click(yes());
   // Before every step while the first one is answered and the second takes its place.
   // dispatchEvent, because click() does nothing on a button that still shows as disabled.
@@ -93,16 +102,16 @@ it('says yes to the job that is shown, and a second tap does not reach the next'
   for (let tap = 1; !card().textContent.includes(second.sessionName); tap += 1) {
     yes().dispatchEvent(click());
     no().dispatchEvent(click());
-    await (tap % 100 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve)));
+    await (tap % 100 ? Promise.resolve() : new Promise((resolve) => setImmediate(resolve)));
   }
-  await waitFor(() => expect(card().textContent).toContain(second.sessionName));
+  await tick(700);
   await fireEvent.click(yes());
   await fireEvent.click(no());
   expect(site.posts).toEqual([{ id: 'a', yes: true }]);
   expect(site.fetchImpl.mock.calls.at(-1)[0]).toBe('/m/mini/api/control/jobs');
-  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
+  await tick(100);
   await fireEvent.click(no());
-  await waitFor(() => expect(card()).toBeNull());
+  await until(() => !card());
   expect(site.posts[1]).toEqual({ id: 'b', yes: false });
 });
 
