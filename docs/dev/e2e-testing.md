@@ -488,7 +488,7 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
 1. `E2E build` runs `make build` once and passes the binary and the plan on as artifacts. The run's
    summary says which setups it has.
 2. `E2E shard N` runs its list with 4 workers in the Playwright container image, which has the
-   browsers and their OS libraries. There are up to 8 shards, fewer for a pull request.
+   browsers and their OS libraries. There are up to 12 shards, fewer for a pull request.
 3. `E2E (Playwright)` succeeds only if every shard did and every planned test has a result: a
    failed, cancelled or skipped shard fails it. After a full run its summary also names the tests
    that pull requests do not run. It is the one status to look at. It merges the shard
@@ -499,7 +499,7 @@ Three jobs in `.github/workflows/ci.yml` run the browser tests:
 
 A pull request that changes only `docs/`, `user-docs/` or `README.md` does not run the
 browser tests: jobs 2 and 3 are shown as skipped, not as passed, and the run's summary
-says so. `Test`, `Test (Windows)` and `E2E build` always run. Nothing else is skipped by kind of
+says so. The two `Test` jobs (the halves of `make check`), `Test (Windows)` and `E2E build` always run. Nothing else is skipped by kind of
 change: Go tests read files of `web/`, frontend tests read Go files, and the specs share a server,
 so one that changes can disturb another.
 
