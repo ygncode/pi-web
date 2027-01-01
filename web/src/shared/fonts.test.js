@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   FONT_KEYWORDS,
   resolveFontStack,
   sanitizeFontFamily,
   clampSize,
   applyFonts,
+  themeFontsLoaded,
 } from './fonts.js';
 
 describe('resolveFontStack', () => {
@@ -100,5 +101,37 @@ describe('applyFonts', () => {
   it('no-ops without a usable document', () => {
     expect(() => applyFonts(null, { ui: 'serif' })).not.toThrow();
     expect(() => applyFonts({}, { ui: 'serif' })).not.toThrow();
+  });
+});
+
+describe('themeFontsLoaded', () => {
+  const page = (stack, load) => ({
+    documentImpl: { documentElement: {}, fonts: { load } },
+    windowImpl: {
+      getComputedStyle: () => ({ getPropertyValue: () => stack }),
+      setTimeout: (...args) => setTimeout(...args),
+    },
+  });
+
+  it('waits for nothing when no font comes from the theme', () => {
+    const load = vi.fn();
+    expect(themeFontsLoaded(page("'Fira Code', monospace", load))).toBeNull();
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('goes on when a font cannot be loaded, and when it takes too long', async () => {
+    const stack = "'pi-web JetBrains Mono', monospace";
+    await themeFontsLoaded(page(stack, () => Promise.reject(new Error('offline'))));
+    vi.useFakeTimers();
+    try {
+      const done = vi.fn();
+      themeFontsLoaded(page(stack, () => new Promise(() => {}))).then(done);
+      await vi.advanceTimersByTimeAsync(2900);
+      expect(done).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(done).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

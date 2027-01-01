@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { assistantTextEntry, buildSession, writeSession } from "../lib/sessions";
 import { testWithOwnServer as test, expect } from "../lib/test";
 
 const FOUR = ["dark", "light", "nord", "dracula"];
@@ -85,4 +86,40 @@ test.describe("the built-in themes", () => {
     expect(await firstFont(page, "body")).toBe("ui-monospace");
     expect(await firstFont(page, "button")).not.toContain("pi-web");
   });
+});
+
+test("a session opens at its last message also when the fonts are slow", async ({
+  page,
+  ownServer,
+}) => {
+  const { entries, lastId } = buildSession({ cwd: ownServer.agentDir });
+  let parentId = lastId;
+  const answers = [];
+  for (let i = 0; i < 40; i++) {
+    const answer = assistantTextEntry(parentId, `${i} ${"Words that fill several lines. ".repeat(12)}`);
+    answers.push(answer.entry);
+    parentId = answer.id;
+  }
+  writeSession(ownServer.sessionsDir, "slow-fonts.jsonl", [...entries, ...answers]);
+  // What shows until then is much narrower, so that the text wraps differently.
+  await page.addInitScript(() => {
+    const narrow = new FontFace(
+      "ui-monospace",
+      'local("DejaVu Sans Mono"), local("Liberation Mono"), local("Menlo"), local("Courier New")',
+      { sizeAdjust: "60%" } as FontFaceDescriptors,
+    );
+    document.fonts.add(narrow);
+    void narrow.load();
+  });
+  await page.route("**/fonts/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.goto(`${ownServer.baseURL}/session?id=slow-fonts.jsonl`);
+  await expect(page.locator("#start-logo")).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  const fromBottom = await page
+    .locator("#content")
+    .evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
+  expect(fromBottom).toBeLessThan(5);
 });

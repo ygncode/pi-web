@@ -77,3 +77,26 @@ export function applyFonts(documentImpl, { ui, content, code, uiSize, contentSiz
   if (contentSize != null && contentSize !== '')
     root.style.setProperty('--font-content-size', `${clampSize(contentSize)}px`);
 }
+
+const FONT_VARIABLES = ['--font-sans', '--font-interface', '--font-content', '--font-code'];
+const MAX_FONT_WAIT_MS = 3000;
+
+/**
+ * Resolves when the fonts that the theme brings (fonts.css) are there, or null when it
+ * brings none. A session opens at a message, and a font that arrives later would wrap
+ * the text above anew and move that message away. A slow line waits only so long.
+ */
+export function themeFontsLoaded({ documentImpl = document, windowImpl = window } = {}) {
+  const styles = windowImpl.getComputedStyle(documentImpl.documentElement);
+  const stacks = FONT_VARIABLES.map((name) => styles.getPropertyValue(name)).filter((stack) =>
+    stack.includes('pi-web '),
+  );
+  if (!stacks.length || !documentImpl.fonts) return null;
+  const fonts = stacks.flatMap((stack) =>
+    [400, 500, 600, 700].map((weight) => documentImpl.fonts.load(`${weight} 1em ${stack}`)),
+  );
+  return Promise.race([
+    Promise.allSettled(fonts),
+    new Promise((resolve) => windowImpl.setTimeout(resolve, MAX_FONT_WAIT_MS)),
+  ]);
+}
