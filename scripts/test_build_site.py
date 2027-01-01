@@ -96,5 +96,19 @@ class LinkSectionsTest(unittest.TestCase):
         )
 
 
+class BoldTest(unittest.TestCase):
+    def test_bold_text_that_markdown_would_not_see_gets_tags(self):
+        for text, expected in [
+            ("**更新：**从 beta.49 起", "<strong>更新：</strong>从 beta.49 起"),
+            ("にある**「編集」**を", "にある<strong>「編集」</strong>を"),
+            ("- **`!!` 的输出。**它", "- <strong>`!!` 的输出。</strong>它"),
+            ("**Updates:** from **New**, `**a.**b`", None),
+            ("**更新**从", None),
+            ("```\n**更新：**从\n```", None),
+        ]:
+            with self.subTest(text):
+                self.assertEqual(build_site.bold_beside_punctuation(text), expected or text)
+
+
 if __name__ == "__main__":
     unittest.main()
