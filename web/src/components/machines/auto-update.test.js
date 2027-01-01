@@ -145,6 +145,40 @@ describe('the notice that it is on by default', () => {
     expect(requests.at(-1).body).toEqual({ told: 'closed' });
   });
 
+  it('says again that it was shown when that did not arrive', async () => {
+    let isLost = true;
+    const requests = answer(byDefault, () =>
+      isLost ? jsonResponse({ error: 'no' }, 503) : jsonResponse(byDefault),
+    );
+    render(AutoUpdateDefaultNotice, { hours });
+    let asked = 0;
+    onTop = () => notice()?.querySelector(['h2', '[data-auto-update-switch-off]'][asked++ % 2]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(requests).toHaveLength(1);
+    isLost = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(requests.map(({ body }) => body)).toEqual([{ told: 'shown' }, { told: 'shown' }]);
+  });
+
+  it('the switch is asked for again after a lost answer, and not for ever', async () => {
+    answer(off);
+    const good = fetch.getMockImplementation();
+    fetch.mockImplementation(async () => jsonResponse({ error: 'no' }, 503));
+    render(AutoUpdateSetting, { name: 'mini' });
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(q('[data-auto-update]')).toBeNull();
+    fetch.mockImplementation(good);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(q('[data-auto-update]')).not.toBeNull();
+    cleanup();
+
+    fetch.mockClear();
+    fetch.mockImplementation(async () => jsonResponse({ error: 'no' }, 503));
+    render(AutoUpdateSetting, { name: 'mini' });
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(fetch).toHaveBeenCalledTimes(13);
+  });
+
   it('says in Settings where the owner was told', async () => {
     await showSwitch({ ...byDefault, toldAt: at, toldBy: 'website' });
     expect(q('[data-auto-update-by-default]').textContent).toContain('told on the website');

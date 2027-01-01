@@ -13,6 +13,9 @@
 
   let { machineId = '', name, onSaved = () => {} } = $props();
 
+  const ASK_AGAIN_MS = 5000;
+  const ASK_AGAIN_TIMES = 12;
+
   let status = $state.raw(null);
   let busy = $state(false);
   let error = $state('');
@@ -20,11 +23,21 @@
   $effect(() => {
     const id = machineId;
     let isCurrent = true;
-    loadAutoUpdate(id).then(
-      (loaded) => isCurrent && (status = loaded),
-      () => {}, // Not shown: this page cannot say whether it is on.
-    );
-    return () => (isCurrent = false);
+    let timer;
+    // An answer can be lost, for example just after that pi-web has restarted. Without one
+    // the switch is not shown: this page cannot say whether it is on.
+    const ask = (triesLeft) =>
+      loadAutoUpdate(id).then(
+        (loaded) => isCurrent && (status = loaded),
+        () => {
+          if (isCurrent && triesLeft) timer = setTimeout(ask, ASK_AGAIN_MS, triesLeft - 1);
+        },
+      );
+    ask(ASK_AGAIN_TIMES);
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
   });
 
   // The notice has a button for it too.
