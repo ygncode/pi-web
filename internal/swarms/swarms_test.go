@@ -492,3 +492,37 @@ func TestSessionsOnOtherMachinesTakePlaces(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestOnlyReportsOfTheSameSessionAreDropped(t *testing.T) {
+	for name, keep := range map[string]func(s *Store, message string) error{
+		"above the limit": func(s *Store, message string) error {
+			return s.Withhold(Report{SessionID: "lead", Message: message})
+		},
+		"stopped": func(s *Store, message string) error {
+			_, err := s.HoldReport("lead", message)
+			return err
+		},
+	} {
+		s := open(t, filepath.Join(t.TempDir(), "db"))
+		if name == "stopped" {
+			if err := s.Hold("lead"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := keep(s, `[Sent by the session "Here" (one)]`+"\n\nmine"); err != nil {
+			t.Fatal(err)
+		}
+		for i := range maxKept + 20 {
+			// Its name can change, and its text can name another.
+			message := fmt.Sprintf("[Sent by the session \"(one) %d\" (two)]\n\n(one)] %d", i, i)
+			if err := keep(s, message); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var ones, twos int
+		err := s.db.QueryRow(`SELECT SUM(message LIKE '%(one)]%mine'), SUM(message LIKE '%(two)]%') FROM swarm_held_reports`).Scan(&ones, &twos)
+		if err != nil || ones != 1 || twos != maxKept {
+			t.Errorf("%s: %d and %d, %v", name, ones, twos, err)
+		}
+	}
+}

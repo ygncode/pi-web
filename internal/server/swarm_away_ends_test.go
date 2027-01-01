@@ -43,10 +43,19 @@ func saysThere(t *testing.T, remote *Server, id, entryID, parentID, message stri
 	}
 	fmt.Fprintf(file, `{"type":"message","id":%q,"parentId":%q,"timestamp":"2027-01-02T00:00:0%s.000Z","message":%s}`+"\n", entryID, parentID, entryID[1:], message)
 	file.Close()
-	past := remote.now().Add(-60_000_000_000)
-	if err := os.Chtimes(resolved.Path, past, past); err != nil {
+	makeOld(t, remote, id, resolved.Path)
+}
+
+// makeOld: a file just written counts as running. The watcher can see it before or after
+// its time is changed, so both are marked as no activity.
+func makeOld(t *testing.T, s *Server, id, path string) {
+	t.Helper()
+	s.noteOwnWrite(id, path)
+	past := time.Now().Add(-time.Minute)
+	if err := os.Chtimes(path, past, past); err != nil {
 		t.Fatal(err)
 	}
+	s.noteOwnWrite(id, path)
 }
 
 func lookAt(t *testing.T, hub *Server) {
@@ -300,10 +309,7 @@ func TestTheLeadHearsOfOneWhoseStarterIsArchived(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		past := time.Now().Add(-time.Minute) // a file just written counts as running
-		if err := os.Chtimes(resolved.Path, past, past); err != nil {
-			t.Fatal(err)
-		}
+		makeOld(t, hub, id, resolved.Path)
 		req := browserRequest(t, t.Context(), http.MethodPost, url+"/api/archive", strings.NewReader(fmt.Sprintf(`{"action":"archive","id":%q}`, id)))
 		if res, text := do(t, req); res.StatusCode != http.StatusOK {
 			t.Fatal(res.StatusCode, text)

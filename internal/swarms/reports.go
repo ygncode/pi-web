@@ -3,6 +3,8 @@ package swarms
 import (
 	"database/sql"
 	"errors"
+
+	"pi-web/internal/sessions"
 )
 
 // MaxReportRuns is how many runs reports may start in a swarm until the user writes in
@@ -74,16 +76,28 @@ func (s *Store) ReportRuns(swarmID string) (runs int, err error) {
 	return runs, err
 }
 
-// maxWithheld is how many reports wait for the user in one session. The oldest go first.
-const maxWithheld = 200
+// maxKept is how many reports of one session wait for the user in another one. The oldest
+// of that session go first, never those of others.
+const maxKept = 50
 
 // Withhold keeps a report above the limit.
 func (s *Store) Withhold(report Report) error {
 	if _, err := s.db.Exec(`INSERT INTO swarm_held_reports (session_id, message) VALUES (?, ?)`, report.SessionID, report.Message); err != nil {
 		return err
 	}
-	_, err := s.db.Exec(`DELETE FROM swarm_held_reports WHERE session_id = ?1 AND id NOT IN
-		(SELECT id FROM swarm_held_reports WHERE session_id = ?1 ORDER BY id DESC LIMIT ?2)`, report.SessionID, maxWithheld)
+	return s.dropOldReports(report.SessionID, report.Message)
+}
+
+// dropOldReports looks only at those with the sender of message, which its first line has
+// at the end.
+func (s *Store) dropOldReports(sessionID, message string) error {
+	sender := sessions.SenderOf(message)
+	if sender == "" {
+		return nil
+	}
+	const ofSender = `session_id = ?1 AND instr(substr(message, 1, instr(message, char(10))), ?2) > 0`
+	_, err := s.db.Exec(`DELETE FROM swarm_held_reports WHERE `+ofSender+` AND id NOT IN
+		(SELECT id FROM swarm_held_reports WHERE `+ofSender+` ORDER BY id DESC LIMIT ?3)`, sessionID, "("+sender+")]", maxKept)
 	return err
 }
 
@@ -152,7 +166,10 @@ func (s *Store) HoldReport(sessionID, report string) (isHeld bool, err error) {
 		return false, err
 	}
 	added, err := result.RowsAffected()
-	return added > 0, err
+	if err != nil || added == 0 {
+		return false, err
+	}
+	return true, s.dropOldReports(sessionID, report)
 }
 
 func (s *Store) IsHeld(sessionID string) (bool, error) {
