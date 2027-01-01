@@ -821,6 +821,8 @@ export default {
   'settings.systemUsage': 'Show CPU and memory use',
   'settings.systemUsageHint':
     'Below the message box for the machine the session runs on, and in the search palette and the machine menu for each machine. Updates every 2 seconds.',
+  'settings.systemUsageWebsiteHint':
+    'In the search palette and the machine menu, for each machine, while one of them is open.',
   'settings.touchFocus': 'Focus the message box on phones and tablets',
   'settings.touchFocusHint':
     'Puts the cursor there when you open a session. The keyboard may then cover the chat.',

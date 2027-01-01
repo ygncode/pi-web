@@ -787,6 +787,8 @@ export default {
   'settings.systemUsage': '显示 CPU 和内存使用情况',
   'settings.systemUsageHint':
     '会话所在机器的信息显示在消息框下方；每台机器的信息显示在搜索面板和机器菜单中。每 2 秒更新一次。',
+  'settings.systemUsageWebsiteHint':
+    '在搜索面板和机器菜单中显示每台机器的信息，仅在二者之一打开时。',
   'settings.touchFocus': '在手机和平板上聚焦消息输入框',
   'settings.touchFocusHint': '打开会话时将光标置于输入框中。此时键盘可能会遮挡聊天内容。',
 

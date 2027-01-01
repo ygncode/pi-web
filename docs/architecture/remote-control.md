@@ -235,12 +235,18 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
 - Settings → Machines is `ServiceMachines.svelte`: one row for each machine; its options are folded. Each machine is asked about automatic updates once when the list opens, because a failed one shows in the row, and again when its options are unfolded.
 - "Add machine" is `AddServiceMachine.svelte`, in the sheet of `AddMachineSheet.svelte`. It shows the command at once. While it is open and the page is visible, it looks every 3 seconds whether the machine is connected, until the code runs out. The code is kept in `addMachineSheet.offer` while the sheet is closed, because the website has only a few open at a time.
-- Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
+- Previews are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
 - Two-step sign-in is `components/account/SecondFactor.svelte`, below the devices. It knows only the shape of `/api/account/second-factor…` and `/api/account/prove`, and shows nothing where the website answers 404 or `available: false`. The website decides everything: a change without a recent proof is answered with 403 `prove`, and the page asks for a code and then does the same change again. The key and the recovery codes are only in the open page. After a lost answer it asks what is so and never guesses.
 - Starting over without the second step is a step of the sign-in page (`signin-website.js`, `/auth/start-over`), offered only where the website has it. While a deletion is asked, `deletion` in `GET /api/machines` puts `components/account/DeletionNotice.svelte` on every page: it gets smaller but does not close, because it is the one warning that whoever reads the mailbox cannot remove. Whether it can be stopped here (`firm`, `mine`) is decided by the website.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
+- CPU and memory of a machine are shown only in the machine menu and ⌘K, see [there](machines.md#moving-between-machines). One reading counts as about a second of live time.
+
+**No constant traffic through the website, and no polling without an end.** Every message keeps
+a machine's line awake, and that time counts against the account. Ask again and again only while
+a run or an update goes on, or for live data while somebody looks at it: slowly, with an end,
+and not after it was closed or while the page is hidden.
 
 ## Tests
 
