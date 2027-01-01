@@ -138,6 +138,9 @@ type Server struct {
 	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
 	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
+	awayEnds              sync.Map // awayKey → awayEnd
+	allowancesMu          sync.Mutex
+	allowances            map[string]machineAllowance // by machine id, see mayTell
 	swarmTold             swarmTold
 	room                  swarmRoom
 	machines              *machines.Registry
@@ -363,13 +366,11 @@ func (s *Server) StartBackgroundJobs() {
 	// Autonomous queue drainer: drains chat_queue items into the worker even
 	// when nobody has the session open in a browser. Stop in Shutdown.
 	s.queueDrainer.start()
-	if s.push != nil {
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			s.followMachineRuns(s.taskCtx)
-		}()
-	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		s.followMachineRuns(s.taskCtx)
+	}()
 }
 
 // initDB opens the SQLite database and creates the schema. Any failure is

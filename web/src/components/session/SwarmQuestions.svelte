@@ -68,11 +68,14 @@
   );
 
   // A fork has the same entry ids as its source.
-  const keyOf = ({ id, question }) => `${id}/${question.id}`;
+  const keyOf = ({ id, machine, question }) => `${machine || ''}/${id}/${question.id}`;
 
   // Another computer may run another version, or not be trusted.
-  const isUsable = ({ id, question }) =>
-    below.includes(id) &&
+  // The machines of another computer cannot be reached through it.
+  const isBelow = ({ id, machine, startedBy }) =>
+    machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
+  const isUsable = ({ question, ...session }) =>
+    isBelow(session) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -90,7 +93,17 @@
 
   // Returns the open questions in the answer, also when a newer one is on the page.
   function take(answer, askedAt) {
-    const usable = (answer.sessions || []).filter(isUsable);
+    const all = answer.sessions || [];
+    // A machine that does not answer now has not taken its question back.
+    const isOffline = ({ id, machine }) =>
+      all.some(
+        (now) =>
+          now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
+      );
+    const usable = [
+      ...all.filter(isUsable),
+      ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
+    ];
     if (askedAt < shownAt) return usable;
     shownAt = askedAt;
     swarm = answer;
@@ -162,7 +175,7 @@
   const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
   async function answer(session, answers) {
-    const { id, name, question } = session;
+    const { id, machine, name, question } = session;
     const key = keyOf(session);
     const lines = question.parts.flatMap((part, index) =>
       answers[index]?.length ? [`"${part.question}" = "${answers[index].join(', ')}"`] : [],
@@ -172,14 +185,16 @@
     try {
       // Somebody may have answered it elsewhere meanwhile.
       const now = await load();
-      if (!now.some((other) => keyOf(other) === key)) {
+      const current = now.find((other) => keyOf(other) === key);
+      if (!current) {
         showToast(t('swarm.alreadyAnswered'), { id: 'swarm-answer', duration: 2500 });
         return;
       }
+      if (current.state === 'offline') throw new Error(t('swarm.stateOffline'));
       const form = new FormData();
       form.set('message', lines.join('\n'));
       form.set('quiet', '1'); // what comes of it is told as news of the swarm
-      const response = await createChatApi({ machineId }).sendChat(id, form);
+      const response = await createChatApi({ machineId: machine || machineId }).sendChat(id, form);
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({}));
         throw new Error(error || `HTTP ${response.status}`);
@@ -375,12 +390,21 @@
             {@html icon(ChevronDown, { size: 14 })}
           </button>
         {:else}
-          {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+          {@const href = pageUrl(
+            `/session?id=${encodeURIComponent(session.id)}`,
+            session.machine || machineId,
+          )}
           <div class="swarm-question">
             <div class="swarm-question-head">
               <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-                >{session.name}{@html icon(ArrowUpRight, { size: 12 })}</a
+                >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
+                  ArrowUpRight,
+                  { size: 12 },
+                )}</a
               >
+              {#if session.state === 'offline'}
+                <span class="swarm-question-from">{t('swarm.stateOffline')}</span>
+              {/if}
               {#if asked.length > 1}
                 <span class="swarm-question-from"
                   >{t('swarm.position', { position: position + 1, count: asked.length })}</span

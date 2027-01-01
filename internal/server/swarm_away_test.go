@@ -69,9 +69,6 @@ func TestASessionStartedOnAnotherMachineIsInTheSwarm(t *testing.T) {
 		t.Fatalf("%d %+v", count, all)
 	}
 
-	if text, _ := answer["noReport"].(string); !strings.Contains(text, "session status") {
-		t.Error("the agent waits for a report that does not come")
-	}
 	remoteSrv.Close()
 	if all, count = swarmOfLead(t, url); count != 2 || all[1].State != "offline" || all[1].Name != "Build there" {
 		t.Fatalf("off: %d %+v", count, all)
@@ -251,7 +248,7 @@ func TestOnlyKnownFieldsPass(t *testing.T) {
 		t.Fatalf("the machine got %v", got)
 	}
 	_, second := askFromProgram(t, url+"/m/pirc/api/new-session", body, "")
-	if len(second) != 3 || second["id"] != "there.jsonl" || second["noReport"] == nil {
+	if len(second) != 2 || second["id"] != "there.jsonl" {
 		t.Fatalf("%v", second)
 	}
 }

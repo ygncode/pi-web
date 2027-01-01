@@ -106,7 +106,6 @@ func TestWhyThereIsNoRoom(t *testing.T) {
 
 func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	s, url, _ := startRoomServer(t)
-	s.queueDrainer = newQueueDrainer(s) // its loop does not run: the test looks
 	child := newBelowLead(t, url)
 	setRoom(s, 1, 50, 0)
 	// Its file was just written, as always when the message follows at once.
@@ -139,7 +138,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		t.Fatalf("%+v %v", row, err)
 	}
 	s.startWaiting(t.Context())
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	if queued() != 1 {
 		t.Fatal("it started without room")
 	}
@@ -155,7 +154,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	if waits, err := s.swarms.IsWaiting(child); waits || err != nil {
 		t.Fatal("it still waits", err)
 	}
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	eventually(t, "the message to go out", func() bool { return queued() == 0 })
 }
 

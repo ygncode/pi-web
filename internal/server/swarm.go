@@ -196,11 +196,15 @@ type swarmSession struct {
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
 	Model    string             `json:"model,omitempty"`
+	// EndKnown: of a session on another machine it is known how its last run ended.
+	EndKnown bool `json:"endKnown,omitempty"`
 	// Ended is how its last run ended when that was not well: failed, stopped or cut_off.
 	Ended string `json:"ended,omitempty"`
 	// Now is the step it is at, or why it failed.
 	Now          string `json:"now,omitempty"`
 	LastActivity string `json:"lastActivity,omitempty"`
+
+	isResponding bool // only of one on another machine
 }
 
 func howItEnded(end sessions.End) string {
@@ -254,6 +258,10 @@ func (e *sessionEnds) of(path string) sessions.End {
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
+	if machineID := r.URL.Query().Get("machine"); machineID != "" {
+		s.hasAnswerFromAway(w, r, machineID)
+		return
+	}
 	swarm, err := s.swarms.Of(r.URL.Query().Get("id"))
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())

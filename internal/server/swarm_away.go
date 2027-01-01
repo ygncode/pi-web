@@ -100,11 +100,15 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	id, _ := created["id"].(string)
 	switch {
 	case answer.status >= 200 && answer.status < 300 && validMachineSessionID(id):
+		if !strings.HasSuffix(r.URL.Path, "/new-session") {
+			s.noteCopyAway(ctx, machineID, id)
+		}
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
 		}
+		s.machinePushesChanged() // it is followed from now on
 		// Nothing else of the machine: the agent follows what stands here.
-		known := map[string]any{"ok": true, "id": id, "noReport": noReportFromAway}
+		known := map[string]any{"ok": true, "id": id}
 		if rules := s.rulesDue(caller); rules != "" {
 			known["swarmRules"] = rules
 		}
@@ -128,8 +132,16 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	_, _ = w.Write(answer.body.Bytes())
 }
 
-const noReportFromAway = "pi-web sends no report of a session on another machine, and its questions do not reach the user here. " +
-	"Look yourself before you end your turn: pi-web-ctl --machine NAME session status ID, then session read ID"
+// noteCopyAway: the last answer in a fork or a clone is a copy, not a run that has ended.
+func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) {
+	machine, ok := s.machines.Lookup(machineID)
+	if !ok {
+		return
+	}
+	if end, err := readEndAway(ctx, machines.Remote{Machine: machine}, sessionID, true); err == nil {
+		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), shortEntryID(end.ID))
+	}
+}
 
 // isRefusal is true when the machine surely created nothing. Something between here and
 // there can answer 5xx too, after the machine got the request.
@@ -158,6 +170,12 @@ func (h *heldResponse) Write(part []byte) (int, error) {
 		return 0, errors.New("the answer is too long")
 	}
 	return h.body.Write(part)
+}
+
+// awayEnd saves reading a session again that has not changed.
+type awayEnd struct {
+	lastActivity string
+	end          sessions.End
 }
 
 // takesPlace says which sessions of caller's swarm still take up a place: those that are
@@ -261,11 +279,30 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 			continue
 		}
 		asking.Go(func() {
-			if isRunning, err := remote.IsRunning(ctx, session.ID); err == nil {
-				session.State = string(workers.WorkerStateIdle)
-				if isRunning {
-					session.State = string(workers.WorkerStateRunning)
-				}
+			key := awayKey(session.Machine, session.ID)
+			known, _ := s.awayEnds.Load(key)
+			last, isKnown := known.(awayEnd)
+			isKnown = isKnown && last.lastActivity == session.LastActivity
+			work, end, err := machines.Work{}, last.end, error(nil)
+			if isKnown {
+				work, err = remote.Work(ctx, session.ID)
+			} else {
+				work, end, err = endAway(ctx, remote, session.ID)
+			}
+			if err != nil {
+				return
+			}
+			session.isResponding = work.IsResponding
+			if session.State = string(workers.WorkerStateIdle); work.IsRunning {
+				session.State = string(workers.WorkerStateRunning)
+			}
+			if work.IsResponding {
+				return
+			}
+			s.awayEnds.Store(key, awayEnd{session.LastActivity, end})
+			session.Question, session.Ended, session.EndKnown = end.Question, howItEnded(end), true
+			if session.Ended == "failed" {
+				session.Now = sessions.PlainLine(end.Error, 200)
 			}
 		})
 	}

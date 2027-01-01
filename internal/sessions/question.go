@@ -91,6 +91,48 @@ func ReadEnd(path string) (End, error) {
 	if start > 0 {
 		lines = lines[1:] // cut in the middle
 	}
+	return endOf(lines), nil
+}
+
+// EndOf is ReadEnd for the last entries of a session on another machine.
+func EndOf(entries []json.RawMessage) End { return endOf(linesOf(entries)) }
+
+// EndBefore is how the run before the last message of the user ended. isThere is false
+// when entries do not go back to that run.
+func EndBefore(entries []json.RawMessage) (end End, isThere bool) {
+	lines := linesOf(entries)
+	next := ""
+	for i, line := range slices.Backward(lines) {
+		var entry questionEntry
+		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
+			continue
+		}
+		next = entry.ParentID
+		if entry.Type != "message" || entry.Message.Role != "user" {
+			continue
+		}
+		for before := i; before > 0 && next != ""; before-- {
+			var parent questionEntry
+			if json.Unmarshal(lines[before-1], &parent) == nil && parent.ID == next {
+				end = endOf(lines[:before])
+				return end, end.ID != ""
+			}
+		}
+		end = endOf(lines[:i]) // pi starts a new root when it resumes a session
+		return end, end.ID != ""
+	}
+	return End{}, false
+}
+
+func linesOf(entries []json.RawMessage) [][]byte {
+	lines := make([][]byte, len(entries))
+	for i, entry := range entries {
+		lines[i] = entry
+	}
+	return lines
+}
+
+func endOf(lines [][]byte) (end End) {
 	settled := map[string]bool{} // calls whose result waits for no message
 	isLastSeen := false
 	next := "" // the entry before, on the branch that is open
@@ -108,7 +150,7 @@ func ReadEnd(path string) (End, error) {
 			}
 			switch entry.Message.Role {
 			case "user":
-				return end, nil
+				return end
 			case "toolResult":
 				// Other question tools wait, and have the answer in their result.
 				var details struct {
@@ -125,15 +167,15 @@ func ReadEnd(path string) (End, error) {
 					end.Step = stepIn(entry.Message.Content)
 				}
 				if end.Question = questionIn(entry, settled); end.Question != nil {
-					return end, nil
+					return end
 				}
 			}
 		}
 		if next == "" {
-			return end, nil
+			return end
 		}
 	}
-	return end, nil
+	return end
 }
 
 // stepArguments are what a tool call is about, in the order they are looked for.

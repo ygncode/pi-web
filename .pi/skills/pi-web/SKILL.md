@@ -43,7 +43,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - For "how busy are my machines?" use `machine usage all`. Memory and disk are in GiB; the disk is the one that holds pi's folder and sessions. A value that is missing could not be read: say so, never report it as 0. `errors` names the machines that did not answer, and `note` one whose pi-web is too old to tell everything: tell the user about both.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
-- Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
+- Access is one-way: a session on another machine cannot message back to this one, so do not ask it to. pi-web brings you the end of each run of a session that you started there, see [Swarms](#swarms). Others you read from here with `session status` or `session read`, or use `session send --wait`.
 - Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw`.
 
 ```bash
@@ -143,7 +143,7 @@ pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm,
 - `held` in the answer says what the message waits for: room on this computer, or the user who paused the swarm. The session is there, and the message goes out by itself then. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.
-- A session that you start on another machine through this pi-web (`--machine`, listed by `machine list`) belongs to your swarm and counts, but **pi-web sends you no report of it**, and its questions do not reach the user here (`noReport` in the answer). Look yourself before you end your turn: `session status`, then `session read`, with `--machine`; or start the work with `--wait`. A pause does not stop it either, and what it starts itself is in no swarm of yours.
+- A session that you start on another machine through this pi-web (`--machine`, listed by `machine list`) belongs to your swarm, counts, and reports the same way; when that machine is off, once it is back. Its questions reach the user here. A pause does not stop it, whether the machine has room is not checked, and what it starts itself is in no swarm of yours.
 - In no swarm: what a pi in a terminal starts, and sessions on a computer that you reach through the piremotecontrol website.
 
 ## Projects and the archive
