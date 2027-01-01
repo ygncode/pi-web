@@ -169,6 +169,64 @@ func TestWhatWaitsEnds(t *testing.T) {
 	}
 }
 
+func TestAYesEndsWithThePermissionAndWithAStop(t *testing.T) {
+	now := time.Now()
+	store := newJobStore(t, &now)
+	granted := Caller{ID: "w", Name: "win", Grant: "g1"}
+	number := 0
+	state := func(caller Caller) State {
+		t.Helper()
+		number++
+		return mustAsk(t, store, Job{Caller: caller, Number: fmt.Sprint(number), Kind: KindMessage, SessionID: "s"}, false).State
+	}
+	yes := func(caller Caller) {
+		t.Helper()
+		if err := store.Began(Job{Caller: caller}, "s", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	yes(granted)
+	if got := state(granted); got != Agreed {
+		t.Fatalf("covered: %s", got)
+	}
+	again := granted
+	again.Grant = "g2"
+	if got := state(again); got != Waiting {
+		t.Errorf("allowed anew: %s", got)
+	}
+	yes(again)
+	if err := store.EndYes("s"); err != nil {
+		t.Fatal(err)
+	}
+	if got := state(again); got != Waiting {
+		t.Errorf("after a stop: %s", got)
+	}
+	yes(again)
+	if err := store.Withdraw(func(Caller) bool { return false }); err != nil {
+		t.Fatal(err)
+	}
+	if got := state(again); got != Waiting {
+		t.Errorf("taken off the list and back: %s", got)
+	}
+}
+
+func TestAtMostSixtyAnHourAlsoWithoutAsking(t *testing.T) {
+	now := time.Now()
+	store := newJobStore(t, &now)
+	for i := range MaxPerHour {
+		mustAsk(t, store, start(win, fmt.Sprint(i)), true)
+	}
+	if _, _, err := store.Ask(start(win, "more"), true); !errors.Is(err, ErrTooMany) {
+		t.Fatal(err)
+	}
+	if _, isNew, err := store.Ask(start(win, "3"), true); err != nil || isNew {
+		t.Fatalf("one of before: %v %v", isNew, err)
+	}
+	mustAsk(t, store, start(mac, "1"), true)
+	now = now.Add(time.Hour + time.Second)
+	mustAsk(t, store, start(win, "more"), true)
+}
+
 func TestAStartThatWasCutOffIsNotRepeated(t *testing.T) {
 	now := time.Now()
 	store := newJobStore(t, &now)

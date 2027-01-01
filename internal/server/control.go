@@ -27,7 +27,7 @@ const (
 // what can be asked and never reaches the handlers of Register: those take whoever
 // passes auth for the user.
 func (s *Server) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller remote.ControlCaller) {
-	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}
+	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name, Grant: caller.Grant}
 	var answer http.HandlerFunc
 	switch r.Method + " " + r.URL.Path {
 	case "GET /sessions":

@@ -2,6 +2,7 @@ package remote
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -71,7 +72,7 @@ func switchControlOn(t *testing.T, path string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(controlOnPath(path), []byte(config.Enrollment()+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(controlOnPath(path), []byte(config.Enrollment()+"\n"+rand.Text()+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -116,7 +117,7 @@ func TestAnotherComputerNeedsTheSwitchAndThePair(t *testing.T) {
 			}
 			config, _ := LoadConfig(path)
 			got := <-asked
-			if got.path != "/sessions?a=1" || got.caller != win || got.enrollment != config.Enrollment() || got.marked {
+			if got.path != "/sessions?a=1" || got.caller.ID != win.ID || got.caller.Name != win.Name || got.caller.Grant == "" || got.enrollment != config.Enrollment() || got.marked {
 				t.Fatalf("%+v", got)
 			}
 		})
@@ -318,4 +319,34 @@ func TestTheMachineHearsWhoMayAsk(t *testing.T) {
 	told("without asking")
 	end.conn.CloseNow()
 	told("no line")
+}
+
+// What the user agreed to before must not count after he switched it off and on, also when
+// nobody was there to see that it was off.
+func TestEachSwitchOnAndEachPermissionIsANewGrant(t *testing.T) {
+	end, path, asked := controlled(t, true, frame{Callers: callers(ControlCaller{ID: winID, Name: "win", Grant: "g1"})})
+	id := uint32(0)
+	grant := func() string {
+		t.Helper()
+		id++
+		end.send(frame{T: "control", ID: id, From: winID, Method: "GET", Path: "/sessions"})
+		select {
+		case got := <-asked:
+			return got.caller.Grant
+		case <-time.After(5 * time.Second):
+			t.Fatal("not asked")
+			return ""
+		}
+	}
+	first := grant()
+	if first != grant() || !strings.HasPrefix(first, "g1/") {
+		t.Fatalf("%q", first)
+	}
+	switchControlOn(t, path) // off and on, unseen
+	second := grant()
+	end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: winID, Name: "win", Grant: "g2"})})
+	third := grant()
+	if second == first || third == second || !strings.HasPrefix(third, "g2/") {
+		t.Fatalf("%q %q %q", first, second, third)
+	}
 }

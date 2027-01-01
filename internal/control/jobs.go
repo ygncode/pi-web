@@ -17,6 +17,9 @@ const (
 	yesLasts = 24 * time.Hour
 	// numberLasts is how long a number that was sent twice is still recognised.
 	numberLasts = 30 * 24 * time.Hour
+	// MaxPerHour is how much one computer may ask for, also without a question. The
+	// website has the same limit; this one holds when it does not.
+	MaxPerHour = 60
 )
 
 // JobsTableDDL: what another computer asked for. digest is of everything it asked. The
@@ -27,6 +30,7 @@ const JobsTableDDL = `CREATE TABLE IF NOT EXISTS control_jobs (
 	number       TEXT NOT NULL,
 	digest       TEXT NOT NULL,
 	name         TEXT NOT NULL,
+	granted      TEXT NOT NULL,
 	from_session TEXT NOT NULL,
 	kind         TEXT NOT NULL,
 	state        TEXT NOT NULL,
@@ -47,7 +51,8 @@ const JobsTableDDL = `CREATE TABLE IF NOT EXISTS control_jobs (
 const SessionsTableDDL = `CREATE TABLE IF NOT EXISTS control_sessions (
 	session_id TEXT PRIMARY KEY,
 	caller     TEXT NOT NULL,
-	yes_until  INTEGER NOT NULL
+	yes_until  INTEGER NOT NULL,
+	yes_grant  TEXT NOT NULL
 )`
 
 // What a job asks for.
@@ -91,6 +96,7 @@ type Job struct {
 
 var (
 	ErrTooManyWaiting = errors.New("refused: 5 requests of this computer already wait for the user. Do not ask again before he has answered")
+	ErrTooMany        = errors.New("refused: this computer asked for 60 things within an hour, which is its limit. Tell the user")
 	ErrOtherNumber    = errors.New("refused: this number was used for something else")
 	ErrNotYours       = errors.New("this computer did not start that session")
 	// ErrNotWaiting: answered already, or expired.
@@ -116,6 +122,14 @@ func (s *Store) Ask(job Job, withoutAsking bool) (kept Job, isNew bool, err erro
 		}
 		return known[0], false, nil
 	}
+	var lately int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM control_jobs WHERE caller = ? AND created_at > ?`,
+		job.Caller.ID, s.now().Add(-time.Hour).UnixMilli()).Scan(&lately); err != nil {
+		return Job{}, false, err
+	}
+	if lately >= MaxPerHour {
+		return Job{}, false, ErrTooMany
+	}
 	job.ID, job.State, job.CreatedAt = rand.Text(), Waiting, s.now()
 	if job.Kind == KindMessage {
 		yesUntil, err := s.yesUntil(job.Caller, job.SessionID)
@@ -135,10 +149,10 @@ func (s *Store) Ask(job Job, withoutAsking bool) (kept Job, isNew bool, err erro
 			return Job{}, false, ErrTooManyWaiting
 		}
 	}
-	_, err = s.db.Exec(`INSERT INTO control_jobs (id, caller, number, digest, name, from_session, kind, state,
+	_, err = s.db.Exec(`INSERT INTO control_jobs (id, caller, number, digest, name, granted, from_session, kind, state,
 		session_id, project, title, provider, model, thinking, message, problem, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?)`,
-		job.ID, job.Caller.ID, job.Number, job.Digest, job.Caller.Name, job.FromSession, job.Kind, job.State,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?)`,
+		job.ID, job.Caller.ID, job.Number, job.Digest, job.Caller.Name, job.Caller.Grant, job.FromSession, job.Kind, job.State,
 		job.SessionID, job.Project, job.Title, job.Provider, job.Model, job.Thinking, job.Message, job.CreatedAt.UnixMilli())
 	if err != nil {
 		return Job{}, false, fmt.Errorf("keep the request: %w", err)
@@ -146,10 +160,12 @@ func (s *Store) Ask(job Job, withoutAsking bool) (kept Job, isNew bool, err erro
 	return job, true, nil
 }
 
-// yesUntil fails for a session that caller did not start.
+// yesUntil fails for a session that caller did not start. A yes counts only for the
+// permission under which it was given.
 func (s *Store) yesUntil(caller Caller, sessionID string) (time.Time, error) {
 	var until int64
-	err := s.db.QueryRow(`SELECT yes_until FROM control_sessions WHERE session_id = ? AND caller = ?`, sessionID, caller.ID).Scan(&until)
+	err := s.db.QueryRow(`SELECT CASE WHEN yes_grant = ? THEN yes_until ELSE 0 END FROM control_sessions WHERE session_id = ? AND caller = ?`,
+		caller.Grant, sessionID, caller.ID).Scan(&until)
 	if errors.Is(err, sql.ErrNoRows) {
 		return time.Time{}, ErrNotYours
 	}
@@ -251,15 +267,25 @@ func (s *Store) Began(job Job, sessionID string, isYes bool) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`INSERT INTO control_sessions (session_id, caller, yes_until) VALUES (?, ?, ?)
-		ON CONFLICT (session_id) DO UPDATE SET yes_until = max(yes_until, excluded.yes_until) WHERE caller = excluded.caller`,
-		sessionID, job.Caller.ID, yesUntil); err != nil {
+	if _, err := tx.Exec(`INSERT INTO control_sessions (session_id, caller, yes_until, yes_grant) VALUES (?, ?, ?, ?)
+		ON CONFLICT (session_id) DO UPDATE SET yes_until = excluded.yes_until, yes_grant = excluded.yes_grant
+			WHERE caller = excluded.caller AND excluded.yes_until > 0`,
+		sessionID, job.Caller.ID, yesUntil, job.Caller.Grant); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(`UPDATE control_jobs SET state = ?, session_id = ?, message = '' WHERE id = ?`, Done, sessionID, job.ID); err != nil {
 		return err
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return s.wipe()
+}
+
+// EndYes is for a session that the user stopped: the next message asks him again.
+func (s *Store) EndYes(sessionID string) error {
+	_, err := s.db.Exec(`UPDATE control_sessions SET yes_until = 0 WHERE session_id = ?`, sessionID)
+	return err
 }
 
 // Fail says why pi did not get a job.
@@ -267,16 +293,39 @@ func (s *Store) Fail(id, problem string) error { return s.end(id, Failed, proble
 
 func (s *Store) end(id string, state State, problem string) error {
 	_, err := s.db.Exec(`UPDATE control_jobs SET state = ?, problem = ?, message = '' WHERE id = ?`, state, problem, id)
-	return err
+	return errors.Join(err, s.wipe())
 }
 
-// Withdraw ends what waits from computers that may not ask any more.
+// Withdraw ends what waits from computers that may not ask any more, and every yes they had.
 func (s *Store) Withdraw(may func(Caller) bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	waiting, err := s.jobs(`state = ?`, Waiting)
 	if err != nil {
 		return err
+	}
+	rows, err := s.db.Query(`SELECT DISTINCT caller FROM control_sessions WHERE yes_until > 0`)
+	if err != nil {
+		return err
+	}
+	var ended []string
+	for rows.Next() {
+		var caller Caller
+		if err := rows.Scan(&caller.ID); err != nil {
+			rows.Close()
+			return err
+		}
+		if !may(caller) {
+			ended = append(ended, caller.ID)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, caller := range ended {
+		if _, err := s.db.Exec(`UPDATE control_sessions SET yes_until = 0 WHERE caller = ?`, caller); err != nil {
+			return err
+		}
 	}
 	for _, job := range waiting {
 		if !may(job.Caller) {
@@ -293,7 +342,7 @@ func (s *Store) Withdraw(may func(Caller) bool) error {
 func (s *Store) FailUnfinished() error {
 	_, err := s.db.Exec(`UPDATE control_jobs SET state = ?, problem = ?, message = '' WHERE state = ?`,
 		Failed, "pi-web was restarted before the work had begun", Agreed)
-	return err
+	return errors.Join(err, s.wipe())
 }
 
 // Expire deletes the texts of jobs that nobody answered.
@@ -305,16 +354,22 @@ func (s *Store) Expire() error {
 
 func (s *Store) expire() error {
 	now := s.now()
-	if _, err := s.db.Exec(`UPDATE control_jobs SET state = ?, message = '' WHERE state = ? AND created_at <= ?`,
-		Expired, Waiting, now.Add(-waitLimit).UnixMilli()); err != nil {
+	expired, err := s.db.Exec(`UPDATE control_jobs SET state = ?, message = '' WHERE state = ? AND created_at <= ?`,
+		Expired, Waiting, now.Add(-waitLimit).UnixMilli())
+	if err != nil {
 		return err
 	}
-	_, err := s.db.Exec(`DELETE FROM control_jobs WHERE created_at <= ?`, now.Add(-numberLasts).UnixMilli())
+	if n, _ := expired.RowsAffected(); n > 0 {
+		if err := s.wipe(); err != nil {
+			return err
+		}
+	}
+	_, err = s.db.Exec(`DELETE FROM control_jobs WHERE created_at <= ?`, now.Add(-numberLasts).UnixMilli())
 	return err
 }
 
 func (s *Store) jobs(where string, args ...any) ([]Job, error) {
-	rows, err := s.db.Query(`SELECT id, caller, number, digest, name, from_session, kind, state, session_id, project,
+	rows, err := s.db.Query(`SELECT id, caller, number, digest, name, granted, from_session, kind, state, session_id, project,
 		title, provider, model, thinking, message, problem, created_at FROM control_jobs WHERE `+where+` ORDER BY created_at, rowid`, args...)
 	if err != nil {
 		return nil, err
@@ -324,7 +379,7 @@ func (s *Store) jobs(where string, args ...any) ([]Job, error) {
 	for rows.Next() {
 		var job Job
 		var createdAt int64
-		if err := rows.Scan(&job.ID, &job.Caller.ID, &job.Number, &job.Digest, &job.Caller.Name, &job.FromSession, &job.Kind, &job.State,
+		if err := rows.Scan(&job.ID, &job.Caller.ID, &job.Number, &job.Digest, &job.Caller.Name, &job.Caller.Grant, &job.FromSession, &job.Kind, &job.State,
 			&job.SessionID, &job.Project, &job.Title, &job.Provider, &job.Model, &job.Thinking, &job.Message, &job.Problem, &createdAt); err != nil {
 			return nil, err
 		}

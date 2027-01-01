@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/chat"
@@ -71,7 +72,7 @@ func (s *Server) mayControlNow(caller control.Caller) error {
 	}
 	s.controlCallers.mu.Lock()
 	defer s.controlCallers.mu.Unlock()
-	if _, ok := s.controlCallers.allowed[caller.ID]; !ok {
+	if allowed, ok := s.controlCallers.allowed[caller.ID]; !ok || allowed.Grant != caller.Grant {
 		return errMayNotAskNow
 	}
 	return nil
@@ -110,7 +111,7 @@ func (s *Server) controlAsks(w http.ResponseWriter, r *http.Request, from contro
 		s.noteControl(from, control.Refused, "")
 		writeJSONError(w, http.StatusNotFound, err.Error())
 		return
-	case errors.Is(err, control.ErrTooManyWaiting), errors.Is(err, control.ErrOtherNumber):
+	case errors.Is(err, control.ErrTooManyWaiting), errors.Is(err, control.ErrTooMany), errors.Is(err, control.ErrOtherNumber):
 		writeJSONError(w, http.StatusConflict, err.Error())
 		return
 	case err != nil:
@@ -190,17 +191,39 @@ func controlProject(path string) (string, error) {
 	return filepath.Clean(path), nil
 }
 
-// hasHiddenText finds what a page does not show: control characters, those that change
-// the direction of the text, and invisible ones a model can read.
+// hasHiddenText finds what a page does not show and a model can read: control characters,
+// those that change the direction of the text, private and unused ones, blanks that are no
+// spaces, and joiners and emoji selectors where no letter or emoji needs them.
 func hasHiddenText(text string) bool {
-	return strings.ContainsFunc(text, func(r rune) bool {
-		switch r {
-		case '\n', '\t', '\u200c', '\u200d', '\ufe0e', '\ufe0f': // from the third on: parts of letters and emoji
-			return false
+	var before rune // 0 where nothing can be joined
+	for i, r := range text {
+		switch {
+		case r == '\u200c' || r == '\u200d':
+			after, _ := utf8.DecodeRuneInString(text[i+utf8.RuneLen(r):])
+			if !isJoined(before) || !isJoined(after) {
+				return true
+			}
+			before = 0
+		case r == '\ufe0e' || r == '\ufe0f':
+			if !unicode.IsSymbol(before) && !unicode.IsDigit(before) && !unicode.IsPunct(before) {
+				return true
+			}
+			before = r
+		case r == '\n' || r == '\t' || unicode.Is(unicode.Zs, r):
+			before = 0
+		case !unicode.IsPrint(r), r == '\u2800', unicode.In(r, unicode.Variation_Selector, unicode.Other_Default_Ignorable_Code_Point):
+			return true
+		default:
+			before = r
 		}
-		return unicode.IsControl(r) || unicode.In(r, unicode.Cf, unicode.Zl, unicode.Zp,
-			unicode.Variation_Selector, unicode.Other_Default_Ignorable_Code_Point)
-	})
+	}
+	return false
+}
+
+// isJoined: emoji, and the letters of scripts that are written with joiners.
+func isJoined(r rune) bool {
+	return r == '\ufe0e' || r == '\ufe0f' || unicode.Is(unicode.So, r) || unicode.Is(unicode.Sk, r) ||
+		(unicode.IsLetter(r) || unicode.IsMark(r)) && !unicode.In(r, unicode.Latin, unicode.Greek, unicode.Cyrillic, unicode.Han)
 }
 
 type controlAnswer struct {
@@ -338,7 +361,7 @@ func (s *Server) listControlJobs(w http.ResponseWriter) {
 		}
 		if job.Kind == control.KindMessage {
 			if resolved, err := s.resolveSummary(job.SessionID); err == nil {
-				view.SessionName, view.Project = resolved.Session.Name, resolved.Session.Project
+				view.SessionName, view.Project = sessions.PlainLine(resolved.Session.Name, maxControlName), resolved.Session.Project
 			}
 		} else if _, err := os.Stat(job.Project); errors.Is(err, os.ErrNotExist) {
 			view.NewFolder = true

@@ -43,6 +43,8 @@ const (
 type Caller struct {
 	ID   string
 	Name string
+	// Grant is the permission it has now, see remote.ControlCaller. Not in the log.
+	Grant string
 }
 
 // Entry is one line of the log.
@@ -61,6 +63,14 @@ type Store struct {
 }
 
 func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, now: now} }
+
+// wipe takes a deleted text out of the file as well: PRAGMA secure_delete, which initDB
+// sets, writes over it, and this empties the log that still has the old pages. A program
+// that reads the database at this moment can hold it up until the next time.
+func (s *Store) wipe() error {
+	_, err := s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
+	return err
+}
 
 // Note adds to the log.
 func (s *Store) Note(caller Caller, kind Kind, sessionID string) error {

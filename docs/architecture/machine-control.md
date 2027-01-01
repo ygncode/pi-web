@@ -27,7 +27,7 @@ When one of them changes, what is open is cut: within 2 seconds for the switch, 
 |---|---|---|
 | `hello` with `control: 1` and `controlOn` | Computer | The form it knows, and the switch. Without `control` the website must refuse: that pi-web is too old |
 | `state` with `controlOn` | Computer | After a change |
-| `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name, withoutAsking}]`, after each change too |
+| `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name, withoutAsking, grant}]`, `grant` a new random text each time the pair is allowed, after each change too |
 | `{t:"control", id, from, method, path, body}` | Website | A request of the computer `from`. Answered with `res`, `end` or `fail` like a `req` |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has
@@ -67,9 +67,10 @@ says `withoutAsking` for that computer.
 - **Sent twice is one job.** The one who asks chooses `number`. The same number with other content is refused.
 - **He agrees to what he saw.** A job never changes, and one with characters that a page does not show (control, direction, invisible) is refused. The folder is made only after the yes, and the card says that it is new.
 - **Who answers:** `POST /api/control/jobs {id, yes}` from a page of this pi-web or through the website, not from a hub, `pi-web-ctl` or another computer. Before a yes counts, the switch, the line and the list are looked at again. Without a line nobody knows whether the pair still is allowed, so there is no yes.
-- **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer.
-- **The text** is in the table only while the job waits. Then it is in the session, or nowhere.
+- **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer. It ends when the user stops that session, and with the permission: each time he allows the pair, or switches this on here, is a new `grant`, and a yes counts only for the one it was given under.
+- **The text** is in the table only while the job waits. Then it is in the session, or nowhere: the database writes over it (`secure_delete`) and empties its log. A backup or the disk itself can still have it.
 - This computer writes the first line of the message, `[Sent from the computer "…", by the session "…"]`. It keeps the text from being a command (`/compact`), too.
+- At most 60 requests an hour from each computer, also those without a question.
 - A message waits in the session's queue while it runs.
 
 `control_sessions` has who started what. Only the sessions themselves count, not what they start.
@@ -83,4 +84,5 @@ website, not to a hub.
 
 A caller is known by the website's id **and** the enrollment of this computer, so another website or
 account cannot speak for one of before. Which computer asked is certain, as far as the website is;
-which session there asked is only what it says.
+which session there asked is only what it says. What is refused on the line, for the switch, the pair, the path or the
+limit, is not in the log. Whoever copies the whole agent folder to another computer takes the switch along with the key.

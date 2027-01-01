@@ -390,6 +390,11 @@ func initDB(agentDir string) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("set busy_timeout: %w", err)
 	}
+	// Deleted text, such as a request of another computer, is also gone from the file.
+	if _, err := db.Exec(`PRAGMA secure_delete=ON`); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("set secure_delete: %w", err)
+	}
 
 	schema := []struct {
 		name string

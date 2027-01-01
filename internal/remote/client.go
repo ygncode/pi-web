@@ -323,7 +323,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
 	line.terminal, line.owners, line.enrollment = terminalAllowed, c.owners, config.Enrollment()
-	line.controlAllowed = func() bool { return ControlAllowed(c.configPath) }
+	line.controlSwitch = func() (string, bool) { return controlSwitch(c.configPath) }
 	defer line.close()
 
 	info := c.machine.MachineInfo(ctx)
@@ -334,7 +334,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	piReady := info.PiReady
 	terminalOn := terminalAllowed && c.machine.TerminalsOn()
 	named := c.machine.WebsiteTerminalOwners()
-	controlOn := line.controlAllowed()
+	controlRevision, controlOn := line.controlSwitch()
 	line.queue(frame{
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
@@ -358,7 +358,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	}
 
 	go line.pingLoop()
-	line.workers.Go(func() { line.followControl(controlOn) })
+	line.workers.Go(func() { line.followControl(controlRevision, controlOn) })
 	if ready.Push {
 		line.workers.Go(line.followRunEnds)
 	}
@@ -373,7 +373,8 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 				now, on := c.machine.MachineInfo(ctx).PiReady, terminalAllowed && c.machine.TerminalsOn()
 				if now != piReady || on != terminalOn {
 					piReady, terminalOn = now, on
-					line.queueState(now, on, line.controlAllowed())
+					_, controlOn := line.controlSwitch()
+					line.queueState(now, on, controlOn)
 				}
 			}
 		}
@@ -402,11 +403,11 @@ type line struct {
 	// enrollment is that of the key this line was opened with.
 	enrollment string
 	logf       func(string, ...any)
-	// controlAllowed is the switch here, callers the website's list; see control.go.
-	controlAllowed func() bool
-	callers        map[string]ControlCaller
-	controlMu      sync.Mutex // the machine hears of one change at a time
-	controlEnded   bool
+	// controlSwitch is the switch here, callers the website's list; see control.go.
+	controlSwitch func() (revision string, on bool)
+	callers       map[string]ControlCaller
+	controlMu     sync.Mutex // the machine hears of one change at a time
+	controlEnded  bool
 
 	mu       sync.Mutex
 	wake     chan struct{}
