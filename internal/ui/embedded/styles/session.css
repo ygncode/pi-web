@@ -2341,10 +2341,15 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .sidebar-session-group .sidebar-row-with-menu + .sidebar-row-with-menu {
+      border-top: 1px solid var(--side-line, color-mix(in srgb, var(--text) 14%, transparent));
+    }
+
+    /* Space above and below, so that the tint of a row does not touch the lines. */
     .sidebar-session-row {
       position: relative;
       min-width: 0;
-      margin: 0;
+      margin: 3px 0;
       padding: 6px 10px;
       display: flex;
       align-items: stretch;
@@ -2442,7 +2447,7 @@
       overflow: hidden;
       color: var(--text);
       font-size: 13px;
-      font-weight: 400;
+      font-weight: 600;
       line-height: 20px;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -2463,7 +2468,7 @@
 
     .sidebar-session-row--active .sidebar-session-title {
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .sidebar-session-meta {
