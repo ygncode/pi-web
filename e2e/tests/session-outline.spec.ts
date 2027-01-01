@@ -3,6 +3,7 @@ import {
   test,
   expect,
   openCommandMenu,
+  outlineIds,
   collapseScratchpad,
   isMobileLayout,
 } from "../lib/test";
@@ -88,7 +89,7 @@ test.describe("session outline (long session, partial content)", () => {
   });
 });
 
-test("a long outline opens at the message on screen, and becomes complete", async ({ page, sessionsDir }, testInfo) => {
+test("a long outline opens at the message on screen, and all of it can be scrolled to", async ({ page, sessionsDir }, testInfo) => {
   await collapseScratchpad(page);
   const entries = buildLongSession() as { id: string; parentId: string | null }[];
   for (let i = MESSAGE_COUNT; i < 900; i += 1) {
@@ -102,9 +103,24 @@ test("a long outline opens at the message on screen, and becomes complete", asyn
   await expect(rows).toHaveCount(0);
 
   await openOutline(page);
-  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
-  await expect(rows).toHaveCount(901); // with the header entry
-  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
+  const active = page.locator("#tree-container .tree-node.active");
+  await expect(active).toBeInViewport({ ratio: 0.9 });
+  // With the header entry. Few of them are in the page at a time.
+  expect(await outlineIds(page)).toEqual([expect.any(String), ...entries.slice(1).map(({ id }) => id)]);
+  expect(await rows.count()).toBeLessThan(150);
+
+  // The place of a row is right also where the rows before it are not in the page.
+  const list = page.locator("#tree-container");
+  const first = rows.filter({ hasText: EARLY_MARKER });
+  await list.evaluate((element) => (element.scrollTop = 0));
+  await expect(first).toBeInViewport({ ratio: 0.9 });
+  const [listBox, rowBox] = [(await list.boundingBox())!, (await first.boundingBox())!];
+  expect(Math.round(rowBox.y - listBox.y - 4)).toBe((EARLY_INDEX + 1) * Math.round(rowBox.height));
+
+  // A search from far down, and back.
+  await list.evaluate((element) => (element.scrollTop = element.scrollHeight));
+  await page.locator("#tree-search").fill(EARLY_MARKER);
+  await expect(first).toBeInViewport();
 });
 
 test.describe("Outline in the session menu", () => {
