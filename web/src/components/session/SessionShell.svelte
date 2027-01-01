@@ -66,6 +66,7 @@
     chatAvailable = true,
     chatDisabledReason = '',
     modelLabel = '',
+    thinkingLevel = '',
     // Owned by the persistent <SessionLayout> (one status SSE per route visit).
     runningSessionIds = null,
     offline = false,
@@ -289,6 +290,7 @@
     {chatDisabledReason}
     {cwd}
     {modelLabel}
+    {thinkingLevel}
     {offline}
     {onRetry}
   />

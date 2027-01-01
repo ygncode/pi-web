@@ -226,3 +226,23 @@ func TestADatabaseErrorStartsNothing(t *testing.T) {
 		t.Fatal("a message would go out")
 	}
 }
+
+// "Stop now" can arrive when the run is over. The next end of that session is its own.
+func TestStopNowWithoutARunHidesNoLaterEnd(t *testing.T) {
+	s, url, child, sender := startPauseServer(t)
+	idle := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m"}
+	shell := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m", BashOnly: true}
+	for name, status := range map[string]workers.WorkerStatus{"idle": idle, "a shell command": shell} {
+		askFromProgram(t, url+"/api/swarm?id="+child, `{"pause":true}`, url)
+		s.swarmTold.mu.Lock()
+		clear(s.swarmTold.byPause) // as at the end of the run
+		s.swarmTold.mu.Unlock()
+		sender.set(map[string]workers.WorkerStatus{child: status})
+		askFromProgram(t, url+"/api/chat/cancel?id="+child, `{}`, url)
+		s.swarmTold.mu.Lock()
+		if len(s.swarmTold.byPause) != 0 {
+			t.Errorf("%s: %v", name, s.swarmTold.byPause)
+		}
+		s.swarmTold.mu.Unlock()
+	}
+}

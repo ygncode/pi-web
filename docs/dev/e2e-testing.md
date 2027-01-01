@@ -92,9 +92,9 @@ or conflicting cases across every project:
   active breakpoint.
 - The server-side persistence case in `settings.spec.ts` runs only on Desktop
   Chrome because all projects share one global settings store.
-- The user-theme case in `settings.spec.ts` runs only on Desktop Chrome and on
-  its own server: the theme setting is server-wide and open tabs follow it
-  live, and the custom-stylesheet case changes it from every project.
+- The user-theme case in `settings.spec.ts` runs only on Desktop Chrome. It and the
+  custom-stylesheet case have their own server: the theme setting is server-wide, and
+  open tabs follow it live.
 - The "session display defaults" cases in `settings.spec.ts` run only on Desktop
   Chrome and on their own server: they switch the activity view off server-wide,
   and open pages follow that live.

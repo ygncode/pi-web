@@ -132,6 +132,8 @@ type Server struct {
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
 	control               *control.Store
+	controlCallers        controlCallers
+	controlMessages       sync.Mutex // a message of another computer, or the user's Stop
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
 	room                  swarmRoom
@@ -333,6 +335,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.control.FailUnfinished(); err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	}
 	s.wg.Add(3)
 	go func() {
 		defer s.wg.Done()
@@ -388,6 +393,11 @@ func initDB(agentDir string) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("set busy_timeout: %w", err)
 	}
+	// Deleted text, such as a request of another computer, is also gone from the file.
+	if _, err := db.Exec(`PRAGMA secure_delete=ON`); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("set secure_delete: %w", err)
+	}
 
 	schema := []struct {
 		name string
@@ -421,6 +431,8 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 		{"control_log table", control.LogTableDDL},
+		{"control_jobs table", control.JobsTableDDL},
+		{"control_sessions table", control.SessionsTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
@@ -575,6 +587,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))
+	mux.HandleFunc("/api/control/jobs", s.auth.Wrap(s.handleControlJobs))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

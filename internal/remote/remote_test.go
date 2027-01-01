@@ -32,6 +32,7 @@ type fakeMachine struct {
 	follows map[string]int
 	*terminal.Manager
 	waitsEnded atomic.Int64
+	callers    [][]ControlCaller // each list it was told
 	control    func(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
 }
 
@@ -83,6 +84,12 @@ func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 
 func (m *fakeMachine) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller) {
 	m.control(w, r, enrollment, caller)
+}
+
+func (m *fakeMachine) SetControlCallers(_ string, callers []ControlCaller) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.callers = append(m.callers, callers)
 }
 
 func (m *fakeMachine) TerminalsOn() bool                  { return m.OnFor("") }

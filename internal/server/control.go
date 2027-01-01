@@ -27,11 +27,26 @@ const (
 // what can be asked and never reaches the handlers of Register: those take whoever
 // passes auth for the user.
 func (s *Server) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller remote.ControlCaller) {
-	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}
+	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name, Grant: caller.Grant}
 	var answer http.HandlerFunc
 	switch r.Method + " " + r.URL.Path {
 	case "GET /sessions":
-		answer = s.controlSessions
+		answer = func(w http.ResponseWriter, _ *http.Request) { s.controlSessions(w, from) }
+	case "POST /start":
+		s.controlAsks(w, r, from, caller.WithoutAsking, control.KindStart)
+		return
+	case "POST /message":
+		s.controlAsks(w, r, from, caller.WithoutAsking, control.KindMessage)
+		return
+	case "GET /job":
+		s.controlJob(w, r, from)
+		return
+	case "GET /session":
+		s.controlReads(w, r, from)
+		return
+	case "POST /stop":
+		s.controlStops(w, r, from)
+		return
 	case "GET /projects":
 		answer = s.controlProjects
 	case "GET /models":
@@ -94,17 +109,24 @@ type controlSession struct {
 	Project      string        `json:"project"`
 	LastActivity string        `json:"lastActivity"`
 	State        workers.State `json:"state"`
+	// Own: the computer that asks started it.
+	Own bool `json:"own,omitempty"`
 }
 
-func (s *Server) controlSessions(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) controlSessions(w http.ResponseWriter, from control.Caller) {
 	summaries, ok := s.controlSummaries(w)
 	if !ok {
+		return
+	}
+	own, err := s.control.StartedBy(from)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the sessions could not be read")
 		return
 	}
 	total := len(summaries)
 	list := make([]controlSession, 0, min(total, maxControlSessions))
 	for _, summary := range summaries[:min(total, maxControlSessions)] {
-		session := controlSession{ID: summary.ID, Project: summary.Project, LastActivity: summary.LastActivity, State: workers.WorkerStateIdle}
+		session := controlSession{ID: summary.ID, Project: summary.Project, LastActivity: summary.LastActivity, State: workers.WorkerStateIdle, Own: own[summary.ID]}
 		if summary.IsNamed && !s.mayBeAutoTitle(summary.ID, summary.Name) {
 			session.Name = sessions.PlainLine(summary.Name, maxControlName)
 		}

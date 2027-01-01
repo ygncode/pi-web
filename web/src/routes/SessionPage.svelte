@@ -81,6 +81,7 @@
   let chatAvailable = $state(true);
   let chatDisabledReason = $state('');
   let modelLabel = $state('');
+  let thinkingLevel = $state('');
   let dataEl = $state(null);
 
   onMount(() => {
@@ -112,6 +113,7 @@
         chatAvailable = state.chatAvailable;
         chatDisabledReason = state.chatDisabledReason;
         modelLabel = state.modelLabel;
+        thinkingLevel = state.thinkingLevel;
         hydrateSessionModel({
           sessionModel,
           payloadBase64,
@@ -217,6 +219,7 @@
     {chatAvailable}
     {chatDisabledReason}
     {modelLabel}
+    {thinkingLevel}
     {runningSessionIds}
     {offline}
     {onRetry}
