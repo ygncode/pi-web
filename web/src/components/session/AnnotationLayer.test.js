@@ -217,6 +217,16 @@ describe('AnnotationLayer', () => {
     ).not.toBeNull();
   });
 
+  it('does not search the chat for marks while there are no notes', async () => {
+    setup();
+    await flush();
+    const search = vi.spyOn(document.getElementById('messages'), 'querySelectorAll');
+    document.getElementById('messages').append(document.createElement('p'));
+    await flush();
+    await flush();
+    expect(search).not.toHaveBeenCalled();
+  });
+
   it('deletes a note on click', async () => {
     const api = fakeApi([
       {
