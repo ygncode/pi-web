@@ -350,45 +350,6 @@ it('says it in the tree when a folder cannot be read', async () => {
   expect(rows()).toEqual(['gone', 'a.txt']);
 });
 
-const changedRows = () =>
-  screen
-    .getAllByRole('list')
-    .map((list) => [
-      document.getElementById(list.getAttribute('aria-labelledby'))?.textContent.trim(),
-      ...[...list.querySelectorAll('button')].map((button) =>
-        button.textContent.trim().replace(/\s+/g, ' '),
-      ),
-    ]);
-
-async function openChanges(files) {
-  vi.stubGlobal('fetch', async (address) =>
-    new URL(address, 'http://localhost').searchParams.has('changes')
-      ? reply({ isRepo: true, files, truncated: false })
-      : reply({ files: [], truncated: false }),
-  );
-  render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-  await fireEvent.click(screen.getByRole('button', { name: 'Changes' }));
-  await screen.findAllByRole('button', { name: /^a\.js/ });
-}
-
-it('shows staged and unstaged changes apart, and marks what this session edited', async () => {
-  await openChanges([
-    { path: 'a.js', kind: 'new', staged: 'new', unstaged: 'modified', editedHere: true },
-    { path: 'b.js', kind: 'deleted', staged: 'deleted' },
-    { path: 'c.js', kind: 'conflict', unstaged: 'conflict' },
-  ]);
-  expect(changedRows()).toEqual([
-    ['Staged 2', 'a.jsEdited in this session New', 'b.js Deleted'],
-    ['Not staged 2', 'a.jsEdited in this session Modified', 'c.js Conflict'],
-  ]);
-  expect(document.querySelector('.project-files-legend')).not.toBeNull();
-});
-
-it('shows one list for a machine that does not tell staged from unstaged', async () => {
-  await openChanges([{ path: 'a.js', kind: 'modified' }]);
-  expect(changedRows()).toEqual([[undefined, 'a.js Modified']]);
-  expect(document.querySelector('.project-files-legend')).toBeNull();
-
 async function openFound(name) {
   await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'x' } });
   await fireEvent.click(await screen.findByRole('button', { name }));
@@ -452,4 +413,44 @@ it('says so when a folder to open does not exist', async () => {
   await openFound('missing');
   await screen.findByText('Could not list files. Try refreshing.');
   expect(rows()).toEqual(['a.txt']);
+});
+
+const changedRows = () =>
+  screen
+    .getAllByRole('list')
+    .map((list) => [
+      document.getElementById(list.getAttribute('aria-labelledby'))?.textContent.trim(),
+      ...[...list.querySelectorAll('button')].map((button) =>
+        button.textContent.trim().replace(/\s+/g, ' '),
+      ),
+    ]);
+
+async function openChanges(files) {
+  vi.stubGlobal('fetch', async (address) =>
+    new URL(address, 'http://localhost').searchParams.has('changes')
+      ? reply({ isRepo: true, files, truncated: false })
+      : reply({ files: [], truncated: false }),
+  );
+  render(ProjectFiles, { sessionId: 's.jsonl', active: true });
+  await fireEvent.click(screen.getByRole('button', { name: 'Changes' }));
+  await screen.findAllByRole('button', { name: /^a\.js/ });
+}
+
+it('shows staged and unstaged changes apart, and marks what this session edited', async () => {
+  await openChanges([
+    { path: 'a.js', kind: 'new', staged: 'new', unstaged: 'modified', editedHere: true },
+    { path: 'b.js', kind: 'deleted', staged: 'deleted' },
+    { path: 'c.js', kind: 'conflict', unstaged: 'conflict' },
+  ]);
+  expect(changedRows()).toEqual([
+    ['Staged 2', 'a.jsEdited in this session New', 'b.js Deleted'],
+    ['Not staged 2', 'a.jsEdited in this session Modified', 'c.js Conflict'],
+  ]);
+  expect(document.querySelector('.project-files-legend')).not.toBeNull();
+});
+
+it('shows one list for a machine that does not tell staged from unstaged', async () => {
+  await openChanges([{ path: 'a.js', kind: 'modified' }]);
+  expect(changedRows()).toEqual([[undefined, 'a.js Modified']]);
+  expect(document.querySelector('.project-files-legend')).toBeNull();
 });
