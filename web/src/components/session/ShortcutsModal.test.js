@@ -19,7 +19,10 @@ describe('ShortcutsModal (over FullScreenSheet)', () => {
     expect(panel.getAttribute('role')).toBe('dialog');
     expect(panel.getAttribute('aria-modal')).toBe('true');
     const groups = [...document.querySelectorAll('.shortcuts-group')];
-    expect(groups).toHaveLength(4);
+    expect(groups).toHaveLength(5);
+    expect(groups.at(-2).textContent).toMatch(
+      /Edit the scratchpad\s*I\s*Preview the scratchpad\s*Esc/,
+    );
     expect(groups.at(-1).textContent).toContain('In the Diff window');
     expect(document.querySelectorAll('.shortcuts-item').length).toBeGreaterThan(5);
   });

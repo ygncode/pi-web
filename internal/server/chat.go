@@ -92,6 +92,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	var startErr error
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
+			if r.FormValue("quiet") == "" {
+				s.noteUserMessage(sessionID, chatReq.Source)
+			}
 			// Before the answer: the browser sends the next one after it.
 			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
 		}
@@ -112,6 +115,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
+		s.takeUserRun(sessionID) // it did not go out
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
 		if (errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrEnding)) && s.requeue(sessionID, chatReq) == nil {

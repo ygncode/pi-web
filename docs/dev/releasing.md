@@ -79,7 +79,7 @@ pi-web goes first on purpose. Most computers have it, and the other way round a 
 
 ## Stop a bad release
 
-Computers with [automatic updates](../architecture/auto-update.md) install a release only when it has been out for 12 hours, is the newest of the tag `beta`, and is not deprecated. **Within these 12 hours you can keep it from all of them.** Do it for **both** packages:
+Computers update [by themselves at night](../architecture/auto-update.md), unless somebody switched that off there. They install a release only when it has been out for 12 hours, is the newest of the tag `beta`, and is not deprecated. **Within these 12 hours you can keep it from all of them.** Do it for **both** packages:
 
 ```bash
 for package in @ygncode/pi-web @ygncode/pi-remote; do

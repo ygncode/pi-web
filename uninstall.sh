@@ -212,15 +212,20 @@ remove_website_key() {
   done
 }
 
-# The switch for automatic updates goes with the pi-web that it was for: one that is
-# installed here later starts with it off. That of another pi-web stays.
+# What was noted about automatic updates goes with the pi-web that it was for. They are on
+# by default, so a file that says "off", or cannot be read and so means it, stays: a pi-web
+# installed here later must not switch them on again.
 remove_auto_update_switch() {
   local dir switch
   for dir in "$(service_agent_dir)" "${PI_CODING_AGENT_DIR:-}" "${HOME}/.pi/agent"; do
     switch="${dir}/pi-web/auto-update.json"
     if [[ -z "$dir" ]] || [[ ! -e "$switch" && ! -L "$switch" ]] || ! key_is_ours "$dir"; then continue; fi
+    if ! grep -Eq '"(on|byDefault)": *true' "$switch" 2>/dev/null; then
+      info "Kept the choice to have no automatic updates: ${switch}"
+      continue
+    fi
     rm -f "$switch"
-    info "Removed the switch for automatic updates: ${switch}"
+    info "Removed the notes about automatic updates: ${switch}"
   done
 }
 

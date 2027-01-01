@@ -63,6 +63,41 @@ test("notes open rendered, can be edited, and show the change", async ({ page })
   await expect(mode(page)).toBeFocused();
 });
 
+test("Escape shows the preview, and i edits again at the cursor", async ({ page }) => {
+  await write(page, "one\ntwo");
+  await open(page);
+  const key = mode(page).locator("kbd");
+  await mode(page).click();
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.keyboard.press("End");
+  await page.keyboard.type(" i");
+  if (await isMobileLayout(page)) await expect(key).toBeHidden();
+  else await expect(key).toHaveText("Esc");
+  await page.keyboard.press("Escape");
+  await expect(preview(page)).toBeFocused();
+  await page.keyboard.press("i");
+  await expect(textarea(page)).toBeFocused();
+  await page.keyboard.type("!");
+  await expect(textarea(page)).toHaveValue("one i!\ntwo");
+  await expect.poll(() => stored(page)).toBe("one i!\ntwo");
+
+  // Also after the button, which Safari does not focus.
+  await mode(page).click();
+  await expect(preview(page)).toBeVisible();
+  await page.keyboard.press("i");
+  await expect(textarea(page)).toBeFocused();
+
+  // In the chat box it is a letter.
+  await page.keyboard.press("Escape");
+  await expect(preview(page)).toBeFocused();
+  if (await isMobileLayout(page)) return;
+  await page.locator("#pi-chat-message").click();
+  await expect(key).toBeHidden();
+  await page.keyboard.type("hi");
+  await expect(page.locator("#pi-chat-message")).toHaveValue("hi");
+  await expect(preview(page)).toBeVisible();
+});
+
 test("empty notes open for writing, and show what pi writes", async ({ page }) => {
   await open(page);
   await expect(textarea(page)).toBeVisible();

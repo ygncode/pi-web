@@ -3,7 +3,7 @@
   // first has a terminal, also one that was connected before there were any.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
-  import { machinesStore } from '../../shared/machines-store.svelte.js';
+  import { addMachineSheet, machinesStore } from '../../shared/machines-store.svelte.js';
   import {
     markTerminalsTold,
     PI_WEB,
@@ -19,7 +19,8 @@
   });
 </script>
 
-{#if machines.length}
+<!-- Not over "Add machine", which may be about to name the computer. -->
+{#if machines.length && !addMachineSheet.open}
   <section
     class="terminal-new"
     role="region"

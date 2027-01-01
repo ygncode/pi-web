@@ -95,15 +95,55 @@ describe('SessionSidebarProjects', () => {
     ).toEqual(['B three', 'B renamed']);
   });
 
-  it('shows five more sessions when a list is scrolled to the bottom', async () => {
+  it('shows more sessions when a list is scrolled to the bottom', async () => {
     const { index } = await loadedIndex({
-      sessions: Array.from({ length: 7 }, (_, i) => row(`s${i}`, `S${i}`)),
+      sessions: Array.from({ length: 8 }, (_, i) => row(`s${i}`, `S${i}`)),
     });
     render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
     const list = screen.getByRole('region', { name: 'a sessions' });
-    expect(within(list).getAllByRole('link')).toHaveLength(5);
+    expect(within(list).getAllByRole('link')).toHaveLength(6);
     await fireEvent.scroll(list);
-    expect(within(list).getAllByRole('link')).toHaveLength(7);
+    expect(within(list).getAllByRole('link')).toHaveLength(8);
+  });
+
+  it('shows a swarm below its lead, with the idle sessions behind one row', async () => {
+    const from = (startedBy, id) => ({ ...row(id, id.toUpperCase()), startedBy });
+    const { index, send } = await loadedIndex({
+      sessions: [row('lead', 'LEAD'), from('lead', 'a'), from('a', 'a1'), from('lead', 'b')],
+    });
+    const running = new SvelteMap([['a1', '/repo/a']]);
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/a', currentSessionId: 'lead', index, runningSessionIds: running },
+    });
+    const list = screen.getByRole('region', { name: 'a sessions' });
+    const rows = () =>
+      within(list)
+        .getAllByRole('link')
+        .map((link) => [
+          link.querySelector('.sidebar-project-session-title').textContent,
+          link.parentElement.style.getPropertyValue('--swarm-level'),
+        ]);
+    // A is idle, but A1 runs below it.
+    expect(rows()).toEqual([
+      ['LEAD', ''],
+      ['A', '1'],
+      ['A1', '2'],
+    ]);
+    const fold = within(list).getByRole('button', { name: '1 idle' });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(fold);
+    expect(rows().map(([name]) => name)).toContain('B');
+    await userEvent.click(fold);
+
+    send({ type: 'upsert', session: from('b', 'b1') });
+    running.set('b1', '/repo/a');
+    await waitFor(() => expect(rows()).toContainEqual(['B1', '2']));
+    running.clear();
+    await waitFor(() => expect(rows()).toEqual([['LEAD', '']]));
+    // The number stays the same while they are shown.
+    await userEvent.click(within(list).getByRole('button', { name: '4 idle' }));
+    expect(rows()).toHaveLength(5);
+    expect(within(list).getByRole('button', { name: '4 idle' })).toBeInTheDocument();
   });
 
   it('expands the project of a newly opened session and keeps the others open', async () => {

@@ -3,6 +3,7 @@ package git
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -116,7 +117,11 @@ func TestOtherFilesKeepThePatchOfGit(t *testing.T) {
 	p := newHome(t)
 	names := []string{"with space.txt", "a b/x b/y.txt", "ümlaut.txt", "diff --git a/x b/x"}
 	if os.PathSeparator == '/' {
-		names = append(names, "quote\"d.txt", "new\nline.txt", "tab\t.txt", "back\\slash.txt", "not-utf8-\xff.txt")
+		names = append(names, "quote\"d.txt", "new\nline.txt", "tab\t.txt", "back\\slash.txt")
+		// APFS on macOS refuses such a name.
+		if runtime.GOOS != "darwin" {
+			names = append(names, "not-utf8-\xff.txt")
+		}
 	}
 	for _, name := range names {
 		p.write(name, "one\ndiff --git a/f.txt b/f.txt\nthree\nfour\nfive\nsix\n")
