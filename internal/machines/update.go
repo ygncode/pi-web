@@ -176,7 +176,8 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	endpoint := url.URL{Scheme: target.Scheme, Host: target.Host, Path: path}
+	path, query, _ := strings.Cut(path, "?")
+	endpoint := url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query}
 	req, err := http.NewRequestWithContext(ctx, method, endpoint.String(), nil)
 	if err != nil {
 		return ErrOffline

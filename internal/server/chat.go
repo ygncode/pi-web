@@ -83,14 +83,14 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeStoppedSend(w)
 		return
 	}
-	held, isHeld := pausedForAgent, s.isPaused(sessionID)
+	held, isHeld, opens := pausedForAgent, s.isPaused(sessionID), false
 	if !isHeld {
 		var why *noRoom
-		why, isHeld = s.waitForRoom(r, sessionID)
+		why, isHeld, opens = s.waitForRoom(r, sessionID)
 		held = why.forAgent()
 	}
 	if isHeld {
-		s.queueUntilRoom(w, r, sessionID, sendID, chatReq, held)
+		s.queueUntilRoom(w, r, sessionID, sendID, chatReq, held, opens)
 		return
 	}
 	isAnswered := false

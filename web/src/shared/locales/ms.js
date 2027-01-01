@@ -241,6 +241,11 @@ export default {
     'Soalan untuk anda: {count}. Jawab soalan itu selepas anda menyambung semula swarm.',
   'swarm.pauseTooOld':
     'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
+  'swarm.pausedHere': 'Dijeda pada komputer ini',
+  'swarm.pausedAway': 'Sesi pada mesin lain akan terus berjalan sehingga anda menghentikannya.',
+  'swarm.pausedUnknown': 'Sesi ini tidak menjawab dan mungkin masih bekerja: {names}.',
+  'swarm.stateIdle': 'Tidak bekerja',
+  'swarm.stateOffline': 'Mesin tidak menjawab',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',

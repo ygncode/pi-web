@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/workers"
 )
 
@@ -205,7 +206,7 @@ func TestALetInSessionCountsBeforeItRuns(t *testing.T) {
 	}
 	first, second := newBelowLead(t, url), newBelowLead(t, url)
 	ask := func(id string) bool {
-		_, isWaiting := s.waitForRoom(requestOf(t, s), id)
+		_, isWaiting, _ := s.waitForRoom(requestOf(t, s), id)
 		return isWaiting
 	}
 	if ask(first) || !ask(second) {
@@ -403,5 +404,25 @@ func TestLookingForRoomHoldsUpNoStop(t *testing.T) {
 	}
 	if waits, _ := s.swarms.IsWaiting(child); waits {
 		t.Fatal("it waits for nothing")
+	}
+}
+
+// He takes his message back while pi-web looks for room: the session goes on waiting.
+func TestAMessageThatIsStoppedOpensNothing(t *testing.T) {
+	s, url, child := waitingChild(t)
+	byUser := httptest.NewRequest(http.MethodPost, url+"/api/chat?id="+child, nil)
+	byUser.RemoteAddr = "192.0.2.1:1" // no program of this computer
+	_, isHeld, opens := s.waitForRoom(byUser, child)
+	if !isHeld || !opens {
+		t.Fatal(isHeld, opens)
+	}
+	s.stoppedSends.add([]string{"x"})
+	s.queueUntilRoom(httptest.NewRecorder(), byUser, child, "x", chat.Request{Message: "Start"}, "", opens)
+	if waits, _ := s.swarms.IsWaiting(child); !waits {
+		t.Fatal("the message before it goes out")
+	}
+	s.queueUntilRoom(httptest.NewRecorder(), byUser, child, "y", chat.Request{Message: "Start"}, "", opens)
+	if waits, _ := s.swarms.IsWaiting(child); waits {
+		t.Fatal("what he wrote did not open it")
 	}
 }

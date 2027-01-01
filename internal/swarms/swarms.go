@@ -43,6 +43,10 @@ const RulesTableDDL = `CREATE TABLE IF NOT EXISTS swarm_rules (
 	node_rules TEXT NOT NULL
 )`
 
+// RulesDueTableDDL has the swarms that began when their lead started a session: the lead
+// has had its first message, so it gets its rules with the first session.
+const RulesDueTableDDL = `CREATE TABLE IF NOT EXISTS swarm_rules_due (swarm_id TEXT PRIMARY KEY)`
+
 // Rules are the texts that the sessions of a swarm get, see internal/server/swarm_rules.go.
 type Rules struct{ Lead, Node string }
 
@@ -89,8 +93,21 @@ func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, n
 
 // Reserve takes a place for a session that caller is about to start, below caller and
 // nowhere else. A caller that is in no swarm becomes the lead of a new one. exists says
-// whether a session still takes up a place.
-func (s *Store) Reserve(caller string, exists func(sessionID string) bool) (nodeID string, err error) {
+// whether a session still takes up a place; machine is "" for one of this computer.
+func (s *Store) Reserve(caller string, exists func(machine, sessionID string) bool) (nodeID string, err error) {
+	return s.reserve(caller, exists, func(tx *sql.Tx, swarmID, parentID string, level int) (string, error) {
+		return s.insert(tx, swarmID, parentID, level, "")
+	})
+}
+
+// ReserveAway is Reserve for a session on another machine. See FillAway.
+func (s *Store) ReserveAway(caller, machine string, exists func(machine, sessionID string) bool) (id string, err error) {
+	return s.reserve(caller, exists, func(tx *sql.Tx, swarmID, parentID string, level int) (string, error) {
+		return s.insertAway(tx, swarmID, parentID, level, machine)
+	})
+}
+
+func (s *Store) reserve(caller string, exists func(machine, sessionID string) bool, insert func(tx *sql.Tx, swarmID, parentID string, level int) (string, error)) (id string, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	swarm, err := s.Of(caller)
@@ -99,7 +116,16 @@ func (s *Store) Reserve(caller string, exists func(sessionID string) bool) (node
 	}
 	taken := 0
 	for _, node := range swarm.Nodes {
-		if node.SessionID == "" || node.SessionID == caller || exists(node.SessionID) {
+		if node.SessionID == "" || node.SessionID == caller || exists("", node.SessionID) {
+			taken++
+		}
+	}
+	elsewhere, err := s.Away(swarm.ID)
+	if err != nil {
+		return "", err
+	}
+	for _, away := range elsewhere {
+		if exists(away.Machine, away.SessionID) {
 			taken++
 		}
 	}
@@ -117,6 +143,9 @@ func (s *Store) Reserve(caller string, exists func(sessionID string) bool) (node
 		if swarm.ID, err = s.begin(tx, caller, rules); err != nil {
 			return "", err
 		}
+		if _, err := tx.Exec(`INSERT INTO swarm_rules_due (swarm_id) VALUES (?)`, swarm.ID); err != nil {
+			return "", err
+		}
 	}
 	var parentID string
 	var level int
@@ -127,10 +156,10 @@ func (s *Store) Reserve(caller string, exists func(sessionID string) bool) (node
 		return "", Refusal(fmt.Sprintf("refused: this session is %d levels below the lead of its swarm and cannot start others. "+
 			"Do the work here, or say in your report what is left", level))
 	}
-	if nodeID, err = s.insert(tx, swarm.ID, parentID, level+1, ""); err != nil {
+	if id, err = insert(tx, swarm.ID, parentID, level+1); err != nil {
 		return "", err
 	}
-	return nodeID, tx.Commit()
+	return id, tx.Commit()
 }
 
 func (s *Store) begin(tx *sql.Tx, lead string, rules Rules) (swarmID string, err error) {
@@ -143,6 +172,17 @@ func (s *Store) begin(tx *sql.Tx, lead string, rules Rules) (swarmID string, err
 	}
 	_, err = s.insert(tx, swarmID, "", 0, lead)
 	return swarmID, err
+}
+
+// TakeRulesDue is true once for a swarm whose lead has not had its rules.
+func (s *Store) TakeRulesDue(lead string) (bool, error) {
+	result, err := s.db.Exec(`DELETE FROM swarm_rules_due WHERE swarm_id =
+		(SELECT swarm_id FROM swarm_nodes WHERE session_id = ? AND level = 0)`, lead)
+	if err != nil {
+		return false, err
+	}
+	count, err := result.RowsAffected()
+	return count > 0, err
 }
 
 func (s *Store) newRules() Rules {
@@ -238,6 +278,7 @@ func (s *Store) Forget(sessionID string) error {
 		args      []any
 	}{
 		{`UPDATE swarm_nodes SET parent_id = ? WHERE parent_id = ?`, []any{parentID, id}},
+		{`UPDATE swarm_away SET parent_id = ? WHERE parent_id = ?`, []any{parentID, id}},
 		{`DELETE FROM swarm_nodes WHERE id = ?`, []any{id}},
 		{`DELETE FROM swarm_reported WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_waiting WHERE session_id = ?`, []any{sessionID}},
@@ -245,6 +286,8 @@ func (s *Store) Forget(sessionID string) error {
 		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
+		{`DELETE FROM swarm_away WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away.swarm_id)`, []any{swarmID}},
+		{`DELETE FROM swarm_rules_due WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules_due.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_report_runs WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_report_runs.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_paused WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_paused.swarm_id)`, []any{swarmID}},

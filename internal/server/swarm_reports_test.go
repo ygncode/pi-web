@@ -32,7 +32,7 @@ func startReports(t *testing.T, answer string) *Server {
 	defer file.Close()
 	fmt.Fprintln(file, `{"type":"session_info","id":"n","parentId":"aaaaaaaa","name":"Filter [x] \"y\""}`)
 	fmt.Fprintln(file, answer)
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err == nil {
 		err = s.swarms.Fill(node, childOfLead)
 	}
@@ -353,7 +353,7 @@ func waiting(t *testing.T, s *Server) int {
 
 func TestASessionCannotLetTheReportsGoOn(t *testing.T) {
 	s, url := startSwarmServer(t, os.Getpid())
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err == nil {
 		err = s.swarms.Fill(node, childOfLead)
 	}

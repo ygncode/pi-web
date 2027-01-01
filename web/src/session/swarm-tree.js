@@ -5,6 +5,9 @@ function stateOf(session, started, isPaused) {
   if (session.question) return 'needs';
   if (session.state === 'running') return 'working';
   if (session.state === 'held') return 'held';
+  if (session.state === 'offline') return 'offline';
+  // How its run ended is not known here, so not "done".
+  if (session.machine) return 'idle';
   if (isPaused && session.ended) return 'paused';
   if (session.ended === 'failed' || session.ended === 'cut_off') return 'failed';
   if (started.some(({ state }) => ['working', 'held', 'waits'].includes(state))) return 'waits';
@@ -39,6 +42,9 @@ export function swarmTree({ sessions = [], paused = false }) {
   const first = shown.find((session) => !parentOf(session));
   return { lead: first ? nodeOf(first) : null, nodes };
 }
+
+/** The same id on two machines is two sessions. */
+export const keyOfNode = ({ session }) => `${session.machine || ''}/${session.id}`;
 
 /** Those that are done and started nobody are shown together. */
 export function splitDone(started) {
