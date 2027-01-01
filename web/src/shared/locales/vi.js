@@ -184,6 +184,7 @@ export default {
   'session.runFinishedUnseen': 'Đã hoàn tất — mở để xem',
   'session.projectSessions': 'Phiên của {project}',
   'swarm.questions': 'Câu hỏi từ các phiên do phiên này khởi chạy',
+  'swarm.position': '{position}/{count}',
   'swarm.recommends': 'pi đề xuất',
   'swarm.ownWords': 'Trả lời theo cách của bạn',
   'swarm.yourAnswer': 'Câu trả lời của bạn',

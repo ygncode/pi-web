@@ -38,6 +38,7 @@ Looking up the process takes about 0.1 s on a computer with 900 processes, so it
 A session asks with the question tool (`pi-ask.ts`), which ends its run. The answer is an ordinary message, `"Question" = "Answer"`, so it never starts a command. `reason` and `recommended` are optional.
 
 - `GET /api/swarm?id=` has the open question of each idle session. `sessions.OpenQuestion` reads the last 1 MB of its file, from the end up the open branch to the last message of the user. Nothing is stored; the server remembers a file's answer until the file changes.
+- Other question tools wait for their answer and have it in their result. Only a result with `awaitingChatReply` leaves the question open.
 - The texts are a model's: cut, on one line, without control and direction characters, shown as plain text.
 - `SwarmQuestions.svelte` shows those of every session below the open one, above its message box. It is loaded only for a session that started others, and asks once when a run below it starts or ends. It does not ask in a loop.
 - Before it sends, it looks whether the question is still open. Two devices that answer in the same moment can still both send.

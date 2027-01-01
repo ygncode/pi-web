@@ -6500,11 +6500,13 @@
       background: color-mix(in srgb, var(--accent) 20%, transparent);
     }
 
-    .swarm-question-own { display: flex; gap: 8px; }
+    .swarm-question-head { display: flex; justify-content: space-between; gap: 12px; }
+    .swarm-question-head > span { flex-shrink: 0; }
 
-    .swarm-question-own input {
-      flex: 1;
-      min-width: 0;
+    .swarm-question-own {
+      width: 100%;
+      margin-top: 8px;
+      box-sizing: border-box;
       padding: 7px 10px;
       color: var(--text);
       background: var(--body-bg);
@@ -6542,7 +6544,7 @@
     @media (pointer: coarse) {
       .swarm-question-option, .swarm-question-send, .swarm-question-link { min-height: 44px; }
       .swarm-question-link { margin-block: -8px; }
-      .swarm-question-own input { font-size: 16px; }
+      .swarm-question-own { font-size: 16px; }
     }
 
     /* Floating card above the composer. .pi-chat-composer is a wide flex column

@@ -186,6 +186,7 @@ export default {
   'session.runFinishedUnseen': 'Natapos — buksan para tingnan',
   'session.projectSessions': 'mga session ng {project}',
   'swarm.questions': 'Mga tanong mula sa mga session na sinimulan nito',
+  'swarm.position': '{position} ng {count}',
   'swarm.recommends': 'Inirerekomenda ng pi',
   'swarm.ownWords': 'Sumagot sa sarili mong salita',
   'swarm.yourAnswer': 'Ang sagot mo',
