@@ -35,7 +35,8 @@ describe('listWithoutKept', () => {
     expect(api.remove).not.toHaveBeenCalled();
   });
 
-  it('forgets the names of copies that are gone, not of another session or newer ones', async () => {
+  it('forgets the names of copies that are gone after a while, not of another session or newer ones', async () => {
+    vi.useFakeTimers();
     const [gone, elsewhere, newer] = [
       copyName('s', stopped),
       copyName('other', stopped),
@@ -48,7 +49,12 @@ describe('listWithoutKept', () => {
       return { items: [] };
     });
     await listWithoutKept(owner, 's', api);
+    // Another window may still have to read them.
+    vi.advanceTimersByTime(29_000);
+    expect(store.forgotten).toEqual([]);
+    vi.advanceTimersByTime(1000);
     expect(store.forgotten).toEqual([gone]);
+    vi.useRealTimers();
   });
 });
 
