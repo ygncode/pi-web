@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { fakeVisualViewport, setVisualViewport } from "../lib/keyboard";
+import { sendMessage } from "../lib/machines";
 import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import {
   assistantTextEntry,
@@ -241,4 +243,30 @@ test.describe("on-screen keyboard", () => {
     await openKeyboard(page);
     await expectWithin(page.locator(".command-palette"), visible);
   });
+});
+
+test("an expanded message box leaves room for its buttons", async ({ page, sessionsDir }, testInfo) => {
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "expanded"), entries);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(id)}`);
+  await expect(page.locator("#pi-chat-composer")).toHaveAttribute("data-chat-available", "true");
+
+  const box = page.locator("#pi-chat-message");
+  const action = page.locator("#pi-chat-send, #pi-chat-cancel").filter({ visible: true });
+  await page.locator("#pi-chat-expand").click();
+  await expect(box).toHaveCSS("overflow-y", "auto");
+  await expect.poll(async () => (await box.boundingBox())!.height).toBeGreaterThan(250);
+
+  await sendMessage(page, "a long run [[slow:held]]");
+  for (const text of ["first", "second", "third"]) {
+    await sendMessage(page, text);
+    await expect(page.locator(".pi-queue-item").filter({ hasText: text })).toBeVisible();
+  }
+  await expect(action).toBeInViewport({ ratio: 0.99 });
+  // A phone on its side.
+  await page.setViewportSize({ width: 800, height: 360 });
+  await expect(action).toBeInViewport({ ratio: 0.99 });
+  await expect(box).toBeInViewport();
+  releaseRun(id);
 });
