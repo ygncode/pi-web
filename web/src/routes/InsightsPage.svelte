@@ -1,15 +1,27 @@
 <script>
-  // What the sessions on this computer add up to. Asked for when the page opens and
-  // when another period is chosen, never by timer.
+  // What the sessions on this computer add up to, or on all the user's machines. Each is
+  // asked once per period while the page is open, never by timer.
+  import { SvelteMap } from 'svelte/reactivity';
   import { pageUrl } from '../shared/machine.js';
-  import { viewMachine } from '../shared/view-machine.svelte.js';
   import { handleNavClick } from '../shared/navigation.js';
   import { t } from '../shared/i18n.js';
+  import { isServiceMode } from '../shared/line-events.js';
+  import { machineGeneration } from '../shared/machine-generation.svelte.js';
+  import { machinesStore, refreshMachines } from '../shared/machines-store.svelte.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
+  import { showsAllMachines } from '../index/other-machines.svelte.js';
+  import MachineNeeded from '../components/machines/MachineNeeded.svelte';
+  import {
+    hasSeveralMachines,
+    lacksMachine,
+    machineEntries,
+    machineStatusLabel,
+  } from '../components/machines/machine-entries.js';
   import {
     FIGURES,
     PERIODS,
     TOKEN_KINDS,
+    addComputers,
     fetchInsights,
     formatDate,
     formatHour,
@@ -17,20 +29,101 @@
     largestRows,
   } from '../index/insights.js';
 
-  const machineId = viewMachine();
   const LIST_ROWS = 6;
+  const PROBLEMS = { machine_offline: 'offline', machine_unauthorized: 'unauthorized' };
+  const homeUrl = pageUrl('/', '');
 
-  const backHref = typeof window.history.state?.back === 'string' ? window.history.state.back : '/';
+  const backHref =
+    typeof window.history.state?.back === 'string' ? window.history.state.back : homeUrl;
 
   const cached = readRouteCache('insights');
   let days = $state(cached?.days ?? 30);
   let figureId = $state(cached?.figureId ?? 'tokens');
-  let data = $state.raw(cached?.data);
-  let loading = $state(true);
-  let error = $state('');
+  // Null until the user chooses; then it follows the "All machines" view of the lists.
+  let chosenAll = $state(cached?.chosenAll ?? null);
   // What the pointer or the arrow keys point at; -1 and null are nothing.
   let pointedPeriod = $state(-1);
   let pointedHour = $state.raw(null);
+
+  // The website has no sessions of its own.
+  const isWebsite = isServiceMode();
+  const all = $derived(isWebsite || (hasSeveralMachines() && (chosenAll ?? showsAllMachines())));
+  const machines = $derived(
+    all ? machineEntries() : [{ id: '', name: t('machines.thisMachine'), status: 'ready' }],
+  );
+
+  // { data } or { problem, error } by period and machine. An id that came to mean another
+  // computer gets another key.
+  const answers = new SvelteMap(cached?.answers);
+  const asked = new Set(); // eslint-disable-line svelte/prefer-svelte-reactivity -- never rendered
+  const keyOf = (period, { id }) => `${period}/${id}/${machineGeneration(id)}`;
+  const isUsable = ({ status }) => ['ready', 'pi_not_ready'].includes(status);
+
+  async function ask(machine) {
+    const key = keyOf(days, machine);
+    if (asked.has(key)) return;
+    asked.add(key);
+    try {
+      answers.set(key, { data: await fetchInsights(days, machine.id) });
+    } catch (err) {
+      const problem = err.isOutdated ? 'outdated' : PROBLEMS[err.code] || 'failed';
+      answers.set(key, { problem, error: err.message || String(err) });
+    }
+  }
+
+  $effect(() => {
+    machines.filter(isUsable).forEach(ask);
+  });
+  $effect(() => {
+    writeRouteCache('insights', { days, figureId, chosenAll, answers: [...answers] });
+  });
+  // On a full page load App.svelte is already fetching the list.
+  if (machinesStore.loaded) refreshMachines();
+
+  function askAgain() {
+    for (const machine of machines) {
+      const key = keyOf(days, machine);
+      if (!answers.get(key)?.problem) continue;
+      answers.delete(key);
+      asked.delete(key);
+    }
+    refreshMachines();
+    machines.filter(isUsable).forEach(ask);
+  }
+
+  // Until the chosen period has its first answer, the one before stays, paler.
+  let lastShownDays = cached?.days;
+  const answered = (period) => machines.filter((m) => answers.get(keyOf(period, m))?.data);
+  const shownDays = $derived.by(() => {
+    if (answered(days).length || lastShownDays === undefined) lastShownDays = days;
+    return lastShownDays;
+  });
+  const loading = $derived(shownDays !== days);
+  const counted = $derived(
+    answered(shownDays).map((m) => ({ ...m, data: answers.get(keyOf(shownDays, m)).data })),
+  );
+  const data = $derived(
+    all
+      ? counted.length
+        ? addComputers(counted.map((machine) => machine.data))
+        : undefined
+      : counted[0]?.data,
+  );
+  const waiting = $derived(
+    machines.filter((m) => (isUsable(m) ? !answers.has(keyOf(days, m)) : !m.status)),
+  );
+  const missing = $derived(
+    machines.flatMap((machine) => {
+      if (!isUsable(machine)) {
+        return machine.status ? [{ ...machine, reason: machineStatusLabel(machine.status) }] : [];
+      }
+      const { problem, error } = answers.get(keyOf(days, machine)) || {};
+      if (!problem) return [];
+      const reason = problem === 'failed' ? t('insights.noAnswer') : machineStatusLabel(problem);
+      return [{ ...machine, reason, error }];
+    }),
+  );
+  const error = $derived(all ? '' : missing[0]?.error || '');
 
   const figure = $derived(FIGURES.find(({ id }) => id === figureId));
   const valueOf = $derived(figure.valueOf);
@@ -43,6 +136,13 @@
 
   const models = $derived(largestRows(data?.models || [], valueOf, LIST_ROWS));
   const projects = $derived(largestRows(data?.projects || [], valueOf, LIST_ROWS));
+  // All of them, also one that was not used.
+  const computers = $derived({
+    shown: counted
+      .map((row) => ({ row, value: valueOf(row.data.totals) }))
+      .sort((a, b) => b.value - a.value),
+    othersCount: 0,
+  });
   const sessions = $derived(
     figureId === 'sessions' ? null : largestRows(data?.sessions || [], valueOf, 10),
   );
@@ -58,34 +158,19 @@
   });
   const formatWork = FIGURES.find(({ id }) => id === 'time').format;
 
-  let latestRequest = 0;
-  async function load() {
-    const request = ++latestRequest;
-    loading = true;
-    error = '';
-    try {
-      const answer = await fetchInsights(days, machineId);
-      if (request !== latestRequest) return;
-      data = answer;
-      writeRouteCache('insights', { days, figureId, data });
-    } catch (err) {
-      if (request !== latestRequest) return;
-      error = err.message || String(err);
-    }
-    loading = false;
+  function forgetPointed() {
+    pointedPeriod = -1;
+    pointedHour = null;
   }
-  load();
 
   function chooseDays(chosen) {
     days = chosen;
-    pointedPeriod = -1;
-    pointedHour = null;
-    load();
+    forgetPointed();
   }
 
-  function chooseFigure(id) {
-    figureId = id;
-    if (data) writeRouteCache('insights', { ...readRouteCache('insights'), figureId });
+  function chooseAll(chosen) {
+    chosenAll = chosen;
+    forgetPointed();
   }
 
   const periodLabel = (index) => {
@@ -108,11 +193,11 @@
   const folderName = (path) => path.split(/[\\/]/).filter(Boolean).pop() || path;
 </script>
 
-{#snippet bars(title, list, nameOf, hintOf)}
+{#snippet bars(title, list, nameOf, hintOf, keyOfRow = hintOf)}
   <section class="insights-section">
     <h2>{title}</h2>
     <ul class="insights-bars">
-      {#each list.shown as { row, value } (hintOf(row))}
+      {#each list.shown as { row, value } (keyOfRow(row))}
         <li title={hintOf(row)}>
           <span class="insights-name">{nameOf(row)}</span>
           <span class="insights-value">{format(value)}</span>
@@ -135,35 +220,68 @@
 <div class="session-header-bar">
   <div class="session-header-left">
     <a href={backHref} class="session-header-back" onclick={(e) => handleNavClick(e, backHref)}
-      ><span>←</span> {backHref === '/' ? t('session.back') : t('common.back')}</a
+      ><span>←</span> {backHref === homeUrl ? t('session.back') : t('common.back')}</a
     >
   </div>
   <span class="session-header-title">{t('insights.title')}</span>
   <div class="session-header-right"></div>
 </div>
 
-<div class="insights-page" aria-busy={loading}>
-  <div class="insights-periods" role="group" aria-label={t('insights.period')}>
-    {#each PERIODS as period (period.days)}
-      <button
-        type="button"
-        aria-pressed={days === period.days}
-        onclick={() => chooseDays(period.days)}>{t(period.label)}</button
-      >
-    {/each}
-  </div>
+<div class="insights-page" aria-busy={waiting.length > 0}>
+  {#if lacksMachine()}
+    <MachineNeeded />
+  {:else}
+    <div class="insights-choices">
+      <div class="insights-choice" role="group" aria-label={t('insights.period')}>
+        {#each PERIODS as period (period.days)}
+          <button
+            type="button"
+            aria-pressed={days === period.days}
+            onclick={() => chooseDays(period.days)}>{t(period.label)}</button
+          >
+        {/each}
+      </div>
+      {#if !isWebsite && hasSeveralMachines()}
+        <div class="insights-choice" role="group" aria-label={t('machines.choose')}>
+          <button type="button" aria-pressed={!all} onclick={() => chooseAll(false)}
+            >{t('machines.thisMachine')}</button
+          >
+          <button type="button" aria-pressed={all} onclick={() => chooseAll(true)}
+            >{t('machines.all')}</button
+          >
+        </div>
+      {/if}
+    </div>
 
-  {#if error}
-    <p class="insights-error" role="alert">{t('insights.failed', { error })}</p>
-  {:else if !data}
-    <p class="insights-note" role="status">{t('insights.loading')}</p>
+    {#if error}
+      <p class="insights-error" role="alert">{t('insights.failed', { error })}</p>
+    {:else if !data && waiting.length}
+      <p class="insights-note" role="status">{t('insights.loading')}</p>
+    {/if}
+
+    {#if all && (missing.length || (data && waiting.length))}
+      <div class="insights-missing" role="status">
+        {#if missing.length}
+          <p>
+            <strong>{t('insights.missing')}</strong>
+            {#each missing as machine (machine.id)}
+              <span>{machine.name} ({machine.reason})</span>
+            {/each}
+            <button type="button" onclick={askAgain}>{t('machines.retry')}</button>
+          </p>
+        {/if}
+        {#if data && waiting.length}
+          <p>{t('insights.waiting', { names: waiting.map(({ name }) => name).join(', ') })}</p>
+        {/if}
+      </div>
+    {/if}
   {/if}
 
   {#if data && !error}
     <div class="insights-content" class:insights-old={loading}>
       <div class="insights-figures" role="group" aria-label={t('insights.figure')}>
         {#each FIGURES as { id, label, valueOf: totalOf, format: formatTotal } (id)}
-          <button type="button" aria-pressed={figureId === id} onclick={() => chooseFigure(id)}>
+          <button type="button" aria-pressed={figureId === id} onclick={() => (figureId = id)}>
             <span class="insights-figure-value">{formatTotal(totalOf(data.totals))}</span>
             <span class="insights-figure-label">{t(label)}</span>
           </button>
@@ -233,12 +351,22 @@
             ({ model }) => model || t('insights.unknownModel'),
             ({ provider, model }) => `${provider}/${model}`,
           )}
-          {@render bars(
-            t('insights.projects'),
-            projects,
-            ({ path }) => folderName(path),
-            ({ path }) => path,
-          )}
+          {#if all}
+            {@render bars(
+              t('insights.machines'),
+              computers,
+              ({ name }) => name,
+              ({ name }) => name,
+              ({ id }) => id,
+            )}
+          {:else}
+            {@render bars(
+              t('insights.projects'),
+              projects,
+              ({ path }) => folderName(path),
+              ({ path }) => path,
+            )}
+          {/if}
         </div>
       {/if}
 
@@ -283,7 +411,7 @@
             <h2>{t('insights.largestSessions')}</h2>
             <ol class="insights-sessions">
               {#each sessions.shown as { row, value } (row.id)}
-                {@const href = pageUrl(`/session?id=${encodeURIComponent(row.id)}`, machineId)}
+                {@const href = pageUrl(`/session?id=${encodeURIComponent(row.id)}`, '')}
                 <li>
                   {#if row.archived}
                     <span class="insights-name">{row.name}</span>
@@ -309,7 +437,9 @@
           {t('insights.unreadable', { count: data.unreadable })}
         </p>
       {/if}
-      <p class="insights-note insights-source">{t('insights.source')}</p>
+      <p class="insights-note insights-source">
+        {t(all ? 'insights.sourceAll' : 'insights.source')}
+      </p>
     </div>
   {/if}
 </div>

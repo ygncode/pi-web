@@ -34,21 +34,27 @@
   font-weight: 600;
 }
 
-.insights-periods {
+.insights-choices {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   margin: 0 -12px 32px;
 }
-.insights-periods button {
+.insights-choice {
+  display: flex;
+  gap: 4px;
+}
+.insights-choice button {
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 13px;
   line-height: 20px;
 }
-.insights-periods button:hover {
+.insights-choice button:hover {
   color: var(--text);
 }
-.insights-periods button[aria-pressed='true'] {
+.insights-choice button[aria-pressed='true'] {
   background: var(--track);
   color: var(--text);
   font-weight: 600;
@@ -259,6 +265,28 @@
   font-size: 13px;
 }
 
+.insights-missing {
+  margin-bottom: 32px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.insights-missing strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.insights-missing span:not(:last-of-type)::after {
+  content: ',';
+}
+.insights-page .insights-missing button {
+  margin-inline-start: 4px;
+  padding: 0;
+  color: var(--mark);
+  font-size: inherit;
+}
+.insights-missing button:hover {
+  text-decoration: underline;
+}
+
 .insights-note {
   color: var(--quiet);
   font-size: 13px;
@@ -275,10 +303,13 @@
     padding-top: calc(52px + env(safe-area-inset-top) + 16px + var(--deletion-space, 0px));
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
-  .insights-periods {
+  .insights-choices {
     margin-bottom: 24px;
   }
-  .insights-periods button {
+  .insights-choice {
+    flex: 1 1 100%;
+  }
+  .insights-choice button {
     flex: 1;
     min-height: 40px;
     padding: 6px 4px;

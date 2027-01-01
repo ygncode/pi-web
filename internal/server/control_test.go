@@ -142,6 +142,7 @@ func TestAnotherComputerReachesNothingElse(t *testing.T) {
 		"GET /", "GET /api/sessions", "GET /api/session?id=x", "POST /api/chat", "POST /api/bash", "GET /api/settings",
 		"POST /api/new-session", "GET /api/project-files", "POST /api/schedules", "GET /api/mcp-servers", "GET /api/control",
 		"POST /api/self-update", "POST /api/auto-update", "GET /api/terminals", "POST /sessions", "GET /sessions/", "GET //sessions",
+		"GET /insights?days=7", "GET /api/insights/totals?days=7",
 	} {
 		method, path, _ := strings.Cut(asked, " ")
 		r := httptest.NewRequest(method, "/", nil)
@@ -158,7 +159,7 @@ func TestAnotherComputerReachesNothingElse(t *testing.T) {
 		t.Fatalf("%+v %v", log, err)
 	}
 	for _, entry := range log {
-		if entry.Name != "win" || entry.Kind == control.Refused && entry.Count != 17 {
+		if entry.Name != "win" || entry.Kind == control.Refused && entry.Count != 19 {
 			t.Errorf("%+v", entry)
 		}
 	}

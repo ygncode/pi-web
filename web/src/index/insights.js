@@ -1,5 +1,5 @@
 // Numbers and dates of the Insights page, in the language of the page.
-import { getJSON } from '../shared/api.js';
+import { parseJSONResponse } from '../shared/api.js';
 import { apiUrl } from '../shared/machine.js';
 
 export const PERIODS = [
@@ -9,11 +9,25 @@ export const PERIODS = [
   { days: 0, label: 'insights.allTime' },
 ];
 
-export function fetchInsights(days, machineId) {
+// The first look of a computer reads all its sessions.
+const ANSWER_MS = 90_000;
+
+// What this computer adds up, or only the totals of another one. An error has
+// `isOutdated` when pi-web there does not know the question.
+export async function fetchInsights(days, machineId) {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  return getJSON(
-    apiUrl(`/api/insights?${new URLSearchParams({ days, tz: timeZone || '' })}`, machineId),
-  );
+  const path = machineId ? '/api/insights/totals' : '/api/insights';
+  const query = new URLSearchParams({ days, tz: timeZone || '' });
+  const response = await fetch(apiUrl(`${path}?${query}`, machineId), {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout?.(ANSWER_MS),
+  });
+  try {
+    return await parseJSONResponse(response);
+  } catch (err) {
+    err.isOutdated = [403, 404].includes(response.status) && err.code !== 'machine_unknown';
+    throw err;
+  }
 }
 
 // A language the user added can have a code that Intl refuses.
@@ -101,5 +115,46 @@ export function largestRows(rows, valueOf, count) {
     shown: others.length ? sorted.slice(0, count) : sorted,
     othersCount: others.length,
     othersValue: others.reduce((sum, { value }) => sum + value, 0),
+  };
+}
+
+const USE = ['sessions', 'input', 'output', 'cacheRead', 'cacheWrite', 'cost', 'workSeconds'];
+
+function addUse(sum, use) {
+  for (const field of USE) sum[field] = (sum[field] || 0) + use[field];
+  return sum;
+}
+
+function addRows(lists, keyOf) {
+  const rows = new Map();
+  for (const row of lists.flat()) {
+    const known = rows.get(keyOf(row));
+    if (known) addUse(known, row);
+    else rows.set(keyOf(row), { ...row });
+  }
+  return [...rows.values()];
+}
+
+const UNITS = ['day', 'week', 'month'];
+
+// What several computers answered, as one answer. It has no projects and sessions.
+export function addComputers(answers) {
+  // "All time" has longer bars on a computer that was used for longer.
+  const unit = UNITS[Math.max(...answers.map((answer) => UNITS.indexOf(answer.unit)))];
+  const periodsOf = (answer) => (answer.unit === unit ? answer.periods : answer.coarser[unit]);
+  return {
+    totals: answers.reduce((sum, { totals }) => addUse(sum, totals), {}),
+    unit,
+    periods: addRows(answers.map(periodsOf), ({ start }) => start).sort((a, b) =>
+      a.start < b.start ? -1 : 1,
+    ),
+    models: addRows(
+      answers.map(({ models }) => models),
+      ({ provider, model }) => JSON.stringify([provider, model]),
+    ),
+    hours: answers[0].hours.map((hours, weekday) =>
+      hours.map((_, hour) => answers.reduce((sum, answer) => sum + answer.hours[weekday][hour], 0)),
+    ),
+    unreadable: answers.reduce((sum, { unreadable }) => sum + unreadable, 0),
   };
 }

@@ -424,6 +424,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |
 | `/api/push/unsubscribe` | POST | `handleUnsubscribe` | Remove a web-push subscription |
 | `/api/insights` | GET | `handleInsights` | Use of pi on this computer: `?days=7\|30\|90\|0&tz=<zone>`, 0 is all time. Not forwarded. See [insights.md](insights.md) |
+| `/api/insights/totals` | GET | `handleInsightsTotals` | The same without projects and sessions, for a hub and the website |
 | `/api/schedules` | GET/POST | `handleApiSchedules` | List schedules (with `nextRunAt`) / create (SQLite) |
 | `/api/schedule` | GET/POST/PUT/DELETE | `handleApiSchedule` | Read/update/delete one schedule (`?id=`) |
 | `/api/schedule/run` | POST | `handleApiScheduleRun` | Fire a schedule now (`?id=`); returns created `sessionId`, with `background=1` before pi has started |

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import {
+  jsonResponse,
+  pirc,
+  resetMachines,
+  setMachines,
+} from '../components/machines/machines.test-helpers.js';
 import { resetRouteCacheForTests } from '../shared/route-cache.js';
 import InsightsPage from './InsightsPage.svelte';
 
@@ -155,5 +161,97 @@ describe('InsightsPage', () => {
     await fireEvent.click(screen.getByText('All time'));
     answer(1, { error: 'disk trouble' }, false);
     await vi.waitFor(() => expect(screen.getByRole('alert').textContent).toContain('disk trouble'));
+  });
+});
+
+describe('InsightsPage with several machines', () => {
+  const laptop = { ...pirc, id: 'laptop', name: 'Laptop', status: 'offline' };
+  const old = { ...pirc, id: 'old', name: 'Old one' };
+  let asked;
+  let totals;
+
+  beforeEach(() => {
+    asked = [];
+    const forOthers = summary(50);
+    delete forOthers.projects;
+    delete forOthers.sessions;
+    totals = {
+      '/api/insights': () => jsonResponse(summary(100)),
+      '/m/pirc/api/insights/totals': () => jsonResponse(forOthers),
+      '/m/old/api/insights/totals': () =>
+        jsonResponse({ error: 'no', code: 'machine_path_forbidden' }, 403),
+    };
+    vi.stubGlobal('fetch', async (input) => {
+      const url = new URL(String(input), 'http://x');
+      if (url.pathname === '/api/machines') {
+        return jsonResponse({ self: { name: 'mini' }, machines: [pirc, laptop, old] });
+      }
+      asked.push(url.pathname);
+      return totals[url.pathname]();
+    });
+    setMachines([pirc, laptop, old]);
+  });
+  afterEach(() => {
+    document.querySelector('meta[name="pi-web-service"]')?.remove();
+    localStorage.clear();
+    resetMachines();
+  });
+  const figure = () => document.querySelector('.insights-figure-value').textContent;
+
+  it('adds up who answers and names who is missing and why', async () => {
+    render(InsightsPage);
+    await vi.waitFor(() => expect(figure()).toBe('150'));
+    await vi.waitFor(() => expect(text()).toContain('Old one (Needs a pi-web update)'));
+    expect(text()).toContain('Laptop (Offline)');
+    const [, rows] = document.querySelectorAll('.insights-bars');
+    expect(rows.textContent.replace(/\s+/g, ' ')).toMatch(/mini 100.*Pi RC 50/);
+    expect(text()).not.toContain('Largest sessions');
+    expect(asked.sort()).toEqual([
+      '/api/insights',
+      '/m/old/api/insights/totals',
+      '/m/pirc/api/insights/totals',
+    ]);
+  });
+
+  it('shows this machine alone with its projects, without asking again', async () => {
+    render(InsightsPage);
+    await vi.waitFor(() => expect(figure()).toBe('150'));
+    const before = asked.length;
+    await fireEvent.click(screen.getByText('This machine'));
+    expect(figure()).toBe('100');
+    expect(text()).toContain('Largest sessions');
+    expect(text()).not.toContain('Not in these totals');
+    await fireEvent.click(screen.getByText('All machines'));
+    expect(figure()).toBe('150');
+    expect(asked).toHaveLength(before);
+  });
+
+  it('asks only those again that did not answer', async () => {
+    render(InsightsPage);
+    await vi.waitFor(() => expect(text()).toContain('Old one (Needs'));
+    totals['/m/old/api/insights/totals'] = totals['/m/pirc/api/insights/totals'];
+    asked = [];
+    await fireEvent.click(screen.getByText('Try again'));
+    await vi.waitFor(() => expect(figure()).toBe('200'));
+    expect(asked).toEqual(['/m/old/api/insights/totals']);
+  });
+
+  it('asks no other machine while only this one is shown', async () => {
+    localStorage.setItem('pi-web:v1:machines:all-view', 'false');
+    const { otherMachines } = await import('../index/other-machines.svelte.js');
+    otherMachines.on = false;
+    render(InsightsPage);
+    await vi.waitFor(() => expect(figure()).toBe('100'));
+    expect(asked).toEqual(['/api/insights']);
+    otherMachines.on = true;
+  });
+
+  it('asks the website for nothing of its own', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+    setMachines([pirc], null);
+    render(InsightsPage);
+    await vi.waitFor(() => expect(figure()).toBe('50'));
+    expect(asked).not.toContain('/api/insights');
+    expect(screen.queryByText('This machine')).toBeNull();
   });
 });
