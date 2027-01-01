@@ -127,6 +127,10 @@ jobs:
         shell: powershell
         run: ./tests/install/checksum_test.ps1
 
+      - name: Test the PATH that the installer saves
+        shell: powershell
+        run: ./tests/install/path_test.ps1
+
   # Only on main, to keep pull requests fast.
   test-race:
     name: Test (race detector)

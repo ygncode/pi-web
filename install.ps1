@@ -233,8 +233,13 @@ function Initialize-EnvFile {
   if ($env:PI_CODING_AGENT_DIR) { Set-EnvFileVar $EnvFile 'PI_CODING_AGENT_DIR' $env:PI_CODING_AGENT_DIR }
 
   # The Run-key launcher starts with the login default environment. Preserve
-  # the install-time PATH so pi-web can find `pi` for browser chat.
-  Set-EnvFileVar $EnvFile 'PATH' $env:Path
+  # the install-time PATH so pi-web can find `pi` for browser chat. The added folders
+  # are where installers put programs that extensions of pi need, such as claude.
+  $folders = @("$env:Path" -split ';' | Where-Object { $_ })
+  foreach ($folder in (Join-Path $HOME '.local\bin'), (Join-Path $env:APPDATA 'npm')) {
+    if (@($folders | ForEach-Object { $_.TrimEnd('\') }) -notcontains $folder) { $folders += $folder }
+  }
+  Set-EnvFileVar $EnvFile 'PATH' ($folders -join ';')
 }
 
 function Initialize-Autostart {

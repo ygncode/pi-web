@@ -72,6 +72,8 @@ The macOS parser follows systemd's syntax: quotes and backslashes work, a `#` af
 
 A pi-web started by hand does not read the file on macOS or Linux.
 
+Then `addProgramFolders` puts `~/.local/bin`, and on Windows `%APPDATA%\npm`, at the end of `PATH` if they are not in it. Programs that an extension needs are often there, such as `claude`. The installers save these folders too, but an update in place does not save `PATH` again.
+
 Package-level variables are initialized before `Main`, so a setting read there (`PI_WEB_LARGE_SESSION_*`) does not see the file on macOS.
 
 ### 1. CLI Flag Parsing
