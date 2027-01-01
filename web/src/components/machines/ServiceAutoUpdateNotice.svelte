@@ -22,14 +22,15 @@
     let isCurrent = true;
     let timer;
     const ask = async (count) => {
-      const { unread, last, updating } = await loadAutoUpdate(id);
+      // Right after a restart a request can fail.
+      const status = await loadAutoUpdate(id).catch(() => null);
       if (!isCurrent) return;
-      told = unread ? { id, last } : null;
-      if (updating && count < MAX_ASKED) {
-        timer = setTimeout(() => ask(count + 1).catch(() => {}), ASK_AGAIN_MS);
+      if (status) told = status.unread ? { id, last: status.last } : null;
+      if ((!status || status.updating) && count < MAX_ASKED) {
+        timer = setTimeout(() => ask(count + 1), ASK_AGAIN_MS);
       }
     };
-    ask(1).catch(() => {});
+    ask(1);
     return () => {
       isCurrent = false;
       clearTimeout(timer);

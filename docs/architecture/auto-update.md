@@ -46,7 +46,7 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 | | |
 |---|---|
-| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last`, and `unread`: whether its notice is still to be shown. `updating` while an automatic update has not come to its end: the website's page then asks again every 5 seconds, 30 times at most |
+| `GET` | The switch, who changed it and when, `problem` (why it does nothing here), the hours, `last`, and `unread`: whether its notice is still to be shown. `updating` while an automatic update has not come to its end: the website's page then asks again every 5 seconds, also after a request that failed, 30 times at most |
 | `POST {on}` | Switches it. On is refused with 409 and `code` where there is a `problem`; off always works |
 | `POST {read}` | The notice about the update with this `at` was closed |
 

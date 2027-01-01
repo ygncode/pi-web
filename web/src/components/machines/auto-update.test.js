@@ -192,6 +192,31 @@ describe('on the website', () => {
     }
   });
 
+  it('asks again after a request that failed, but not without end', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(0);
+      fetch.mockImplementation(async () => jsonResponse({ error: 'busy' }, 503));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(asked()).toHaveLength(2);
+      answer({ ...off, last, unread: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(q('h2')?.textContent).toContain('on studio updated itself');
+      cleanup();
+      answer(off);
+      fetch.mockImplementation(async () => {
+        throw new TypeError('no line');
+      });
+      setMachines([studio]);
+      render(ServiceAutoUpdateNotice);
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(asked()).toHaveLength(30);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not ask without end, nor after the page is left', async () => {
     vi.useFakeTimers();
     try {
