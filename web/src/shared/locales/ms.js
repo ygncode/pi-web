@@ -1710,6 +1710,8 @@ export default {
   'control.withoutConfirm': 'Jangan tanya saya',
   'control.stopTitle':
     'Hentikan juga kerja yang dimulakan oleh {computer}? Sedang berjalan: {count}',
+  'control.stopOnlyHere':
+    'Ini hanya menghentikan kerja pada {machine}. Kerja yang dimulakan dari sana pada komputer lain diteruskan.',
   'control.stop': 'Hentikan',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':

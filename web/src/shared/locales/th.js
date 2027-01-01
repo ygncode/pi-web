@@ -1665,6 +1665,8 @@ export default {
     'ผู้ที่ควบคุม pi บนคอมพิวเตอร์เครื่องนั้นจะสามารถรันคำสั่งบน {machine} ได้ตลอดเวลา และจะเห็นได้จากบันทึกเท่านั้นในภายหลัง',
   'control.withoutConfirm': 'ไม่ต้องถามฉัน',
   'control.stopTitle': 'หยุดงานที่ {computer} เริ่มไว้ด้วยหรือไม่? กำลังทำงาน: {count}',
+  'control.stopOnlyHere':
+    'การหยุดนี้จะหยุดเฉพาะงานบน {machine} เท่านั้น งานที่เริ่มจากที่นั่นบนคอมพิวเตอร์เครื่องอื่นจะยังทำงานต่อไป',
   'control.stop': 'หยุด',
   'service.changesTitle': 'pi เปลี่ยนรูปลักษณ์ของเว็บไซต์นี้',
   'service.changeSetting': 'pi บน {machines} เปลี่ยน “{setting}” จาก {before} เป็น {value}',

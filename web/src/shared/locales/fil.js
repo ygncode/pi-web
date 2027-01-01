@@ -1731,6 +1731,8 @@ export default {
     'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',
   'control.withoutConfirm': 'Huwag akong tanungin',
   'control.stopTitle': 'Ihinto rin ang trabahong sinimulan ng {computer}? Tumatakbo: {count}',
+  'control.stopOnlyHere':
+    'Ang trabaho lang sa {machine} ang ihihinto nito. Magpapatuloy ang trabahong sinimulan mula roon sa ibang mga computer.',
   'control.stop': 'Ihinto ito',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':

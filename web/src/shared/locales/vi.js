@@ -1691,6 +1691,8 @@ export default {
     'Khi đó, bất kỳ ai điều khiển pi trên máy tính đó đều có thể chạy lệnh trên {machine} bất cứ lúc nào. Chỉ có nhật ký ghi lại điều này sau đó.',
   'control.withoutConfirm': 'Đừng hỏi tôi',
   'control.stopTitle': 'Dừng cả công việc mà {computer} đã bắt đầu? Đang chạy: {count}',
+  'control.stopOnlyHere':
+    'Thao tác này chỉ dừng công việc trên {machine}. Công việc đã được bắt đầu từ đó trên các máy tính khác vẫn tiếp tục.',
   'control.stop': 'Dừng lại',
   'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
   'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
