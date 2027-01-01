@@ -362,6 +362,8 @@ func TestNewsGoesOnlyToThoseWhoMayAsk(t *testing.T) {
 	if f := end.read(); f.T != "control-news" || f.To != winID || f.Number != "1" || f.Session != "s" || f.State != "started" {
 		t.Fatalf("%+v", f)
 	}
+	// Another computer must not be able to close this one's line.
+	end.send(frame{T: "control-news", From: "mini", Session: strings.Repeat("a", 201), State: "finished"})
 	end.send(frame{T: "control-news", From: "mini\x1b", Number: "2", State: "refused"})
 	waitFor(t, "the news", func() bool {
 		machine.mu.Lock()
