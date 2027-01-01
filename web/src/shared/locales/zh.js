@@ -584,6 +584,9 @@ export default {
   'composer.expand': '展开编辑器',
   'composer.searchModels': '搜索模型…',
   'composer.refreshModels': '从 pi 重新加载模型列表',
+  'composer.noModels': 'pi 没有可用的模型',
+  'composer.noModelsHint':
+    '请在 pi 中使用 /login 登录某个提供商。如果你的模型由扩展添加，请确认该扩展所需的程序正在运行且已登录。然后重新加载此列表。',
   'composer.switchModel': '切换模型',
   'composer.switchEffort': '切换强度',
   'composer.modelPlaceholder': '模型',

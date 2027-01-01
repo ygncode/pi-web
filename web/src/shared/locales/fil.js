@@ -610,6 +610,9 @@ export default {
   'composer.expand': 'Palawakin ang composer',
   'composer.searchModels': 'Maghanap ng model…',
   'composer.refreshModels': 'I-reload ang listahan ng mga modelo mula sa pi',
+  'composer.noModels': 'Walang modelong handa sa pi',
+  'composer.noModelsHint':
+    'Mag-log in sa isang provider gamit ang /login sa pi. Kung isang extension ang nagdaragdag ng mga modelo mo, tingnan kung gumagana at naka-log in ang program na kailangan nito. Pagkatapos ay i-reload ang listahang ito.',
   'composer.switchModel': 'Palitan ang model',
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',

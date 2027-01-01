@@ -598,6 +598,9 @@ export default {
   'composer.expand': 'ពង្រីកកម្មវិធីសរសេរ',
   'composer.searchModels': 'ស្វែងរកម៉ូដែល…',
   'composer.refreshModels': 'ផ្ទុកបញ្ជីម៉ូដែលពី pi ឡើងវិញ',
+  'composer.noModels': 'pi មិនមានម៉ូដែលដែលរួចរាល់ទេ',
+  'composer.noModelsHint':
+    'ចូលគណនីអ្នកផ្តល់សេវាដោយប្រើ /login ក្នុង pi។ ប្រសិនបើផ្នែកបន្ថែមបញ្ចូលម៉ូដែលរបស់អ្នក សូមពិនិត្យថាកម្មវិធីដែលវាត្រូវការកំពុងដំណើរការ ហើយបានចូលគណនី។ បន្ទាប់មក ផ្ទុកបញ្ជីនេះឡើងវិញ។',
   'composer.switchModel': 'ប្ដូរម៉ូដែល',
   'composer.switchEffort': 'ប្ដូរកម្រិតការខិតខំ',
   'composer.modelPlaceholder': 'ម៉ូដែល',

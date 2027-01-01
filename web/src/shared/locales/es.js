@@ -608,6 +608,9 @@ export default {
   'composer.expand': 'Expandir editor',
   'composer.searchModels': 'Buscar modelos…',
   'composer.refreshModels': 'Recargar la lista de modelos desde pi',
+  'composer.noModels': 'pi no tiene ningún modelo listo',
+  'composer.noModelsHint':
+    'Inicia sesión en un proveedor con /login en pi. Si una extensión añade tus modelos, comprueba que el programa que necesita esté en ejecución y con la sesión iniciada. Después, vuelve a cargar esta lista.',
   'composer.switchModel': 'Cambiar modelo',
   'composer.switchEffort': 'Cambiar esfuerzo',
   'composer.modelPlaceholder': 'Modelo',

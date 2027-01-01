@@ -593,6 +593,9 @@ export default {
   'composer.expand': 'ຂະຫຍາຍຕົວຂຽນ',
   'composer.searchModels': 'ຄົ້ນຫາໂມເດວ…',
   'composer.refreshModels': 'ໂຫຼດລາຍການໂມເດວຄືນໃໝ່ຈາກ pi',
+  'composer.noModels': 'pi ບໍ່ມີໂມເດວທີ່ພ້ອມໃຊ້ງານ',
+  'composer.noModelsHint':
+    'ເຂົ້າສູ່ລະບົບຜູ້ໃຫ້ບໍລິການດ້ວຍ /login ໃນ pi. ຖ້າສ່ວນຂະຫຍາຍເປັນຕົວເພີ່ມໂມເດວຂອງທ່ານ, ໃຫ້ກວດເບິ່ງວ່າໂປຣແກຣມທີ່ມັນຕ້ອງການເຮັດວຽກຢູ່ ແລະ ໄດ້ເຂົ້າສູ່ລະບົບແລ້ວ. ຈາກນັ້ນໂຫຼດລາຍການນີ້ຄືນໃໝ່.',
   'composer.switchModel': 'ສະຫຼັບໂມເດວ',
   'composer.switchEffort': 'ສະຫຼັບລະດັບຄວາມພະຍາຍາມ',
   'composer.modelPlaceholder': 'ໂມເດວ',
