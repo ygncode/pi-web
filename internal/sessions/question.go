@@ -71,8 +71,8 @@ func OpenQuestion(path string) (*Question, error) {
 	if start > 0 {
 		lines = lines[1:] // cut in the middle
 	}
-	failed := map[string]bool{}
-	next := "" // the entry before, on the branch that is open
+	settled := map[string]bool{} // calls whose result waits for no message
+	next := ""                   // the entry before, on the branch that is open
 	for _, line := range slices.Backward(lines) {
 		var entry questionEntry
 		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
@@ -84,15 +84,16 @@ func OpenQuestion(path string) (*Question, error) {
 			case "user":
 				return nil, nil
 			case "toolResult":
+				// Other question tools wait, and have the answer in their result.
 				var details struct {
-					Cancelled bool `json:"cancelled"`
+					AwaitingChatReply bool `json:"awaitingChatReply"`
 				}
 				_ = json.Unmarshal(entry.Message.Details, &details)
-				if entry.Message.IsError || details.Cancelled {
-					failed[entry.Message.ToolCallID] = true
+				if entry.Message.IsError || !details.AwaitingChatReply {
+					settled[entry.Message.ToolCallID] = true
 				}
 			case "assistant":
-				if question := questionIn(entry, failed); question != nil {
+				if question := questionIn(entry, settled); question != nil {
 					return question, nil
 				}
 			}
@@ -104,7 +105,7 @@ func OpenQuestion(path string) (*Question, error) {
 	return nil, nil
 }
 
-func questionIn(entry questionEntry, failed map[string]bool) *Question {
+func questionIn(entry questionEntry, settled map[string]bool) *Question {
 	var blocks []struct {
 		Type      string          `json:"type"`
 		ID        string          `json:"id"`
@@ -115,7 +116,7 @@ func questionIn(entry questionEntry, failed map[string]bool) *Question {
 		return nil
 	}
 	for _, block := range slices.Backward(blocks) {
-		if block.Type != "toolCall" || !slices.Contains(questionTools, block.Name) || failed[block.ID] {
+		if block.Type != "toolCall" || !slices.Contains(questionTools, block.Name) || settled[block.ID] {
 			continue
 		}
 		var arguments struct {

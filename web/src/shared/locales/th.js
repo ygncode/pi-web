@@ -184,6 +184,7 @@ export default {
   'session.runFinishedUnseen': 'เสร็จสิ้น — เปิดเพื่อตรวจสอบ',
   'session.projectSessions': 'เซสชันของ {project}',
   'swarm.questions': 'คำถามจากเซสชันที่เซสชันนี้เริ่ม',
+  'swarm.position': '{position} จาก {count}',
   'swarm.recommends': 'pi แนะนำ',
   'swarm.ownWords': 'ตอบด้วยคำพูดของคุณเอง',
   'swarm.yourAnswer': 'คำตอบของคุณ',

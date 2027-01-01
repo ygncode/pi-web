@@ -184,6 +184,7 @@ export default {
   'session.runFinishedUnseen': 'ສຳເລັດ — ເປີດເພື່ອກວດເບິ່ງ',
   'session.projectSessions': 'ເຊດຊັນ {project}',
   'swarm.questions': 'ຄຳຖາມຈາກເຊສຊັນທີ່ເຊສຊັນນີ້ເລີ່ມ',
+  'swarm.position': '{position} ຈາກ {count}',
   'swarm.recommends': 'pi ແນະນຳ',
   'swarm.ownWords': 'ຕອບດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ',
   'swarm.yourAnswer': 'ຄຳຕອບຂອງທ່ານ',

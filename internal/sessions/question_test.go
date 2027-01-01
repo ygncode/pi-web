@@ -32,6 +32,7 @@ func TestOpenQuestion(t *testing.T) {
 		"another branch is open": {[]string{header, user, askCall, result, message("b", "u", "assistant", `,"content":[]`)}, false},
 		"the tool failed":        {[]string{header, user, askCall, message("r", "q", "toolResult", `,"toolCallId":"c1","isError":true`)}, false},
 		"cancelled":              {[]string{header, user, askCall, message("r", "q", "toolResult", `,"toolCallId":"c1","details":{"cancelled":true}`)}, false},
+		"answered in the result": {[]string{header, user, strings.Replace(askCall, "pi_web_ask", "ask", 1), message("r", "q", "toolResult", `,"toolCallId":"c1","details":{"answers":{"Merge?":"Merge"}}`), message("a", "r", "assistant", `,"content":[{"type":"text","text":"Merged, all done."}]`)}, false},
 		"no question":            {[]string{header, user, message("a", "u", "assistant", `,"content":[{"type":"text","text":"Done?"}]`)}, false},
 		"far back": {[]string{header, user, askCall, result,
 			message("a", "r", "assistant", `,"content":[{"type":"text","text":"`+strings.Repeat("x", questionTailBytes)+`"}]`)}, false},

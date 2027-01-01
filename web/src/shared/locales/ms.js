@@ -184,6 +184,7 @@ export default {
   'session.runFinishedUnseen': 'Selesai — buka untuk semak',
   'session.projectSessions': 'Sesi {project}',
   'swarm.questions': 'Soalan daripada sesi yang dimulakan oleh sesi ini',
+  'swarm.position': '{position} daripada {count}',
   'swarm.recommends': 'pi mengesyorkan',
   'swarm.ownWords': 'Jawab dengan perkataan anda sendiri',
   'swarm.yourAnswer': 'Jawapan anda',

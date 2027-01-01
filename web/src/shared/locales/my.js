@@ -186,6 +186,7 @@ export default {
   'session.runFinishedUnseen': 'ပြီးဆုံးပြီ — ဖွင့်၍ စစ်ဆေးရန်',
   'session.projectSessions': '{project} ဆက်ရှင်များ',
   'swarm.questions': 'ဤ session က စတင်ခဲ့သော session များမှ မေးခွန်းများ',
+  'swarm.position': '{count} ခုအနက် {position}',
   'swarm.recommends': 'pi က အကြံပြုသည်',
   'swarm.ownWords': 'သင့်ကိုယ်ပိုင်စကားဖြင့် ဖြေပါ',
   'swarm.yourAnswer': 'သင့်အဖြေ',

@@ -184,6 +184,7 @@ export default {
   'session.runFinishedUnseen': '已完成 — 打开查看',
   'session.projectSessions': '{project} 的会话',
   'swarm.questions': '由此会话启动的会话提出的问题',
+  'swarm.position': '第 {position} 个,共 {count} 个',
   'swarm.recommends': 'pi 推荐',
   'swarm.ownWords': '用自己的话回答',
   'swarm.yourAnswer': '你的回答',

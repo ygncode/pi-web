@@ -54,6 +54,7 @@ describe('SwarmQuestions', () => {
     const recommended = await screen.findByRole('button', { name: /Merge\s*pi recommends/ });
     expect(screen.getByText('All tests pass.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Yes' })).not.toBeInTheDocument();
+    expect(screen.getByText('1 of 2')).toBeInTheDocument();
     await userEvent.click(recommended);
     await waitFor(() =>
       expect(sent).toEqual([['/api/chat?id=login', '"Merge the login PR?" = "Merge"']]),
@@ -135,6 +136,42 @@ describe('SwarmQuestions', () => {
     show();
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('does not send when another look begins while it checks', async () => {
+    swarm = [ask('login', 'Login review', [merge])];
+    show();
+    const wait = await screen.findByRole('button', { name: 'Wait' });
+    // Answered elsewhere: its run starts just while this page checks.
+    swarm = [];
+    const answerNow = globalThis.fetch;
+    const held = [];
+    vi.stubGlobal('fetch', async (url, options) => {
+      const response = await answerNow(url, options);
+      await new Promise((resolve) => held.push(resolve));
+      return response;
+    });
+    await userEvent.click(wait);
+    machineSessions('').running.set('login', '/p');
+    await waitFor(() => expect(held).toHaveLength(2)); // the newer look is under way
+    held[0]();
+    expect(await screen.findByText('This question was answered already')).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    held[1]();
+  });
+
+  it('takes own words for each part, also for one without options', async () => {
+    swarm = [ask('login', 'L', [merge, { question: 'Which name?', options: [] }])];
+    show();
+    await userEvent.type(await screen.findByRole('textbox'), 'Aurora');
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Answer in your own words' }));
+    await userEvent.type(screen.getAllByRole('textbox')[0], 'Not yet');
+    await userEvent.click(send);
+    await waitFor(() =>
+      expect(sent[0]?.[1]).toBe('"Merge the login PR?" = "Not yet"\n"Which name?" = "Aurora"'),
+    );
   });
 
   it('looks again when a run below it ends, and shows only what is below it', async () => {

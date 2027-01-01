@@ -186,6 +186,7 @@ export default {
   'session.runFinishedUnseen': '完了 — 開いて確認',
   'session.projectSessions': '{project} のセッション',
   'swarm.questions': 'このセッションが開始したセッションからの質問',
+  'swarm.position': '{count} 件中 {position} 件目',
   'swarm.recommends': 'pi のおすすめ',
   'swarm.ownWords': '自分の言葉で回答',
   'swarm.yourAnswer': 'あなたの回答',

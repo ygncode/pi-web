@@ -20,11 +20,11 @@
   let asked = $state.raw([]);
   // What is typed or chosen belongs to this question, and is dropped with it.
   let openKey = $state('');
-  let ownText = $state('');
   let isWriting = $state(false);
   let sending = $state('');
-  // Answers chosen so far, by part, for a question with several parts or choices.
+  // By part. Own words count instead of what was chosen.
   let chosen = $state({});
+  let own = $state({});
   let timer = null;
   let loads = 0;
 
@@ -54,12 +54,13 @@
     // An older pi-web does not know it, or the session has just been deleted.
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
     const all = response.ok ? (await response.json()).sessions : [];
+    const usable = all.filter(isUsable);
     if (number === loads) {
-      const usable = all.filter(isUsable);
       const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
       // New ones come last, so that no button moves away under a finger.
       setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
     }
+    return usable; // also when a newer look is under way
   }
 
   function setAsked(list) {
@@ -87,11 +88,12 @@
   function show(key) {
     openKey = key;
     isWriting = false;
-    ownText = '';
     chosen = {};
+    own = {};
   }
 
   function choose(part, index, label) {
+    own[index] = '';
     const before = chosen[index] || [];
     const without = before.filter((other) => other !== label);
     if (!part.multiSelect) chosen[index] = [label];
@@ -99,6 +101,13 @@
   }
 
   const needsSend = (question) => question.parts.length > 1 || question.parts[0].multiSelect;
+
+  const answersOf = (question) =>
+    question.parts.map((_, index) => {
+      const text = own[index]?.trim();
+      return text ? [text] : chosen[index] || [];
+    });
+  const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
   async function answer(session, answers) {
     const { id, name, question } = session;
@@ -110,8 +119,8 @@
     sending = key;
     try {
       // Somebody may have answered it elsewhere meanwhile.
-      await load();
-      if (!asked.some((other) => keyOf(other) === key)) {
+      const now = await load();
+      if (!now.some((other) => keyOf(other) === key)) {
         showToast(t('swarm.alreadyAnswered'), { id: 'swarm-answer', duration: 2500 });
         return;
       }
@@ -141,7 +150,7 @@
     if (event.key !== 'Enter' || event.isComposing) return;
     // The message box around this has a form of its own.
     event.preventDefault();
-    if (ownText.trim()) answer(session, [[ownText.trim()]]);
+    if (isComplete(session.question)) answer(session, answersOf(session.question));
   }
 
   async function writeOwn(event) {
@@ -156,7 +165,7 @@
 
 {#if asked.length > 0}
   <section class="swarm-questions" aria-label={t('swarm.questions')}>
-    {#each asked as session (keyOf(session))}
+    {#each asked as session, position (keyOf(session))}
       {@const { question } = session}
       {@const first = question.parts[0]}
       {#if keyOf(session) !== openKey}
@@ -173,9 +182,16 @@
       {:else}
         {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
         <div class="swarm-question">
-          <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-            >{session.name}{@html icon(ArrowUpRight, { size: 12 })}</a
-          >
+          <div class="swarm-question-head">
+            <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
+              >{session.name}{@html icon(ArrowUpRight, { size: 12 })}</a
+            >
+            {#if asked.length > 1}
+              <span class="swarm-question-from"
+                >{t('swarm.position', { position: position + 1, count: asked.length })}</span
+              >
+            {/if}
+          </div>
           {#each question.parts as part, index (index)}
             <div class="swarm-question-part">
               <p class="swarm-question-text">{part.question}</p>
@@ -188,7 +204,7 @@
                     class="swarm-question-option"
                     class:swarm-question-option--main={isRecommended && !needsSend(question)}
                     aria-pressed={needsSend(question)
-                      ? !!chosen[index]?.includes(option.label)
+                      ? !own[index]?.trim() && !!chosen[index]?.includes(option.label)
                       : undefined}
                     disabled={!!sending}
                     onclick={() =>
@@ -206,32 +222,27 @@
                   </button>
                 {/each}
               </div>
+              {#if isWriting || part.options.length === 0}
+                <input
+                  type="text"
+                  class="swarm-question-own"
+                  bind:value={own[index]}
+                  placeholder={t('swarm.yourAnswer')}
+                  aria-label={t('swarm.yourAnswer')}
+                  onkeydown={(event) => onOwnKeydown(event, session)}
+                />
+              {/if}
             </div>
           {/each}
-          {#if needsSend(question)}
+          {#if needsSend(question) || isWriting || first.options.length === 0}
             <button
               type="button"
               class="swarm-question-send"
-              disabled={!!sending || !question.parts.every((_, index) => chosen[index]?.length)}
-              onclick={() => answer(session, chosen)}>{t('swarm.sendAnswer')}</button
+              disabled={!!sending || !isComplete(question)}
+              onclick={() => answer(session, answersOf(question))}>{t('swarm.sendAnswer')}</button
             >
-          {:else if isWriting}
-            <div class="swarm-question-own">
-              <input
-                type="text"
-                bind:value={ownText}
-                placeholder={t('swarm.yourAnswer')}
-                aria-label={t('swarm.yourAnswer')}
-                onkeydown={(event) => onOwnKeydown(event, session)}
-              />
-              <button
-                type="button"
-                class="swarm-question-send"
-                disabled={!!sending || !ownText.trim()}
-                onclick={() => answer(session, [[ownText.trim()]])}>{t('swarm.sendAnswer')}</button
-              >
-            </div>
-          {:else}
+          {/if}
+          {#if !isWriting && question.parts.some(({ options }) => options.length > 0)}
             <button type="button" class="swarm-question-link" onclick={writeOwn}
               >{t('swarm.ownWords')}</button
             >

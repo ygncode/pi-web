@@ -186,6 +186,7 @@ export default {
   'session.runFinishedUnseen': 'Finalizado — abrir para revisar',
   'session.projectSessions': 'Sesiones de {project}',
   'swarm.questions': 'Preguntas de las sesiones que inició esta',
+  'swarm.position': '{position} de {count}',
   'swarm.recommends': 'pi recomienda',
   'swarm.ownWords': 'Responde con tus propias palabras',
   'swarm.yourAnswer': 'Tu respuesta',
