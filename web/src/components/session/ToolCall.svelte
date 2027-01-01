@@ -56,7 +56,9 @@
   user's answer, so they stay visible when tool calls are hidden and get no
   placeholder (.ask-question-tool is exempt in applyToggleStateToNode).
 -->
-{#if !isAskQuestion}<div class="tool-call-collapsed">Tool: {call.name} ...</div>{/if}
+{#if !isAskQuestion}<div class="tool-call-collapsed">
+    {t('session.toolHidden', { name: call.name })}
+  </div>{/if}
 <div
   class="tool-execution {statusClass}"
   class:ask-question-tool={isAskQuestion}
@@ -97,10 +99,10 @@
             filePath || '',
           )}{/if}</span
       >{#if content !== null && content && lineCount > 10}
-        <span class="line-count">({lineCount} lines)</span>{/if}
+        <span class="line-count">{t('session.lineCount', { count: lineCount })}</span>{/if}
     </div>
     {#if content === null}<div class="tool-error">
-        [invalid content arg - expected string]
+        {t('session.invalidContent')}
       </div>{:else if content}<ToolOutput
         text={content}
         maxLines={10}

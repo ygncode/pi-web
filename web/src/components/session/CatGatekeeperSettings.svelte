@@ -5,6 +5,7 @@
   // prop; the cat-gatekeeper controller passes `controller` (live status) and
   // `onChange` through the window bridge in SessionPage.
   import FullScreenSheet from './FullScreenSheet.svelte';
+  import { t } from '../../shared/i18n.js';
   import {
     loadCatSettings,
     saveCatSettings,
@@ -42,8 +43,8 @@
   <div class="cat-settings">
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Enable Cat Gatekeeper
-        <div class="cat-settings-hint">A cat appears when it is time to rest.</div>
+        {t('cat.enable')}
+        <div class="cat-settings-hint">{t('cat.enableHint')}</div>
       </div>
       <input
         class="cat-settings-toggle"
@@ -55,8 +56,8 @@
 
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Focus time (minutes)
-        <div class="cat-settings-hint">Uninterrupted work before the cat appears.</div>
+        {t('cat.focus')}
+        <div class="cat-settings-hint">{t('cat.focusHint')}</div>
       </div>
       <input
         class="cat-settings-number"
@@ -70,8 +71,8 @@
 
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Break time (minutes)
-        <div class="cat-settings-hint">How long the cat keeps you away.</div>
+        {t('cat.break')}
+        <div class="cat-settings-hint">{t('cat.breakHint')}</div>
       </div>
       <input
         class="cat-settings-number"
@@ -85,8 +86,8 @@
 
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Bedtime
-        <div class="cat-settings-hint">When the cat says goodnight.</div>
+        {t('cat.bedtime')}
+        <div class="cat-settings-hint">{t('cat.bedtimeHint')}</div>
       </div>
       <input
         class="cat-settings-time"
@@ -98,8 +99,8 @@
 
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Wakeup
-        <div class="cat-settings-hint">When the cat lets you back in.</div>
+        {t('cat.wakeup')}
+        <div class="cat-settings-hint">{t('cat.wakeupHint')}</div>
       </div>
       <input
         class="cat-settings-time"
@@ -111,8 +112,8 @@
 
     <label class="cat-settings-row">
       <div class="cat-settings-label">
-        Sleep reminder (minutes)
-        <div class="cat-settings-hint">How long the sleepy cat stays before locking.</div>
+        {t('cat.sleep')}
+        <div class="cat-settings-hint">{t('cat.sleepHint')}</div>
       </div>
       <input
         class="cat-settings-number"

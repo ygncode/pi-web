@@ -7,6 +7,7 @@
   import { getSessionModel } from '../../session/session-context.js';
   import { formatTokens } from '../../session/render/session-stats.js';
   import FullScreenSheet from './FullScreenSheet.svelte';
+  import { t } from '../../shared/i18n.js';
 
   let { open = $bindable(false), model = getSessionModel() } = $props();
 
@@ -112,10 +113,10 @@
   );
   const tokenRows = $derived(
     [
-      { label: 'Input', value: stats.tokens.input || 0 },
-      { label: 'Output', value: stats.tokens.output || 0 },
-      { label: 'Cache read', value: stats.tokens.cacheRead || 0 },
-      { label: 'Cache write', value: stats.tokens.cacheWrite || 0 },
+      { label: t('tokens.input'), value: stats.tokens.input || 0 },
+      { label: t('tokens.output'), value: stats.tokens.output || 0 },
+      { label: t('tokens.cacheRead'), value: stats.tokens.cacheRead || 0 },
+      { label: t('tokens.cacheWrite'), value: stats.tokens.cacheWrite || 0 },
     ].filter((r) => r.value > 0),
   );
   const modelBreakdown = $derived(computeModelBreakdown(entries));
@@ -124,19 +125,19 @@
 
 <FullScreenSheet
   bind:open
-  title="Usage"
+  title={t('modelUsage.title')}
   backdropClass="mu-sheet-backdrop"
   panelClass="mu-sheet-panel"
   bodyClass="mu-sheet-body"
 >
   <div class="mu-section">
-    <div class="mu-label">Total cost</div>
+    <div class="mu-label">{t('modelUsage.totalCost')}</div>
     <div class="mu-cost">{formatCost(totalCost)}</div>
   </div>
 
   {#if tokenRows.length > 0}
     <div class="mu-card">
-      <div class="mu-card-title">Tokens</div>
+      <div class="mu-card-title">{t('modelUsage.tokens')}</div>
       {#each tokenRows as r (r.label)}
         <div class="mu-token-row">
           <span class="mu-token-name">{r.label}</span>
@@ -154,7 +155,7 @@
 
   {#if modelBreakdown.length > 0}
     <div class="mu-card">
-      <div class="mu-card-title">Models</div>
+      <div class="mu-card-title">{t('modelUsage.models')}</div>
       {#each modelBreakdown as m, i (m.name)}
         <div class="mu-model-block">
           <div class="mu-model-header">
@@ -180,17 +181,19 @@
 
   <div class="mu-card">
     <div class="mu-stat-row">
-      <span class="mu-stat-label">Tool calls</span><span class="mu-stat-value"
+      <span class="mu-stat-label">{t('modelUsage.toolCalls')}</span><span class="mu-stat-value"
         >{stats.toolCalls || 0}</span
       >
     </div>
     <div class="mu-stat-row">
-      <span class="mu-stat-label">Models</span><span class="mu-stat-value"
+      <span class="mu-stat-label">{t('modelUsage.models')}</span><span class="mu-stat-value"
         >{stats.models.length}</span
       >
     </div>
     <div class="mu-stat-row">
-      <span class="mu-stat-label">Messages</span><span class="mu-stat-value">{messageCount}</span>
+      <span class="mu-stat-label">{t('fork.messages')}</span><span class="mu-stat-value"
+        >{messageCount}</span
+      >
     </div>
   </div>
 </FullScreenSheet>
