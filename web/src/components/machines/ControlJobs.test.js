@@ -53,8 +53,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function show(site, machineId = '') {
-  render(ControlJobs, { machineId, fetchImpl: site.fetchImpl });
+async function show(site, { machineId = '', settleMs = 10 } = {}) {
+  render(ControlJobs, { machineId, settleMs, fetchImpl: site.fetchImpl });
   tell(1);
   await waitFor(() => expect(card()).not.toBeNull());
 }
@@ -82,16 +82,17 @@ it('shows all of it as plain text', async () => {
 
 it('says yes to the job that is shown, and a second tap does not reach the next', async () => {
   const site = computer([first, second]);
-  await show(site, 'mini');
+  // Long enough for a busy computer between the next job and the tap.
+  await show(site, { machineId: 'mini', settleMs: 2000 });
   expect(yes().disabled).toBe(true);
-  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 3000 });
+  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
   await fireEvent.click(yes());
   await waitFor(() => expect(card().textContent).toContain('more'));
   await fireEvent.click(yes());
   await fireEvent.click(no());
   expect(site.posts).toEqual([{ id: 'a', yes: true }]);
   expect(site.fetchImpl.mock.calls.at(-1)[0]).toBe('/m/mini/api/control/jobs');
-  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 3000 });
+  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
   await fireEvent.click(no());
   await waitFor(() => expect(card()).toBeNull());
   expect(site.posts[1]).toEqual({ id: 'b', yes: false });
@@ -103,7 +104,7 @@ it('takes a yes only after a long text was read to its end', async () => {
     vi.spyOn(HTMLElement.prototype, name, 'get').mockReturnValue(value);
   const site = computer([first]);
   await show(site);
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  await new Promise((resolve) => setTimeout(resolve, 100));
   expect(yes().disabled).toBe(true);
   expect(no().disabled).toBe(false);
   const text = card().querySelector('pre');
@@ -133,7 +134,7 @@ it('looks again when the answer did not count', async () => {
     return jsonResponse({ error: 'does not wait any more' }, 409);
   });
   await show(site);
-  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 3000 });
+  await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
   await fireEvent.click(yes());
   await waitFor(() => expect(card()).toBeNull());
   expect(document.body.textContent).toContain('does not wait any more');

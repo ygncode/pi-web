@@ -11,7 +11,7 @@
   // A second tap that was meant for the job before must not agree to this one.
   const SETTLE_MS = 800;
 
-  let { machineId, fetchImpl = (...args) => fetch(...args) } = $props();
+  let { machineId, settleMs = SETTLE_MS, fetchImpl = (...args) => fetch(...args) } = $props();
 
   let jobs = $state.raw([]);
   let busy = $state(false);
@@ -69,7 +69,7 @@
   $effect(() => {
     void jobId;
     isSettled = false;
-    const timer = setTimeout(() => (isSettled = true), SETTLE_MS);
+    const timer = setTimeout(() => (isSettled = true), settleMs);
     return () => clearTimeout(timer);
   });
 
