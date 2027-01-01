@@ -5032,10 +5032,16 @@
     }
 
     .markdown-content table {
+      display: block;
+      overflow-x: auto;
+      /* Like "anywhere" above, but short columns do not get narrower than their words. */
+      overflow-wrap: break-word;
       border-collapse: collapse;
       margin: 0.5em 0;
-      width: 100%;
     }
+    /* A long address would push the other columns out of sight. */
+    .markdown-content td a { overflow-wrap: anywhere; }
+    .markdown-content td:has(a) { min-width: 16ch; }
 
     .markdown-content th,
     .markdown-content td {
@@ -5233,11 +5239,6 @@
 
       #content > * {
         max-width: 100%;
-      }
-
-      .markdown-content table {
-        display: block;
-        overflow-x: auto;
       }
 
 
