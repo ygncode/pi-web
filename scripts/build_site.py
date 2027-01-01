@@ -21,6 +21,8 @@ import html
 import json
 import re
 import shutil
+import string
+import unicodedata
 from datetime import date, datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -151,6 +153,34 @@ def first_sentences(page: str) -> str:
     return ""
 
 
+def is_punctuation(char: str) -> bool:
+    return char in string.punctuation or unicodedata.category(char).startswith("P")
+
+
+def bold_beside_punctuation(text: str) -> str:
+    """Markdown takes ** for text when punctuation is inside it and a letter outside,
+    as in **更新：**从. Languages without spaces need that, so these become <strong>."""
+
+    def line_with_tags(line: str) -> str:
+        # ** in code is no bold text.
+        masked = re.sub(r"(`+)(.+?)\1", lambda m: m[1] + "x" * len(m[2]) + m[1], line)
+        for match in reversed(list(re.finditer(r"(?<!\*)\*\*(?![\s*])([^*]+?)(?<!\s)\*\*(?!\*)", masked))):
+            start, end = match.span()
+            before, after = masked[start - 1 : start] or " ", masked[end : end + 1] or " "
+            is_text = any(
+                is_punctuation(inside) and not outside.isspace() and not is_punctuation(outside)
+                for inside, outside in ((match[1][0], before), (match[1][-1], after))
+            )
+            if is_text:
+                line = f"{line[:start]}<strong>{line[start + 2 : end - 2]}</strong>{line[end:]}"
+        return line
+
+    blocks = re.split(r"(^ *```.*?^ *```)", text, flags=re.DOTALL | re.MULTILINE)
+    return "".join(
+        block if i % 2 else "\n".join(map(line_with_tags, block.split("\n"))) for i, block in enumerate(blocks)
+    )
+
+
 def transform(text: str, code: str) -> str:
     """A page for VitePress."""
     text = NAV_BLOCK_RE.sub("", text, count=1)
@@ -161,7 +191,7 @@ def transform(text: str, code: str) -> str:
         text = text.replace("](README.md", "](guide.md")
     else:
         text = re.sub(r"\]\(README\.md(#[^)]*)?\)", "](guide.md)", text)
-    return re.sub(r"\n{3,}", "\n\n", text).lstrip("\n")
+    return re.sub(r"\n{3,}", "\n\n", bold_beside_punctuation(text)).lstrip("\n")
 
 
 def plain_markdown(text: str, code: str) -> str:
