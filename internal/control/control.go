@@ -65,8 +65,8 @@ func (s *Store) Note(caller Caller, kind Kind, sessionID string) error {
 		caller.ID, kind, sessionID, now.Unix()/3600, caller.Name, now.UnixMilli()); err != nil {
 		return fmt.Errorf("write the log of other computers: %w", err)
 	}
-	_, err := s.db.Exec(`DELETE FROM control_log WHERE rowid NOT IN
-		(SELECT rowid FROM control_log ORDER BY last_at DESC, rowid DESC LIMIT ?)`, maxLog)
+	_, err := s.db.Exec(`DELETE FROM control_log WHERE last_at <
+		(SELECT last_at FROM control_log ORDER BY last_at DESC LIMIT 1 OFFSET ?)`, maxLog-1)
 	return err
 }
 
