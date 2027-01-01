@@ -156,6 +156,8 @@ A session can start one on another machine through this pi-web (`pi-web-ctl --ma
 - When the next run there has begun already, the end before its message is the one that is told. A message into a run is no end.
 - When the session that started it is archived, the nearest one above it hears of it. With nobody left above, the session is an ordinary one of that machine, and its push is the ordinary one.
 - The end of a run here asks the other machines only when nothing works here any more, so a question is told at once.
+- What a machine can cause is limited: its ordinary pushes and its news of swarms share 20 notifications, and then one a minute (`mayTell`). Of the id it chose only letters, digits, `_` and `-` stand in the sender's line.
+- A question stays on the page while its machine does not answer, and says so.
 - "NAME is done" is not said while a machine does not answer; then the lead's end is "Response ready".
 - The last answer in a fork or a clone is no run, and is not reported.
 

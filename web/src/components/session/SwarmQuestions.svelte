@@ -90,7 +90,16 @@
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
     const answer = response.ok ? await response.json() : {};
     const all = answer.sessions || [];
-    const usable = all.filter(isUsable);
+    // A machine that does not answer now has not taken its question back.
+    const isOffline = ({ id, machine }) =>
+      all.some(
+        (now) =>
+          now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
+      );
+    const usable = [
+      ...all.filter(isUsable),
+      ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
+    ];
     if (number > shown) {
       shown = number;
       swarm = answer;
@@ -165,10 +174,12 @@
     try {
       // Somebody may have answered it elsewhere meanwhile.
       const now = await load();
-      if (!now.some((other) => keyOf(other) === key)) {
+      const current = now.find((other) => keyOf(other) === key);
+      if (!current) {
         showToast(t('swarm.alreadyAnswered'), { id: 'swarm-answer', duration: 2500 });
         return;
       }
+      if (current.state === 'offline') throw new Error(t('swarm.stateOffline'));
       const form = new FormData();
       form.set('message', lines.join('\n'));
       form.set('quiet', '1'); // what comes of it is told as news of the swarm
@@ -380,6 +391,9 @@
                   { size: 12 },
                 )}</a
               >
+              {#if session.state === 'offline'}
+                <span class="swarm-question-from">{t('swarm.stateOffline')}</span>
+              {/if}
               {#if asked.length > 1}
                 <span class="swarm-question-from"
                   >{t('swarm.position', { position: position + 1, count: asked.length })}</span

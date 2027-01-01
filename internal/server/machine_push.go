@@ -87,7 +87,6 @@ func (s *Server) machineRunNotifier(ctx context.Context, machineID string) func(
 	since := s.now().Round(0)
 	var epoch string
 	var seq int64
-	allowance, countedAt := float64(maxMachinePushes), since
 	return func(event machines.Event) {
 		var end runEnd
 		if event.Name != runEndEvent || json.Unmarshal([]byte(event.Data), &end) != nil || !validMachineSessionID(end.SessionID) {
@@ -105,11 +104,6 @@ func (s *Server) machineRunNotifier(ctx context.Context, machineID string) func(
 			now.Add(-time.Duration(end.AgeMs)*time.Millisecond).Before(since) {
 			return
 		}
-		earned := max(0, now.Sub(countedAt)).Minutes() / machinePushInterval.Minutes()
-		allowance, countedAt = min(allowance+earned, maxMachinePushes), now
-		if allowance < 1 {
-			return
-		}
 		// Looked up now, because it can have been renamed or removed since.
 		machine, ok := s.machines.Lookup(machineID)
 		if !ok || ctx.Err() != nil {
@@ -121,10 +115,40 @@ func (s *Server) machineRunNotifier(ctx context.Context, machineID string) func(
 		if starter, err := s.swarms.AwayStartedBy(machineID, end.SessionID); err == nil && s.listedFrom(starter) != "" {
 			return // the swarm tells, see watchAway
 		}
-		allowance--
+		if !s.mayTell(machineID) {
+			return
+		}
 		end.Schedule = cleanScheduleName(end.Schedule)
 		s.startTask(func(context.Context) { s.push.NotifyMachineDone(machine, end) })
 	}
+}
+
+// machineAllowance is how many notifications a machine can cause now.
+type machineAllowance struct {
+	left      float64
+	countedAt time.Time
+}
+
+// mayTell takes one of them, for an ordinary push and for news of a swarm.
+func (s *Server) mayTell(machineID string) bool {
+	s.allowancesMu.Lock()
+	defer s.allowancesMu.Unlock()
+	now := s.now().Round(0)
+	allowance, ok := s.allowances[machineID]
+	if !ok {
+		allowance = machineAllowance{maxMachinePushes, now}
+	}
+	earned := max(0, now.Sub(allowance.countedAt)).Minutes() / machinePushInterval.Minutes()
+	allowance = machineAllowance{min(allowance.left+earned, maxMachinePushes), now}
+	isAllowed := allowance.left >= 1
+	if isAllowed {
+		allowance.left--
+	}
+	if s.allowances == nil {
+		s.allowances = make(map[string]machineAllowance)
+	}
+	s.allowances[machineID] = allowance
+	return isAllowed
 }
 
 func validMachineSessionID(id string) bool {

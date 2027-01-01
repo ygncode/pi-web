@@ -139,7 +139,7 @@ func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) 
 		return
 	}
 	if end, err := readEndAway(ctx, machines.Remote{Machine: machine}, sessionID, true); err == nil {
-		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), end.ID)
+		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), shortEntryID(end.ID))
 	}
 }
 

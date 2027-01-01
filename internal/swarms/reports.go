@@ -74,9 +74,16 @@ func (s *Store) ReportRuns(swarmID string) (runs int, err error) {
 	return runs, err
 }
 
+// maxWithheld is how many reports wait for the user in one session. The oldest go first.
+const maxWithheld = 200
+
 // Withhold keeps a report above the limit.
 func (s *Store) Withhold(report Report) error {
-	_, err := s.db.Exec(`INSERT INTO swarm_held_reports (session_id, message) VALUES (?, ?)`, report.SessionID, report.Message)
+	if _, err := s.db.Exec(`INSERT INTO swarm_held_reports (session_id, message) VALUES (?, ?)`, report.SessionID, report.Message); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`DELETE FROM swarm_held_reports WHERE session_id = ?1 AND id NOT IN
+		(SELECT id FROM swarm_held_reports WHERE session_id = ?1 ORDER BY id DESC LIMIT ?2)`, report.SessionID, maxWithheld)
 	return err
 }
 

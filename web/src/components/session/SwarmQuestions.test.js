@@ -95,6 +95,29 @@ describe('SwarmQuestions', () => {
     );
   });
 
+  it('keeps a question, and what is typed, while its machine does not answer', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', startedBy: 'lead' };
+    const arm = { ...ask('arm', 'Arm build', [merge]), ...away };
+    swarm = [{ id: 'lead' }, arm];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Answer in your own words' }));
+    const input = screen.getByRole('textbox', { name: 'Your answer' });
+    await userEvent.type(input, 'After lunch');
+    swarm = [{ id: 'lead' }, { id: 'arm', name: 'Arm build', ...away, state: 'offline' }];
+    await userEvent.type(input, '{Enter}');
+    expect(
+      await screen.findByText('Your answer was not sent: Machine does not answer'),
+    ).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('After lunch');
+    expect(screen.getByText('Machine does not answer')).toBeInTheDocument();
+    swarm = [{ id: 'lead' }, arm];
+    await userEvent.type(input, '{Enter}');
+    await waitFor(() =>
+      expect(sent).toEqual([['/m/pirc/api/chat?id=arm', '"Merge the login PR?" = "After lunch"']]),
+    );
+  });
+
   it('sends own words with Enter', async () => {
     swarm = [ask('login', 'Login review', [merge])];
     show();

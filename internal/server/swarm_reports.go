@@ -272,7 +272,7 @@ func reportOf(end sessions.End) string {
 	heading := reportHeading + "this session has finished its run."
 	switch {
 	case end.StopReason == "error":
-		heading = reportHeading + "the run of this session failed: " + sessions.PlainLine(end.Error, 500)
+		heading = reportHeading + "the run of this session failed: " + sessions.WithoutRuleLines(sessions.PlainLine(end.Error, 500))
 	case end.StopReason == "aborted":
 		heading = reportHeading + "the run of this session was stopped. Do not start it again on your own."
 	case end.IsCutOff:

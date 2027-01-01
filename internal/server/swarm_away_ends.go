@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"net/http"
@@ -188,6 +189,14 @@ func endAway(ctx context.Context, remote machines.Remote, sessionID string) (wor
 	return work, end, err
 }
 
+// shortEntryID is for the disk: another machine can send any length.
+func shortEntryID(id string) string {
+	if len(id) <= 64 {
+		return id
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
+}
+
 // endedAway does for a session on another machine what notifyResponseDone does for one
 // of this computer.
 func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.End) {
@@ -195,7 +204,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	if end.ID == "" {
 		return
 	}
-	if isNew, err := s.swarms.NoteEnd(key, end.ID); err != nil || !isNew {
+	if isNew, err := s.swarms.NoteEnd(key, shortEntryID(end.ID)); err != nil || !isNew {
 		return
 	}
 	parent := s.listedFrom(away.StartedBy)
@@ -211,7 +220,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 		s.tellReportsWait(parent)
 		return
 	}
-	if news, ok := s.newsIn(swarm, key); ok {
+	if news, ok := s.newsIn(swarm, key); ok && news.Session != "" && s.mayTell(away.Machine) {
 		s.tellSwarmNews(key, news)
 	}
 }

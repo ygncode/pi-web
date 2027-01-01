@@ -139,6 +139,8 @@ type Server struct {
 	sessionEnds           sessionEnds
 	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
 	awayEnds              sync.Map // awayKey → awayEnd
+	allowancesMu          sync.Mutex
+	allowances            map[string]machineAllowance // by machine id, see mayTell
 	swarmTold             swarmTold
 	room                  swarmRoom
 	machines              *machines.Registry
