@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"pi-web/internal/machines"
 )
 
 // Other computers of the account may use this one through the website, when its user
@@ -19,8 +21,12 @@ import (
 // controlVersion is the form of these requests, in hello.
 const controlVersion = 1
 
-// maxControlRequests is how many of them may be open at once.
-const maxControlRequests = 8
+// How many of them may be open at once: of one computer, and of all. The second is well
+// below maxStreams, so that the user's own pages keep working.
+const (
+	maxControlRequests    = 8
+	maxAllControlRequests = 32
+)
 
 // Codes of a refused request, for the computer that asked.
 const (
@@ -120,6 +126,11 @@ func (l *line) endControl(ends func(ControlCaller) bool, code string) {
 	}
 }
 
+// queueState sends all of it: the website takes a field that is left out for false.
+func (l *line) queueState(piReady, terminalOn, controlOn bool) {
+	l.queue(frame{T: "state", PiReady: boolPtr(piReady), Terminal: boolPtr(terminalOn), ControlOn: boolPtr(controlOn)})
+}
+
 // followControl tells the website when the user switches it here.
 func (l *line) followControl(told bool) {
 	ticker := time.NewTicker(configCheck)
@@ -136,7 +147,7 @@ func (l *line) followControl(told bool) {
 		}
 		if on != told {
 			told = on
-			l.queue(frame{T: "state", ControlOn: boolPtr(on)})
+			l.queueState(l.machine.MachineInfo(l.ctx).PiReady, l.terminal && l.machine.TerminalsOn(), on)
 		}
 	}
 }
@@ -162,14 +173,21 @@ func (l *line) startControl(f frame) error {
 	}
 	caller, refused := l.mayControl(f.From)
 	l.mu.Lock()
-	open := 0
+	open, own := 0, 0
 	for _, other := range l.streams {
 		if other.caller != nil {
 			open++
+			if other.caller.ID == f.From {
+				own++
+			}
 		}
 	}
-	if refused == "" && open >= maxControlRequests {
+	if refused == "" && (own >= maxControlRequests || open >= maxAllControlRequests) {
 		refused = codeControlBusy
+	}
+	path, query, _ := strings.Cut(f.Path, "?")
+	if refused == "" && (!strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//")) {
+		refused = machines.CodePathForbidden
 	}
 	if refused == "" {
 		s.caller = &caller
@@ -179,7 +197,6 @@ func (l *line) startControl(f frame) error {
 		l.failStream(s, refused)
 		return nil
 	}
-	path, query, _ := strings.Cut(f.Path, "?")
 	go func() {
 		defer s.cancel()
 		s.serve(strings.ToUpper(f.Method), path, query, http.Header{}, "")

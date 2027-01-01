@@ -2,10 +2,13 @@ package server
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
 	"time"
 
 	"pi-web/internal/control"
@@ -55,22 +58,38 @@ func (s *Server) noteControl(caller control.Caller, kind control.Kind, sessionID
 	return err == nil
 }
 
-// controlSummaries are the sessions that the user sees in the sidebar here.
+// controlSummaries are the sessions that the user sees in the sidebar here. Unlike there,
+// nothing is listed when it is not known which projects he has hidden.
 func (s *Server) controlSummaries(w http.ResponseWriter) ([]sessions.SessionSummary, bool) {
 	summaries, err := s.loadSummaries()
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "the sessions could not be read")
 		return nil, false
 	}
-	summaries = s.filterEnabledSummaries(s.filterBtwSummaries(summaries))
+	var filter string
+	err = s.db.QueryRow("SELECT value FROM app_settings WHERE key = ?", settingProjectFilterEnabled).Scan(&filter)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		writeJSONError(w, http.StatusInternalServerError, "the sessions could not be read")
+		return nil, false
+	}
+	summaries = s.filterBtwSummaries(summaries)
+	if filter == "1" {
+		s.syncProjectPrefs(distinctProjects(summaries))
+		shown, ok := s.enabledProjectSet()
+		if !ok {
+			writeJSONError(w, http.StatusInternalServerError, "the sessions could not be read")
+			return nil, false
+		}
+		summaries = slices.DeleteFunc(slices.Clone(summaries), func(summary sessions.SessionSummary) bool { return !shown[summary.Project] })
+	}
 	sessions.SortSummariesByActivity(summaries)
 	return summaries, true
 }
 
 type controlSession struct {
 	ID string `json:"id"`
-	// Name is left out when the session has none: pi-web then shows the start of its
-	// first message, which is not for other computers.
+	// Name is left out unless somebody gave it: pi-web's own titles, and the start of the
+	// first message that stands for a missing one, are words of the session.
 	Name         string        `json:"name,omitempty"`
 	Project      string        `json:"project"`
 	LastActivity string        `json:"lastActivity"`
@@ -86,7 +105,7 @@ func (s *Server) controlSessions(w http.ResponseWriter, _ *http.Request) {
 	list := make([]controlSession, 0, min(total, maxControlSessions))
 	for _, summary := range summaries[:min(total, maxControlSessions)] {
 		session := controlSession{ID: summary.ID, Project: summary.Project, LastActivity: summary.LastActivity, State: workers.WorkerStateIdle}
-		if summary.HasName {
+		if summary.IsNamed && !s.mayBeAutoTitle(summary.ID, summary.Name) {
 			session.Name = sessions.PlainLine(summary.Name, maxControlName)
 		}
 		if s.computeRunningStatus(summary.ID) {

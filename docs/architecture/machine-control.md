@@ -30,7 +30,8 @@ When one of them changes, what is open is cut: within 2 seconds for the switch, 
 | `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name}]`, after each change too |
 | `{t:"control", id, from, method, path, body}` | Website | A request of the computer `from`. Answered with `res`, `end` or `fail` like a `req` |
 
-`fail` has `control_off`, `control_not_allowed` or `control_busy` (more than 8 open).
+`state` always has all its fields, because the website takes one that is missing for false. `fail` has
+`control_off`, `control_not_allowed`, `machine_path_forbidden` or `control_busy` (8 open from one computer, 32 from all).
 
 **It is a frame of its own, never a `req` with one more field.** A pi-web from before this drops
 frames it does not know. It would have run such a `req` as if the user had sent it from his browser.
@@ -40,7 +41,7 @@ user, and several ask only whether a request came over the line. `ServeControl` 
 
 | | |
 |---|---|
-| `GET /sessions` | Id, project, state and last activity of the 200 newest, without hidden projects. The name only when it has one: pi-web otherwise shows the start of the first message, which is text of the session |
+| `GET /sessions` | Id, project, state and last activity of the 200 newest, without hidden projects (nothing at all when those cannot be read). The name only when somebody gave it: pi-web's own titles, and the start of the first message that stands for a missing one, are words of the session. pi-web cannot tell a name that an extension of pi wrote |
 | `GET /projects` | Folders and how many sessions each has |
 | `GET /models` | Provider, id, name. Not the addresses in the full list |
 | `GET /usage` | CPU, memory, disk |

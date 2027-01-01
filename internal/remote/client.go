@@ -370,7 +370,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 				now, on := c.machine.MachineInfo(ctx).PiReady, terminalAllowed && c.machine.TerminalsOn()
 				if now != piReady || on != terminalOn {
 					piReady, terminalOn = now, on
-					line.queue(frame{T: "state", PiReady: boolPtr(now), Terminal: boolPtr(on)})
+					line.queueState(now, on, line.controlAllowed())
 				}
 			}
 		}

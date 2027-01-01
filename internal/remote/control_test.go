@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/machines"
 )
 
 const winID, macID = "winwinwinwinwin0", "macmacmacmacmac0"
@@ -154,7 +155,7 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 			if f.T == "fail" && f.Code == codeControlOff {
 				ended++
 			}
-			told = told || f.T == "state" && f.ControlOn != nil && !*f.ControlOn
+			told = told || f.T == "state" && f.ControlOn != nil && !*f.ControlOn && f.PiReady != nil && *f.PiReady && f.Terminal != nil
 		}
 		if ended != 2 || !told {
 			t.Fatalf("%+v", frames)
@@ -163,13 +164,25 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 }
 
 func TestAtMostAFewRequestsOfOtherComputersAtOnce(t *testing.T) {
-	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{winID, "win"})})
+	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{winID, "win"}, ControlCaller{macID, "mac"})})
 	for id := range maxControlRequests {
 		end.send(frame{T: "control", ID: uint32(id + 1), From: winID, Method: "GET", Path: "/wait"})
 		<-asked
 	}
 	end.send(frame{T: "control", ID: 99, From: winID, Method: "GET", Path: "/wait"})
 	end.refused(t, 99, codeControlBusy)
+	end.send(frame{T: "control", ID: 100, From: macID, Method: "GET", Path: "/sessions"})
+	if f := end.read(); f.T != "res" || f.ID != 100 {
+		t.Fatalf("another computer: %+v", f)
+	}
+}
+
+func TestAControlPathIsOnlyAPath(t *testing.T) {
+	end, _, _ := controlled(t, true, frame{Callers: callers(ControlCaller{ID: winID, Name: "win"})})
+	for i, path := range []string{"", "sessions", "http://x/sessions", "//x/sessions"} {
+		end.send(frame{T: "control", ID: uint32(i + 1), From: winID, Method: "GET", Path: path})
+		end.refused(t, uint32(i+1), machines.CodePathForbidden)
+	}
 }
 
 func TestControlIsOffAfterConnectingAnew(t *testing.T) {

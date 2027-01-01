@@ -154,11 +154,11 @@ func replacePrivateFile(path string, data []byte) error {
 
 // RemoveConfig deletes remote.json. A missing file is not an error.
 func RemoveConfig(path string) error {
-	err := os.Remove(path)
-	if errors.Is(err, os.ErrNotExist) {
-		err = nil
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
 	}
-	return errors.Join(err, forbidControl(path))
+	_ = forbidControl(path) // without remote.json it counts for nothing
+	return nil
 }
 
 // Enrollment names this connection of this computer: another address, machine or key

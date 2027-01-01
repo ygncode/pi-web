@@ -13,6 +13,7 @@ import (
 	"pi-web/internal/control"
 	"pi-web/internal/machines"
 	"pi-web/internal/remote"
+	"pi-web/internal/sessions"
 )
 
 const controlTestModels = `{"models":[{"provider":"p","id":"m","name":"M","reasoning":true,"baseUrl":"https://secret.example","headers":{"x":"secret"}}]}`
@@ -82,6 +83,54 @@ func TestAnotherComputerDoesNotSeeHiddenProjects(t *testing.T) {
 	for _, path := range []string{"/sessions", "/projects"} {
 		if w := ask(http.MethodGet, path); w.Code != http.StatusOK || strings.Contains(w.Body.String(), summaries[0].Project) {
 			t.Errorf("%s: %d %s", path, w.Code, w.Body)
+		}
+	}
+}
+
+func TestAnotherComputerSeesNoTitlesThatPiWebMade(t *testing.T) {
+	s, ask := startControlled(t)
+	marked := writeSessionFile(t, s.sessionsDir, "p", "marked.jsonl")
+	if err := sessions.AutoTitleSession(marked, "Password Hunter2", s.now); err != nil {
+		t.Fatal(err)
+	}
+	// pi writes a name without the mark; then only the table knows.
+	known := writeSessionFile(t, s.sessionsDir, "p", "known.jsonl")
+	if err := sessions.RenameSession(known, "Password Hunter3", s.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.rememberAutoTitle("known.jsonl", "Password Hunter3", 1); err != nil {
+		t.Fatal(err)
+	}
+	given := writeSessionFile(t, s.sessionsDir, "p", "given.jsonl")
+	if err := sessions.AutoTitleSession(given, "Password Hunter4", s.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := sessions.RenameSession(given, "Release", s.now); err != nil {
+		t.Fatal(err)
+	}
+	if w := ask(http.MethodGet, "/sessions"); w.Code != http.StatusOK || strings.Contains(w.Body.String(), "Hunter") || !strings.Contains(w.Body.String(), `"name":"Release"`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if _, err := s.db.Exec(`DROP TABLE auto_titles`); err != nil {
+		t.Fatal(err)
+	}
+	if w := ask(http.MethodGet, "/sessions"); strings.Contains(w.Body.String(), "Release") {
+		t.Fatalf("a name that may be a title: %s", w.Body)
+	}
+}
+
+func TestNothingIsListedWhenHiddenProjectsAreNotKnown(t *testing.T) {
+	for _, table := range []string{"project_prefs", "app_settings"} {
+		s, ask := startControlled(t)
+		writeSessionFile(t, s.sessionsDir, "p", "one.jsonl")
+		s.setProjectFilterEnabled(true)
+		if _, err := s.db.Exec(`DROP TABLE ` + table); err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range []string{"/sessions", "/projects"} {
+			if w := ask(http.MethodGet, path); w.Code != http.StatusInternalServerError {
+				t.Errorf("%s without %s: %d %s", path, table, w.Code, w.Body)
+			}
 		}
 	}
 }
