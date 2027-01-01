@@ -365,14 +365,15 @@ async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
       "-lc",
       `launchctl bootout "gui/$(id -u)/${service}" 2>/dev/null || launchctl stop ${service} 2>/dev/null || true`,
     ]);
-    return;
+  } else {
+    await pi.exec("systemctl", ["--user", "stop", service]);
   }
-
-  await pi.exec("systemctl", ["--user", "stop", service]);
   // Open terminals belong to a process of their own, so that they survive a restart.
   // Its command ends with this agent folder: another pi-web here can have one too.
   const folder = agentDir().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  await pi.exec("pkill", ["-u", String(process.getuid?.()), "-f", ` keep [^ ]+\\.sock ${folder}$`]).catch(() => {});
+  // On macOS, pkill leaves out what it was started from without -a: this pi can be in one.
+  const all = process.platform === "darwin" ? ["-a"] : [];
+  await pi.exec("pkill", [...all, "-u", String(process.getuid?.()), "-f", ` keep [^ ]+\\.sock ${folder}$`]).catch(() => {});
 }
 
 // pi-web reads ~/.config/pi-web/env itself. On macOS this only removes copies

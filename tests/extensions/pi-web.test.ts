@@ -421,7 +421,8 @@ describe('/pi-web start, stop and restart', () => {
     const restarted = (await run('darwin', 'restart', services)).changes;
     expect(restarted).toHaveLength(1);
     expect(restarted[0]).toContain(`label=${expected}\n`);
-    const stopped = (await run('darwin', 'stop', services)).changes[0];
+    const [stopped, ended] = (await run('darwin', 'stop', services)).changes;
+    expect(ended).toBe(`pkill -a -u ${process.getuid!()} -f  keep [^ ]+\\.sock ${root.replaceAll('.', '\\.')}$`);
     expect(stopped).toContain(`/${expected}"`);
     expect(restarted[0] + stopped).not.toContain(other);
     rmSync(root, { recursive: true, force: true });

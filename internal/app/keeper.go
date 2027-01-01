@@ -27,8 +27,9 @@ import (
 // `pi-web keep SOCKET AGENT-FOLDER` is a keeper: of terminals, see
 // internal/terminal/keeper.go, or of pis, see internal/pikeeper. The name of the socket says
 // which. They are two, so that a fault in one does not end what the other holds. systemd
-// ends every process of a service with it, so the keeper is a unit of its own. The folder
-// is there for whoever has to find it: /pi-web stop and uninstall.sh.
+// ends every process of a service with it, so the keeper is a unit of its own. launchd ends
+// only the process group of a service, so there it is a process with a session of its own.
+// The folder is there for whoever has to find it: /pi-web stop and uninstall.sh.
 
 const (
 	keepCommand      = "keep"
@@ -44,12 +45,9 @@ const (
 // Whoever reaches the socket has a shell, so it must not be in the agent folder: people
 // share that with containers, and a shared folder brings its sockets along, also a
 // read-only one. There is no other place to fall back to.
-func keeperSocket(agentDir, name string) (string, error) {
-	runtimeDir := os.Getenv("XDG_RUNTIME_DIR")
-	if !filepath.IsAbs(runtimeDir) {
-		return "", errors.New("this system has no folder for a user's running programs (XDG_RUNTIME_DIR)")
-	}
-	if err := isPrivateFolder(runtimeDir); err != nil {
+func keeperSocket(goos, agentDir, name string) (string, error) {
+	runtimeDir, err := runtimeFolder(goos)
+	if err != nil {
 		return "", err
 	}
 	for folder, inside := range map[string]string{agentDir: runtimeDir, runtimeDir: agentDir} {
@@ -72,16 +70,38 @@ func keeperSocket(agentDir, name string) (string, error) {
 	return socket, nil
 }
 
+func runtimeFolder(goos string) (string, error) {
+	if goos == "darwin" {
+		// Not $TMPDIR: macOS deletes there what is older than 3 days. This one is asked for,
+		// because every pi-web has to find the same. Others can look into it, but not write.
+		ctx, cancel := context.WithTimeout(context.Background(), serviceQueryTimeout)
+		defer cancel()
+		out, err := exec.CommandContext(ctx, "getconf", "DARWIN_USER_DIR").Output()
+		folder := strings.TrimSpace(string(out))
+		if err != nil || !filepath.IsAbs(folder) {
+			return "", fmt.Errorf("macOS names no folder for this user (DARWIN_USER_DIR): %q, %v", folder, err)
+		}
+		return filepath.Clean(folder), nil
+	}
+	folder := os.Getenv("XDG_RUNTIME_DIR")
+	if !filepath.IsAbs(folder) {
+		return "", errors.New("this system has no folder for a user's running programs (XDG_RUNTIME_DIR)")
+	}
+	return folder, isPrivateFolder(folder)
+}
+
+func canKeep(goos string) bool { return goos == "linux" || goos == "darwin" }
+
 // keepTerminals lets terminals survive a restart where a service runs pi-web. A problem
 // here never keeps pi-web from starting: terminals then end with it, as without a keeper.
 func keepTerminals(srv *server.Server, agentDir string) error {
-	if runtime.GOOS != "linux" {
+	if !canKeep(runtime.GOOS) {
 		return nil
 	}
 	if isService, err := runsAsService(); err != nil || !isService {
 		return err
 	}
-	socket, err := keeperSocket(agentDir, fmt.Sprintf("-%d", terminal.KeeperProtocol))
+	socket, err := keeperSocket(runtime.GOOS, agentDir, fmt.Sprintf("-%d", terminal.KeeperProtocol))
 	if err != nil {
 		return err
 	}
@@ -96,10 +116,10 @@ func keepTerminals(srv *server.Server, agentDir string) error {
 // pis of an earlier pi-web, also when this one was started by hand or the service manager
 // does not answer now.
 func keepPis(agentDir string) (*pikeeper.Client, error) {
-	if runtime.GOOS != "linux" {
+	if !canKeep(runtime.GOOS) {
 		return nil, nil
 	}
-	socket, err := keeperSocket(agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
+	socket, err := keeperSocket(runtime.GOOS, agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
 	if err != nil {
 		return nil, err
 	}
@@ -131,6 +151,12 @@ func launchKeeper(program, socket, agentDir, what string) error {
 	defer os.Remove(own) // the keeper has it open by then
 	ctx, cancel := context.WithTimeout(context.Background(), keeperStartLimit)
 	defer cancel()
+	if runtime.GOOS == "darwin" {
+		if err := startDetached(own, socket, agentDir); err != nil {
+			return err
+		}
+		return waitForKeeper(ctx, socket)
+	}
 	unit := keeperUnitPrefix + strings.ToLower(rand.Text()[:8])
 	cmd := exec.CommandContext(ctx, "systemd-run", "--user", "--collect", "--quiet", "--unit="+unit,
 		"--description="+what+" of pi-web that go on while it restarts", "--property=Type=exec",
@@ -139,6 +165,28 @@ func launchKeeper(program, socket, agentDir, what string) error {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("systemd-run: %w: %s", err, strings.TrimSpace(string(out)))
 	}
+	return waitForKeeper(ctx, socket)
+}
+
+// startDetached: the keeper gets none of pi-web's own variables, such as its token.
+// What a shell or pi needs comes with the request for it.
+func startDetached(program, socket, agentDir string) error {
+	cmd := exec.Command(program, keepCommand, socket, agentDir)
+	cmd.Dir, cmd.Stderr, cmd.Env = "/", os.Stderr, []string{}
+	for _, name := range []string{"HOME", "USER", "LOGNAME", "SHELL", "PATH", "TMPDIR"} {
+		if value, isSet := os.LookupEnv(name); isSet {
+			cmd.Env = append(cmd.Env, name+"="+value)
+		}
+	}
+	detachSession(cmd)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { _ = cmd.Wait() }() // else it stays as a zombie when it ends
+	return nil
+}
+
+func waitForKeeper(ctx context.Context, socket string) error {
 	return waitUntil(ctx, keeperStartLimit, func() bool {
 		conn, err := net.Dial("unix", socket)
 		if err == nil {
@@ -175,7 +223,10 @@ func runKeeper(args []string) int {
 		return 1
 	}
 	defer release()
-	hasJobs := func() bool { return hasOthersInUnit("/proc/self/cgroup", "/sys/fs/cgroup") }
+	hasJobs := func() bool { return false }
+	if runtime.GOOS == "linux" {
+		hasJobs = func() bool { return hasOthersInUnit("/proc/self/cgroup", "/sys/fs/cgroup") }
+	}
 	if strings.Contains(filepath.Base(args[0]), pisSocketMark) {
 		servePis(ctx, listener, args[1], hasJobs)
 	} else {

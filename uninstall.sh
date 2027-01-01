@@ -96,14 +96,16 @@ stop_service() {
 # Terminals belong to a process of their own, so that they survive a restart of pi-web
 # (internal/app/keeper.go). Its command ends with agent dir $1. Not that of another pi-web.
 end_terminals() {
-  local pattern second
+  local pattern second all=""
   if used_by_another "$1"; then return 0; fi
   pattern=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$1")\$"
-  pkill -u "$(id -u)" -f -- "$pattern" 2>/dev/null || return 0
+  # macOS leaves out what this script was started from without -a, and it can run in one.
+  if [[ "$(uname -s)" == "Darwin" ]]; then all="-a"; fi
+  pkill $all -u "$(id -u)" -f -- "$pattern" 2>/dev/null || return 0
   info "Ended the open terminals of pi-web."
   # Its programs have 2 seconds to end.
   for second in {1..5}; do
-    pgrep -u "$(id -u)" -f -- "$pattern" >/dev/null 2>&1 || break
+    pgrep $all -u "$(id -u)" -f -- "$pattern" >/dev/null 2>&1 || break
     sleep 1
   done
 }

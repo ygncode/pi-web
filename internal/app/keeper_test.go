@@ -5,8 +5,11 @@ package app
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 )
 
 func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
@@ -29,11 +32,11 @@ func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
 	agent := folder("home/.pi/agent", 0o755)
 
 	t.Setenv("XDG_RUNTIME_DIR", short)
-	socket, err := keeperSocket(agent, "-1")
+	socket, err := keeperSocket("linux", agent, "-1")
 	if err != nil || !strings.HasPrefix(socket, short+"/pi-web-keeper/") {
 		t.Fatalf("%q, %v", socket, err)
 	}
-	if other, _ := keeperSocket(agent + "2", "-1"); other == socket {
+	if other, _ := keeperSocket("linux", agent+"2", "-1"); other == socket {
 		t.Error("two agent folders share a socket")
 	}
 	if err := filepath.WalkDir(agent, func(path string, _ os.DirEntry, err error) error {
@@ -63,9 +66,82 @@ func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
 		"the folder is a file": func() string { d := folder("c", 0o700); _ = os.WriteFile(d+"/pi-web-keeper", nil, 0o600); return d }(),
 	} {
 		t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
-		if socket, err := keeperSocket(agent, "-1"); err == nil {
+		if socket, err := keeperSocket("linux", agent, "-1"); err == nil {
 			t.Errorf("%s: %s", name, socket)
 		}
+	}
+}
+
+func TestTheKeepersSocketOnMacOS(t *testing.T) {
+	folder, err := os.MkdirTemp("", "mac")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(folder) })
+	if err := os.Chmod(folder, 0o755); err != nil { // as macOS makes it
+		t.Fatal(err)
+	}
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	t.Setenv("XDG_RUNTIME_DIR", "/nowhere")
+	t.Setenv("TMPDIR", "/nowhere")
+	says := func(script string) {
+		if err := os.WriteFile(filepath.Join(bin, "getconf"), []byte("#!/bin/sh\n"+script+"\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	says(`[ "$1" = DARWIN_USER_DIR ] && echo ` + folder + "/")
+	socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1")
+	if err != nil || filepath.Dir(socket) != folder+"/pi-web-keeper" {
+		t.Fatalf("%q, %v", socket, err)
+	}
+	if info, err := os.Stat(filepath.Dir(socket)); err != nil || info.Mode().Perm() != 0o700 {
+		t.Errorf("others can reach it: %v, %v", info, err)
+	}
+	if err := os.Chmod(filepath.Dir(socket), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1"); err == nil {
+		t.Error("a folder that is open to others")
+	}
+	for _, script := range []string{"exit 1", "echo", "echo undefined"} {
+		says(script)
+		if socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-1"); err == nil {
+			t.Errorf("%s: %s", script, socket)
+		}
+	}
+}
+
+// The start of macOS, which every Unix can do.
+func TestAKeeperStartsInASessionOfItsOwnWithoutPiWebsToken(t *testing.T) {
+	dir := t.TempDir()
+	program := filepath.Join(dir, "program")
+	if err := os.WriteFile(program, []byte("#!/bin/sh\nenv > "+dir+"/env\necho $$ $* > "+dir+"/said.new\nmv "+dir+"/said.new "+dir+"/said\nexec sleep 30\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PI_WEB_TOKEN", "secret")
+	t.Setenv("SHELL", "/bin/zsh")
+	if err := startDetached(program, "/a.sock", "/agent"); err != nil {
+		t.Fatal(err)
+	}
+	var said []byte
+	if err := waitUntil(t.Context(), 10*time.Second, func() bool { said, _ = os.ReadFile(dir + "/said"); return len(said) > 0 }); err != nil {
+		t.Fatal(err)
+	}
+	fields := strings.Fields(string(said))
+	pid, err := strconv.Atoi(fields[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
+	if got := strings.Join(fields[1:], " "); got != "keep /a.sock /agent" {
+		t.Errorf("started with %q", got)
+	}
+	if group, err := syscall.Getpgid(pid); err != nil || group != pid {
+		t.Errorf("group %d of process %d, %v", group, pid, err)
+	}
+	if env, _ := os.ReadFile(dir + "/env"); strings.Contains(string(env), "secret") || !strings.Contains(string(env), "SHELL=/bin/zsh\n") {
+		t.Errorf("environment: %s", env)
 	}
 }
 

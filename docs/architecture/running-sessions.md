@@ -1,6 +1,6 @@
 # Sessions that run on while pi-web restarts
 
-Where a systemd service runs pi-web, also one without pages (`--headless`), each `pi --mode rpc` belongs to a small process of its own, the keeper of pis. A response, a tool call, a shell command of the user or a compaction goes on while pi-web restarts, updates or crashes, and the next pi-web takes it over.
+Where a service of systemd or launchd runs pi-web, also one without pages (`--headless`), each `pi --mode rpc` belongs to a small process of its own, the keeper of pis. A response, a tool call, a shell command of the user or a compaction goes on while pi-web restarts, updates or crashes, and the next pi-web takes it over.
 
 ```
 pi-web.service            rpc.piRPCWorker ── internal/rpc/kept.go, rebuild.go
@@ -11,7 +11,7 @@ pi-web-keeper-….service   internal/pikeeper ──pipes──> pis, and the li
 It is another process than [the keeper of terminals](terminal.md#the-keeper), so that a fault in one does not end what the other holds. Unit, start, end after 10 seconds without a pi, and `/pi-web stop` are the same.
 
 - **It understands no line.** It passes them on and keeps them. What they mean is for `internal/rpc`.
-- **No keeper:** pi is then a child of pi-web and ends with it, as before there was one. So on macOS, Windows, a Linux without a systemd user session, a pi-web started by hand and the development server. A keeper that is there already is asked in any case: it can have pis of an earlier pi-web. Only when no keeper runs and none can be started: one that is there and does not answer may hold a pi of the session, so the message then fails with an error.
+- **No keeper:** pi is then a child of pi-web and ends with it, as before there was one. So on Windows, a Linux without a systemd user session, a pi-web started by hand and the development server. A keeper that is there already is asked in any case: it can have pis of an earlier pi-web. Only when no keeper runs and none can be started: one that is there and does not answer may hold a pi of the session, so the message then fails with an error.
 
 ## The lines
 
