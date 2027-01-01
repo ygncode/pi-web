@@ -9,7 +9,11 @@ import (
 )
 
 func TestEditedFiles(t *testing.T) {
-	home := t.TempDir()
+	// Windows and macOS can name the folder for temporary files in another way than its real path.
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	real := filepath.Join(home, "project")
