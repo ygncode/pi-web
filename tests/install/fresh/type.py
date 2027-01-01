@@ -4,7 +4,7 @@
 
 The line is in TYPE_LINE. QUESTION and END are regular expressions. An answer is followed
 by Enter, unless it ends with "!". Prints what the window showed. Exit status 1 when END
-did not come within TYPE_LIMIT seconds (900), or the window was closed. On Windows it needs pywinpty.
+did not come within TYPE_LIMIT seconds (600), or the window was closed. On Windows it needs pywinpty.
 """
 import os
 import queue
@@ -20,7 +20,7 @@ shell = sys.argv[split + 1 :]
 line = os.environ.pop("TYPE_LINE")
 answers = [pair.split("=", 1) for pair in pairs]
 ESCAPES = re.compile(r"\x1b(\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)|[()][0-9A-B]|[=>78])")
-LIMIT = float(os.environ.pop("TYPE_LIMIT", 900))
+LIMIT = float(os.environ.pop("TYPE_LIMIT", 600))
 
 if os.name == "nt":
     from winpty import PtyProcess
