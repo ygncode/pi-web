@@ -1,6 +1,8 @@
 # Trial builds. npm's signed proof is left out, because only the release workflow can make one.
 import hashlib,json,os,platform,re,shutil,subprocess
-T="/tmp/kbw-trial"; NEW=os.path.realpath(os.getcwd()); OLD=os.path.realpath(T+"/old") # /tmp is a link on a Mac, and go compares real paths; A="pi-web-darwin-"+("arm64" if platform.machine()=="arm64" else "amd64")
+T="/tmp/kbw-trial"; NEW=os.path.realpath(os.getcwd()); OLD=os.path.realpath(T+"/old")
+# The real paths: /tmp is a link on a Mac, and go compares them.
+A="pi-web-darwin-"+("arm64" if platform.machine()=="arm64" else "amd64")
 def sh(c,cwd): subprocess.run(c,shell=True,cwd=cwd,check=True,env={**os.environ,"GOFLAGS":"-buildvcs=false","CGO_ENABLED":"0"})
 def build(root,version,exits=False):
     over={}
