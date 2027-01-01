@@ -274,6 +274,9 @@ export function createFollowScrollController({
       wantsNewest = true;
       held = false;
       forcePreviewFollowUntil = Date.now() + ms;
+      // Sending makes the message box smaller, and the browser may not have reported yet
+      // that it moved the page. Only what comes after this is the user leaving.
+      rememberScroll();
     },
     incrementPending: (count) => {
       pendingCount += count;

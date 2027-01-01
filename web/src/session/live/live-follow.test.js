@@ -197,6 +197,35 @@ describe('createFollowScrollController', () => {
     expect(controller.shouldFollow()).toBe(follows);
   });
 
+  // Also from such a run: sending makes the message box smaller, and the queue row makes it
+  // larger again before the browser reports that it moved the page.
+  it.each([
+    ['before the message was sent', 0, true],
+    ['up after the message was sent', 40, false],
+  ])('a move %s', (_, extra, follows) => {
+    const { documentImpl, fire, controller } = setup();
+    const content = documentImpl.getElementById('content');
+    let height = 3424;
+    let viewport = 478;
+    Object.defineProperties(content, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => viewport },
+    });
+    content.scrollTo = vi.fn(({ top }) => (content.scrollTop = Math.min(top, height - viewport)));
+    content.scrollTop = height - viewport;
+    fire('scroll');
+
+    viewport = 532;
+    content.scrollTop = height - viewport;
+    controller.extendPreviewFollow();
+    viewport = 440;
+    height = 3765;
+    content.scrollTop = 3424 - 532 - extra;
+    fire('scroll');
+
+    expect(controller.shouldFollow()).toBe(follows);
+  });
+
   it('clicking the follow button re-follows and removes the button', () => {
     const { documentImpl, windowImpl, fire, controller } = setup();
     fire('scroll');
