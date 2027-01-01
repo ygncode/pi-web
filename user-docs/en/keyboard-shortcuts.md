@@ -98,7 +98,7 @@ These work while the focus is in the [scratchpad](follow-work.md#write-things-do
 | Shortcut | Action |
 |----------|--------|
 | `i` | In the preview: edit the text, with the cursor where it was |
-| `Escape` | While you edit: show the preview |
+| `Escape` | While you edit: show the preview. If the scratchpad is empty, only leave the text field |
 
 ## Diff window
 
