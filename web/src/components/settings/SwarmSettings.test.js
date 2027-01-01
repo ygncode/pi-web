@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SwarmSettings from './SwarmSettings.svelte';
 
@@ -22,6 +22,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const append = (field, text) => fireEvent.input(field, { target: { value: field.value + text } });
+
 it('saves one text at a time and goes back to the original', async () => {
   render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
   const lead = await screen.findByRole('textbox', { name: 'Rules for the lead' });
@@ -32,7 +34,7 @@ it('saves one text at a time and goes back to the original', async () => {
   const back = screen.getByRole('button', { name: 'Back to the original' });
 
   const node = screen.getByRole('textbox', { name: 'Rules for the sessions it starts' });
-  await userEvent.type(node, ' Quickly.');
+  await append(node, ' Quickly.');
   await userEvent.click(back);
   expect(lead).toHaveValue(original.lead);
   await userEvent.click(saveLead);
@@ -51,9 +53,9 @@ it('keeps what is typed during a save, and what was not saved when the section i
     await new Promise((resolve) => (letGo = resolve));
     return answerNow(...args);
   });
-  await userEvent.type(lead, ' One.');
+  await append(lead, ' One.');
   await userEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
-  await userEvent.type(lead, ' Two.');
+  await append(lead, ' Two.');
   letGo();
   await waitFor(() => expect(saves).toEqual([{ lead: 'My own. One.' }]));
   expect(lead).toHaveValue('My own. One. Two.');

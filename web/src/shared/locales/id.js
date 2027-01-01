@@ -195,6 +195,7 @@ export default {
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm baru',
+  'swarm.tooOld': 'pi-web di komputer itu terlalu lama untuk swarm. Ini adalah sesi biasa.',
   'swarm.newHint':
     'Sesi ini memimpin sebuah swarm: sesi ini dapat memulai sesi lain untuk mengerjakan bagian-bagian pekerjaan. Aturan untuk itu disertakan bersama pesan pertama Anda.',
   'swarm.readRules': 'Baca atau ubah aturannya',

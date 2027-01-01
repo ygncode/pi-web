@@ -194,6 +194,7 @@ export default {
   'swarm.answerFailed': '你的回答未发送:{error}',
   'swarm.title': '群组',
   'swarm.new': '新建群组',
+  'swarm.tooOld': '那台计算机上的 pi-web 版本过旧,不支持群组。这是一个普通会话。',
   'swarm.newHint':
     '此会话主导一个群组:它可以启动其他会话来处理部分工作。相关规则会随你的第一条消息一起发送。',
   'swarm.readRules': '查看或更改规则',

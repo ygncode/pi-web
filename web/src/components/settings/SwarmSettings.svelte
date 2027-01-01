@@ -1,6 +1,6 @@
 <script module>
   // Texts that were not saved when the section was left, by machine.
-  const unsaved = new Map();
+  const unsaved = {};
 </script>
 
 <script>
@@ -32,7 +32,7 @@
 
   function show(rules) {
     saved = rules;
-    text = { lead: rules.lead, node: rules.node, ...unsaved.get(machineId) };
+    text = { lead: rules.lead, node: rules.node, ...unsaved[machineId] };
     limits = { ...rules.limits };
   }
 
@@ -84,8 +84,8 @@
   onMount(load);
   onDestroy(() => {
     const left = fields.filter(({ key }) => isChanged(key)).map(({ key }) => [key, text[key]]);
-    if (left.length > 0) unsaved.set(machineId, Object.fromEntries(left));
-    else if (saved) unsaved.delete(machineId);
+    if (left.length > 0) unsaved[machineId] = Object.fromEntries(left);
+    else if (saved) delete unsaved[machineId];
   });
 
   function onBeforeUnload(event) {

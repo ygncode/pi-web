@@ -196,6 +196,8 @@ export default {
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
   'swarm.title': 'Enjambre',
   'swarm.new': 'Nuevo enjambre',
+  'swarm.tooOld':
+    'El pi-web de ese equipo es demasiado antiguo para los enjambres. Esta es una sesión normal.',
   'swarm.newHint':
     'Esta sesión dirige un enjambre: puede iniciar otras sesiones para partes del trabajo. Las reglas para ello se envían con tu primer mensaje.',
   'swarm.readRules': 'Leerlas o cambiarlas',
