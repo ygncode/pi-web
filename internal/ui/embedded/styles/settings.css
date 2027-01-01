@@ -753,26 +753,285 @@ form.settings-row.settings-preview-add {
 }
 
 /* Settings → Machines on the piremotecontrol website. */
-.service-command {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 4px 0 8px;
-    padding: 12px;
-    border-radius: 6px;
-    background: var(--surface-2, var(--userMessageBg));
+.service-machines .name,
+.service-machine-name {
+    color: var(--text);
+    font-size: 1.05em;
 }
-.service-command code {
-    flex: 1;
+.service-machines .hint,
+.service-machines p,
+.service-machine .machine-status,
+.service-machine-update {
+    margin: 0;
+    color: var(--text-quiet);
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+.service-machines-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 16px;
+}
+.service-machines-head .settings-section-title {
+    margin: 0;
+    padding: 0;
+}
+.service-machines-head p {
+    flex-basis: 100%;
+}
+.service-machines-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.service-machine {
+    display: grid;
+    gap: 4px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--dim);
+}
+.service-machine-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.service-machine-name {
     min-width: 0;
+    padding-block: 6px;
+    font-weight: 600;
+    line-height: 20px;
     overflow-wrap: anywhere;
-    font-family: var(--font-code);
-    font-size: 12px;
+}
+.service-machine-actions {
+    display: flex;
+    flex: none;
+    /* The icons, not their boxes, end where the text does. */
+    margin-inline-end: -8px;
+}
+.service-machine-actions button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+.service-machine-actions button:hover:enabled {
+    background: var(--hover);
     color: var(--text);
 }
-.service-command .settings-link {
+.service-machine-actions button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.service-machine-actions svg {
+    transition: transform 0.15s ease;
+}
+.service-machine-actions [aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+.service-machines p.is-error {
+    color: var(--danger, #e06c75);
+}
+.service-machine-update {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.service-machine-update .machine-update-result,
+.service-machine-update .settings-link {
+    font-size: 1em;
+}
+.service-machine-update .settings-link {
+    padding: 4px 12px;
+}
+.service-machine-update .machine-update-available {
+    color: var(--accent);
+}
+.service-machine-options {
+    display: grid;
+    gap: 16px;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+.service-machine-option,
+.service-machine-options .auto-update {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0;
+}
+.service-machine-option > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    max-width: 75ch;
+}
+.service-machine-options .name {
+    font-size: 1em;
+}
+.service-machine-options code,
+.add-machine code {
+    font-family: var(--font-code);
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+.service-machine-options code {
+    display: block;
+    color: var(--text);
+}
+/* A command breaks before its arguments, not inside them. */
+.service-machine-options code span,
+.add-machine-about code span {
+    white-space: nowrap;
+}
+.service-machines-empty {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 16px;
+    border-top: 1px solid var(--dim);
+}
+.service-machines-empty button,
+.add-machine .btn-primary {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
-    font-family: inherit;
+    font: inherit;
+    font-weight: 600;
+}
+.service-machines-empty button {
+    margin-top: 12px;
+}
+@media (pointer: coarse) {
+    .service-machine-actions {
+        margin: -6px -14px -6px 0;
+    }
+    .service-machine-actions button {
+        width: 44px;
+        height: 44px;
+    }
+    .service-machines .settings-link,
+    .service-machines-empty button,
+    .add-machine .btn-primary,
+    .add-machine-list {
+        min-height: 44px;
+    }
+}
+
+/* AddServiceMachine.svelte, in the sheet. */
+.pi-sheet-panel.add-machine-sheet:not(.pi-sheet-mobile) {
+    max-width: 520px;
+}
+.add-machine {
+    display: grid;
+    gap: 16px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.add-machine p {
+    margin: 0;
+}
+.add-machine .add-machine-lead {
+    font-size: 16px;
+    font-weight: 600;
+}
+.add-machine .hint,
+.add-machine-about {
+    color: var(--text-quiet);
+    font-size: 13px;
+}
+.add-machine-connected {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.add-machine-connected svg {
+    flex: none;
+    color: var(--success);
+}
+.service-command {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+}
+.add-machine-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+.add-machine-actions .btn-primary {
+    margin-inline-start: auto;
+}
+@media (max-width: 560px) {
+    .add-machine-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .add-machine-actions .btn-primary {
+        justify-content: center;
+        margin: 0;
+    }
+}
+.add-machine-about {
+    display: grid;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dim);
+}
+.add-machine-about summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    list-style: none;
+}
+.add-machine-about summary::-webkit-details-marker {
+    display: none;
+}
+.add-machine-about details[open] svg {
+    transform: rotate(90deg);
+}
+.add-machine-about ul {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding-inline-start: 18px;
+}
+.add-machine-about code {
+    display: block;
+    color: var(--text);
+}
+.add-machine-list {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
 }
 .service-rename {
     display: flex;
@@ -806,12 +1065,6 @@ form.settings-row.settings-preview-add {
     line-height: 1.5;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
     z-index: 1000;
-}
-.service-display {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-top: 6px;
 }
 /* DisplayChanges.svelte. Its colors, font and size are fixed, and it is above all
    else: whatever pi changed, Undo must stay readable and in reach. */

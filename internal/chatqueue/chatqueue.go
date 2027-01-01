@@ -20,6 +20,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"pi-web/internal/chat"
@@ -119,6 +120,9 @@ type Store struct {
 	db                  *sql.DB
 	Now                 func() time.Time
 	MaxQueuedImageBytes int64
+
+	ownersMu sync.Mutex
+	piOwners map[string]bool // see HoldOwner
 }
 
 func NewStore(db *sql.DB) *Store {
@@ -148,7 +152,7 @@ func (s *Store) List(sessionID string) (Snapshot, error) {
 		        `+isSent+` OR EXISTS (SELECT 1 FROM chat_queue_unsure u
 		                WHERE u.session_id = q.session_id AND u.position = q.position)
 		 FROM chat_queue_items q WHERE q.session_id = ? AND`+notSentByUs+` ORDER BY q.position ASC`,
-		sessionID, s.Owner,
+		sessionID, s.ourOwners(),
 	)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("query items: %w", err)
@@ -379,7 +383,7 @@ func (s *Store) PopHead(sessionID string) (Item, bool, error) {
 // drainer dispatched it first). Backs the panel's send-now and edit actions.
 func (s *Store) Take(sessionID string, position int64) (Item, bool, error) {
 	return s.take(sessionID, `SELECT position, message, display_text, created_at
-		 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND`+notSentByUs, sessionID, position, s.Owner)
+		 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND`+notSentByUs, sessionID, position, s.ourOwners())
 }
 
 func (s *Store) take(sessionID, selectItem string, args ...any) (Item, bool, error) {

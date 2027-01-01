@@ -6,7 +6,7 @@
   import { switchToTheme, paintThemeBackground } from '../../shared/theme.js';
   import { createAppEvents } from '../../shared/app-events.js';
   import { fetchThemes, listUserThemes, syncUserThemeLinks } from '../../shared/user-themes.js';
-  import { applyFonts } from '../../shared/fonts.js';
+  import { applyFonts, THEME_FONT } from '../../shared/fonts.js';
   import { boolFor, valueFor } from '../../settings/settings-support.js';
 
   let { settings = {}, onSave = () => {}, onSaved = () => {} } = $props();
@@ -15,7 +15,7 @@
     content: 'pi-web:v1:font-content',
     code: 'pi-web:v1:font-code',
   };
-  const BUILTIN_FONTS = ['mono', 'system', 'sans', 'serif'];
+  const BUILTIN_FONTS = [THEME_FONT, 'mono', 'system', 'sans', 'serif'];
   const uiSizeKey = 'pi-web:v1:font-ui-size';
   const contentSizeKey = 'pi-web:v1:font-content-size';
   const greetingsKey = 'pi-web:v1:greetings:enabled';
@@ -57,7 +57,7 @@
   let customDraft = $state({ ui: null, content: null, code: null });
 
   function fontValue(kind) {
-    return valueFor(settings, FONT_KEYS[kind], 'mono');
+    return valueFor(settings, FONT_KEYS[kind], THEME_FONT);
   }
   function isCustomFont(kind) {
     const v = fontValue(kind);
@@ -93,7 +93,7 @@
 
   function commitFont(kind, value) {
     onSave(FONT_KEYS[kind], value);
-    applyFonts(document, { [kind]: value, isPicked: true });
+    applyFonts(document, { [kind]: value });
   }
 
   async function detectInstalledFonts() {
@@ -190,11 +190,11 @@
           onchange={(e) => handleFontSelect(item.kind, e.currentTarget.value)}
         >
           <optgroup label={t('settings.fontBuiltIn')}
-            ><option value="mono">{t('settings.fontMono')}</option><option value="system"
-              >{t('settings.fontSystem')}</option
-            ><option value="sans">{t('settings.fontSans')}</option><option value="serif"
-              >{t('settings.fontSerif')}</option
-            ></optgroup
+            ><option value={THEME_FONT}>{t('settings.fontTheme')}</option><option value="mono"
+              >{t('settings.fontMono')}</option
+            ><option value="system">{t('settings.fontSystem')}</option><option value="sans"
+              >{t('settings.fontSans')}</option
+            ><option value="serif">{t('settings.fontSerif')}</option></optgroup
           >
           {#if detectedFonts.length}<optgroup label={t('settings.fontInstalled')}
               >{#each detectedFonts as fam (fam)}<option value={fam}>{fam}</option>{/each}</optgroup

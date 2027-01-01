@@ -154,6 +154,7 @@ export default {
   'session.back': 'Sesiones',
   'session.toggleTree': 'Alternar árbol de sesión',
   'session.new': 'Nueva',
+  'session.thinking': 'Pensando',
   'session.newSession': 'Iniciar una nueva sesión',
   'session.toggleScratchpad': 'Alternar bloc de notas',
   'session.actions': 'Acciones de sesión',
@@ -741,7 +742,7 @@ export default {
   'settings.userThemeNameHint': 'Letras minúsculas, dígitos y guiones, hasta 32 caracteres.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Aplica estilos al selector [data-theme="{name}"]. Cualquier ajuste que omitas conserva su valor del tema Oscuro.',
+    'Aplica los estilos al selector [data-theme="{name}"]. Los ajustes que omitas conservarán un valor predeterminado oscuro.',
   'settings.userThemeConfirmRemove': '¿Eliminar el tema “{name}”?',
   'settings.userThemeConfirmRemoveMessage': 'Se borrará su archivo CSS. Esto no se puede deshacer.',
   'settings.interfaceFont': 'Fuente de la interfaz',
@@ -750,8 +751,7 @@ export default {
   'settings.contentFontHint':
     'Fuente para la prosa de los mensajes. El código usa la fuente de código.',
   'settings.codeFont': 'Fuente del código',
-  'settings.codeFontHint':
-    'Fuente para código, comandos y salida de herramientas. Monoespaciada por defecto.',
+  'settings.codeFontHint': 'Fuente para código, comandos y salida de herramientas.',
   'settings.interfaceFontSize': 'Tamaño de fuente de la interfaz',
   'settings.interfaceFontSizeHint': 'Tamaño del texto de la interfaz (px).',
   'settings.contentFontSize': 'Tamaño de fuente del contenido',
@@ -763,6 +763,7 @@ export default {
   'settings.fontDetectDenied':
     'No se pudieron leer las fuentes instaladas (permiso denegado). Usa Personalizado…',
   'settings.fontActions': 'Acciones',
+  'settings.fontTheme': 'Del tema',
   'settings.fontMono': 'Monoespaciada',
   'settings.fontSystem': 'Del sistema',
   'settings.fontSans': 'Sans-serif',
@@ -1013,6 +1014,9 @@ export default {
   'shortcuts.catComposer': 'Editor de chat',
   'shortcuts.catVim': 'Navegación Vim',
   'shortcuts.diffNote': 'En la ventana Diff',
+  'shortcuts.scratchpadNote': 'Cuando el bloc de notas está activo',
+  'shortcuts.editNotes': 'Editar el bloc de notas',
+  'shortcuts.previewNotes': 'Vista previa del bloc de notas',
   'shortcuts.vimNote': 'Cuando el campo de chat no está activo',
   'shortcuts.searchSessions': 'Buscar sesiones',
   'shortcuts.toggleSidebar': 'Alternar barra lateral (árbol)',
@@ -1442,10 +1446,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máquinas',
-  'service.intro':
-    'Tus propios ordenadores, conectados a este sitio web. Cada uno ejecuta pi y pi-web, y abre la conexión por sí mismo: sin puertos abiertos, sin Tailscale.',
   'service.securityNote':
-    'Quien pueda usar tu cuenta aquí puede ejecutar comandos en estos ordenadores. Lo que ves pasa por este sitio web, que no almacena nada de ello.',
+    'Quien pueda usar tu cuenta puede ejecutar comandos en estos ordenadores.',
   'service.emptyTitle': 'Aún no hay máquinas',
   'service.empty': 'Añade una: ejecutas un comando en ella y aparece aquí.',
   'service.machineNeeded':
@@ -1457,13 +1459,23 @@ export default {
   'service.copy': 'Copiar',
   'service.copied': 'Copiado',
   'service.waiting': 'Esperando a que la máquina se conecte…',
+  'service.preparing': 'Obteniendo un código…',
+  'service.codeExpired': 'Este código ha caducado.',
+  'service.newCode': 'Nuevo código',
+  // The new machine has made its connection.
+  'service.added': '{name} se ha conectado',
+  'service.addNote':
+    'Quien pueda usar tu cuenta puede ejecutar comandos en ella, también en una terminal.',
+  'service.whatItCan': 'Lo que este sitio web puede hacer allí',
+  'service.passesThrough': 'Lo que ves pasa por este sitio web, que no almacena nada de ello.',
+  'service.manage': 'Gestionar máquinas',
+  'service.options': 'Opciones de {name}',
   'service.readScript': 'Leer antes el script',
   'service.rename': 'Renombrar {name}',
-  'service.terminalOn': 'Terminal: activada. Para desactivarla, ejecuta allí:',
-  'service.terminalOff':
-    'Terminal: desactivada. Para activarla, revisa {place} en pi-web de esa máquina, y ejecuta allí:',
+  'service.terminalOn': 'Para desactivarlo, ejecuta allí:',
+  'service.terminalOff': 'Para activarlo, marca {place} en pi-web en esa máquina y ejecuta allí:',
   'service.terminalNotice':
-    'Este sitio web también puede abrir después una terminal allí: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí el comando de abajo. Si ya está instalada esta versión de pi-web o una más reciente, eso también funciona antes de conectar. Si pi-web no está en esa carpeta, usa su propia ruta; el comando de configuración la muestra.',
+    'Abrir una terminal allí: un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Para desactivarlo, ejecuta allí:',
   'service.terminalNewTitle': 'Este sitio web puede abrir una terminal en {names}',
   'service.terminalNew':
     'Allí es un shell real con los permisos de tu usuario. Ninguna sesión lo registra, los límites definidos dentro de pi no se aplican, y las contraseñas que escribas en ella pasan por este sitio web. Si no quieres esto, ejecuta allí el comando de abajo. Si pi-web no está en esa carpeta, su registro allí muestra el comando completo.',
@@ -1485,10 +1497,10 @@ export default {
   'service.displayOff':
     'Esto está activado para todos los ordenadores. Puedes desactivarlo para cada uno, también antes de confirmar: {place}.',
   'service.displayAllowed': 'pi en {name} puede cambiar el aspecto de este sitio web',
-  'service.displayAllowedHint':
-    'Tema, idioma, fuentes y lo que muestra el chat. Si eliminas un ordenador y lo añades de nuevo, empieza con esto activado.',
+  'service.displayAllowedShort': 'pi puede cambiar el aspecto de este sitio web',
+  'service.displayAllowedHint': 'Tema, idioma, fuentes y lo que muestra el chat.',
   'service.displayAdd':
-    'pi en esa máquina también puede cambiar el aspecto de este sitio web: tema, idioma, fuentes y lo que muestra el chat. Esto está activado para cada ordenador que añadas, también para uno que hayas eliminado antes. Puedes desactivarlo después en esta lista.',
+    'Permitir que pi cambie desde allí el aspecto de este sitio web: tema, idioma, fuentes y lo que muestra el chat. Esto está activado para cada ordenador que añadas, también para uno que hayas eliminado antes. Puedes desactivarlo después en Ajustes.',
   'service.changesTitle': 'pi ha cambiado el aspecto de este sitio web',
   'service.changeSetting': 'pi en {machines} ha cambiado «{setting}» de {before} a {value}.',
   'service.changeThemeAdded': 'pi en {machines} ha añadido el tema «{theme}».',
@@ -1525,7 +1537,7 @@ export default {
     'Tú la inicias aquí, y cada ordenador obtiene entonces por sí mismo la versión más reciente y comprueba que se generó con el proceso de publicación propio de pi-web. El sitio web no puede elegir ni la versión ni el origen. Una actualización reinicia pi-web allí: puede interrumpir las respuestas en curso y cerrar las terminales abiertas, también las que no se abrieron aquí. Quien pueda usar tu cuenta también puede iniciar actualizaciones.',
   'service.updatesConfirm': 'Entendido',
   'service.updatesAdding':
-    'Este sitio web también puede iniciar actualizaciones de pi-web allí. La máquina obtiene por sí misma la versión más reciente y comprueba quién la generó. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y cerrar todas las terminales abiertas.',
+    'Iniciar actualizaciones de pi-web. La máquina obtiene por sí misma la versión más reciente y comprueba quién la ha compilado. Una actualización reinicia pi-web, lo que puede interrumpir las respuestas en curso y todas las terminales abiertas. Además, pi-web se actualiza allí por sí solo durante la noche, cuando no hay nada en ejecución, a menos que lo desactives.',
   'service.updateByHand':
     'Esta versión no se puede actualizar desde aquí. Actualízala en la propia terminal de esa máquina o por ssh, no en una terminal de pi-web ni de este sitio web.',
   'service.updateByHandGuide': 'Cómo actualizarla allí',
@@ -1693,11 +1705,23 @@ export default {
   'autoUpdate.titleOn': 'Actualizar pi-web en {name} automáticamente',
   'autoUpdate.hint':
     'Entre las {from} y las {until} de la noche, si este equipo está encendido y no se ha ejecutado nada en él durante {minutes} minutos. Una versión nueva espera antes {hours} horas.',
+  'autoUpdate.byDefault': 'Activado a menos que lo desactives.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Se te informó en este equipo el {when}.',
+  'autoUpdate.toldOnWebsite': 'Se te informó en el sitio web el {when}.',
   'autoUpdate.onFromHere': 'Activado en este equipo el {when}.',
   'autoUpdate.onFromWebsite': 'Activado desde el sitio web el {when}.',
   'autoUpdate.offFromHere': 'Desactivado en este equipo el {when}.',
   'autoUpdate.offFromWebsite': 'Desactivado desde el sitio web el {when}.',
   'autoUpdate.saveFailed': 'No se ha cambiado: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web se actualiza por sí mismo por la noche',
+  'autoUpdate.defaultTitleOn': 'pi-web en {name} se actualiza por sí mismo por la noche',
+  'autoUpdate.defaultWhen':
+    'Entre las {from} y las {until}, cuando no se esté ejecutando nada en el equipo. En ese momento, pi-web se reinicia. La primera actualización llega como mínimo 24 horas después de que hayas visto esto por primera vez.',
+  'autoUpdate.defaultOff':
+    'Si no quieres esto, desactívalo aquí o en cualquier momento en Ajustes → Máquinas → Actualizar automáticamente.',
+  'autoUpdate.switchOff': 'Desactivar',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'No disponible en Windows, porque allí pi-web no puede volver a la versión anterior cuando una nueva no arranca.',

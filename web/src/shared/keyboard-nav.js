@@ -65,8 +65,8 @@ export function setupKeyboardNav({
       if (e.key === 'Escape') {
         const active = documentImpl.activeElement;
         if (!isEditableTarget(active)) return;
-        // Programs in the terminal need this key.
-        if (active.closest?.('.terminal-screen')) return;
+        // Programs in the terminal need this key, and the scratchpad shows its preview.
+        if (active.closest?.('.terminal-screen, #scratchpad-textarea')) return;
         // Don't steal Escape from popups / modals / overlays.
         if (
           active.closest?.(

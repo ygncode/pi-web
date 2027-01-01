@@ -152,6 +152,7 @@ export default {
   'session.back': 'Phiên',
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
+  'session.thinking': 'Suy nghĩ',
   'session.newSession': 'Bắt đầu phiên mới',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
@@ -731,7 +732,7 @@ export default {
   'settings.userThemeNameHint': 'Chữ thường, chữ số và dấu gạch nối, tối đa 32 ký tự.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị của chủ đề Tối.',
+    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị mặc định của chủ đề tối.',
   'settings.userThemeConfirmRemove': 'Xóa chủ đề “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Tệp CSS của chủ đề sẽ bị xóa. Không thể hoàn tác thao tác này.',
@@ -740,7 +741,7 @@ export default {
   'settings.contentFont': 'Phông nội dung',
   'settings.contentFontHint': 'Phông cho văn bản tin nhắn hiển thị. Mã dùng phông mã.',
   'settings.codeFont': 'Phông mã',
-  'settings.codeFontHint': 'Phông cho mã, lệnh và đầu ra công cụ. Mặc định monospace.',
+  'settings.codeFontHint': 'Phông chữ cho mã, lệnh và kết quả công cụ.',
   'settings.interfaceFontSize': 'Cỡ phông giao diện',
   'settings.interfaceFontSizeHint': 'Cỡ chữ giao diện ứng dụng (px).',
   'settings.contentFontSize': 'Cỡ phông nội dung',
@@ -752,6 +753,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Hành động',
+  'settings.fontTheme': 'Theo chủ đề',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Hệ thống',
   'settings.fontSans': 'Sans-serif',
@@ -998,6 +1000,9 @@ export default {
   'shortcuts.catComposer': 'Trình soạn trò chuyện',
   'shortcuts.catVim': 'Điều hướng Vim',
   'shortcuts.diffNote': 'Trong cửa sổ Diff',
+  'shortcuts.scratchpadNote': 'Khi bảng ghi chú đang hoạt động',
+  'shortcuts.editNotes': 'Chỉnh sửa bảng ghi chú',
+  'shortcuts.previewNotes': 'Xem trước bảng ghi chú',
   'shortcuts.vimNote': 'Khi ô nhập trò chuyện không hoạt động',
   'shortcuts.searchSessions': 'Tìm phiên',
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
@@ -1422,10 +1427,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máy',
-  'service.intro':
-    'Các máy tính của chính bạn, được kết nối với trang web này. Mỗi máy chạy pi và pi-web, và tự mở kết nối: không cần mở cổng, không cần Tailscale.',
   'service.securityNote':
-    'Bất kỳ ai dùng được tài khoản của bạn ở đây đều có thể chạy lệnh trên các máy tính này. Những gì bạn thấy đi qua trang web này, nhưng trang web không lưu lại bất cứ nội dung nào.',
+    'Bất kỳ ai có thể dùng tài khoản của bạn đều có thể chạy lệnh trên các máy tính này.',
   'service.emptyTitle': 'Chưa có máy nào',
   'service.empty': 'Thêm một máy: bạn chạy một lệnh trên máy đó và nó sẽ xuất hiện ở đây.',
   'service.machineNeeded': 'Các cài đặt và lịch này thuộc về một máy. Hãy thêm một máy trước.',
@@ -1436,13 +1439,25 @@ export default {
   'service.copy': 'Sao chép',
   'service.copied': 'Đã sao chép',
   'service.waiting': 'Đang chờ máy kết nối…',
+  'service.preparing': 'Đang lấy mã…',
+  'service.codeExpired': 'Mã này đã hết hạn.',
+  'service.newCode': 'Mã mới',
+  // The new machine has made its connection.
+  'service.added': '{name} đã kết nối',
+  'service.addNote':
+    'Bất kỳ ai có thể dùng tài khoản của bạn đều có thể chạy lệnh trên máy đó, kể cả trong terminal.',
+  'service.whatItCan': 'Những gì trang web này có thể làm trên máy đó',
+  'service.passesThrough':
+    'Những gì bạn thấy đi qua trang web này, và trang web không lưu trữ bất kỳ nội dung nào trong đó.',
+  'service.manage': 'Quản lý máy',
+  'service.options': 'Tùy chọn cho {name}',
   'service.readScript': 'Đọc script trước',
   'service.rename': 'Đổi tên {name}',
-  'service.terminalOn': 'Terminal: bật. Để tắt, chạy lệnh này trên máy:',
+  'service.terminalOn': 'Để tắt, hãy chạy trên máy đó:',
   'service.terminalOff':
-    'Terminal: tắt. Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy lệnh này trên máy:',
+    'Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy trên máy đó:',
   'service.terminalNotice':
-    'Trang web này cũng có thể mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web phiên bản này hoặc một phiên bản mới hơn đã được cài đặt, cách này cũng hoạt động trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, hãy dùng đường dẫn riêng của nó; lệnh thiết lập sẽ in đường dẫn ra.',
+    'Mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy trên máy đó:',
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
@@ -1465,10 +1480,10 @@ export default {
   'service.displayOff':
     'Tính năng này đang bật cho mọi máy tính. Bạn có thể tắt cho từng máy, kể cả trước khi xác nhận: {place}.',
   'service.displayAllowed': 'pi trên {name} được phép thay đổi giao diện của trang web này',
-  'service.displayAllowedHint':
-    'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Máy tính mà bạn xóa rồi thêm lại sẽ bắt đầu với tính năng này được bật.',
+  'service.displayAllowedShort': 'pi được phép thay đổi giao diện của trang web này',
+  'service.displayAllowedHint': 'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị.',
   'service.displayAdd':
-    'pi trên máy đó cũng có thể thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó bạn có thể tắt trong danh sách này.',
+    'Cho phép pi trên máy đó thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó, bạn có thể tắt trong Cài đặt.',
   'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
   'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
   'service.changeThemeAdded': 'pi trên {machines} đã thêm chủ đề “{theme}”.',
@@ -1507,7 +1522,7 @@ export default {
     'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
   'service.updatesConfirm': 'Tôi hiểu',
   'service.updatesAdding':
-    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+    'Bắt đầu cập nhật pi-web. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Mỗi lần cập nhật sẽ khởi động lại pi-web, có thể làm dừng các phản hồi đang chạy và mọi terminal đang mở. pi-web trên máy đó cũng tự cập nhật vào ban đêm, khi không có gì đang chạy, trừ khi bạn tắt tính năng này.',
   'service.updateByHand':
     'Không thể cập nhật phiên bản này từ đây. Hãy cập nhật trong terminal của chính máy đó hoặc qua ssh, không phải trong terminal của pi-web hay của trang web này.',
   'service.updateByHandGuide': 'Cách cập nhật trên máy đó',
@@ -1677,11 +1692,23 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
+  'autoUpdate.byDefault': 'Bật, trừ khi bạn tắt đi.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Bạn đã được thông báo tại máy tính này vào {when}.',
+  'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
   'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web tự cập nhật vào ban đêm',
+  'autoUpdate.defaultTitleOn': 'pi-web trên {name} tự cập nhật vào ban đêm',
+  'autoUpdate.defaultWhen':
+    'Từ {from} đến {until}, khi không có gì đang chạy trên máy tính. Khi đó pi-web sẽ khởi động lại. Lần cập nhật đầu tiên diễn ra sớm nhất là 24 giờ sau khi bạn thấy thông báo này lần đầu.',
+  'autoUpdate.defaultOff':
+    'Nếu bạn không muốn điều đó, hãy tắt tại đây, hoặc bất cứ lúc nào trong Cài đặt → Máy → Tự động cập nhật.',
+  'autoUpdate.switchOff': 'Tắt',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Không khả dụng trên Windows, vì pi-web không thể quay lại phiên bản cũ ở đó khi phiên bản mới không khởi động được.',

@@ -88,6 +88,10 @@ func (m *Manager) StartBash(sessionID, sessionPath string, request BashCommand) 
 		m.mu.Lock()
 		delete(m.bash, sessionID)
 		m.leaveLineLocked(sessionID, t)
+		if m.left[sessionID] {
+			m.mu.Unlock()
+			return started // it goes on without this pi-web
+		}
 		if outcome.State == BashFailed || outcome.State == BashNotStarted {
 			m.failedBash[sessionID] = outcome
 		}

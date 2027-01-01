@@ -10,6 +10,7 @@
   import { icon, Check, ChevronDown, Plus } from '../../shared/icons.js';
   import { showAllMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { matchesAction } from '../../shared/keybindings.js';
@@ -219,19 +220,26 @@
         <span class="machine-menu-name">{t('machines.all')}</span>
       </button>
       <div class="row-menu-divider" role="separator"></div>
-      <div role="group" aria-label={t('machines.thisMachine')}>
-        <div class="machine-menu-heading" aria-hidden="true">{t('machines.thisMachine')}</div>
-        {@render machineLink(hub)}
-      </div>
-      <div class="row-menu-divider" role="separator"></div>
-      {#if remotes.length > 0}
-        <div role="group" aria-label={t('machines.connected')}>
-          <div class="machine-menu-heading" aria-hidden="true">{t('machines.connected')}</div>
-          {#each remotes as entry (entry.id)}
-            {@render machineLink(entry)}
-          {/each}
+      {#if isServiceMode()}
+        {#each entries as entry (entry.id)}
+          {@render machineLink(entry)}
+        {/each}
+        <div class="row-menu-divider" role="separator"></div>
+      {:else}
+        <div role="group" aria-label={t('machines.thisMachine')}>
+          <div class="machine-menu-heading" aria-hidden="true">{t('machines.thisMachine')}</div>
+          {@render machineLink(hub)}
         </div>
         <div class="row-menu-divider" role="separator"></div>
+        {#if remotes.length > 0}
+          <div role="group" aria-label={t('machines.connected')}>
+            <div class="machine-menu-heading" aria-hidden="true">{t('machines.connected')}</div>
+            {#each remotes as entry (entry.id)}
+              {@render machineLink(entry)}
+            {/each}
+          </div>
+          <div class="row-menu-divider" role="separator"></div>
+        {/if}
       {/if}
       {#if machinesStore.error}
         <div class="machine-menu-error" role="alert">

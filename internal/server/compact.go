@@ -46,12 +46,25 @@ func (s *Server) startCompaction(sessionID, sessionPath, customInstructions stri
 		return err
 	}
 	s.markWithoutResponse(sessionID)
+	if !s.followCompaction(sessionID, run) {
+		return errors.New("server is shutting down")
+	}
+	s.recomputeAndBroadcastStatus(sessionID)
+	return nil
+}
+
+// followCompaction waits for its end and tells the pages. It returns false when pi-web is
+// shutting down.
+func (s *Server) followCompaction(sessionID string, run func(context.Context) workers.Compaction) bool {
 	timeout := s.compactTimeout
 	if timeout <= 0 {
 		timeout = defaultCompactTimeout
 	}
 	finish := func(ctx context.Context) {
 		outcome := run(ctx)
+		if outcome.State == workers.CompactionRunning {
+			return // without this pi-web, see workers.Manager.Leave
+		}
 		if outcome.State == workers.CompactionFailed {
 			fmt.Fprintf(os.Stderr, "compact failed for %s; the session in the browser shows why\n", sessionID)
 		}
@@ -60,19 +73,18 @@ func (s *Server) startCompaction(sessionID, sessionPath, customInstructions stri
 		s.BroadcastCompaction(sessionID, outcome)
 		s.broadcast(sessionID, "reload")
 	}
-	if !s.startTask(func(taskCtx context.Context) {
+	if s.startTask(func(taskCtx context.Context) {
 		ctx, cancel := context.WithTimeout(taskCtx, timeout)
 		defer cancel()
 		finish(ctx)
 	}) {
-		// Shutting down: release the reservation without asking pi.
-		cancelled, cancel := context.WithCancel(context.Background())
-		cancel()
-		finish(cancelled)
-		return errors.New("server is shutting down")
+		return true
 	}
-	s.recomputeAndBroadcastStatus(sessionID)
-	return nil
+	// Release the reservation without asking pi.
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	finish(cancelled)
+	return false
 }
 
 // BroadcastCompaction tells the session's open tabs that its compaction

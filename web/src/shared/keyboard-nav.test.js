@@ -180,6 +180,19 @@ describe('setupKeyboardNav', () => {
     expect(blur).not.toHaveBeenCalled();
   });
 
+  it('leaves Escape in the scratchpad to the scratchpad', () => {
+    const active = document.createElement('textarea');
+    active.id = 'scratchpad-textarea';
+    active.blur = vi.fn();
+    const doc = createMockDocument(active);
+
+    setupKeyboardNav({ windowImpl: createMockWindow(), documentImpl: doc });
+    const e = doc._dispatch('keydown', { key: 'Escape' });
+
+    expect(active.blur).not.toHaveBeenCalled();
+    expect(e.stopPropagation).not.toHaveBeenCalled();
+  });
+
   it('registers Escape handler in capture phase', () => {
     const doc = createMockDocument();
     const calls = [];

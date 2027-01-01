@@ -152,6 +152,7 @@ export default {
   'session.back': 'Sesi',
   'session.toggleTree': 'Togol pokok sesi',
   'session.new': 'Baharu',
+  'session.thinking': 'Berfikir',
   'session.newSession': 'Mulakan sesi baharu',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
@@ -736,7 +737,7 @@ export default {
   'settings.userThemeNameHint': 'Huruf kecil, digit dan tanda sempang, sehingga 32 aksara.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Gayakan pemilih [data-theme="{name}"]. Mana-mana tetapan yang anda tinggalkan akan mengekalkan nilainya daripada tema Gelap.',
+    'Gayakan pemilih [data-theme="{name}"]. Mana-mana tetapan yang anda tinggalkan akan mengekalkan nilai lalai gelap.',
   'settings.userThemeConfirmRemove': 'Alih keluar tema “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Fail CSSnya akan dipadamkan. Tindakan ini tidak boleh dibuat asal.',
@@ -745,7 +746,7 @@ export default {
   'settings.contentFont': 'Fon kandungan',
   'settings.contentFontHint': 'Fon untuk teks mesej yang dipaparkan. Kod menggunakan fon kod.',
   'settings.codeFont': 'Fon kod',
-  'settings.codeFontHint': 'Fon untuk kod, arahan, dan output alat. Lalai monospace.',
+  'settings.codeFontHint': 'Fon untuk kod, perintah dan output alat.',
   'settings.interfaceFontSize': 'Saiz fon antara muka',
   'settings.interfaceFontSizeHint': 'Saiz teks antara muka aplikasi (px).',
   'settings.contentFontSize': 'Saiz fon kandungan',
@@ -757,6 +758,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Tindakan',
+  'settings.fontTheme': 'Daripada tema',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Sistem',
   'settings.fontSans': 'Sans-serif',
@@ -1007,6 +1009,9 @@ export default {
   'shortcuts.catComposer': 'Editor Sembang',
   'shortcuts.catVim': 'Navigasi Vim',
   'shortcuts.diffNote': 'Dalam tetingkap Diff',
+  'shortcuts.scratchpadNote': 'Apabila pad nota aktif',
+  'shortcuts.editNotes': 'Edit pad nota',
+  'shortcuts.previewNotes': 'Pratonton pad nota',
   'shortcuts.vimNote': 'Apabila input sembang tidak aktif',
   'shortcuts.searchSessions': 'Cari sesi',
   'shortcuts.toggleSidebar': 'Togol bar sisi (pokok)',
@@ -1436,10 +1441,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mesin',
-  'service.intro':
-    'Komputer anda sendiri, disambungkan ke laman web ini. Setiap satu menjalankan pi dan pi-web, serta membuka sambungan itu sendiri: tiada port terbuka, tiada Tailscale.',
   'service.securityNote':
-    'Sesiapa yang boleh menggunakan akaun anda di sini boleh menjalankan perintah pada komputer-komputer ini. Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa daripadanya.',
+    'Sesiapa yang boleh menggunakan akaun anda boleh menjalankan arahan pada komputer-komputer ini.',
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty': 'Tambah satu: anda jalankan satu perintah padanya, dan ia akan muncul di sini.',
   'service.machineNeeded': 'Tetapan dan jadual ini milik sesebuah mesin. Tambah satu mesin dahulu.',
@@ -1450,13 +1453,25 @@ export default {
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
+  'service.preparing': 'Mendapatkan kod…',
+  'service.codeExpired': 'Kod ini telah tamat tempoh.',
+  'service.newCode': 'Kod baharu',
+  // The new machine has made its connection.
+  'service.added': '{name} telah disambungkan',
+  'service.addNote':
+    'Sesiapa yang boleh menggunakan akaun anda boleh menjalankan arahan padanya, juga dalam terminal.',
+  'service.whatItCan': 'Perkara yang laman web ini boleh lakukan di sana',
+  'service.passesThrough':
+    'Apa yang anda lihat melalui laman web ini, yang tidak menyimpan apa-apa pun daripadanya.',
+  'service.manage': 'Urus mesin',
+  'service.options': 'Pilihan untuk {name}',
   'service.readScript': 'Baca skrip dahulu',
   'service.rename': 'Namakan semula {name}',
-  'service.terminalOn': 'Terminal: dihidupkan. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOn': 'Untuk mematikannya, jalankan di sana:',
   'service.terminalOff':
-    'Terminal: dimatikan. Untuk menghidupkannya, semak {place} dalam pi-web pada mesin tersebut, dan jalankan di sana:',
+    'Untuk menghidupkannya, semak {place} dalam pi-web pada mesin itu, dan jalankan di sana:',
   'service.terminalNotice':
-    'Laman web ini kemudian juga boleh membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan arahan di bawah di sana. Jika versi pi-web ini atau yang lebih baharu sudah dipasang, itu juga berfungsi sebelum menyambung. Jika pi-web tiada dalam folder itu, gunakan laluan sendirinya; arahan persediaan akan memaparkannya.',
+    'Membuka terminal di sana: shell sebenar dengan hak pengguna anda. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Untuk mematikannya, jalankan di sana:',
   'service.terminalNewTitle': 'Laman web ini boleh membuka terminal pada {names}',
   'service.terminalNew':
     'Ia ialah shell sebenar dengan hak pengguna anda di sana. Tiada sesi merekodkannya, had yang ditetapkan dalam pi tidak terpakai, dan kata laluan yang anda taip di dalamnya melalui laman web ini. Jika anda tidak mahu ini, jalankan arahan di bawah di sana. Jika pi-web tiada dalam folder itu, lognya di sana menunjukkan arahan penuh.',
@@ -1479,10 +1494,10 @@ export default {
   'service.displayOff':
     'Ini dihidupkan untuk setiap komputer. Anda boleh mematikannya untuk setiap satu, juga sebelum anda mengesahkan: {place}.',
   'service.displayAllowed': 'pi pada {name} boleh mengubah rupa laman web ini',
-  'service.displayAllowedHint':
-    'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Komputer yang anda alih keluar dan tambah semula bermula dengan ini dihidupkan.',
+  'service.displayAllowedShort': 'pi boleh mengubah rupa laman web ini',
+  'service.displayAllowedHint': 'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang.',
   'service.displayAdd':
-    'pi di sana juga boleh mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam senarai ini selepas itu.',
+    'Benarkan pi di sana mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam Tetapan selepas itu.',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',
@@ -1521,7 +1536,7 @@ export default {
     'Anda memulakannya di sini, kemudian setiap komputer mendapatkan sendiri keluaran terbaharu dan menyemak bahawa ia dibina oleh proses keluaran pi-web sendiri. Laman web ini tidak boleh memilih versi atau sumber. Kemas kini memulakan semula pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka boleh turut ditamatkan, termasuk yang tidak dibuka di sini. Sesiapa yang boleh menggunakan akaun anda juga boleh memulakan kemas kini.',
   'service.updatesConfirm': 'Saya faham',
   'service.updatesAdding':
-    'Laman web ini juga boleh memulakan kemas kini pi-web di sana. Mesin itu mendapatkan sendiri keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka.',
+    'Memulakan kemas kini pi-web. Mesin itu sendiri mendapatkan keluaran terbaharu dan menyemak siapa yang membinanya. Kemas kini akan memulakan semula pi-web, yang boleh menamatkan respons yang sedang berjalan dan setiap terminal yang terbuka. pi-web di sana juga mengemas kini dirinya sendiri pada waktu malam, apabila tiada apa-apa yang sedang berjalan, melainkan anda mematikannya.',
   'service.updateByHand':
     'Versi ini tidak boleh dikemas kini dari sini. Kemas kininya dalam terminal mesin itu sendiri atau melalui ssh, bukan dalam terminal pi-web atau laman web ini.',
   'service.updateByHandGuide': 'Cara mengemas kininya di sana',
@@ -1696,11 +1711,23 @@ export default {
   'autoUpdate.titleOn': 'Kemas kini pi-web pada {name} secara automatik',
   'autoUpdate.hint':
     'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
+  'autoUpdate.byDefault': 'Hidup melainkan anda mematikannya.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Anda telah dimaklumkan pada komputer ini pada {when}.',
+  'autoUpdate.toldOnWebsite': 'Anda telah dimaklumkan di laman web pada {when}.',
   'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
   'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',
   'autoUpdate.offFromWebsite': 'Dimatikan dari laman web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web mengemas kini dirinya sendiri pada waktu malam',
+  'autoUpdate.defaultTitleOn': 'pi-web pada {name} mengemas kini dirinya sendiri pada waktu malam',
+  'autoUpdate.defaultWhen':
+    'Antara {from} dan {until}, apabila tiada apa-apa sedang berjalan pada komputer. pi-web akan dimulakan semula pada masa itu. Kemas kini pertama berlaku sekurang-kurangnya 24 jam selepas anda pertama kali melihat mesej ini.',
+  'autoUpdate.defaultOff':
+    'Jika anda tidak mahu ini, matikannya di sini, atau pada bila-bila masa di Tetapan → Mesin → Kemas kini secara automatik.',
+  'autoUpdate.switchOff': 'Matikan',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Tidak tersedia pada Windows, kerana pi-web tidak dapat kembali ke versi sebelumnya di sana apabila versi baharu tidak dapat dimulakan.',

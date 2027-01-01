@@ -70,7 +70,7 @@ const BODY = "32,64,96,255";
 for (const [theme, bar] of [
   ["own-bar", OWN_BAR],
   ["no-bar", DERIVED_BAR],
-  ["dark", "15,15,20,255"],
+  ["dark", "15,21,34,255"],
 ]) {
   test(`the window has the color of the top bar in the app, theme ${theme}`, async ({ page }) => {
     await open(page, theme);
@@ -98,12 +98,12 @@ test("the color follows a change of the theme", async ({ page }) => {
   await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web-theme": "own-bar" } } });
   await expect.poll(() => colors(page)).toMatchObject({ window: OWN_BAR, bar: OWN_BAR });
   await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web-theme": "dark" } } });
-  await expect.poll(() => colors(page)).toMatchObject({ window: "15,15,20,255" });
+  await expect.poll(() => colors(page)).toMatchObject({ window: "15,21,34,255" });
 });
 
 for (const [theme, bar, body] of [
   ["own-bar", OWN_BAR, BODY],
-  ["dark", "15,15,20,255", "17,17,22,255"],
+  ["dark", "15,21,34,255", "24,32,51,255"],
 ]) {
   test(`the color follows when the app's title bar is switched on and off, theme ${theme}`, async ({
     page,

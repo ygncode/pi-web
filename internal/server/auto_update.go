@@ -17,10 +17,11 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/schedules"
 	"pi-web/internal/updater"
+	"pi-web/internal/workers"
 )
 
-// Updates that this pi-web makes by itself, at night, once somebody has switched them
-// on for this computer. The update itself is a run of machineUpdate, as one from
+// Updates that this pi-web makes by itself, at night, unless somebody has switched them
+// off for this computer. The update itself is a run of machineUpdate, as one from
 // Settings. See docs/architecture/auto-update.md.
 
 const (
@@ -34,6 +35,9 @@ const (
 	autoUpdateIdle       = 30 * time.Minute
 	// A schedule that is missed during a restart is skipped, so it goes first.
 	autoUpdateScheduleGap = 15 * time.Minute
+
+	// Between telling that it is on by default and the first update: time to switch it off.
+	autoUpdateToldBefore = 24 * time.Hour
 
 	autoUpdateTick = 5 * time.Second
 	autoUpdateLook = 10 * time.Minute // how often it sees whether to update, and asks npm
@@ -50,15 +54,35 @@ type autoUpdates struct {
 	lookedAt time.Time
 }
 
-// autoUpdateFile is what is kept. A file that is missing or damaged means "off".
+// autoUpdateFile is what is kept. Without a file nobody has chosen, and it is on. A
+// damaged one means off.
 type autoUpdateFile struct {
-	On        bool      `json:"on"`
+	// On is what somebody chose. beta.63, which was off by default, wrote the file only
+	// after a choice, and reads only this: so it is false as long as nobody chose.
+	On bool `json:"on"`
+	// ByDefault: nobody has chosen, so it is on.
+	ByDefault bool `json:"byDefault,omitempty"`
+	// ToldBy is who first said that the notice about that was on a screen: changedHere or
+	// changedByWebsite. ToldRead is set once it was closed.
+	ToldBy   string `json:"toldBy,omitempty"`
+	ToldRead bool   `json:"toldRead,omitempty"`
+	// ToldAt is when npm was asked first after that, by npm's clock: that of this
+	// computer can be wrong, and be put right later.
+	ToldAt    time.Time `json:"toldAt,omitzero"`
 	ChangedAt time.Time `json:"changedAt,omitzero"`
 	ChangedBy string    `json:"changedBy,omitempty"`
 	// Tried counts how often the newest release was tried.
 	Tried autoUpdateTries `json:"tried,omitzero"`
 	// Last is the last update that did something or failed.
 	Last *autoUpdateResult `json:"last,omitempty"`
+}
+
+// wasTold: nobody's computer changes by itself before its owner was told. How long ago
+// that has to be is for isToldLongEnough.
+func (f autoUpdateFile) wasTold() bool { return f.On || f.ByDefault && f.ToldBy != "" }
+
+func (f autoUpdateFile) isToldLongEnough(npmNow time.Time) bool {
+	return f.On || f.ByDefault && !f.ToldAt.IsZero() && npmNow.Sub(f.ToldAt) >= autoUpdateToldBefore
 }
 
 type autoUpdateTries struct {
@@ -108,10 +132,14 @@ func (a *autoUpdates) readLocked() autoUpdateFile {
 	if err == nil {
 		err = json.Unmarshal(data, &file)
 	}
-	if err != nil {
-		if !errors.Is(err, fs.ErrNotExist) {
-			fmt.Fprintf(os.Stderr, "automatic updates are off, because %s cannot be read: %v\n", a.path, err)
+	if errors.Is(err, fs.ErrNotExist) {
+		// A link to nothing is a file that cannot be read.
+		if _, linkErr := os.Lstat(a.path); errors.Is(linkErr, fs.ErrNotExist) {
+			return autoUpdateFile{ByDefault: true}
 		}
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "automatic updates are off, because %s cannot be read: %v\n", a.path, err)
 		return autoUpdateFile{}
 	}
 	return file
@@ -157,8 +185,36 @@ func (s *Server) tryAutoUpdate(ctx context.Context) {
 	checkCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	info, err := s.updater.Check(checkCtx)
 	cancel()
-	if err == nil && s.mayInstallByItself(info, s.now()) {
+	if err != nil {
+		return
+	}
+	s.noteToldAt(info.AskedAt)
+	if s.autoUpdates.read().isToldLongEnough(info.AskedAt) && s.mayInstallByItself(info, s.now()) {
 		s.updateByItself(ctx, SettledRelease{info.Latest, info.AskedAt.Add(-autoUpdateReleaseAge)})
+	}
+}
+
+// askWhenTold begins the 24 hours at once. Without an answer the next night does it.
+func (s *Server) askWhenTold(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	if info, err := s.updater.Check(ctx); err == nil {
+		s.noteToldAt(info.AskedAt)
+	}
+}
+
+func (s *Server) noteToldAt(npmNow time.Time) {
+	needsTime := func(file autoUpdateFile) bool { return file.ByDefault && file.ToldBy != "" && file.ToldAt.IsZero() }
+	if npmNow.IsZero() || !needsTime(s.autoUpdates.read()) {
+		return
+	}
+	err := s.autoUpdates.change(func(file *autoUpdateFile) {
+		if needsTime(*file) {
+			file.ToldAt = npmNow.UTC()
+		}
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "automatic updates: %v\n", err)
 	}
 }
 
@@ -274,6 +330,22 @@ func (s *Server) unreadAutoUpdate(current string) *autoUpdateResult {
 	return last
 }
 
+// autoUpdateDefault is the notice that it is on although nobody chose that.
+type autoUpdateDefault struct {
+	From  string `json:"from"`
+	Until string `json:"until"`
+}
+
+// untoldAutoUpdate is that notice until somebody has closed it or chosen, or nil. Where
+// updates do not work there is nothing to tell.
+func (s *Server) untoldAutoUpdate() *autoUpdateDefault {
+	file := s.autoUpdates.read()
+	if !file.ByDefault || file.ToldRead || s.autoUpdateProblem() != "" {
+		return nil
+	}
+	return &autoUpdateDefault{From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil)}
+}
+
 // autoUpdateWithdrawn looks at npm once more after the download, which can take minutes.
 // It returns why this version may not be installed any more, or nothing.
 func (s *Server) autoUpdateWithdrawn(ctx context.Context, version string) string {
@@ -292,10 +364,10 @@ func (s *Server) autoUpdateWithdrawn(ctx context.Context, version string) string
 // autoUpdateStopped is why this pi-web may not update itself at this moment. It is
 // asked before the download, and again right before the restart.
 func (s *Server) autoUpdateStopped() string {
-	if !s.autoUpdates.read().On {
+	now := s.now()
+	if !s.autoUpdates.read().wasTold() {
 		return resultNotStarted
 	}
-	now := s.now()
 	s.noteActivity(now)
 	s.autoUpdates.mu.Lock()
 	idle := now.Sub(s.autoUpdates.busyAt)
@@ -313,6 +385,12 @@ func (s *Server) noteActivity(now time.Time) {
 	busyAt := time.Time{}
 	if err != nil || unconfirmed(process, &machineUpdateStatus{KeepJobs: true}) != "" {
 		busyAt = now
+	}
+	// Also what goes on while pi-web restarts: Process names only what a restart ends.
+	for _, worker := range s.workerSnapshots() {
+		if worker.State == workers.WorkerStateRunning || worker.BackgroundJobs > 0 {
+			busyAt = now
+		}
 	}
 	// All of them: also in one that outlives pi-web, a command may be running.
 	if s.terminals != nil && len(s.terminals.List("")) > 0 {
@@ -367,7 +445,13 @@ func (s *Server) autoUpdateProblem() string {
 
 // autoUpdateStatus is all that the pages and the website get.
 type autoUpdateStatus struct {
-	On        bool      `json:"on"`
+	On bool `json:"on"`
+	// ByDefault: on, and nobody chose it. Tell is set while the notice about that is
+	// still to be shown.
+	ByDefault bool      `json:"byDefault,omitempty"`
+	Tell      bool      `json:"tell,omitempty"`
+	ToldAt    time.Time `json:"toldAt,omitzero"`
+	ToldBy    string    `json:"toldBy,omitempty"`
 	ChangedAt time.Time `json:"changedAt,omitzero"`
 	ChangedBy string    `json:"changedBy,omitempty"`
 	// Problem is why it does nothing on this computer, also while it is on.
@@ -379,6 +463,8 @@ type autoUpdateStatus struct {
 	Last         *autoUpdateResult `json:"last,omitempty"`
 	// Unread is whether the pages still have to tell about Last.
 	Unread bool `json:"unread"`
+	// Updating is while an automatic update is not at its end, so Last can still change.
+	Updating bool `json:"updating,omitempty"`
 }
 
 func (s *Server) handleGetAutoUpdate(w http.ResponseWriter, r *http.Request) {
@@ -390,12 +476,21 @@ func (s *Server) handleGetAutoUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code int) {
-	file := s.autoUpdates.read()
+	file, problem := s.autoUpdates.read(), s.autoUpdateProblem()
+	// Where it cannot work, it is not on by itself either.
+	byDefault := file.ByDefault && problem == ""
 	status := autoUpdateStatus{
-		On: file.On, ChangedAt: file.ChangedAt, ChangedBy: file.ChangedBy, Problem: s.autoUpdateProblem(),
+		On: file.On || byDefault, ByDefault: byDefault, Tell: byDefault && !file.ToldRead,
+		ChangedAt: file.ChangedAt, ChangedBy: file.ChangedBy, Problem: problem,
 		From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil),
 		ReleaseHours: int(autoUpdateReleaseAge.Hours()), IdleMinutes: int(autoUpdateIdle.Minutes()), Last: file.Last,
 		Unread: s.unreadAutoUpdate(s.updater.Info().Current) != nil,
+	}
+	if byDefault {
+		status.ToldAt, status.ToldBy = file.ToldAt, file.ToldBy
+	}
+	if run := s.machineUpdate.snapshot(); run != nil {
+		status.Updating = run.Automatic && run.FinishedAt.IsZero()
 	}
 	if status.Last != nil && auth.FromRemoteLine(r.Context()) {
 		status.Last.Error = "" // the output of npm, with paths of this computer
@@ -407,12 +502,18 @@ func clockTime(at time.Duration) string {
 	return fmt.Sprintf("%02d:%02d", int(at.Hours()), int(at.Minutes())%60)
 }
 
+const (
+	toldShown  = "shown"
+	toldClosed = "closed"
+)
+
 // handleChangeAutoUpdate switches it, with "on", or notes that somebody has read about
-// the last update, with "read" as its "at".
+// the last update, with "read" as its "at", or about the default, with "told".
 func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		On   *bool      `json:"on"`
 		Read *time.Time `json:"read"`
+		Told *string    `json:"told"`
 	}
 	if r.URL.RawQuery != "" {
 		writeJSONError(w, http.StatusBadRequest, "this request takes no parameters")
@@ -421,8 +522,15 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
 	// Nothing may look accepted that is not, such as a version.
 	decoder.DisallowUnknownFields()
-	if decoder.Decode(&input) != nil || !errors.Is(decoder.Decode(&struct{}{}), io.EOF) || (input.On == nil) == (input.Read == nil) {
-		writeJSONError(w, http.StatusBadRequest, "invalid request: send either on or read")
+	isValid := decoder.Decode(&input) == nil && errors.Is(decoder.Decode(&struct{}{}), io.EOF)
+	given := 0
+	for _, isGiven := range []bool{input.On != nil, input.Read != nil, input.Told != nil} {
+		if isGiven {
+			given++
+		}
+	}
+	if !isValid || given != 1 || input.Told != nil && *input.Told != toldShown && *input.Told != toldClosed {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: send on, read or told")
 		return
 	}
 	if input.On != nil && *input.On {
@@ -435,20 +543,32 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	if auth.FromRemoteLine(r.Context()) {
 		by = changedByWebsite
 	}
+	isFirstTold := false
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {
 		switch {
 		case input.Read != nil:
 			if file.Last != nil && file.Last.At.Equal(*input.Read) {
 				file.Last.Read = true
 			}
-		case file.On != *input.On:
-			file.On, file.ChangedAt, file.ChangedBy = *input.On, s.now().UTC(), by
+		case input.Told != nil:
+			if !file.ByDefault {
+				return
+			}
+			if file.ToldBy == "" {
+				file.ToldBy, isFirstTold = by, true
+			}
+			file.ToldRead = file.ToldRead || *input.Told == toldClosed
+		case file.On != *input.On || file.ByDefault:
+			file.On, file.ByDefault, file.ChangedAt, file.ChangedBy = *input.On, false, s.now().UTC(), by
 		}
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "automatic updates: %v\n", err)
 		writeJSONError(w, http.StatusInternalServerError, "this could not be saved")
 		return
+	}
+	if isFirstTold {
+		s.startTask(s.askWhenTold)
 	}
 	s.writeAutoUpdate(w, r, 0)
 }
