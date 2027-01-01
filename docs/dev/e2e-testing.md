@@ -136,6 +136,9 @@ or conflicting cases across every project:
   server-wide and `/` opens the newest session.
 - `session-rename.spec.ts` renames from the sidebar on every project, through the
   drawer on mobile layouts. Its on-screen keyboard case skips Desktop Firefox.
+- `cat.spec.ts` runs on every project, on its own server per test. Answering
+  `/api/settings` for one page is not enough to keep a setting there: any save on the
+  shared server sends every open page the whole list.
 - `start-logo.spec.ts` runs on every project, on its own server per test, because the theme
   and the language are server-wide.
 - `sheet-close.spec.ts` checks the title and close-X of a sheet on mobile layouts,
