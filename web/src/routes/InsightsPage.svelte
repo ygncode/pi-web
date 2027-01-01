@@ -244,7 +244,7 @@
       {#if !isWebsite && hasSeveralMachines()}
         <div class="insights-choice" role="group" aria-label={t('machines.choose')}>
           <button type="button" aria-pressed={!all} onclick={() => chooseAll(false)}
-            >{t('machines.thisMachine')}</button
+            >{machinesStore.self?.name || t('machines.thisMachine')}</button
           >
           <button type="button" aria-pressed={all} onclick={() => chooseAll(true)}
             >{t('machines.all')}</button

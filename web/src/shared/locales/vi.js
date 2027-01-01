@@ -97,14 +97,20 @@ export default {
   'insights.others': '{count} mục khác',
   'insights.hours': 'Thời điểm pi làm việc',
   'insights.largestSessions': 'Các phiên lớn nhất',
+  'insights.machines': 'Máy',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Chưa có trong các tổng số này:',
+  'insights.noAnswer': 'Không phản hồi',
+  'insights.waiting': 'Vẫn đang chờ {names}',
+  'insights.sourceAll':
+    'Mỗi máy tự đếm các phiên của mình, kể cả phiên đã lưu trữ, và chỉ gửi các tổng số cùng tên mô hình. Không gửi phiên hay dự án nào.',
   'insights.loading': 'Đang đọc các phiên của bạn. Lần đầu có thể mất một lúc.',
   'insights.failed': 'Không thể tổng hợp các phiên của bạn: {error}',
   'insights.empty': 'pi không được sử dụng trong khoảng thời gian này.',
   'insights.noPrice': 'pi không biết giá của các mô hình được dùng trong khoảng thời gian này.',
   'insights.noFigure': 'Các phiên trong khoảng thời gian này không có số liệu này.',
   'insights.unreadable': 'Không được tính vì pi-web không đọc được: {count}',
-  'insights.source':
-    'Được tính trên máy tính này từ các tệp phiên, kể cả các phiên đã lưu trữ. Không có dữ liệu nào được gửi đi.',
+  'insights.source': 'Được đếm trên máy tính này từ các tệp phiên, kể cả phiên đã lưu trữ.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".

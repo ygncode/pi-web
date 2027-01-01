@@ -275,7 +275,7 @@
   font-weight: 600;
 }
 .insights-missing span:not(:last-of-type)::after {
-  content: ',';
+  content: ', ';
 }
 .insights-page .insights-missing button {
   margin-inline-start: 4px;

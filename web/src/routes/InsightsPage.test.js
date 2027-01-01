@@ -217,7 +217,7 @@ describe('InsightsPage with several machines', () => {
     render(InsightsPage);
     await vi.waitFor(() => expect(figure()).toBe('150'));
     const before = asked.length;
-    await fireEvent.click(screen.getByText('This machine'));
+    await fireEvent.click(screen.getByRole('button', { name: 'mini' }));
     expect(figure()).toBe('100');
     expect(text()).toContain('Largest sessions');
     expect(text()).not.toContain('Not in these totals');
@@ -252,6 +252,6 @@ describe('InsightsPage with several machines', () => {
     render(InsightsPage);
     await vi.waitFor(() => expect(figure()).toBe('50'));
     expect(asked).not.toContain('/api/insights');
-    expect(screen.queryByText('This machine')).toBeNull();
+    expect(screen.queryByText('All machines')).toBeNull();
   });
 });

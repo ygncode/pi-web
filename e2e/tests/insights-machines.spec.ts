@@ -63,7 +63,8 @@ test("all machines are added up, and one that is off is named", async ({ page })
   ]);
   expect(width[0]).toBeLessThanOrEqual(width[1]);
 
-  await page.getByRole("button", { name: "This machine" }).click();
+  // The button has the name of the hub's computer.
+  await page.locator(".insights-choice").nth(1).getByRole("button").first().click();
   await expect(tokens).toHaveText("3M");
   await expect(page.getByText("Session of the hub")).toBeVisible();
   expect(asked.filter((path) => path !== "/insights").sort()).toEqual([

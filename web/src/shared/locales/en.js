@@ -112,8 +112,7 @@ export default {
   'insights.noPrice': 'pi knows no price for the models used in this period.',
   'insights.noFigure': 'The sessions of this period do not say.',
   'insights.unreadable': 'Not counted, because pi-web could not read them: {count}',
-  'insights.source':
-    'Counted on this computer from its session files, archived ones included.',
+  'insights.source': 'Counted on this computer from its session files, archived ones included.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
