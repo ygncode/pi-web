@@ -38,7 +38,7 @@ You do not have to write this yourself. Ask the managing session to include it.
 
 ## Answer their questions
 
-When one of these sessions asks you something, the question is a card above the message box of the session that started it, and of the lead. Choose an answer or write your own. You do not have to open the other session. **pi recommends** marks the option pi would take.
+From beta.64 on, when one of these sessions asks you something, the question is a card above the message box of the session that started it, and of the lead. Choose an answer or write your own. You do not have to open the other session. **pi recommends** marks the option pi would take.
 
 ## How reports come back
 

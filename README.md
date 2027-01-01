@@ -28,13 +28,21 @@ pi-web is a web interface for [pi](https://pi.dev), the open-source coding agent
 
 ## Install
 
-You need [pi](https://pi.dev). Then run:
+On macOS and Linux, in a terminal:
 
 ```bash
-pi install npm:@ygncode/pi-web@beta
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-pi-web starts, and starts again at every login. **With npm 12,** start pi and type `/pi-web install` once. Check with `npm -v`. [Why](user-docs/en/install.md#with-npm-12)
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
+
+It asks to install [pi](https://pi.dev) if that is missing. pi-web starts, and starts again at every login.
+
+If you have pi, `pi install npm:@ygncode/pi-web@beta` does the same. **With npm 12,** then start pi and type `/pi-web install` once. Check with `npm -v`. [Why](user-docs/en/install.md#with-npm-12)
 
 Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux and Windows. [Other ways to install](user-docs/en/install.md)
 
