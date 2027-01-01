@@ -29,7 +29,7 @@ async function withEditor(
     await page.goto(`/session?id=${encodeURIComponent(name)}`);
     await openFiles(page);
     const parts = editorParts(page);
-    await parts.pane.getByRole("button", { name: "trail.txt", exact: true }).click();
+    await parts.pane.getByRole("treeitem", { name: "trail.txt", exact: true }).click();
     await parts.pane.getByRole("button", { name: "Edit", exact: true }).click();
     await expect.poll(() => textOf(parts.field)).toBe("first line\nsecond line\n");
     await check({ ...parts, file });
@@ -145,7 +145,7 @@ test("keeps the line being typed above an on-screen keyboard", async ({ page, se
     await page.locator("#toggle-right-sidebar-btn").click();
     await page.getByRole("tab", { name: "Files", exact: true }).click();
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
-    await pane.getByRole("button", { name: "long.txt", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "long.txt", exact: true }).click();
     await pane.getByRole("button", { name: "Edit", exact: true }).click();
     const editor = page.getByRole("dialog", { name: "long.txt" });
     const field = editor.getByRole("textbox", { name: "File contents" });
@@ -232,7 +232,7 @@ test("shows a markdown file as it reads, and keeps the wrap choice", async ({ pa
     await page.goto(`/session?id=${encodeURIComponent(name)}`);
     await openFiles(page);
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
-    await pane.getByRole("button", { name: "notes.md", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "notes.md", exact: true }).click();
     await expect(pane.getByRole("heading", { name: "A heading" })).toBeVisible();
     await pane.getByRole("button", { name: "Code", exact: true }).click();
     await expect(pane.getByRole("textbox", { name: "Read-only file contents" })).toContainText("# A heading");
@@ -265,7 +265,7 @@ test("keeps every key typed in a long file, also when it closes at once", async 
   const { cwd, pane } = await openFolder(page, sessionsDir, info, { "long.txt": LONG });
   try {
     expect(LONG.length).toBeGreaterThan(100_000);
-    await pane.getByRole("button", { name: "long.txt", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "long.txt", exact: true }).click();
     await pane.getByRole("button", { name: "Edit", exact: true }).click();
     const editor = page.getByRole("dialog", { name: "long.txt" });
     const field = editor.getByRole("textbox", { name: "File contents" });
@@ -304,7 +304,7 @@ test("Select all and copy in the view give the whole file", async ({ page, sessi
   test.skip(info.project.name.startsWith("Mobile") || info.project.name === "iPad", "keys of a hardware keyboard");
   const { cwd, pane } = await openFolder(page, sessionsDir, info, { "long.txt": LONG });
   try {
-    await pane.getByRole("button", { name: "long.txt", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "long.txt", exact: true }).click();
     const view = pane.getByRole("textbox", { name: "Read-only file contents" });
     await expect(view).toContainText("line 0 of");
     await page.evaluate(() => {
@@ -342,7 +342,7 @@ test.describe(() => {
     try {
       const refuse = (route: import("@playwright/test").Route) => route.abort("internetdisconnected");
       await page.route(/\/static\/assets\/(code-view|ProjectFileEditor)-[^/]+\.js/, refuse);
-      await pane.getByRole("button", { name: "notes.txt", exact: true }).click();
+      await pane.getByRole("treeitem", { name: "notes.txt", exact: true }).click();
       await expect(pane.getByText("hello")).toBeVisible();
       await pane.getByRole("button", { name: "Edit", exact: true }).click();
       await expect(pane.getByRole("alert")).toContainText("The editor could not be loaded");
@@ -368,7 +368,7 @@ test("markdown preview shows its pictures and opens linked files in Files", asyn
   });
   writeFileSync(join(cwd, "logo.png"), png);
   try {
-    await pane.getByRole("button", { name: "README.md", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "README.md", exact: true }).click();
     await expect(pane.getByRole("heading", { name: "Top" })).toBeVisible();
     await expect(pane.getByRole("img", { name: "the logo" })).toBeVisible();
     const before = page.url();

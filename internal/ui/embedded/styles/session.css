@@ -589,6 +589,67 @@
       margin-top: calc((1lh - 15px) / 2);
       color: var(--text-soft);
     }
+    .file-tree {
+      --level: 1;
+    }
+    .file-tree-row,
+    .file-tree-note {
+      --indent: calc(min(var(--level) - 1, 12) * 16px);
+      box-sizing: border-box;
+      padding-inline-start: calc(4px + var(--indent));
+    }
+    /* A large folder costs only the rows on screen. */
+    .file-tree-row {
+      content-visibility: auto;
+      contain-intrinsic-height: auto 1lh;
+      border-radius: 4px;
+      /* As padding, so that a row has its size and place before it is drawn. */
+      padding-block: calc((var(--row-height, 32px) - 1lh) / 2);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .file-tree-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .file-tree-icons {
+      display: flex;
+      align-self: start;
+      justify-content: flex-end;
+      gap: 4px;
+      width: 33px;
+    }
+    .file-tree-row[aria-expanded] svg:first-child {
+      transition: transform 0.1s;
+    }
+    .file-tree-row[aria-expanded='true'] svg:first-child {
+      transform: rotate(90deg);
+    }
+    /* Names in a folder start below its name. */
+    .file-tree-note {
+      padding-block: 6px;
+      padding-inline: calc(45px + var(--indent)) 4px;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    .file-tree-note.is-loading {
+      animation: file-tree-wait 0s 0.25s both;
+    }
+    @keyframes file-tree-wait {
+      from { visibility: hidden; }
+    }
+    @media (hover: hover) {
+      .file-tree-row:hover {
+        background: var(--hover);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .file-tree-row[aria-expanded] svg:first-child {
+        transition: none;
+      }
+    }
     .project-files-kind {
       color: var(--text-soft);
       font-size: 11px;
@@ -632,6 +693,9 @@
       .project-files-filters label,
       .project-files-filters input[type='search'] {
         min-height: 44px;
+      }
+      .file-tree-row {
+        --row-height: 44px;
       }
       .project-files-action {
         min-width: 44px;
