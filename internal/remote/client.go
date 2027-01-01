@@ -39,6 +39,9 @@ type Machine interface {
 	// FollowRunEnds passes on finished runs until ctx ends.
 	FollowRunEnds(ctx context.Context, onEnd func(data string))
 	MachineInfo(ctx context.Context) machines.Info
+	// ServeControl answers a request of another computer of the account. enrollment is
+	// that of this line.
+	ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
 
 	// TerminalsOn is the user's setting for the terminal on this computer.
 	TerminalsOn() bool
@@ -317,6 +320,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
 	line.terminal, line.owners, line.enrollment = terminalAllowed, c.owners, config.Enrollment()
+	line.controlAllowed = func() bool { return ControlAllowed(c.configPath) }
 	defer line.close()
 
 	info := c.machine.MachineInfo(ctx)
@@ -327,11 +331,13 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	piReady := info.PiReady
 	terminalOn := terminalAllowed && c.machine.TerminalsOn()
 	named := c.machine.WebsiteTerminalOwners()
+	controlOn := line.controlAllowed()
 	line.queue(frame{
 		T: "hello", V: ProtocolVersion, Version: c.version, Hostname: hostname, OS: runtime.GOOS,
 		PiReady: boolPtr(piReady), APIVersion: info.APIVersion,
 		Terminal: boolPtr(terminalOn), Terminals: named,
 		Update: selfUpdateVersion, AutoUpdate: autoUpdateVersion,
+		Control: controlVersion, ControlOn: boolPtr(controlOn),
 	})
 	go line.writeLoop()
 
@@ -349,6 +355,7 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	}
 
 	go line.pingLoop()
+	line.workers.Go(func() { line.followControl(controlOn) })
 	if ready.Push {
 		line.workers.Go(line.followRunEnds)
 	}
@@ -392,6 +399,9 @@ type line struct {
 	// enrollment is that of the key this line was opened with.
 	enrollment string
 	logf       func(string, ...any)
+	// controlAllowed is the switch here, callers the website's list; see control.go.
+	controlAllowed func() bool
+	callers        map[string]ControlCaller
 
 	mu       sync.Mutex
 	wake     chan struct{}
@@ -669,6 +679,9 @@ func (l *line) readReady(ctx context.Context, onReady func(frame)) (frame, error
 				return frame{}, l.protocolError("version")
 			}
 			l.passesFiles = f.Files
+			if f.Callers != nil {
+				l.setCallers(*f.Callers)
+			}
 			onReady(f)
 			for _, rest := range frames[i+1:] {
 				if err := l.handle(rest); err != nil {
@@ -723,12 +736,19 @@ func (l *line) readLoop() error {
 func (l *line) handle(f frame) error {
 	// The website may do nothing here once this computer is disconnected, also
 	// in the moment before the file is looked at again.
-	if (f.T == "req" || f.T == "sub" || f.T == "open") && !l.enrolled() {
+	if (f.T == "req" || f.T == "sub" || f.T == "open" || f.T == "control") && !l.enrolled() {
 		return errConfigChanged
 	}
 	switch f.T {
 	case "req":
 		return l.startRequest(f)
+	case "control":
+		return l.startControl(f)
+	case "callers":
+		if f.Callers == nil {
+			return l.protocolError("callers")
+		}
+		l.setCallers(*f.Callers)
 	case "open":
 		return l.openTerminal(f)
 	case "msg":
@@ -846,27 +866,34 @@ func (l *line) followRunEnds() {
 
 // ── Requests ────────────────────────────────────────────────────────────────
 
-func (l *line) startRequest(f frame) error {
+func (l *line) newStream(f frame) (*stream, error) {
 	if f.ID == 0 {
-		return l.protocolError("stream id")
+		return nil, l.protocolError("stream id")
 	}
 	l.mu.Lock()
 	if _, exists := l.streams[f.ID]; exists || l.views[f.ID] != nil || len(l.streams) >= maxStreams {
 		l.mu.Unlock()
-		return l.protocolError("stream")
+		return nil, l.protocolError("stream")
 	}
 	ctx, cancel := context.WithCancel(l.ctx)
 	s := &stream{id: f.ID, line: l, ctx: ctx, cancel: cancel, credit: initialCredit, room: make(chan struct{}, 1)}
 	s.body = newRequestBody(ctx, l, f.ID, f.Body)
 	l.streams[f.ID] = s
 	l.mu.Unlock()
+	return s, nil
+}
 
+func (l *line) startRequest(f frame) error {
+	s, err := l.newStream(f)
+	if err != nil {
+		return err
+	}
 	path, query, _ := strings.Cut(f.Path, "?")
 	method := strings.ToUpper(f.Method)
 	owner := ""
 	if l.terminalRequest(f, path, method) {
 		owner = f.Who
-	} else if !isSelfUpdate(path, method) && (!strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method)) {
+	} else if !isForWebsiteOnly(path, method) && (!strings.HasPrefix(path, "/") || path == "/events" || !machines.ForwardedPath(path, method)) {
 		l.failStream(s, machines.CodePathForbidden)
 		return nil
 	}
@@ -877,7 +904,7 @@ func (l *line) startRequest(f frame) error {
 	header = machines.PickRequestHeaders(path, method, header)
 
 	go func() {
-		defer cancel()
+		defer s.cancel()
 		s.serve(method, path, query, header, owner)
 	}()
 	return nil
@@ -892,10 +919,13 @@ const selfUpdateVersion = 1
 // pi-web makes by itself.
 const autoUpdateVersion = 1
 
-// isSelfUpdate: not one of machines.ForwardedPath, because a hub has its own way.
-func isSelfUpdate(path, method string) bool {
-	if path == "/api/auto-update" {
+// isForWebsiteOnly: not one of machines.ForwardedPath, because a hub has its own way.
+func isForWebsiteOnly(path, method string) bool {
+	switch path {
+	case "/api/auto-update":
 		return method == http.MethodGet || method == http.MethodPost
+	case "/api/control":
+		return method == http.MethodGet
 	}
 	return path == "/api/self-update" && (method == http.MethodGet || method == http.MethodPost || method == http.MethodDelete)
 }

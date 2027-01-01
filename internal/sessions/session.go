@@ -71,6 +71,8 @@ type SessionSummary struct {
 	ModelProvider      string
 	ChatAvailable      bool
 	ChatDisabledReason string
+	// HasName is false when Name is only the start of the first message or the file's name.
+	HasName bool `json:"-"`
 }
 
 type Session struct {
@@ -219,6 +221,7 @@ func applySummaryContext(s *SessionSummary, path, fileName, sessionInfoName, hea
 		}
 	}
 
+	s.HasName = sessionInfoName != "" || headerName != ""
 	switch {
 	case sessionInfoName != "":
 		s.Name = sessionInfoName
