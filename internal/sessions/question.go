@@ -98,7 +98,7 @@ func ReadEnd(path string) (End, error) {
 func EndOf(entries []json.RawMessage) End { return endOf(linesOf(entries)) }
 
 // EndBefore is how the run before the last message of the user ended. isThere is false
-// when entries do not go back to that message.
+// when entries do not go back to that run.
 func EndBefore(entries []json.RawMessage) (end End, isThere bool) {
 	lines := linesOf(entries)
 	next := ""
@@ -114,10 +114,12 @@ func EndBefore(entries []json.RawMessage) (end End, isThere bool) {
 		for before := i; before > 0 && next != ""; before-- {
 			var parent questionEntry
 			if json.Unmarshal(lines[before-1], &parent) == nil && parent.ID == next {
-				return endOf(lines[:before]), true
+				end = endOf(lines[:before])
+				return end, end.ID != ""
 			}
 		}
-		return endOf(lines[:i]), true // pi starts a new root when it resumes a session
+		end = endOf(lines[:i]) // pi starts a new root when it resumes a session
+		return end, end.ID != ""
 	}
 	return End{}, false
 }

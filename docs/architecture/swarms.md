@@ -153,7 +153,7 @@ A session can start one on another machine through this pi-web (`pi-web-ctl --ma
 - The report is the same as for a session of this computer, with "NAME on MACHINE" as its sender, and counts in the 30 runs. The text of the other machine goes through the same cleaning.
 - A question is shown in the chat of the lead and answered on that machine. When this pi-web is itself used through a hub or the website, the card is not shown: that page cannot reach the machine.
 - Only the last entries of a session are read, 12 and then 60, so a long one costs no more. A shell command or a compaction of the user there does not hide an end.
-- When the next run there has begun already, the end before its message is the one that is told. A message into a run is no end.
+- When the next run there has begun already, the end before its message is the one that is told. A message into a run is no end. An end that is more than about 60 entries back is not found.
 - When the session that started it is archived, the nearest one above it hears of it. With nobody left above, the session is an ordinary one of that machine, and its push is the ordinary one.
 - The end of a run here asks the other machines only when nothing works here any more, so a question is told at once.
 - What a machine can cause is limited: its ordinary pushes and its news of swarms share 20 notifications, and then one a minute (`mayTell`). Of the id it chose only letters, digits, `_` and `-` stand in the sender's line.

@@ -279,6 +279,38 @@ func TestTheRunBeforeOneThatGoesOnIsReported(t *testing.T) {
 	}
 }
 
+// However much the run that goes on has written, up to the larger window.
+func TestTheRunBeforeIsFoundBehindALongerOne(t *testing.T) {
+	for _, written := range []int{9, 10, 11, 12, 13, 40} {
+		hub, url, remote, there := startAwayHubWith(t)
+		id := startedThere(t, url, remote)
+		saysThere(t, remote, id, "e1", "", `{"role":"user","content":"Build it"}`)
+		saysThere(t, remote, id, "e2", "e1", builtThere)
+		saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"And test it"}`)
+		resolved, err := remote.resolveSummary(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent := "e3"
+		for i := range written {
+			entry := fmt.Sprintf("t%d", i)
+			fmt.Fprintf(file, `{"type":"message","id":%q,"parentId":%q,"timestamp":"2027-01-02T00:00:04.000Z","message":{"role":"toolResult","toolCallId":"c","content":[]}}`+"\n", entry, parent)
+			parent = entry
+		}
+		file.Close()
+		makeOld(t, remote, id, resolved.Path)
+		there.set(map[string]workers.WorkerStatus{id: {State: workers.WorkerStateRunning, Model: "m"}})
+		lookAt(t, hub)
+		if got := queueOf(t, hub, "lead.jsonl"); len(got) != 1 || !strings.Contains(got[0], "Built.") {
+			t.Errorf("%d entries: %q", written, got)
+		}
+	}
+}
+
 // What a message into a run, or an answer, is written behind did not end.
 func TestAMessageIntoARunIsNoEnd(t *testing.T) {
 	hub, url, remote, there := startAwayHubWith(t)
