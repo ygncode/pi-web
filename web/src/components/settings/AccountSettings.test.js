@@ -49,6 +49,36 @@ it('shows the address and this device first, as text and not as HTML', async () 
   expect(all('[data-account-end]')).toHaveLength(1); // Not this device, and no "all others" for one.
 });
 
+const titles = () => all('.settings-section-title').map((el) => el.textContent);
+const secondFactor = 'GET /api/account/second-factor';
+const secondFactorOff = () => jsonResponse({ available: true, on: false, recoveryLeft: 0 });
+
+it('shows two-step sign-in directly after the account, before the devices', async () => {
+  answers[secondFactor] = secondFactorOff;
+  await open();
+  expect(titles()).toEqual(['Account', 'Two-step sign-in', 'Signed-in devices']);
+});
+
+it('shows the devices only when two-step sign-in cannot move them any more', async () => {
+  let answerSecondFactor;
+  answers[secondFactor] = () => new Promise((resolve) => (answerSecondFactor = resolve));
+  render(AccountSettings, { fetchImpl, leave });
+  await waitFor(() => expect(answerSecondFactor).toBeDefined());
+  expect(titles()).toEqual(['Account']);
+  answerSecondFactor(secondFactorOff());
+  await waitFor(() =>
+    expect(titles()).toEqual(['Account', 'Two-step sign-in', 'Signed-in devices']),
+  );
+});
+
+it('shows the devices also when two-step sign-in does not answer', async () => {
+  answers[secondFactor] = () => new Promise(() => {});
+  render(AccountSettings, { fetchImpl, leave });
+  await waitFor(() => expect(titles()).toEqual(['Account', 'Signed-in devices']), {
+    timeout: 3000,
+  });
+});
+
 it('ends one device, also one that is signed out already, and says when a page may go on', async () => {
   sessions.push(device('c', 'Safari on iPhone'));
   answers['DELETE /api/account/sessions?id=a'] = () => jsonResponse({ ok: true, partial: true });
