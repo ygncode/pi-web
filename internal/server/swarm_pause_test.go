@@ -36,8 +36,7 @@ func (s *pauseSender) hasAsked(what string) bool {
 func startPauseServer(t *testing.T) (s *Server, url, child string, sender *pauseSender) {
 	t.Helper()
 	sender = &pauseSender{roomSender: roomSender{pid: os.Getpid()}}
-	// With a queue drainer, whose loop does not run.
-	s, srv := startPiWeb(t, "", sender, func(deps *Deps) { deps.DisableBackgroundJobs = false })
+	s, srv := startPiWeb(t, "", sender)
 	writeSessionFile(t, s.sessionsDir, "p", "lead.jsonl")
 	child = newBelowLead(t, srv.URL)
 	sender.set(map[string]workers.WorkerStatus{"lead.jsonl": {State: workers.WorkerStateIdle, Model: "m"}, child: responding})
@@ -78,7 +77,7 @@ func TestNothingStartsInAPausedSwarm(t *testing.T) {
 			t.Fatalf("%d %v", status, answer)
 		}
 	}
-	s.queueDrainer.drainSession("lead.jsonl")
+	newQueueDrainer(s).drainSession("lead.jsonl")
 	if got := queueOf(t, s, "lead.jsonl"); len(got) != 2 {
 		t.Fatalf("%q", got)
 	}

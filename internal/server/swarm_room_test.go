@@ -39,8 +39,7 @@ var responding = workers.WorkerStatus{State: workers.WorkerStateRunning, Model: 
 func startRoomServer(t *testing.T) (*Server, string, *roomSender) {
 	t.Helper()
 	sender := &roomSender{pid: os.Getpid()}
-	// With a queue drainer, whose loop does not run: the tests look.
-	s, srv := startPiWeb(t, "", sender, func(deps *Deps) { deps.DisableBackgroundJobs = false })
+	s, srv := startPiWeb(t, "", sender)
 	writeSessionFile(t, s.sessionsDir, "p", "lead.jsonl")
 	return s, srv.URL, sender
 }
@@ -139,7 +138,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		t.Fatalf("%+v %v", row, err)
 	}
 	s.startWaiting(t.Context())
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	if queued() != 1 {
 		t.Fatal("it started without room")
 	}
@@ -155,7 +154,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	if waits, err := s.swarms.IsWaiting(child); waits || err != nil {
 		t.Fatal("it still waits", err)
 	}
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	eventually(t, "the message to go out", func() bool { return queued() == 0 })
 }
 
