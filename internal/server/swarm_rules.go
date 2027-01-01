@@ -33,12 +33,6 @@ const originalNodeRules = `You are one session of the swarm "{swarm}", started b
 - Start further sessions only if the task says that you may.
 - Never merge, publish, delete or spend unless the task says that the user allowed it.`
 
-// The page finds the rules by these two lines and folds them: session-sender.js.
-const (
-	rulesBegin = "[Swarm rules from pi-web. The message is not part of them.]"
-	rulesEnd   = "[End of the swarm rules]"
-)
-
 func (s *Server) swarmRules() swarms.Rules {
 	rules := swarms.Rules{Lead: originalLeadRules, Node: originalNodeRules}
 	if s.db == nil {
@@ -89,10 +83,9 @@ func (s *Server) rulesFor(sessionID string) string {
 			}
 		}
 	}
-	return rulesBegin + "\n" + strings.NewReplacer(
+	return strings.NewReplacer(
 		"{max_sessions}", strconv.Itoa(swarm.MaxSessions), "{max_report_runs}", strconv.Itoa(swarms.MaxReportRuns), "{swarm}", nameOf(swarm.Nodes[0].SessionID), "{parent}", nameOf(parent),
-		rulesEnd, "",
-	).Replace(strings.TrimSpace(text)) + "\n" + rulesEnd
+	).Replace(strings.TrimSpace(text))
 }
 
 // withSwarmRules puts the rules before the first message of a session in a swarm. One
@@ -102,7 +95,7 @@ func (s *Server) withSwarmRules(sessionID, message string) string {
 		return message
 	}
 	resolved, err := s.resolveSummary(sessionID)
-	if err != nil || resolved.Session.MessageCount > 0 || strings.Contains(message, rulesBegin) {
+	if err != nil || resolved.Session.MessageCount > 0 {
 		return message
 	}
 	rules := s.rulesFor(sessionID)
@@ -118,10 +111,7 @@ func (s *Server) withSwarmRules(sessionID, message string) string {
 		s.swarmTold.rulesOnTheWay = make(map[string]bool)
 	}
 	s.swarmTold.rulesOnTheWay[sessionID] = true
-	if strings.HasPrefix(message, "/") {
-		return message + "\n\n" + rules // pi puts what follows a skill after its text
-	}
-	return rules + "\n\n" + message
+	return sessions.WithRules(rules, message)
 }
 
 func (s *Server) rulesDidNotGoOut(sessionID string) {
@@ -133,6 +123,11 @@ func (s *Server) rulesDidNotGoOut(sessionID string) {
 // handleSwarmRules is not part of /api/settings: every page loads those.
 func (s *Server) handleSwarmRules(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
+		// Or a session could set what all later swarms are told.
+		if !s.isByUser(r) {
+			writeJSONError(w, http.StatusForbidden, "only the user can change the swarm rules")
+			return
+		}
 		var body struct {
 			Lead *string `json:"lead"`
 			Node *string `json:"node"`

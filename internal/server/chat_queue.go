@@ -9,6 +9,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/sessions"
 )
 
 // /api/chat/queue: single endpoint that demuxes on method.
@@ -109,6 +110,7 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
+	message, displayText = sessions.WithoutRuleLines(message), sessions.WithoutRuleLines(displayText)
 	s.noteTold(sessionID, message)
 	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
 		message = s.withSwarmRules(sessionID, message)

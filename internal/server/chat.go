@@ -14,6 +14,7 @@ import (
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/pikeeper"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -66,6 +67,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeChatRequestError(w, err)
 		return
 	}
+	chatReq.Message = sessions.WithoutRuleLines(chatReq.Message)
 	chatReq.Source = s.messageSource(r)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
@@ -109,6 +111,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		s.rulesDidNotGoOut(sessionID)
 		fmt.Fprintf(os.Stderr, "message for %s could not be saved: %v\n", sessionID, err)
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
@@ -135,6 +138,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
+		s.rulesDidNotGoOut(sessionID)
 		// Release the place in line without asking pi.
 		cancelled, cancel := context.WithCancel(context.Background())
 		cancel()

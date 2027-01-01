@@ -36,8 +36,14 @@
           .map((b) => b.text)
           .join('\n');
   });
-  const fromSession = $derived(splitSender(userText));
-  const swarmRules = $derived(splitRules(userText).rules);
+  // Only the first message can have them. Folded anywhere else, they would hide a text.
+  const isFirstMessage = $derived(
+    !!model &&
+      !model.isOutlineMissing &&
+      model.mergedEntries?.find((one) => one.message?.role === 'user')?.id === entry?.id,
+  );
+  const split = $derived(isFirstMessage ? splitRules(userText) : { rules: '', text: userText });
+  const fromSession = $derived(splitSender(split.text));
   const userImages = $derived(
     Array.isArray(msg?.content) ? msg.content.filter((b) => b.type === 'image') : [],
   );
@@ -79,9 +85,9 @@
     {#if fromSession.sender}<div class="message-sender">
         {t('session.fromSession', { name: fromSession.sender })}
       </div>{/if}
-    {#if swarmRules}<details class="swarm-rules">
+    {#if split.rules}<details class="swarm-rules">
         <summary>{t('swarm.rules')}</summary>
-        <p>{swarmRules}</p>
+        <p>{split.rules}</p>
       </details>{/if}
     {#if userImages.length > 0}<div class="message-images">
         {#each userImages as img, imgIndex (imgIndex)}<button

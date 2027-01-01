@@ -40,7 +40,9 @@ Text for the model (`internal/server/swarm_rules.go`), put before the first mess
 - **New swarm** (menu of a project) creates a session that leads a swarm without others yet (`newSwarm`), and its first message gets the lead's rules. Asked by a session, the new one goes below that session instead, or it could lead as many swarms as it likes.
 - **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`).
 - Settings → Swarm changes both for that computer (`/api/swarm-rules`). A swarm keeps the rules it began with (`swarm_rules`).
-- The two lines around the rules are how the page, titles and copied text leave them out (`session-sender.js`, `sender.go`). After `/skill:` the rules follow the message, because pi reads the command from its beginning. Other commands get none.
+- Two lines stand around the rules. By them titles and copied text leave the rules out (`session-sender.js`, `sender.go`), and the chat folds them, only in the first message of the user in a session. So that nobody can hide text that way, pi-web changes these lines in every other text: messages, reports and the rules themselves (`WithoutRuleLines`).
+- Only the user can change the rules, by the process that asks. Like the limits this is no lock.
+- After `/skill:` the rules follow the message, because pi reads the command from its beginning. Other commands get none.
 
 ## Questions
 

@@ -28,7 +28,15 @@ describe('splitRules', () => {
     expect(splitRules(message)).toEqual({ rules: found, text });
   });
   it('leaves the sender of the message', () => {
-    const message = `${rules}\n\n[Sent by the session "Release" (019e-ab)]\n\nBuild it`;
-    expect(splitSender(message)).toEqual({ sender: 'Release', text: 'Build it' });
+    const { text } = splitRules(
+      `${rules}\n\n[Sent by the session "Release" (019e-ab)]\n\nBuild it`,
+    );
+    expect(splitSender(text)).toEqual({ sender: 'Release', text: 'Build it' });
+  });
+  it('takes no time for a long message', () => {
+    const start = performance.now();
+    splitRules(`x${' '.repeat(200000)}y`);
+    splitRules(`x${'\n'.repeat(200000)}y`);
+    expect(performance.now() - start).toBeLessThan(200);
   });
 });
