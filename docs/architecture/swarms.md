@@ -23,7 +23,7 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 | The piremotecontrol website, a hub, a proxy | Is in no swarm |
 | A pi in a terminal, or a program whose pi has ended | Is in no swarm |
 
-**When nobody can tell who asks** (the program has hung up, or the system gives no answer), no session is created and the answer is `503`: making it outside the swarm would be a way around the limits. A program of another user is known not to be below a pi.
+**When nobody can tell who asks** (the program has hung up, or the system gives no answer), no session is created and the answer is `503`: making it outside the swarm would be a way around the limits. When the connection is there but the system names no program for it, it counts as another user's and is in no swarm. That is also so for `sudo` below a pi and for a program that hides its open files.
 
 Looking up the process takes about 0.1 s on a computer with 900 processes, so it is not done for pages, and not while no pi runs.
 
