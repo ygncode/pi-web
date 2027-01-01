@@ -248,6 +248,7 @@ export default {
   'swarm.pausedHere': 'Naka-pause sa computer na ito',
   'swarm.pausedAway':
     'Magpapatuloy ang mga session sa ibang mga machine hanggang sa ihinto mo ang mga ito.',
+  'swarm.pausedUnknown': 'Hindi sumasagot ang mga ito, at maaaring gumagana pa rin: {names}.',
   'swarm.stateIdle': 'Hindi gumagana',
   'swarm.stateOffline': 'Hindi sumasagot ang machine',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',

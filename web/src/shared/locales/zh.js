@@ -238,6 +238,7 @@ export default {
   'swarm.pauseTooOld': '那台计算机上的 pi-web 版本过旧,不支持此操作。没有暂停或停止任何会话。',
   'swarm.pausedHere': '已在这台计算机上暂停',
   'swarm.pausedAway': '其他机器上的会话会继续运行,直到你将其停止。',
+  'swarm.pausedUnknown': '以下会话没有响应,可能仍在工作:{names}。',
   'swarm.stateIdle': '未在工作',
   'swarm.stateOffline': '机器无响应',
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',

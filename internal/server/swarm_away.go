@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptrace"
 	"os"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -62,9 +64,11 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		writeJSONError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	// Its swarm is here. The machine sees a hub, and would refuse the first or begin another.
-	delete(fields, "swarm")
-	delete(fields, "newSwarm")
+	// Its swarm is here. The machine sees a hub, and would refuse the first or begin
+	// another. It reads the names in any case.
+	maps.DeleteFunc(fields, func(name string, _ json.RawMessage) bool {
+		return strings.EqualFold(name, "swarm") || strings.EqualFold(name, "newSwarm")
+	})
 	if body, err = json.Marshal(fields); err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid JSON body")
 		return
@@ -99,11 +103,12 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
 		}
+		// Nothing else of the machine: the agent follows what stands here.
+		known := map[string]any{"ok": true, "id": id, "noReport": noReportFromAway}
 		if rules := s.rulesDue(caller); rules != "" {
-			created["swarmRules"] = rules
+			known["swarmRules"] = rules
 		}
-		created["noReport"] = noReportFromAway
-		writeJSON(w, answer.status, created)
+		writeJSON(w, 0, known)
 		return
 	case !isSent.Load() || isRefusal(answer.status, created):
 		if err := s.swarms.GiveBackAway(place); err != nil {

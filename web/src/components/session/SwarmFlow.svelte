@@ -52,7 +52,9 @@
   let error = $state('');
   let timer = null;
   let askedAt = 0;
-  let loads = 0;
+  let isLoading = false;
+  let isStale = false;
+  let isGone = false;
   let canvas = $state(null);
 
   const sessions = $derived(machineSessions(machineId));
@@ -96,32 +98,46 @@
   async function load() {
     clearTimeout(timer);
     timer = null;
+    // One at a time: with a slow machine the next would overtake each answer.
+    if (isLoading) {
+      isStale = true;
+      return;
+    }
+    isLoading = true;
     askedAt = Date.now();
-    const number = ++loads;
+    const isFirst = !swarm;
     try {
       const answer = await getJSON(
         apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId),
       );
-      if (number !== loads) return; // a newer look is under way, or the picture is closed
-      const isFirst = !swarm;
+      if (isGone) return;
       swarm = answer;
       error = '';
-      if (!isFirst) return;
-      // The lead is in the middle of a picture that can be wider than the window.
-      await tick();
-      if (canvas) canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
     } catch (err) {
-      if (number === loads) error = err.message;
+      if (!isGone) error = err.message;
+    } finally {
+      isLoading = false;
     }
+    if (isGone) return;
+    if (isStale) {
+      isStale = false;
+      loadSoon();
+    }
+    if (!isFirst || !swarm) return;
+    // The lead is in the middle of a picture that can be wider than the window.
+    await tick();
+    if (canvas) canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+  }
+
+  function loadSoon() {
+    // A hidden page asks when it is seen again.
+    if (timer || document.hidden) return;
+    timer = setTimeout(load, Math.max(100, askedAt + interval - Date.now()));
   }
 
   $effect(() => {
     void changes;
-    untrack(() => {
-      // A hidden page asks when it is seen again.
-      if (timer || document.hidden) return;
-      timer = setTimeout(load, Math.max(100, askedAt + interval - Date.now()));
-    });
+    untrack(loadSoon);
   });
   onMount(() => {
     const onSeen = () => !document.hidden && load();
@@ -134,7 +150,7 @@
     };
   });
   onDestroy(() => {
-    loads += 1;
+    isGone = true;
     clearTimeout(timer);
   });
 </script>

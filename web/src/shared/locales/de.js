@@ -244,6 +244,7 @@ export default {
     'Das pi-web auf diesem Computer ist dafür zu alt. Es wurde nichts pausiert oder gestoppt.',
   'swarm.pausedHere': 'Auf diesem Computer pausiert',
   'swarm.pausedAway': 'Sitzungen auf anderen Maschinen laufen weiter, bis du sie stoppst.',
+  'swarm.pausedUnknown': 'Diese antworten nicht und arbeiten möglicherweise noch: {names}.',
   'swarm.stateIdle': 'Arbeitet nicht',
   'swarm.stateOffline': 'Maschine antwortet nicht',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',

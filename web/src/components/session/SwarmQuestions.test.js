@@ -43,7 +43,7 @@ beforeEach(async () => {
       sent.push([url, JSON.parse(options.body)]);
       return Response.json({ sessions: [] });
     }
-    if (url.startsWith('/api/chat/cancel')) {
+    if (url.includes('/api/chat/cancel')) {
       sent.push([url, JSON.parse(options.body)]);
       return Response.json({});
     }
@@ -206,6 +206,31 @@ describe('SwarmQuestions', () => {
     expect(screen.getByText(/other machines go on until you stop them/)).toBeInTheDocument();
     expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
     expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('does not call a pause safe while a machine does not answer', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'offline' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
+  });
+
+  it('looks again after Stop now on another machine', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    const lead = { id: 'lead', name: 'Lead', state: 'idle' };
+    swarm = [lead, { ...away, state: 'running' }];
+    show();
+    const stop = await screen.findByRole('button', { name: 'Stop now' });
+    swarm = [lead, { ...away, state: 'idle' }];
+    await userEvent.click(stop);
+    expect(sent).toEqual([['/m/pirc/api/chat/cancel?id=arm', {}]]);
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
   });
 
   it('says why a session waits, and starts it anyway', async () => {

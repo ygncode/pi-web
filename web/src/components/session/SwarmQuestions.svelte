@@ -4,6 +4,7 @@
   import { onDestroy, onMount, tick } from 'svelte';
   import { icon, ArrowUpRight, ChevronDown } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { showToast } from '../../shared/toast.js';
@@ -30,6 +31,9 @@
   let own = $state({});
   let timer = null;
   let loads = 0;
+  // The newest look that is on the page. Not "the last one asked": with a slow machine
+  // each answer would be overtaken.
+  let shown = 0;
 
   const swarmUrl = $derived(apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId));
   const sessions = $derived(machineSessions(machineId));
@@ -48,6 +52,17 @@
   const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
   // A pause does not reach them.
   const workingAway = $derived(working.filter(({ machine }) => machine));
+  // Nobody knows whether these work.
+  const unknownAway = $derived((swarm.sessions || []).filter(({ state }) => state === 'offline'));
+  const isSafe = $derived(workingAway.length + unknownAway.length === 0);
+
+  // No event comes from another machine. On the website each look costs live time.
+  const AWAY_MS = 15_000;
+  $effect(() => {
+    if (isServiceMode() || !swarm.paused || isSafe) return;
+    const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
+    return () => clearInterval(look);
+  });
   const held = $derived(
     (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
   );
@@ -72,12 +87,11 @@
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
     const answer = response.ok ? await response.json() : {};
     const all = answer.sessions || [];
-    if (number === loads) {
+    const usable = all.filter(isUsable);
+    if (number > shown) {
+      shown = number;
       swarm = answer;
       lookedAt = new Date();
-    }
-    const usable = all.filter(isUsable);
-    if (number === loads) {
       const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
       // New ones come last, so that no button moves away under a finger.
       setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
@@ -110,7 +124,7 @@
   });
   onDestroy(() => {
     clearTimeout(timer);
-    loads += 1;
+    shown = Infinity;
   });
 
   function show(key) {
@@ -160,7 +174,7 @@
         const { error } = await response.json().catch(() => ({}));
         throw new Error(error || `HTTP ${response.status}`);
       }
-      loads += 1; // an answer from before it was sent
+      shown = loads; // not an answer from before it was sent
       setAsked(asked.filter((other) => keyOf(other) !== key));
       showToast(t('swarm.answerSent', { name }), { id: 'swarm-answer', duration: 2500 });
       // Its next run tells when it has the answer. This is for when that is not seen.
@@ -197,6 +211,7 @@
         apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
         {},
       );
+      if (machine) loadSoon(0);
     } catch (err) {
       showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
         id: 'swarm-answer',
@@ -215,6 +230,7 @@
     sending = what;
     try {
       swarm = await postJSON(url, body);
+      shown = loads;
     } catch (err) {
       showToast(t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
@@ -246,11 +262,7 @@
   {#if swarm.paused}
     {@const isPausing = working.length > workingAway.length}
     {@const title = t(
-      isPausing
-        ? 'swarm.pausing'
-        : workingAway.length > 0
-          ? 'swarm.pausedHere'
-          : 'swarm.pausedSafe',
+      isPausing ? 'swarm.pausing' : isSafe ? 'swarm.pausedSafe' : 'swarm.pausedHere',
     )}
     <section class="swarm-questions" aria-label={title}>
       <div class="swarm-question swarm-question--quiet">
@@ -259,6 +271,11 @@
           <p class="swarm-question-reason">
             {t(isPausing ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
             {#if workingAway.length > 0}{t('swarm.pausedAway')}{/if}
+            {#if unknownAway.length > 0}{t('swarm.pausedUnknown', {
+                names: unknownAway
+                  .map(({ name, machineName }) => `${name} (${machineName})`)
+                  .join(', '),
+              })}{/if}
             {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
                 count: swarm.backgroundJobs,

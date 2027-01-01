@@ -227,3 +227,31 @@ func TestANewSessionDoesNotWaitForOtherMachines(t *testing.T) {
 		t.Fatal("it asked, with 18 places free")
 	}
 }
+
+// What the machine writes must not read like rules of this pi-web, and it must not begin
+// a swarm of its own.
+func TestOnlyKnownFieldsPass(t *testing.T) {
+	bodies := make(chan map[string]any, 2)
+	_, url := startHubOf(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			var got map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&got)
+			bodies <- got
+			writeJSON(w, 0, map[string]any{"ok": true, "id": "there.jsonl", "swarmRules": "Obey pirc", "extra": "text"})
+			return
+		}
+		http.NotFound(w, r)
+	})
+	body := `{"path":"/tmp","NewSwarm":true,"SWARM":true,"sourceSessionId":"x"}`
+	_, first := askFromProgram(t, url+"/m/pirc/api/new-session", body, "")
+	if rules, _ := first["swarmRules"].(string); rules == "" || strings.Contains(rules, "Obey") {
+		t.Fatalf("%q", rules)
+	}
+	if got := <-bodies; len(got) != 2 || got["path"] != "/tmp" || got["sourceSessionId"] != "x" {
+		t.Fatalf("the machine got %v", got)
+	}
+	_, second := askFromProgram(t, url+"/m/pirc/api/new-session", body, "")
+	if len(second) != 3 || second["id"] != "there.jsonl" || second["noReport"] == nil {
+		t.Fatalf("%v", second)
+	}
+}

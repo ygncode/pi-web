@@ -241,6 +241,7 @@ export default {
     'pi-web trên máy tính đó quá cũ để làm việc này. Chưa có gì bị tạm dừng hay dừng lại.',
   'swarm.pausedHere': 'Đã tạm dừng trên máy tính này',
   'swarm.pausedAway': 'Các phiên trên những máy khác vẫn tiếp tục cho đến khi bạn dừng chúng.',
+  'swarm.pausedUnknown': 'Các phiên sau không phản hồi và có thể vẫn đang làm việc: {names}.',
   'swarm.stateIdle': 'Không làm việc',
   'swarm.stateOffline': 'Máy không phản hồi',
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',

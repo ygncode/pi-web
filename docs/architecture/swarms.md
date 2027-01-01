@@ -141,11 +141,11 @@ The button in the header of a lead shows its swarm in the place of the chat (`Sw
 
 ## Other machines
 
-A session can start one on another machine through this pi-web (`pi-web-ctl --machine`, `/m/ID/api/new-session`, fork and clone). `createAway` (`internal/server/swarm_away.go`) asks who calls before the proxy passes it on. The swarm stays on the computer of the lead, in `swarm_away`; the other machine only runs the session and knows of no swarm, so it can be an older pi-web.
+A session can start one on another machine through this pi-web (`pi-web-ctl --machine`, `/m/ID/api/new-session`, fork and clone). `createAway` (`internal/server/swarm_away.go`) asks who calls before the proxy passes it on. The swarm stays on the computer of the lead, in `swarm_away`; the other machine only runs the session and knows of no swarm, so it can be an older pi-web. Of its answer only the id is passed on: text from there must not read like rules of this pi-web.
 
 - **The same limits:** 20 sessions on all machines together, 2 levels, nothing while the swarm is paused.
 - **No clear answer:** once there was a connection, the request may have arrived. Then only a 4xx or an error that pi-web wrote itself is a no; after anything else the session may exist, and its place stays taken for 10 minutes. Without a connection the place is free at once, so a machine that is off uses up nothing.
 - **How they stand** is asked when `/api/swarm` is, all machines at the same time, 4 seconds at most for each request: the session list, and whether each one runs. A new session waits for the list only when the swarm could be full. One that did not answer is not asked again for 15 seconds, and its sessions are shown as offline with their last name. A session that is missing in the list is archived; so are all of a machine that the user removed.
 - Nothing tells this computer when something changes there, so the picture asks every 15 seconds while it is open, not on the website.
 
-Not there yet, and said to the agent with the answer (`noReport`), in the rules and in the skill: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now"). What such a session starts itself is not in this swarm: it has no way here.
+Not there yet, and said to the agent with the answer (`noReport`), in the rules and in the skill: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now", and calls a pause safe only when every machine answers and nothing works there). What such a session starts itself is not in this swarm: it has no way here.
