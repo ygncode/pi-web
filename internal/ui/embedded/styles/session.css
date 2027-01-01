@@ -4834,6 +4834,21 @@
       border-radius: 8px;
     }
     .embedded-file .image-button img { height: auto; background: var(--surface-2); }
+    /* The place of a picture or video before it is there. FileMedia.svelte sets its size. */
+    .image-button img,
+    .file-video video {
+      --media-width: 320;
+      --media-height: 180;
+    }
+    .chat-pictures.single img[style],
+    .embedded-file .image-button img[style],
+    .file-video video {
+      /* An inline picture without an address has no size in Chrome and Firefox. */
+      display: inline-block;
+      width: calc(min(var(--media-width), 400 * var(--media-width) / var(--media-height)) * 1px);
+      height: auto;
+      aspect-ratio: var(--media-width) / var(--media-height);
+    }
     .chat-picture-more {
       position: absolute;
       inset: 0;
