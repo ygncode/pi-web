@@ -107,6 +107,35 @@ describe('MachineSwitcher', () => {
     expect(option('pirc').getAttribute('aria-checked')).toBe('true');
   });
 
+  it('is one list without headings on the website, which has no machine of its own', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+    try {
+      const machines = [pirc, { ...pirc, id: 'mac', name: 'Mac' }];
+      fetch.mockImplementation(async () => jsonResponse({ self: null, machines }));
+      window.history.replaceState({}, '', '/m/mac/');
+      setMachines(machines);
+      machinesStore.self = null;
+      await openMenu();
+      const ids = [...document.querySelectorAll('[data-machine-option]')].map(
+        (link) => link.dataset.machineOption,
+      );
+      expect(ids).toEqual(['pirc', 'mac']);
+      expect(option('mac').getAttribute('aria-checked')).toBe('true');
+      expect(q('.machine-menu-heading')).toBeNull();
+      expect(document.querySelectorAll('.machine-menu .row-menu-divider')).toHaveLength(2);
+    } finally {
+      document.head.querySelector('meta[name="pi-web-service"]').remove();
+    }
+  });
+
+  it('has both headings in pi-web', async () => {
+    setMachines([pirc]);
+    await openMenu();
+    expect(
+      [...document.querySelectorAll('.machine-menu-heading')].map((heading) => heading.textContent),
+    ).toEqual(['This machine', 'Connected machines']);
+  });
+
   it('still offers the hub when the list cannot load', async () => {
     window.history.replaceState({}, '', '/m/pirc/');
     fetch.mockRejectedValue(new Error('down'));

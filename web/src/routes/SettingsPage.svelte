@@ -43,7 +43,7 @@
     saveMachineSetting,
   } from '../settings/settings-support.js';
   import { createAppEvents } from '../shared/app-events.js';
-  import { applyRemoteSettings } from '../shared/settings-live.js';
+  import { applyRemoteSettings, showSettings } from '../shared/settings-live.js';
   import { applySettingsFromServer, readStoredSettings } from '../shared/settings-store.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
 
@@ -199,6 +199,7 @@
   async function loadFromServer() {
     shortcutsLoad = 'loading';
     const loaded = await loadSettings({ windowImpl: window, machineId: ownId }).catch(() => ({}));
+    showSettings(loaded, { documentImpl: document, windowImpl: window });
     settings = { ...settings, ...loaded };
     ownValues.load(settings);
     shortcutsLoad = SHORTCUTS_KEY in loaded ? 'done' : 'failed';

@@ -154,6 +154,7 @@ export default {
   'session.back': 'Sessions',
   'session.toggleTree': 'Basculer l’arbre de session',
   'session.new': 'Nouveau',
+  'session.thinking': 'Réflexion',
   'session.newSession': 'Démarrer une nouvelle session',
   'session.toggleScratchpad': 'Basculer le bloc-notes',
   'session.actions': 'Actions de session',
@@ -750,7 +751,7 @@ export default {
     'Lettres minuscules, chiffres et traits d’union, 32 caractères maximum.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Appliquez vos styles au sélecteur [data-theme="{name}"]. Tout réglage omis conserve sa valeur du thème Sombre.',
+    'Stylisez le sélecteur [data-theme="{name}"]. Tout paramètre que vous omettez conserve une valeur sombre par défaut.',
   'settings.userThemeConfirmRemove': 'Supprimer le thème « {name} » ?',
   'settings.userThemeConfirmRemoveMessage':
     'Son fichier CSS sera supprimé. Cette action est irréversible.',
@@ -760,8 +761,7 @@ export default {
   'settings.contentFontHint':
     'Police pour le texte des messages. Le code utilise la police de code.',
   'settings.codeFont': 'Police du code',
-  'settings.codeFontHint':
-    'Police pour le code, les commandes et la sortie des outils. À chasse fixe par défaut.',
+  'settings.codeFontHint': 'Police pour le code, les commandes et la sortie des outils.',
   'settings.interfaceFontSize': 'Taille de police de l’interface',
   'settings.interfaceFontSizeHint': 'Taille du texte de l’interface (px).',
   'settings.contentFontSize': 'Taille de police du contenu',
@@ -773,6 +773,7 @@ export default {
   'settings.fontDetectDenied':
     'Impossible de lire les polices installées (autorisation refusée). Utilisez Personnalisé…',
   'settings.fontActions': 'Actions',
+  'settings.fontTheme': 'Celle du thème',
   'settings.fontMono': 'À chasse fixe',
   'settings.fontSystem': 'Système',
   'settings.fontSans': 'Sans-serif',

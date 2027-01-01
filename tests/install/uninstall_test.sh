@@ -25,6 +25,9 @@ setup() {
   for tool in systemctl launchctl pkill; do
     printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$tool" "$work/calls.log" > "$work/shim/$tool"
   done
+  # What is still there when the terminals end: the uninstaller can run in one of them.
+  printf '#!/bin/sh\necho "pkill $*" >> "%s"\ncase "$*" in *" keep "*) ls "%s" "%s" "%s" "%s" >> "%s" 2>/dev/null ;; esac\n' \
+    "$work/calls.log" "$package_binary" "$unit" "$plist" "$home/.pi/agent/pi-web/remote.json" "$work/left.log" > "$work/shim/pkill"
   printf '#!/bin/sh\necho %s\n' "$os" > "$work/shim/uname"
   printf '#!/bin/sh\n' > "$work/shim/sleep"
   chmod +x "$work/shim"/*
@@ -205,7 +208,8 @@ for os in Linux Darwin; do
   for where in ours "of another pi-web"; do
     setup "$package_binary"
     if [[ "$where" == "of another pi-web" ]]; then start "$standalone_binary" pi-web "$state"; fi
-    run
+    touch "$home/.pi/agent/pi-web/remote.json"
+    run npm_package_name=@ygncode/pi-web # else it takes the standalone one
     if [[ "$where" == "of another pi-web" ]]; then end; fi
     agent="$home/.pi/agent"
     pattern="pkill ${all}-u $(id -u) -f --  keep [^ ]+\\.sock ${agent//./\\.}\$"
@@ -213,7 +217,13 @@ for os in Linux Darwin; do
       grep -qxF -- "$pattern" "$work/calls.log" || fail "[$where] the terminals go on"
       [[ "$(grep -nF -- "$stop" "$work/calls.log" | head -1 | cut -d: -f1)" -lt "$(grep -nxF -- "$pattern" "$work/calls.log" | cut -d: -f1)" ]] ||
         fail "[$where] the terminals end before pi-web, which would show that"
+      [[ ! -s "$work/left.log" ]] || fail "[$where] the terminals end before the rest is removed: $(cat "$work/left.log")"
+      setup "$package_binary"
+      run PI_WEB_TERMINALS_LATER=1
+      ! called " keep " || fail "ended the terminals although /pi-web uninstall does it"
+      grep -qxF -- "terminals to end: keep [^ ]+\\.sock ${agent//./\\.}\$" "$work/out.log" || fail "does not name the terminals"
     else
+      called "$stop" || fail "[$where] our service was not stopped"
       ! grep -qF -- " keep " "$work/calls.log" || fail "[$where] looked for terminals to end"
     fi
   done

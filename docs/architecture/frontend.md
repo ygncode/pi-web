@@ -212,7 +212,12 @@ The [terminal](terminal.md) panel is part of `SessionShell` too, below the compo
 - `web/src/shared/status-events.js` — index-wide `__all__` SSE lifecycle, including reopening a silent stream
 - `web/src/shared/app-events.js` — named `/events` subscriptions (schedules, scratchpad, themes,
   settings) multiplexed onto one EventSource per topic, so extra consumers do not eat
-  the browser's six-connection-per-host budget
+  the browser's six-connection-per-host budget. A setting saved while that connection was not there comes
+  as no event, so the settings are read again each time the server listens for the page: on every
+  `status-snapshot`, one request for all listeners. `readSettings()` in `settings-store.js` keeps what is newer
+  here than the answer: a value from an event, from another tab, or one this page is saving. A page of another
+  machine reads that machine's settings this way, and the hub's when it is shown again; the website has no
+  connection for its own settings and is told by `pi:account-changed`
 - `web/src/shared/storage.js` — localStorage helpers
 - `web/src/shared/escape.js` — HTML escaping
 - `web/src/shared/theme.js` — theme toggle (dark/light/nord/dracula/christmas-2026/2027-new-year/custom, then the user's themes); `showTheme()` fetches a seasonal theme's stylesheet before switching to it
@@ -323,6 +328,8 @@ Code that creates an empty session and opens it uses `openNewSession()`, which m
 | Vite SPA bundle | `web/dist/assets/app-*.js` | `/static/assets/app-*.js` |
 | Vite lazy chunks | `web/dist/assets/*.js` | `/static/assets/*.js` |
 | Theme CSS | `internal/ui/embedded/styles/theme.css` | inlined in SPA shell |
+| Look of Dark, Light, Nord and Dracula | `internal/ui/embedded/styles/built-in-look.css` | inlined in SPA shell, after the others |
+| Fonts of these themes | `internal/ui/embedded/styles/fonts.css`, `internal/ui/embedded/fonts/` | inlined in SPA shell; the files at `/fonts/*.woff2`, public and cached for good: a changed font needs a new name |
 | Index CSS | `internal/ui/embedded/styles/index.css` | inlined in SPA shell |
 | Settings CSS | `internal/ui/embedded/styles/settings.css` | inlined in SPA shell |
 | Schedules CSS | `internal/ui/embedded/styles/schedules.css` | inlined in SPA shell |
@@ -341,4 +348,4 @@ Code that creates an empty session and opens it uses `openNewSession()`, which m
 
 ## Theme System
 
-The live SPA shell uses `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, and `palette.css` from `internal/ui/embedded/styles/`. They are inlined into the shell. The standalone CSS routes are the user's own, `/custom-themes.css` and `/themes/<name>.css`, plus the two seasonal built-in themes, which are also served at `/themes/<name>.css` and linked only while active (see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: all CSS lives in those inlined stylesheets. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage.
+The live SPA shell uses `fonts.css`, `theme.css`, `index.css`, `settings.css`, `schedules.css`, `session.css`, `menu.css`, `palette.css`, `start-logo.css` and `built-in-look.css` from `internal/ui/embedded/styles/`. They are inlined into the shell. The standalone CSS routes are the user's own, `/custom-themes.css` and `/themes/<name>.css`, plus the two seasonal built-in themes, which are also served at `/themes/<name>.css` and linked only while active (see [design-system.md](../design/design-system.md)). Svelte components must not use scoped `<style>` blocks: all CSS lives in those inlined stylesheets. `web/src/no-scoped-styles.test.js` enforces this. The shell still injects the server-backed theme and font variables before the app starts so first paint matches the installed PWA theme without a flash. Only fonts that the user picked are injected; the stored value `theme`, the default, leaves them to the theme, and `applyFonts()` in `web/src/shared/fonts.js` also takes an injected font back out when the user returns to it. It also sets `<html lang>` to the saved locale and embeds `<script id="pi-web-settings-boot" type="application/json">` with the `pi-web:v1:locale` and `pi-web:v1:custom-languages` values (via `ui.SetLocaleProvider` → `Server.LocaleSettings`), so the SPA can seed i18n before mount even on a fresh origin with empty localStorage.

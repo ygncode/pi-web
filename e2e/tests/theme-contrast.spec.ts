@@ -22,7 +22,16 @@ async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
     ({ themes, front, back }) => {
       const canvas = document.createElement("canvas").getContext("2d")!;
       const luminance = ({ selector, pseudo, property }: Paint) => {
-        canvas.fillStyle = getComputedStyle(document.querySelector(selector)!, pseudo)[property];
+        let element = document.querySelector(selector)!;
+        // What is seen behind a transparent element is the background of one around it.
+        const isTransparent = () =>
+          property === "backgroundColor" &&
+          !pseudo &&
+          getComputedStyle(element).backgroundColor === "rgba(0, 0, 0, 0)";
+        while (isTransparent() && element.parentElement) element = element.parentElement;
+        // A see-through text lets what was painted before it shine through: paint the back first.
+        canvas.globalAlpha = property === "color" ? Number(getComputedStyle(element, pseudo).opacity) : 1;
+        canvas.fillStyle = getComputedStyle(element, pseudo)[property];
         canvas.fillRect(0, 0, 1, 1);
         const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((value) => {
           const channel = value / 255;
@@ -33,7 +42,7 @@ async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
       const shown = document.documentElement.dataset.theme;
       const result = themes.map((theme) => {
         document.documentElement.dataset.theme = theme;
-        const [dark, light] = [luminance(front), luminance(back)].sort((a, b) => a - b);
+        const [dark, light] = [luminance(back), luminance(front)].sort((a, b) => a - b);
         return { theme, contrast: (light + 0.05) / (dark + 0.05) };
       });
       document.documentElement.dataset.theme = shown;
@@ -59,6 +68,44 @@ for (const { side, tab, bar } of [
     expect(measured.filter(({ contrast }) => contrast < 4.5)).toEqual([]);
   });
 }
+
+test("side panels that are not in use are readable in every theme", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "sessions"));
+  await openFixtureSession(page, "demo");
+  await page.mouse.move(700, 400);
+  const openSession = ".sidebar-session-row--active";
+  for (const [panel, selector] of [
+    ["#sidebar", "#tree-status"],
+    [openSession, `${openSession} .sidebar-session-title`],
+    [openSession, `${openSession} .sidebar-session-meta`],
+    [openSession, `${openSession} .sidebar-session-model`],
+    ["#right-sidebar", ".scratchpad-textarea"],
+    ["#right-sidebar", ".scratchpad-status"],
+  ]) {
+    await expect(page.locator(selector).first()).toBeAttached();
+    const measured = await contrastPerTheme(
+      page,
+      { selector, property: "color" },
+      { selector: panel, property: "backgroundColor" },
+    );
+    // The seasonal themes paint the open session with a gradient, which has no one color.
+    const solid = measured.filter(({ theme }) => panel !== openSession || !SEASONAL.includes(theme));
+    expect(solid.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
+  }
+});
+
+test("the small texts in the message box are readable in every theme", async ({ page }) => {
+  await openFixtureSession(page, "demo");
+  for (const selector of [".pi-chat-cwd", ".pi-chat-focus-shortcut"]) {
+    await expect(page.locator(selector)).toBeAttached();
+    const measured = await contrastPerTheme(
+      page,
+      { selector, property: "color" },
+      { selector: ".pi-chat-shell", property: "backgroundColor" },
+    );
+    expect(measured.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
+  }
+});
 
 test("the knob of a switched-on setting is visible in every theme", async ({ page }) => {
   await page.goto("/settings?section=appearance");

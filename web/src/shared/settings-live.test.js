@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SHORTCUTS_KEY } from './keybindings.js';
+import { shortcuts } from './shortcut-overrides.svelte.js';
 import { resetI18n, t } from './i18n.js';
 import { applySettingsBoot, SETTINGS_BOOT_ID } from './settings-boot.js';
 import { applySettingsFromServer } from './settings-store.js';
@@ -53,6 +55,23 @@ describe('applyRemoteSettings', () => {
     expect(documentImpl.documentElement.dataset.theme).toBe('nord');
     expect(documentImpl.documentElement.style._props['--font-sans']).toContain('Inter');
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('takes over a keyboard shortcut that was changed elsewhere', () => {
+    const change = (value) =>
+      applyRemoteSettings(
+        { settings: { [SHORTCUTS_KEY]: value } },
+        {
+          storage: fakeStorage(),
+          documentImpl: fakeDocument(),
+          windowImpl: {},
+          mounted: mountedEn,
+        },
+      );
+    change('{"open-settings":"mod+j"}');
+    expect(shortcuts.overrides).toEqual({ 'open-settings': 'mod+j' });
+    change('');
+    expect(shortcuts.overrides).toEqual({});
   });
 
   it('fetches a seasonal theme chosen in another tab before switching to it', () => {

@@ -457,13 +457,13 @@ describe('/pi-web uninstall', () => {
     piWebExtension({
       exec: vi.fn(async (cmd: string, args: string[]) => {
         const line = [cmd, ...args].join(' ');
-        if (/uninstall|remove/.test(line)) ran.push(line);
+        if (/uninstall|remove|pkill/.test(line)) ran.push(line);
         if (line.includes('pi-remote') && !stuck) {
           const npm = args.includes('-l') ? 'project/.pi/npm' : 'agent/npm';
           rmSync(`${scope(`${root}/${npm}`)}/pi-remote`, { recursive: true });
         }
         const code = failing && line.includes(failing) ? 1 : 0;
-        return { stdout: '', stderr: code ? 'it broke' : output, code };
+        return { stdout: output, stderr: code ? 'it broke' : '', code };
       }),
       on: vi.fn(),
       registerFlag: vi.fn(),
@@ -479,7 +479,7 @@ describe('/pi-web uninstall', () => {
     return { ran, confirm, shown: notify.mock.calls.map(([text]) => text).join('\n') };
   }
 
-  const uninstaller = `env npm_package_name=@ygncode/pi-web bash ${checkout}/uninstall.sh`;
+  const uninstaller = `env npm_package_name=@ygncode/pi-web PI_WEB_TERMINALS_LATER=1 bash ${checkout}/uninstall.sh`;
 
   it.each([
     ['for the user', 'agent/npm', 'pi-web', 'pi remove npm:@ygncode/pi-web'],
@@ -520,6 +520,23 @@ describe('/pi-web uninstall', () => {
     expect(ran.at(-1)).toBe('pi remove npm:@ygncode/pi-web');
     expect(shown).toContain('Try: pi remove npm:@ygncode/pi-remote -l');
     expect(shown).not.toContain('is uninstalled');
+  });
+
+  it('ends the terminals last, because it can run in one', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const { ran } = await run({ output: '→ Removing binary\nterminals to end: keep [^ ]+\\.sock /a$\n' });
+    expect(ran).toEqual([
+      uninstaller,
+      'pi remove npm:@ygncode/pi-web',
+      `pkill -u ${process.getuid!()} -f --  keep [^ ]+\\.sock /a$`,
+    ]);
+  });
+
+  it('ends them on macOS also when it runs in one', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+    const { ran } = await run({ output: 'terminals to end: keep x$\n' });
+    expect(ran.at(-1)).toBe(`pkill -a -u ${process.getuid!()} -f --  keep x$`);
   });
 
   it('mentions the website only when this computer was connected to it', async () => {

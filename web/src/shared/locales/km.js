@@ -152,6 +152,7 @@ export default {
   'session.back': 'វគ្គ',
   'session.toggleTree': 'បិទ/បើកមែកធាងវគ្គ',
   'session.new': 'ថ្មី',
+  'session.thinking': 'កំពុងគិត',
   'session.newSession': 'ចាប់ផ្ដើមវគ្គថ្មី',
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
@@ -726,7 +727,7 @@ export default {
   'settings.userThemeNameHint': 'អក្សរតូច លេខ និងសហសញ្ញា (-) រហូតដល់ 32 តួអក្សរ។',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'កំណត់រចនាប័ទ្មឱ្យ selector [data-theme="{name}"]។ ការកំណត់ណាដែលអ្នកមិនបានដាក់ នឹងរក្សាតម្លៃពីស្បែកងងឹត។',
+    'កំណត់រចនាប័ទ្មលើ selector [data-theme="{name}"]។ ការកំណត់ណាដែលអ្នកមិនបានដាក់ នឹងរក្សាតម្លៃលំនាំដើមរបស់ស្បែកងងឹត។',
   'settings.userThemeConfirmRemove': 'ដកស្បែក “{name}” ចេញ?',
   'settings.userThemeConfirmRemoveMessage':
     'ឯកសារ CSS របស់វានឹងត្រូវបានលុប។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។',
@@ -735,7 +736,7 @@ export default {
   'settings.contentFont': 'ពុម្ពអក្សរមាតិកា',
   'settings.contentFontHint': 'ពុម្ពអក្សរសម្រាប់អត្ថបទសារដែលបង្ហាញ។ កូដប្រើពុម្ពអក្សរកូដ។',
   'settings.codeFont': 'ពុម្ពអក្សរកូដ',
-  'settings.codeFontHint': 'ពុម្ពអក្សរសម្រាប់កូដ ពាក្យបញ្ជា និងលទ្ធផលឧបករណ៍។ លំនាំដើម monospace។',
+  'settings.codeFontHint': 'ពុម្ពអក្សរសម្រាប់កូដ ពាក្យបញ្ជា និងលទ្ធផលឧបករណ៍។',
   'settings.interfaceFontSize': 'ទំហំពុម្ពអក្សរផ្ទៃប្រទាក់',
   'settings.interfaceFontSizeHint': 'ទំហំអត្ថបទ UI កម្មវិធី (px)។',
   'settings.contentFontSize': 'ទំហំពុម្ពអក្សរមាតិកា',
@@ -747,6 +748,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'សកម្មភាព',
+  'settings.fontTheme': 'តាមរចនាប័ទ្ម',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ប្រព័ន្ធ',
   'settings.fontSans': 'Sans-serif',

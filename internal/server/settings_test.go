@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/ui"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -424,14 +426,14 @@ func TestSaveSettingsKeepsTheLastChangeOfAPage(t *testing.T) {
 	})
 }
 
-// Only people who never picked an interface font get the font of the device.
-func TestInterfaceFontKeepsThePickedOne(t *testing.T) {
+// A font nobody picked is left to the theme; "mono" is a choice like any other.
+func TestOnlyPickedFontsReplaceThoseOfTheTheme(t *testing.T) {
 	s := &Server{db: newSettingsTestDB(t)}
-	ui, screen, _, _, _, _ := s.FontStyles()
-	if ui != fontKeywords["mono"] || screen != fontKeywords["system"] {
-		t.Errorf("nothing picked: got %q and %q", ui, screen)
+	if got, want := s.FontStyles(), (ui.FontChoice{UISize: "12", ContentSize: "13"}); got != want {
+		t.Errorf("nothing picked: got %+v, want %+v", got, want)
 	}
 	for value, want := range map[string]string{
+		"theme":     "",
 		"mono":      fontKeywords["mono"],
 		"serif":     fontKeywords["serif"],
 		"Fira Sans": "'Fira Sans', " + fontKeywords["mono"],
@@ -439,8 +441,8 @@ func TestInterfaceFontKeepsThePickedOne(t *testing.T) {
 		if _, err := s.db.Exec("INSERT OR REPLACE INTO settings (key, value) VALUES ('pi-web:v1:font-ui', ?)", value); err != nil {
 			t.Fatal(err)
 		}
-		if _, screen, _, _, _, _ := s.FontStyles(); screen != want {
-			t.Errorf("picked %q: got %q, want %q", value, screen, want)
+		if got := s.FontStyles(); got.UI != want || got.Content != "" || got.Code != "" {
+			t.Errorf("picked %q: got %+v, want %q", value, got, want)
 		}
 	}
 }

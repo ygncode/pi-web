@@ -90,22 +90,32 @@ stop_service() {
   # Only the program itself, not every command that mentions its path.
   pkill -f "^${BINARY}( |\$)" 2>/dev/null || true
   sleep 1
-  if [[ -n "${stopped:-}" ]]; then end_terminals "$(service_agent_dir)"; fi
+  # Decided now, while the program and the state file are there to tell whose they are.
+  local agent
+  agent="$(service_agent_dir)"
+  if [[ -n "${stopped:-}" ]] && ! used_by_another "$agent"; then
+    terminals=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$agent")\$"
+  fi
 }
 
 # Terminals belong to a process of their own, so that they survive a restart of pi-web
-# (internal/app/keeper.go). Its command ends with agent dir $1. Not that of another pi-web.
+# (internal/app/keeper.go). Its command ends with the agent dir. Not that of another pi-web.
+# This is the last step: the uninstaller itself can run in one of them. /pi-web uninstall
+# still has to remove the package then, and ends them itself.
 end_terminals() {
-  local pattern second all=""
-  if used_by_another "$1"; then return 0; fi
-  pattern=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$1")\$"
+  local second all=""
+  if [[ -z "${terminals:-}" ]]; then return 0; fi
+  if [[ -n "${PI_WEB_TERMINALS_LATER:-}" ]]; then
+    echo "terminals to end:${terminals}"
+    return 0
+  fi
   # macOS leaves out what this script was started from without -a, and it can run in one.
   if [[ "$(uname -s)" == "Darwin" ]]; then all="-a"; fi
-  pkill $all -u "$(id -u)" -f -- "$pattern" 2>/dev/null || return 0
+  pkill $all -u "$(id -u)" -f -- "$terminals" 2>/dev/null || return 0
   info "Ended the open terminals of pi-web."
   # Its programs have 2 seconds to end.
   for second in {1..5}; do
-    pgrep $all -u "$(id -u)" -f -- "$pattern" >/dev/null 2>&1 || break
+    pgrep $all -u "$(id -u)" -f -- "$terminals" >/dev/null 2>&1 || break
     sleep 1
   done
 }
@@ -317,6 +327,7 @@ main() {
   info "pi-web service and binary removed."
   info "Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.config/pi-web/env"
   echo ""
+  end_terminals
 }
 
 main

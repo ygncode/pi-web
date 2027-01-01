@@ -398,6 +398,9 @@ place of an older change of the same page, so it never undoes what another page,
 
 ### All machines
 
+The website has no machine of its own, so its machine menu is one list, without the headings
+"This machine" and "Connected machines".
+
 With at least one machine added, the machine menu starts with **All machines**. It
 is on by default. The choice is kept per browser in localStorage
 (`pi-web:v1:machines:all-view`). Choosing it keeps the page open; choosing a
