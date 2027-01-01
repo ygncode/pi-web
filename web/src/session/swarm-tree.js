@@ -6,8 +6,8 @@ function stateOf(session, started, isPaused) {
   if (session.state === 'running') return 'working';
   if (session.state === 'held') return 'held';
   if (session.state === 'offline') return 'offline';
-  // How its run ended is not known here, so not "done".
-  if (session.machine) return 'idle';
+  // It is not known how its run ended, so not "done".
+  if (session.machine && !session.endKnown) return 'idle';
   if (isPaused && session.ended) return 'paused';
   if (session.ended === 'failed' || session.ended === 'cut_off') return 'failed';
   if (started.some(({ state }) => ['working', 'held', 'waits'].includes(state))) return 'waits';

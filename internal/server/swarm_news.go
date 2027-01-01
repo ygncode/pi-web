@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pi-web/internal/swarms"
+	"pi-web/internal/workers"
 )
 
 // What the user is told about a swarm. Its sessions are silent otherwise.
@@ -128,6 +129,11 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 		fmt.Fprintf(os.Stderr, "swarm of %s: %v\n", sessionID, err)
 		return swarmNews{}, false // telling too much is better than too little
 	}
+	return s.newsIn(swarm, sessionID)
+}
+
+// newsIn: sessionID can be an awayKey.
+func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, ok bool) {
 	var members []swarmMember
 	isWorking := false
 	waiting := s.sessionsWithQueue()
@@ -146,6 +152,21 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 		}
 		members = append(members, member)
 	}
+	isUnknown := false // whether all of them are done
+	if len(members) > 0 {
+		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true) {
+			if away.ID == "" || away.State == "archived" {
+				continue
+			}
+			isWorking = isWorking || away.State == string(workers.WorkerStateRunning)
+			isUnknown = isUnknown || away.State == "offline"
+			members = append(members, swarmMember{
+				id: awayKey(away.Machine, away.ID), name: away.Name, lastActivity: away.LastActivity,
+				question: away.Question != nil, isAborted: away.Ended == "stopped",
+				hasFailed: away.Ended == "failed" || away.Ended == "cut_off",
+			})
+		}
+	}
 	if len(members) < 2 {
 		return swarmNews{}, false
 	}
@@ -160,7 +181,10 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	}
 	s.swarmTold.mu.Unlock()
 	news = tellSwarm(members, sessionID, isWorking, isUserRun, hadReport)
-	if news.Kind != swarmNeedsYou && s.isPaused(sessionID) {
+	if news.Kind == swarmDone && isUnknown {
+		news.Kind = "" // "Response ready" of the lead is true in any case
+	}
+	if news.Kind != swarmNeedsYou && s.isPaused(swarm.Nodes[0].SessionID) {
 		return swarmNews{}, true // the page says when it is paused
 	}
 	if news.Kind == swarmDone || news.Kind == swarmFailed {

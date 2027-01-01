@@ -68,11 +68,14 @@
   );
 
   // A fork has the same entry ids as its source.
-  const keyOf = ({ id, question }) => `${id}/${question.id}`;
+  const keyOf = ({ id, machine, question }) => `${machine || ''}/${id}/${question.id}`;
 
   // Another computer may run another version, or not be trusted.
-  const isUsable = ({ id, question }) =>
-    below.includes(id) &&
+  // The machines of another computer cannot be reached through it.
+  const isBelow = ({ id, machine, startedBy }) =>
+    machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
+  const isUsable = ({ question, ...session }) =>
+    isBelow(session) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -152,7 +155,7 @@
   const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
   async function answer(session, answers) {
-    const { id, name, question } = session;
+    const { id, machine, name, question } = session;
     const key = keyOf(session);
     const lines = question.parts.flatMap((part, index) =>
       answers[index]?.length ? [`"${part.question}" = "${answers[index].join(', ')}"`] : [],
@@ -169,7 +172,7 @@
       const form = new FormData();
       form.set('message', lines.join('\n'));
       form.set('quiet', '1'); // what comes of it is told as news of the swarm
-      const response = await createChatApi({ machineId }).sendChat(id, form);
+      const response = await createChatApi({ machineId: machine || machineId }).sendChat(id, form);
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({}));
         throw new Error(error || `HTTP ${response.status}`);
@@ -365,11 +368,17 @@
             {@html icon(ChevronDown, { size: 14 })}
           </button>
         {:else}
-          {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+          {@const href = pageUrl(
+            `/session?id=${encodeURIComponent(session.id)}`,
+            session.machine || machineId,
+          )}
           <div class="swarm-question">
             <div class="swarm-question-head">
               <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-                >{session.name}{@html icon(ArrowUpRight, { size: 12 })}</a
+                >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
+                  ArrowUpRight,
+                  { size: 12 },
+                )}</a
               >
               {#if asked.length > 1}
                 <span class="swarm-question-from"

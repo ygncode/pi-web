@@ -199,7 +199,9 @@
 
 {#snippet doneLink({ session })}
   {@const href = hrefOf(session)}
-  <a {href} onclick={(event) => handleNavClick(event, href)}>{session.name}</a>
+  <a {href} onclick={(event) => handleNavClick(event, href)}
+    >{[session.name, session.machineName].filter(Boolean).join(' · ')}</a
+  >
 {/snippet}
 
 {#snippet doneList(done)}

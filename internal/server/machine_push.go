@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,7 +27,8 @@ const (
 )
 
 // followMachineRuns sends a push for every run that finishes on one of the hub's
-// machines. It is connected to them only while a browser is subscribed.
+// machines, and looks at the sessions of swarms there. It is connected to all of them while
+// a browser is subscribed, else only to those with such sessions.
 func (s *Server) followMachineRuns(ctx context.Context) {
 	var followers sync.WaitGroup
 	defer followers.Wait()
@@ -35,13 +37,30 @@ func (s *Server) followMachineRuns(ctx context.Context) {
 		var list []machines.Machine
 		var err error
 		// Like the proxy, never use a stored token once the hub has none.
-		if s.push.HasSubscriptions() && s.auth.Enabled() {
-			list, err = s.machines.List()
+		if s.auth.Enabled() && s.machines != nil {
+			hasPush, withSwarms := s.push != nil && s.push.HasSubscriptions(), s.awayMachines()
+			if hasPush || len(withSwarms) > 0 {
+				list, err = s.machines.List()
+			}
+			list = slices.DeleteFunc(slices.Clone(list), func(machine machines.Machine) bool { return !hasPush && !withSwarms[machine.ID] })
 		}
 		if err == nil {
 			following.update(ctx, list, func(ctx context.Context, machine machines.Machine) {
 				followers.Go(func() {
-					machines.Follow(ctx, machine, runEndsPath, runEndsMaxRetry, s.machineRunNotifier(ctx, machine.ID), func(bool) {})
+					signs := make(chan struct{}, 1)
+					look := func() {
+						select {
+						case signs <- struct{}{}:
+						default: // it will look anyway
+						}
+					}
+					followers.Go(func() { s.watchAway(ctx, machine, signs) })
+					notify := s.machineRunNotifier(ctx, machine.ID)
+					// Also when there is no connection: an old pi-web does not say when runs end.
+					machines.Follow(ctx, machine, runEndsPath, runEndsMaxRetry, func(event machines.Event) {
+						notify(event)
+						look()
+					}, func(bool) { look() })
 				})
 			})
 		}
@@ -95,6 +114,9 @@ func (s *Server) machineRunNotifier(ctx context.Context, machineID string) func(
 		machine, ok := s.machines.Lookup(machineID)
 		if !ok || ctx.Err() != nil {
 			return
+		}
+		if isAway, err := s.swarms.IsAway(machineID, end.SessionID); s.push == nil || err == nil && isAway {
+			return // the swarm tells, see watchAway
 		}
 		allowance--
 		end.Schedule = cleanScheduleName(end.Schedule)

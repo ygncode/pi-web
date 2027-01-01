@@ -91,6 +91,19 @@ func ReadEnd(path string) (End, error) {
 	if start > 0 {
 		lines = lines[1:] // cut in the middle
 	}
+	return endOf(lines), nil
+}
+
+// EndOf is ReadEnd for the last entries of a session on another machine.
+func EndOf(entries []json.RawMessage) End {
+	lines := make([][]byte, len(entries))
+	for i, entry := range entries {
+		lines[i] = entry
+	}
+	return endOf(lines)
+}
+
+func endOf(lines [][]byte) (end End) {
 	settled := map[string]bool{} // calls whose result waits for no message
 	isLastSeen := false
 	next := "" // the entry before, on the branch that is open
@@ -108,7 +121,7 @@ func ReadEnd(path string) (End, error) {
 			}
 			switch entry.Message.Role {
 			case "user":
-				return end, nil
+				return end
 			case "toolResult":
 				// Other question tools wait, and have the answer in their result.
 				var details struct {
@@ -125,15 +138,15 @@ func ReadEnd(path string) (End, error) {
 					end.Step = stepIn(entry.Message.Content)
 				}
 				if end.Question = questionIn(entry, settled); end.Question != nil {
-					return end, nil
+					return end
 				}
 			}
 		}
 		if next == "" {
-			return end, nil
+			return end
 		}
 	}
-	return end, nil
+	return end
 }
 
 // stepArguments are what a tool call is about, in the order they are looked for.

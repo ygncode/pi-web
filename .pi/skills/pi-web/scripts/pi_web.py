@@ -1212,8 +1212,6 @@ def cmd_session_new(client, args):
     out = {"ok": True, "id": sid, "project": path, "url": session_url(client, sid)}
     if created.get("swarmRules"):
         out["swarmRules"] = created["swarmRules"]  # For the session that runs this, with its first one.
-    if created.get("noReport"):
-        out["noReport"] = created["noReport"]
     if args.name:
         out["name"] = client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name})["name"]
     if args.model:
@@ -1471,6 +1469,17 @@ def _outcome(entries):
     return outcome
 
 
+def _has_answer(client, sid):
+    """It is printed here, so a session that this one started need not report it too."""
+    here = copy.copy(client)
+    here.machine = None
+    where = {"machine": client.machine["id"]} if client.machine else {}
+    try:
+        here.request("POST", _query("/api/swarm", id=sid, **where), {"hasAnswer": True})
+    except CtlError:
+        pass  # In no swarm, or an older pi-web.
+
+
 def cmd_session_send(client, args):
     sid = resolve_session(client, args.target)
     message, files = _chat_form(client, sid, args)
@@ -1495,11 +1504,8 @@ def cmd_session_send(client, args):
             # A lost connection must not look like a message that was never sent.
             raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(_outcome(entries))
-        if sent["status"] == "done" and client.machine is None and client.env.get("PI_SESSION_FILE"):
-            try:  # It is printed here, so a session that this one started need not report it too.
-                client.request("POST", _query("/api/swarm", id=sid), {"hasAnswer": True})
-            except CtlError:
-                pass  # In no swarm, or an older pi-web.
+        if sent["status"] == "done" and client.env.get("PI_SESSION_FILE"):
+            _has_answer(client, sid)
     emit(sent)
 
 

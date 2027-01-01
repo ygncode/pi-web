@@ -83,6 +83,18 @@ describe('SwarmQuestions', () => {
     expect(screen.queryByText('Merge the login PR?')).not.toBeInTheDocument();
   });
 
+  it('answers a question on another machine there', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', startedBy: 'lead' };
+    swarm = [{ id: 'lead' }, { ...ask('arm', 'Arm build', [merge]), ...away }];
+    show();
+    const from = await screen.findByRole('link', { name: 'Arm build · pirc' });
+    expect(from).toHaveAttribute('href', '/m/pirc/session?id=arm');
+    await userEvent.click(screen.getByRole('button', { name: 'Wait' }));
+    await waitFor(() =>
+      expect(sent).toEqual([['/m/pirc/api/chat?id=arm', '"Merge the login PR?" = "Wait"']]),
+    );
+  });
+
   it('sends own words with Enter', async () => {
     swarm = [ask('login', 'Login review', [merge])];
     show();

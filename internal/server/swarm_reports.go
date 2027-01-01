@@ -86,19 +86,27 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if end.Question != nil {
 		return false // the user is asked
 	}
-	isWhole := !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
-	if isWhole && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
+	if isWhole(end) && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
 		return false
 	}
-	uuid := strings.TrimSuffix(sessionID[strings.LastIndex(sessionID, "_")+1:], ".jsonl")
-	message := sessions.SenderMark(resolved.Session.Name, uuid) + "\n\n" + reportOf(end)
+	return s.deliverReport(sessionID, parent, resolved.Session.Name, end)
+}
+
+func isWhole(end sessions.End) bool {
+	return !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
+}
+
+// deliverReport: sessionID can be an awayKey.
+func (s *Server) deliverReport(sessionID, parent, name string, end sessions.End) (isWithheld bool) {
+	uuid := strings.TrimSuffix(sessionID[strings.LastIndexAny(sessionID, "_/")+1:], ".jsonl")
+	message := sessions.SenderMark(name, uuid) + "\n\n" + reportOf(end)
 	if isHeld, err := s.swarms.HoldReport(parent, message); err != nil || isHeld {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "report of %s to %s: %v\n", sessionID, parent, err)
 		}
 		return false
 	}
-	if !isWhole {
+	if !isWhole(end) {
 		sessionID = "" // also a parent that waited must hear of it
 	}
 	return s.queueReport(sessionID, parent, message)
@@ -242,7 +250,7 @@ func (s *Server) dropReport(caller, sessionID string) {
 	}
 	if err := s.chatQueue.Remove(report.parent, report.position); err != nil {
 		fmt.Fprintf(os.Stderr, "report of %s: %v\n", sessionID, err)
-	} else if swarm, err := s.swarms.Of(sessionID); err == nil {
+	} else if swarm, err := s.swarms.Of(report.parent); err == nil {
 		_ = s.swarms.GiveBackReportRun(swarm.ID)
 	}
 	s.notifyQueueChanged(report.parent)

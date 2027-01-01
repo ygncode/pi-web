@@ -2,6 +2,7 @@ package machines
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"time"
@@ -38,4 +39,14 @@ func (r Remote) IsRunning(ctx context.Context, sessionID string) (bool, error) {
 	}
 	err := r.call(ctx, sessionsTimeout, http.MethodGet, "/api/worker-status?id="+url.QueryEscape(sessionID), &status)
 	return status.State == "running", err
+}
+
+// LastEntries are the last ones of a session, oldest first, as its file has them.
+func (r Remote) LastEntries(ctx context.Context, sessionID string) ([]json.RawMessage, error) {
+	var session struct {
+		Entries []json.RawMessage `json:"entries"`
+	}
+	path := "/api/session?paginate=1&outline=later&images=later&id=" + url.QueryEscape(sessionID)
+	err := r.call(ctx, sessionsTimeout, http.MethodGet, path, &session)
+	return session.Entries, err
 }

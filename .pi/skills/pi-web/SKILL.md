@@ -143,7 +143,7 @@ pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm,
 - `held` in the answer: this computer is full. The session is there and starts by itself when there is room. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.
-- A session that you start on another machine through this pi-web (`--machine`, listed by `machine list`) belongs to your swarm and counts, but **pi-web sends you no report of it**, and its questions do not reach the user here (`noReport` in the answer). Look yourself before you end your turn: `session status`, then `session read`, with `--machine`; or start the work with `--wait`. A pause does not stop it either, and what it starts itself is in no swarm of yours.
+- A session that you start on another machine through this pi-web (`--machine`, listed by `machine list`) belongs to your swarm, counts, and reports the same way; when that machine is off, once it is back. Its questions reach the user here. A pause does not stop it, whether the machine has room is not checked, and what it starts itself is in no swarm of yours.
 - In no swarm: what a pi in a terminal starts, and sessions on a computer that you reach through the piremotecontrol website.
 
 ## Projects and the archive

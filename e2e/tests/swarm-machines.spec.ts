@@ -55,6 +55,23 @@ test("a session that the lead started on another machine is in its picture", asy
   await expect(page).toHaveURL(new RegExp(`/m/pirc/session\\?id=`));
   await page.goBack();
 
+  // Its run ends there, and the lead gets the answer here. Then it asks.
+  const say = async (message: string) => {
+    const form = new FormData();
+    form.set("message", message);
+    const answer = await fetch(`${remote.baseURL}/api/chat?id=${id}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REMOTE_TOKEN}` },
+      body: form,
+    });
+    expect(answer.ok).toBe(true);
+  };
+  await say("Build it");
+  await picture.getByRole("link", { name: /Release 2.0/ }).click();
+  const report = page.locator("#messages .user-message", { hasText: "this session has finished its run" });
+  await expect(report).toHaveCount(1, { timeout: 30_000 });
+  await expect(page.locator("#messages").getByText("Arm build on pirc").first()).toBeVisible();
+
   await stopServerAndWait(remote);
   await page.reload();
   await page.getByRole("button", { name: "Show the swarm as a picture" }).click();

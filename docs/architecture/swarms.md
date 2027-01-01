@@ -146,6 +146,13 @@ A session can start one on another machine through this pi-web (`pi-web-ctl --ma
 - **The same limits:** 20 sessions on all machines together, 2 levels, nothing while the swarm is paused.
 - **No clear answer:** once there was a connection, the request may have arrived. Then only a 4xx or an error that pi-web wrote itself is a no; after anything else the session may exist, and its place stays taken for 10 minutes. Without a connection the place is free at once, so a machine that is off uses up nothing.
 - **How they stand** is asked when `/api/swarm` is, all machines at the same time, 4 seconds at most for each request: the session list, and whether each one runs. A new session waits for the list only when the swarm could be full. One that did not answer is not asked again for 15 seconds, and its sessions are shown as offline with their last name. A session that is missing in the list is archived; so are all of a machine that the user removed.
-- Nothing tells this computer when something changes there, so the picture asks every 15 seconds while it is open, not on the website.
+- The page is not told when something changes there, so the picture asks every 15 seconds while it is open, not on the website.
 
-Not there yet, and said to the agent with the answer (`noReport`), in the rules and in the skill: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now", and calls a pause safe only when every machine answers and nothing works there). What such a session starts itself is not in this swarm: it has no way here.
+**Reports and questions** (`swarm_away_ends.go`): this pi-web follows `/api/run-ends` of each machine with such a session, also when no browser wants notifications. An event there is only the sign to look; what has ended is read from the session itself (`/api/session`, `EndOf`). Which ends were told is on disk, so nothing is lost or told twice after an interruption, and a report comes once the machine is back. A machine that cannot be followed is looked at every minute.
+
+- The report is the same as for a session of this computer, with "NAME on MACHINE" as its sender, and counts in the 30 runs. The text of the other machine goes through the same cleaning.
+- A question is shown in the chat of the lead and answered on that machine. When this pi-web is itself used through a hub or the website, the card is not shown: that page cannot reach the machine.
+- "NAME is done" is not said while a machine does not answer; then the lead's end is "Response ready".
+- The last answer in a fork or a clone is no run, and is not reported.
+
+Not there yet: room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now", and calls a pause safe only when every machine answers and nothing works there). A run that the user starts there himself is reported too: nothing says here who wrote. What such a session starts itself is not in this swarm: it has no way here.

@@ -59,16 +59,19 @@ describe('swarmTree', () => {
     expect(swarmTree({})).toEqual({ lead: null, nodes: [] });
   });
 
-  it('does not say how a run on another machine ended', () => {
+  it('says how a run on another machine ended only when that is known', () => {
     const sessions = [
       one('lead'),
       one('there', 'lead', { machine: 'pirc' }),
       one('off', 'lead', { machine: 'pirc', state: 'offline' }),
       one('busy', 'lead', { machine: 'pirc', state: 'running' }),
+      one('failed', 'lead', { machine: 'pirc', endKnown: true, ended: 'failed' }),
+      one('done', 'lead', { machine: 'pirc', endKnown: true }),
     ];
     const { lead, nodes } = swarmTree({ sessions });
     const stateOf = (id) => nodes.find(({ session }) => session.id === id).state;
-    expect(['there', 'off', 'busy'].map(stateOf)).toEqual(['idle', 'offline', 'working']);
-    expect(splitDone(lead.started).done).toEqual([]);
+    const ids = ['there', 'off', 'busy', 'failed', 'done'];
+    expect(ids.map(stateOf)).toEqual(['idle', 'offline', 'working', 'failed', 'done']);
+    expect(splitDone(lead.started).done.map(({ session }) => session.id)).toEqual(['done']);
   });
 });

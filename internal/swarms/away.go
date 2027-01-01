@@ -33,10 +33,21 @@ type Away struct {
 }
 
 func (s *Store) Away(swarmID string) ([]Away, error) {
+	return s.away(`a.swarm_id = ? AND (a.session_id <> '' OR a.created_at > ?)`, swarmID, s.now().Add(-UnknownTime).Unix())
+}
+
+// AllAway are those of all swarms whose session is known.
+func (s *Store) AllAway() ([]Away, error) { return s.away(`a.session_id <> ''`) }
+
+func (s *Store) IsAway(machine, sessionID string) (bool, error) {
+	all, err := s.away(`a.machine = ? AND a.session_id = ?`, machine, sessionID)
+	return len(all) > 0, err
+}
+
+func (s *Store) away(where string, args ...any) ([]Away, error) {
 	rows, err := s.db.Query(`SELECT a.machine, a.session_id, a.name, COALESCE(p.session_id, ''), a.level
 		FROM swarm_away a LEFT JOIN swarm_nodes p ON p.id = a.parent_id
-		WHERE a.swarm_id = ? AND (a.session_id <> '' OR a.created_at > ?) ORDER BY a.created_at, a.id`,
-		swarmID, s.now().Add(-UnknownTime).Unix())
+		WHERE `+where+` ORDER BY a.created_at, a.id`, args...)
 	if err != nil {
 		return nil, err
 	}
