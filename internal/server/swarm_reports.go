@@ -5,6 +5,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"pi-web/internal/sessions"
@@ -13,8 +14,11 @@ import (
 // How much of a session's last answer its parent gets. It can read the rest there.
 const maxReport = 4000
 
+// A session that wrote to its parent this shortly before its end has reported itself.
+const ownReportTime = 2 * time.Minute
+
 // noteTold is called for a message to sessionID before it goes out. When a session that
-// sessionID started wrote it itself, its parent needs no report of that run as well.
+// sessionID started wrote it, that can be its own report.
 func (s *Server) noteTold(sessionID, message string) {
 	sender := sessions.SenderOf(message)
 	if sender == "" || s.swarms == nil {
@@ -25,20 +29,16 @@ func (s *Server) noteTold(sessionID, message string) {
 		return
 	}
 	for _, node := range swarm.Nodes {
-		if node.StartedBy == sessionID && strings.HasSuffix(node.SessionID, "_"+sender+".jsonl") && s.isResponding(node.SessionID) {
-			s.skipReport(node.SessionID)
+		if node.StartedBy != sessionID || !strings.HasSuffix(node.SessionID, "_"+sender+".jsonl") || !s.isResponding(node.SessionID) {
+			continue
 		}
+		s.swarmTold.mu.Lock()
+		if s.swarmTold.wroteAt == nil {
+			s.swarmTold.wroteAt = make(map[string]time.Time)
+		}
+		s.swarmTold.wroteAt[node.SessionID] = s.now()
+		s.swarmTold.mu.Unlock()
 	}
-}
-
-// skipReport is for the run of a session that goes on or is about to start.
-func (s *Server) skipReport(sessionID string) {
-	s.swarmTold.mu.Lock()
-	defer s.swarmTold.mu.Unlock()
-	if s.swarmTold.noReport == nil {
-		s.swarmTold.noReport = make(map[string]bool)
-	}
-	s.swarmTold.noReport[sessionID] = true
 }
 
 // reportToParent puts a message into the queue of the session that started sessionID,
@@ -49,12 +49,16 @@ func (s *Server) reportToParent(sessionID string) {
 		return
 	}
 	s.swarmTold.mu.Lock()
-	skips := s.swarmTold.noReport[sessionID] || s.swarmTold.userRuns[sessionID]
-	delete(s.swarmTold.noReport, sessionID)
+	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
+	delete(s.swarmTold.startedByUser, sessionID)
+	delete(s.swarmTold.wroteAt, sessionID)
 	s.swarmTold.mu.Unlock()
 	parent, err := s.startedBy(sessionID)
 	hasMore := slices.Contains(s.sessionsWithQueue(), sessionID)
-	if err != nil || parent == "" || skips || hasMore {
+	if err != nil || parent == "" || isOfUser || hasMore {
+		return
+	}
+	if swarm, err := s.swarms.Of(sessionID); err != nil || !swarm.Reports {
 		return
 	}
 	resolved, err := s.resolveSummary(sessionID)
@@ -65,19 +69,45 @@ func (s *Server) reportToParent(sessionID string) {
 	if end.Question != nil {
 		return // the user is asked
 	}
+	isWhole := !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
+	if isWhole && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
+		return
+	}
 	uuid := strings.TrimSuffix(sessionID[strings.LastIndex(sessionID, "_")+1:], ".jsonl")
 	message := sessions.SenderMark(resolved.Session.Name, uuid) + "\n\n" + reportOf(end)
-	if _, err := s.chatQueue.Add(parent, message, message, nil, ""); err != nil {
+	item, err := s.chatQueue.Add(parent, message, message, nil, "")
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "report of %s to %s: %v\n", sessionID, parent, err)
 		return
 	}
 	s.swarmTold.mu.Lock()
 	if s.swarmTold.afterReport == nil {
-		s.swarmTold.afterReport = make(map[string]bool)
+		s.swarmTold.afterReport, s.swarmTold.reports = make(map[string]bool), make(map[string]queuedReport)
 	}
 	s.swarmTold.afterReport[parent] = true
+	s.swarmTold.reports[sessionID] = queuedReport{parent, item.Position}
 	s.swarmTold.mu.Unlock()
 	s.notifyQueueChanged(parent)
+}
+
+// dropReport is for a parent that waited for the run and has its answer already
+// (pi-web-ctl session send --wait). Its own run goes on meanwhile, so the report is
+// still in its queue. Nobody else can take one away.
+func (s *Server) dropReport(caller, sessionID string) {
+	s.swarmTold.mu.Lock()
+	report, ok := s.swarmTold.reports[sessionID]
+	ok = ok && caller != "" && report.parent == caller
+	if ok {
+		delete(s.swarmTold.reports, sessionID)
+	}
+	s.swarmTold.mu.Unlock()
+	if !ok {
+		return
+	}
+	if err := s.chatQueue.Remove(report.parent, report.position); err != nil {
+		fmt.Fprintf(os.Stderr, "report of %s: %v\n", sessionID, err)
+	}
+	s.notifyQueueChanged(report.parent)
 }
 
 func reportOf(end sessions.End) string {

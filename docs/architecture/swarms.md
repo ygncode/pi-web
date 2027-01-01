@@ -48,8 +48,11 @@ A session asks with the question tool (`pi-ask.ts`), which ends its run. The ans
 
 When a run in a swarm ends, `reportToParent` (`internal/server/swarm_reports.go`) puts its last answer, 4,000 characters at most, or why it failed, into the chat queue of the session that started it. So it is on disk, waits for the end of the parent's own run, and wakes a parent that is idle. It looks like any message from a session.
 
-- **Not reported:** a question (the user is asked), a run that the user started in that session, one whose session still has messages waiting, one that the parent waited for (`session send --wait`), and one in which the session wrote to its parent itself. The last is known by the line with the sender, which is only a hint; a wrong one costs a report.
-- Each report starts a run of the parent and so costs something. Nothing but the limits of a swarm bounds how often.
+- **Not reported:** a question (the user is asked), a run that the user started in that session, and one whose session still has messages waiting. A message of the user into a run of the parent, or his answer to its question, leaves the run the parent's.
+- **Its own report:** a run that ended well, and in which the session wrote to its parent within the last 2 minutes. That is known by the line with the sender, which is only a hint; a wrong one costs a report.
+- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks. When the wait runs out of time, the report comes.
+- While the parent's queue is paused, its reports wait and the user is told "NAME is done" without them.
+- Each report starts a run of the parent and so costs something. Nothing but the limits of a swarm bounds how often. So they can be turned off for one swarm (`swarm_options`, `POST /api/swarm?id=` with `reports`, the menu of the lead in the sidebar, `pi-web-ctl swarm reports off`). A report that is in the queue already still goes out.
 
 ## What the user is told
 

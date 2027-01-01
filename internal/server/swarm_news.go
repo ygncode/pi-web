@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 )
 
 // What the user is told about a swarm. Its sessions are silent otherwise.
@@ -36,8 +37,13 @@ type swarmTold struct {
 	// userRuns are the sessions that another one started and the user wrote to, until the
 	// end of that run.
 	userRuns map[string]bool
-	// noReport are the sessions whose current run its parent hears of in another way.
-	noReport map[string]bool
+	// startedByUser are the sessions whose current run the user started. Its parent gets no
+	// report of it.
+	startedByUser map[string]bool
+	// wroteAt is when a session wrote to its parent during its current run.
+	wroteAt map[string]time.Time
+	// reports are, by session, its last report in the queue of its parent.
+	reports map[string]queuedReport
 	// afterReport are the sessions that got a report since the swarm was last at rest.
 	afterReport map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
@@ -45,8 +51,13 @@ type swarmTold struct {
 	restToldAt map[string]string
 }
 
-// noteUserMessage is called for each message that goes to pi. source is empty for one
-// that no person wrote, see messageSource.
+type queuedReport struct {
+	parent   string
+	position int64
+}
+
+// noteUserMessage is called for each message before it goes to pi. source is empty for
+// one that no person wrote, see messageSource.
 func (s *Server) noteUserMessage(sessionID, source string) {
 	if source == "" || s.swarms == nil {
 		return
@@ -54,12 +65,33 @@ func (s *Server) noteUserMessage(sessionID, source string) {
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" {
 		return
 	}
+	// What he writes into a run of the parent, or as the answer to its question, leaves
+	// it the parent's.
+	startsOwnRun := !s.isResponding(sessionID)
+	if resolved, err := s.resolveSummary(sessionID); err == nil && s.sessionEnds.of(resolved.Path).Question != nil {
+		startsOwnRun = false
+	}
 	s.swarmTold.mu.Lock()
 	defer s.swarmTold.mu.Unlock()
 	if s.swarmTold.userRuns == nil {
-		s.swarmTold.userRuns = make(map[string]bool)
+		s.swarmTold.userRuns, s.swarmTold.startedByUser = make(map[string]bool), make(map[string]bool)
 	}
 	s.swarmTold.userRuns[sessionID] = true
+	if startsOwnRun {
+		s.swarmTold.startedByUser[sessionID] = true
+	}
+}
+
+// messageDidNotGoOut takes the marks of noteUserMessage back, unless they are those of a
+// run that goes on.
+func (s *Server) messageDidNotGoOut(sessionID string) {
+	if s.isResponding(sessionID) {
+		return
+	}
+	s.swarmTold.mu.Lock()
+	defer s.swarmTold.mu.Unlock()
+	delete(s.swarmTold.userRuns, sessionID)
+	delete(s.swarmTold.startedByUser, sessionID)
 }
 
 func (s *Server) takeUserRun(sessionID string) bool {
@@ -98,9 +130,9 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 			continue // being created, archived or deleted
 		}
 		member := swarmMember{id: node.SessionID, name: resolved.Session.Name, lastActivity: resolved.Session.LastActivity}
-		if node.SessionID != sessionID && (s.isResponding(node.SessionID) || slices.Contains(waiting, node.SessionID)) {
-			isWorking = true
-		} else {
+		isBusy := s.isResponding(node.SessionID) || slices.Contains(waiting, node.SessionID)
+		isWorking = isWorking || isBusy // also the one that has just ended, with a report to read
+		if !isBusy || node.SessionID == sessionID {
 			end := s.sessionEnds.of(resolved.Path)
 			member.question, member.isAborted = end.Question != nil, end.StopReason == "aborted"
 			member.hasFailed = end.StopReason == "error" || (end.IsCutOff && !member.question)

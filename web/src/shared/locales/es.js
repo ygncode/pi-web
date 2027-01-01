@@ -194,6 +194,14 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.reports': 'Informes a la sesión principal…',
+  'swarm.reportsTitle': 'Informes a “{name}”',
+  'swarm.reportsOn':
+    'Activado: cuando termina una sesión de este enjambre, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
+  'swarm.reportsOff':
+    'Desactivado: no se avisa a nadie cuando termina una sesión de este enjambre. Con los informes activados, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
+  'swarm.reportsTurnOff': 'Desactivar',
+  'swarm.reportsTurnOn': 'Activar',
   'swarm.lead': 'Inició otras sesiones',
   'swarm.idleOne': '1 inactiva',
   'swarm.idle': '{count} inactivas',

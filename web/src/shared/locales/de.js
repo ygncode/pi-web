@@ -193,6 +193,14 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.reports': 'Berichte an die Leitung…',
+  'swarm.reportsTitle': 'Berichte an „{name}“',
+  'swarm.reportsOn':
+    'Ein: Wenn eine Sitzung dieses Schwarms endet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
+  'swarm.reportsOff':
+    'Aus: Niemand wird benachrichtigt, wenn eine Sitzung dieses Schwarms endet. Sind Berichte eingeschaltet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
+  'swarm.reportsTurnOff': 'Ausschalten',
+  'swarm.reportsTurnOn': 'Einschalten',
   'swarm.lead': 'Hat andere Sitzungen gestartet',
   'swarm.idleOne': '1 inaktiv',
   'swarm.idle': '{count} inaktiv',

@@ -113,10 +113,11 @@ A session that you start with `session new` belongs to yours: the user sees it b
 ```bash
 pi-web-ctl swarm status [SESSION]        # every session of the swarm, its state, and how many it may have
 pi-web-ctl swarm add --name NAME --message TEXT   # session new, but fails when it cannot go below your session
+pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm, on by default
 ```
 
 - A swarm has at most 20 sessions, its lead included, and two levels below the lead. Archived sessions do not count.
-- When a session that you started ends its run, pi-web sends you its last answer as a message, also when the run failed or was stopped. So do not ask it to report and do not wait in a loop: end your turn. Not reported: a run whose reply you got with `session send --wait`, one in which that session wrote to you itself, and one that the user started. What it asks with the question tool goes to the user.
+- When a session that you started ends its run, pi-web sends you its last answer as a message, also when the run failed or was stopped. So do not ask it to report and do not wait in a loop: end your turn. Each report makes you run once. Turn reports off for a swarm only when the user asked for it; then read the sessions yourself. Not reported: a run whose reply you got with `session send --wait`, one in which that session wrote to you itself within its last two minutes, and one that the user started. If you were started by a session yourself: put everything it needs into your last answer, and do not send it as well. What it asks with the question tool goes to the user.
 - Do not answer a report only to say thanks: that starts another run there.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.

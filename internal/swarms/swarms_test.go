@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -148,6 +148,37 @@ func TestPlacesComeBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	start(t, s, "lead", "new")
+}
+
+func TestReportsAreOnUntilTurnedOffForOneSwarm(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	start(t, s, "lead", "a")
+	start(t, s, "other", "b")
+	reports := func(id string) bool {
+		swarm, err := s.Of(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return swarm.Reports
+	}
+	swarm, _ := s.Of("lead")
+	for _, on := range []bool{true, false, true, false} {
+		if err := s.SetReports(swarm.ID, on); err != nil {
+			t.Fatal(err)
+		}
+		if reports("a") != on || !reports("b") {
+			t.Fatalf("%v: %v %v", on, reports("a"), reports("b"))
+		}
+	}
+	for _, id := range []string{"lead", "a"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_options`).Scan(&left); err != nil || left != 0 {
+		t.Fatalf("%d left, %v", left, err)
+	}
 }
 
 func TestForgettingASession(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -95,16 +96,22 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 		_ = s.chatQueue.Clear("lead.jsonl") // reports of those ends
 	}
 	rest()
+	// Or the lead would have them to read each time.
+	swarm, err := s.swarms.Of("lead.jsonl")
+	if err == nil {
+		err = s.swarms.SetReports(swarm.ID, false)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 	page := s.addClient("lead.jsonl")
 	defer s.removeClient(page)
 
-	s.skipReport("a.jsonl")
 	answer("a.jsonl", "b1", "aaaaaaaa")
 	rest()
 	s.swarmTold.mu.Lock()
 	clear(s.swarmTold.restToldAt)
 	s.swarmTold.mu.Unlock()
-	s.skipReport("a.jsonl") // or the lead would work on it now
 	s.notifyResponseDone("a.jsonl")
 	expectPush(t, pushes, map[string]string{"type": "swarm", "sessionId": "lead.jsonl", "about": "a.jsonl", "title": "Release 2.0", "body": "Release 2.0 is done"})
 	eventually(t, "the open page to be told", func() bool {
@@ -116,7 +123,6 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 		}
 	})
 	// The same rest is not told twice.
-	s.skipReport("a.jsonl")
 	s.notifyResponseDone("a.jsonl")
 	// What the user wrote himself is told as always.
 	s.noteUserMessage("a.jsonl", sourceThisPage)
@@ -148,10 +154,21 @@ func TestAHubTellsNewsOfASwarmInItsOwnWords(t *testing.T) {
 // statusSender says how each session is.
 type statusSender struct {
 	fakeSender
-	busy map[string]workers.WorkerStatus
+	statusMu sync.Mutex
+	busy     map[string]workers.WorkerStatus
 }
 
-func (s *statusSender) Status(sessionID string) workers.WorkerStatus { return s.busy[sessionID] }
+func (s *statusSender) Status(sessionID string) workers.WorkerStatus {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	return s.busy[sessionID]
+}
+
+func (s *statusSender) set(busy map[string]workers.WorkerStatus) {
+	s.statusMu.Lock()
+	defer s.statusMu.Unlock()
+	s.busy = busy
+}
 
 func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
 	running := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m"}

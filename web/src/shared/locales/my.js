@@ -194,6 +194,14 @@ export default {
   'swarm.answerSent': '{name} သို့ ပို့ပြီးပါပြီ',
   'swarm.alreadyAnswered': 'ဤမေးခွန်းကို ဖြေပြီးသားဖြစ်သည်',
   'swarm.answerFailed': 'သင့်အဖြေကို မပို့နိုင်ခဲ့ပါ: {error}',
+  'swarm.reports': 'ဦးဆောင် session သို့ အစီရင်ခံမှုများ…',
+  'swarm.reportsTitle': '“{name}” သို့ အစီရင်ခံမှုများ',
+  'swarm.reportsOn':
+    'ဖွင့်ထားသည်: ဤ swarm ရှိ session တစ်ခု ပြီးဆုံးသည့်အခါ ၎င်း၏ နောက်ဆုံးအဖြေကို ၎င်းအား စတင်ခဲ့သော session သို့ ပို့ပေးသည်။ အစီရင်ခံမှုတစ်ခုစီသည် ထို session ကို တစ်ကြိမ် အလုပ်လုပ်စေပြီး token များ ကုန်ကျသည်။',
+  'swarm.reportsOff':
+    'ပိတ်ထားသည်: ဤ swarm ရှိ session တစ်ခု ပြီးဆုံးသည့်အခါ မည်သူ့ကိုမျှ အသိမပေးပါ။ အစီရင်ခံမှုများကို ဖွင့်ထားပါက ၎င်း၏ နောက်ဆုံးအဖြေကို ၎င်းအား စတင်ခဲ့သော session သို့ ပို့ပေးသည်။ အစီရင်ခံမှုတစ်ခုစီသည် ထို session ကို တစ်ကြိမ် အလုပ်လုပ်စေပြီး token များ ကုန်ကျသည်။',
+  'swarm.reportsTurnOff': 'ပိတ်ရန်',
+  'swarm.reportsTurnOn': 'ဖွင့်ရန်',
   'swarm.lead': 'အခြား session များကို စတင်ခဲ့သည်',
   'swarm.idleOne': '1 ခု အားနေသည်',
   'swarm.idle': '{count} ခု အားနေသည်',

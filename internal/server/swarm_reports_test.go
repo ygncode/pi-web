@@ -1,8 +1,12 @@
 package server
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -76,29 +80,120 @@ func TestTheParentGetsAReport(t *testing.T) {
 	}
 }
 
-func TestNoReportOfWhatTheParentKnows(t *testing.T) {
-	for name, before := range map[string]func(*Server){
-		"it wrote itself":       func(s *Server) { s.noteTold("lead.jsonl", "[Sent by the session (c0ffee00-1111)]\n\nDone.") },
-		"the parent waits":      func(s *Server) { s.skipReport(childOfLead) },
-		"the user wrote to it":  func(s *Server) { s.noteUserMessage(childOfLead, sourceThisPage) },
-		"its next message runs": func(s *Server) { _, _ = s.chatQueue.Add(childOfLead, "go on", "", nil, "") },
+func TestReportsCanBeTurnedOffForASwarm(t *testing.T) {
+	s := startReports(t, finished)
+	srv := httptest.NewServer(http.HandlerFunc(s.handleSwarm))
+	defer srv.Close()
+	turn := func(on bool) {
+		t.Helper()
+		// Any session of the swarm names it.
+		res, err := http.Post(srv.URL+"/?id="+childOfLead, "application/json", strings.NewReader(fmt.Sprintf(`{"reports":%v}`, on)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		var swarm struct{ Reports bool }
+		if err := json.NewDecoder(res.Body).Decode(&swarm); err != nil || swarm.Reports != on {
+			t.Fatalf("%d %+v %v", res.StatusCode, swarm, err)
+		}
+		s.reportToParent(childOfLead)
+	}
+	turn(false)
+	if got := reports(t, s); len(got) != 0 {
+		t.Fatalf("%q", got)
+	}
+	turn(true)
+	if got := reports(t, s); len(got) != 1 {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestWhenTheParentNeedsNoReport(t *testing.T) {
+	const own = "[Sent by the session (c0ffee00-1111)]\n\nDone."
+	idle := func(s *Server) {
+		s.chatSender.(*statusSender).set(map[string]workers.WorkerStatus{childOfLead: {State: workers.WorkerStateIdle, Model: "m"}})
+	}
+	for name, tc := range map[string]struct {
+		before func(*Server)
+		want   int
+	}{
+		"it wrote itself at the end": {func(s *Server) { s.noteTold("lead.jsonl", own) }, 0},
+		"it wrote long before the end": {func(s *Server) {
+			s.noteTold("lead.jsonl", own)
+			s.swarmTold.mu.Lock()
+			defer s.swarmTold.mu.Unlock()
+			s.swarmTold.wroteAt[childOfLead] = s.now().Add(-ownReportTime)
+		}, 1},
+		"another one wrote": {func(s *Server) { s.noteTold("lead.jsonl", "[Sent by the session (deadbeef-2222)]\n\nDone.") }, 1},
+		"the user started the run": {func(s *Server) {
+			idle(s)
+			s.noteUserMessage(childOfLead, sourceThisPage)
+		}, 0},
+		"the user wrote into a run of the parent": {func(s *Server) { s.noteUserMessage(childOfLead, sourceThisPage) }, 1},
+		"what he wrote did not go out": {func(s *Server) {
+			idle(s)
+			s.noteUserMessage(childOfLead, sourceThisPage)
+			s.messageDidNotGoOut(childOfLead)
+		}, 1},
+		"its next message waits": {func(s *Server) { _, _ = s.chatQueue.Add(childOfLead, "go on", "", nil, "") }, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := startReports(t, finished)
-			before(s)
+			tc.before(s)
 			s.reportToParent(childOfLead)
-			if got := reports(t, s); len(got) != 0 {
-				t.Fatalf("%q", got)
+			if got := reports(t, s); len(got) != tc.want {
+				t.Fatalf("%q, want %d", got, tc.want)
 			}
 		})
 	}
-	t.Run("a stranger's message changes nothing", func(t *testing.T) {
-		s := startReports(t, finished)
-		s.noteTold("lead.jsonl", "[Sent by the session (deadbeef-2222)]\n\nDone.")
-		s.reportToParent(childOfLead)
-		s.reportToParent("lead.jsonl") // nobody started it
-		if got := reports(t, s); len(got) != 1 {
-			t.Fatalf("%q", got)
+}
+
+func TestAnAnswerToAQuestionLeavesTheRunTheParents(t *testing.T) {
+	s := startReports(t, `{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"}]}]}}],"stopReason":"toolUse"}}`)
+	s.chatSender.(*statusSender).set(map[string]workers.WorkerStatus{childOfLead: {State: workers.WorkerStateIdle, Model: "m"}})
+	s.noteUserMessage(childOfLead, sourceThisPage)
+	s.swarmTold.mu.Lock()
+	defer s.swarmTold.mu.Unlock()
+	if s.swarmTold.startedByUser[childOfLead] || !s.swarmTold.userRuns[childOfLead] {
+		t.Fatalf("%v %v", s.swarmTold.startedByUser, s.swarmTold.userRuns)
+	}
+}
+
+func TestAParentThatHasTheAnswerDropsTheReport(t *testing.T) {
+	s := startReports(t, finished)
+	s.reportToParent(childOfLead)
+	for caller, left := range map[string]int{"": 1, childOfLead: 1} {
+		if s.dropReport(caller, childOfLead); len(reports(t, s)) != left {
+			t.Fatalf("%q took it away", caller)
 		}
+	}
+	if s.dropReport("lead.jsonl", childOfLead); len(reports(t, s)) != 0 {
+		t.Fatal("it is still there")
+	}
+	s.dropReport("lead.jsonl", childOfLead) // twice
+}
+
+// The usual order: a session ends while the lead still works.
+func TestTheSwarmIsNotDoneWithAReportToRead(t *testing.T) {
+	s := startReports(t, finished)
+	s.chatSender.(*statusSender).set(map[string]workers.WorkerStatus{
+		"lead.jsonl": {State: workers.WorkerStateIdle, Model: "m"}, childOfLead: {State: workers.WorkerStateIdle, Model: "m"},
 	})
+	path := filepath.Join(s.sessionsDir, "p", "lead.jsonl")
+	file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	fmt.Fprintln(file, `{"type":"message","id":"l","parentId":"aaaaaaaa","timestamp":"2027-05-06T00:00:01.000Z","message":{"role":"assistant","content":[],"stopReason":"stop"}}`)
+	s.reportToParent(childOfLead)
+	if news, ok := s.newsOfSwarm("lead.jsonl"); !ok || news != (swarmNews{}) {
+		t.Fatalf("with a report: %+v", news)
+	}
+	if err := s.chatQueue.Clear("lead.jsonl"); err != nil { // it has read it
+		t.Fatal(err)
+	}
+	if news, _ := s.newsOfSwarm("lead.jsonl"); news.Kind != swarmDone {
+		t.Fatalf("after it: %+v", news)
+	}
 }

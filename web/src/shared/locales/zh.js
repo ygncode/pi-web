@@ -192,6 +192,14 @@ export default {
   'swarm.answerSent': '已发送给 {name}',
   'swarm.alreadyAnswered': '此问题已被回答',
   'swarm.answerFailed': '你的回答未发送:{error}',
+  'swarm.reports': '向主导会话汇报…',
+  'swarm.reportsTitle': '向“{name}”汇报',
+  'swarm.reportsOn':
+    '已开启:此群组中的会话结束时,其最后的回答会发送给启动它的会话。每次汇报都会让那个会话运行一次,这会消耗 token。',
+  'swarm.reportsOff':
+    '已关闭:此群组中的会话结束时,不会通知任何会话。开启汇报后,其最后的回答会发送给启动它的会话。每次汇报都会让那个会话运行一次,这会消耗 token。',
+  'swarm.reportsTurnOff': '关闭',
+  'swarm.reportsTurnOn': '开启',
   'swarm.lead': '启动了其他会话',
   'swarm.idleOne': '1 个空闲',
   'swarm.idle': '{count} 个空闲',

@@ -194,6 +194,14 @@ export default {
   'swarm.answerSent': 'Sent to {name}',
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
+  'swarm.reports': 'Reports to the lead…',
+  'swarm.reportsTitle': 'Reports to “{name}”',
+  'swarm.reportsOn':
+    'On: when a session of this swarm ends, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
+  'swarm.reportsOff':
+    'Off: nobody is told when a session of this swarm ends. With reports on, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
+  'swarm.reportsTurnOff': 'Turn off',
+  'swarm.reportsTurnOn': 'Turn on',
   'swarm.lead': 'Started other sessions',
   'swarm.idleOne': '1 idle',
   'swarm.idle': '{count} idle',
