@@ -156,6 +156,8 @@ export default {
   'session.new': 'New',
   'session.thinking': 'Thinking',
   'session.newSession': 'Start a new session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'New session',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',

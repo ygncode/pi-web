@@ -156,6 +156,8 @@ export default {
   'session.new': '新規',
   'session.thinking': '思考',
   'session.newSession': '新しいセッションを開始',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': '新しいセッション',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',

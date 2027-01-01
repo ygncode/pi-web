@@ -156,6 +156,8 @@ export default {
   'session.new': 'Bago',
   'session.thinking': 'Nag-iisip',
   'session.newSession': 'Magsimula ng bagong session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Bagong session',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
