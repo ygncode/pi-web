@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Locator, Page, Request } from "@playwright/test";
 import { lowDensityInWebKit } from "../lib/density";
 import { hold } from "../lib/hold";
+import { watchForSaved } from "../lib/saved-hint";
 import { test, expect } from "../lib/test";
 import {
   addRemote,
@@ -183,8 +184,9 @@ test.describe("settings of several machines", () => {
       await expect(box).toBeChecked({ checked: before === "true" });
       await expect(page.locator("[data-settings-saving]")).toBeVisible();
       await expect(page.locator("[data-settings-saved]")).toHaveCount(0);
+      const wasSaved = await watchForSaved(page);
       await first.release();
-      await expect(page.locator("[data-settings-saved]")).toHaveClass(/visible/);
+      await wasSaved();
       expect(saves).toBe(2);
       expect(await saved()).toBe(before);
       await expect(box).toBeChecked({ checked: before === "true" });
