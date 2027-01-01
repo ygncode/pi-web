@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Page } from "@playwright/test";
 import { collapseScratchpad, expect, isMobileLayout, test } from "../lib/test";
 import {
   assistantTextEntry,
@@ -21,6 +22,11 @@ test.beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "pi-web-e2e-files-"));
 });
 test.afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+// Playwright's WebKit sometimes draws nothing for seconds after it has started, also in a
+// session with text alone. Until it draws, it asks for no picture, and nobody could see one.
+const drawn = (page: Page) =>
+  page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 
 function sessionThatSays(...texts: string[]) {
   const session = buildSession({ cwd: realWorkingDir() });
@@ -56,6 +62,7 @@ test("pictures and videos from anywhere show in the chat, and can be paged throu
     await collapseScratchpad(page);
     await page.goto(`/session?id=${encodeURIComponent(name)}`);
     const pictures = page.locator("#messages .zoomable");
+    await drawn(page);
     await expect(pictures).toHaveCount(3);
     for (const picture of await pictures.all()) {
       await picture.scrollIntoViewIfNeeded();
@@ -96,12 +103,12 @@ test.describe("with answers held back", () => {
   test("pictures keep their place before they arrive, and the chat stays at its end", async ({ page, sessionsDir }, info) => {
     for (const name of ["one.png", "two.png", "three.png"]) copyFileSync(join(media, "picture.png"), join(folder, name));
     // The server cannot tell the size of this one.
-    copyFileSync(join(media, "picture.webp"), join(folder, "four.webp"));
+    writeFileSync(join(folder, "four.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"/>');
     const name = uniqueSessionName(info, "chat-place");
     writeIdleSession(
       sessionsDir,
       name,
-      sessionThatSays(`![one](${folder}/one.png)\n\n![four](${folder}/four.webp)\n\nAlso ${folder}/two.png and ${folder}/three.png.`),
+      sessionThatSays(`![one](${folder}/one.png)\n\n![four](${folder}/four.svg)\n\nAlso ${folder}/two.png and ${folder}/three.png.`),
     );
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));
@@ -116,12 +123,14 @@ test.describe("with answers held back", () => {
     const heights = () => pictures.evaluateAll((all) => all.map((img) => Math.round(img.getBoundingClientRect().height)));
     const fromEnd = () =>
       page.locator("#content").evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+    await drawn(page);
     await expect(pictures).toHaveCount(4);
     const before = await heights();
     expect(Math.min(...before)).toBeGreaterThan(100);
     await expect.poll(fromEnd).toBeLessThan(3);
 
     release();
+    await drawn(page);
     await expect
       .poll(() => pictures.evaluateAll((all) => all.map((img) => (img as HTMLImageElement).naturalWidth)))
       .toEqual([320, 480, 320, 320]);
@@ -220,6 +229,7 @@ test("what a command made shows at the end of the turn", async ({ page, sessions
   writeIdleSession(sessionsDir, name, entries);
   await collapseScratchpad(page);
   await page.goto(`/session?id=${encodeURIComponent(name)}`);
+  await drawn(page);
   await expect(page.getByRole("button", { name: "Enlarge made.png" })).toBeVisible();
   await expect(page.locator("#messages .zoomable")).toHaveCount(1);
 });

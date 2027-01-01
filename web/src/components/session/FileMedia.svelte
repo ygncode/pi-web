@@ -51,8 +51,8 @@
       aria-label={label || name}
       title={name}
       src={isNear ? `${fileUrl(file)}#t=0.001` : undefined}
-      style:--width={size.width}
-      style:--height={size.height}
+      style:--media-width={size.width}
+      style:--media-height={size.height}
       onloadedmetadata={({ currentTarget }) =>
         noteSize(currentTarget.videoWidth, currentTarget.videoHeight)}
       onerror={onFail}
@@ -79,8 +79,8 @@
     ><img
       class="zoomable"
       src={info.kind === 'svg' ? drawing || undefined : fileUrl(file)}
-      style:--width={size.width}
-      style:--height={size.height}
+      style:--media-width={size.width}
+      style:--media-height={size.height}
       onload={({ currentTarget }) =>
         noteSize(currentTarget.naturalWidth, currentTarget.naturalHeight)}
       loading="lazy"
