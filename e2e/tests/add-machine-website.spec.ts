@@ -53,8 +53,14 @@ test("the sheet opens on the command, keeps its code, and names the new machine"
   await expect(command).toContainText("CODE-1");
   state.machines = [studio, long, { ...studio, id: "new", name: "workshop" }];
   await expect(sheet(page).locator("[data-machine-added]")).toContainText("workshop is connected");
+  // The details were not opened, so the terminal is told of once, after the sheet.
+  const notice = page.locator("[data-terminal-new]");
+  await expect(notice).toHaveCount(0);
   await sheet(page).locator("[data-machine-done]").click();
   await expect(sheet(page)).toHaveCount(0);
+  await expect(notice).toContainText("workshop");
+  await notice.getByRole("button").click();
+  await expect(notice).toHaveCount(0);
   await expect(page.locator('[data-machine-row="new"]')).toBeVisible();
   expect(state.codes).toBe(1);
 });

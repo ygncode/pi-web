@@ -20,6 +20,7 @@
   let error = $state('');
   let copied = $state(false);
   let expired = $state(false);
+  let readDetails = false;
   let added = $state.raw(null);
   let name = $state('');
   let poll = null;
@@ -78,7 +79,8 @@
     if (!machine || machine.status === 'offline') return;
     clearInterval(poll);
     addMachineSheet.offer = null;
-    markTerminalsTold([machine]); // Beside the command.
+    // Otherwise TerminalNotice.svelte says it once, when the sheet is closed.
+    if (readDetails) markTerminalsTold([machine]);
     name = machine.name;
     added = machine;
   }
@@ -169,7 +171,7 @@
     {/if}
     <div class="add-machine-about">
       <p>{t('service.addNote')}</p>
-      <details>
+      <details ontoggle={(event) => (readDetails ||= event.currentTarget.open)}>
         <summary>{@html icon(ChevronRight, { size: 14 })}{t('service.whatItCan')}</summary>
         <ul>
           <li data-machine-terminal-notice>

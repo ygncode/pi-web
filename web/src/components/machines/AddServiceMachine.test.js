@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { machinesStore } from '../../shared/machines-store.svelte.js';
 import AddServiceMachine from './AddServiceMachine.svelte';
 import { jsonResponse, pirc, resetMachines } from './machines.test-helpers.js';
+import { refreshTold, untoldTerminals } from './terminal-told.svelte.js';
 
 const q = (selector) => document.querySelector(selector);
 const studio = { ...pirc, id: 'studio', name: 'studio' };
@@ -37,6 +38,7 @@ afterEach(() => {
   cleanup();
   resetMachines();
   localStorage.clear();
+  refreshTold();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -216,4 +218,20 @@ it('takes no code when it is closed before the list is there', async () => {
   cleanup();
   await vi.advanceTimersByTimeAsync(1000);
   expect(codes).toBe(0);
+});
+
+it.each([
+  ['were open', true],
+  ['were never open', false],
+])('counts the terminal as told only if the details were open: %s', async (_, opens) => {
+  open();
+  await shows('run code-1');
+  if (opens) {
+    q('details').open = true;
+    await fireEvent(q('details'), new Event('toggle'));
+  }
+  machines = [pirc, { ...studio, terminal: true }];
+  await vi.advanceTimersByTimeAsync(3100);
+  await waitFor(() => expect(q('[data-machine-added]')).not.toBeNull());
+  expect(untoldTerminals(machines).map(({ id }) => id)).toEqual(opens ? [] : ['studio']);
 });

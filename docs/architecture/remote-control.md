@@ -209,9 +209,10 @@ must not have a shell here must not be connected.
 
 What a terminal adds to chat: no session records it, limits set inside pi do not apply, and
 it is interactive. Passwords typed into it, such as for `sudo`, pass through the website.
-`remote connect` says so before it sends anything, and the website where a machine is added. Computers that were connected before
-get it with an update, so the website also says it once in each browser when a machine first
-reports a terminal (`TerminalNotice.svelte`).
+`remote connect` says so before it sends anything, and the website in the details of "Add machine".
+The website also says it once in each browser when a machine first reports a terminal
+(`TerminalNotice.svelte`), unless those details were open while it was added. Computers that were
+connected before get the terminal with an update.
 The commands that pi-web prints have its own path (`ownCommand`): its folder is often not in
 `PATH`, and an older pi-web there takes `remote` for nothing and starts a server.
 

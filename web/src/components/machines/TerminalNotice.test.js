@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
+import { addMachineSheet } from '../../shared/machines-store.svelte.js';
 import { pirc, resetMachines, setMachines } from './machines.test-helpers.js';
 import TerminalNotice from './TerminalNotice.svelte';
 
@@ -42,4 +44,13 @@ it('says nothing about a machine without one, or that does not say', () => {
     { ...pirc, id: 'c' },
   ]);
   expect(notice()).toBeNull();
+});
+
+it('waits until Add machine is closed', async () => {
+  addMachineSheet.open = true;
+  visit([{ ...pirc, terminal: true }]);
+  expect(notice()).toBeNull();
+  addMachineSheet.open = false;
+  await tick();
+  expect(notice()).not.toBeNull();
 });
