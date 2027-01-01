@@ -46,6 +46,9 @@ func (s *Server) tellController(job control.Job) {
 // tellControllerOfRun is for the end of each run of a session that another computer
 // started, also one that the user began there.
 func (s *Server) tellControllerOfRun(sessionID string) {
+	if s.control == nil {
+		return // a Server of a test, without a database
+	}
 	caller, err := s.control.Of(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
