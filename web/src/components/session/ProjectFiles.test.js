@@ -234,18 +234,21 @@ it('has a heading between unsaved drafts and the files', async () => {
 });
 
 // Folders by path, '' is the session's. `asked` has the folders in the order they were read.
-function folders(disk) {
+function folders(disk, { act, found = 'src/deep', foundDir = true, slow } = {}) {
   const asked = [];
-  vi.stubGlobal('fetch', async (address) => {
+  vi.stubGlobal('fetch', async (address, options) => {
     const url = new URL(address, 'http://localhost');
-    if (url.pathname === '/api/project-file-actions')
+    if (url.pathname === '/api/project-file-actions') {
+      if (options?.method === 'POST') return act();
       return reply({ path: url.searchParams.get('path'), isDir: true, revision: 'r' });
+    }
     if (url.searchParams.has('file'))
       return reply({ path: url.searchParams.get('file'), kind: 'text', content: 'hello' });
     if (url.searchParams.has('q'))
-      return reply({ files: [{ path: 'src/deep', isDir: true }], truncated: false });
+      return reply({ files: [{ path: found, isDir: foundDir }], truncated: false });
     const folder = url.searchParams.get('dir') ?? '';
     asked.push(folder);
+    await slow?.(folder);
     if (!disk[folder]) return reply({ error: 'gone' }, 404);
     const files = disk[folder].map((name) => ({
       path: [folder, name.replace('/', '')].filter(Boolean).join('/'),
@@ -345,4 +348,69 @@ it('says it in the tree when a folder cannot be read', async () => {
   await fireEvent.click(await row('gone'));
   await screen.findByText('Could not list files. Try refreshing.');
   expect(rows()).toEqual(['gone', 'a.txt']);
+});
+
+async function openFound(name) {
+  await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'x' } });
+  await fireEvent.click(await screen.findByRole('button', { name }));
+}
+
+it('opens the folder of a file whose deletion got no answer', async () => {
+  folders(
+    { '': ['a/'], a: ['x.js', 'y.js'] },
+    { act: () => reply({}, 500), found: 'a/x.js', foundDir: false },
+  );
+  await row('a');
+  await openFound('a/x.js');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete folder' }));
+  await screen.findByText(/The list shows what is there now/);
+  expect(rows()).toEqual(['a', 'x.js', 'y.js']);
+  screen.getByRole('heading', { name: 'a' });
+});
+
+it('asks no more for an open folder that is gone', async () => {
+  const disk = { '': ['a/', 'b/'], a: [], b: ['y.js'] };
+  const asked = folders(disk);
+  for (const name of ['a', 'b']) await fireEvent.click(await row(name));
+  await row('y.js');
+  const refresh = screen.getByRole('button', { name: 'Refresh files' });
+  disk[''] = ['b/'];
+  delete disk.a;
+  await fireEvent.click(refresh);
+  await vi.waitFor(() => expect(rows()).toEqual(['b', 'y.js']));
+  asked.length = 0;
+  await fireEvent.click(refresh);
+  await vi.waitFor(() => expect(asked).toEqual(['', 'b']));
+});
+
+it('leaves the focus where the user went while a found folder was read', async () => {
+  let answer;
+  const slow = (folder) => folder === 'src' && new Promise((resolve) => (answer = resolve));
+  folders({ '': ['src/'], src: ['deep/'], 'src/deep': ['c.js'] }, { slow });
+  await row('src');
+  await openFound('src/deep');
+  await vi.waitFor(() => expect(answer).toBeTruthy());
+  screen.getByRole('searchbox').focus();
+  answer();
+  await row('c.js');
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+});
+
+it('shows a found folder that the listing around it leaves out', async () => {
+  folders({ '': ['a.txt'], out: ['c.js'] }, { found: 'out' });
+  await row('a.txt');
+  await openFound('out');
+  await row('c.js');
+  expect(rows()).toEqual(['a.txt', 'out', 'c.js']);
+});
+
+it('says so when a folder to open does not exist', async () => {
+  folders({ '': ['a.txt'] }, { found: 'missing' });
+  await row('a.txt');
+  await openFound('missing');
+  await screen.findByText('Could not list files. Try refreshing.');
+  expect(rows()).toEqual(['a.txt']);
 });
