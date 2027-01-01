@@ -763,8 +763,9 @@ func (l *line) handle(f frame) error {
 	case "control":
 		return l.startControl(f)
 	case "control-news":
+		// It comes from another computer: too long is dropped, and no reason to close the line.
 		if len(f.Number) > maxOwner || len(f.Session) > 200 || len(f.State) > 20 {
-			return l.protocolError("control-news")
+			return nil
 		}
 		l.machine.HearControlNews(&ControlNews{Computer: printable(f.From), Number: f.Number, SessionID: f.Session, State: f.State})
 	case "callers":

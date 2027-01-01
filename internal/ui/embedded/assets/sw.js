@@ -134,9 +134,12 @@ self.addEventListener('push', (event) => {
         sessionId: message.sessionId,
         isSchedule: isSchedule || isSwarm, // opens its own session, and counts no others
         lateTime: lateTime(Number(data.endedAt)),
+        // Work that another computer asks for. Its card is only on the pages of one machine.
+        opens: data.type === 'control' ? ownPage(data.url) : '',
       };
       if (isSchedule || isSwarm || !about.sessionId) {
-        const tag = `pi-${isSwarm ? 'swarm' : 'schedule'}-${data.url || about.sessionId}`;
+        const kind = about.opens ? 'control' : isSwarm ? 'swarm' : 'schedule';
+        const tag = `pi-${kind}-${data.url || about.sessionId}`;
         await show(about, { tag, body: data.body || 'Response ready', silent });
         return;
       }
@@ -231,8 +234,24 @@ self.addEventListener('message', (event) => {
   }));
 });
 
+// The whole address of a page of this site, '' for any other. Not only its path: that
+// can begin with "//" and would then be read as another site.
+function ownPage(address) {
+  if (typeof address !== 'string') return '';
+  try {
+    const url = new URL(address, self.location.origin);
+    return url.origin === self.location.origin ? url.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
 function sessionIdIn(url) {
-  return (url && new URL(url, 'http://localhost').searchParams.get('id')) || '';
+  try {
+    return (url && new URL(url, 'http://localhost').searchParams.get('id')) || '';
+  } catch (_) {
+    return ''; // A push must be shown whatever its address is.
+  }
 }
 
 self.addEventListener('notificationclick', (event) => {
@@ -245,6 +264,8 @@ self.addEventListener('notificationclick', (event) => {
         await self.navigator.clearAppBadge();
       }
     } catch (_) {}
+    // An open page can be one of another machine: not that one, and it keeps its place.
+    if (about.opens) return self.clients.openWindow && self.clients.openWindow(about.opens);
     // `url` is from a notification shown before this version.
     let sessionId = about.sessionId || sessionIdIn(about.url);
     if (sessionId && !about.isSchedule) {

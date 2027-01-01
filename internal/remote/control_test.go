@@ -362,6 +362,8 @@ func TestNewsGoesOnlyToThoseWhoMayAsk(t *testing.T) {
 	if f := end.read(); f.T != "control-news" || f.To != winID || f.Number != "1" || f.Session != "s" || f.State != "started" {
 		t.Fatalf("%+v", f)
 	}
+	// Another computer must not be able to close this one's line.
+	end.send(frame{T: "control-news", From: "mini", Session: strings.Repeat("a", 201), State: "finished"})
 	end.send(frame{T: "control-news", From: "mini\x1b", Number: "2", State: "refused"})
 	waitFor(t, "the news", func() bool {
 		machine.mu.Lock()
@@ -391,6 +393,8 @@ func TestAskingAnotherComputer(t *testing.T) {
 		"a proxy in between":   {502, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
 		"a proxy that gave up": {524, ``, ControlAnswer{Status: 524}, CodeControlUnconfirmed},
 		"a fault there":        {500, `{"error":"internal error"}`, ControlAnswer{Status: 500}, CodeControlUnconfirmed},
+		"too long":             {413, `{"error":"x","code":"control_too_large"}`, ControlAnswer{Status: 413}, "64 KiB"},
+		"paused":               {403, `{"error":"x","code":"account_paused"}`, ControlAnswer{Status: 403}, "live time"},
 		"offline, said so":     {502, `{"error":"x","code":"machine_offline"}`, ControlAnswer{Status: 502}, "not connected"},
 		"a key that ended":     {401, `{"error":"unauthorized"}`, ControlAnswer{Status: 401}, "does not accept"},
 		"not known if it came": {504, `{"code":"machine_unconfirmed"}`, ControlAnswer{Status: 504}, "not known"},

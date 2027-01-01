@@ -1436,6 +1436,14 @@ export default {
   'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
   'workspace.autoUpdateOn': 'Đã yêu cầu bật tự động cập nhật cho {name}',
   'workspace.autoUpdateOff': 'Đã yêu cầu tắt tự động cập nhật cho {name}',
+  'workspace.controlAllowed': '{name}: giờ đây có thể yêu cầu thực hiện công việc',
+  'workspace.controlEnded': '{name}: không còn được yêu cầu thực hiện công việc nữa',
+  'workspace.controlWithoutAsking': '{name}: giờ đây có thể làm việc mà không cần hỏi bạn',
+  'workspace.controlAsks': '{name}: sẽ hỏi lại bạn trước mỗi công việc',
+  'workspace.controlAsked': '{name}: đã yêu cầu thực hiện công việc',
+  'workspace.controlStopped': '{name}: đã dừng công việc mà máy này đã bắt đầu',
+  'workspace.controlRead': '{name}: đã xem các phiên, thư mục hoặc mô hình',
+  'workspace.controlRefused': '{name} đã yêu cầu một việc mà máy này không được phép làm',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 
@@ -1654,6 +1662,34 @@ export default {
   'control.more': 'Còn {count} yêu cầu nữa đang chờ sau yêu cầu này',
   'control.started': 'pi đang xử lý',
   'control.failed': 'Chưa thể bắt đầu: {error}',
+  'control.switches': 'Các máy tính có thể yêu cầu {machine} thực hiện công việc',
+  'control.switchesHint':
+    'pi trên một máy tính mà bạn cho phép có thể thấy tên các phiên, thư mục và mô hình trên {machine}, và có thể yêu cầu bắt đầu công việc tại đó.',
+  'control.tooOld': 'pi-web trên {machine} quá cũ để dùng tính năng này. Hãy cập nhật trước.',
+  'control.offThere':
+    'Chưa thể hoạt động: tính năng này đang tắt trên {machine}. Để bật, hãy chạy lệnh sau trên máy đó:',
+  'control.lookAgain': 'Kiểm tra lại',
+  'control.needsTwoStep': 'Để cho phép một máy tính, hãy bật đăng nhập hai bước trước.',
+  'control.notLoaded': 'Không thể tải danh sách các máy tính được phép yêu cầu công việc.',
+  'control.allowLabel': '{computer} có thể yêu cầu {machine} thực hiện công việc',
+  'control.allowTitle': 'Cho phép {computer} yêu cầu {machine} thực hiện công việc?',
+  'control.allowMessage':
+    'Bạn sẽ được hỏi trước mỗi công việc. Sau khi bạn đồng ý, pi làm việc trên {machine} với quyền của người dùng của bạn và có thể chạy lệnh. Đây không phải là môi trường sandbox.',
+  'control.chainOn':
+    '{machine} có thể yêu cầu {others} thực hiện công việc, nên {computer} cũng có thể truy cập các máy đó.',
+  'control.chainBefore':
+    '{others} có thể yêu cầu {computer} thực hiện công việc, nên các máy đó cũng có thể truy cập {machine}.',
+  'control.codeHint':
+    'Nhập mã mới từ ứng dụng xác thực của bạn. Mã khôi phục cũng dùng được và sẽ bị vô hiệu sau khi dùng.',
+  'control.allow': 'Cho phép',
+  'control.askEachTime': 'Hỏi tôi trước mỗi công việc',
+  'control.askEachTimeLabel': 'Hỏi tôi trước mỗi công việc từ {computer}',
+  'control.withoutTitle': 'Cho phép {computer} làm việc trên {machine} mà không cần hỏi bạn?',
+  'control.withoutMessage':
+    'Khi đó, bất kỳ ai điều khiển pi trên máy tính đó đều có thể chạy lệnh trên {machine} bất cứ lúc nào. Chỉ có nhật ký ghi lại điều này sau đó.',
+  'control.withoutConfirm': 'Đừng hỏi tôi',
+  'control.stopTitle': 'Dừng cả công việc mà {computer} đã bắt đầu? Đang chạy: {count}',
+  'control.stop': 'Dừng lại',
   'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
   'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
   'service.changeThemeAdded': 'pi trên {machines} đã thêm chủ đề “{theme}”.',

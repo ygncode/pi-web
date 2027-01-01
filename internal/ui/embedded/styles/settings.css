@@ -898,6 +898,30 @@ form.settings-row.settings-preview-add {
 .add-machine-about code span {
     white-space: nowrap;
 }
+.machine-control {
+    display: grid;
+    gap: 8px;
+}
+.machine-control > p,
+.machine-control > .hint {
+    max-width: 75ch;
+}
+.machine-control .settings-link {
+    margin-top: 8px;
+}
+.machine-control .service-machine-option {
+    align-items: center;
+}
+.machine-control .service-machine-option > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.machine-control .machine-control-asking {
+    padding-inline-start: 16px;
+}
+.machine-control p {
+    margin: 0;
+}
 .service-machines-empty {
     display: grid;
     justify-items: start;

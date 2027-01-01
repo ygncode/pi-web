@@ -1456,6 +1456,14 @@ export default {
   'workspace.updateAsked': 'Se solicitó una actualización de {name}',
   'workspace.autoUpdateOn': 'Se solicitó activar las actualizaciones automáticas de {name}',
   'workspace.autoUpdateOff': 'Se solicitó desactivar las actualizaciones automáticas de {name}',
+  'workspace.controlAllowed': '{name}: ahora puede solicitar trabajo',
+  'workspace.controlEnded': '{name}: ya no puede solicitar trabajo',
+  'workspace.controlWithoutAsking': '{name}: ahora puede trabajar sin preguntarte',
+  'workspace.controlAsks': '{name}: te pregunta de nuevo antes de cada tarea',
+  'workspace.controlAsked': '{name}: solicitó trabajo',
+  'workspace.controlStopped': '{name}: detuvo el trabajo que había iniciado',
+  'workspace.controlRead': '{name}: consultó sesiones, carpetas o modelos',
+  'workspace.controlRefused': '{name} solicitó algo que no tiene permitido hacer',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 
@@ -1673,6 +1681,35 @@ export default {
   'control.more': '{count} más esperan después de esta',
   'control.started': 'pi está trabajando en ello',
   'control.failed': 'No se inició: {error}',
+  'control.switches': 'Equipos que pueden solicitar trabajo a {machine}',
+  'control.switchesHint':
+    'pi en un equipo que permitas ve los nombres de las sesiones, carpetas y modelos en {machine}, y puede solicitar iniciar trabajo allí.',
+  'control.tooOld': 'pi-web en {machine} es demasiado antiguo para esto. Actualízalo primero.',
+  'control.offThere':
+    'Aún no funciona nada: esto está desactivado en {machine}. Para activarlo, ejecuta allí:',
+  'control.lookAgain': 'Volver a comprobar',
+  'control.needsTwoStep':
+    'Para permitir un equipo, activa primero el inicio de sesión en dos pasos.',
+  'control.notLoaded': 'No se pudo cargar qué equipos pueden solicitar trabajo.',
+  'control.allowLabel': '{computer} puede solicitar trabajo a {machine}',
+  'control.allowTitle': '¿Permitir que {computer} solicite trabajo a {machine}?',
+  'control.allowMessage':
+    'Se te pregunta antes de cada trabajo. Tras tu sí, pi trabaja en {machine} con los permisos de tu usuario y puede ejecutar comandos. Esto no es un entorno aislado.',
+  'control.chainOn':
+    '{machine} puede solicitar trabajo a {others}, por lo que {computer} también puede llegar a ellos.',
+  'control.chainBefore':
+    '{others} pueden solicitar trabajo a {computer}, por lo que también pueden llegar a {machine}.',
+  'control.codeHint':
+    'Escribe un código nuevo de tu aplicación de autenticación. También sirve un código de recuperación, que entonces se consume.',
+  'control.allow': 'Permitir',
+  'control.askEachTime': 'Preguntarme antes de cada trabajo',
+  'control.askEachTimeLabel': 'Preguntarme antes de cada trabajo de {computer}',
+  'control.withoutTitle': '¿Permitir que {computer} trabaje en {machine} sin preguntarte?',
+  'control.withoutMessage':
+    'Quien controle pi en ese equipo podrá entonces ejecutar comandos en {machine} en cualquier momento. Solo el registro lo mostrará después.',
+  'control.withoutConfirm': 'No preguntarme',
+  'control.stopTitle': '¿Detener también el trabajo que inició {computer}? En ejecución: {count}',
+  'control.stop': 'Detenerlo',
   'service.changesTitle': 'pi ha cambiado el aspecto de este sitio web',
   'service.changeSetting': 'pi en {machines} ha cambiado «{setting}» de {before} a {value}.',
   'service.changeThemeAdded': 'pi en {machines} ha añadido el tema «{theme}».',

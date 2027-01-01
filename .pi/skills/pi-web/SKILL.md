@@ -112,7 +112,7 @@ pi-web-ctl session delete SESSION --yes        # permanent
 pi-web-ctl session download SESSION --output FILE.jsonl
 ```
 
-- `session new --wait` and `session send --wait` block until the run ends, but not when the answer has `held`: the session then starts by itself once the computer has room. Do not send it again. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
+- `session new --wait` and `session send --wait` block until the run ends, but not when the answer has `held`: the message waits then, and `held` says for what. Do not send it again. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
 - `session new --message` starts the session working at once and returns; follow it with `session status` or `session read`.
 - `session send --wait` blocks until the run ends and prints its `status` (`done`, `failed` with `error`, or `stopped`) and reply (`--timeout` seconds, default 600). Without `--wait` it returns as soon as the prompt is accepted.
 - A prompt sent to another session starts with none of this conversation. Write it to stand alone. For long prompts use `--message-file FILE` (`-` reads stdin).
@@ -140,7 +140,7 @@ pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm,
 - Do not answer a report only to say thanks: that starts another run there.
 - With the first session that you start, the answer has `swarmRules`: follow them from then on. The user can change that text in Settings → Swarm.
 - A paused swarm: nothing starts in it, and messages to its sessions wait (`held`). Only the user can resume it, on a page. Do not work around it: no new sessions, no work of theirs in yours.
-- `held` in the answer: this computer is full. The session is there and starts by itself when there is room. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
+- `held` in the answer says what the message waits for: room on this computer, or the user who paused the swarm. The session is there, and the message goes out by itself then. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.
 - A session that you start on another machine through this pi-web (`--machine`, listed by `machine list`) belongs to your swarm, counts, and reports the same way; when that machine is off, once it is back. Its questions reach the user here. A pause does not stop it, whether the machine has room is not checked, and what it starts itself is in no swarm of yours.

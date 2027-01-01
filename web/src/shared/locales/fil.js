@@ -1472,6 +1472,15 @@ export default {
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
+  'workspace.controlAllowed': '{name}: maaari na ngayong humiling ng trabaho',
+  'workspace.controlEnded': '{name}: hindi na maaaring humiling ng trabaho',
+  'workspace.controlWithoutAsking':
+    '{name}: maaari na ngayong magtrabaho nang hindi nagtatanong sa iyo',
+  'workspace.controlAsks': '{name}: magtatanong muli sa iyo bago ang bawat trabaho',
+  'workspace.controlAsked': '{name}: humiling ng trabaho',
+  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 
@@ -1692,6 +1701,34 @@ export default {
   'control.more': '{count} pa ang naghihintay pagkatapos nito',
   'control.started': 'Ginagawa na ito ng pi',
   'control.failed': 'Hindi ito nasimulan: {error}',
+  'control.switches': 'Mga computer na puwedeng humiling ng trabaho sa {machine}',
+  'control.switchesHint':
+    'Ang pi sa isang computer na pinapayagan mo ay nakikita ang mga pangalan ng mga session, folder at modelo sa {machine}, at puwedeng humiling na magsimula ng trabaho doon.',
+  'control.tooOld': 'Masyadong luma ang pi-web sa {machine} para dito. I-update muna ito.',
+  'control.offThere':
+    'Wala pang gumagana: naka-off ito sa {machine}. Para i-on ito, patakbuhin doon ang:',
+  'control.lookAgain': 'Tingnan muli',
+  'control.needsTwoStep': 'Para payagan ang isang computer, i-on muna ang two-step na pag-sign in.',
+  'control.notLoaded': 'Hindi ma-load kung aling mga computer ang puwedeng humiling ng trabaho.',
+  'control.allowLabel': 'Puwedeng humiling ng trabaho ang {computer} sa {machine}',
+  'control.allowTitle': 'Payagan ang {computer} na humiling ng trabaho sa {machine}?',
+  'control.allowMessage':
+    'Tatanungin ka bago ang bawat trabaho. Pagkatapos ng iyong pagsang-ayon, gagana ang pi sa {machine} gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Hindi ito sandbox.',
+  'control.chainOn':
+    'Puwedeng humiling ng trabaho ang {machine} sa {others}, kaya maaabot din sila ng {computer}.',
+  'control.chainBefore':
+    'Puwedeng humiling ng trabaho ang {others} sa {computer}, kaya maaabot din nila ang {machine}.',
+  'control.codeHint':
+    'Mag-type ng bagong code mula sa iyong authenticator app. Puwede rin ang recovery code, at magagamit na ito.',
+  'control.allow': 'Payagan',
+  'control.askEachTime': 'Tanungin ako bago ang bawat trabaho',
+  'control.askEachTimeLabel': 'Tanungin ako bago ang bawat trabaho mula sa {computer}',
+  'control.withoutTitle': 'Hayaang gumawa ang {computer} sa {machine} nang hindi ka tinatanong?',
+  'control.withoutMessage':
+    'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',
+  'control.withoutConfirm': 'Huwag akong tanungin',
+  'control.stopTitle': 'Ihinto rin ang trabahong sinimulan ng {computer}? Tumatakbo: {count}',
+  'control.stop': 'Ihinto ito',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
