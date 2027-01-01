@@ -526,7 +526,7 @@ func TestPiWebCtlSwitchesAutomaticUpdates(t *testing.T) {
 	for _, tc := range []struct {
 		args []string
 		on   bool
-	}{{nil, false}, {[]string{"on"}, true}, {nil, true}, {[]string{"off"}, false}} {
+	}{{nil, true}, {[]string{"off"}, false}, {nil, false}, {[]string{"on"}, true}} {
 		if got := ctl.json(append([]string{"server", "auto-update"}, tc.args...)...); got["on"] != tc.on || got["from"] != "02:00" {
 			t.Errorf("%v: %v", tc.args, got)
 		}

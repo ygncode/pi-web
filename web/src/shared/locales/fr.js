@@ -1546,7 +1546,7 @@ export default {
     "Vous la lancez ici, puis chaque ordinateur récupère lui-même la dernière version et vérifie qu'elle a été produite par le propre processus de publication de pi-web. Le site web ne peut choisir ni la version ni la source. Une mise à jour redémarre pi-web là-bas : les réponses en cours et les terminaux ouverts peuvent être interrompus, y compris ceux qui n'ont pas été ouverts ici. Toute personne pouvant utiliser votre compte peut aussi lancer des mises à jour.",
   'service.updatesConfirm': "J'ai compris",
   'service.updatesAdding':
-    "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a produite. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts.",
+    "Ce site web peut aussi y lancer des mises à jour de pi-web. La machine récupère elle-même la dernière version et vérifie qui l'a créée. Une mise à jour redémarre pi-web, ce qui peut interrompre les réponses en cours et tous les terminaux ouverts. pi-web s'y met aussi à jour tout seul la nuit, quand rien n'est en cours d'exécution, sauf si vous désactivez cette option.",
   'service.updateByHand':
     "Cette version ne peut pas être mise à jour d'ici. Mettez-la à jour dans le propre terminal de cette machine ou via ssh, pas dans un terminal de pi-web ou de ce site web.",
   'service.updateByHandGuide': 'Comment la mettre à jour là-bas',
@@ -1720,11 +1720,23 @@ export default {
   'autoUpdate.titleOn': 'Mettre à jour pi-web automatiquement sur {name}',
   'autoUpdate.hint':
     'La nuit entre {from} et {until}, si cet ordinateur est allumé et que rien ne s’y est exécuté depuis {minutes} minutes. Une nouvelle version attend d’abord {hours} heures.',
+  'autoUpdate.byDefault': 'Activé, sauf si vous le désactivez.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Vous en avez été informé sur cet ordinateur le {when}.',
+  'autoUpdate.toldOnWebsite': 'Vous en avez été informé sur le site web le {when}.',
   'autoUpdate.onFromHere': 'Activé sur cet ordinateur le {when}.',
   'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
   'autoUpdate.offFromHere': 'Désactivé sur cet ordinateur le {when}.',
   'autoUpdate.offFromWebsite': 'Désactivé depuis le site web le {when}.',
   'autoUpdate.saveFailed': 'Non modifié : {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web se met à jour tout seul la nuit',
+  'autoUpdate.defaultTitleOn': 'pi-web sur {name} se met à jour tout seul la nuit',
+  'autoUpdate.defaultWhen':
+    'Entre {from} et {until}, lorsque rien ne s’exécute sur l’ordinateur. pi-web redémarre alors. La première mise à jour a lieu au moins 24 heures après que vous avez vu ce message pour la première fois.',
+  'autoUpdate.defaultOff':
+    'Si vous ne voulez pas de cela, désactivez-le ici, ou à tout moment dans Paramètres → Machines → Mettre à jour automatiquement.',
+  'autoUpdate.switchOff': 'Désactiver',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Non disponible sous Windows, car pi-web ne peut pas y revenir en arrière lorsqu’une nouvelle version ne démarre pas.',

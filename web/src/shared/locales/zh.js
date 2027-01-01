@@ -1419,7 +1419,7 @@ export default {
     '更新由您在此处启动，随后每台电脑会自行获取最新版本，并检查它是否由 pi-web 自己的发布流程构建。本网站无法选择版本或来源。更新会重启该电脑上的 pi-web：正在运行的回答和打开的终端可能会随之结束，包括并非在此处打开的那些。任何能使用您此处账户的人也都可以启动更新。',
   'service.updatesConfirm': '我已了解',
   'service.updatesAdding':
-    '本网站还可以在该机器上启动 pi-web 的更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会结束正在运行的回答和所有打开的终端。',
+    '本网站还可以在该机器上启动 pi-web 更新。该机器会自行获取最新版本，并检查其构建者。更新会重启 pi-web，这可能会中断正在运行的回复以及所有打开的终端。该机器上的 pi-web 还会在夜间没有任何任务运行时自行更新，除非您将其关闭。',
   'service.updateByHand':
     '此版本无法从这里更新。请在该机器自己的终端中或通过 ssh 更新，不要在 pi-web 或本网站的终端中更新。',
   'service.updateByHandGuide': '如何在该机器上更新',
@@ -1575,11 +1575,23 @@ export default {
   'autoUpdate.titleOn': '自动更新 {name} 上的 pi-web',
   'autoUpdate.hint':
     '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
+  'autoUpdate.byDefault': '默认开启，除非您将其关闭。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '已于 {when} 在这台电脑上告知您。',
+  'autoUpdate.toldOnWebsite': '已于 {when} 在网站上告知您。',
   'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
   'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',
   'autoUpdate.offFromWebsite': '已于 {when} 通过网站关闭。',
   'autoUpdate.saveFailed': '未更改：{error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web 会在夜间自行更新',
+  'autoUpdate.defaultTitleOn': '{name} 上的 pi-web 会在夜间自行更新',
+  'autoUpdate.defaultWhen':
+    '更新时间为 {from} 至 {until} 之间，且电脑上没有运行任何任务时。届时 pi-web 会重新启动。首次更新最早会在您第一次看到此提示的 24 小时之后进行。',
+  'autoUpdate.defaultOff':
+    '如果您不希望这样，请在此处关闭，或随时在“设置 → 机器 → 自动更新”中关闭。',
+  'autoUpdate.switchOff': '关闭',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     '在 Windows 上不可用，因为新版本无法启动时，pi-web 无法在该系统上回退到旧版本。',

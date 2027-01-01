@@ -1507,7 +1507,7 @@ export default {
     'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
   'service.updatesConfirm': 'Tôi hiểu',
   'service.updatesAdding':
-    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Khi cập nhật, pi-web sẽ khởi động lại, việc này có thể làm dừng các phản hồi đang chạy và mọi terminal đang mở. pi-web trên máy đó cũng tự cập nhật vào ban đêm, khi không có gì đang chạy, trừ khi bạn tắt tính năng này.',
   'service.updateByHand':
     'Không thể cập nhật phiên bản này từ đây. Hãy cập nhật trong terminal của chính máy đó hoặc qua ssh, không phải trong terminal của pi-web hay của trang web này.',
   'service.updateByHandGuide': 'Cách cập nhật trên máy đó',
@@ -1677,11 +1677,23 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
+  'autoUpdate.byDefault': 'Bật, trừ khi bạn tắt đi.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Bạn đã được thông báo tại máy tính này vào {when}.',
+  'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
   'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web tự cập nhật vào ban đêm',
+  'autoUpdate.defaultTitleOn': 'pi-web trên {name} tự cập nhật vào ban đêm',
+  'autoUpdate.defaultWhen':
+    'Từ {from} đến {until}, khi không có gì đang chạy trên máy tính. Khi đó pi-web sẽ khởi động lại. Lần cập nhật đầu tiên diễn ra sớm nhất là 24 giờ sau khi bạn thấy thông báo này lần đầu.',
+  'autoUpdate.defaultOff':
+    'Nếu bạn không muốn điều đó, hãy tắt tại đây, hoặc bất cứ lúc nào trong Cài đặt → Máy → Tự động cập nhật.',
+  'autoUpdate.switchOff': 'Tắt',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Không khả dụng trên Windows, vì pi-web không thể quay lại phiên bản cũ ở đó khi phiên bản mới không khởi động được.',

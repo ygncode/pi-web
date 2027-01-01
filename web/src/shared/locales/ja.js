@@ -1527,7 +1527,7 @@ export default {
     '更新はここから開始します。その後、各コンピューターが自分で最新リリースを取得し、pi-web 自身のリリースプロセスでビルドされたものかどうかを確認します。このウェブサイトがバージョンや取得元を選ぶことはできません。更新すると、そのマシンの pi-web が再起動します。実行中の応答や開いているターミナルは、ここから開いたものでなくても、それに伴って終了することがあります。あなたのアカウントを使える人は誰でも、更新を開始できます。',
   'service.updatesConfirm': '理解しました',
   'service.updatesAdding':
-    'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
+    'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは最新リリースを自分で取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答や開いているすべてのターミナルが終了することがあります。また、オフにしない限り、そのマシンの pi-web は夜間、何も実行されていないときに自動的に更新されます。',
   'service.updateByHand':
     'このバージョンはここから更新できません。pi-web やこのウェブサイトのターミナルではなく、そのマシン自体のターミナルまたは ssh 経由で更新してください。',
   'service.updateByHandGuide': 'そのマシンでの更新方法',
@@ -1700,11 +1700,23 @@ export default {
   'autoUpdate.titleOn': '{name} の pi-web を自動的に更新',
   'autoUpdate.hint':
     '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
+  'autoUpdate.byDefault': 'オフにしない限りオンです。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '{when} にこのコンピューターでお知らせしました。',
+  'autoUpdate.toldOnWebsite': '{when} にウェブサイトでお知らせしました。',
   'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
   'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
   'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
   'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
   'autoUpdate.saveFailed': '変更できませんでした: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web は夜間に自動的に更新されます',
+  'autoUpdate.defaultTitleOn': '{name} の pi-web は夜間に自動的に更新されます',
+  'autoUpdate.defaultWhen':
+    '{from} から {until} の間で、このコンピューターで何も実行されていないときに更新します。その際、pi-web は再起動します。最初の更新は、この通知が初めて表示されてから少なくとも 24 時間後に行われます。',
+  'autoUpdate.defaultOff':
+    'これを望まない場合は、ここでオフにするか、設定 → マシン → 自動的に更新 でいつでもオフにできます。',
+  'autoUpdate.switchOff': 'オフにする',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Windows では利用できません。新しいバージョンが起動しない場合に、pi-web を元のバージョンに戻せないためです。',
