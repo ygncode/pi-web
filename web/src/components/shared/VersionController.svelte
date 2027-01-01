@@ -10,6 +10,7 @@
     refreshMachines,
   } from '../../shared/machines-store.svelte.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
+  import AutoUpdateDefaultNotice from '../machines/AutoUpdateDefaultNotice.svelte';
   import AutoUpdateNotice from '../machines/AutoUpdateNotice.svelte';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
@@ -377,7 +378,11 @@
   </div>
 {/snippet}
 
-<AutoUpdateNotice update={info?.autoUpdate} />
+{#if info?.autoUpdateDefault}
+  <AutoUpdateDefaultNotice hours={info.autoUpdateDefault} />
+{:else}
+  <AutoUpdateNotice update={info?.autoUpdate} />
+{/if}
 
 {#if mobile}
   <FullScreenSheet

@@ -75,7 +75,7 @@ test("what a session starts is below it, also after a restart", async ({
   };
   await openTree();
   await expect.poll(() => rows(page)).toEqual([["Release 2.0", ""]]);
-  await page.getByRole("button", { name: "3 done" }).click();
+  await page.getByRole("button", { name: "3 idle" }).click();
   const tree = [
     ["Release 2.0", ""],
     ["Release notes", "1"],
@@ -86,10 +86,10 @@ test("what a session starts is below it, also after a restart", async ({
   await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
 
   // One that works is shown without opening anything.
-  await page.getByRole("button", { name: "3 done" }).click();
+  await page.getByRole("button", { name: "3 idle" }).click();
   await post(ownServer, `/api/bash?id=${encodeURIComponent(filter)}`, { id: "busy", command: "sleep 20" });
   await expect.poll(() => rows(page)).toEqual(tree.filter(([name]) => name !== "Release notes" && name !== "Filter tests"));
-  await expect(page.getByRole("button", { name: "2 done" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "2 idle" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("swarm-tree.png") });
   await post(ownServer, `/api/bash/stop?id=${encodeURIComponent(filter)}`, {});
 
@@ -99,7 +99,7 @@ test("what a session starts is below it, also after a restart", async ({
   ownServer.child = again.child;
   await openTree();
   // The one that was stopped can count as not seen yet.
-  await page.getByRole("button", { name: /^\d done$/ }).click();
+  await page.getByRole("button", { name: /^\d idle$/ }).click();
   await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
 });
 

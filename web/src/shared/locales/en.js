@@ -194,8 +194,8 @@ export default {
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
   'swarm.lead': 'Started other sessions',
-  'swarm.doneOne': '1 done',
-  'swarm.done': '{count} done',
+  'swarm.idleOne': '1 idle',
+  'swarm.idle': '{count} idle',
   'session.searchOutline': 'Search outline…',
   'session.projectUnavailable': 'This session has no project directory.',
   'session.noProjectSessions': 'No sessions found in this project.',
@@ -832,6 +832,8 @@ export default {
   'settings.systemUsage': 'Show CPU and memory use',
   'settings.systemUsageHint':
     'Below the message box for the machine the session runs on, and in the search palette and the machine menu for each machine. Updates every 2 seconds.',
+  'settings.systemUsageWebsiteHint':
+    'In the search palette and the machine menu, for each machine, while one of them is open.',
   'settings.touchFocus': 'Focus the message box on phones and tablets',
   'settings.touchFocusHint':
     'Puts the cursor there when you open a session. The keyboard may then cover the chat.',
@@ -998,6 +1000,9 @@ export default {
   'shortcuts.catComposer': 'Chat Composer',
   'shortcuts.catVim': 'Vim Navigation',
   'shortcuts.diffNote': 'In the Diff window',
+  'shortcuts.scratchpadNote': 'When the scratchpad is active',
+  'shortcuts.editNotes': 'Edit the scratchpad',
+  'shortcuts.previewNotes': 'Preview the scratchpad',
   'shortcuts.vimNote': 'When chat input is not active',
   'shortcuts.searchSessions': 'Search sessions',
   'shortcuts.toggleSidebar': 'Toggle session sidebar',
@@ -1415,10 +1420,7 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Machines',
-  'service.intro':
-    'Your own computers, connected to this website. Each runs pi and pi-web, and opens the connection itself: no open port, no Tailscale.',
-  'service.securityNote':
-    'Whoever can use your account here can run commands on these computers. What you see passes through this website, which stores none of it.',
+  'service.securityNote': 'Whoever can use your account can run commands on these computers.',
   'service.emptyTitle': 'No machine yet',
   'service.empty': 'Add one: you run one command on it, and it appears here.',
   'service.machineNeeded': 'These settings and schedules belong to a machine. Add one first.',
@@ -1429,13 +1431,22 @@ export default {
   'service.copy': 'Copy',
   'service.copied': 'Copied',
   'service.waiting': 'Waiting for the machine to connect…',
+  'service.preparing': 'Getting a code…',
+  'service.codeExpired': 'This code has run out.',
+  'service.newCode': 'New code',
+  // The new machine has made its connection.
+  'service.added': '{name} is connected',
+  'service.addNote': 'Whoever can use your account can run commands on it, also in a terminal.',
+  'service.whatItCan': 'What this website can do there',
+  'service.passesThrough': 'What you see passes through this website, which stores none of it.',
+  'service.manage': 'Manage machines',
+  'service.options': 'Options for {name}',
   'service.readScript': 'Read the script first',
   'service.rename': 'Rename {name}',
-  'service.terminalOn': 'Terminal: on. To turn it off, run there:',
-  'service.terminalOff':
-    'Terminal: off. To turn it on, check {place} in pi-web on that machine, and run there:',
+  'service.terminalOn': 'To turn it off, run there:',
+  'service.terminalOff': 'To turn it on, check {place} in pi-web on that machine, and run there:',
   'service.terminalNotice':
-    'This website can then also open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run the command below there. If this version of pi-web or a newer one is already installed, that also works before connecting. If pi-web is not in that folder, use its own path; the setup command prints it.',
+    'Open a terminal there: a real shell with the rights of your user. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. To turn it off, run there:',
   'service.terminalNewTitle': 'This website can open a terminal on {names}',
   'service.terminalNew':
     'It is a real shell with the rights of your user there. No session records it, limits set inside pi do not apply, and passwords you type into it pass through this website. If you do not want this, run the command below there. If pi-web is not in that folder, its log there shows the whole command.',
@@ -1456,10 +1467,10 @@ export default {
   'service.displayOff':
     'This is on for every computer. You can turn it off for each one, also before you confirm: {place}.',
   'service.displayAllowed': 'pi on {name} may change how this website looks',
-  'service.displayAllowedHint':
-    'Theme, language, fonts and what the chat shows. A computer that you remove and add again starts with this on.',
+  'service.displayAllowedShort': 'pi may change how this website looks',
+  'service.displayAllowedHint': 'Theme, language, fonts and what the chat shows.',
   'service.displayAdd':
-    'pi there may also change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in this list afterwards.',
+    'Let pi there change how this website looks: theme, language, fonts and what the chat shows. This is on for every computer you add, also for one you removed before. You can turn it off in Settings afterwards.',
   'service.changesTitle': 'pi changed how this website looks',
   'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
   'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',
@@ -1496,7 +1507,7 @@ export default {
     'You start it here, and each computer then gets the newest release itself and checks that it was built by pi-web’s own release process. The website cannot choose a version or a source. An update restarts pi-web there: responses that are running and open terminals can be ended with it, also those not opened here. Whoever can use your account can start updates too.',
   'service.updatesConfirm': 'I understand',
   'service.updatesAdding':
-    'This website can also start updates of pi-web there. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal.',
+    'Start updates of pi-web. The machine gets the newest release itself and checks who built it. An update restarts pi-web, which can end running responses and every open terminal. pi-web there also updates itself at night, when nothing is running, unless you switch that off.',
   'service.updateByHand':
     'This version cannot be updated from here. Update it in that machine’s own terminal or over ssh, not in a terminal of pi-web or of this website.',
   'service.updateByHandGuide': 'How to update it there',
@@ -1661,11 +1672,23 @@ export default {
   'autoUpdate.titleOn': 'Update pi-web on {name} automatically',
   'autoUpdate.hint':
     'Between {from} and {until} at night, if this computer is on and nothing has run on it for {minutes} minutes. A new release waits {hours} hours first.',
+  'autoUpdate.byDefault': 'On unless you switch it off.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'You were told at this computer on {when}.',
+  'autoUpdate.toldOnWebsite': 'You were told on the website on {when}.',
   'autoUpdate.onFromHere': 'Switched on at this computer on {when}.',
   'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
   'autoUpdate.offFromHere': 'Switched off at this computer on {when}.',
   'autoUpdate.offFromWebsite': 'Switched off from the website on {when}.',
   'autoUpdate.saveFailed': 'Not changed: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web updates itself at night',
+  'autoUpdate.defaultTitleOn': 'pi-web on {name} updates itself at night',
+  'autoUpdate.defaultWhen':
+    'Between {from} and {until}, when nothing is running on the computer. pi-web restarts then. The first update comes at least 24 hours after you first saw this.',
+  'autoUpdate.defaultOff':
+    'If you do not want that, switch it off here, or at any time in Settings → Machines → Update automatically.',
+  'autoUpdate.switchOff': 'Switch off',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Not available on Windows, because pi-web cannot go back there when a new version does not start.',

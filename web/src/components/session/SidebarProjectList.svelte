@@ -46,10 +46,11 @@
   const expandedProjects = $derived(machineSessions(machineId).expandedProjects);
   // How many sessions each project shows; scrolling its list shows more.
   const shownSessionCounts = new SvelteMap();
-  // Leads whose sessions that are done are shown too.
+  // Leads whose idle sessions are shown too.
   const unfoldedLeads = new SvelteSet();
 
-  const sessionPageSize = 5;
+  // One more than fits in .sidebar-project-sessions--scrollable, or it could not scroll.
+  const sessionPageSize = 6;
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   // The project last open here stays first when the user moves to another machine.
@@ -100,7 +101,7 @@
     );
   }
 
-  // A lead's sessions below it. Those that are done are behind one row.
+  // A lead's sessions below it. The idle ones are behind one row.
   function sessionRows(lead) {
     const isUnfolded = unfoldedLeads.has(lead.session.id);
     let folded = 0;
@@ -325,7 +326,7 @@
                   class:sidebar-project-disclosure--expanded={row.isUnfolded}
                   >{@html icon(ChevronRight, { size: 12, strokeWidth: 1.8 })}</span
                 >
-                {row.count === 1 ? t('swarm.doneOne') : t('swarm.done', { count: row.count })}
+                {row.count === 1 ? t('swarm.idleOne') : t('swarm.idle', { count: row.count })}
               </button>
             {:else}
               {@const session = row.session}
@@ -349,7 +350,11 @@
                   ontouchstart={() => onPress(session.id)}
                 >
                   {#if row.isLead}
-                    <span class="sidebar-swarm-lead" title={t('swarm.lead')}
+                    <span
+                      class="sidebar-swarm-lead"
+                      role="img"
+                      aria-label={t('swarm.lead')}
+                      title={t('swarm.lead')}
                       >{@html icon(Network, { size: 13, strokeWidth: 1.8 })}</span
                     >
                   {/if}

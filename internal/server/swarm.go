@@ -1,12 +1,13 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -19,23 +20,24 @@ import (
 	"pi-web/internal/workers"
 )
 
+// How long it may take to find out which program opened a connection.
+const callerTimeout = 10 * time.Second
+
+var errUnknownCaller = errors.New("could not find out which program asks")
+
 // callingSession is the session whose pi, or a program below that pi, opened the
 // connection of r. It is "" for a page, a proxy, another device, and a program that no
 // pi of this pi-web started. The system says who opened it, not the request: a session
-// must not be able to name another one.
-func (s *Server) callingSession(r *http.Request) string {
+// must not be able to name another one. An error means that nobody can tell, for example
+// because the program has hung up.
+func (s *Server) callingSession(r *http.Request) (string, error) {
 	if auth.FromRemoteLine(r.Context()) || auth.IsForwarded(r) || s.auth.FromOwnPage(r) {
-		return ""
+		return "", nil
 	}
-	host, port, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil || !net.ParseIP(host).IsLoopback() {
-		return ""
+	remote, err := netip.ParseAddrPort(r.RemoteAddr)
+	if err != nil || !remote.Addr().Unmap().IsLoopback() {
+		return "", nil
 	}
-	local, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
-	if !ok {
-		return ""
-	}
-	_, ownPort, _ := net.SplitHostPort(local.String())
 	var running []workers.WorkerSnapshot
 	for _, worker := range s.workerSnapshots() {
 		if worker.PID > 0 {
@@ -43,37 +45,62 @@ func (s *Server) callingSession(r *http.Request) string {
 		}
 	}
 	if len(running) == 0 {
-		return ""
+		return "", nil
 	}
-	connections, err := psnet.ConnectionsWithContext(r.Context(), "tcp")
+	local, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
+	if !ok {
+		return "", errUnknownCaller
+	}
+	own, err := netip.ParseAddrPort(local.String())
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "who asks for a session: %v\n", err)
-		return ""
+		return "", errUnknownCaller
+	}
+	// The program must not be able to stop this by hanging up.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), callerTimeout)
+	defer cancel()
+	connections, err := psnet.ConnectionsWithContext(ctx, "tcp")
+	if err != nil {
+		return "", fmt.Errorf("%w: %w", errUnknownCaller, err)
 	}
 	for _, connection := range connections {
-		if connection.Pid > 0 && strconv.Itoa(int(connection.Laddr.Port)) == port && strconv.Itoa(int(connection.Raddr.Port)) == ownPort {
+		if !isAddress(connection.Laddr, remote) || !isAddress(connection.Raddr, own) {
+			continue
+		}
+		if connection.Pid > 0 {
 			return sessionOfProcess(connection.Pid, running)
 		}
+		// A program of another user, which no pi started. A closed one has no program either.
+		if connection.Status == "ESTABLISHED" {
+			return "", nil
+		}
 	}
-	return ""
+	return "", errUnknownCaller
 }
 
-func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) string {
-	for range 64 {
+func isAddress(a psnet.Addr, want netip.AddrPort) bool {
+	ip, err := netip.ParseAddr(a.IP)
+	return err == nil && ip.Unmap() == want.Addr().Unmap() && a.Port == uint32(want.Port())
+}
+
+func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) (string, error) {
+	for level := range 64 {
 		for _, worker := range running {
 			if int(pid) == worker.PID {
-				return worker.SessionID
+				return worker.SessionID, nil
 			}
 		}
 		p, err := process.NewProcess(pid)
-		if err != nil {
-			return ""
+		if err == nil {
+			pid, err = p.Ppid()
 		}
-		if pid, err = p.Ppid(); err != nil || pid <= 1 {
-			return ""
+		if err != nil && level == 0 {
+			return "", fmt.Errorf("%w: %w", errUnknownCaller, err)
+		}
+		if err != nil || pid <= 1 {
+			return "", nil // detached from whoever started it
 		}
 	}
-	return ""
+	return "", nil
 }
 
 // createSession runs create, and puts the new session below the one that asked for it.
@@ -82,7 +109,12 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 	nodeID := ""
 	caller := ""
 	if s.swarms != nil {
-		caller = s.callingSession(r)
+		var err error
+		if caller, err = s.callingSession(r); err != nil {
+			// Not outside the swarm instead: that would be a way around its limits.
+			writeJSONError(w, http.StatusServiceUnavailable, "no session was created: "+err.Error()+". Try again")
+			return "", false
+		}
 	}
 	if onlyInSwarm && caller == "" {
 		writeJSONError(w, http.StatusConflict, "refused: only a session that this pi-web runs can add one to its swarm")
@@ -116,11 +148,27 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 	if nodeID != "" {
 		if err := s.swarms.Fill(nodeID, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)
+			_ = s.swarms.GiveBack(nodeID)
 		}
 		// The list may have been told of the file before it was known who started it.
 		s.noteSessionChanged(id)
 	}
 	return id, true
+}
+
+// startedBy is the nearest session above this one that is listed: one between them can
+// be archived.
+func (s *Server) startedBy(sessionID string) (string, error) {
+	for {
+		parent, err := s.swarms.Parent(sessionID)
+		if err != nil || parent == "" {
+			return "", err
+		}
+		if sum, err := s.cache.Summary(s.sessionsDir, parent); err == nil && len(s.filterBtwSummaries([]sessions.SessionSummary{sum})) > 0 {
+			return parent, nil
+		}
+		sessionID = parent
+	}
 }
 
 type swarmSession struct {

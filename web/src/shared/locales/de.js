@@ -193,8 +193,8 @@ export default {
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
   'swarm.lead': 'Hat andere Sitzungen gestartet',
-  'swarm.doneOne': '1 fertig',
-  'swarm.done': '{count} fertig',
+  'swarm.idleOne': '1 inaktiv',
+  'swarm.idle': '{count} inaktiv',
   'session.searchOutline': 'Gliederung durchsuchen…',
   'session.projectUnavailable': 'Diese Sitzung hat kein Projektverzeichnis.',
   'session.noProjectSessions': 'Keine Sitzungen in diesem Projekt gefunden.',
@@ -860,6 +860,8 @@ export default {
   'settings.systemUsage': 'CPU- und Speicherauslastung anzeigen',
   'settings.systemUsageHint':
     'Unter dem Nachrichtenfeld für den Rechner, auf dem die Sitzung läuft, sowie in der Suchpalette und im Rechnermenü für jeden Rechner. Wird alle 2 Sekunden aktualisiert.',
+  'settings.systemUsageWebsiteHint':
+    'In der Suchpalette und im Rechnermenü, für jeden Rechner, solange eines davon geöffnet ist.',
   'settings.touchFocus': 'Nachrichtenfeld auf Smartphones und Tablets fokussieren',
   'settings.touchFocusHint':
     'Setzt den Cursor dorthin, wenn du eine Sitzung öffnest. Die Tastatur kann dann den Chat verdecken.',
@@ -1032,6 +1034,9 @@ export default {
   'shortcuts.catComposer': 'Chat-Editor',
   'shortcuts.catVim': 'Vim-Navigation',
   'shortcuts.diffNote': 'Im Diff-Fenster',
+  'shortcuts.scratchpadNote': 'Wenn der Notizblock aktiv ist',
+  'shortcuts.editNotes': 'Notizblock bearbeiten',
+  'shortcuts.previewNotes': 'Vorschau des Notizblocks anzeigen',
   'shortcuts.vimNote': 'Wenn das Chat-Eingabefeld nicht aktiv ist',
   'shortcuts.searchSessions': 'Sitzungen suchen',
   'shortcuts.toggleSidebar': 'Seitenleiste umschalten (Baum)',
@@ -1467,10 +1472,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Rechner',
-  'service.intro':
-    'Deine eigenen Computer, verbunden mit dieser Website. Auf jedem laufen pi und pi-web, und jeder baut die Verbindung selbst auf: kein offener Port, kein Tailscale.',
   'service.securityNote':
-    'Wer dein Konto hier nutzen kann, kann auf diesen Computern Befehle ausführen. Was du siehst, läuft über diese Website, die nichts davon speichert.',
+    'Wer dein Konto verwenden kann, kann auf diesen Computern Befehle ausführen.',
   'service.emptyTitle': 'Noch kein Rechner',
   'service.empty': 'Füge einen hinzu: Du führst darauf einen Befehl aus, und er erscheint hier.',
   'service.machineNeeded':
@@ -1482,13 +1485,24 @@ export default {
   'service.copy': 'Kopieren',
   'service.copied': 'Kopiert',
   'service.waiting': 'Warten auf die Verbindung des Rechners…',
+  'service.preparing': 'Code wird abgerufen…',
+  'service.codeExpired': 'Dieser Code ist abgelaufen.',
+  'service.newCode': 'Neuer Code',
+  // The new machine has made its connection.
+  'service.added': '{name} ist verbunden',
+  'service.addNote':
+    'Wer dein Konto verwenden kann, kann darauf Befehle ausführen, auch in einem Terminal.',
+  'service.whatItCan': 'Was diese Website dort tun kann',
+  'service.passesThrough': 'Was du siehst, läuft über diese Website, die nichts davon speichert.',
+  'service.manage': 'Rechner verwalten',
+  'service.options': 'Optionen für {name}',
   'service.readScript': 'Zuerst das Skript lesen',
   'service.rename': '{name} umbenennen',
-  'service.terminalOn': 'Terminal: an. Zum Ausschalten führe dort aus:',
+  'service.terminalOn': 'Um es auszuschalten, führe dort aus:',
   'service.terminalOff':
-    'Terminal: aus. Zum Einschalten prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
+    'Um es einzuschalten, prüfe {place} in pi-web auf diesem Rechner und führe dort aus:',
   'service.terminalNotice':
-    'Diese Website kann dann auch ein Terminal dort öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Zum Ausschalten führe den Befehl unten dort aus. Ist bereits diese oder eine neuere Version von pi-web installiert, funktioniert das auch schon vor dem Verbinden. Ist pi-web nicht in diesem Ordner, verwende seinen eigenen Pfad; der Einrichtungsbefehl gibt ihn aus.',
+    'Dort ein Terminal öffnen: eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Um es auszuschalten, führe dort aus:',
   'service.terminalNewTitle': 'Diese Website kann ein Terminal auf {names} öffnen',
   'service.terminalNew':
     'Dort ist es eine echte Shell mit den Rechten deines Benutzers. Keine Sitzung zeichnet sie auf, Grenzen, die in pi gesetzt sind, gelten nicht, und Passwörter, die du dort eingibst, laufen über diese Website. Wenn du das nicht möchtest, führe den Befehl unten dort aus. Ist pi-web nicht in diesem Ordner, zeigt sein Protokoll dort den ganzen Befehl.',
@@ -1510,10 +1524,10 @@ export default {
   'service.displayOff':
     'Dies ist für jeden Computer eingeschaltet. Du kannst es für jeden einzeln ausschalten, auch bevor du bestätigst: {place}.',
   'service.displayAllowed': 'pi auf {name} darf das Aussehen dieser Website ändern',
-  'service.displayAllowedHint':
-    'Theme, Sprache, Schriftarten und was der Chat anzeigt. Bei einem Computer, den du entfernst und erneut hinzufügst, ist dies zunächst eingeschaltet.',
+  'service.displayAllowedShort': 'pi darf das Aussehen dieser Website ändern',
+  'service.displayAllowedHint': 'Theme, Sprache, Schriftarten und was der Chat anzeigt.',
   'service.displayAdd':
-    'pi darf dort auch das Aussehen dieser Website ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in dieser Liste ausschalten.',
+    'pi dort erlauben, das Aussehen dieser Website zu ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in den Einstellungen ausschalten.',
   'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
   'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
   'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',
@@ -1553,7 +1567,7 @@ export default {
     'Du startest es hier, und jeder Computer holt sich dann selbst die neueste Version und prüft, ob sie vom eigenen Release-Prozess von pi-web gebaut wurde. Die Website kann weder eine Version noch eine Quelle auswählen. Ein Update startet pi-web dort neu: Laufende Antworten und offene Terminals können dadurch beendet werden, auch solche, die nicht hier geöffnet wurden. Wer dein Konto nutzen kann, kann auch Updates starten.',
   'service.updatesConfirm': 'Verstanden',
   'service.updatesAdding':
-    'Diese Website kann dort auch Updates von pi-web starten. Der Rechner holt sich selbst die neueste Version und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann.',
+    'Updates von pi-web starten. Der Rechner holt sich die neueste Version selbst und prüft, wer sie gebaut hat. Ein Update startet pi-web neu, was laufende Antworten und jedes offene Terminal beenden kann. Außerdem aktualisiert sich pi-web dort nachts selbst, wenn nichts läuft, es sei denn, du schaltest das aus.',
   'service.updateByHand':
     'Diese Version kann nicht von hier aus aktualisiert werden. Aktualisiere sie im eigenen Terminal dieses Rechners oder über ssh, nicht in einem Terminal von pi-web oder dieser Website.',
   'service.updateByHandGuide': 'So aktualisierst du sie dort',
@@ -1728,11 +1742,23 @@ export default {
   'autoUpdate.titleOn': 'pi-web auf {name} automatisch aktualisieren',
   'autoUpdate.hint':
     'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
+  'autoUpdate.byDefault': 'An, sofern du es nicht ausschaltest.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Du wurdest an diesem Computer am {when} informiert.',
+  'autoUpdate.toldOnWebsite': 'Du wurdest auf der Website am {when} informiert.',
   'autoUpdate.onFromHere': 'An diesem Computer eingeschaltet am {when}.',
   'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
   'autoUpdate.offFromHere': 'An diesem Computer ausgeschaltet am {when}.',
   'autoUpdate.offFromWebsite': 'Über die Website ausgeschaltet am {when}.',
   'autoUpdate.saveFailed': 'Nicht geändert: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web aktualisiert sich nachts selbst',
+  'autoUpdate.defaultTitleOn': 'pi-web auf {name} aktualisiert sich nachts selbst',
+  'autoUpdate.defaultWhen':
+    'Zwischen {from} und {until} Uhr, wenn auf dem Computer nichts läuft. pi-web startet dann neu. Das erste Update kommt frühestens 24 Stunden, nachdem du dies zum ersten Mal gesehen hast.',
+  'autoUpdate.defaultOff':
+    'Wenn du das nicht möchtest, schalte es hier aus oder jederzeit unter Einstellungen → Rechner → Automatisch aktualisieren.',
+  'autoUpdate.switchOff': 'Ausschalten',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Unter Windows nicht verfügbar, weil pi-web dort nicht zur vorherigen Version zurückkehren kann, wenn eine neue Version nicht startet.',

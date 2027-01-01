@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/swarms"
 )
 
 // Archived sessions live in <agentDir>/archives/<project-dir>/<id>.jsonl,
@@ -120,6 +121,11 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Who started a session can change for the others of its swarm.
+	var swarmOfIt swarms.Swarm
+	if body.ID != "" && s.swarms != nil {
+		swarmOfIt, _ = s.swarms.Of(filepath.Base(paths[0]))
+	}
 	moved := 0
 	failed := make([]archiveFailure, 0)
 	for _, path := range paths {
@@ -165,6 +171,11 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		s.sendSessionIndexEvent("reset")
 	} else {
 		s.publishSession(body.ID)
+		for _, node := range swarmOfIt.Nodes {
+			if node.SessionID != "" && node.SessionID != body.ID {
+				s.noteSessionChanged(node.SessionID)
+			}
+		}
 	}
 	s.sendSessionIndexEvent("archive")
 	writeJSON(w, 0, map[string]any{"ok": true, "count": moved, "failed": failed})

@@ -1,7 +1,7 @@
 <script>
   import { flushSync, onMount, untrack } from 'svelte';
   import { icon, CircleHelp, Eye, Maximize2, Pencil, X } from '../../shared/icons.js';
-  import { shortcutLabel } from '../../shared/keybindings.js';
+  import { ariaShortcut, matchesAction, shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
   import ArtifactPanel from './ArtifactPanel.svelte';
   import PreviewPanel from './PreviewPanel.svelte';
@@ -110,8 +110,30 @@
     // Now, because a phone opens its keyboard only for a focus during the tap.
     flushSync(() => (notesEditing = editing));
     const to = shown();
-    if (editing) textarea.focus({ preventScroll: true });
+    // The button keeps the focus when it was pressed; Safari does not focus a clicked one.
+    if (editing || document.activeElement?.id !== 'scratchpad-mode') {
+      to.focus({ preventScroll: true });
+    }
     to.scrollTop = position * scrollable(to);
+  }
+
+  function onScratchpadKey(event) {
+    // Escape also ends what an input method is composing; Safari says so only with 229.
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    const { target } = event;
+    if (event.key === 'Escape' && target.id === 'scratchpad-textarea') {
+      if (notes.trim()) setNotesEditing(false);
+      else target.blur();
+    } else if (
+      activeTab === 'scratchpad' &&
+      notesPreviewed &&
+      !(event.metaKey || event.ctrlKey || event.altKey) &&
+      matchesAction('edit-notes', event)
+    ) {
+      setNotesEditing(true);
+    } else return;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   // Like typing that character, so it is merged and saved in the same way.
@@ -320,6 +342,10 @@
         sessionRuntime.rightSidebar = null;
       };
     }
+
+    // Before the keys of the page, which listen on the document.
+    sidebar.addEventListener('keydown', onScratchpadKey);
+    cleanups.push(() => sidebar.removeEventListener('keydown', onScratchpadKey));
 
     // ── Scratchpad load/save ─────────────────────────────────────────────────
     const scratchpadController = createScratchpadController({
@@ -710,14 +736,18 @@
   </div>
   <div class="right-sidebar-footer" hidden={activeTab === 'files'}>
     {#if activeTab === 'scratchpad' && notes.trim()}
+      {@const label = notesPreviewed ? t('scratchpad.edit') : t('scratchpad.preview')}
+      {@const key = notesPreviewed ? shortcutLabel('edit-notes') : 'Esc'}
       <button
         type="button"
         id="scratchpad-mode"
         class="scratchpad-mode"
+        title={`${label} (${key})`}
+        aria-keyshortcuts={notesPreviewed ? ariaShortcut('edit-notes') : 'Escape'}
         onclick={() => setNotesEditing(notesPreviewed)}
-        >{@html icon(notesPreviewed ? Pencil : Eye, { size: 14 })}{notesPreviewed
-          ? t('scratchpad.edit')
-          : t('scratchpad.preview')}</button
+        >{@html icon(notesPreviewed ? Pencil : Eye, { size: 14 })}{label}<kbd aria-hidden="true"
+          >{key}</kbd
+        ></button
       >
     {/if}
     <!-- Its "Saved" must not seem to be about a note. -->

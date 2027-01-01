@@ -234,7 +234,7 @@ func (s *Server) readSessionIndexRow(id string) (*sessionIndexRow, error) {
 	}
 	row := newSessionIndexRow(sum)
 	if s.swarms != nil {
-		if row.StartedBy, err = s.swarms.Parent(id); err != nil {
+		if row.StartedBy, err = s.startedBy(id); err != nil {
 			return nil, err
 		}
 	}
@@ -299,10 +299,17 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	visible := s.filterBtwSummaries(summaries)
+	isListed := make(map[string]bool, len(visible))
+	for _, sum := range visible {
+		isListed[sum.ID] = true
+	}
 	rows := make([]*sessionIndexRow, 0, len(visible))
 	for _, sum := range visible {
 		row := newSessionIndexRow(sum)
 		row.StartedBy = startedBy[sum.ID]
+		for row.StartedBy != "" && !isListed[row.StartedBy] {
+			row.StartedBy = startedBy[row.StartedBy]
+		}
 		rows = append(rows, row)
 	}
 	writeJSON(w, 0, map[string]any{

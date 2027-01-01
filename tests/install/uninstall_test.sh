@@ -25,6 +25,9 @@ setup() {
   for tool in systemctl launchctl pkill; do
     printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$tool" "$work/calls.log" > "$work/shim/$tool"
   done
+  # What is still there when the terminals end: the uninstaller can run in one of them.
+  printf '#!/bin/sh\necho "pkill $*" >> "%s"\ncase "$*" in *" keep "*) ls "%s" "%s" "%s" >> "%s" 2>/dev/null ;; esac\n' \
+    "$work/calls.log" "$package_binary" "$unit" "$home/.pi/agent/pi-web/remote.json" "$work/left.log" > "$work/shim/pkill"
   printf '#!/bin/sh\necho %s\n' "$os" > "$work/shim/uname"
   printf '#!/bin/sh\n' > "$work/shim/sleep"
   chmod +x "$work/shim"/*
@@ -115,15 +118,25 @@ for os in Linux Darwin; do
       environment) agent="$work/other agent"; extra=("PI_CODING_AGENT_DIR=$agent") ;;
     esac
     mkdir -p "$agent/pi-web" "$agent/sessions"
-    touch "$agent/pi-web/remote.json" "$agent/pi-web/auto-update.json" "$agent/sessions/kept.jsonl"
+    touch "$agent/pi-web/remote.json" "$agent/sessions/kept.jsonl"
+    printf '{\n  "on": false,\n  "byDefault": true\n}' > "$agent/pi-web/auto-update.json"
     # A pi-web of ours that is still stopping.
     start "$package_binary" pi-web "$agent/pi-web/pi-web-state.json"
     run "${extra[@]}"
     end
     [[ ! -e "$agent/pi-web/remote.json" ]] || fail "[$os, $where] the website's key is still there"
-    [[ ! -e "$agent/pi-web/auto-update.json" ]] || fail "[$os, $where] a later pi-web would update itself"
+    [[ ! -e "$agent/pi-web/auto-update.json" ]] || fail "[$os, $where] nobody would be told again"
     [[ -e "$agent/sessions/kept.jsonl" ]] || fail "[$os, $where] removed a session"
     grep -q "still lists this computer" "$work/out.log" || fail "[$os, $where] does not say what the website keeps"
+  done
+
+  # Somebody who switched automatic updates off must not get them with the next pi-web.
+  for content in '{"on": false}' '{' ''; do
+    setup "$package_binary"
+    mkdir -p "$home/.pi/agent/pi-web"
+    printf '%s' "$content" > "$home/.pi/agent/pi-web/auto-update.json"
+    run
+    [[ "$(cat "$home/.pi/agent/pi-web/auto-update.json")" == "$content" ]] || fail "[$os, '$content'] forgot that automatic updates are off"
   done
 
   # Another pi-web that runs keeps its key, however it was started.
@@ -204,7 +217,8 @@ for os in Linux Darwin; do
     for where in ours "of another pi-web"; do
       setup "$package_binary"
       if [[ "$where" == "of another pi-web" ]]; then start "$standalone_binary" pi-web "$state"; fi
-      run
+      touch "$home/.pi/agent/pi-web/remote.json"
+      run npm_package_name=@ygncode/pi-web # else it takes the standalone one
       if [[ "$where" == "of another pi-web" ]]; then end; fi
       agent="$home/.pi/agent"
       pattern="pkill -u $(id -u) -f --  keep [^ ]+\\.sock ${agent//./\\.}\$"
@@ -212,7 +226,13 @@ for os in Linux Darwin; do
         grep -qxF -- "$pattern" "$work/calls.log" || fail "[$where] the terminals go on"
         [[ "$(grep -nF -- "$stop" "$work/calls.log" | head -1 | cut -d: -f1)" -lt "$(grep -nxF -- "$pattern" "$work/calls.log" | cut -d: -f1)" ]] ||
           fail "[$where] the terminals end before pi-web, which would show that"
+        [[ ! -s "$work/left.log" ]] || fail "[$where] the terminals end before the rest is removed: $(cat "$work/left.log")"
+        setup "$package_binary"
+        run PI_WEB_TERMINALS_LATER=1
+        ! called " keep " || fail "ended the terminals although /pi-web uninstall does it"
+        grep -qxF -- "terminals to end: keep [^ ]+\\.sock ${agent//./\\.}\$" "$work/out.log" || fail "does not name the terminals"
       else
+        called "$stop" || fail "[$where] our service was not stopped"
         ! grep -qF -- " keep " "$work/calls.log" || fail "[$where] looked for terminals to end"
       fi
     done

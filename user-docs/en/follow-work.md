@@ -43,7 +43,9 @@ Pictures, videos and sounds that pi makes or mentions show in the chat, wherever
 
 Pictures from the web do not load by themselves, because their server would see that you read the message. They are links.
 
-The **Artifacts** tab on the right collects the files pi wrote and longer pieces of code from the chat. Markdown, HTML and SVG files have a preview, and you can switch to the source. An HTML page runs with the files beside it, such as its pictures, styles and scripts. It cannot reach pi-web.
+The **Artifacts** tab on the right collects the files pi wrote and longer pieces of code from the chat. Markdown, HTML and SVG files have a preview, and you can switch to the source. An HTML page runs with the files beside it, such as its pictures, styles and scripts. It cannot reach pi-web. If you leave a page open for long, for example while the computer sleeps, it can lose access to its files. A line above it then says so, with a button to open it again.
+
+For a session on [another machine](machines.md), files show in the chat only if that machine has beta.63 or newer.
 
 ![The Artifacts tab shows a preview of an HTML page that pi made](../assets/media/artifacts-dark.webp)
 

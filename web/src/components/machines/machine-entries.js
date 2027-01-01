@@ -49,9 +49,14 @@ export function machineStatusLabel(status) {
   return t(status ? `machines.status.${status}` : 'machines.checking');
 }
 
-// Whether a list of machines shows this one's CPU and memory.
+// Whether a list of machines shows this one's CPU and memory. Over the website's live
+// time requests pass one at a time, and these would hold up the others. The list of
+// machines often says so before the line does.
 export function showsMachineUsage({ status }) {
-  return status === 'ready' && systemUsageEnabled();
+  const isOverLiveTime =
+    machinesStore.isOverLimit ||
+    ['over', 'pausing', 'paused'].includes(machinesStore.liveTime?.state);
+  return status === 'ready' && !isOverLiveTime && systemUsageEnabled();
 }
 
 // Machines whose lists the sidebar shows. `current` marks the page's own; the

@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/sessions"
@@ -138,8 +140,8 @@ func getSwarmJSON(t *testing.T, url string, into any) {
 	}
 }
 
-// A fork and a clone are new sessions too, or they would be a way around the limits.
-func TestEveryWayToStartASessionIsLimited(t *testing.T) {
+// A fork and a clone are new sessions too.
+func TestNewForkAndCloneAreLimited(t *testing.T) {
 	s, url := startSwarmServer(t, os.Getpid())
 	writeTreeSessionFile(t, s.sessionsDir, "p", "source.jsonl")
 	for range swarms.MaxSessions - 1 {
@@ -201,10 +203,10 @@ func TestNoSessionCallsThroughAProxyOrTheWebsite(t *testing.T) {
 	seen := map[string]string{}
 	srv := http.NewServeMux()
 	srv.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		seen["direct"] = s.callingSession(r)
-		seen["website"] = s.callingSession(r.WithContext(auth.WithRemoteLine(r.Context(), "website:x")))
+		seen["direct"], _ = s.callingSession(r)
+		seen["website"], _ = s.callingSession(r.WithContext(auth.WithRemoteLine(r.Context(), "website:x")))
 		r.Header.Set("X-Forwarded-For", "100.1.2.3")
-		seen["proxy"] = s.callingSession(r)
+		seen["proxy"], _ = s.callingSession(r)
 	})
 	server := http.Server{Handler: srv}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -255,5 +257,119 @@ func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
 	add(`{"type":"message","id":"u","parentId":"q","message":{"role":"user","content":"Yes"}}`)
 	if got := question(); got != nil {
 		t.Fatalf("still %+v", got)
+	}
+}
+
+// Lead, mid and leaf: without mid, leaf is below the lead, and open pages are told.
+func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
+	for _, action := range []string{"archive", "delete"} {
+		t.Run(action, func(t *testing.T) {
+			s, url := startSwarmServer(t, os.Getpid())
+			for _, pair := range [][2]string{{"lead.jsonl", "mid.jsonl"}, {"mid.jsonl", "leaf.jsonl"}} {
+				writeSessionFile(t, s.sessionsDir, "p", pair[1])
+				node, err := s.swarms.Reserve(pair[0], func(string) bool { return true })
+				if err == nil {
+					err = s.swarms.Fill(node, pair[1])
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			eventually(t, "mid to be idle", func() bool { return !s.computeRunningStatus("mid.jsonl") })
+			page := s.addClient(globalSessID)
+			t.Cleanup(func() { s.removeClient(page) })
+			change := func(action string) {
+				res, err := http.Post(url+"/api/archive", "application/json", strings.NewReader(fmt.Sprintf(`{"action":%q,"id":"mid.jsonl"}`, action)))
+				if err != nil {
+					t.Fatal(err)
+				}
+				res.Body.Close()
+				if res.StatusCode != http.StatusOK {
+					t.Fatalf("%s: %d", action, res.StatusCode)
+				}
+			}
+			leafIsBelow := func(parent string) {
+				t.Helper()
+				eventually(t, "the page to be told that leaf is below "+parent, func() bool {
+					select {
+					case event := <-page.ch:
+						return strings.Contains(event, `"id":"leaf.jsonl"`) && strings.Contains(event, fmt.Sprintf(`"startedBy":%q`, parent))
+					default:
+						return false
+					}
+				})
+				var index struct{ Sessions []sessionIndexRow }
+				getSwarmJSON(t, url+"/api/session-index", &index)
+				for _, row := range index.Sessions {
+					if row.ID == "leaf.jsonl" && row.StartedBy != parent {
+						t.Fatalf("list: %+v", row)
+					}
+				}
+			}
+			change(action)
+			leafIsBelow("lead.jsonl")
+			if action == "archive" {
+				change("unarchive")
+				leafIsBelow("mid.jsonl")
+			}
+		})
+	}
+}
+
+// Two programs can have the same port number, each on an address of its own.
+func TestTheCallerIsFoundByAddressAndPort(t *testing.T) {
+	s, _ := startSwarmServer(t, os.Getpid())
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	connection, err := net.Dial("tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	_, port, _ := net.SplitHostPort(connection.LocalAddr().String())
+	request := func(remote string) *http.Request {
+		r, _ := http.NewRequest(http.MethodPost, "http://127.0.0.1/api/new-session", nil)
+		r.RemoteAddr = remote
+		return r.WithContext(context.WithValue(t.Context(), http.LocalAddrContextKey, listener.Addr()))
+	}
+	for remote, want := range map[string]string{
+		"127.0.0.1:" + port:          "lead.jsonl",
+		"[::ffff:127.0.0.1]:" + port: "lead.jsonl",
+		"127.0.0.2:" + port:          "",
+	} {
+		got, err := s.callingSession(request(remote))
+		if got != want || (err != nil) != (want == "") {
+			t.Errorf("%s: %q %v, want %q", remote, got, err, want)
+		}
+	}
+}
+
+func TestHangingUpIsNoWayAroundTheLimit(t *testing.T) {
+	s, url := startSwarmServer(t, os.Getpid())
+	for range swarms.MaxSessions - 1 {
+		if _, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := fmt.Sprintf(`{"path":%q}`, t.TempDir())
+	for range 10 {
+		connection, err := net.Dial("tcp", strings.TrimPrefix(url, "http://"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(connection, "POST /api/new-session HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+		connection.Close()
+	}
+	// The server answers those first: one more request, and a moment for the slow ones.
+	if status, answer := askFromProgram(t, url+"/api/new-session", body, ""); status != http.StatusConflict {
+		t.Fatalf("%d %v", status, answer)
+	}
+	time.Sleep(time.Second)
+	files, _ := filepath.Glob(filepath.Join(s.sessionsDir, "*", "*.jsonl"))
+	if len(files) != 1 {
+		t.Fatalf("%d sessions, want only the lead", len(files))
 	}
 }

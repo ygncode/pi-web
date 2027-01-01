@@ -950,6 +950,12 @@
       .scratchpad-mode:hover { background: var(--hover); }
     }
     .scratchpad-mode:focus-visible { outline: 2px solid var(--accent); }
+    /* Only while the key works. */
+    .scratchpad-mode kbd { visibility: hidden; color: var(--muted); font: inherit; font-weight: 400; }
+    .right-sidebar:focus-within .scratchpad-mode kbd { visibility: visible; }
+    @media (max-width: 900px), (pointer: coarse) {
+      .scratchpad-mode kbd { display: none; }
+    }
     @media (pointer: coarse) {
       .scratchpad-mode { min-height: 34px; }
       .scratchpad-mode::before { content: ""; position: absolute; inset: -5px 0; }
@@ -1994,7 +2000,7 @@
     }
 
     .sidebar-project-sessions--scrollable {
-      height: 184px;
+      max-height: 184px;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
@@ -2048,7 +2054,7 @@
     }
 
     .sidebar-row-in-swarm > a {
-      padding-left: calc(11px + 16px * var(--swarm-level));
+      padding-left: calc(23px + 16px * var(--swarm-level));
     }
 
     .sidebar-row-in-swarm::before,
@@ -2073,10 +2079,10 @@
       position: relative;
       width: 100%;
       min-height: 32px;
-      padding: 6px 9px 6px 27px;
+      padding: 6px 9px 6px 22px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       color: var(--text-quiet);
       background: none;
       border: 0;

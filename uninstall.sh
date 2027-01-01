@@ -90,20 +90,30 @@ stop_service() {
   # Only the program itself, not every command that mentions its path.
   pkill -f "^${BINARY}( |\$)" 2>/dev/null || true
   sleep 1
-  if [[ -n "${stopped:-}" ]]; then end_terminals "$(service_agent_dir)"; fi
+  # Decided now, while the program and the state file are there to tell whose they are.
+  local agent
+  agent="$(service_agent_dir)"
+  if [[ -n "${stopped:-}" ]] && ! used_by_another "$agent"; then
+    terminals=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$agent")\$"
+  fi
 }
 
 # Terminals belong to a process of their own, so that they survive a restart of pi-web
-# (internal/app/keeper.go). Its command ends with agent dir $1. Not that of another pi-web.
+# (internal/app/keeper.go). Its command ends with the agent dir. Not that of another pi-web.
+# This is the last step: the uninstaller itself can run in one of them. /pi-web uninstall
+# still has to remove the package then, and ends them itself.
 end_terminals() {
-  local pattern second
-  if used_by_another "$1"; then return 0; fi
-  pattern=" keep [^ ]+\.sock $(sed 's/[].*+?^${}()|\\[]/\\&/g' <<< "$1")\$"
-  pkill -u "$(id -u)" -f -- "$pattern" 2>/dev/null || return 0
+  local second
+  if [[ -z "${terminals:-}" ]]; then return 0; fi
+  if [[ -n "${PI_WEB_TERMINALS_LATER:-}" ]]; then
+    echo "terminals to end:${terminals}"
+    return 0
+  fi
+  pkill -u "$(id -u)" -f -- "$terminals" 2>/dev/null || return 0
   info "Ended the open terminals of pi-web."
   # Its programs have 2 seconds to end.
   for second in {1..5}; do
-    pgrep -u "$(id -u)" -f -- "$pattern" >/dev/null 2>&1 || break
+    pgrep -u "$(id -u)" -f -- "$terminals" >/dev/null 2>&1 || break
     sleep 1
   done
 }
@@ -200,15 +210,20 @@ remove_website_key() {
   done
 }
 
-# The switch for automatic updates goes with the pi-web that it was for: one that is
-# installed here later starts with it off. That of another pi-web stays.
+# What was noted about automatic updates goes with the pi-web that it was for. They are on
+# by default, so a file that says "off", or cannot be read and so means it, stays: a pi-web
+# installed here later must not switch them on again.
 remove_auto_update_switch() {
   local dir switch
   for dir in "$(service_agent_dir)" "${PI_CODING_AGENT_DIR:-}" "${HOME}/.pi/agent"; do
     switch="${dir}/pi-web/auto-update.json"
     if [[ -z "$dir" ]] || [[ ! -e "$switch" && ! -L "$switch" ]] || ! key_is_ours "$dir"; then continue; fi
+    if ! grep -Eq '"(on|byDefault)": *true' "$switch" 2>/dev/null; then
+      info "Kept the choice to have no automatic updates: ${switch}"
+      continue
+    fi
     rm -f "$switch"
-    info "Removed the switch for automatic updates: ${switch}"
+    info "Removed the notes about automatic updates: ${switch}"
   done
 }
 
@@ -315,6 +330,7 @@ main() {
   info "pi-web service and binary removed."
   info "Data preserved: ~/.pi/agent/pi-web.sqlite, ~/.config/pi-web/env"
   echo ""
+  end_terminals
 }
 
 main
