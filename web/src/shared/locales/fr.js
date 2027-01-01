@@ -216,6 +216,7 @@ export default {
   'swarm.noRoomMemory': '{have} Go de mémoire sont libres, et il en faut {limit} Go.',
   'swarm.noRoomDisk': '{have} Go du disque sont libres, et il en faut {limit} Go.',
   'swarm.noRoomLoad': 'Le processeur est occupé : {have} par cœur, et la limite est de {limit}.',
+  'swarm.lookedAt': 'Mesuré à {time}.',
   'swarm.roomSoon': "Il y a de la place maintenant. Elles démarrent l'une après l'autre.",
   'swarm.startAnyway': 'Démarrer quand même',
   'swarm.limits': 'Quand cet ordinateur a de la place',

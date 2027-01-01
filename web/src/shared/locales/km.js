@@ -213,6 +213,7 @@ export default {
   'swarm.noRoomMemory': 'អង្គចងចាំនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',
   'swarm.noRoomDisk': 'ថាសនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',
   'swarm.noRoomLoad': 'អង្គដំណើរការកំពុងរវល់៖ {have} សម្រាប់ស្នូលនីមួយៗ ហើយដែនកំណត់គឺ {limit}។',
+  'swarm.lookedAt': 'បានវាស់នៅម៉ោង {time}។',
   'swarm.roomSoon': 'ឥឡូវនេះមានកន្លែងទំនេរហើយ។ សម័យទាំងនោះចាប់ផ្តើមម្តងមួយៗ។',
   'swarm.startAnyway': 'ចាប់ផ្តើមទោះយ៉ាងណាក៏ដោយ',
   'swarm.limits': 'នៅពេលកុំព្យូទ័រនេះមានកន្លែងទំនេរ',

@@ -213,6 +213,7 @@ export default {
   'swarm.noRoomMemory': 'Còn trống {have} GB bộ nhớ, cần {limit} GB.',
   'swarm.noRoomDisk': 'Ổ đĩa còn trống {have} GB, cần {limit} GB.',
   'swarm.noRoomLoad': 'Bộ xử lý đang bận: {have} cho mỗi nhân, giới hạn là {limit}.',
+  'swarm.lookedAt': 'Đo lúc {time}.',
   'swarm.roomSoon': 'Hiện đã có chỗ trống. Các phiên sẽ lần lượt khởi chạy.',
   'swarm.startAnyway': 'Vẫn khởi chạy',
   'swarm.limits': 'Khi máy tính này có chỗ trống',

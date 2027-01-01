@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -68,11 +69,11 @@ func (n *noRoom) forAgent() string {
 	case "running":
 		return fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
 	case "memory":
-		return fmt.Sprintf("%.1f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
+		return fmt.Sprintf("%.2f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
 	case "disk":
-		return fmt.Sprintf("%.1f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
+		return fmt.Sprintf("%.2f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
 	}
-	return fmt.Sprintf("the load of this computer is %.1f for each core, and %g is the limit", n.Have, n.Limit)
+	return fmt.Sprintf("the load of this computer is %.2f for each core, and %g is the limit", n.Have, n.Limit)
 }
 
 // roomReading has nil for what the system does not say. That holds nobody up.
@@ -271,6 +272,18 @@ func (s *Server) tellLongWait(sessionID string) {
 	}
 	// Not here: a push can take long, and the queue drainer waits.
 	s.startTask(func(context.Context) { s.tellNeedsYou(swarm, sessionID) })
+}
+
+var errBadLimit = errors.New("a limit is out of range or no number")
+
+func (s *Server) changeSwarmLimits(changes json.RawMessage) error {
+	s.room.mu.Lock()
+	defer s.room.mu.Unlock()
+	limits := s.swarmLimits()
+	if json.Unmarshal(changes, &limits) != nil || !limits.isValid() {
+		return errBadLimit
+	}
+	return s.saveSwarmLimits(limits)
 }
 
 func (s *Server) saveSwarmLimits(limits swarmLimits) error {

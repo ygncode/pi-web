@@ -215,6 +215,7 @@ export default {
   'swarm.noRoomMemory': 'หน่วยความจำว่างอยู่ {have} GB แต่ต้องการ {limit} GB',
   'swarm.noRoomDisk': 'พื้นที่ดิสก์ว่างอยู่ {have} GB แต่ต้องการ {limit} GB',
   'swarm.noRoomLoad': 'โปรเซสเซอร์ไม่ว่าง: โหลดต่อคอร์อยู่ที่ {have} และขีดจำกัดคือ {limit}',
+  'swarm.lookedAt': 'วัดเมื่อ {time}',
   'swarm.roomSoon': 'ตอนนี้มีทรัพยากรว่างแล้ว เซสชันจะเริ่มทีละเซสชันตามลำดับ',
   'swarm.startAnyway': 'เริ่มเลย',
   'swarm.limits': 'เมื่อคอมพิวเตอร์เครื่องนี้มีทรัพยากรว่าง',

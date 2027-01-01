@@ -215,6 +215,7 @@ export default {
   'swarm.noRoomMemory': '{have} GB of memory are free, and {limit} GB are needed.',
   'swarm.noRoomDisk': '{have} GB of the disk are free, and {limit} GB are needed.',
   'swarm.noRoomLoad': 'The processor is busy: {have} for each core, and the limit is {limit}.',
+  'swarm.lookedAt': 'Measured at {time}.',
   'swarm.roomSoon': 'There is room now. They start one after the other.',
   'swarm.startAnyway': 'Start anyway',
   'swarm.limits': 'When this computer has room',

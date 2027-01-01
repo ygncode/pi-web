@@ -76,7 +76,11 @@ async function setLimits(server: StartedServer, limits: Record<string, number>) 
 }
 
 // The computer that runs the tests is often busy.
-test.beforeEach(({ ownServer }) => setLimits(ownServer, {}));
+test.beforeEach(async ({ ownServer }) => {
+  await setLimits(ownServer, {});
+  // It would cover the pictures in the first days of January.
+  await post(ownServer, "/api/settings", { settings: { "pi-web:v1:greetings:enabled": "false" } });
+});
 
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
@@ -331,4 +335,5 @@ test("a session waits for room, and starts when there is some", async ({
   await setLimits(ownServer, {});
   await expect.poll(() => said(notes), { timeout: 15_000 }).toContain("Round 2");
   await expect(page.getByRole("button", { name: "Start anyway" })).toHaveCount(0);
+  await expect(page.locator(".swarm-cards")).toBeHidden(); // no gap above the message box
 });

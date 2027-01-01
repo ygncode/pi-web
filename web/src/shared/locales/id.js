@@ -214,6 +214,7 @@ export default {
   'swarm.noRoomMemory': 'Memori yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',
   'swarm.noRoomDisk': 'Ruang disk yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',
   'swarm.noRoomLoad': 'Prosesor sedang sibuk: {have} untuk setiap core, dan batasnya {limit}.',
+  'swarm.lookedAt': 'Diukur pada {time}.',
   'swarm.roomSoon': 'Sekarang sudah ada ruang. Sesi dimulai satu per satu.',
   'swarm.startAnyway': 'Tetap mulai',
   'swarm.limits': 'Kapan komputer ini punya ruang',

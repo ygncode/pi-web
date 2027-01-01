@@ -214,6 +214,7 @@ export default {
   'swarm.noRoomMemory': 'ໜ່ວຍຄວາມຈຳວ່າງ {have} GB, ແລະ ຕ້ອງການ {limit} GB.',
   'swarm.noRoomDisk': 'ດິສກ໌ວ່າງ {have} GB, ແລະ ຕ້ອງການ {limit} GB.',
   'swarm.noRoomLoad': 'ໂປຣເຊສເຊີກຳລັງເຮັດວຽກໜັກ: {have} ຕໍ່ແຕ່ລະຄອຣ໌, ແລະ ຂີດຈຳກັດແມ່ນ {limit}.',
+  'swarm.lookedAt': 'ວັດແທກເມື່ອ {time}.',
   'swarm.roomSoon': 'ຕອນນີ້ມີບ່ອນວ່າງແລ້ວ. ພວກມັນຈະເລີ່ມເທື່ອລະເຊສຊັນ.',
   'swarm.startAnyway': 'ເລີ່ມເລີຍ',
   'swarm.limits': 'ເມື່ອຄອມພິວເຕີນີ້ມີບ່ອນວ່າງ',

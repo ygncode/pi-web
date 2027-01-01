@@ -212,6 +212,7 @@ export default {
   'swarm.noRoomMemory': '可用内存为 {have} GB,需要 {limit} GB。',
   'swarm.noRoomDisk': '可用磁盘空间为 {have} GB,需要 {limit} GB。',
   'swarm.noRoomLoad': '处理器繁忙:每个核心的负载为 {have},上限为 {limit}。',
+  'swarm.lookedAt': '测量于 {time}。',
   'swarm.roomSoon': '现在有空余资源了。会话将依次启动。',
   'swarm.startAnyway': '仍然启动',
   'swarm.limits': '此计算机何时算有空余资源',

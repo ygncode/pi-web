@@ -217,6 +217,7 @@ export default {
   'swarm.noRoomDisk': 'ディスクの空きは {have} GB ですが、{limit} GB 必要です。',
   'swarm.noRoomLoad':
     'プロセッサーがビジー状態です。コアあたりの負荷は {have}、上限は {limit} です。',
+  'swarm.lookedAt': '{time} に測定しました。',
   'swarm.roomSoon': '空きができました。セッションは 1 つずつ順番に開始されます。',
   'swarm.startAnyway': 'それでも開始',
   'swarm.limits': 'このコンピューターに空きがあるとみなす条件',

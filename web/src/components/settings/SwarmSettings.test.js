@@ -15,7 +15,8 @@ beforeEach(() => {
     expect(url).toBe('/m/pirc/api/swarm-rules');
     if (method === 'POST') {
       saves.push(JSON.parse(body));
-      stored = { ...stored, ...JSON.parse(body) };
+      const change = JSON.parse(body);
+      stored = { ...stored, ...change, limits: { ...stored.limits, ...change.limits } };
     }
     return Response.json({ ...stored, original });
   });
@@ -82,5 +83,25 @@ it('saves a limit, and keeps what is saved when the field is empty', async () =>
   await userEvent.clear(running);
   await userEvent.type(running, '6');
   await userEvent.tab();
-  await waitFor(() => expect(saves).toEqual([{ limits: { ...limits, running: 6 } }]));
+  await waitFor(() => expect(saves).toEqual([{ limits: { running: 6 } }]));
+});
+
+it('changes two limits one right after the other, and takes parts of a GB', async () => {
+  render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
+  const running = await screen.findByRole('spinbutton', { name: /at the same time/ });
+  const memory = screen.getByRole('spinbutton', { name: /Free memory/ });
+  const answerNow = globalThis.fetch;
+  const held = [];
+  vi.stubGlobal('fetch', async (...args) => {
+    const answer = await answerNow(...args);
+    await new Promise((resolve) => held.push(resolve));
+    return answer;
+  });
+  await fireEvent.change(running, { target: { value: '6' } });
+  await fireEvent.change(memory, { target: { value: '1.2' } });
+  await waitFor(() => expect(held).toHaveLength(2));
+  held.reverse().forEach((letGo) => letGo()); // also when the answers change places
+  await waitFor(() => expect(stored.limits).toEqual({ ...limits, running: 6, memoryGB: 1.2 }));
+  expect(running).toHaveValue(6);
+  expect(memory).toHaveValue(1.2);
 });

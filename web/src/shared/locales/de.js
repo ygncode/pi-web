@@ -216,6 +216,7 @@ export default {
   'swarm.noRoomDisk': '{have} GB Speicherplatz sind frei, {limit} GB werden benötigt.',
   'swarm.noRoomLoad':
     'Der Prozessor ist ausgelastet: {have} pro Kern, die Grenze liegt bei {limit}.',
+  'swarm.lookedAt': 'Gemessen um {time}.',
   'swarm.roomSoon': 'Jetzt ist Kapazität frei. Sie starten nacheinander.',
   'swarm.startAnyway': 'Trotzdem starten',
   'swarm.limits': 'Wann dieser Computer freie Kapazität hat',

@@ -216,6 +216,7 @@ export default {
   'swarm.noRoomMemory': 'Hay {have} GB de memoria libres y se necesitan {limit} GB.',
   'swarm.noRoomDisk': 'Hay {have} GB de disco libres y se necesitan {limit} GB.',
   'swarm.noRoomLoad': 'El procesador está ocupado: {have} por núcleo, y el límite es {limit}.',
+  'swarm.lookedAt': 'Medido a las {time}.',
   'swarm.roomSoon': 'Ya hay capacidad. Se inician una tras otra.',
   'swarm.startAnyway': 'Iniciar de todos modos',
   'swarm.limits': 'Cuándo tiene capacidad este equipo',

@@ -217,6 +217,7 @@ export default {
   'swarm.noRoomMemory': '{have} GB ng memory ang libre, at {limit} GB ang kailangan.',
   'swarm.noRoomDisk': '{have} GB ng disk ang libre, at {limit} GB ang kailangan.',
   'swarm.noRoomLoad': 'Abala ang processor: {have} sa bawat core, at ang limitasyon ay {limit}.',
+  'swarm.lookedAt': 'Sinukat noong {time}.',
   'swarm.roomSoon': 'May puwang na ngayon. Magsisimula ang mga ito nang sunod-sunod.',
   'swarm.startAnyway': 'Simulan pa rin',
   'swarm.limits': 'Kailan may puwang ang computer na ito',

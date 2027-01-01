@@ -20,9 +20,9 @@
   ];
   const limitFields = [
     { key: 'running', label: 'swarm.limitRunning', step: 1 },
-    { key: 'memoryGB', label: 'swarm.limitMemory', step: 0.5 },
-    { key: 'diskGB', label: 'swarm.limitDisk', step: 1 },
-    { key: 'load', label: 'swarm.limitLoad', step: 0.1 },
+    { key: 'memoryGB', label: 'swarm.limitMemory', step: 'any' },
+    { key: 'diskGB', label: 'swarm.limitDisk', step: 'any' },
+    { key: 'load', label: 'swarm.limitLoad', step: 'any' },
   ];
   let saved = $state.raw(null);
   let limits = $state({});
@@ -61,8 +61,9 @@
       event.currentTarget.value = saved.limits[key];
       return;
     }
-    send({ limits: { ...saved.limits, [key]: valueAsNumber } }, (rules) => {
-      limits = { ...rules.limits };
+    // Only this one: the answer to the change before may not be here yet.
+    send({ limits: { [key]: valueAsNumber } }, (rules) => {
+      limits[key] = rules.limits[key];
     });
   }
 
