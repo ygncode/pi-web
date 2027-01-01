@@ -121,6 +121,7 @@ func (s *Server) goOn(sessionID string) {
 	}
 	s.swarmTold.mu.Unlock()
 	if s.isResponding(sessionID) && !isStopping {
+		s.pauseMadeNoEnd(sessionID)
 		return // it had not come to the end of its step
 	}
 	resolved, err := s.resolveSummary(sessionID)
@@ -129,9 +130,17 @@ func (s *Server) goOn(sessionID string) {
 	}
 	end := s.sessionEnds.of(resolved.Path)
 	if !isStopping && !end.IsCutOff && end.StopReason != "aborted" && end.StopReason != "error" {
+		s.pauseMadeNoEnd(sessionID)
 		return // it came to its own end
 	}
 	if _, err := s.chatQueue.Add(sessionID, resumedMessage, resumedMessage, nil, ""); err != nil {
+		fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
+	}
+}
+
+// pauseMadeNoEnd is for the computer of the lead, which would not tell of the next end.
+func (s *Server) pauseMadeNoEnd(sessionID string) {
+	if err := s.swarms.NoteMadeNoEnd(sessionID); err != nil {
 		fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
 	}
 }

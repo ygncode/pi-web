@@ -117,12 +117,15 @@ func (s *Server) lookAway(ctx context.Context, machine machines.Machine, seen ma
 			failed = err
 			continue
 		}
+		away.Name = sessions.PlainLine(row.Name, 200)
+		if err := s.endedAway(away, machine.Name, end, !work.IsResponding); err != nil {
+			failed = err
+			continue
+		}
 		if !work.IsResponding { // else its end is another sign
 			seen[away.SessionID] = row.LastActivity
 			s.awayEnds.Store(awayKey(away.Machine, away.SessionID), awayEnd{row.LastActivity, end})
 		}
-		away.Name = sessions.PlainLine(row.Name, 200)
-		s.endedAway(away, machine.Name, end)
 	}
 	return failed
 }
@@ -208,33 +211,48 @@ func shortEntryID(id string) string {
 
 // endedAway does for a session on another machine what notifyResponseDone does for one
 // of this computer.
-func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.End) {
-	key := awayKey(away.Machine, away.SessionID)
+func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.End, isOver bool) error {
 	if end.ID == "" {
-		return
+		return nil
 	}
-	if isNew, err := s.swarms.NoteEnd(key, shortEntryID(end.ID)); err != nil || !isNew {
-		return
+	key, entryID := awayKey(away.Machine, away.SessionID), shortEntryID(end.ID)
+	lock := s.orderLock(away.Machine)
+	lock.Lock()
+	isNew, err := s.swarms.IsNewEnd(key, entryID)
+	isByPause := false
+	if err == nil && isNew {
+		var isOpen bool
+		if isOpen, err = s.swarms.HasOpenOrder(away.Machine, away.SessionID); err == nil && isOpen {
+			err = errors.New("the machine has not answered to an order yet")
+		}
+		if err == nil {
+			isByPause, err = s.swarms.TakeEndByPause(away.Machine, away.SessionID, wasStopped(end), isOver)
+		}
+		if err == nil {
+			isNew, err = s.swarms.NoteEnd(key, entryID)
+		}
 	}
-	if isByPause, err := s.swarms.NoteEndByPause(away.Machine, away.SessionID, wasStopped(end)); err != nil || isByPause {
-		return // it goes on when the swarm is resumed, or has been told to already
+	lock.Unlock()
+	if err != nil || !isNew || isByPause {
+		return err // by a pause: it goes on with the resume, or has been told to already
 	}
 	parent := s.listedFrom(away.StartedBy)
 	if parent == "" {
-		return // machineRunNotifier tells the user
+		return nil // machineRunNotifier tells the user
 	}
 	swarm, err := s.swarms.Of(parent)
 	if err != nil || swarm.ID == "" {
-		return
+		return err
 	}
 	name := strings.TrimSpace(away.Name + " on " + sessions.PlainLine(machineName, 80))
 	if end.Question == nil && swarm.Reports && s.deliverReport(key, parent, name, end) {
 		s.tellReportsWait(parent)
-		return
+		return nil
 	}
 	if news, ok := s.newsIn(swarm, key); ok && news.Session != "" && s.mayTell(away.Machine) {
 		s.tellSwarmNews(key, news)
 	}
+	return nil
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

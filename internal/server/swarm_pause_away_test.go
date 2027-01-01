@@ -1,8 +1,12 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"net/http/httputil"
+	neturl "net/url"
 	"os"
 	"strings"
 	"testing"
@@ -20,7 +24,7 @@ func startAwayPause(t *testing.T) (hub *Server, url string, remote *Server, ther
 	hub, srv := startHub(t, remoteSrv.URL, func(deps *Deps) {
 		deps.ChatSender = &swarmSender{session: "lead.jsonl", pid: os.Getpid()}
 	})
-	writeSessionFile(t, hub.sessionsDir, "p", "lead.jsonl")
+	makeOld(t, hub, "lead.jsonl", writeSessionFile(t, hub.sessionsDir, "p", "lead.jsonl")) // it is not at work
 	id = startedThere(t, srv.URL, remote)
 	saysThere(t, remote, id, "e1", "", `{"role":"user","content":"Build it"}`)
 	there.set(map[string]workers.WorkerStatus{id: responding})
@@ -100,7 +104,7 @@ func TestAResumeBeforeTheRunThereIsOver(t *testing.T) {
 	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 0 {
 		t.Fatalf("%q", got)
 	}
-	if orders, err := hub.swarms.Orders(); err != nil || len(orders) != 0 {
+	if orders, err := hub.swarms.Orders(); err != nil || len(orders) != 1 || orders[0].Made > orders[0].Seen {
 		t.Fatal("its next stop would be hidden", orders, err)
 	}
 }
@@ -132,7 +136,7 @@ func TestAPauseIsRepeatedUntilItArrives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := hub.swarms.OrderAway(swarm.ID, "pause"); err != nil {
+	if err := hub.swarms.OrderAway(swarm.ID, "pause", false); err != nil {
 		t.Fatal(err)
 	}
 	if err := hub.deliverOrders(t.Context(), off); err == nil {
@@ -179,8 +183,8 @@ func TestAnOlderPiWebIsStoppedButNotPaused(t *testing.T) {
 		t.Fatal("Stop all did not stop it")
 	}
 	byUser(t, url+"/api/swarm?id=lead.jsonl", `{"resume":true}`)
-	if orders, err := hub.swarms.Orders(); err != nil || len(orders) != 0 {
-		t.Fatal(orders, err)
+	if orders, err := hub.swarms.Orders(); err != nil || len(orders) != 1 || orders[0].Made <= orders[0].Seen {
+		t.Fatal("the end that Stop all made would be told", orders, err)
 	}
 }
 
@@ -250,4 +254,226 @@ func postThere(t *testing.T, url, id, message string) int {
 	req.Header.Set("Content-Type", "multipart/form-data; boundary=x")
 	res, _ := do(t, req)
 	return res.StatusCode
+}
+
+func order(t *testing.T, hub *Server, url, what string) {
+	t.Helper()
+	byUser(t, url+"/api/swarm?id=lead.jsonl", `{"`+what+`":true}`)
+}
+
+// reportsOf looks and says how many reports the lead has got.
+func reportsOf(t *testing.T, hub *Server) int {
+	t.Helper()
+	lookAt(t, hub)
+	return len(queueOf(t, hub, "lead.jsonl"))
+}
+
+func TestAPauseThatArrivesAfterTheResumeIsNotFollowed(t *testing.T) {
+	hub, url, remote, _, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	orders, err := hub.swarms.Orders()
+	if err != nil || len(orders) != 1 {
+		t.Fatal(orders, err)
+	}
+	order(t, hub, url, "resume")
+	machine, _ := hub.machines.Lookup("pirc")
+	if _, err := (machines.Remote{Machine: machine}).Order(t.Context(), id, "pause", orders[0].Number); err != nil {
+		t.Fatal(err)
+	}
+	if remote.isPaused(id) {
+		t.Fatal("it is paused, and nobody would resume it")
+	}
+	order(t, hub, url, "pause")
+	if !remote.isPaused(id) {
+		t.Fatal("the next pause is not followed")
+	}
+}
+
+func TestASessionThatIsCreatedDuringThePauseIsPaused(t *testing.T) {
+	var hub *Server
+	remote, remoteSrv := startPiWeb(t, remoteToken, nil)
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/new-session" { // the user pauses meanwhile
+			swarm, err := hub.swarms.Of("lead.jsonl")
+			if err == nil {
+				err = errors.Join(hub.pauseSwarm(swarm, false), hub.orderAway(r.Context(), swarm, "pause", false))
+			}
+			if err != nil {
+				t.Error(err)
+			}
+		}
+		target, _ := neturl.Parse(remoteSrv.URL)
+		httputil.NewSingleHostReverseProxy(target).ServeHTTP(w, r)
+	}))
+	t.Cleanup(slow.Close)
+	t.Setenv("SWARM_TEST_TOKEN", hubToken)
+	hub, srv := startHub(t, slow.URL, func(deps *Deps) {
+		deps.ChatSender = &swarmSender{session: "lead.jsonl", pid: os.Getpid()}
+	})
+	makeOld(t, hub, "lead.jsonl", writeSessionFile(t, hub.sessionsDir, "p", "lead.jsonl"))
+	if id := startedThere(t, srv.URL, remote); !remote.isPaused(id) {
+		t.Fatal("it runs on in a paused swarm")
+	}
+}
+
+// Each time the user stops a run of its own in the end, and the lead has to hear of it.
+func TestAnEndOfItsOwnIsToldAfterAPause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	// The run comes to its own end before the pause could end it.
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal("its own end:", got)
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e3", "e2", stoppedThere)
+	if got := reportsOf(t, hub); got != 2 {
+		t.Fatal("after its own end:", got)
+	}
+
+	// A resume and a pause that the machine never got.
+	there.set(map[string]workers.WorkerStatus{id: responding})
+	saysThere(t, remote, id, "e4", "e3", `{"role":"user","content":"More"}`)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e5", "e4", stoppedThere)
+	if got := reportsOf(t, hub); got != 2 {
+		t.Fatal("the end that the pause made:", got)
+	}
+	swarm, err := hub.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, what := range []string{"resume", "pause"} {
+		if err := hub.swarms.OrderAway(swarm.ID, what, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e6", "e5", stoppedThere)
+	if got := reportsOf(t, hub); got != 3 {
+		t.Fatal("after orders that did not arrive:", got)
+	}
+
+	// He stops it, and pauses the swarm before anybody has looked.
+	saysThere(t, remote, id, "e7", "e6", stoppedThere)
+	order(t, hub, url, "pause")
+	if got := reportsOf(t, hub); got != 4 {
+		t.Fatal("before the pause:", got)
+	}
+}
+
+// The pause has ended the run, but its answer got lost.
+func TestAPauseWhoseAnswerWasLost(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	swarm, err := hub.swarms.Of("lead.jsonl")
+	if err == nil {
+		err = hub.swarms.OrderAway(swarm.ID, "pause", false)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	orders, err := hub.swarms.Orders()
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine, _ := hub.machines.Lookup("pirc")
+	if _, err := (machines.Remote{Machine: machine}).Order(t.Context(), id, "pause", orders[0].Number); err != nil {
+		t.Fatal(err)
+	}
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	if err := hub.lookAway(t.Context(), machine, map[string]string{}); err == nil {
+		t.Fatal("nobody knows yet who made that end")
+	}
+	order(t, hub, url, "resume")
+	if got := reportsOf(t, hub); got != 0 || !isResumed(queueOf(t, remote, id)) {
+		t.Fatal(got, queueOf(t, remote, id))
+	}
+	saysThere(t, remote, id, "e3", "e2", stoppedThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal(got)
+	}
+}
+
+func TestOneThatWasArchivedDuringThePauseIsResumedToo(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	move := func(action string) {
+		req := browserRequest(t, t.Context(), http.MethodPost, url+"/m/pirc/api/archive", strings.NewReader(fmt.Sprintf(`{"action":%q,"id":%q}`, action, id)))
+		if res, text := do(t, req); res.StatusCode != http.StatusOK {
+			t.Fatal(res.StatusCode, text)
+		}
+	}
+	move("archive")
+	order(t, hub, url, "resume")
+	move("unarchive")
+	if remote.isPaused(id) {
+		t.Fatal("nobody would resume it")
+	}
+}
+
+func TestASessionCannotResumeWhatTheUserPaused(t *testing.T) {
+	hub, url, remote, _, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	status, _ := askFromProgram(t, url+"/m/pirc/api/swarm?id="+id, `{"resume":true}`, "")
+	if status != http.StatusForbidden || !remote.isPaused(id) {
+		t.Fatal(status)
+	}
+}
+
+// He resumed it on its own page. What he does here then must reach it again, but not what
+// pi-web does by itself for a new session.
+func TestAnOrderReachesAgainOneThatWasResumedThere(t *testing.T) {
+	for _, what := range []string{"pause", "stop"} {
+		hub, url, remote, _, id := startAwayPause(t)
+		order(t, hub, url, what)
+		byUser(t, url+"/m/pirc/api/swarm?id="+id, `{"resume":true}`)
+		if remote.isPaused(id) {
+			t.Fatal("not resumed there")
+		}
+		hub.orderToPaused(t.Context(), "lead.jsonl")
+		if remote.isPaused(id) {
+			t.Fatalf("%s: a new session paused the others again", what)
+		}
+		order(t, hub, url, what)
+		if !remote.isPaused(id) {
+			t.Fatalf("%s: it goes on", what)
+		}
+	}
+}
+
+func TestAnOlderPiWebThatCannotStopItIsNotAskedForEver(t *testing.T) {
+	for _, status := range []int{http.StatusNotFound, http.StatusConflict, http.StatusGone} {
+		asked := make(chan bool, 9)
+		hub, url := startHubOf(t, func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/api/new-session":
+				writeJSON(w, 0, map[string]any{"ok": true, "id": "there.jsonl"})
+			case "/api/worker-status":
+				if status == http.StatusGone { // it does not say either
+					http.NotFound(w, r)
+					return
+				}
+				writeJSON(w, 0, map[string]any{"state": "running"})
+			case "/api/chat/cancel":
+				asked <- true
+				writeJSONError(w, status, "no")
+			default:
+				http.NotFound(w, r)
+			}
+		})
+		askFromProgram(t, url+"/m/pirc/api/new-session", `{"path":"/tmp"}`, "")
+		order(t, hub, url, "stop")
+		machine, _ := hub.machines.Lookup("pirc")
+		if err := hub.deliverOrders(t.Context(), machine); err != nil || len(asked) != 1 {
+			t.Fatal(status, err, len(asked))
+		}
+		if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "too_old" || orders[0].Made != 0 {
+			t.Fatal(orders, err)
+		}
+	}
 }
