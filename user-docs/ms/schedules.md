@@ -1,48 +1,48 @@
 # Jalankan pi mengikut jadual
 
-Jadual menghantar arahan kepada pi pada masa yang ditetapkan, contohnya setiap Isnin hingga Jumaat pada pukul tujuh. Setiap pelaksanaan ialah sesi baharu yang boleh anda buka, baca dan sambung seperti biasa.
+Jadual menghantar prompt kepada pi pada masa yang ditetapkan, contohnya setiap hari Isnin hingga Jumaat pada pukul tujuh pagi. Setiap larian ialah sesi baharu yang boleh anda buka, baca dan sambung seperti sesi lain.
 
-![Tiga jadual dengan masanya dan pelaksanaan seterusnya, serta butang untuk menjalankan, menjeda dan mengedit setiap satunya](../assets/media/schedules-dark.webp)
+![Tiga jadual dengan masanya dan larian seterusnya, serta butang untuk menjalankan, menjeda dan mengedit setiap satu](../assets/media/schedules-dark.webp)
 
 ## Cipta jadual
 
-1. Buka **Jadual** di bahagian atas halaman dan pilih **Jadual baharu**.
+1. Pilih **Jadual** dalam menu sesi (**⋯**), kemudian **Jadual baharu**. Gambar lama dalam panduan ini masih menunjukkannya di bahagian atas halaman.
 2. Berikan nama, dan tulis arahan untuk pi.
-3. Pilih folder projek. Jika tidak dipilih, pi akan bekerja dalam folder utama anda.
-4. Pilih kekerapan ia dijalankan dan zon waktu.
+3. Pilih folder projek. Jika tiada folder dipilih, pi bekerja dalam folder utama (home) anda.
+4. Pilih kekerapan jadual itu dijalankan, dan zon waktunya.
 
-Anda juga boleh memilih model dan tahap pemikiran untuk pelaksanaan tersebut.
+Anda juga boleh memilih model dan tahap pemikiran untuk larian tersebut.
 
 | Kekerapan | Masa dijalankan |
 |---|---|
 | Setiap jam, Harian, Hari bekerja, Mingguan | Pada minit atau masa yang anda pilih |
-| Tersuai (cron) | Mengikut ungkapan cron dengan lima medan, seperti `0 9 1 * *` untuk 9:00 pada 1 haribulan setiap bulan |
-| Manual sahaja | Apabila anda klik **Jalankan sekarang** |
+| Tersuai (cron) | Mengikut ungkapan cron dengan lima medan, seperti `0 9 1 * *` untuk pukul 9:00 pagi pada hari pertama setiap bulan |
+| Manual sahaja | Apabila anda mengklik **Jalankan sekarang** |
 
 ## Tulis arahan yang lengkap dengan sendirinya
 
-Setiap pelaksanaan bermula tanpa sebarang ingatan tentang pelaksanaan sebelumnya. Nyatakan semua yang pi perlukan:
+Setiap larian bermula tanpa sebarang ingatan tentang larian sebelumnya. Nyatakan semua yang pi perlukan:
 
 - Berkesan: *Baca calendar.md dan tasks.md. Beritahu saya apa yang penting hari ini, dalam lima baris.*
-- Tidak berkesan: *Buat perkara yang sama seperti semalam.*
+- Tidak berkesan: *Buat sama seperti semalam.*
 
-Untuk mengekalkan sesuatu dari satu pelaksanaan ke pelaksanaan seterusnya, minta pi menulisnya ke dalam fail dan membaca fail tersebut pada permulaan.
+Untuk menyimpan sesuatu dari satu larian ke larian seterusnya, minta pi menulisnya ke dalam fail, dan membaca fail itu pada permulaan larian.
 
-## Lihat apa yang berlaku
+## Lihat apa yang telah berlaku
 
-**Sejarah larian** pada sesuatu jadual menyenaraikan semua pelaksanaannya, berserta pautan ke setiap sesi. Jika sesuatu pelaksanaan tidak dapat dimulakan, sebabnya turut dipaparkan di situ. Apabila [pemberitahuan](phone.md#get-a-message-when-pi-is-done) diaktifkan, anda akan menerimanya setelah pelaksanaan berjadual selesai.
+**Sejarah larian** pada sesuatu jadual menyenaraikan semua lariannya, dengan pautan ke setiap sesi. Jika sesuatu larian tidak dapat dimulakan, sebabnya juga ada di situ. Jika [pemberitahuan](phone.md#get-a-message-when-pi-is-done) dihidupkan, anda menerima pemberitahuan apabila larian berjadual selesai, termasuk semasa anda menggunakan pi-web.
 
 ## Perkara yang perlu diketahui
 
-- **pi-web mesti sedang berjalan pada masa tersebut.** Jika komputer dimatikan atau pi-web dihentikan, pelaksanaan akan dilangkau. Jika komputer hanya dalam mod tidur, pelaksanaan akan bermula lewat, iaitu apabila ia diaktifkan semula.
-- Pelaksanaan berjadual boleh melakukan apa sahaja yang pi boleh lakukan dalam folder tersebut, tanpa pemantauan sesiapa. Berikan tugas yang selamat untuk diulang.
-- Pelaksanaan berjadual boleh menyerahkan kerja kepada sesi lain. [Satu sesi urus sesi lain](manage-sessions.md)
-- Jika anda mempunyai beberapa mesin, jadual adalah milik mesin tempat anda menciptanya dan dijalankan di sana. Halaman Jadual memaparkan jadual daripada semua mesin.
+- **pi-web mesti sedang berjalan pada masa itu.** Jika komputer dimatikan atau pi-web dihentikan, larian itu dilangkau. Jika komputer hanya tidur, larian bermula lewat, iaitu apabila komputer itu bangun semula.
+- Larian berjadual boleh melakukan apa sahaja yang pi boleh lakukan dalam folder itu, dan tiada sesiapa yang memerhatikannya. Berikan tugas yang selamat untuk diulang.
+- Larian berjadual boleh menyerahkan kerja kepada sesi lain. [Satu sesi mengurus yang lain](manage-sessions.md)
+- Jika anda mempunyai beberapa mesin, jadual dimiliki oleh mesin tempat anda menciptanya dan dijalankan di situ. Halaman Jadual menunjukkan jadual daripada semua mesin.
 
 ## Minta pi melakukannya
 
 Dalam mana-mana sesi, anda boleh berkata:
 
-> Tambah jadual pada 2 pagi waktu Singapura yang menyemak sandaran.
+> Tambah jadual pada pukul 2 pagi waktu Singapura yang memeriksa sandaran.
 
-pi menciptanya menggunakan [pi-web-ctl](pi-web-ctl.md).
+pi menciptanya dengan [pi-web-ctl](pi-web-ctl.md).

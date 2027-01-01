@@ -1,20 +1,20 @@
 # Tukar tema, fon dan bahasa
 
-Semua perkara di sini berada di bawah **Tetapan** (`⌘,` atau `Ctrl+,`). Ia terpakai pada setiap pelayar yang membuka pi-web ini.
+Semua yang diterangkan di sini terletak di bawah **Tetapan** (`⌘,` atau `Ctrl+,`). Tetapan ini digunakan pada setiap pelayar yang membuka pi-web ini.
 
 ![Tetapan penampilan dengan tema, fon dan saiz fon](../assets/media/settings-appearance-dark.webp)
 
 ## Tema
 
-pi-web mempunyai Dark, Light, Nord, Dracula, dan dua tema bermusim: Christmas 2026 dan New Year 2027. `⌘⇧L` atau `Ctrl+Shift+L` bertukar ke tema seterusnya.
+pi-web mempunyai tema Dark, Light, Nord, Dracula, dan dua tema bermusim: Christmas 2026 dan New Year 2027. `⌘⇧L` atau `Ctrl+Shift+L` menukar kepada tema seterusnya.
 
-## Cipta tema anda sendiri
+## Buat tema anda sendiri
 
-Cara terpantas adalah dengan meminta pi dalam mana-mana sesi:
+Cara paling cepat ialah meminta pi dalam mana-mana sesi:
 
-> Buatkan saya tema pi-web yang kelihatan seperti Solarized Dark, dan tukar kepadanya.
+> Buatkan saya tema pi-web yang kelihatan seperti Solarized Dark, dan tukar kepada tema itu.
 
-Untuk menulisnya sendiri, buka **Tetapan → Penampilan → Tema anda** dan pilih **Tambah tema**. Tema ialah cebisan CSS yang menetapkan warna:
+Untuk menulisnya sendiri, buka **Tetapan → Penampilan → Tema anda** dan pilih **Tambah tema**. Tema ialah sedikit kod CSS yang menetapkan warna:
 
 ```css
 [data-theme="forest"] {
@@ -31,34 +31,35 @@ Untuk menulisnya sendiri, buka **Tetapan → Penampilan → Tema anda** dan pili
 }
 ```
 
-- Nama dalam tanda kurung mesti sama dengan nama tema tersebut.
-- Warna yang anda tinggalkan akan mengekalkan nilainya daripada tema Dark. Oleh itu, tema cerah mesti menetapkan kesemuanya.
+- Nama dalam kurungan mestilah nama tema itu.
+- Warna yang tidak anda tetapkan akan kekal dengan nilai daripada tema Dark. Oleh itu, tema cerah mesti menetapkan semua warna.
 - Jangan tetapkan `--line-height`. Susun atur bergantung padanya.
 
-Semua nama warna ada dalam [kemahiran yang digunakan oleh pi](https://github.com/ygncode/pi-web/blob/main/.pi/skills/pi-web/SKILL.md#themes). Tema ialah fail dalam `~/.pi/agent/pi-web/themes`. Anda juga boleh meletakkan fail `.css` di sana sendiri; ia akan muncul apabila anda memuatkan halaman itu semula.
+Semua nama warna ada dalam [kemahiran yang digunakan oleh pi](https://github.com/ygncode/pi-web/blob/main/.pi/skills/pi-web/SKILL.md#themes). Tema ialah fail dalam `~/.pi/agent/pi-web/themes`. Anda juga boleh meletakkan sendiri fail `.css` di sana; tema itu akan muncul apabila anda memuatkan halaman selepas itu.
 
 ## Fon
 
-Anda boleh menetapkan tiga fon di bawah **Tetapan → Penampilan**: untuk antara muka, untuk mesej dan untuk kod. Dua yang pertama juga mempunyai saiz. **Detect installed fonts** menyenaraikan fon pada komputer anda, dalam pelayar yang membenarkannya. Dalam pelayar lain, pilih **Tersuai** dan taipkan nama fon.
+Anda boleh menetapkan tiga fon di bawah **Tetapan → Penampilan**: untuk antara muka, untuk mesej dan untuk kod. Saiz bagi dua yang pertama juga boleh ditetapkan. **Detect installed fonts** menyenaraikan fon pada komputer anda, dalam pelayar yang membenarkannya. Dalam pelayar lain, pilih **Tersuai** dan taip nama fon.
 
 ## Bahasa
 
-pi-web menyokong English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ dan ລາວ. Terjemahan ini dibuat oleh model AI. Jika ada yang kedengaran tidak kena, [beritahu kami](https://github.com/ygncode/pi-web/issues).
+pi-web tersedia dalam English, Español, Français, Deutsch, 中文, 日本語, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, Filipino, မြန်မာ, ភាសាខ្មែរ dan ລາວ. Terjemahannya dibuat oleh model AI. Jika ada yang janggal, [beritahu kami](https://github.com/ygncode/pi-web/issues).
 
-Anda boleh menambah bahasa atau membetulkan perkataan tertentu di bawah **Tetapan → Bahasa → Bahasa tersuai**. **Salin kunci Inggeris** memberi anda templat. Teks yang anda tinggalkan akan kekal dalam bahasa Inggeris.
+Anda boleh menambah bahasa atau membetulkan perkataan tertentu di bawah **Tetapan → Bahasa → Bahasa tersuai**. **Salin kunci Inggeris** memberi anda templat. Teks yang tidak anda sertakan akan kekal dalam bahasa Inggeris.
 
 ## Kucing
 
-**Penjaga Kucing** mengingatkan anda untuk berehat. Selepas 25 minit fokus, seekor kucing akan menutup halaman untuk rehat selama 5 minit. Pada waktu tidur, secara lalai 23:00, ia menyuruh anda tidur. Anda boleh meminta lima minit lagi sekali sahaja. Kucing itu akan pergi sendiri pada waktu bangun, secara lalai 7:00.
+**Penjaga Kucing** mengingatkan anda untuk berehat. Selepas 25 minit memberi tumpuan, seekor kucing menutupi halaman untuk rehat selama 5 minit. Pada waktu tidur, iaitu 23:00 secara lalai, ia menyuruh anda tidur. Anda boleh meminta lima minit lagi sekali sahaja. Kucing itu pergi sendiri pada waktu bangun, iaitu 7:00 secara lalai.
 
-Tukar waktunya atau matikannya di bawah **Tetapan → Penjaga Kucing**. Ia hanya menutup halaman tersebut. pi terus bekerja di belakangnya.
+Tukar waktunya atau matikannya di bawah **Tetapan → Penjaga Kucing**. Ia hanya menutupi halaman. pi terus bekerja di belakangnya.
 
 ## Tetapan lain
 
-| Tetapan | Di mana |
+| Tetapan | Tempat |
 |---|---|
 | Tunjukkan pemikiran dan panggilan alat dalam sembang | Session Display |
 | Sembunyikan angka CPU dan memori | Session Display |
+| Letakkan kursor dalam kotak mesej apabila sesi dibuka pada telefon atau tablet | Session Display |
 | Animasi lain di sebelah sesi yang sedang berjalan | Sessions List |
-| Bunyi apabila jawapan sedia | Notifications. Letakkan fail `.mp3` anda sendiri dalam `~/.pi/agent/pi-web/assets` |
+| Bunyi apabila respons sudah sedia | Notifications. Letakkan fail `.mp3` anda sendiri dalam `~/.pi/agent/pi-web/assets` |
 | Tiada ucapan pada Tahun Baharu | Penampilan |

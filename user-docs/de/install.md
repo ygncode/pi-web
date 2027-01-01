@@ -10,22 +10,22 @@ pi install npm:@ygncode/pi-web@beta
 
 ### Mit npm 12
 
-Prüfe deine Version mit `npm -v`. Mit npm 12 ist ein weiterer Schritt nötig: Starte pi in einem Terminal und gib einmalig Folgendes ein.
+Prüfe deine Version mit `npm -v`. Mit npm 12 ist ein weiterer Schritt nötig: Starte pi in einem Terminal und gib einmal Folgendes ein.
 
 ```text
 /pi-web install
 ```
 
-npm 12 führt das Installationsprogramm eines Pakets erst aus, wenn du es freigibst. Darum meldet pi „Installed“, aber das pi-web-Programm fehlt noch. pi weist beim Start darauf hin.
+npm 12 führt das Installationsprogramm eines Pakets erst aus, wenn du es erlaubst. Deshalb meldet pi „Installed“, aber das Programm pi-web fehlt noch. pi weist dich beim Start darauf hin.
 
-**Updates:** Ab beta.49 brauchen der Update-Button und `/pi-web update` nichts Zusätzliches. Das alte Programm bleibt weiterhin bestehen nach
+**Updates:** Ab beta.49 brauchen die Update-Schaltfläche und `/pi-web update` keinen zusätzlichen Schritt. Das alte Programm ist noch da nach
 
 - einem Update von beta.48 oder älter
 - `pi update` oder `pi install`
 
-Starte dann pi neu und gib `/pi-web install` ein. Der Befehl fragt zuerst nach, weil er pi-web neu startet und die Läufe beendet, die pi-web gestartet hat.
+Starte pi dann neu und gib `/pi-web install` ein. Der Befehl fragt zuerst nach, weil er pi-web neu startet und die Ausführungen beendet, die pi-web gestartet hat.
 
-Wenn `/pi-web install` unbekannt ist, ist dein Paket beta.48 oder älter. Mit diesen Befehlen installierst du dessen Programm:
+Wenn `/pi-web install` unbekannt ist, hast du das Paket in Version beta.48 oder älter. Diese Befehle installieren das zugehörige Programm:
 
 ```bash
 cd ~/.pi/agent/npm
@@ -40,22 +40,22 @@ Wir haben das nur unter Linux getestet.
 ## Was du brauchst
 
 - **[pi](https://pi.dev)**, Version 0.80.5 oder neuer, angemeldet bei einem Modellanbieter.
-- **macOS, Linux oder Windows**, mit Intel/AMD- oder ARM-Prozessor.
-- **Unter Windows** eine Bash-Shell für pi, zum Beispiel von [Git for Windows](https://git-scm.com/download/win).
+- **macOS, Linux oder Windows** auf einem Intel-/AMD- oder ARM-Prozessor.
+- **Unter Windows** eine Bash-Shell für pi, zum Beispiel aus [Git for Windows](https://git-scm.com/download/win).
 - **Optional:** [Tailscale](https://tailscale.com), um pi-web auf anderen Geräten zu öffnen, und die GitHub CLI `gh`, um Pull Requests zu sehen und zu öffnen.
 
 ## Was der Befehl macht
 
 Mit npm 12 passieren die ersten drei Punkte erst nach [`/pi-web install`](#with-npm-12).
 
-- Er lädt das pi-web-Programm für deinen Computer nach `~/.pi/agent/bin` herunter.
-- Er legt in `~/.config/pi-web/env` ein Zugriffstoken an, falls du noch keins hast.
-- Er startet pi-web und startet es bei jeder Anmeldung neu.
-- Er fügt pi die Befehle `/web`, `/remote`, `/refresh` und `/pi-web` hinzu. In einem schon geöffneten pi gibst du `/reload` ein, um sie zu bekommen.
+- Er lädt das Programm pi-web für deinen Computer nach `~/.pi/agent/bin` herunter.
+- Er erstellt ein Zugriffstoken in `~/.config/pi-web/env`, falls du noch keines hast.
+- Er startet pi-web, und danach bei jeder Anmeldung erneut.
+- Er fügt pi die Befehle `/web`, `/remote`, `/refresh` und `/pi-web` hinzu. Wenn pi schon geöffnet ist, führe dort `/reload` aus, um sie zu bekommen.
 
-### Für ein Projekt installieren
+### Für ein einzelnes Projekt installieren
 
-Mit `-l` trägt pi das Paket in die `.pi/settings.json` des aktuellen Projekts ein, damit auch andere, die das Projekt nutzen, es bekommen:
+Mit `-l` trägt pi das Paket in `.pi/settings.json` des aktuellen Projekts ein, damit auch andere, die das Projekt nutzen, es bekommen:
 
 ```bash
 pi install -l npm:@ygncode/pi-web@beta
@@ -63,7 +63,7 @@ pi install -l npm:@ygncode/pi-web@beta
 
 ## Ohne das pi-Paket installieren
 
-Das installiert nur das Programm und startet es bei der Anmeldung. Die Befehle in pi und `pi-web-ctl` sind nicht enthalten.
+Das installiert nur das Programm und startet es bei der Anmeldung. Die Befehle in pi und `pi-web-ctl` sind nicht dabei.
 
 macOS und Linux:
 
@@ -71,23 +71,21 @@ macOS und Linux:
 curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-Windows, in PowerShell:
+Windows, in der PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-Es landet in `/usr/local/bin`, unter Windows in `~/.pi/agent/bin`.
+Das Programm landet in `/usr/local/bin`, unter Windows in `~/.pi/agent/bin`.
 
-> pi-web liest die Sitzungen, die pi schreibt. Wenn du pi auf diesem Computer noch nie benutzt hast, starte es einmal und sende eine Nachricht. Bis dahin bricht pi-web mit `sessions directory not found` ab.
-
-## Programm selbst herunterladen
+## Das Programm selbst herunterladen
 
 Jedes [Release auf GitHub](https://github.com/ygncode/pi-web/releases) enthält diese Dateien:
 
 | Computer | Datei |
 |---|---|
-| Mac mit Apple Silicon | `pi-web-darwin-arm64` |
+| Mac mit Apple-Chip | `pi-web-darwin-arm64` |
 | Mac mit Intel | `pi-web-darwin-amd64` |
 | Linux, Intel oder AMD | `pi-web-linux-amd64` |
 | Linux, ARM | `pi-web-linux-arm64` |
@@ -101,11 +99,11 @@ chmod +x pi-web-linux-amd64
 ./pi-web-linux-amd64 -o
 ```
 
-`-o` öffnet den Browser. Ein pi-web, das du so startest, startet bei der Anmeldung nicht neu; siehe [Beim Anmelden starten](#start-at-login).
+`-o` öffnet den Browser. Wenn du pi-web so startest, startet es bei der nächsten Anmeldung nicht von selbst; siehe [Start bei der Anmeldung](#start-at-login).
 
 ## Aus dem Quellcode bauen
 
-Du brauchst [Go](https://go.dev) 1.25 oder neuer und Node.js.
+Du brauchst [Go](https://go.dev) 1.26 oder neuer und Node.js.
 
 ```bash
 git clone https://github.com/ygncode/pi-web.git
@@ -114,23 +112,39 @@ make build
 ./pi-web -o
 ```
 
-Nimm `make build`, nicht `go build` allein: Die Webseiten werden zuerst gebaut und werden Teil des Programms. Wie du deinen Build anstelle des installierten ausführst, steht unter [Eigenen Build ausführen](https://github.com/ygncode/pi-web#run-your-own-build).
+Nimm `make build`, nicht nur `go build`: Die Webseiten werden zuerst gebaut und dann Teil des Programms. Wie du deinen eigenen Build anstelle des installierten Programms verwendest, steht unter [Eigenen Build verwenden](https://github.com/ygncode/pi-web#run-your-own-build).
 
-## Update
+## Aktualisieren
 
-pi-web sucht alle sechs Stunden nach einer neuen Version. Gibt es eine, zeigt sie **Version** im Sitzungsmenü (**⋯**) an, mit einem Button zum Aktualisieren und Neustarten. Auf dem Smartphone nimmst du **Einstellungen → Rechner**. In pi macht `/pi-web update` dasselbe.
+pi-web sucht alle sechs Stunden nach einer neuen Version. Gibt es eine, zeigt **Version** im Sitzungsmenü (**⋯**) sie an, mit einer Schaltfläche zum Aktualisieren und Neustarten. In pi macht `/pi-web update` dasselbe, fragt aber vorher nicht nach.
 
-**Mit npm 12** bleibt bei einem Update von beta.48 oder älter das alte Programm bestehen. [Was zu tun ist](#with-npm-12)
+**Mit npm 12** bleibt nach einem Update von beta.48 oder älter das alte Programm bestehen. [Was du dann tun musst](#with-npm-12)
 
-Das gilt für ein pi-web, das du über pi installiert hast. Wenn du das [Skript ohne das pi-Paket](#install-without-the-pi-package) benutzt hast, führe das Skript erneut aus. Wenn du das Programm selbst heruntergeladen oder gebaut hast, mache das erneut.
+Das funktioniert, wenn du pi-web über pi installiert hast. Hast du das [Skript ohne das pi-Paket](#install-without-the-pi-package) verwendet, führe das Skript noch einmal aus. Hast du das Programm selbst heruntergeladen oder gebaut, mach das noch einmal.
 
-Ein Update startet pi-web neu. Dabei werden die Läufe beendet, die pi-web gestartet hat; die Sitzungen selbst bleiben erhalten.
+Ein Update startet pi-web neu. Das beendet die Ausführungen, die pi-web gestartet hat, und schließt die offenen [Terminals](browser-terminal.md). Die Sitzungen selbst bleiben erhalten. Auch Programme, die pi im Hintergrund gestartet hat, können dabei beendet werden. Bevor du auf die Schaltfläche klickst, zeigt das Fenster, wie viele Ausführungen und Terminals es gibt und von wie vielen Hintergrundjobs es weiß. Startet in der Zwischenzeit eine neue Ausführung oder ein neues Terminal, startet pi-web nicht neu und fragt noch einmal nach.
 
-Wenn du mehrere Rechner hast, aktualisiere alle unter **Einstellungen → Rechner**. [So funktioniert das](machines.md#update-pi-web-on-your-machines)
+Wenn du pi-web unter macOS oder Linux von Hand gestartet hast, kann es nach dem Update ausbleiben, bis du es wieder startest. Das Fenster warnt dich davor.
 
-## Beim Anmelden starten
+**Version** aktualisiert immer das pi-web, das du geöffnet hast, auch wenn du gerade eine Sitzung auf einem anderen Rechner ansiehst. Hast du mehrere Rechner, aktualisiere sie alle unter **Einstellungen → Rechner**. [So funktioniert das](machines.md#update-pi-web-on-your-machines) Computer, die du mit der piremotecontrol-Website verbunden hast, kannst du auch [von dort aus aktualisieren](remote-access.md#update-pi-web-from-the-website).
 
-Das richtet das Installationsprogramm ein:
+### Automatisch aktualisieren
+
+pi-web kann sich nachts auch selbst aktualisieren. Das ist **aus**, bis du es einschaltest, und zwar für jeden Computer einzeln: **Einstellungen → Rechner → Automatisch aktualisieren** oder `pi-web-ctl server auto-update on`.
+
+Es aktualisiert sich nur, wenn all das zutrifft:
+
+- Auf diesem Computer ist es zwischen 02:00 und 05:00 Uhr, und der Computer ist eingeschaltet.
+- Seit 30 Minuten ist nichts gelaufen: keine Sitzung, kein Terminal, kein Hintergrundjob, von dem pi-web weiß. Es steht auch kein [Zeitplan](schedules.md) kurz bevor.
+- Die neue Version ist seit 12 Stunden veröffentlicht. Stellt sich in dieser Zeit heraus, dass sie fehlerhaft ist, können wir sie noch zurückziehen.
+
+Wenn du pi-web das nächste Mal öffnest, sagt es dir einmal, welche Version es jetzt hat oder was schiefgegangen ist. Startet die neue Version nicht, kommt die alte zurück, und pi-web versucht es mit dieser Version nicht noch einmal von selbst. Lässt sie sich nicht installieren, zum Beispiel ohne Netzwerk, versucht pi-web es in höchstens drei Nächten. Dasselbe gilt, wenn auf dem Computer jedes Mal etwas zu laufen beginnt.
+
+Das funktioniert nicht unter Windows, nicht, wenn du pi-web von Hand gestartet hast, nicht, wenn die Einstellungen von pi pi-web auf eine Version festlegen, und nicht, wenn pi einen anderen Paketmanager als npm verwendet. Die Seite nennt dann den Grund.
+
+## Start bei der Anmeldung
+
+Das Installationsprogramm richtet das ein:
 
 | System | So startet es |
 |---|---|
@@ -138,16 +152,16 @@ Das richtet das Installationsprogramm ein:
 | Linux | systemd-Benutzerdienst, `~/.config/systemd/user/pi-web.service` |
 | Windows | Ein Eintrag im Run-Schlüssel der Registry, der pi-web ohne Fenster startet |
 
-Unter macOS und Linux startet es nach einem Absturz auch neu. Unter Windows nicht. Auf allen drei startet eine neue pi-Sitzung pi-web, wenn es nicht läuft.
+Unter macOS und Linux startet es auch nach einem Absturz neu. Unter Windows nicht. Auf allen drei Systemen startet eine neue pi-Sitzung pi-web, wenn es nicht läuft.
 
-`/pi-web start`, `/pi-web stop` und `/pi-web restart` funktionieren auf allen dreien. Nach einem Stopp bleibt pi-web aus, bis zur nächsten Anmeldung oder bis du pi erneut startest. Unter Linux kannst du auch systemd benutzen:
+`/pi-web start`, `/pi-web stop` und `/pi-web restart` funktionieren auf allen drei Systemen. Nach einem Stopp bleibt pi-web aus, bis du dich das nächste Mal anmeldest oder pi neu startest. Unter Linux kannst du auch systemd verwenden:
 
 ```bash
 systemctl --user status pi-web.service
 journalctl --user -u pi-web.service -f
 ```
 
-Ein Linux-Benutzerdienst startet, wenn du dich anmeldest. Damit pi-web schon beim Booten läuft, zum Beispiel auf einem Server, erlaube deinen Diensten, ohne Anmeldung zu laufen:
+Ein Linux-Benutzerdienst startet, wenn du dich anmeldest. Soll pi-web schon ab dem Systemstart laufen, zum Beispiel auf einem Server, erlaube deinen Diensten, ohne Anmeldung zu laufen:
 
 ```bash
 sudo loginctl enable-linger $USER
@@ -155,7 +169,7 @@ sudo loginctl enable-linger $USER
 
 ## Deine anderen Rechner nutzen
 
-Ein pi-web kann die pi-Sitzungen auf deinen anderen Computern anzeigen und fortsetzen. Dafür gibt es eine eigene Seite: [Mehrere Rechner](machines.md).
+Ein einziges pi-web kann die pi-Sitzungen auf deinen anderen Computern anzeigen und fortsetzen. Dafür gibt es eine eigene Seite: [Mehrere Rechner](machines.md).
 
 ## Deinstallieren
 
@@ -165,14 +179,15 @@ Gib das in pi in einem Terminal ein:
 /pi-web uninstall
 ```
 
-Der Befehl fragt zuerst nach. Dann beendet er pi-web und die Läufe, die es gestartet hat, und entfernt das Programm, den Start bei der Anmeldung und das pi-Paket. Starte pi danach neu, damit auch die pi-web-Befehle in pi verschwinden.
+Der Befehl fragt zuerst nach. Dann beendet er pi-web und die Ausführungen, die es gestartet hat, und entfernt das Programm, den Start bei der Anmeldung und das pi-Paket. Starte pi danach neu, damit auch die pi-web-Befehle dort verschwinden.
 
-- `pi remove` allein lässt pi-web weiterlaufen, weil npm das eigene Deinstallationsskript eines Pakets nicht mehr ausführt.
-- Wenn du Tailscale benutzt hast, entferne auch die Adresse: `tailscale serve --https=31415 off`.
+- Mit `pi remove` allein läuft pi-web weiter, weil npm das Deinstallationsskript eines Pakets nicht mehr ausführt.
+- Wenn du Tailscale verwendet hast, entferne auch die Adresse: `tailscale serve --https=31415 off`.
+- Wenn du die [piremotecontrol-Website](remote-access.md#the-piremotecontrol-website) verwendet hast, entfernt die Deinstallation ihren Schlüssel auf diesem Computer. Falls ein anderes pi-web auf diesem Computer den Schlüssel möglicherweise verwendet, bleibt er erhalten, und das Deinstallationsprogramm sagt dir, wo er liegt und wie du ihn entfernst. Entferne den Computer auch auf der Website, unter **Einstellungen → Rechner**.
 
 ### Mit beta.48 oder älter
 
-Diese Versionen haben kein `/pi-web uninstall`. Führe ihr Deinstallationsskript selbst aus und entferne dann das Paket.
+Diese Versionen haben kein `/pi-web uninstall`. Führe ihr Deinstallationsskript selbst aus und entferne danach das Paket.
 
 macOS und Linux:
 
@@ -181,7 +196,7 @@ PI_WEB_INSTALL_DIR=~/.pi/agent/bin bash ~/.pi/agent/npm/node_modules/@ygncode/pi
 pi remove npm:@ygncode/pi-web@beta
 ```
 
-Windows, in PowerShell:
+Windows, in der PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$HOME\.pi\agent\npm\node_modules\@ygncode\pi-web\uninstall.ps1"
@@ -190,7 +205,7 @@ pi remove npm:@ygncode/pi-web@beta
 
 ### Ohne das pi-Paket
 
-Wenn du unter macOS oder Linux [ohne das pi-Paket installiert](#install-without-the-pi-package) hast, führe Folgendes aus:
+Wenn du pi-web unter macOS oder Linux [ohne das pi-Paket installiert](#install-without-the-pi-package) hast, führe das aus:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/uninstall.sh | bash
@@ -198,4 +213,4 @@ curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/uninstall.sh | 
 
 ### Deine Daten
 
-Deine Daten bleiben in jedem Fall erhalten: die Sitzungen in `~/.pi/agent/sessions`, die Datenbank `~/.pi/agent/pi-web.sqlite` und das Token in `~/.config/pi-web/env`. Lösche sie von Hand, wenn du sie nicht mehr willst.
+Deine Daten bleiben in jedem Fall erhalten: die Sitzungen in `~/.pi/agent/sessions`, die Datenbank `~/.pi/agent/pi-web.sqlite` und das Token in `~/.config/pi-web/env`. Lösche sie von Hand, wenn du sie nicht mehr haben möchtest.
