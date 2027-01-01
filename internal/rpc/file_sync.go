@@ -112,21 +112,18 @@ func (w *piRPCWorker) restoreModelIfLost(ctx context.Context) error {
 	deadline := time.Now().Add(modelRestoreTimeout)
 	reloadAt := time.Now().Add(modelReloadAfter)
 	for {
-		if err := w.SetModel(ctx, provider, modelID); err == nil {
-			w.mu.Lock()
-			w.modelCheckNeeded = false
-			w.mu.Unlock()
-			return nil
+		reloadNow := time.Now().After(reloadAt) && !w.shellCommandRuns()
+		if reloadNow {
+			reloadAt = time.Now().Add(modelReloadAfter)
+		}
+		if ready, err := w.tryModel(ctx, provider, modelID, reloadNow); ready || err != nil {
+			return err
 		}
 		if time.Now().After(deadline) {
+			w.mu.Lock()
+			w.modelCheckNeeded = true
+			w.mu.Unlock()
 			return w.modelLostError(provider, modelID)
-		}
-		if time.Now().After(reloadAt) && !w.shellCommandRuns() {
-			if err := w.reload(ctx); err != nil {
-				return err
-			}
-			reloadAt = time.Now().Add(modelReloadAfter)
-			continue
 		}
 		select {
 		case <-ctx.Done():
@@ -136,11 +133,37 @@ func (w *piRPCWorker) restoreModelIfLost(ctx context.Context) error {
 	}
 }
 
+// tryModel reports whether the session has a usable model. That can be another one,
+// which the user picked during the wait: holding fileMu keeps his choice from coming
+// between the check and the commands that would undo it.
+func (w *piRPCWorker) tryModel(ctx context.Context, provider, modelID string, reloadFirst bool) (bool, error) {
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
+	if w.hasUsableModel(ctx) {
+		return true, nil
+	}
+	if reloadFirst {
+		err := w.reload(ctx)
+		w.mu.Lock()
+		w.modelCheckNeeded = false
+		w.mu.Unlock()
+		if err != nil || w.hasUsableModel(ctx) {
+			return true, err
+		}
+	}
+	return w.setModelHoldingFile(ctx, provider, modelID) == nil, nil
+}
+
+func (w *piRPCWorker) hasUsableModel(ctx context.Context) bool {
+	state, err := w.GetState(ctx)
+	return err == nil && state.ModelProvider != "" && state.ModelProvider != "unknown"
+}
+
 // modelLostError tells why the session has no model. pi's own answer to a prompt
 // would be "No API key found", whatever the reason.
 func (w *piRPCWorker) modelLostError(provider, modelID string) error {
 	problem := fmt.Sprintf("pi cannot use the model %s/%s: its provider %q is not ready", provider, modelID, provider)
-	words := problem + ". Check that you are logged in to it. If it needs a program, such as claude, that must be in a folder of the PATH in ~/.config/pi-web/env; restart pi-web after a change there."
+	words := problem + ". Check that you are logged in to it. If it needs a program, such as claude, that must be in a folder of the PATH in ~/.config/pi-web/env; restart pi-web after a change there. To see whether an extension failed to load, start pi in a terminal."
 	if w.stderrBuf != nil {
 		for line := range strings.Lines(w.stderrBuf.String()) {
 			if _, failure, found := strings.Cut(line, "Failed to load extension "); found {

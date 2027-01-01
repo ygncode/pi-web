@@ -413,7 +413,7 @@ func TestSwitchSessionRestoresModelAnExtensionProviderLost(t *testing.T) {
 			want := []string{"switch_session", "get_state"}
 			if tc.wantSetCall {
 				for range tc.readyAfter + 1 {
-					want = append(want, "set_model")
+					want = append(want, "get_state", "set_model")
 				}
 				want = append(want, "get_state")
 			}
@@ -447,6 +447,7 @@ func TestReloadsWhenTheProviderCheckFailed(t *testing.T) {
 		goodLoad   int // the switch_session after which the provider is ready, 0 for never
 		stderr     string
 		shell      bool
+		userPicks  bool // another model, during the wait
 		wantLoads  int
 		wantErrors []string
 	}{
@@ -454,20 +455,32 @@ func TestReloadsWhenTheProviderCheckFailed(t *testing.T) {
 		"never ready":                   {wantLoads: 5, wantErrors: []string{"faux/faux-1", "not ready", "logged in"}},
 		"its extension does not load":   {stderr: "Error: Failed to load " + extensionFailure + "\n", wantLoads: 5, wantErrors: []string{"faux/faux-1", extensionFailure}},
 		"a reload would stop a command": {goodLoad: 2, shell: true, wantLoads: 1, wantErrors: []string{"not ready"}},
+		"the user picks another model":  {userPicks: true, wantLoads: 2},
 	} {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				loads := 0
+				picked := false
 				w, sent := scriptedWorker(t, writeSessionWithModel(t), func(cmd map[string]any) (string, bool) {
 					switch cmd["type"] {
 					case "switch_session":
 						loads++
 					case "get_state":
+						if picked {
+							return `{"model":{"id":"o1","provider":"other"}}`, true
+						}
 						if loads != tc.goodLoad {
 							return `{"model":{"id":"unknown","provider":"unknown"}}`, true
 						}
 						return `{"model":{"id":"faux-1","provider":"faux"}}`, true
 					case "set_model":
+						if cmd["provider"] == "other" {
+							picked = true
+							return `{"id":"o1","provider":"other"}`, true
+						}
+						if picked {
+							t.Error("the choice of the user is overwritten")
+						}
 						return `{"id":"faux-1","provider":"faux"}`, loads == tc.goodLoad
 					}
 					return `{}`, true
@@ -481,6 +494,14 @@ func TestReloadsWhenTheProviderCheckFailed(t *testing.T) {
 					w.bash = []*bashRun{{id: "b", BashCommand: workers.BashCommand{State: workers.BashRunning}}}
 				}
 				_, _ = w.stderrBuf.Write([]byte(tc.stderr))
+
+				if tc.userPicks {
+					time.AfterFunc(3*time.Second, func() {
+						if err := w.SetModel(t.Context(), "other", "o1"); err != nil {
+							t.Error(err)
+						}
+					})
+				}
 
 				err := w.Prompt(t.Context(), chat.Request{Message: "hi"})
 				if loads != tc.wantLoads {
@@ -503,8 +524,8 @@ func TestReloadsWhenTheProviderCheckFailed(t *testing.T) {
 						t.Errorf("error = %q, want %q in it", workers.ForBrowser(err), want)
 					}
 				}
-				if w.Status().State != workers.WorkerStateError {
-					t.Error("the worker is kept, so the next message does not get a new pi")
+				if broken := w.Status().State == workers.WorkerStateError; broken == tc.shell {
+					t.Errorf("the next message starts a new pi: %v, while a shell command runs: %v", broken, tc.shell)
 				}
 			})
 		})
