@@ -84,6 +84,25 @@ test.beforeEach(async ({ ownServer }) => {
   await post(ownServer, "/api/settings", { settings: { "pi-web:v1:greetings:enabled": "false" } });
 });
 
+function fileOf({ sessionsDir }: StartedServer, id: string) {
+  const folder = readdirSync(sessionsDir).find((name) => readdirSync(join(sessionsDir, name)).includes(id));
+  return join(sessionsDir, folder!, id);
+}
+
+const entriesOf = (server: StartedServer, id: string) =>
+  readFileSync(fileOf(server, id), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+
+/** As the question tool of the session's pi does. */
+function askIn(server: StartedServer, id: string, question: unknown) {
+  const message = {
+    role: "assistant",
+    content: [{ type: "toolCall", id: "c1", name: "pi_web_ask_user_question", arguments: { questions: [question] } }],
+  };
+  const parentId = entriesOf(server, id).at(-1).id;
+  const entry = { type: "message", id: `q-${id}`, parentId, timestamp: new Date().toISOString(), message };
+  appendFileSync(fileOf(server, id), `${JSON.stringify(entry)}\n`);
+}
+
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
   page.locator(".sidebar-project-sessions .sidebar-row-with-menu").evaluateAll((all) =>
@@ -155,22 +174,8 @@ test("a question of a session below is answered in the chat of the lead", async 
   await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
   const login = await startFrom(ownServer, lead, "Login review", cwd);
   const notes = await startFrom(ownServer, lead, "Release notes", cwd);
-  const fileOf = (id: string) => {
-    const folder = readdirSync(ownServer.sessionsDir).find((name) =>
-      readdirSync(join(ownServer.sessionsDir, name)).includes(id),
-    );
-    return join(ownServer.sessionsDir, folder!, id);
-  };
-  const entries = (id: string) =>
-    readFileSync(fileOf(id), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-  const ask = (id: string, question: unknown) => {
-    const message = {
-      role: "assistant",
-      content: [{ type: "toolCall", id: "c1", name: "pi_web_ask_user_question", arguments: { questions: [question] } }],
-    };
-    const entry = { type: "message", id: `q-${id}`, parentId: entries(id).at(-1).id, timestamp: new Date().toISOString(), message };
-    appendFileSync(fileOf(id), `${JSON.stringify(entry)}\n`);
-  };
+  const entries = (id: string) => entriesOf(ownServer, id);
+  const ask = (id: string, question: unknown) => askIn(ownServer, id, question);
 
   await collapseScratchpad(page);
   await page.goto(`/session?id=${lead}`);
@@ -385,4 +390,55 @@ test("a pause waits for the end of the step, and the work goes on afterwards", a
   await page.getByRole("button", { name: "Resume swarm" }).click();
   await expect.poll(async () => JSON.stringify(await entries())).toContain("has resumed it now");
   await expect(page.getByText("Paused. Safe to leave.")).toBeHidden();
+});
+
+test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const slider = await startFrom(ownServer, filter, "Slider on phone", cwd);
+  const offline = await startFrom(ownServer, lead, "Offline maps", cwd);
+  const login = await startFrom(ownServer, lead, "Login review", cwd);
+  for (const name of ["Notes in German", "Notes in Thai"]) await startFrom(ownServer, lead, name, cwd);
+  await startFromPi(ownServer, lead, filter, "Build it [[tools:3:held]]");
+  await expect.poll(async () => (await swarmOf(ownServer, lead))[1].now).toBe("bash npm run step-1");
+  askIn(ownServer, login, {
+    question: "Merge the login PR?",
+    reason: "All 212 tests pass.",
+    recommended: "Merge",
+    options: [{ label: "Merge" }, { label: "Wait" }],
+  });
+  await setLimits(ownServer, { memoryGB: 9999 });
+  await startFromPi(ownServer, lead, offline, 1);
+  await expect.poll(async () => (await swarmOf(ownServer, lead)).map(({ state }) => state)).toContain("held");
+
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
+  const picture = page.getByRole("region", { name: "The swarm as a picture" });
+  await expect(picture.getByRole("link", { name: /Length filter.*Working.*npm run step-1/ })).toBeVisible();
+  await expect(picture.getByRole("link", { name: /Offline maps.*Waiting for room/ })).toBeVisible();
+  await expect(picture.getByRole("link", { name: /Login review.*Waiting for you/ })).toBeVisible();
+  await expect(picture.getByText("2 done")).toBeVisible();
+  await expect(page.locator("#pi-chat-composer")).toBeHidden();
+  await page.screenshot({ path: testInfo.outputPath("swarm-flow.png") });
+
+  // No line or card outside what can be scrolled to, and on a phone none to the side.
+  const overflow = await picture.locator(".swarm-canvas").evaluate((el) => el.scrollWidth - el.clientWidth);
+  if (await isMobileLayout(page)) expect(overflow).toBeLessThanOrEqual(0);
+
+  // A question is answered here too.
+  await picture.getByRole("button", { name: /^Merge/ }).click();
+  await expect(picture.getByText("Merge the login PR?")).toBeHidden();
+
+  // To a session and back to the picture, then to the chat.
+  await picture.getByRole("link", { name: /Slider on phone/ }).first().click().catch(() => {});
+  await expect(page).toHaveURL(new RegExp(encodeURIComponent(slider).slice(-20)));
+  await page.goBack();
+  await expect(picture).toBeVisible();
+  await picture.getByRole("link", { name: /Release 2.0/ }).click();
+  await expect(picture).toBeHidden();
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
 });

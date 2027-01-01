@@ -1,0 +1,82 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import SwarmFlow from './SwarmFlow.svelte';
+import {
+  machineSessions,
+  resetMachineSessionsForTests,
+} from '../../index/machine-sessions.svelte.js';
+import { isFlowOpen, toggleFlow } from '../../session/swarm-flow.svelte.js';
+
+let swarm;
+let requests;
+
+beforeEach(async () => {
+  requests = [];
+  swarm = {
+    count: 4,
+    maxSessions: 20,
+    sessions: [
+      { id: 'lead', name: 'Release', state: 'idle', model: 'opus' },
+      { id: 'a', name: 'Filter', startedBy: 'lead', state: 'running', now: 'bash npm test' },
+      { id: 'b', name: 'Build', startedBy: 'a', state: 'idle', ended: 'failed', now: '429' },
+      { id: 'c', name: 'Notes', startedBy: 'lead', state: 'idle' },
+    ],
+  };
+  vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
+    if (url.startsWith('/api/session-index')) {
+      const sessions = swarm.sessions.map(({ id, name, startedBy }) => ({
+        ...{ id, name, startedBy, project: '/p', lead: id === 'lead' },
+      }));
+      return Response.json({ epoch: 'e', seq: 0, projects: [], sessions });
+    }
+    requests.push([method, url, body && JSON.parse(body)]);
+    return Response.json(url.startsWith('/api/swarm') ? swarm : {});
+  });
+  await machineSessions('').index.load();
+});
+afterEach(() => {
+  resetMachineSessionsForTests();
+  vi.unstubAllGlobals();
+});
+
+const show = () => render(SwarmFlow, { props: { sessionId: 'lead', machineId: '' } });
+
+describe('SwarmFlow', () => {
+  it('draws who started whom, what each is at, and why one failed', async () => {
+    show();
+    const filter = await screen.findByRole('link', { name: /Filter.*Working.*bash npm test/ });
+    const column = filter.closest('li');
+    expect(within(column).getByRole('link', { name: /Build.*Failed.*429/ })).toHaveAttribute(
+      'href',
+      '/session?id=b',
+    );
+    expect(within(column).queryByText('Notes')).not.toBeInTheDocument();
+    expect(screen.getByText('1 done').closest('details')).toHaveTextContent('Notes');
+    expect(screen.getByText('4 of 20 sessions')).toBeInTheDocument();
+  });
+
+  it('pauses from here, and leads back to the chat', async () => {
+    toggleFlow('', 'lead');
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause swarm' }));
+    await waitFor(() =>
+      expect(requests).toContainEqual(['POST', '/api/swarm?id=lead', { pause: true }]),
+    );
+    await userEvent.click(screen.getByRole('link', { name: /Release/ }));
+    expect(isFlowOpen('', 'lead')).toBe(false);
+  });
+
+  it('asks again only when something has changed', async () => {
+    show();
+    await screen.findByRole('link', { name: /Filter/ });
+    const asked = () => requests.filter(([, url]) => url.startsWith('/api/swarm')).length;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const before = asked();
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    expect(asked()).toBe(before);
+    swarm.sessions[1].now = 'edit src/a.js';
+    machineSessions('').running.set('a', '/p');
+    expect(await screen.findByText('edit src/a.js', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+});

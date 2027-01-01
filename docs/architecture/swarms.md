@@ -124,3 +124,12 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 ## In the sidebar
 
 `/api/session-index` and its `session-index` events give each row `startedBy` and `lead`, so the tree needs no request of its own. `SessionIndex.swarmsIn(project)` builds it. The list can come from another computer, so a way up that does not end within 10 levels counts as none. The Projects tab shows a lead where its most recent session would be. Below it are the sessions that run, are open or have a result nobody has seen; the rest is behind one row, "N idle". A session in another project than its lead is in both. The Sessions tab stays a plain list by time.
+
+## As a picture
+
+The button in the header of a lead shows its swarm in the place of the chat (`SwarmFlow.svelte`, a script file of its own): the user with the cards that need him, the lead, and a column for each session it started. `web/src/session/swarm-tree.js` makes the tree out of `GET /api/swarm`, which has for each session its state, how its last run ended, and the step it is at.
+
+- The lines are drawn by CSS, so nothing is measured. Below 900px it is one tree from top to bottom.
+- It asks again when the session list says that something in the swarm has changed, at most every 2 seconds, on the website every 15, and not while the page is hidden.
+- Sessions that are done and started nobody are in one column. A card leads to its session, and Back to the picture (`swarm-flow.svelte.js`, for the life of the page).
+- The step is a model's text: one line, cut to 200 characters.

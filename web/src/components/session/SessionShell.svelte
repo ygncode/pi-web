@@ -1,4 +1,5 @@
 <script>
+  import { isFlowOpen } from '../../session/swarm-flow.svelte.js';
   import ChatComposer from './ChatComposer.svelte';
   import LiveCommandList from './LiveCommands.svelte';
   import LiveReload from './LiveReload.svelte';
@@ -74,6 +75,7 @@
 
   const machineId = viewMachine();
   const runtime = getSessionRuntime();
+  const showsFlow = $derived(isFlowOpen(machineId, sessionId));
   terminalPanel.hasFolder = untrack(() => Boolean(cwd));
 
   // Before the children mount: a link to an entry may open its step at once.
@@ -266,8 +268,8 @@
 <!-- Rendered inside <SessionLayout>'s #app, after the persistent sidebar: the
      content column and right sidebar are flex children; everything else here is
      fixed-position chrome or a modal. -->
-<div id="content-container" class="content-container">
-  <main id="content" aria-labelledby="session-header-title">
+<div id="content-container" class="content-container" class:shows-swarm={showsFlow}>
+  <main id="content" aria-labelledby="session-header-title" inert={showsFlow}>
     <div id="header-container"><SessionInfoHeader model={sessionModel} /></div>
     <LoadEarlier model={sessionModel} {sessionId} navigateTo={runtime.navigateTo} />
     <div id="messages">
@@ -290,6 +292,11 @@
     {offline}
     {onRetry}
   />
+  {#if showsFlow}
+    {#await import('./SwarmFlow.svelte') then { default: SwarmFlow }}
+      <SwarmFlow {sessionId} {machineId} />
+    {/await}
+  {/if}
   {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} {machineId} />{/if}
 </div>
 <RightSidebar

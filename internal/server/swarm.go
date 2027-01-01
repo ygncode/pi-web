@@ -202,6 +202,26 @@ type swarmSession struct {
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
+	Model    string             `json:"model,omitempty"`
+	// Ended is how its last run ended when that was not well: failed, stopped or cut_off.
+	Ended string `json:"ended,omitempty"`
+	// Now is the step it is at, or why it failed.
+	Now          string `json:"now,omitempty"`
+	LastActivity string `json:"lastActivity,omitempty"`
+}
+
+func howItEnded(end sessions.End) string {
+	switch {
+	case end.Question != nil:
+		return ""
+	case end.StopReason == "error":
+		return "failed"
+	case end.StopReason == "aborted":
+		return "stopped"
+	case end.IsCutOff:
+		return "cut_off"
+	}
+	return ""
 }
 
 // sessionEnds remembers what was read from each file until the file changes.
@@ -332,13 +352,21 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		if resolved, err := s.resolveSummary(node.SessionID); err == nil {
 			taken++
 			session.Name, session.Project = resolved.Session.Name, resolved.Session.Project
+			session.Model, session.LastActivity = resolved.Session.Model, resolved.Session.LastActivity
+			end := s.sessionEnds.of(resolved.Path)
 			session.State = string(workers.WorkerStateIdle)
 			if isWaiting[node.SessionID] {
 				session.State, hasHeld = "held", true
 			} else if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
+				if end.IsCutOff { // in the middle of a step, as a run is
+					session.Now = end.Step
+				}
 			} else {
-				session.Question = s.sessionEnds.of(resolved.Path).Question
+				session.Question, session.Ended = end.Question, howItEnded(end)
+				if session.Ended == "failed" {
+					session.Now = sessions.PlainLine(end.Error, 200)
+				}
 			}
 		}
 		nodes = append(nodes, session)
