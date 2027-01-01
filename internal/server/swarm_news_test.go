@@ -14,7 +14,7 @@ import (
 
 func TestWhatIsToldAboutASwarm(t *testing.T) {
 	member := func(id, stopReason, lastActivity string) swarmMember {
-		return swarmMember{id: id, name: "name of " + id, stopReason: stopReason, lastActivity: lastActivity}
+		return swarmMember{id: id, name: "name of " + id, hasFailed: stopReason == "error", isAborted: stopReason == "aborted", lastActivity: lastActivity}
 	}
 	asking := member("a", "", "2")
 	asking.question = true
@@ -38,6 +38,7 @@ func TestWhatIsToldAboutASwarm(t *testing.T) {
 		"it failed and nothing works":          {[]swarmMember{lead, failed}, "a", false, false, hasFailed},
 		"it failed before the lead's last run": {[]swarmMember{member("lead", "stop", "4"), failed}, "lead", false, false, swarmNews{Session: "lead"}},
 		"the lead failed":                      {[]swarmMember{member("lead", "error", "4"), done}, "lead", false, false, hasFailed},
+		"one failed, the user stops the last":  {[]swarmMember{lead, member("b", "error", "3"), member("a", "aborted", "4")}, "a", false, false, hasFailed},
 		"the user stopped it":                  {[]swarmMember{lead, member("a", "aborted", "3")}, "a", false, false, swarmNews{}},
 	} {
 		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun); got != tc.want {
@@ -75,6 +76,7 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 			entry, parent, time.Now().UTC().Format("2006-01-02T15:04:05.000Z")))
 	}
 	write("lead.jsonl", `{"type":"session_info","id":"n","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","name":"Release 2.0"}`)
+	answer("lead.jsonl", "l1", "n")
 	rest := func() {
 		t.Helper()
 		eventually(t, "all to be idle", func() bool { return !s.computeRunningStatus("lead.jsonl") && !s.computeRunningStatus("a.jsonl") })
@@ -168,6 +170,24 @@ func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
 				t.Fatalf("%+v %v", news, ok)
 			}
 		})
+	}
+}
+
+func TestASwarmIsNotDoneWhenOneWasCutOff(t *testing.T) {
+	idle := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m"}
+	s, _ := startPiWeb(t, "", &statusSender{busy: map[string]workers.WorkerStatus{"lead.jsonl": idle, "b.jsonl": idle}})
+	for _, id := range []string{"lead.jsonl", "b.jsonl"} {
+		writeSessionFile(t, s.sessionsDir, "p", id) // ends with the message of the user
+	}
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, "b.jsonl")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if news, _ := s.newsOfSwarm("b.jsonl"); news.Kind != swarmFailed {
+		t.Fatalf("%+v", news)
 	}
 }
 

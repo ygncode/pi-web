@@ -66,6 +66,31 @@ func TestTextsOfAQuestionAreCut(t *testing.T) {
 	}
 }
 
+func TestARunThatWasCutOff(t *testing.T) {
+	user := message("u", "", "user", `,"content":"go"`)
+	call := message("a", "u", "assistant", `,"content":[{"type":"toolCall","id":"c","name":"bash","arguments":{}}],"stopReason":"toolUse"`)
+	result := message("r", "a", "toolResult", `,"toolCallId":"c"`)
+	for name, tc := range map[string]struct {
+		want  bool
+		lines []string
+	}{
+		"nothing asked":    {false, []string{`{"type":"model_change","id":"m"}`}},
+		"no answer":        {true, []string{user}},
+		"during a call":    {true, []string{user, call}},
+		"after the result": {true, []string{user, call, result}},
+		"answered":         {false, []string{user, call, result, message("b", "r", "assistant", `,"content":[],"stopReason":"stop"`), `{"type":"session_info","id":"n","parentId":"b","name":"x"}`}},
+		"too long":         {false, []string{user, message("b", "u", "assistant", `,"content":[],"stopReason":"length"`)}},
+	} {
+		path := filepath.Join(t.TempDir(), "s.jsonl")
+		if err := os.WriteFile(path, []byte(strings.Join(tc.lines, "\n")+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if end, err := ReadEnd(path); err != nil || end.IsCutOff != tc.want {
+			t.Errorf("%s: %+v %v", name, end, err)
+		}
+	}
+}
+
 func TestHowTheLastAnswerEnded(t *testing.T) {
 	user := message("u", "", "user", `,"content":"go"`)
 	failed := message("a", "u", "assistant", `,"content":[],"stopReason":"error"`)
