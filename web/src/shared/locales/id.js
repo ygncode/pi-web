@@ -833,6 +833,8 @@ export default {
   'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
     'Di bawah kotak pesan untuk mesin tempat sesi berjalan, serta di palet pencarian dan menu mesin untuk setiap mesin. Diperbarui setiap 2 detik.',
+  'settings.systemUsageWebsiteHint':
+    'Di palet pencarian dan menu mesin, untuk setiap mesin, selama salah satunya terbuka.',
   'settings.touchFocus': 'Fokuskan kotak pesan di ponsel dan tablet',
   'settings.touchFocusHint':
     'Menempatkan kursor di sana saat Anda membuka sesi. Keyboard mungkin akan menutupi obrolan.',

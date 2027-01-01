@@ -3,10 +3,10 @@
   // width from the start, so nothing moves when the numbers arrive.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
-  import { percent, pollSystemUsage } from '../../shared/system-usage.js';
+  import { percent, pollSystemUsage, usageRefreshMs } from '../../shared/system-usage.js';
 
   // Longer than a refresh takes, shorter than a request may wait for its answer.
-  const MAX_AGE_MS = 4000;
+  const maxAgeMs = usageRefreshMs() + 2000;
 
   // `unanswered` has the machines that gave no numbers since the list opened, or
   // gave them too slowly: they would come and go.
@@ -37,7 +37,7 @@
 
   $effect(() => {
     if (!usage) return;
-    const timer = setTimeout(giveUp, MAX_AGE_MS);
+    const timer = setTimeout(giveUp, maxAgeMs);
     return () => clearTimeout(timer);
   });
 

@@ -827,6 +827,8 @@ export default {
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Hiển thị bên dưới ô nhập tin nhắn đối với máy đang chạy phiên, và trong bảng tìm kiếm cùng menu máy đối với từng máy. Cập nhật mỗi 2 giây.',
+  'settings.systemUsageWebsiteHint':
+    'Trong bảng tìm kiếm và trình đơn máy, cho từng máy, khi một trong hai đang mở.',
   'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
   'settings.touchFocusHint':
     'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',

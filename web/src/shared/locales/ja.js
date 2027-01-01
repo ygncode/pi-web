@@ -837,6 +837,8 @@ export default {
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションが動作しているマシンの情報はメッセージ欄の下に、各マシンの情報は検索パレットとマシンメニューに表示されます。2 秒ごとに更新されます。',
+  'settings.systemUsageWebsiteHint':
+    '検索パレットとマシンメニューで、いずれかが開いている間、各マシンについて表示します。',
   'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
   'settings.touchFocusHint':
     'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',

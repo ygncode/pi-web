@@ -316,6 +316,47 @@ describe('CPU and memory use in the machine menu', () => {
     expect(askedOld()).toBe(2);
   });
 
+  describe('on the website', () => {
+    beforeEach(() => {
+      document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+      machinesStore.self = null;
+      fetch.mockImplementation(async (url) =>
+        url.endsWith('/api/system-usage')
+          ? jsonResponse({ cpuPercent: 7.4, memoryPercent: 58.6 })
+          : jsonResponse({ self: null, machines }),
+      );
+    });
+    afterEach(() => {
+      document.head.querySelector('meta[name="pi-web-service"]').remove();
+      machinesStore.isOverLimit = false;
+    });
+
+    it('keeps the numbers between two readings, and ends with "Ready"', async () => {
+      await toggle();
+      for (let second = 0; second < 55; second++) {
+        expect(shown(option('pirc'))).toBe('CPU 7% MEM 59%');
+        await vi.advanceTimersByTimeAsync(1000);
+      }
+      expect(asked().some((url) => url.startsWith('/m/off/'))).toBe(false);
+      await vi.advanceTimersByTimeAsync(60_000);
+      const before = asked().length;
+      expect(before).toBe(24);
+      expect(shown(option('pirc'))).toBeUndefined();
+      expect(option('pirc').textContent).toContain('Ready');
+      await toggle();
+      await toggle();
+      expect(asked()).toHaveLength(before + 2);
+    });
+
+    it('asks nothing over the live time', async () => {
+      machinesStore.isOverLimit = true;
+      await toggle();
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(asked()).toEqual([]);
+      expect(option('pirc').textContent).toContain('Ready');
+    });
+  });
+
   it('follows the setting', async () => {
     localStorage.setItem(SYSTEM_USAGE_KEY, 'false');
     await toggle();
