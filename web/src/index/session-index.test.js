@@ -112,6 +112,32 @@ describe('SessionIndex', () => {
     expect(fetchSnapshot).toHaveBeenCalledTimes(3);
   });
 
+  it('puts what a session started below it, and the lead where its newest session is', async () => {
+    const day = (n) => `2026-01-0${n}T00:00:00Z`;
+    const from = (startedBy, ...args) => ({ ...row(...args), startedBy });
+    const { index } = await loadedIndex({
+      sessions: [
+        row('lead', 'lead', '/repo/a', day(1)),
+        row('alone', 'alone', '/repo/a', day(3)),
+        from('lead', 'x', 'x', '/repo/a', day(2)),
+        from('lead', 'tree', 'tree', '/repo/b', day(4)),
+        from('tree', 'deep', 'deep', '/repo/a', day(5)),
+        from('deleted', 'left', 'left', '/repo/a', day(2)),
+      ],
+    });
+    const names = (nodes) =>
+      nodes.map(({ session, started }) =>
+        started.length ? [session.id, names(started)] : session.id,
+      );
+    expect(names(index.swarmsIn('/repo/a'))).toEqual([
+      ['lead', [['tree', ['deep']], 'x']],
+      'alone',
+      'left',
+    ]);
+    // Its own project has it too, or it would look empty.
+    expect(names(index.swarmsIn('/repo/b'))).toEqual([['tree', ['deep']]]);
+  });
+
   it('matches the fields the server search uses', () => {
     const session = {
       name: 'Fix bug',

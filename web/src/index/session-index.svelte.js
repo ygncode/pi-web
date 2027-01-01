@@ -56,6 +56,18 @@ export class SessionIndex {
     return groups;
   });
 
+  // Session id → the sessions it started, most recently active first.
+  #started = $derived.by(() => {
+    const groups = new Map();
+    for (const session of [...this.#sessions.values()].sort(byActivity)) {
+      if (!this.#sessions.has(session.startedBy)) continue;
+      const group = groups.get(session.startedBy);
+      if (group) group.push(session);
+      else groups.set(session.startedBy, [session]);
+    }
+    return groups;
+  });
+
   constructor({ fetchSnapshot }) {
     this.#fetchSnapshot = fetchSnapshot;
   }
@@ -67,6 +79,29 @@ export class SessionIndex {
   // Sessions of one project, most recently active first.
   sessionsIn(project) {
     return this.#byProject.get(project) || [];
+  }
+
+  // The same with each swarm in one place: below its lead, which moves up with them. A
+  // session of another project stays in that project too.
+  swarmsIn(project) {
+    const inSwarmOf = (session) => {
+      for (let up = session; (up = this.#sessions.get(up.startedBy)); ) {
+        if (up.project === project) return true;
+      }
+      return false;
+    };
+    const withStarted = (session) => {
+      const started = (this.#started.get(session.id) || []).map(withStarted);
+      return {
+        session,
+        started,
+        activityMs: Math.max(session.activityMs, ...started.map((node) => node.activityMs)),
+      };
+    };
+    return this.sessionsIn(project)
+      .filter((session) => !inSwarmOf(session))
+      .map(withStarted)
+      .sort((a, b) => b.activityMs - a.activityMs);
   }
 
   // Sessions of every project the Manage Projects filter lets through.

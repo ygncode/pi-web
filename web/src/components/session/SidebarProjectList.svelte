@@ -7,6 +7,7 @@
     ChevronRight,
     Folder,
     FolderOpen,
+    Network,
     Pencil,
     Plus,
     Trash2,
@@ -45,6 +46,8 @@
   const expandedProjects = $derived(machineSessions(machineId).expandedProjects);
   // How many sessions each project shows; scrolling its list shows more.
   const shownSessionCounts = new SvelteMap();
+  // Leads whose sessions that are done are shown too.
+  const unfoldedLeads = new SvelteSet();
 
   const sessionPageSize = 5;
   const activeSessionCat = getSpinnerConfig(null);
@@ -87,10 +90,40 @@
     if (!unavailable) prefetchSession(machineId, sessionId);
   }
 
-  function shownSessions(project) {
+  // Itself, or one below it: runs, is open, or has a result nobody has seen.
+  function isOfInterest({ session, started }) {
+    return (
+      isRunning(session.id) ||
+      session.id === currentSessionId ||
+      !!unseenDoneSessionIds?.has(session.id) ||
+      started.some(isOfInterest)
+    );
+  }
+
+  // A lead's sessions below it. Those that are done are behind one row.
+  function sessionRows(lead) {
+    const isUnfolded = unfoldedLeads.has(lead.session.id);
+    let folded = 0;
+    const below = (started, level) =>
+      started.flatMap((node) => {
+        const deeper = below(node.started, level + 1);
+        const isFolded = !isOfInterest(node);
+        if (isFolded) folded += 1;
+        return isFolded && !isUnfolded ? [] : [{ session: node.session, level }, ...deeper];
+      });
+    const rows = below(lead.started, 1);
+    return [
+      { session: lead.session, level: 0, isLead: lead.started.length > 0 },
+      ...rows,
+      ...(folded ? [{ foldOf: lead.session.id, count: folded, isUnfolded }] : []),
+    ];
+  }
+
+  function shownRows(project) {
     return index
-      .sessionsIn(project.path)
-      .slice(0, shownSessionCounts.get(project.path) || sessionPageSize);
+      .swarmsIn(project.path)
+      .slice(0, shownSessionCounts.get(project.path) || sessionPageSize)
+      .flatMap(sessionRows);
   }
 
   function projectItems(project, name) {
@@ -165,15 +198,15 @@
     );
   }
 
-  function toggleProject(project) {
-    if (!expandedProjects.delete(project.path)) expandedProjects.add(project.path);
+  function toggle(set, key) {
+    if (!set.delete(key)) set.add(key);
   }
 
   function onProjectSessionsScroll(event, project) {
     const list = event.currentTarget;
     if (list.scrollHeight - list.scrollTop - list.clientHeight > 24) return;
-    const shown = shownSessions(project).length;
-    if (shown < project.sessionCount) {
+    const shown = shownSessionCounts.get(project.path) || sessionPageSize;
+    if (shown < index.swarmsIn(project.path).length) {
       shownSessionCounts.set(project.path, shown + sessionPageSize);
     }
   }
@@ -243,7 +276,7 @@
           title={project.path}
           aria-expanded={expanded}
           aria-controls={`sidebar-project-sessions-${machineId}-${projectIndex}`}
-          onclick={() => toggleProject(project)}
+          onclick={() => toggle(expandedProjects, project.path)}
         >
           <span
             class="sidebar-project-disclosure"
@@ -269,58 +302,86 @@
       </div>
 
       {#if expanded}
+        {@const rows = shownRows(project)}
         <div
           id={`sidebar-project-sessions-${machineId}-${projectIndex}`}
           class="sidebar-project-sessions"
-          class:sidebar-project-sessions--scrollable={project.sessionCount > sessionPageSize}
+          class:sidebar-project-sessions--scrollable={project.sessionCount > sessionPageSize ||
+            rows.length > sessionPageSize}
           role="region"
           aria-label={t('session.projectSessions', { project: name })}
           onscroll={(event) => onProjectSessionsScroll(event, project)}
         >
-          {#each shownSessions(project) as session (session.id)}
-            {@const activeSession = session.id === currentSessionId}
-            {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
-            <div class="sidebar-row-with-menu">
-              <a
-                class="sidebar-project-session"
-                class:sidebar-project-session--active={activeSession}
-                class:sidebar-project-session--running={isRunning(session.id)}
-                {href}
-                aria-current={activeSession ? 'page' : undefined}
-                onclick={(event) => onSessionClick(event, href)}
-                onpointerenter={() => onPointerEnter(session.id)}
-                onpointerleave={() => cancelPrefetch()}
-                onmousedown={() => onPress(session.id)}
-                ontouchstart={() => onPress(session.id)}
+          {#each rows as row (row.foldOf ? `fold/${row.foldOf}` : row.session.id)}
+            {#if row.foldOf}
+              <button
+                type="button"
+                class="sidebar-swarm-fold"
+                aria-expanded={row.isUnfolded}
+                onclick={() => toggle(unfoldedLeads, row.foldOf)}
               >
-                <span class="sidebar-project-session-title">{session.name}</span>
-                {#if activeSession}
-                  <span
-                    class="sidebar-session-indicator"
-                    class:sidebar-session-indicator--running={isRunning(session.id)}
-                    aria-hidden={isRunning(session.id) ? undefined : 'true'}
-                    aria-label={isRunning(session.id) ? t('index.active') : undefined}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
-                  >
-                {:else if isRunning(session.id)}
-                  <span
-                    class="sidebar-running-spinner"
-                    data-running-spinner
-                    aria-label={t('index.active')}
-                    style={spinnerStyle}>{spinnerChar}</span
-                  >
-                {:else if unseenDoneSessionIds?.has(session.id)}
-                  <span
-                    class="sidebar-session-indicator sidebar-session-indicator--done"
-                    data-done-indicator
-                    aria-label={t('session.runFinishedUnseen')}
-                    title={t('session.runFinishedUnseen')}
-                    style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
-                  >
-                {/if}
-              </a>
-              <RowMenu label={t('sidebar.moreActions')} items={sessionItems(session)} />
-            </div>
+                <span
+                  class="sidebar-project-disclosure"
+                  class:sidebar-project-disclosure--expanded={row.isUnfolded}
+                  >{@html icon(ChevronRight, { size: 12, strokeWidth: 1.8 })}</span
+                >
+                {row.count === 1 ? t('swarm.doneOne') : t('swarm.done', { count: row.count })}
+              </button>
+            {:else}
+              {@const session = row.session}
+              {@const activeSession = session.id === currentSessionId}
+              {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+              <div
+                class="sidebar-row-with-menu"
+                class:sidebar-row-in-swarm={row.level > 0}
+                style:--swarm-level={row.level || undefined}
+              >
+                <a
+                  class="sidebar-project-session"
+                  class:sidebar-project-session--active={activeSession}
+                  class:sidebar-project-session--running={isRunning(session.id)}
+                  {href}
+                  aria-current={activeSession ? 'page' : undefined}
+                  onclick={(event) => onSessionClick(event, href)}
+                  onpointerenter={() => onPointerEnter(session.id)}
+                  onpointerleave={() => cancelPrefetch()}
+                  onmousedown={() => onPress(session.id)}
+                  ontouchstart={() => onPress(session.id)}
+                >
+                  {#if row.isLead}
+                    <span class="sidebar-swarm-lead" title={t('swarm.lead')}
+                      >{@html icon(Network, { size: 13, strokeWidth: 1.8 })}</span
+                    >
+                  {/if}
+                  <span class="sidebar-project-session-title">{session.name}</span>
+                  {#if activeSession}
+                    <span
+                      class="sidebar-session-indicator"
+                      class:sidebar-session-indicator--running={isRunning(session.id)}
+                      aria-hidden={isRunning(session.id) ? undefined : 'true'}
+                      aria-label={isRunning(session.id) ? t('index.active') : undefined}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {:else if isRunning(session.id)}
+                    <span
+                      class="sidebar-running-spinner"
+                      data-running-spinner
+                      aria-label={t('index.active')}
+                      style={spinnerStyle}>{spinnerChar}</span
+                    >
+                  {:else if unseenDoneSessionIds?.has(session.id)}
+                    <span
+                      class="sidebar-session-indicator sidebar-session-indicator--done"
+                      data-done-indicator
+                      aria-label={t('session.runFinishedUnseen')}
+                      title={t('session.runFinishedUnseen')}
+                      style={activeSessionCatStyle}>{activeSessionCat.frames[0]}</span
+                    >
+                  {/if}
+                </a>
+                <RowMenu label={t('sidebar.moreActions')} items={sessionItems(session)} />
+              </div>
+            {/if}
           {/each}
 
           {#if project.sessionCount === 0}

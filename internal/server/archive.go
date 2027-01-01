@@ -181,6 +181,9 @@ func (s *Server) deleteSessionRows(id string) {
 	if s.db == nil {
 		return
 	}
+	if s.swarms != nil {
+		_ = s.swarms.Forget(id)
+	}
 	_, _ = s.db.Exec("DELETE FROM annotations WHERE session_id = ?", id)
 	_, _ = s.db.Exec("DELETE FROM review_comments WHERE session_id = ?", id)
 	_, _ = s.db.Exec("DELETE FROM auto_titles WHERE session_id = ?", id)

@@ -106,6 +106,46 @@ describe('SessionSidebarProjects', () => {
     expect(within(list).getAllByRole('link')).toHaveLength(7);
   });
 
+  it('shows a swarm below its lead, with the sessions that are done behind one row', async () => {
+    const from = (startedBy, id) => ({ ...row(id, id.toUpperCase()), startedBy });
+    const { index, send } = await loadedIndex({
+      sessions: [row('lead', 'LEAD'), from('lead', 'a'), from('a', 'a1'), from('lead', 'b')],
+    });
+    const running = new SvelteMap([['a1', '/repo/a']]);
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/a', currentSessionId: 'lead', index, runningSessionIds: running },
+    });
+    const list = screen.getByRole('region', { name: 'a sessions' });
+    const rows = () =>
+      within(list)
+        .getAllByRole('link')
+        .map((link) => [
+          link.querySelector('.sidebar-project-session-title').textContent,
+          link.parentElement.style.getPropertyValue('--swarm-level'),
+        ]);
+    // A is done, but A1 runs below it.
+    expect(rows()).toEqual([
+      ['LEAD', ''],
+      ['A', '1'],
+      ['A1', '2'],
+    ]);
+    const fold = within(list).getByRole('button', { name: '1 done' });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(fold);
+    expect(rows().map(([name]) => name)).toContain('B');
+    await userEvent.click(fold);
+
+    send({ type: 'upsert', session: from('b', 'b1') });
+    running.set('b1', '/repo/a');
+    await waitFor(() => expect(rows()).toContainEqual(['B1', '2']));
+    running.clear();
+    await waitFor(() => expect(rows()).toEqual([['LEAD', '']]));
+    // The number stays the same while they are shown.
+    await userEvent.click(within(list).getByRole('button', { name: '4 done' }));
+    expect(rows()).toHaveLength(5);
+    expect(within(list).getByRole('button', { name: '4 done' })).toBeInTheDocument();
+  });
+
   it('expands the project of a newly opened session and keeps the others open', async () => {
     const { index } = await twoProjects();
     const props = { cwd: '/repo/a', currentSessionId: 'a1', index };

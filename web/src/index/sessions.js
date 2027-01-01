@@ -17,6 +17,7 @@ export function normalizeSession(raw = {}) {
     costTotal: raw.costTotal ?? raw.CostTotal ?? 0,
     model: raw.model || raw.Model || '',
     modelProvider: raw.modelProvider || raw.ModelProvider || '',
+    startedBy: raw.startedBy || '',
     chatAvailable: raw.chatAvailable ?? raw.ChatAvailable ?? true,
     chatDisabledReason: raw.chatDisabledReason || raw.ChatDisabledReason || '',
   };
