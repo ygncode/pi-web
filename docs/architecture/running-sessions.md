@@ -13,6 +13,8 @@ It is another process than [the keeper of terminals](terminal.md#the-keeper), so
 - **It understands no line.** It passes them on and keeps them. What they mean is for `internal/rpc`.
 - **No keeper:** pi is then a child of pi-web and ends with it, as before there was one. So on Windows, a Linux without a systemd user session, a pi-web started by hand and the development server. A keeper that is there already is asked in any case: it can have pis of an earlier pi-web. Only when no keeper runs and none can be started: one that is there and does not answer may hold a pi of the session, so the message then fails with an error.
 
+- **On macOS not in a folder that needs the user's consent,** as for [terminals](terminal.md#the-keeper). What counts is where pi works, its session file and the agent folder. A pi of the session that a keeper still has ends first.
+
 ## The lines
 
 The keeper numbers every line in both directions, writes it down, and only then passes it on (`heldPi.give`, `wrote`). So a line that pi may have is never missing. The next pi-web gets them with the first and the last number **from the keeper's own count** and rebuilds what it must know (`rebuildFrom` in `internal/rpc/rebuild.go`). Where a line is missing, nothing is guessed and nothing sent again: the session shows as running, and messages get their warning.

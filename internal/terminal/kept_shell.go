@@ -22,6 +22,8 @@ type KeeperClient struct {
 	FindSocket func() (string, error)
 	// Launch starts a keeper and returns once it listens.
 	Launch func() error
+	// MayKeep is whether a shell in this folder can go on without pi-web. Nil: always.
+	MayKeep func(dir string) bool
 	// timeout is for tests, keeperTimeout without one.
 	timeout time.Duration
 }
