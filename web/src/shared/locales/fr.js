@@ -615,7 +615,7 @@ export default {
   'composer.refreshModels': 'Recharger la liste des modèles depuis pi',
   'composer.noModels': "pi n'a aucun modèle prêt",
   'composer.noModelsHint':
-    "Connectez-vous à un fournisseur avec /login dans pi. Si une extension ajoute vos modèles, vérifiez que le programme dont elle a besoin est en cours d'exécution et connecté. Rechargez ensuite cette liste.",
+    'Connectez-vous à un fournisseur avec /login dans pi. Si une extension ajoute vos modèles, vérifiez que pi-web trouve le programme dont elle a besoin (PATH dans ~/.config/pi-web/env) et que vous y êtes connecté. Rechargez ensuite cette liste.',
   'composer.switchModel': 'Changer de modèle',
   'composer.switchEffort': 'Changer l’effort',
   'composer.modelPlaceholder': 'Modèle',

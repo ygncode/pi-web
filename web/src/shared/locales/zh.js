@@ -586,7 +586,7 @@ export default {
   'composer.refreshModels': '从 pi 重新加载模型列表',
   'composer.noModels': 'pi 没有可用的模型',
   'composer.noModelsHint':
-    '请在 pi 中使用 /login 登录某个提供商。如果你的模型由扩展添加，请确认该扩展所需的程序正在运行且已登录。然后重新加载此列表。',
+    '请在 pi 中使用 /login 登录某个提供商。如果你的模型由扩展添加，请检查 pi-web 能否找到该扩展所需的程序（在 ~/.config/pi-web/env 中设置 PATH），并确认你已登录该程序。然后重新加载此列表。',
   'composer.switchModel': '切换模型',
   'composer.switchEffort': '切换强度',
   'composer.modelPlaceholder': '模型',

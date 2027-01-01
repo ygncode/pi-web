@@ -599,7 +599,7 @@ export default {
   'composer.refreshModels': 'Reload the model list from pi',
   'composer.noModels': 'pi has no model that is ready',
   'composer.noModelsHint':
-    'Log in to a provider with /login in pi. If an extension adds your models, check that the program it needs runs and is logged in. Then reload this list.',
+    'Log in to a provider with /login in pi. If an extension adds your models, check that pi-web finds the program it needs (PATH in ~/.config/pi-web/env) and that you are logged in to it. Then reload this list.',
   'composer.switchModel': 'Switch model',
   'composer.switchEffort': 'Switch effort',
   'composer.modelPlaceholder': 'Model',

@@ -613,7 +613,7 @@ export default {
   'composer.refreshModels': 'Die Modellliste von pi neu laden',
   'composer.noModels': 'pi hat kein einsatzbereites Modell',
   'composer.noModelsHint':
-    'Melden Sie sich in pi mit /login bei einem Anbieter an. Wenn eine Erweiterung Ihre Modelle hinzufügt, prüfen Sie, ob das dafür benötigte Programm läuft und angemeldet ist. Laden Sie dann diese Liste neu.',
+    'Melden Sie sich in pi mit /login bei einem Anbieter an. Wenn eine Erweiterung Ihre Modelle hinzufügt, prüfen Sie, ob pi-web das dafür benötigte Programm findet (PATH in ~/.config/pi-web/env) und ob Sie darin angemeldet sind. Laden Sie dann diese Liste neu.',
   'composer.switchModel': 'Modell wechseln',
   'composer.switchEffort': 'Aufwand wechseln',
   'composer.modelPlaceholder': 'Modell',

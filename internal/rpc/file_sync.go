@@ -140,7 +140,7 @@ func (w *piRPCWorker) restoreModelIfLost(ctx context.Context) error {
 // would be "No API key found", whatever the reason.
 func (w *piRPCWorker) modelLostError(provider, modelID string) error {
 	problem := fmt.Sprintf("pi cannot use the model %s/%s: its provider %q is not ready", provider, modelID, provider)
-	words := problem + ". Check that you are logged in to it and that the program it needs runs, then send the message again."
+	words := problem + ". Check that you are logged in to it. If it needs a program, such as claude, that must be in a folder of the PATH in ~/.config/pi-web/env; restart pi-web after a change there."
 	if w.stderrBuf != nil {
 		for line := range strings.Lines(w.stderrBuf.String()) {
 			if _, failure, found := strings.Cut(line, "Failed to load extension "); found {

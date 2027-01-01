@@ -607,7 +607,7 @@ export default {
   'composer.refreshModels': 'pi からモデル一覧を再読み込み',
   'composer.noModels': 'pi に利用可能なモデルがありません',
   'composer.noModelsHint':
-    'pi で /login を使ってプロバイダーにログインしてください。拡張機能がモデルを追加する場合は、その拡張機能に必要なプログラムが実行中で、ログイン済みであることを確認してください。その後、この一覧を再読み込みしてください。',
+    'pi で /login を使ってプロバイダーにログインしてください。拡張機能でモデルを追加している場合は、必要なプログラムを pi-web が見つけられること(~/.config/pi-web/env の PATH)と、そのプログラムにログインしていることを確認してください。その後、この一覧を再読み込みしてください。',
   'composer.switchModel': 'モデルを切り替え',
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',
