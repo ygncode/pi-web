@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web ကို စတင်၍ မရပါ',
   'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
   'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.loading': 'ဖွင့်နေဆဲဖြစ်ပါသည်။ ခဏစောင့်ပါ။',
   'start.retry': 'ထပ်မံကြိုးစားရန်',
 
   // ── Sessions index ──

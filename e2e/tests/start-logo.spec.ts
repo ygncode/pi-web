@@ -174,7 +174,31 @@ test("says so when the start takes long", async ({ page }) => {
   await expect(logo(page).locator(".start-logo-mark")).toBeVisible();
   await expect(logo(page).locator(".start-logo-message")).toBeEmpty();
   await page.clock.fastForward(10_000);
-  await expect(logo(page).getByRole("alert")).toContainText("This takes longer than usual");
+  const message = logo(page).getByRole("alert");
+  await expect(message).toContainText("This takes longer than usual");
+  // Trying again would throw away what has arrived of the app.
+  await expect(message).toContainText("still loading");
+  await expect(message.getByRole("button")).toHaveCount(0);
+  await page.clock.fastForward(30_000);
+  await expect(message.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test("loads only the language that is used, before anything is on the page", async ({ page }) => {
+  await api(server, TOKEN, "/api/settings", { body: { settings: { "pi-web:v1:locale": "de" } } });
+  const languages: string[] = [];
+  page.on("request", (request) => {
+    // Without Spanish: a library has a file es-….js too.
+    const name = /\/assets\/(de|fil|fr|id|ja|km|lo|ms|my|th|vi|zh)-[\w-]+\.js$/.exec(request.url())?.[1];
+    if (name) languages.push(name);
+  });
+  const language = await hold(page, (request) => /\/assets\/de-/.test(request.url()));
+  await open(page);
+  await language.arrived;
+  await expect(page.locator("#spa-root")).toBeEmpty();
+  await language.release();
+  await expect(page.locator("#messages")).toContainText("The first session");
+  await expect(page.locator("#tree-search")).toHaveAttribute("placeholder", /such/i);
+  expect(languages).toEqual(["de"]);
 });
 
 test("is the only loading sign of a slow session, and lets the page be used", async ({ page }) => {

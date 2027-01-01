@@ -23,6 +23,7 @@ export default {
   'start.failed': 'pi-web could not start',
   'start.slow': 'This takes longer than usual',
   'start.hint': 'Check the connection, then try again.',
+  'start.loading': 'It is still loading. Please wait.',
   'start.retry': 'Try again',
 
   // ── Sessions index ──

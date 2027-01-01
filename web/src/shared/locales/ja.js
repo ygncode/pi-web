@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web を起動できませんでした',
   'start.slow': '通常より時間がかかっています',
   'start.hint': '接続を確認してから、もう一度お試しください。',
+  'start.loading': 'まだ読み込み中です。しばらくお待ちください。',
   'start.retry': '再試行',
 
   // ── Sessions index ──

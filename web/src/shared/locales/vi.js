@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Không thể khởi động pi-web',
   'start.slow': 'Quá trình này lâu hơn bình thường',
   'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.loading': 'Vẫn đang tải. Vui lòng chờ.',
   'start.retry': 'Thử lại',
 
   // ── Sessions index ──
