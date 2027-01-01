@@ -63,8 +63,17 @@
     const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
     return () => clearInterval(look);
   });
-  const held = $derived(
-    (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
+  const allHeld = $derived(
+    (swarm.sessions || []).filter(
+      (session) => session.state === 'held' && (session.id === sessionId || isBelow(session)),
+    ),
+  );
+  // One card for each computer, this one first.
+  const heldByMachine = $derived(
+    [...new Set(allHeld.map(({ machine }) => machine || ''))].sort().map((machine) => ({
+      machine,
+      held: allHeld.filter((session) => (session.machine || '') === machine),
+    })),
   );
 
   // A fork has the same entry ids as its source.
@@ -248,8 +257,22 @@
   }
 
   const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
-  const startAnyway = (id) =>
-    tell(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { startAnyway: true }, id);
+  async function startAnyway({ id, machine }) {
+    const url = apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machine || machineId);
+    if (!machine) return tell(url, { startAnyway: true }, id);
+    sending = id;
+    try {
+      await postJSON(url, { startAnyway: true });
+      loadSoon(0); // that answer is not about this swarm
+    } catch (err) {
+      showToast(t('swarm.answerFailed', { error: err.message }), {
+        id: 'swarm-answer',
+        duration: 4000,
+      });
+    } finally {
+      sending = '';
+    }
+  }
 
   async function tell(url, body, what) {
     sending = what;
@@ -330,16 +353,21 @@
       </div>
     </section>
   {/if}
-  {#if held.length > 0 && !swarm.paused}
-    <section class="swarm-questions" aria-label={t('swarm.heldTitle')}>
+  {#each swarm.paused ? [] : heldByMachine as { machine, held } (machine)}
+    {@const title = machine
+      ? t('swarm.heldTitleOn', { machine: held[0].machineName || machine })
+      : t('swarm.heldTitle')}
+    <section class="swarm-questions" aria-label={title}>
       <div class="swarm-question swarm-question--quiet">
         <div class="swarm-question-part">
-          <p class="swarm-question-text">{t('swarm.heldTitle')}</p>
+          <p class="swarm-question-text">{title}</p>
           <p class="swarm-question-reason">
-            {whyHeld(swarm.noRoom || {})}
-            {#if swarm.noRoom && lookedAt}{t('swarm.lookedAt', {
-                time: lookedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              })}{/if}
+            {#if machine}{t('swarm.heldElsewhere')}{:else}
+              {whyHeld(swarm.noRoom || {})}
+              {#if swarm.noRoom && lookedAt}{t('swarm.lookedAt', {
+                  time: lookedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                })}{/if}
+            {/if}
           </p>
         </div>
         <ul class="swarm-held">
@@ -350,14 +378,14 @@
                 type="button"
                 class="swarm-question-option"
                 disabled={!!sending}
-                onclick={() => startAnyway(session.id)}>{t('swarm.startAnyway')}</button
+                onclick={() => startAnyway(session)}>{t('swarm.startAnyway')}</button
               >
             </li>
           {/each}
         </ul>
       </div>
     </section>
-  {/if}
+  {/each}
   {#if swarm.waitingReports > 0 && !swarm.paused}
     <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
       <div class="swarm-question">

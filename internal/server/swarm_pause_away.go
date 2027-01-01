@@ -205,11 +205,14 @@ func (s *Server) resumeHere(sessionID string) error {
 	return nil
 }
 
-// answerPausedHere is /api/swarm for a session in no swarm of this computer that the one
-// of its lead has paused. So its own page says why it waits, and the user can resume it.
-func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
+// answerGuest is /api/swarm for a session in no swarm of this computer that waits here
+// for one on another computer: it is paused, or there is no room. So its own page says
+// why, and the user can let it go on.
+func (s *Server) answerGuest(w http.ResponseWriter, r *http.Request) bool {
 	id := r.URL.Query().Get("id")
-	if isPaused, err := s.swarms.IsPausedHere(id); err != nil || !isPaused {
+	isPaused, pausedErr := s.swarms.IsPausedHere(id)
+	isWaiting, waitingErr := s.swarms.IsWaiting(id)
+	if pausedErr != nil || waitingErr != nil || !isPaused && !isWaiting {
 		return false
 	}
 	resolved, err := s.resolveSummary(id)
@@ -218,14 +221,19 @@ func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
 	}
 	if r.Method == http.MethodPost {
 		var body struct {
-			Resume bool `json:"resume"`
+			Resume      bool `json:"resume"`
+			StartAnyway bool `json:"startAnyway"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return true
 		}
-		if body.Resume && !s.isByUser(r) {
-			writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
+		if (body.Resume || body.StartAnyway) && !s.isByUser(r) {
+			writeJSONError(w, http.StatusForbidden, "only the user can let this session go on")
 			return true
+		}
+		if body.StartAnyway {
+			s.letIn(id)
+			isWaiting = false
 		}
 		if body.Resume {
 			if err := s.resumeHere(id); err != nil {
@@ -235,9 +243,17 @@ func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	session := swarmSession{ID: id, Name: resolved.Session.Name, Project: resolved.Session.Project, State: string(workers.WorkerStateIdle)}
-	if s.computeRunningStatus(id) {
+	if isWaiting {
+		session.State = "held"
+	} else if s.computeRunningStatus(id) {
 		session.State = string(workers.WorkerStateRunning)
 	}
-	writeJSON(w, 0, map[string]any{"paused": s.isPaused(id), "sessions": []swarmSession{session}, "tellsEnds": true})
+	var why *noRoom
+	if isWaiting {
+		s.room.mu.Lock()
+		why = s.lookForRoomLocked(r.Context())
+		s.room.mu.Unlock()
+	}
+	writeJSON(w, 0, map[string]any{"paused": s.isPaused(id), "noRoom": why, "sessions": []swarmSession{session}, "tellsEnds": true})
 	return true
 }

@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode"
 
+	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 )
@@ -99,6 +100,9 @@ func isWhole(end sessions.End) bool {
 // deliverReport: sessionID can be an awayKey.
 func (s *Server) deliverReport(sessionID, parent, name string, end sessions.End) (isWithheld bool) {
 	uuid := strings.TrimSuffix(sessionID[strings.LastIndexAny(sessionID, "_/")+1:], ".jsonl")
+	if machineID, _, isAway := strings.Cut(sessionID, "/"); isAway {
+		uuid = machineID + "_" + uuid // the machine chose its id, which can be that of a session here
+	}
 	message := sessions.SenderMark(name, uuid) + "\n\n" + reportOf(end)
 	if isHeld, err := s.swarms.HoldReport(parent, message); err != nil || isHeld {
 		if err != nil {
@@ -154,6 +158,9 @@ func isReport(message string) bool {
 // isByUser is false for a program that a session runs. Only the user's Stop holds reports
 // back, and only his message lets them come again.
 func (s *Server) isByUser(r *http.Request) bool {
+	if r.Header.Get(machines.AgentHeader) != "" {
+		return false
+	}
 	if s.messageSource(r) != "" {
 		return true
 	}

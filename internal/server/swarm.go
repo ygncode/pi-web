@@ -270,7 +270,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if swarm.ID == "" {
-		if s.answerPausedHere(w, r) {
+		if s.answerGuest(w, r) {
 			return
 		}
 		writeJSONError(w, http.StatusNotFound, "this session is in no swarm")

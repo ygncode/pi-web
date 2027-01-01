@@ -265,8 +265,14 @@ func (s *Store) Forget(sessionID string) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`DELETE FROM swarm_paused_here WHERE session_id = ?`, sessionID); err != nil {
-		return err
+	for _, statement := range []string{
+		`DELETE FROM swarm_paused_here WHERE session_id = ?`,
+		`DELETE FROM swarm_guests WHERE session_id = ?`,
+		`DELETE FROM swarm_waiting WHERE session_id = ?`,
+	} {
+		if _, err := tx.Exec(statement, sessionID); err != nil {
+			return err
+		}
 	}
 	var id, swarmID, parentID string
 	err = tx.QueryRow(`SELECT id, swarm_id, parent_id FROM swarm_nodes WHERE session_id = ?`, sessionID).Scan(&id, &swarmID, &parentID)
@@ -284,7 +290,6 @@ func (s *Store) Forget(sessionID string) error {
 		{`UPDATE swarm_away SET parent_id = ? WHERE parent_id = ?`, []any{parentID, id}},
 		{`DELETE FROM swarm_nodes WHERE id = ?`, []any{id}},
 		{`DELETE FROM swarm_reported WHERE session_id = ?`, []any{sessionID}},
-		{`DELETE FROM swarm_waiting WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_interrupted WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},

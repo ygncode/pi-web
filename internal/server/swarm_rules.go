@@ -65,29 +65,47 @@ func (s *Server) swarmRules() swarms.Rules {
 
 // rulesFor is the filled in text for a session of the swarm, or "".
 func (s *Server) rulesFor(sessionID string) string {
+	if rules, isGuest, err := s.swarms.Guest(sessionID); err != nil || isGuest {
+		return rules
+	}
 	swarm, err := s.swarms.Of(sessionID)
 	if err != nil || swarm.ID == "" {
 		return ""
 	}
+	if swarm.Rules == (swarms.Rules{}) {
+		swarm.Rules = s.swarmRules() // it began before swarms had rules
+	}
+	text, parent := swarm.Rules.Node, ""
+	for _, node := range swarm.Nodes {
+		if node.SessionID == sessionID {
+			parent = node.StartedBy
+			if node.Level == 0 {
+				text = swarm.Rules.Lead
+			}
+		}
+	}
+	return s.fillRules(swarm, text, parent)
+}
+
+// rulesForAway are for a session on another machine that parent starts.
+func (s *Server) rulesForAway(parent string) string {
+	swarm, err := s.swarms.Of(parent)
+	if err != nil || swarm.ID == "" {
+		return ""
+	}
+	if swarm.Rules == (swarms.Rules{}) {
+		swarm.Rules = s.swarmRules()
+	}
+	return s.fillRules(swarm, swarm.Rules.Node, parent)
+}
+
+func (s *Server) fillRules(swarm swarms.Swarm, text, parent string) string {
 	nameOf := func(id string) string {
 		resolved, err := s.resolveSummary(id)
 		if err != nil {
 			return "another session"
 		}
 		return strings.ReplaceAll(sessions.PlainLine(resolved.Session.Name, 80), `"`, "")
-	}
-	rules := swarm.Rules
-	if rules == (swarms.Rules{}) {
-		rules = s.swarmRules() // it began before swarms had rules
-	}
-	text, parent := rules.Node, ""
-	for _, node := range swarm.Nodes {
-		if node.SessionID == sessionID {
-			parent = node.StartedBy
-			if node.Level == 0 {
-				text = rules.Lead
-			}
-		}
 	}
 	return strings.NewReplacer(
 		"{max_sessions}", strconv.Itoa(swarm.MaxSessions), "{max_report_runs}", strconv.Itoa(swarms.MaxReportRuns), "{swarm}", nameOf(swarm.Nodes[0].SessionID), "{parent}", nameOf(parent),

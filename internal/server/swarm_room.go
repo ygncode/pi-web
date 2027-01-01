@@ -241,7 +241,9 @@ func (s *Server) queueEmptied(sessionID string) {
 
 func (s *Server) isNewInSwarm(sessionID string) bool {
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" {
-		return false
+		if _, isGuest, err := s.swarms.Guest(sessionID); err != nil || !isGuest {
+			return false
+		}
 	}
 	resolved, err := s.resolveSummary(sessionID)
 	if err != nil {
@@ -302,6 +304,12 @@ func (s *Server) startWaiting(ctx context.Context) {
 }
 
 func (s *Server) tellLongWait(sessionID string) {
+	if _, isGuest, err := s.swarms.Guest(sessionID); err != nil || isGuest {
+		if err == nil {
+			_ = s.swarms.NoteTold(sessionID) // the computer of its lead tells him, see lookAway
+		}
+		return
+	}
 	swarm, err := s.swarms.Of(sessionID)
 	if err != nil || swarm.ID == "" {
 		return

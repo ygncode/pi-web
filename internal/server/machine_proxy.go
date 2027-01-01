@@ -30,8 +30,19 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 		s.createAway(w, r, id, proxy)
 		return
 	}
+	if r.Method == http.MethodPost && asksWhoSent[rest] && s.swarms != nil {
+		// When nobody can tell, it is not taken for the user.
+		if caller, err := s.callingSession(r); err != nil || caller != "" {
+			r = machines.ByAgent(r)
+			defer s.lookAtMachine(id) // a session there may wait for room now
+		}
+	}
 	proxy(w, r)
 }
+
+// asksWhoSent are the requests where it matters to a machine whether the user or a
+// session of this computer sent them.
+var asksWhoSent = map[string]bool{"api/chat": true, "api/chat/queue": true, "api/chat/cancel": true, "api/swarm": true, "api/swarm-rules": true}
 
 func isMachinePage(method, rest string) bool {
 	if rest == "" {

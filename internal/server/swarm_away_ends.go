@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -69,6 +70,7 @@ func (s *Server) listedFrom(sessionID string) string {
 // happened there, until ctx ends. What the machine sends is only the sign to look.
 func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs <-chan struct{}) {
 	seen := map[string]string{} // by session, its last activity when it was looked at
+	waits := map[string]time.Time{}
 	var retry <-chan time.Time
 	for {
 		select {
@@ -81,7 +83,50 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 		if err := errors.Join(s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
+		if s.noteWaitsAway(ctx, machine, waits) {
+			retry = time.After(awayLookRetry)
+		}
 	}
+}
+
+// noteWaitsAway tells the user once of a session that waits long for room on machine.
+// waits has since when each does, and the zero time once he was told.
+func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, waits map[string]time.Time) (isAnyWaiting bool) {
+	all, err := s.swarms.AllAway()
+	if err != nil || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == machine.ID }) {
+		return false
+	}
+	rows, err := machines.Remote{Machine: machine}.Sessions(ctx)
+	if err != nil {
+		return false
+	}
+	held := map[string]bool{}
+	for _, row := range rows {
+		held[row.ID] = row.Held
+	}
+	for _, away := range all {
+		if away.Machine != machine.ID || !held[away.SessionID] {
+			if away.Machine == machine.ID {
+				delete(waits, away.SessionID)
+			}
+			continue
+		}
+		isAnyWaiting = true
+		since, isKnown := waits[away.SessionID]
+		if !isKnown {
+			waits[away.SessionID] = s.now()
+			continue
+		}
+		parent := s.listedFrom(away.StartedBy)
+		if since.IsZero() || s.now().Sub(since) < longWait || parent == "" || s.isPaused(parent) {
+			continue
+		}
+		waits[away.SessionID] = time.Time{}
+		if swarm, err := s.swarms.Of(parent); err == nil && swarm.ID != "" && s.mayTell(machine.ID) {
+			s.tellNeedsYou(swarm, parent)
+		}
+	}
+	return isAnyWaiting
 }
 
 // lookAway tells of every run of a swarm that has ended on machine since the last look.
