@@ -239,28 +239,53 @@ func (c selfCheck) answers(addr net.Addr) bool {
 	return res.StatusCode == http.StatusNoContent
 }
 
-// finishCommitted runs when the server serves. It tells a watcher that this version
-// runs. Without a watcher it makes the update final itself.
-func finishCommitted(check selfCheck, addr net.Addr, version string) {
-	var folders []string
+func committedUpdates(version string) (folders []string) {
 	for _, dir := range recoveryFolders() {
 		if record, err := readRecord(dir); err == nil && record.Phase == phaseCommitted && record.To == version {
 			folders = append(folders, dir)
 		}
 	}
+	return folders
+}
+
+// holdUntilFinal lets no pi start while the watcher may still go back. The version before
+// may not know the keeper of pis, and would start a second pi for the session. Call final
+// when finishCommitted has returned.
+func holdUntilFinal(version string, holdStarts func() (release func())) (final func(isReady bool)) {
+	if len(committedUpdates(version)) == 0 {
+		return func(bool) {}
+	}
+	release := holdStarts()
+	return func(isReady bool) {
+		if isReady {
+			release()
+		} else {
+			time.AfterFunc(readyLimit, release) // the watcher has gone back by then, or there is none
+		}
+	}
+}
+
+// finishCommitted runs when the server serves. It tells a watcher that this version
+// runs. Without a watcher it makes the update final itself. isReady is false when this
+// version does not answer.
+func finishCommitted(check selfCheck, addr net.Addr, version string) (isReady bool) {
+	folders := committedUpdates(version)
 	if len(folders) == 0 {
-		return
+		return true
 	}
 	for deadline := time.Now().Add(selfCheckLimit); !check.answers(addr); time.Sleep(200 * time.Millisecond) {
 		if time.Now().After(deadline) {
-			return
+			return false
 		}
 	}
+	isReady = true
 	for _, dir := range folders {
 		if err := finishOne(dir, version); err != nil {
 			fmt.Fprintf(os.Stderr, "update: %v\n", err)
+			isReady = false
 		}
 	}
+	return isReady
 }
 
 func finishOne(dir, version string) error {

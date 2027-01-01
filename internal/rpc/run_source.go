@@ -34,5 +34,5 @@ func (w *piRPCWorker) RunSource() (workers.RunSource, bool) {
 	if !w.runActive || w.runSource == "" {
 		return workers.RunSource{}, false
 	}
-	return workers.RunSource{PID: w.cmd.Process.Pid, Source: w.runSource, Since: w.runSince}, true
+	return workers.RunSource{PID: w.PID(), Source: w.runSource, Since: w.runSince}, true
 }

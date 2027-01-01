@@ -20,6 +20,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/ownerlock"
+	"pi-web/internal/pikeeper"
 	"pi-web/internal/workers"
 )
 
@@ -29,6 +30,7 @@ type piRPCWorker struct {
 	sessionPath string
 	startedAt   time.Time
 	cmd         *exec.Cmd
+	kept        *keptPi // instead of cmd when a keeper holds pi
 	stdin       io.WriteCloser
 	status      workers.WorkerStatus
 	runActive   bool // between agent_start and agent_settled
@@ -89,6 +91,8 @@ type piRPCWorker struct {
 	dismissedStatusText map[string]string
 	// backgroundJobs are the process IDs that an extension named, see jobs.go.
 	backgroundJobs []int
+	// jobsUnknown: the lines that name them were lost, see AdoptPi.
+	jobsUnknown bool
 	// compaction is the compaction in progress or how the last one ended.
 	compaction *workers.Compaction
 	// lastCompacted is the last compaction that succeeded (see WorkerStatus).
@@ -139,6 +143,9 @@ func (w *piRPCWorker) IdleSince(now time.Time) time.Duration {
 // PID returns the operating-system process ID of the underlying pi worker, or
 // 0 if the process has not started or has already exited.
 func (w *piRPCWorker) PID() int {
+	if w.kept != nil {
+		return w.kept.process.PID
+	}
 	if w.cmd == nil || w.cmd.Process == nil {
 		return 0
 	}
@@ -193,57 +200,34 @@ func sessionHeaderCWD(sessionPath string) string {
 
 // WorkerSinks receives live events from a worker. Either sink may be nil.
 type WorkerSinks struct {
+	SessionID  string
 	Stream     StreamEventSink
 	Run        RunEventSink
 	Compaction CompactionSink
 	Bash       BashSink
-	Copies     func(workers.CopyOutcome, []int64)
-	OwnerFile  *os.File // pi holds it open until it ends
+	// Copies calls settled when the outcome is saved. owner is of the pi if a keeper holds
+	// it, else empty.
+	Copies    func(owner string, outcome workers.CopyOutcome, ids []int64, settled func())
+	OwnerFile *os.File // pi holds it open until it ends
+
+	// Keeper starts pi, so that it survives a restart of pi-web. Without one pi is a child
+	// of pi-web.
+	Keeper *pikeeper.Client
+	// GiveCopy makes a message's copy the one of owner, a pi that is about to get it.
+	GiveCopy func(owner string, id int64) error
+	// OwnerGone: that pi has ended, and all that it had is settled.
+	OwnerGone func(owner string)
 }
 
 func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatWorker, error) {
-	if _, err := exec.LookPath("pi"); err != nil {
+	program, err := exec.LookPath("pi")
+	if err != nil {
 		return nil, fmt.Errorf("pi executable not found: %w", err)
 	}
-	cmd := exec.Command("pi", "--mode", "rpc")
-	cmd.Dir = workerDir(sessionPath)
-	stdin, err := cmd.StdinPipe()
-	if err != nil {
+	worker := newWorker(sessionPath, sinks)
+	if err := worker.start(program, sinks); err != nil {
 		return nil, err
 	}
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		return nil, err
-	}
-	stderrBuf := &stderrText{}
-	cmd.Stderr = stderrBuf
-	cmd.WaitDelay = stderrDelay
-	if ownerlock.HeldByChildren && sinks.OwnerFile != nil {
-		cmd.ExtraFiles = []*os.File{sinks.OwnerFile}
-	}
-	worker := &piRPCWorker{
-		sessionPath:   sessionPath,
-		idPrefix:      rand.Text() + "-",
-		startedAt:     time.Now(),
-		cmd:           cmd,
-		stdin:         stdin,
-		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
-		pending:       make(map[string]chan response),
-		stderrBuf:     stderrBuf,
-		exited:        make(chan struct{}),
-		streamSink:    sinks.Stream,
-		streamPreview: &streamPreviewAccumulator{},
-		runSink:       sinks.Run,
-
-		compactionSink: sinks.Compaction,
-		bashSink:       sinks.Bash,
-		copySink:       sinks.Copies,
-	}
-	if err := cmd.Start(); err != nil {
-		return nil, err
-	}
-	go worker.consume(stdout)
-	go worker.wait()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if err := worker.switchSession(ctx); err != nil {
@@ -258,6 +242,72 @@ func NewPiWorkerWithStream(sessionPath string, sinks WorkerSinks) (workers.ChatW
 	stateCancel()
 	worker.touch()
 	return worker, nil
+}
+
+func newWorker(sessionPath string, sinks WorkerSinks) *piRPCWorker {
+	worker := &piRPCWorker{
+		sessionPath:   sessionPath,
+		idPrefix:      rand.Text() + "-",
+		startedAt:     time.Now(),
+		status:        workers.WorkerStatus{State: workers.WorkerStateIdle},
+		pending:       make(map[string]chan response),
+		stderrBuf:     &stderrText{},
+		streamSink:    sinks.Stream,
+		streamPreview: &streamPreviewAccumulator{},
+		runSink:       sinks.Run,
+
+		compactionSink: sinks.Compaction,
+		bashSink:       sinks.Bash,
+	}
+	if sinks.Copies != nil {
+		worker.copySink = func(outcome workers.CopyOutcome, ids []int64) {
+			sinks.Copies("", outcome, ids, func() {})
+		}
+	}
+	return worker
+}
+
+func (w *piRPCWorker) start(program string, sinks WorkerSinks) error {
+	arguments, dir := []string{"--mode", "rpc"}, workerDir(w.sessionPath)
+	if sinks.Keeper != nil {
+		process, err := sinks.Keeper.Start(pikeeper.Start{
+			SessionID: sinks.SessionID, SessionPath: w.sessionPath,
+			Command: append([]string{program}, arguments...), Dir: dir, Env: os.Environ(),
+		})
+		if err == nil {
+			w.keep(process, sinks)
+			go w.consumeKept()
+			return nil
+		}
+		if notStarted := new(pikeeper.NotStarted); !errors.As(err, &notStarted) {
+			return err // it may hold a pi of this session, and two must not write to it
+		}
+		if !errors.Is(err, pikeeper.ErrNotWanted) {
+			fmt.Fprintf(os.Stderr, "pi ends with this pi-web: %v\n", err)
+		}
+	}
+	cmd := exec.Command(program, arguments...)
+	cmd.Dir = dir
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return err
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	cmd.Stderr = w.stderrBuf
+	cmd.WaitDelay = stderrDelay
+	if ownerlock.HeldByChildren && sinks.OwnerFile != nil {
+		cmd.ExtraFiles = []*os.File{sinks.OwnerFile}
+	}
+	w.cmd, w.stdin, w.exited = cmd, stdin, make(chan struct{})
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go w.consume(stdout)
+	go w.wait()
+	return nil
 }
 
 // ErrCompactAsPrompt refuses "/compact" as a prompt. pi's prompt path does
@@ -318,7 +368,11 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		w.mu.Unlock()
 		w.writeMu.Lock()
 		defer w.writeMu.Unlock()
-		if err := WriteCommand(w.stdin, BuildPromptCommand(id, chat, streaming)); err != nil {
+		err := w.giveCopy(chat.CopyID)
+		if err == nil {
+			err = WriteCommand(w.stdin, BuildPromptCommand(id, chat, streaming))
+		}
+		if err != nil {
 			w.mu.Lock()
 			defer w.mu.Unlock()
 			if w.pending[id] != nil {
@@ -675,6 +729,9 @@ func (w *piRPCWorker) setExtensionStatus(key string, text *string) {
 }
 
 func (w *piRPCWorker) Close() error {
+	if w.kept != nil {
+		return w.endKept()
+	}
 	if w.stdin != nil {
 		_ = w.stdin.Close()
 	}
