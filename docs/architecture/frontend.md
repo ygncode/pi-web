@@ -174,7 +174,13 @@ A long session opens in three parts, so that the chat shows as early as possible
 
 Everything that arrives late is put next to what the page holds at that moment, never next to what it held when it asked: answers, earlier entries and the outline can overtake each other. A live update merges and reconciles without an `await` in between for the same reason.
 
-`SessionTreeNodes` builds the rows of the outline the first time the Outline tab is shown, in pieces of 150: around the active row, then to the end, then to the start. Building thousands of rows at once blocked the page. The status line below it is always there, so tests wait for that and not for a row.
+`SessionTreeNodes` has only the rows of the outline in the page that are on screen, and 20
+more above and below. Thousands of rows made every live update slow. Each row is one line
+of the height `--tree-row`, and `.tree-rows` is as high as all of them together, so the
+scrollbar is right; do not give a row another height. The open entry is scrolled to by its
+calculated place, since its row may not exist yet. While another tab is open there are no
+rows at all. The status line below is always there. In e2e tests `outlineIds()` scrolls
+through the outline and returns all of it.
 
 Pictures of tool results come without data. `use:resultImage` (`session/render/result-image.js`) is the one place that gives such an `<img>` its address: an empty picture of the same size first, and the real one, through `loadResultImages`, once it is near the screen.
 

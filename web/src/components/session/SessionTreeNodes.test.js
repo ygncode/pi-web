@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SessionTreeNodes from './SessionTreeNodes.svelte';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
@@ -42,9 +43,14 @@ function mount(extra = {}) {
 }
 
 describe('a long outline', () => {
-  afterEach(() => vi.useRealTimers());
-
   const COUNT = 1000;
+  const ROW = 22;
+  // jsdom has no layout: a list of 20 rows.
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(20 * ROW);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
   const long = Array.from({ length: COUNT }, (_, i) => ({
     id: `m${i}`,
     parentId: i ? `m${i - 1}` : null,
@@ -56,49 +62,74 @@ describe('a long outline', () => {
     new SessionDataModel({ entries: long, header: {}, leafId: `m${COUNT - 1}`, ...extra });
   const shownIds = (container) =>
     [...container.querySelectorAll('.tree-node')].map((node) => node.dataset.id);
-  const allIds = long.map(({ id }) => id);
+  const scrollToRow = (container, row) => {
+    const list = container.querySelector('#tree-container');
+    list.scrollTop = row * ROW;
+    return fireEvent.scroll(list);
+  };
 
   it.each([
     ['the newest message', {}, `m${COUNT - 1}`],
     ['a linked message', { urlTargetId: 'm400' }, 'm400'],
     ['the first message', { urlTargetId: 'm0' }, 'm0'],
-  ])('is built around %s first, then completely', async (_name, extra, active) => {
-    vi.useFakeTimers();
+  ])('opens at %s, with few rows in the page', async (_name, extra, active) => {
     const { container } = render(SessionTreeNodes, { props: { model: longModel(extra) } });
-    const first = shownIds(container);
-    expect(first).toContain(active);
-    expect(first.length).toBeLessThanOrEqual(150);
-
-    await vi.runAllTimersAsync();
-    expect(shownIds(container)).toEqual(allIds);
+    await tick();
+    expect(shownIds(container)).toContain(active);
+    expect(shownIds(container).length).toBeLessThan(70);
   });
 
-  it('is built only when it is shown, and stays then', async () => {
-    vi.useFakeTimers();
+  it('shows every row while it is scrolled, in order', async () => {
+    const { container } = render(SessionTreeNodes, { props: { model: longModel() } });
+    const seen = new Set();
+    for (let row = 0; row < COUNT; row += 10) {
+      await scrollToRow(container, row);
+      const ids = shownIds(container);
+      expect(ids).toContain(`m${row}`);
+      expect(ids).toEqual(
+        long
+          .slice(+ids[0].slice(1))
+          .slice(0, ids.length)
+          .map(({ id }) => id),
+      );
+      expect(container.querySelector('.tree-rows').style.paddingTop).toBe(
+        `calc(var(--tree-row) * ${ids[0].slice(1)})`,
+      );
+      ids.forEach((id) => seen.add(id));
+    }
+    expect(seen.size).toBe(COUNT);
+  });
+
+  it('has rows only while it is shown, and then those of the open message', async () => {
     const model = longModel();
     const { container, rerender } = render(SessionTreeNodes, { props: { model, shown: false } });
-    await vi.runAllTimersAsync();
+    await tick();
     expect(shownIds(container)).toEqual([]);
     expect(container.querySelector('#tree-status').textContent).toBe(`${COUNT} / ${COUNT} entries`);
+    model.navigateTo(model.currentLeafId, 'm500');
     await rerender({ model, shown: true });
-    await vi.runAllTimersAsync();
-    await rerender({ model, shown: false });
-    expect(shownIds(container)).toEqual(allIds);
+    expect(shownIds(container)).toContain('m500');
+    expect(container.querySelector('.active').dataset.id).toBe('m500');
   });
 
-  it('is complete when messages arrive or a search changes it while it is built', async () => {
-    vi.useFakeTimers();
+  it('follows when another message is opened', async () => {
     const model = longModel();
     const { container } = render(SessionTreeNodes, { props: { model } });
-    await vi.advanceTimersToNextTimerAsync();
-    model.reconcile([...long, { ...long[1], id: 'new', parentId: `m${COUNT - 1}` }]);
-    await vi.advanceTimersToNextTimerAsync();
-    model.searchQuery = 'text 1';
-    await vi.runAllTimersAsync();
+    model.navigateTo(model.currentLeafId, 'm3');
+    await tick();
+    expect(shownIds(container)).toContain('m3');
+  });
+
+  it('has rows when a search leaves fewer than were scrolled past', async () => {
+    const model = longModel();
+    const { container } = render(SessionTreeNodes, { props: { model } });
+    model.searchQuery = 'text 12';
+    await tick();
     expect(shownIds(container)).toEqual(model.filteredNodes.map(({ node }) => node.entry.id));
     model.searchQuery = '';
-    await vi.runAllTimersAsync();
-    expect(shownIds(container)).toEqual([...allIds, 'new']);
+    await tick();
+    await scrollToRow(container, 0);
+    expect(shownIds(container)[0]).toBe('m0');
   });
 });
 
