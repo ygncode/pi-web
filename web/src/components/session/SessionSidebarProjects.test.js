@@ -173,6 +173,19 @@ describe('SessionSidebarProjects', () => {
     vi.unstubAllGlobals();
   });
 
+  it('starts a swarm from the menu of a project, and marks a lead without others', async () => {
+    const { index } = await loadedIndex({ sessions: [{ ...row('lead', 'Lead'), lead: true }] });
+    const createSession = vi.fn().mockResolvedValue({ id: 'fresh.jsonl' });
+    const pushState = vi.spyOn(window.history, 'pushState');
+    render(SessionSidebarProjects, { props: { cwd: '/repo/a', index, createSession } });
+    expect(screen.getByRole('img', { name: 'Leads a swarm' })).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'More actions' })[0]);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'New swarm' }));
+    expect(createSession).toHaveBeenCalledWith('/repo/a', '', { newSwarm: true });
+    await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=fresh.jsonl'));
+    pushState.mockRestore();
+  });
+
   it('expands the project of a newly opened session and keeps the others open', async () => {
     const { index } = await twoProjects();
     const props = { cwd: '/repo/a', currentSessionId: 'a1', index };
@@ -212,7 +225,7 @@ describe('SessionSidebarProjects', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     const items = screen.getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'Archive', 'Delete…']);
+    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'New swarm', 'Archive', 'Delete…']);
     await userEvent.click(items[0]);
 
     expect(createSession).toHaveBeenCalledWith('/repo/other', '');

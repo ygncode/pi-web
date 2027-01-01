@@ -83,7 +83,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if isAnswered {
 		if _, isCompact := chat.CompactCommand(chatReq.Message); !isCompact {
-			s.releaseReports(r, sessionID)
+			s.releaseReports(r, sessionID, chatReq.Message)
 		}
 		return
 	}
@@ -145,7 +145,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
-	s.releaseReports(r, sessionID)
+	s.releaseReports(r, sessionID, chatReq.Message)
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
 }
 

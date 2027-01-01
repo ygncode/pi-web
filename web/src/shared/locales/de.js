@@ -193,6 +193,24 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.title': 'Schwarm',
+  'swarm.new': 'Neuer Schwarm',
+  'swarm.newHint':
+    'Diese Sitzung leitet einen Schwarm: Sie kann andere Sitzungen für Teile der Arbeit starten. Die Regeln dafür werden mit deiner ersten Nachricht gesendet.',
+  'swarm.readRules': 'Lesen oder ändern',
+  'swarm.rules': 'Schwarmregeln',
+  'swarm.rulesLead': 'Regeln für die Leitung',
+  'swarm.rulesLeadHint':
+    'Werden in einem neuen Schwarm deiner ersten Nachricht vorangestellt. Eine Sitzung, die von sich aus eine andere startet, erhält sie ebenfalls.',
+  'swarm.rulesNode': 'Regeln für die Sitzungen, die sie startet',
+  'swarm.rulesNodeHint': 'Werden der Aufgabe jeder Sitzung vorangestellt.',
+  'swarm.rulesWords':
+    'pi-web setzt {names} ein. Ein Schwarm behält die Regeln, mit denen er begonnen hat. Die Grenzen gelten unabhängig davon, was im Text steht.',
+  'swarm.rulesOriginal': 'Zurück zum Original',
+  'swarm.reportsWait': 'Die Berichte dieses Schwarms warten auf dich',
+  'swarm.reportsWaitWhy':
+    'Berichte haben {runs} Läufe gestartet, seit du zuletzt in diesem Schwarm geschrieben hast. Derzeit wartend: {count}. Es geht weiter, wenn du auf die Schaltfläche klickst oder eine Nachricht schreibst.',
+  'swarm.goOn': 'Fortfahren',
   'swarm.reports': 'Berichte an die Leitung…',
   'swarm.reportsTitle': 'Berichte an „{name}“',
   'swarm.reportsOn':
@@ -201,7 +219,7 @@ export default {
     'Aus: Niemand wird benachrichtigt, wenn eine Sitzung dieses Schwarms endet. Sind Berichte eingeschaltet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
   'swarm.reportsTurnOff': 'Ausschalten',
   'swarm.reportsTurnOn': 'Einschalten',
-  'swarm.lead': 'Hat andere Sitzungen gestartet',
+  'swarm.lead': 'Leitet einen Schwarm',
   'swarm.idleOne': '1 inaktiv',
   'swarm.idle': '{count} inaktiv',
   'session.searchOutline': 'Gliederung durchsuchen…',

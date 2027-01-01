@@ -194,6 +194,24 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.title': 'Enjambre',
+  'swarm.new': 'Nuevo enjambre',
+  'swarm.newHint':
+    'Esta sesión dirige un enjambre: puede iniciar otras sesiones para partes del trabajo. Las reglas para ello se envían con tu primer mensaje.',
+  'swarm.readRules': 'Leerlas o cambiarlas',
+  'swarm.rules': 'Reglas del enjambre',
+  'swarm.rulesLead': 'Reglas para la sesión principal',
+  'swarm.rulesLeadHint':
+    'Se colocan antes de tu primer mensaje en un enjambre nuevo. Una sesión que inicia otra por su cuenta también las recibe.',
+  'swarm.rulesNode': 'Reglas para las sesiones que inicia',
+  'swarm.rulesNodeHint': 'Se colocan antes de la tarea de cada sesión.',
+  'swarm.rulesWords':
+    'pi-web rellena {names}. Un enjambre conserva las reglas con las que empezó. Los límites se aplican diga lo que diga el texto.',
+  'swarm.rulesOriginal': 'Volver al original',
+  'swarm.reportsWait': 'Los informes de este enjambre te están esperando',
+  'swarm.reportsWaitWhy':
+    'Los informes han iniciado {runs} ejecuciones desde la última vez que escribiste en este enjambre. En espera ahora: {count}. Continuarán cuando pulses el botón o escribas un mensaje.',
+  'swarm.goOn': 'Continuar',
   'swarm.reports': 'Informes a la sesión principal…',
   'swarm.reportsTitle': 'Informes a “{name}”',
   'swarm.reportsOn':
@@ -202,7 +220,7 @@ export default {
     'Desactivado: no se avisa a nadie cuando termina una sesión de este enjambre. Con los informes activados, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
   'swarm.reportsTurnOff': 'Desactivar',
   'swarm.reportsTurnOn': 'Activar',
-  'swarm.lead': 'Inició otras sesiones',
+  'swarm.lead': 'Dirige un enjambre',
   'swarm.idleOne': '1 inactiva',
   'swarm.idle': '{count} inactivas',
   'session.searchOutline': 'Buscar en el esquema…',

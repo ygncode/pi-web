@@ -194,6 +194,24 @@ export default {
   'swarm.answerSent': 'Envoyé à {name}',
   'swarm.alreadyAnswered': 'Cette question a déjà reçu une réponse',
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
+  'swarm.title': 'Essaim',
+  'swarm.new': 'Nouvel essaim',
+  'swarm.newHint':
+    "Cette session dirige un essaim : elle peut démarrer d'autres sessions pour des parties du travail. Les règles correspondantes accompagnent votre premier message.",
+  'swarm.readRules': 'Les lire ou les modifier',
+  'swarm.rules': "Règles de l'essaim",
+  'swarm.rulesLead': 'Règles pour la session principale',
+  'swarm.rulesLeadHint':
+    "Placées avant votre premier message dans un nouvel essaim. Une session qui en démarre une autre d'elle-même les reçoit aussi.",
+  'swarm.rulesNode': "Règles pour les sessions qu'elle démarre",
+  'swarm.rulesNodeHint': 'Placées avant la tâche de chaque session.',
+  'swarm.rulesWords':
+    "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
+  'swarm.rulesOriginal': "Revenir à l'original",
+  'swarm.reportsWait': 'Les rapports de cet essaim vous attendent',
+  'swarm.reportsWaitWhy':
+    'Les rapports ont lancé {runs} exécutions depuis votre dernier message dans cet essaim. En attente actuellement : {count}. Ils reprendront quand vous appuierez sur le bouton ou écrirez un message.',
+  'swarm.goOn': 'Continuer',
   'swarm.reports': 'Rapports à la session principale…',
   'swarm.reportsTitle': 'Rapports à « {name} »',
   'swarm.reportsOn':
@@ -202,7 +220,7 @@ export default {
     "Désactivé : personne n'est prévenu quand une session de cet essaim se termine. Avec les rapports activés, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
   'swarm.reportsTurnOff': 'Désactiver',
   'swarm.reportsTurnOn': 'Activer',
-  'swarm.lead': "A démarré d'autres sessions",
+  'swarm.lead': 'Dirige un essaim',
   'swarm.idleOne': '1 inactive',
   'swarm.idle': '{count} inactives',
   'session.searchOutline': 'Rechercher dans le plan…',

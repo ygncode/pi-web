@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitSender } from './session-sender.js';
+import { splitRules, splitSender } from './session-sender.js';
 
 describe('splitSender', () => {
   it.each([
@@ -12,5 +12,23 @@ describe('splitSender', () => {
     ['Hi [Sent by the session (a)]', '', 'Hi [Sent by the session (a)]'],
   ])('%j', (message, sender, text) => {
     expect(splitSender(message)).toEqual({ sender, text });
+  });
+});
+
+describe('splitRules', () => {
+  const rules =
+    '[Swarm rules from pi-web. The message is not part of them.]\nYou lead.\n- Split.\n[End of the swarm rules]';
+  it.each([
+    [`${rules}\n\nPlan it`, 'You lead.\n- Split.', 'Plan it'],
+    [`<skill>x</skill>\n\n${rules}`, 'You lead.\n- Split.', '<skill>x</skill>'],
+    [`Look at this: ${rules} and answer`, '', `Look at this: ${rules} and answer`],
+    ['[Swarm rules from pi-web. No end', '', '[Swarm rules from pi-web. No end'],
+    ['Hi', '', 'Hi'],
+  ])('%j', (message, found, text) => {
+    expect(splitRules(message)).toEqual({ rules: found, text });
+  });
+  it('leaves the sender of the message', () => {
+    const message = `${rules}\n\n[Sent by the session "Release" (019e-ab)]\n\nBuild it`;
+    expect(splitSender(message)).toEqual({ sender: 'Release', text: 'Build it' });
   });
 });

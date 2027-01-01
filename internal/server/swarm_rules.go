@@ -21,7 +21,7 @@ const originalLeadRules = `You lead a swarm. You may start other sessions for pa
 - Split only when it helps. Work that fits in one session stays in yours. Parts must be able to run without waiting for each other.
 - Start a session with: pi-web-ctl swarm add --name "SHORT NAME" --message "TASK". A new session knows nothing of this chat: say in TASK what is wanted, which files or branch it may touch, and how to tell that it is done.
 - Two sessions never edit the same files or the same branch. Give each its own branch or worktree.
-- Do not ask sessions to report, and do not wait in a loop: end your turn. pi-web sends you the last answer of each session when its run ends. Do not answer a report only to say thanks.
+- Do not ask sessions to report, and do not wait in a loop: end your turn. pi-web sends you the last answer of each session when its run ends. Do not answer a report only to say thanks. After {max_report_runs} runs started by reports, they wait for the user: that is no fault, do not work around it.
 - This swarm may have {max_sessions} sessions, you included. "refused" is final: do not retry, and do not start it another way. If the work does not fit, tell the user.
 - Use the question tool, with a reason and your recommendation, before anything that is merged, published, deleted, costs money or cannot be undone, and when two sessions disagree.
 - At the end, write one short report: what is done, what failed, what is left for the user.`
@@ -90,7 +90,7 @@ func (s *Server) rulesFor(sessionID string) string {
 		}
 	}
 	return rulesBegin + "\n" + strings.NewReplacer(
-		"{max_sessions}", strconv.Itoa(swarm.MaxSessions), "{swarm}", nameOf(swarm.Nodes[0].SessionID), "{parent}", nameOf(parent),
+		"{max_sessions}", strconv.Itoa(swarm.MaxSessions), "{max_report_runs}", strconv.Itoa(swarms.MaxReportRuns), "{swarm}", nameOf(swarm.Nodes[0].SessionID), "{parent}", nameOf(parent),
 		rulesEnd, "",
 	).Replace(strings.TrimSpace(text)) + "\n" + rulesEnd
 }

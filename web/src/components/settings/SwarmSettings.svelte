@@ -84,7 +84,9 @@
         </div>
       </div>
     {/each}
-    <p class="swarm-rules-note">{t('swarm.rulesWords', { names: '{max_sessions}, {swarm}, {parent}' })}</p>
+    <p class="swarm-rules-note">
+      {t('swarm.rulesWords', { names: '{max_sessions}, {max_report_runs}, {swarm}, {parent}' })}
+    </p>
   {:else if error}
     <button type="button" class="settings-link" onclick={load}>{t('machines.retry')}</button>
   {/if}

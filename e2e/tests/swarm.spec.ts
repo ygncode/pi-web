@@ -46,6 +46,14 @@ async function startFrom(server: StartedServer, parent: string, name: string, cw
   return started.id as string;
 }
 
+/** A program that one session's pi runs writes to another session, as pi-web-ctl does. */
+async function startFromPi(server: StartedServer, from: string, to: string, round: number) {
+  await post(server, `/api/bash?id=${encodeURIComponent(from)}`, {
+    id: `round-${round}`,
+    command: `curl -s -F 'message=Round ${round}' '${server.baseURL}/api/chat?id=${to}'`,
+  });
+}
+
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
   page.locator(".sidebar-project-sessions .sidebar-row-with-menu").evaluateAll((all) =>
@@ -180,4 +188,73 @@ test("the lead gets the last answer of a session that it started", async ({ page
   await expect(report).toHaveCount(1);
   // It started a run of the lead, which answered it.
   await expect(page.locator(".assistant-message").last()).toContainText("pi-web reports");
+});
+
+test("two sessions that wake each other stop until the user says go on", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  test.slow(); // 30 real runs of the lead
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const swarm = async () =>
+    (await fetch(`${ownServer.baseURL}/api/swarm?id=${encodeURIComponent(lead)}`)).json();
+  const reportsIn = async () => {
+    const all = await (await fetch(`${ownServer.baseURL}/api/session?id=${lead}`)).json();
+    return all.entries.filter(
+      ({ message }) => message?.role === "user" && JSON.stringify(message.content).includes("pi-web reports"),
+    ).length;
+  };
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  for (let round = 1; round <= 30; round++) {
+    await startFromPi(ownServer, lead, filter, round);
+    await expect.poll(reportsIn).toBe(round);
+  }
+  await startFromPi(ownServer, lead, filter, 31);
+  await expect.poll(async () => (await swarm()).waitingReports).toBe(1);
+  await expect(page.getByText("The reports of this swarm wait for you")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-limit.png") });
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect.poll(reportsIn).toBe(31);
+  await expect(page.getByRole("button", { name: "Go on" })).toBeHidden();
+});
+
+test("a new swarm gets its rules with the first message, folded in the chat", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  const cwd = realWorkingDir();
+  const before = writeIdleSession(ownServer.sessionsDir, "before.jsonl", buildSession({ cwd }).entries);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${before}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  if (await isMobileLayout(page)) await page.locator("#tree-toggle").click();
+  await page.getByRole("tab", { name: "Projects" }).click();
+  const project = page.locator(".sidebar-project-row").first();
+  await project.hover();
+  await project.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "New swarm" }).click();
+
+  await expect(page.getByText("This session leads a swarm")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-new.png") });
+  await page.locator("#pi-chat-message").fill("Plan release 2.0");
+  await page.locator("#pi-chat-message").press("Enter");
+  if (await page.locator(".user-message").count().then((count) => count === 0)) {
+    await page.locator("#pi-chat-send").click({ timeout: 2000 }).catch(() => {});
+  }
+  const message = page.locator(".user-message").last();
+  await expect(message).toContainText("Plan release 2.0");
+  const rules = message.locator("details.swarm-rules");
+  await expect(rules.locator("p")).toBeHidden();
+  await rules.locator("summary").click();
+  await expect(rules.locator("p")).toContainText("You lead a swarm");
+  await expect(rules.locator("p")).toContainText("may have 20 sessions");
+  await page.screenshot({ path: testInfo.outputPath("swarm-rules.png") });
+  // Neither the title nor the hint is about the rules.
+  await expect(page.locator("#session-header-title")).not.toContainText("Swarm rules");
+  await expect(page.getByText("This session leads a swarm")).toBeHidden();
 });

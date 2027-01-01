@@ -1218,7 +1218,14 @@ def cmd_session_send(client, args):
             # A lost connection must not look like a message that was never sent.
             raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(status="done", reply=last_assistant_text(entries))
-        if client.machine is None and client.env.get("PI_SESSION_FILE"):
+        messages = [e["message"] for e in entries if isinstance(e.get("message"), dict)]
+        answers = [m for m in messages if m.get("role") == "assistant"]
+        last = answers[-1] if answers else {}
+        if last.get("stopReason") in ("error", "aborted"):
+            sent["status"] = "failed" if last["stopReason"] == "error" else "stopped"
+            if last.get("errorMessage"):
+                sent["error"] = last["errorMessage"]
+        elif client.machine is None and client.env.get("PI_SESSION_FILE"):
             try:  # It is printed here, so a session that this one started need not report it too.
                 client.request("POST", _query("/api/swarm", id=sid), {"hasAnswer": True})
             except CtlError:

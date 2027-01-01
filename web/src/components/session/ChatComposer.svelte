@@ -195,9 +195,8 @@
   {#if isNewSwarm}
     <p class="swarm-new-hint">
       {t('swarm.newHint')}
-      <a
-        href={rulesHref}
-        onclick={(event) => handleNavClick(event, rulesHref)}>{t('swarm.readRules')}</a
+      <a href={rulesHref} onclick={(event) => handleNavClick(event, rulesHref)}
+        >{t('swarm.readRules')}</a
       >
     </p>
   {/if}

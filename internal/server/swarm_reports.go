@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"unicode"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/swarms"
 )
 
 // How much of a session's last answer its parent gets. It can read the rest there.
@@ -44,10 +46,11 @@ func (s *Server) noteTold(sessionID, message string) {
 
 // reportToParent puts a message into the queue of the session that started sessionID,
 // whose run has just ended. It waits there for the end of the parent's own run, and
-// wakes the parent when that is idle.
-func (s *Server) reportToParent(sessionID string) {
+// wakes the parent when that is idle. isWithheld: the swarm has had its runs by reports,
+// so it waits for the user.
+func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if s.swarms == nil || s.chatQueue == nil {
-		return
+		return false
 	}
 	s.swarmTold.mu.Lock()
 	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
@@ -56,30 +59,30 @@ func (s *Server) reportToParent(sessionID string) {
 	s.swarmTold.mu.Unlock()
 	resolved, err := s.resolveSummary(sessionID)
 	if err != nil {
-		return
+		return false
 	}
 	end := s.sessionEnds.of(resolved.Path)
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" || end.ID == "" {
-		return
+		return false
 	}
 	// A file that was written for another reason looks like the end of a run too.
 	if isNew, err := s.swarms.NoteEnd(sessionID, end.ID); err != nil || !isNew {
-		return
+		return false
 	}
 	parent, err := s.startedBy(sessionID)
 	hasMore := slices.Contains(s.sessionsWithQueue(), sessionID)
 	if err != nil || parent == "" || isOfUser || hasMore {
-		return
+		return false
 	}
 	if swarm, err := s.swarms.Of(sessionID); err != nil || !swarm.Reports {
-		return
+		return false
 	}
 	if end.Question != nil {
-		return // the user is asked
+		return false // the user is asked
 	}
 	isWhole := !end.IsCutOff && end.StopReason != "error" && end.StopReason != "aborted"
 	if isWhole && !wroteAt.IsZero() && s.now().Sub(wroteAt) < ownReportTime {
-		return
+		return false
 	}
 	uuid := strings.TrimSuffix(sessionID[strings.LastIndex(sessionID, "_")+1:], ".jsonl")
 	message := sessions.SenderMark(resolved.Session.Name, uuid) + "\n\n" + reportOf(end)
@@ -87,17 +90,34 @@ func (s *Server) reportToParent(sessionID string) {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "report of %s to %s: %v\n", sessionID, parent, err)
 		}
-		return
+		return false
 	}
-	s.queueReport(sessionID, parent, message)
+	if !isWhole {
+		sessionID = "" // also a parent that waited must hear of it
+	}
+	return s.queueReport(sessionID, parent, message)
 }
 
-// queueReport: sessionID is "" when it is not known any more.
-func (s *Server) queueReport(sessionID, parent, message string) {
+// queueReport: with a sessionID the parent can take the report away, see dropReport.
+func (s *Server) queueReport(sessionID, parent, message string) (isWithheld bool) {
+	swarm, err := s.swarms.Of(parent)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "report to %s: %v\n", parent, err)
+		return false
+	}
+	if ok, err := s.swarms.TakeReportRun(swarm.ID); err != nil || !ok {
+		if err == nil {
+			err = s.swarms.Withhold(swarms.Report{SessionID: parent, Message: message})
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "report to %s: %v\n", parent, err)
+		}
+		return true
+	}
 	item, err := s.chatQueue.Add(parent, message, message, nil, "")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "report to %s: %v\n", parent, err)
-		return
+		return false
 	}
 	s.swarmTold.mu.Lock()
 	if s.swarmTold.afterReport == nil {
@@ -109,6 +129,7 @@ func (s *Server) queueReport(sessionID, parent, message string) {
 	}
 	s.swarmTold.mu.Unlock()
 	s.notifyQueueChanged(parent)
+	return false
 }
 
 // The beginning of each report, after the line with the sender.
@@ -135,41 +156,70 @@ func (s *Server) holdReports(sessionID string) {
 	if s.swarms == nil || s.chatQueue == nil {
 		return
 	}
+	// First, for a report that comes meanwhile.
+	if err := s.swarms.Hold(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "reports of stopped %s: %v\n", sessionID, err)
+		return
+	}
 	queue, err := s.chatQueue.List(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "reports of stopped %s: %v\n", sessionID, err)
 		return
 	}
-	var reports []string
 	for _, item := range queue.Items {
-		if isReport(item.Message) {
-			if taken, ok, err := s.chatQueue.Take(sessionID, item.Position); err == nil && ok {
-				reports = append(reports, taken.Message)
-			}
+		if !isReport(item.Message) {
+			continue
+		}
+		// Kept first and removed then: twice is better than never.
+		if isHeld, err := s.swarms.HoldReport(sessionID, item.Message); err != nil || !isHeld {
+			fmt.Fprintf(os.Stderr, "a report of stopped %s stays in its queue: %v\n", sessionID, err)
+			continue
+		}
+		if err := s.chatQueue.Remove(sessionID, item.Position); err != nil {
+			fmt.Fprintf(os.Stderr, "reports of stopped %s: %v\n", sessionID, err)
 		}
 	}
-	if err := s.swarms.Hold(sessionID, reports); err != nil {
-		fmt.Fprintf(os.Stderr, "reports of stopped %s: %v\n", sessionID, err)
-	}
-	if len(reports) > 0 {
-		s.notifyQueueChanged(sessionID)
-	}
+	s.notifyQueueChanged(sessionID)
 }
 
-// releaseReports is called when a message to the session is on its way. They follow it.
-func (s *Server) releaseReports(r *http.Request, sessionID string) {
-	if s.swarms == nil || s.chatQueue == nil {
+// releaseReports is called when a message to the session is on its way. If the user wrote
+// it, the reports that waited for that follow it, and the swarm may have all its runs by
+// reports again.
+func (s *Server) releaseReports(r *http.Request, sessionID, message string) {
+	if s.swarms == nil || s.chatQueue == nil || sessions.SenderOf(message) != "" {
 		return
 	}
-	if isHeld, err := s.swarms.IsHeld(sessionID); err != nil || !isHeld || !s.isByUser(r) {
+	swarm, err := s.swarms.Of(sessionID)
+	if err != nil || swarm.ID == "" {
 		return
 	}
+	isHeld, heldErr := s.swarms.IsHeld(sessionID)
+	runs, runsErr := s.swarms.ReportRuns(swarm.ID)
+	if err := errors.Join(heldErr, runsErr); err != nil {
+		fmt.Fprintf(os.Stderr, "reports for %s: %v\n", sessionID, err)
+		return
+	}
+	// Who it was takes time to find out, so only when it matters.
+	if (!isHeld && runs == 0) || !s.isByUser(r) {
+		return
+	}
+	s.startReportsAgain(swarm.ID)
 	reports, err := s.swarms.Release(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "reports for %s: %v\n", sessionID, err)
 	}
 	for _, report := range reports {
 		s.queueReport("", sessionID, report)
+	}
+}
+
+func (s *Server) startReportsAgain(swarmID string) {
+	reports, err := s.swarms.StartReportRunsAgain(swarmID)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "reports of a swarm: %v\n", err)
+	}
+	for _, report := range reports {
+		s.queueReport("", report.SessionID, report.Message)
 	}
 }
 
@@ -189,6 +239,8 @@ func (s *Server) dropReport(caller, sessionID string) {
 	}
 	if err := s.chatQueue.Remove(report.parent, report.position); err != nil {
 		fmt.Fprintf(os.Stderr, "report of %s: %v\n", sessionID, err)
+	} else if swarm, err := s.swarms.Of(sessionID); err == nil {
+		_ = s.swarms.GiveBackReportRun(swarm.ID)
 	}
 	s.notifyQueueChanged(report.parent)
 }

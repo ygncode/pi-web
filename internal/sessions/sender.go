@@ -30,7 +30,8 @@ func SenderMark(name, uuid string) string {
 // SenderOf is the UUID of the session that a message names as its sender, or "". It is
 // a hint: a program can write any.
 func SenderOf(message string) string {
-	if match := senderMark.FindStringSubmatch(strings.TrimSpace(message)); match != nil {
+	message = swarmRules.ReplaceAllString(strings.TrimSpace(message), "")
+	if match := senderMark.FindStringSubmatch(message); match != nil {
 		return match[1]
 	}
 	return ""

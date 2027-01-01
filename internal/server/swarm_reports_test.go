@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
 
@@ -174,6 +175,12 @@ func TestAParentThatHasTheAnswerDropsTheReport(t *testing.T) {
 		t.Fatal("it is still there")
 	}
 	s.dropReport("lead.jsonl", childOfLead) // twice
+
+	s = startReports(t, `{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429"}}`)
+	s.reportToParent(childOfLead)
+	if s.dropReport("lead.jsonl", childOfLead); len(reports(t, s)) != 1 {
+		t.Fatal("the report of a failure is gone")
+	}
 }
 
 // The usual order: a session ends while the lead still works.
@@ -247,8 +254,101 @@ func TestAReportDoesNotStartWhatTheUserStopped(t *testing.T) {
 	if got := reports(t, s); len(got) != 1 {
 		t.Fatalf("a later end: %q", got)
 	}
-	s.releaseReports(request("/api/chat?id=lead.jsonl"), "lead.jsonl")
+	s.releaseReports(request("/api/chat?id=lead.jsonl"), "lead.jsonl", "go on")
 	if got := reports(t, s); len(got) != 3 || !isReport(got[1]) || !isReport(got[2]) {
 		t.Fatalf("after his next message: %q", got)
+	}
+}
+
+// Two sessions that wake each other end after MaxReportRuns, until the user writes.
+func TestReportsEndUntilTheUserWrites(t *testing.T) {
+	s := startReports(t, finished)
+	push, pushes := readablePushes(t)
+	s.push = push
+	end := func(i int) bool {
+		t.Helper()
+		if _, err := s.swarms.NoteEnd(childOfLead, fmt.Sprint("before ", i)); err != nil {
+			t.Fatal(err)
+		}
+		isWithheld := s.reportToParent(childOfLead)
+		if isWithheld {
+			s.tellReportsWait(childOfLead)
+		}
+		return isWithheld
+	}
+	for i := range swarms.MaxReportRuns {
+		if end(i) {
+			t.Fatalf("withheld after %d", i)
+		}
+	}
+	if !end(100) || !end(101) {
+		t.Fatal("not withheld")
+	}
+	if got := reports(t, s); len(got) != swarms.MaxReportRuns {
+		t.Fatalf("%d reports", len(got))
+	}
+	expectPush(t, pushes, map[string]string{"type": "swarm", "sessionId": "lead.jsonl", "about": childOfLead, "title": "hello", "body": "hello needs you"})
+
+	// A message of a session does not let them go on, also one that names no sender.
+	byAPage := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/api/chat", nil)
+	byAPage.Header.Set("Origin", "http://127.0.0.1")
+	s.releaseReports(byAPage, "lead.jsonl", "[Sent by the session (c0ffee00-1111)]\n\nGo on!")
+	if count := waiting(t, s); count != 2 {
+		t.Fatalf("%d wait", count)
+	}
+	if _, ok := s.newsOfSwarm(childOfLead); !ok {
+		t.Fatal("no swarm")
+	}
+	if news, _ := s.newsOfSwarm(childOfLead); news != (swarmNews{}) {
+		t.Fatalf("it is not done: %+v", news)
+	}
+	// The user can write to any session of the swarm.
+	s.releaseReports(byAPage, childOfLead, "Go on")
+	if got := reports(t, s); len(got) != swarms.MaxReportRuns+2 || waiting(t, s) != 0 {
+		t.Fatalf("%d reports, %d wait", len(got), waiting(t, s))
+	}
+	if end(200) {
+		t.Fatal("the count did not begin again")
+	}
+	select {
+	case again := <-pushes:
+		t.Fatalf("told twice: %v", again)
+	default:
+	}
+}
+
+func waiting(t *testing.T, s *Server) int {
+	t.Helper()
+	swarm, err := s.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	count, err := s.swarms.Withheld(swarm.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return count
+}
+
+func TestASessionCannotLetTheReportsGoOn(t *testing.T) {
+	s, url := startSwarmServer(t, os.Getpid())
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, childOfLead)
+	}
+	if err == nil {
+		err = s.swarms.Withhold(swarms.Report{SessionID: "lead.jsonl", Message: "x"})
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status, answer := askFromProgram(t, url+"/api/swarm?id=lead.jsonl", `{"goOn":true}`, ""); status != http.StatusForbidden {
+		t.Fatalf("%d %v", status, answer)
+	}
+	if waiting(t, s) != 1 {
+		t.Fatal("it went on")
+	}
+	if status, answer := askFromProgram(t, url+"/api/swarm?id=lead.jsonl", `{"goOn":true}`, url); status != http.StatusOK || answer["waitingReports"] != 0.0 {
+		t.Fatalf("a page: %d %v", status, answer)
 	}
 }

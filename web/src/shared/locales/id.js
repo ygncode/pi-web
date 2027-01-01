@@ -193,6 +193,24 @@ export default {
   'swarm.answerSent': 'Terkirim ke {name}',
   'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm baru',
+  'swarm.newHint':
+    'Sesi ini memimpin sebuah swarm: sesi ini dapat memulai sesi lain untuk mengerjakan bagian-bagian pekerjaan. Aturan untuk itu disertakan bersama pesan pertama Anda.',
+  'swarm.readRules': 'Baca atau ubah aturannya',
+  'swarm.rules': 'Aturan swarm',
+  'swarm.rulesLead': 'Aturan untuk sesi pemimpin',
+  'swarm.rulesLeadHint':
+    'Ditempatkan sebelum pesan pertama Anda di swarm baru. Sesi yang memulai sesi lain dengan sendirinya juga mendapatkannya.',
+  'swarm.rulesNode': 'Aturan untuk sesi yang dimulainya',
+  'swarm.rulesNodeHint': 'Ditempatkan sebelum tugas setiap sesi.',
+  'swarm.rulesWords':
+    'pi-web mengisi {names}. Sebuah swarm tetap memakai aturan yang berlaku saat dimulai. Batasannya tetap berlaku apa pun isi teksnya.',
+  'swarm.rulesOriginal': 'Kembali ke aslinya',
+  'swarm.reportsWait': 'Laporan swarm ini menunggu Anda',
+  'swarm.reportsWaitWhy':
+    'Laporan telah memicu sesi berjalan {runs} kali sejak Anda terakhir menulis di swarm ini. Yang menunggu sekarang: {count}. Laporan akan dilanjutkan saat Anda menekan tombol atau menulis pesan.',
+  'swarm.goOn': 'Lanjutkan',
   'swarm.reports': 'Laporan ke sesi pemimpin…',
   'swarm.reportsTitle': 'Laporan ke “{name}”',
   'swarm.reportsOn':
@@ -201,7 +219,7 @@ export default {
     'Nonaktif: tidak ada yang diberi tahu saat sebuah sesi dalam swarm ini berakhir. Jika laporan aktif, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
   'swarm.reportsTurnOff': 'Nonaktifkan',
   'swarm.reportsTurnOn': 'Aktifkan',
-  'swarm.lead': 'Memulai sesi lain',
+  'swarm.lead': 'Memimpin swarm',
   'swarm.idleOne': '1 menganggur',
   'swarm.idle': '{count} menganggur',
   'session.searchOutline': 'Cari garis besar…',
