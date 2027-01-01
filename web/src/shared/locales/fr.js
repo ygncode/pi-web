@@ -242,6 +242,13 @@ export default {
   'swarm.pausedQuestions': "Questions pour vous : {count}. Répondez-y après avoir repris l'essaim.",
   'swarm.pauseTooOld':
     "Le pi-web de cet ordinateur est trop ancien pour cela. Rien n'a été mis en pause ni arrêté.",
+  'swarm.pausedHere': 'En pause sur cet ordinateur',
+  'swarm.pausedAway':
+    "Les sessions sur d'autres machines continuent jusqu'à ce que vous les arrêtiez.",
+  'swarm.pausedUnknown':
+    'Celles-ci ne répondent pas et sont peut-être encore en train de travailler : {names}.',
+  'swarm.stateIdle': 'Ne travaille pas',
+  'swarm.stateOffline': 'La machine ne répond pas',
   'swarm.pausedJobs': "Programmes encore en cours d'exécution en arrière-plan : {count}.",
   'swarm.held': 'Attend de la place sur cet ordinateur',
   'swarm.heldTitle': 'En attente de place sur cet ordinateur',

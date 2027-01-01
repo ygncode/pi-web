@@ -58,4 +58,17 @@ describe('swarmTree', () => {
     expect(swarmTree({ sessions: [one('lead'), ...circle] }).nodes).toHaveLength(1);
     expect(swarmTree({})).toEqual({ lead: null, nodes: [] });
   });
+
+  it('does not say how a run on another machine ended', () => {
+    const sessions = [
+      one('lead'),
+      one('there', 'lead', { machine: 'pirc' }),
+      one('off', 'lead', { machine: 'pirc', state: 'offline' }),
+      one('busy', 'lead', { machine: 'pirc', state: 'running' }),
+    ];
+    const { lead, nodes } = swarmTree({ sessions });
+    const stateOf = (id) => nodes.find(({ session }) => session.id === id).state;
+    expect(['there', 'off', 'busy'].map(stateOf)).toEqual(['idle', 'offline', 'working']);
+    expect(splitDone(lead.started).done).toEqual([]);
+  });
 });

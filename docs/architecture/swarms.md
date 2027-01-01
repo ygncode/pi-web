@@ -20,7 +20,7 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 | A program below a pi of this pi-web | Goes below that pi's session, or is refused |
 | A page of pi-web | Is in no swarm |
 | Another web page | Is not created: `auth.Wrap` refuses a foreign `Origin` |
-| The piremotecontrol website, a hub, a proxy | Is in no swarm |
+| The piremotecontrol website, a hub, a proxy | Is in no swarm here; see [Other machines](#other-machines) |
 | A pi in a terminal, or a program whose pi has ended | Is in no swarm |
 
 **When nobody can tell who asks** (the program has hung up, or the system gives no answer), no session is created and the answer is `503`: making it outside the swarm would be a way around the limits. When the connection is there but the system names no program for it, it counts as another user's and is in no swarm. That is also so for `sudo` below a pi and for a program that hides its open files.
@@ -49,7 +49,7 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **No room:** the session exists, and its message waits in its chat queue, closed by a row in `swarm_waiting`. So both survive a restart. The agent gets `held`, a whole sentence with the reason and what happens next, which `pi-web-ctl` passes on as it is, the sidebar marks the session, and the chat of the lead says why, with "Start anyway".
 - **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
 - **Longer than 10 minutes:** the user is told "NAME needs you", once.
-- **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
+- **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. When he stops that message before it is in the queue, the session goes on waiting. Only he can use "Start anyway", by the process that asks.
 - Only the first message is checked. Later ones, reports and sessions in no swarm are not, nor is a fork or a clone: it has a message of the user from the start.
 - When the message that waits is deleted or taken back, the session waits no more, and its next message is checked anew.
 
@@ -73,7 +73,7 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 Text for the model (`internal/server/swarm_rules.go`), put before the first message of a session in a swarm: one for the lead, one for the others. The chat shows it folded above the message, as "Swarm rules". It is no lock; the limits hold without it.
 
 - **New swarm** (menu of a project) creates a session that leads a swarm without others yet (`newSwarm`), and its first message gets the lead's rules. Asked by a session, the new one goes below that session instead, or it could lead as many swarms as it likes.
-- **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`).
+- **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`), with the first session that is really there (`swarm_rules_due`).
 - Settings → Swarm changes both for that computer (`/api/swarm-rules`). A swarm keeps the rules it began with (`swarm_rules`).
 - Two lines stand around the rules. By them titles and copied text leave the rules out (`session-sender.js`, `sender.go`), and the chat folds them, only in the first message of the user in a session. So that nobody can hide text that way, pi-web changes these lines in every other text: messages, reports and the rules themselves (`WithoutRuleLines`).
 - Only the user can change the rules, by the process that asks. Like the limits this is no lock.
@@ -138,3 +138,14 @@ The button in the header of a lead shows its swarm in the place of the chat (`Sw
 - The step is a model's text: one line, cut to 200 characters.
 - What shows a place in the chat (the outline, the search, a link to an entry) closes the picture first (`onShowEntry` of the navigator).
 - An answer without `tellsEnds` is of an older pi-web, which does not say how a session ended. The picture then says so and shows no session, because a failed one would look done.
+
+## Other machines
+
+A session can start one on another machine through this pi-web (`pi-web-ctl --machine`, `/m/ID/api/new-session`, fork and clone). `createAway` (`internal/server/swarm_away.go`) asks who calls before the proxy passes it on. The swarm stays on the computer of the lead, in `swarm_away`; the other machine only runs the session and knows of no swarm, so it can be an older pi-web. Of its answer only the id is passed on: text from there must not read like rules of this pi-web.
+
+- **The same limits:** 20 sessions on all machines together, 2 levels, nothing while the swarm is paused.
+- **No clear answer:** once there was a connection, the request may have arrived. Then only a 4xx or an error that pi-web wrote itself is a no; after anything else the session may exist, and its place stays taken for 10 minutes. Without a connection the place is free at once, so a machine that is off uses up nothing.
+- **How they stand** is asked when `/api/swarm` is, all machines at the same time, 4 seconds at most for each request: the session list, and whether each one runs. A new session waits for the list only when the swarm could be full. One that did not answer is not asked again for 15 seconds, and its sessions are shown as offline with their last name. A session that is missing in the list is archived; so are all of a machine that the user removed.
+- Nothing tells this computer when something changes there, so the picture asks every 15 seconds while it is open, not on the website.
+
+Not there yet, and said to the agent with the answer (`noReport`), in the rules and in the skill: their reports and questions do not come to the lead, room is not checked there, they get no rules, and a pause does not reach them (the page says so, with "Stop now", and calls a pause safe only when every machine answers and nothing works there). What such a session starts itself is not in this swarm: it has no way here.

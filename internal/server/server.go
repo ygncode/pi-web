@@ -137,6 +137,7 @@ type Server struct {
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
+	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
 	swarmTold             swarmTold
 	room                  swarmRoom
 	machines              *machines.Registry
@@ -157,7 +158,7 @@ type Server struct {
 	autoUpdates           autoUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
-	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
+	mcpConfigMu           sync.Mutex                  // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
@@ -439,8 +440,10 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"control_sessions table", control.SessionsTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
+		{"swarm_away table", swarms.AwayTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
 		{"swarm_rules table", swarms.RulesTableDDL},
+		{"swarm_rules_due table", swarms.RulesDueTableDDL},
 		{"swarm_reported table", swarms.ReportedTableDDL},
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},

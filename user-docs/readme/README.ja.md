@@ -12,68 +12,80 @@
 
 </div>
 
-pi-web は、オープンソースのコーディングエージェント [pi](https://pi.dev) のための Web インターフェースです。お使いのコンピューター上で pi と並んで動作します。ブラウザーやスマートフォン、あるいは別のコンピューターから pi セッションを閲覧、継続、開始できます。
+pi-web は、オープンソースのコーディングエージェント [pi](https://pi.dev) のためのウェブインターフェースです。お使いのコンピューター上で、pi と並んで動作します。pi のセッションを、ブラウザ、スマートフォン、別のコンピューターから閲覧、継続、開始できます。
 
 <a href="https://ygncode.github.io/pi-web/">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../assets/media/run-readme-light.webp" />
-    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right" />
+    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="pi-web でメッセージを送信すると、回答の各ステップが右側のパネルに 1 つずつ表示される" />
   </picture>
 </a>
 
 **[ウェブサイト](https://ygncode.github.io/pi-web/)** · **[ドキュメント](https://ygncode.github.io/pi-web/guide)** · **[Telegram グループ](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> pi-web は **beta** 版です。仕様が変更されたり、動作しなくなったりすることがあります。
+> pi-web は **beta** 版です。仕様は変わることがあり、ときには壊れることもあります。
 
 ## インストール
 
-[pi](https://pi.dev) が必要です。次に以下を実行します：
+macOS と Linux では、ターミナルで次を実行します。
 
 ```bash
-pi install npm:@ygncode/pi-web@beta
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-pi-web が起動し、以降はログインのたびに自動起動します。**npm 12 を使用している場合は、** pi を起動して `/pi-web install` を一度入力してください。バージョンは `npm -v` で確認できます。[理由](../en/install.md#with-npm-12)
+Windows では、PowerShell で次を実行します。
+
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
+
+[pi](https://pi.dev) がない場合は、インストールするかどうかを尋ねられます。pi-web はすぐに起動し、以降はログインのたびに起動します。
+
+pi がすでにある場合は、`pi install npm:@ygncode/pi-web@beta` でも同じことができます。**npm 12 の場合は、** その後 pi を起動して `/pi-web install` を一度入力してください。バージョンは `npm -v` で確認できます。[理由](../en/install.md#with-npm-12)
 
 `http://127.0.0.1:31415` を開くか、pi で `/web` と入力します。macOS、Linux、Windows で動作します。[その他のインストール方法](../en/install.md)
 
-**スマートフォンで使う場合：** 両方のデバイスを [Tailscale](https://tailscale.com) に接続し、pi で `/remote` と入力してコードをスキャンします。[手順を見る](../en/phone.md)
+**スマートフォンで使う:** 両方のデバイスを [Tailscale](https://tailscale.com) に接続し、pi で `/remote` と入力して、コードを読み取ります。[手順の詳細](../en/phone.md)
 
 > [!CAUTION]
-> pi-web を開ける人は誰でも、お使いのコンピューター上でコマンドを実行できます。デフォルトではコンピューター自身からのみアクセス可能です。この設定を変更する前に、[セキュリティについてお読みください](../en/security.md)。
+> あなたの pi-web を開ける人は、あなたのコンピューターでコマンドを実行できます。デフォルトでは、そのコンピューター自体からしか開けません。この設定を変更する前に、[セキュリティについてお読みください](../en/security.md)。
 
 ## できること
 
-- **[答えを最初に表示。](../en/follow-work.md)** エージェントの各実行が1行で表示されます。開くと、すべてのコマンド、編集、思考を確認できます。
-- **[スマートフォンで動作。](../en/phone.md)** ホーム画面に追加すると、pi の処理が完了したときに通知を受け取れます。
-- **[途中で方針を変更可能。](../en/chat.md)** pi の作業中に次のメッセージをキューに入れたり、方向修正したりできます。画像、ファイル、コマンドも追加できます。
-- **[コードをレビュー。](../en/review-changes.md)** 差分の各行にコメントを付けて pi にレビューを送信し、そのままコミットしてプルリクエストを作成できます。
-- **[複数のコンピューターを接続。](../en/machines.md)** すべてのマシンのセッションを1つのサイドバーにまとめて表示します。
-- **[1つのセッションで他のセッションを管理。](../en/manage-sessions.md)** 複数のタスクを渡すと、それぞれにセッションを開始し、作業を確認して報告してくれます。
-- **[スケジュール実行。](../en/schedules.md)** 毎朝、あるいは cron 式でプロンプトを自動送信できます。
-- **[ターミナルとセッションを共有。](../en/terminal.md)** どちらで開始しても、もう一方で続きを行えます。
-- **[pi からの指示を受け付け。](../en/pi-web-ctl.md)** 「~/blog でセッションを開始して」「ダークモードに切り替えて」と頼むだけです。
-- **[好みの見た目にカスタマイズ。](../en/customize.md)** 独自のテーマ、フォント、14言語に対応しています。
+- **[回答を最初に表示します。](../en/follow-work.md)** エージェントの 1 回の実行は 1 行にまとまります。開くと、すべてのコマンド、編集、思考を確認できます。
+- **[スマートフォンで使えます。](../en/phone.md)** ホーム画面に追加すれば、どのマシンでも pi の作業が終わったときに通知を受け取れます。
+- **[途中で方向を変えられます。](../en/chat.md)** pi の作業中に、次のメッセージをキューに入れたり、軌道修正したりできます。画像やファイルの追加、`!` を使ったコマンドの実行も可能です。
+- **[コードをレビューします。](../en/review-changes.md)** 差分をファイルごとに読み、モデルに説明させることができます。行にコメントしてレビューを pi に送り、コミットしてプルリクエストを作成できます。プロジェクトの他のファイルは[チャットの横で](../en/follow-work.md#look-through-the-files-of-a-project)読めます。
+- **[ターミナルがあります。](../en/browser-terminal.md)** スマートフォンからでも、セッションのフォルダーでシェルを開けます。
+- **[アプリを表示します。](../en/preview.md)** コンピューター上の開発サーバーを、どのデバイスからでも開けます。
+- **[コンピューターをつなぎます。](../en/machines.md)** すべてのマシンのセッションが、1 つのサイドバーにまとまります。
+- **[1 つのセッションに他のセッションを管理させられます。](../en/manage-sessions.md)** 複数の仕事を任せると、仕事ごとにセッションを開始し、成果を確認して、あなたに報告します。
+- **[スケジュールで実行します。](../en/schedules.md)** 毎朝、または cron 式に従ってプロンプトを送信できます。
+- **[ターミナルとセッションを共有します。](../en/terminal.md)** 一方で始めて、もう一方で続けられます。
+- **[pi からの指示で操作できます。](../en/pi-web-ctl.md)** 「~/blog でセッションを開始して」「ダークモードに切り替えて」と頼むだけです。
+- **[好みの見た目にできます。](../en/customize.md)** 独自のテーマ、フォント、14 の言語に対応しています。
 
 ## スクリーンショット
 
-| 変更内容をレビュー | すべてのマシンを1つのサイドバーに |
+一部の画像は以前のバージョンのもので、ページ上部に **Schedules** が表示されています。現在はセッションメニュー（**⋯**）の中にあります。
+
+| すべてのマシンを 1 つのサイドバーに | pi が作成したファイル |
 |---|---|
-| ![並べて表示された2つの変更ファイルと、行に付けられたコメント](../assets/media/diff-dark.webp) | ![2台のマシンのプロジェクトが1つのサイドバーに並んだ画面](../assets/media/machines-dark.webp) |
-| **スケジュール** | **pi が作成したファイル** |
-| ![次回実行時刻が表示された3つのスケジュール](../assets/media/schedules-light.webp) | ![pi が作成した HTML ページのプレビュー](../assets/media/artifacts-light.webp) |
+| ![1 つのサイドバーに並んだ 2 台のマシンのプロジェクト](../assets/media/machines-dark.webp) | ![pi が作成した HTML ページのプレビュー](../assets/media/artifacts-light.webp) |
 
-![スマートフォン上の pi-web：チャット、実行ステップ、プロジェクト一覧](../assets/pi-web-mobile-screenshot.png)
+![次回の実行予定が表示された 3 つのスケジュール](../assets/media/schedules-light.webp)
 
-## pi 内のコマンド
+![スマートフォン上の pi-web: チャット、実行のステップ、プロジェクトの一覧](../assets/pi-web-mobile-screenshot.png)
 
-| コマンド | 機能 |
+## pi のコマンド
+
+| コマンド | 内容 |
 |---|---|
-| `/web` | 現在のセッションをブラウザーで開きます |
+| `/web` | 現在のセッションをブラウザで開きます |
 | `/remote` | スマートフォンで開くためのコードを表示します |
-| `/pi-web` | ステータスを表示します。`/pi-web help` でサブコマンド一覧（start、stop、restart、install、update、uninstall、token など）を表示します |
-| `/refresh` | ブラウザーからのメッセージをターミナルセッションに読み込みます |
+| `/pi-web` | 状態を表示します。`/pi-web help` でサブコマンド（start、stop、restart、install、update、uninstall、token など）の一覧を表示します |
+| `/refresh` | ブラウザからのメッセージをターミナルのセッションに読み込みます |
 
 ## 仕組み
 
@@ -91,21 +103,21 @@ pi-web が起動し、以降はログインのたびに自動起動します。*
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** は各セッションを `~/.pi/agent/sessions/` 内のファイルに書き込みます。pi-web も同じファイルを読み込むため、ターミナルとブラウザーで同じセッションが表示されます。
-- ブラウザーでチャットするセッションごとに、pi-web は **`pi --mode rpc`** プロセスを起動します。アイドル状態のプロセスは10分後に終了します。
-- **Tailscale Serve** により、自分のデバイスからしか開けない HTTPS アドレスが pi-web に割り当てられます。
+- **pi** は各セッションを `~/.pi/agent/sessions/` 内のファイルに書き込みます。pi-web は同じファイルを読み込むため、ターミナルとブラウザには同じセッションが表示されます。
+- ブラウザでチャットするセッションごとに、pi-web は **`pi --mode rpc`** プロセスを起動します。アイドル状態のプロセスは 10 分後に終了します。
+- **Tailscale Serve** は、あなた自身のデバイスだけが開ける HTTPS アドレスを pi-web に割り当てます。
 
 [アーキテクチャ](../../docs/architecture/README.md) · [設定](../en/configuration.md)
 
 ## ヘルプ
 
-まずは [トラブルシューティング](../en/troubleshooting.md) をご覧ください。[Telegram グループ](https://t.me/+NJvFOTTa0wNjNTc9) で質問するか、[Issue を作成](https://github.com/ygncode/pi-web/issues) してください。
+まずは[トラブルシューティング](../en/troubleshooting.md)をご覧ください。質問は [Telegram グループ](https://t.me/+NJvFOTTa0wNjNTc9)で受け付けています。[issue を作成する](https://github.com/ygncode/pi-web/issues)こともできます。
 
-pi-web が役に立ったら、スターを付けていただくと他の人にも見つけてもらいやすくなります。また、[スポンサー](https://github.com/sponsors/setkyar) や [コーヒーの差し入れ](https://buymeacoffee.com/setkyar) は開発を続ける力になります。
+pi-web が役に立ったら、スターを付けていただくと他の人が見つけやすくなります。また、[スポンサー支援](https://github.com/sponsors/setkyar)や[コーヒー](https://buymeacoffee.com/setkyar)は、開発を続ける助けになります。
 
 ## 開発
 
-pi-web はまだ初期段階にあります。コードを書く前に [Issue を作成](../../CONTRIBUTING.md) してください。
+pi-web はまだ初期段階です。コードを書く前に、[issue を作成してください](../../CONTRIBUTING.md)。
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -113,9 +125,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### 独自ビルドを実行する
+### 自分のビルドを実行する
 
-リリース前の最新コードを使いたい場合は、このチェックアウトのビルドをメインの pi-web として実行できます：
+リリース前の最新コードを使うには、このチェックアウトのビルドをメインの pi-web として実行します。
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -123,8 +135,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-通常のインストールと同じサービス、ポート、トークン、データを使用するため、Tailscale の URL もそのまま機能します。バージョンは開発ビルドとして表示され（例：`v0.0.1-beta.40-3-gabc1234`）、アプリ内アップデーターは開発ビルドを上書きしません。初回の `make dev-install` 時に、リリース版バイナリは `~/.pi/agent/bin/pi-web.release` として保存されます。後から `pi install npm:@ygncode/pi-web@beta`（または `/pi-web update`）を実行するとリリース版バイナリに戻ります。再度自分のビルドに切り替えるには、もう一度 `make dev-install` を実行してください。
+通常のインストールと同じサービス、ポート、トークン、データを使うため、Tailscale の URL はそのまま使えます。バージョンは開発ビルドとして表示され（例: `v0.0.1-beta.40-3-gabc1234`）、アプリ内のアップデーターは開発ビルドを変更しません。最初の `make dev-install` では、リリース版のバイナリが `~/.pi/agent/bin/pi-web.release` として保存されます。後で `pi install npm:@ygncode/pi-web@beta`（または `/pi-web update`）を実行すると、リリース版のバイナリに戻ります。自分のビルドに切り替え直すには、もう一度 `make dev-install` を実行してください。
 
 ## ライセンス
 
-[MIT](../../LICENSE)。pi-web はコミュニティプロジェクトであり、pi とは提携していません。
+[MIT](../../LICENSE)。pi-web はコミュニティプロジェクトであり、pi とは提携関係にありません。

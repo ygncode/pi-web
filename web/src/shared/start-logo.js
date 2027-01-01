@@ -4,6 +4,9 @@
 import { t } from './i18n.js';
 import { paintThemeBackground } from './theme.js';
 
+// It takes 160 ms, and longer while the session is being rendered.
+const LONGEST_FADE_MS = 1000;
+
 /** Shows the page around the logo, which stays while the first session loads. */
 export function uncoverStartLogo() {
   const logo = document.getElementById('start-logo');
@@ -20,6 +23,8 @@ export function leaveStartLogo() {
   // Rendering the session delays the fade, so a timer could cut it off.
   const fade = (logo.getAnimations?.() ?? []).map((animation) => animation.finished);
   Promise.allSettled(fade).then(() => logo.remove());
+  // Safari can leave a fade at its start for good, and the logo would cover the page.
+  setTimeout(() => logo.remove(), LONGEST_FADE_MS);
   rememberStartTexts();
 }
 

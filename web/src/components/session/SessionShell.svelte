@@ -31,7 +31,7 @@
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { flushSync, onDestroy, onMount, untrack } from 'svelte';
   import { LiveCommands } from '../../session/live/live-commands.svelte.js';
   import { ActivityView } from '../../session/activity/activity-view.svelte.js';
   import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
@@ -106,6 +106,9 @@
       : null,
   );
 
+  // At once: what comes next scrolls or writes in it.
+  const showChat = () => flushSync(() => closeFlow(machineId, sessionId));
+
   const annotationConfig = $derived({
     api: annotationApi,
     scopes: [...annotationScopes, activity.panelElement],
@@ -121,10 +124,13 @@
       sessionRuntime.rightSidebar?.open();
       sessionRuntime.rightSidebar?.activateTab('notes');
     },
+    onShow: showChat,
     onSend: () => {
+      showChat();
       if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.rightSidebar?.collapse();
     },
     onAddToChat: (attachment) => {
+      showChat();
       window.dispatchEvent(new CustomEvent('pi-chat-attach-text', { detail: attachment }));
       if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.rightSidebar?.collapse();
     },
@@ -179,10 +185,10 @@
     previewPanel.sheetOpen = false;
     const composer = document.getElementById('pi-chat-message');
     if (!composer) return;
-    closeFlow(machineId, sessionId);
+    showChat();
     composer.value = composer.value.trim() ? `${composer.value.trimEnd()}\n${text}` : text;
     composer.dispatchEvent(new Event('input', { bubbles: true }));
-    tick().then(() => composer.focus()); // it may have been behind the swarm
+    composer.focus();
   }
 
   onMount(() => {

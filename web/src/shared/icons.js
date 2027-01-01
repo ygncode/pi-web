@@ -22,6 +22,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Circle,
   CircleAlert,
   CircleCheck,
   CircleHelp,
@@ -91,6 +92,7 @@ import {
   TreePine,
   Wrench,
   X,
+  WifiOff,
 } from 'lucide';
 
 // Lucide's default SVG presentation attributes (24x24 grid, 2px round strokes).
@@ -197,6 +199,7 @@ export {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Circle,
   CircleAlert,
   CircleCheck,
   CircleHelp,
@@ -265,4 +268,5 @@ export {
   UserRound,
   Wrench,
   X,
+  WifiOff,
 };

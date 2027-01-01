@@ -1196,6 +1196,10 @@ def cmd_session_read(client, args):
     sys.stdout.write("\n\n".join(lines) + "\n" if lines else "(no messages)\n")
 
 
+# Longer than pi-web waits for another machine: who gives up first and tries again makes a second one.
+NEW_SESSION_TIMEOUT = 75
+
+
 def cmd_session_new(client, args):
     path = _abs_project(client, args.project, home_ok=True)
     body = {"path": path}
@@ -1203,11 +1207,13 @@ def cmd_session_new(client, args):
         body["swarm"] = True
     if args.like:
         body["sourceSessionId"] = resolve_session(client, args.like)
-    created = client.request("POST", "/api/new-session", body)
+    created = client.request("POST", "/api/new-session", body, timeout=NEW_SESSION_TIMEOUT)
     sid = created["id"]
     out = {"ok": True, "id": sid, "project": path, "url": session_url(client, sid)}
     if created.get("swarmRules"):
         out["swarmRules"] = created["swarmRules"]  # For the session that runs this, with its first one.
+    if created.get("noReport"):
+        out["noReport"] = created["noReport"]
     if args.name:
         out["name"] = client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name})["name"]
     if args.model:
@@ -1524,14 +1530,14 @@ def cmd_session_commands(client, args):
 
 def cmd_session_fork(client, args):
     sid = resolve_session(client, args.target)
-    forked = client.request("POST", _query("/api/fork-session", id=sid), {"entryId": args.entry})
+    forked = client.request("POST", _query("/api/fork-session", id=sid), {"entryId": args.entry}, timeout=NEW_SESSION_TIMEOUT)
     forked["url"] = session_url(client, forked.get("id"))
     emit(forked)
 
 
 def cmd_session_clone(client, args):
     sid = resolve_session(client, args.target)
-    cloned = client.request("POST", _query("/api/clone-session", id=sid), {"leafId": args.leaf or ""})
+    cloned = client.request("POST", _query("/api/clone-session", id=sid), {"leafId": args.leaf or ""}, timeout=NEW_SESSION_TIMEOUT)
     cloned["url"] = session_url(client, cloned.get("id"))
     emit(cloned)
 

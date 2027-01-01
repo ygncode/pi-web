@@ -6,6 +6,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from build_site import bold_beside_punctuation
+
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 OUT_DIR = ROOT / "user-docs" / "readme"
@@ -140,7 +142,8 @@ def main():
             continue
         print(f"[{code}] translating…", flush=True)
         translated = translate(body, code)
-        content = header(code) + translated + "\n"
+        # GitHub shows this file itself, so the site's repair of bold text is needed here too.
+        content = header(code) + bold_beside_punctuation(translated) + "\n"
         (OUT_DIR / f"README.{code}.md").write_text(content)
         print(f"[{code}] wrote README.{code}.md ({len(content)} bytes)", flush=True)
 

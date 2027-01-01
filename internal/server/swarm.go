@@ -109,7 +109,6 @@ func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) (string, erro
 func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id, leadRules string, ok bool) {
 	nodeID := ""
 	caller := ""
-	isNewSwarm := false
 	if s.swarms != nil {
 		var err error
 		if caller, err = s.callingSession(r); err != nil {
@@ -128,13 +127,7 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 	}
 	if caller != "" {
 		var err error
-		if before, err := s.swarms.Of(caller); err == nil {
-			isNewSwarm = before.ID == ""
-		}
-		nodeID, err = s.swarms.Reserve(caller, func(id string) bool {
-			_, err := s.resolveSummary(id)
-			return err == nil
-		})
+		nodeID, err = s.swarms.Reserve(caller, s.takesPlace(r.Context(), caller))
 		if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 			return "", "", false
@@ -159,10 +152,7 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)
 			_ = s.swarms.GiveBack(nodeID)
 		}
-		if isNewSwarm {
-			leadRules = s.rulesFor(caller)
-			s.noteSessionChanged(caller)
-		}
+		leadRules = s.rulesDue(caller)
 		// The list may have been told of the file before it was known who started it.
 		s.noteSessionChanged(id)
 	}
@@ -197,7 +187,10 @@ type swarmSession struct {
 	Name      string `json:"name,omitempty"`
 	Project   string `json:"project,omitempty"`
 	StartedBy string `json:"startedBy,omitempty"`
-	Level     int    `json:"level"`
+	// Machine is "" for this computer. Of a session elsewhere only the state is known.
+	Machine     string `json:"machine,omitempty"`
+	MachineName string `json:"machineName,omitempty"`
+	Level       int    `json:"level"`
 	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
@@ -370,6 +363,14 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		nodes = append(nodes, session)
+	}
+	for _, session := range s.awaySessions(r.Context(), swarm.ID, true) {
+		if session.State != "archived" {
+			taken++
+		}
+		if session.ID != "" {
+			nodes = append(nodes, session)
+		}
 	}
 	waitingReports, err := s.swarms.Withheld(swarm.ID)
 	if err != nil {
