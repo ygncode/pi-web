@@ -20,6 +20,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/control"
 	"pi-web/internal/machines"
 	"pi-web/internal/ownerlock"
 	"pi-web/internal/preview"
@@ -130,6 +131,7 @@ type Server struct {
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
+	control               *control.Store
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
 	room                  swarmRoom
@@ -247,6 +249,7 @@ func New(deps Deps) (*Server, error) {
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
 		swarms:                swarms.NewStore(db, now),
+		control:               control.NewStore(db, now),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -417,6 +420,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_sent table", chatqueue.SentTableDDL},
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
+		{"control_log table", control.LogTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
@@ -568,6 +572,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
+	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

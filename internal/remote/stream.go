@@ -25,6 +25,8 @@ type stream struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	body   *requestBody
+	// caller is the computer that asks, nil for a browser.
+	caller *ControlCaller
 
 	credit   int64
 	out      []byte
@@ -74,9 +76,12 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 		}
 	}()
 	target := &url.URL{Path: path, RawQuery: query}
-	ctx := auth.WithRemoteLine(s.ctx, s.line.enrollment)
-	if s.line.passesFiles {
-		ctx = auth.WithWebsiteFiles(ctx)
+	ctx := s.ctx
+	if s.caller == nil {
+		ctx = auth.WithRemoteLine(ctx, s.line.enrollment)
+		if s.line.passesFiles {
+			ctx = auth.WithWebsiteFiles(ctx)
+		}
 	}
 	if owner != "" {
 		ctx = auth.WithWebsiteTerminal(ctx, owner)
@@ -118,7 +123,16 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 		s.line.cancel(errConfigChanged)
 		return
 	}
-	s.line.handler.ServeHTTP(w, req)
+	if s.caller == nil {
+		s.line.handler.ServeHTTP(w, req)
+	} else {
+		caller, refused := s.line.mayControl(s.caller.ID)
+		if refused != "" {
+			s.line.failStream(s, refused)
+			return
+		}
+		s.line.machine.ServeControl(w, req, s.line.enrollment, caller)
+	}
 	if s.ctx.Err() != nil {
 		return
 	}
