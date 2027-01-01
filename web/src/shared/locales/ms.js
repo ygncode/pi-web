@@ -192,6 +192,14 @@ export default {
   'swarm.answerSent': 'Dihantar kepada {name}',
   'swarm.alreadyAnswered': 'Soalan ini sudah dijawab',
   'swarm.answerFailed': 'Jawapan anda tidak dihantar: {error}',
+  'swarm.reports': 'Laporan kepada ketua…',
+  'swarm.reportsTitle': 'Laporan kepada “{name}”',
+  'swarm.reportsOn':
+    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
+  'swarm.reportsOff':
+    'Mati: tiada siapa dimaklumkan apabila sesi dalam swarm ini tamat. Apabila laporan dihidupkan, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
+  'swarm.reportsTurnOff': 'Matikan',
+  'swarm.reportsTurnOn': 'Hidupkan',
   'swarm.lead': 'Memulakan sesi lain',
   'swarm.idleOne': '1 melahu',
   'swarm.idle': '{count} melahu',

@@ -22,7 +22,11 @@
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { askAndRenameSession, runArchiveAction } from '../../session/sidebar-actions.svelte.js';
+  import {
+    askAboutReports,
+    askAndRenameSession,
+    runArchiveAction,
+  } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
 
   // The project rows of one machine. `cwd` and `currentSessionId` are only set
@@ -166,7 +170,7 @@
     ];
   }
 
-  function sessionItems(session) {
+  function sessionItems({ session, isLead }) {
     const action = (kind) =>
       runArchiveAction(kind, {
         machineId,
@@ -181,6 +185,16 @@
         icon: Pencil,
         onSelect: () => askAndRenameSession(session, { machineId }),
       },
+      ...(isLead
+        ? [
+            {
+              key: 'reports',
+              label: t('swarm.reports'),
+              icon: Network,
+              onSelect: () => askAboutReports(session, { machineId }),
+            },
+          ]
+        : []),
       {
         key: 'archive',
         label: t('sidebar.archiveAction'),
@@ -392,7 +406,7 @@
                     >
                   {/if}
                 </a>
-                <RowMenu label={t('sidebar.moreActions')} items={sessionItems(session)} />
+                <RowMenu label={t('sidebar.moreActions')} items={sessionItems(row)} />
               </div>
             {/if}
           {/each}

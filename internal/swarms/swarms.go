@@ -46,6 +46,12 @@ const RulesTableDDL = `CREATE TABLE IF NOT EXISTS swarm_rules (
 // Rules are the texts that the sessions of a swarm get, see internal/server/swarm_rules.go.
 type Rules struct{ Lead, Node string }
 
+// OptionsTableDDL has a row only for a swarm where something was changed.
+const OptionsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_options (
+	swarm_id TEXT PRIMARY KEY,
+	reports  INTEGER NOT NULL
+)`
+
 const NodesSessionIndexDDL = `CREATE UNIQUE INDEX IF NOT EXISTS swarm_nodes_session_idx
 	ON swarm_nodes(session_id) WHERE session_id <> ''`
 
@@ -65,7 +71,9 @@ type Swarm struct {
 	ID          string
 	MaxSessions int
 	Rules       Rules
-	Nodes       []Node // in the order they were started
+	// Reports: a session gets the last answer of each one that it started.
+	Reports bool
+	Nodes   []Node // in the order they were started
 }
 
 type Store struct {
@@ -231,8 +239,12 @@ func (s *Store) Forget(sessionID string) error {
 	}{
 		{`UPDATE swarm_nodes SET parent_id = ? WHERE parent_id = ?`, []any{parentID, id}},
 		{`DELETE FROM swarm_nodes WHERE id = ?`, []any{id}},
+		{`DELETE FROM swarm_reported WHERE session_id = ?`, []any{sessionID}},
+		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
+		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},
+		{`DELETE FROM swarm_options WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_options.swarm_id)`, []any{swarmID}},
 	} {
 		if _, err := tx.Exec(change.statement, change.args...); err != nil {
 			return err
@@ -241,10 +253,16 @@ func (s *Store) Forget(sessionID string) error {
 	return tx.Commit()
 }
 
+func (s *Store) SetReports(swarmID string, on bool) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_options (swarm_id, reports) VALUES (?, ?)
+		ON CONFLICT(swarm_id) DO UPDATE SET reports = excluded.reports`, swarmID, on)
+	return err
+}
+
 // Of returns the swarm a session is in, a zero Swarm when it is in none.
 func (s *Store) Of(sessionID string) (Swarm, error) {
-	rows, err := s.db.Query(`SELECT w.id, w.max_sessions, COALESCE(r.lead_rules, ''), COALESCE(r.node_rules, ''), n.session_id, COALESCE(p.session_id, ''), n.level
-		FROM swarm_nodes me JOIN swarms w ON w.id = me.swarm_id LEFT JOIN swarm_rules r ON r.swarm_id = w.id
+	rows, err := s.db.Query(`SELECT w.id, w.max_sessions, COALESCE(o.reports, 1), COALESCE(r.lead_rules, ''), COALESCE(r.node_rules, ''), n.session_id, COALESCE(p.session_id, ''), n.level
+		FROM swarm_nodes me JOIN swarms w ON w.id = me.swarm_id LEFT JOIN swarm_options o ON o.swarm_id = w.id LEFT JOIN swarm_rules r ON r.swarm_id = w.id
 		JOIN swarm_nodes n ON n.swarm_id = w.id LEFT JOIN swarm_nodes p ON p.id = n.parent_id
 		WHERE me.session_id = ? AND me.session_id <> '' ORDER BY n.created_at, n.level, n.id`, sessionID)
 	if err != nil {
@@ -254,7 +272,7 @@ func (s *Store) Of(sessionID string) (Swarm, error) {
 	var swarm Swarm
 	for rows.Next() {
 		var node Node
-		if err := rows.Scan(&swarm.ID, &swarm.MaxSessions, &swarm.Rules.Lead, &swarm.Rules.Node, &node.SessionID, &node.StartedBy, &node.Level); err != nil {
+		if err := rows.Scan(&swarm.ID, &swarm.MaxSessions, &swarm.Reports, &swarm.Rules.Lead, &swarm.Rules.Node, &node.SessionID, &node.StartedBy, &node.Level); err != nil {
 			return Swarm{}, err
 		}
 		swarm.Nodes = append(swarm.Nodes, node)

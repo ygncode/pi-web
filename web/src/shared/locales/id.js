@@ -193,6 +193,14 @@ export default {
   'swarm.answerSent': 'Terkirim ke {name}',
   'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.reports': 'Laporan ke sesi pemimpin…',
+  'swarm.reportsTitle': 'Laporan ke “{name}”',
+  'swarm.reportsOn':
+    'Aktif: saat sebuah sesi dalam swarm ini berakhir, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
+  'swarm.reportsOff':
+    'Nonaktif: tidak ada yang diberi tahu saat sebuah sesi dalam swarm ini berakhir. Jika laporan aktif, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
+  'swarm.reportsTurnOff': 'Nonaktifkan',
+  'swarm.reportsTurnOn': 'Aktifkan',
   'swarm.lead': 'Memulai sesi lain',
   'swarm.idleOne': '1 menganggur',
   'swarm.idle': '{count} menganggur',

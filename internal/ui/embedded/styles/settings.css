@@ -1458,3 +1458,21 @@ body.pi-session-page .terminal-new {
         min-height: 44px;
     }
 }
+
+/* Settings → Swarm */
+.swarm-rules-field { padding: 16px 0; display: grid; gap: 4px; }
+.swarm-rules-field label { color: var(--text); font-weight: 600; }
+.swarm-rules-field p, .swarm-rules-note { margin: 0; color: var(--text-quiet); }
+.swarm-rules-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  font: 400 13px/20px var(--font-code);
+  resize: vertical;
+}
+.swarm-rules-actions { min-height: 32px; margin-top: 4px; display: flex; gap: 16px; }

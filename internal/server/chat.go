@@ -82,6 +82,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if isAnswered {
+		if _, isCompact := chat.CompactCommand(chatReq.Message); !isCompact {
+			s.releaseReports(r, sessionID)
+		}
 		return
 	}
 	if chat.IsReloadCommand(chatReq.Message) {
@@ -95,9 +98,6 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			if r.FormValue("quiet") == "" {
 				s.noteUserMessage(sessionID, chatReq.Source)
-			}
-			if r.FormValue("noReport") != "" {
-				s.skipReport(sessionID)
 			}
 			s.noteTold(sessionID, chatReq.Message)
 			// Before the answer: the browser sends the next one after it.
@@ -121,9 +121,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	keep := func(err error) {
 		s.rulesDidNotGoOut(sessionID)
-		if !s.isResponding(sessionID) {
-			s.takeUserRun(sessionID) // or it is the mark of the run that goes on
-		}
+		s.messageDidNotGoOut(sessionID)
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
 		if (errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrEnding)) && s.requeue(sessionID, chatReq) == nil {
@@ -147,6 +145,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
+	s.releaseReports(r, sessionID)
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
 }
 
@@ -294,6 +293,9 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 			"external": true,
 		})
 		return
+	}
+	if s.isInSwarm(resolved.Session.ID) && s.isByUser(r) {
+		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer

@@ -514,7 +514,7 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if parent, err := s.swarms.Parent(id); body.NewSwarm && err == nil && parent == "" {
+	if body.NewSwarm && s.swarms != nil && !s.isInSwarm(id) {
 		if err := s.swarms.Begin(id); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "the session was created, but not its swarm: "+err.Error())
 			return

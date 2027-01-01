@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, RulesTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, RulesTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -148,6 +148,81 @@ func TestPlacesComeBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	start(t, s, "lead", "new")
+}
+
+func TestReportsAreOnUntilTurnedOffForOneSwarm(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	start(t, s, "lead", "a")
+	start(t, s, "other", "b")
+	reports := func(id string) bool {
+		swarm, err := s.Of(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return swarm.Reports
+	}
+	swarm, _ := s.Of("lead")
+	for _, on := range []bool{true, false, true, false} {
+		if err := s.SetReports(swarm.ID, on); err != nil {
+			t.Fatal(err)
+		}
+		if reports("a") != on || !reports("b") {
+			t.Fatalf("%v: %v %v", on, reports("a"), reports("b"))
+		}
+	}
+	for _, id := range []string{"lead", "a"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_options`).Scan(&left); err != nil || left != 0 {
+		t.Fatalf("%d left, %v", left, err)
+	}
+}
+
+func TestReportsOfAStoppedSessionWait(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	if isHeld, err := s.HoldReport("lead", "0"); isHeld || err != nil {
+		t.Fatal(isHeld, err)
+	}
+	if err := s.Hold("lead", []string{"1", "2"}); err != nil {
+		t.Fatal(err)
+	}
+	s.db.Close()
+	s = open(t, path) // also after a restart
+	if isHeld, err := s.HoldReport("lead", "3"); !isHeld || err != nil {
+		t.Fatal(isHeld, err)
+	}
+	if err := s.Hold("lead", nil); err != nil { // stopped twice
+		t.Fatal(err)
+	}
+	if reports, err := s.Release("lead"); err != nil || fmt.Sprint(reports) != "[1 2 3]" {
+		t.Fatal(reports, err)
+	}
+	if isHeld, err := s.IsHeld("lead"); isHeld || err != nil {
+		t.Fatal(isHeld, err)
+	}
+}
+
+func TestAnEndIsNotedOnce(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	note := func(id, entry string) bool {
+		isNew, err := s.NoteEnd(id, entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return isNew
+	}
+	if !note("a", "e1") || note("a", "e1") || !note("b", "e1") || !note("a", "e2") {
+		t.Fatal("wrong")
+	}
+	s.db.Close()
+	if s = open(t, path); note("a", "e2") {
+		t.Fatal("forgotten after a restart")
+	}
 }
 
 func TestASwarmKeepsItsRules(t *testing.T) {
