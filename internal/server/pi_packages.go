@@ -108,7 +108,7 @@ func OtherPiWeb(settings []byte, agentDir string) string {
 		}
 		folders := []string{folder}
 		if parts := gitSource.FindStringSubmatch(source); parts != nil {
-			folders = append(folders, filepath.Join(agentDir, "git", parts[1], parts[2]))
+			folders = append(folders, filepath.Join(agentDir, "git/"+parts[1], parts[2]))
 		}
 		if sourceOfPiWeb.MatchString(source) || slices.ContainsFunc(folders, isInPiWeb) {
 			return source
