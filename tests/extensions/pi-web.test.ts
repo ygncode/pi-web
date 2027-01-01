@@ -534,8 +534,8 @@ describe('/pi-web uninstall', () => {
 
   it('ends them on macOS also when it runs in one', async () => {
     symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
-    vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
-    const { ran } = await run({ output: 'terminals to end: keep x$\n' });
+    const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+    const { ran } = await run({ output: 'terminals to end: keep x$\n' }).finally(() => platform.mockRestore());
     expect(ran.at(-1)).toBe(`pkill -a -u ${process.getuid!()} -f --  keep x$`);
   });
 
