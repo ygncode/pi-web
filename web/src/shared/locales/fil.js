@@ -1430,6 +1430,15 @@ export default {
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
+  'workspace.controlAllowed': '{name}: maaari na ngayong humiling ng trabaho',
+  'workspace.controlEnded': '{name}: hindi na maaaring humiling ng trabaho',
+  'workspace.controlWithoutAsking':
+    '{name}: maaari na ngayong magtrabaho nang hindi nagtatanong sa iyo',
+  'workspace.controlAsks': '{name}: magtatanong muli sa iyo bago ang bawat trabaho',
+  'workspace.controlAsked': '{name}: humiling ng trabaho',
+  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 

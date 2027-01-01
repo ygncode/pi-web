@@ -29,6 +29,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('has words for each entry about work between computers', async () => {
+  const source = (await import('./WorkspaceSettings.svelte?raw')).default;
+  const { en } = await import('../../shared/locales/en.js').then((all) => ({
+    en: all.default ?? all.en,
+  }));
+  const keys = [...source.matchAll(/'control-[a-z-]+': '(workspace\.control\w+)'/g)];
+  expect(keys).toHaveLength(8);
+  for (const [, key] of keys) expect(en[key]).toContain('{name}');
+});
+
 it('shows a pi-web only its name, and asks for nothing else', async () => {
   const fetchImpl = stub({ '/api/workspace': { name: '' } });
   await open();

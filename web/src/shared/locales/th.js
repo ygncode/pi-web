@@ -1379,6 +1379,14 @@ export default {
   'workspace.updateAsked': 'มีการขออัปเดต {name}',
   'workspace.autoUpdateOn': 'มีการขอเปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
+  'workspace.controlAllowed': '{name}: ขอให้ทำงานได้แล้ว',
+  'workspace.controlEnded': '{name}: ขอให้ทำงานไม่ได้อีกต่อไป',
+  'workspace.controlWithoutAsking': '{name}: ทำงานได้เลยโดยไม่ต้องถามคุณแล้ว',
+  'workspace.controlAsks': '{name}: จะถามคุณอีกครั้งก่อนทำงานแต่ละงาน',
+  'workspace.controlAsked': '{name}: ขอให้ทำงาน',
+  'workspace.controlStopped': '{name}: หยุดงานที่เริ่มไปแล้ว',
+  'workspace.controlRead': '{name}: ดูเซสชัน โฟลเดอร์ หรือโมเดล',
+  'workspace.controlRefused': '{name} ขอสิ่งที่ไม่ได้รับอนุญาตให้ทำ',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 

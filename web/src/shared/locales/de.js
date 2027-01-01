@@ -1434,6 +1434,14 @@ export default {
   'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
   'workspace.autoUpdateOn': 'Das Einschalten automatischer Updates von {name} wurde angefordert',
   'workspace.autoUpdateOff': 'Das Ausschalten automatischer Updates von {name} wurde angefordert',
+  'workspace.controlAllowed': '{name}: darf jetzt Arbeit anfordern',
+  'workspace.controlEnded': '{name}: darf keine Arbeit mehr anfordern',
+  'workspace.controlWithoutAsking': '{name}: darf jetzt arbeiten, ohne dich zu fragen',
+  'workspace.controlAsks': '{name}: fragt dich vor jeder Arbeit erneut',
+  'workspace.controlAsked': '{name}: hat Arbeit angefordert',
+  'workspace.controlStopped': '{name}: hat Arbeit gestoppt, die es gestartet hatte',
+  'workspace.controlRead': '{name}: hat Sitzungen, Ordner oder Modelle angesehen',
+  'workspace.controlRefused': '{name} hat etwas angefordert, das es nicht tun darf',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 

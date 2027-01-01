@@ -1417,6 +1417,14 @@ export default {
   'workspace.updateAsked': '{name} の更新がリクエストされました',
   'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
   'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
+  'workspace.controlAllowed': '{name}: 作業をリクエストできるようになりました',
+  'workspace.controlEnded': '{name}: 作業をリクエストできなくなりました',
+  'workspace.controlWithoutAsking': '{name}: あなたに確認せずに作業できるようになりました',
+  'workspace.controlAsks': '{name}: 作業のたびに再びあなたに確認します',
+  'workspace.controlAsked': '{name}: 作業をリクエストしました',
+  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlRead': '{name}: セッション、フォルダー、モデルを参照しました',
+  'workspace.controlRefused': '{name} が、許可されていない操作をリクエストしました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 

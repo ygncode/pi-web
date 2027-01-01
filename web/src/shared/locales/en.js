@@ -1384,6 +1384,14 @@ export default {
   'workspace.updateAsked': 'An update of {name} was asked for',
   'workspace.autoUpdateOn': 'Switching on automatic updates of {name} was asked for',
   'workspace.autoUpdateOff': 'Switching off automatic updates of {name} was asked for',
+  'workspace.controlAllowed': '{name}: may now ask for work',
+  'workspace.controlEnded': '{name}: may not ask for work any more',
+  'workspace.controlWithoutAsking': '{name}: may now work without asking you',
+  'workspace.controlAsks': '{name}: asks you again before each piece of work',
+  'workspace.controlAsked': '{name}: asked for work',
+  'workspace.controlStopped': '{name}: stopped work that it had started',
+  'workspace.controlRead': '{name}: looked at sessions, folders or models',
+  'workspace.controlRefused': '{name} asked for something that it may not do',
   'workspace.lineReplaced':
     '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
 

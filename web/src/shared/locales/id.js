@@ -1410,6 +1410,14 @@ export default {
   'workspace.updateAsked': 'Pembaruan {name} diminta',
   'workspace.autoUpdateOn': 'Pengaktifan pembaruan otomatis {name} diminta',
   'workspace.autoUpdateOff': 'Penonaktifan pembaruan otomatis {name} diminta',
+  'workspace.controlAllowed': '{name}: sekarang boleh meminta pekerjaan',
+  'workspace.controlEnded': '{name}: tidak boleh lagi meminta pekerjaan',
+  'workspace.controlWithoutAsking': '{name}: sekarang boleh bekerja tanpa bertanya kepada Anda',
+  'workspace.controlAsks': '{name}: bertanya kepada Anda lagi sebelum setiap pekerjaan',
+  'workspace.controlAsked': '{name}: meminta pekerjaan',
+  'workspace.controlStopped': '{name}: menghentikan pekerjaan yang telah dimulainya',
+  'workspace.controlRead': '{name}: melihat sesi, folder, atau model',
+  'workspace.controlRefused': '{name} meminta sesuatu yang tidak boleh dilakukannya',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 

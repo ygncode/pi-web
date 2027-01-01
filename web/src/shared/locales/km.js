@@ -1392,6 +1392,14 @@ export default {
   'workspace.updateAsked': 'បានស្នើសុំការធ្វើបច្ចុប្បន្នភាព {name}',
   'workspace.autoUpdateOn': 'បានស្នើសុំឱ្យបើកការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
   'workspace.autoUpdateOff': 'បានស្នើសុំឱ្យបិទការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
+  'workspace.controlAllowed': '{name}៖ ឥឡូវនេះអាចស្នើសុំការងារបាន',
+  'workspace.controlEnded': '{name}៖ លែងអាចស្នើសុំការងារបានទៀតហើយ',
+  'workspace.controlWithoutAsking': '{name}៖ ឥឡូវនេះអាចធ្វើការដោយមិនបាច់សួរអ្នកបាន',
+  'workspace.controlAsks': '{name}៖ សួរអ្នកម្តងទៀតមុនការងារនីមួយៗ',
+  'workspace.controlAsked': '{name}៖ បានស្នើសុំការងារ',
+  'workspace.controlStopped': '{name}៖ បានបញ្ឈប់ការងារដែលវាបានចាប់ផ្តើម',
+  'workspace.controlRead': '{name}៖ បានមើលសម័យ ថតឯកសារ ឬម៉ូដែល',
+  'workspace.controlRefused': '{name} បានស្នើសុំអ្វីមួយដែលវាមិនត្រូវបានអនុញ្ញាតឱ្យធ្វើ',
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 

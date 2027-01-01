@@ -1411,6 +1411,14 @@ export default {
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
   'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
   'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
+  'workspace.controlAllowed': '{name}: kini boleh meminta kerja',
+  'workspace.controlEnded': '{name}: tidak lagi boleh meminta kerja',
+  'workspace.controlWithoutAsking': '{name}: kini boleh bekerja tanpa bertanya kepada anda',
+  'workspace.controlAsks': '{name}: bertanya kepada anda semula sebelum setiap kerja',
+  'workspace.controlAsked': '{name}: telah meminta kerja',
+  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlRead': '{name}: melihat sesi, folder atau model',
+  'workspace.controlRefused': '{name} meminta sesuatu yang tidak dibenarkan baginya',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 

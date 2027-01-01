@@ -1437,6 +1437,14 @@ export default {
   'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
   'workspace.autoUpdateOff':
     'La désactivation des mises à jour automatiques de {name} a été demandée',
+  'workspace.controlAllowed': '{name} : peut désormais demander du travail',
+  'workspace.controlEnded': '{name} : ne peut plus demander de travail',
+  'workspace.controlWithoutAsking': '{name} : peut désormais travailler sans vous demander',
+  'workspace.controlAsks': '{name} : vous demandera de nouveau avant chaque tâche',
+  'workspace.controlAsked': '{name} : a demandé du travail',
+  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlRead': '{name} : a consulté des sessions, des dossiers ou des modèles',
+  'workspace.controlRefused': '{name} a demandé quelque chose qu’elle n’a pas le droit de faire',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 

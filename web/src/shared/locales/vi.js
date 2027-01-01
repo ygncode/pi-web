@@ -1398,6 +1398,14 @@ export default {
   'workspace.updateAsked': 'Đã yêu cầu cập nhật {name}',
   'workspace.autoUpdateOn': 'Đã yêu cầu bật tự động cập nhật cho {name}',
   'workspace.autoUpdateOff': 'Đã yêu cầu tắt tự động cập nhật cho {name}',
+  'workspace.controlAllowed': '{name}: giờ đây có thể yêu cầu thực hiện công việc',
+  'workspace.controlEnded': '{name}: không còn được yêu cầu thực hiện công việc nữa',
+  'workspace.controlWithoutAsking': '{name}: giờ đây có thể làm việc mà không cần hỏi bạn',
+  'workspace.controlAsks': '{name}: sẽ hỏi lại bạn trước mỗi công việc',
+  'workspace.controlAsked': '{name}: đã yêu cầu thực hiện công việc',
+  'workspace.controlStopped': '{name}: đã dừng công việc mà máy này đã bắt đầu',
+  'workspace.controlRead': '{name}: đã xem các phiên, thư mục hoặc mô hình',
+  'workspace.controlRefused': '{name} đã yêu cầu một việc mà máy này không được phép làm',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 

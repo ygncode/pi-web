@@ -1382,6 +1382,14 @@ export default {
   'workspace.updateAsked': 'ມີການຮ້ອງຂໍໃຫ້ອັບເດດ {name}',
   'workspace.autoUpdateOn': 'ມີການຮ້ອງຂໍໃຫ້ເປີດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
   'workspace.autoUpdateOff': 'ມີການຮ້ອງຂໍໃຫ້ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
+  'workspace.controlAllowed': '{name}: ດຽວນີ້ສາມາດຮ້ອງຂໍໃຫ້ເຮັດວຽກໄດ້ແລ້ວ',
+  'workspace.controlEnded': '{name}: ບໍ່ສາມາດຮ້ອງຂໍໃຫ້ເຮັດວຽກໄດ້ອີກຕໍ່ໄປ',
+  'workspace.controlWithoutAsking': '{name}: ດຽວນີ້ສາມາດເຮັດວຽກໄດ້ໂດຍບໍ່ຕ້ອງຖາມທ່ານ',
+  'workspace.controlAsks': '{name}: ຈະຖາມທ່ານອີກກ່ອນເຮັດວຽກແຕ່ລະຄັ້ງ',
+  'workspace.controlAsked': '{name}: ໄດ້ຮ້ອງຂໍໃຫ້ເຮັດວຽກ',
+  'workspace.controlStopped': '{name}: ໄດ້ຢຸດວຽກທີ່ມັນເລີ່ມໄວ້',
+  'workspace.controlRead': '{name}: ໄດ້ເບິ່ງເຊດຊັນ, ໂຟນເດີ ຫຼື ໂມເດວ',
+  'workspace.controlRefused': '{name} ໄດ້ຮ້ອງຂໍສິ່ງທີ່ມັນບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ',
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 

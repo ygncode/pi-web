@@ -1417,6 +1417,14 @@ export default {
   'workspace.updateAsked': 'Se solicitó una actualización de {name}',
   'workspace.autoUpdateOn': 'Se solicitó activar las actualizaciones automáticas de {name}',
   'workspace.autoUpdateOff': 'Se solicitó desactivar las actualizaciones automáticas de {name}',
+  'workspace.controlAllowed': '{name}: ahora puede solicitar trabajo',
+  'workspace.controlEnded': '{name}: ya no puede solicitar trabajo',
+  'workspace.controlWithoutAsking': '{name}: ahora puede trabajar sin preguntarte',
+  'workspace.controlAsks': '{name}: te pregunta de nuevo antes de cada tarea',
+  'workspace.controlAsked': '{name}: solicitó trabajo',
+  'workspace.controlStopped': '{name}: detuvo el trabajo que había iniciado',
+  'workspace.controlRead': '{name}: consultó sesiones, carpetas o modelos',
+  'workspace.controlRefused': '{name} solicitó algo que no tiene permitido hacer',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 

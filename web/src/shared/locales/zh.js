@@ -1323,6 +1323,14 @@ export default {
   'workspace.updateAsked': '已请求更新 {name}',
   'workspace.autoUpdateOn': '已请求开启 {name} 的自动更新',
   'workspace.autoUpdateOff': '已请求关闭 {name} 的自动更新',
+  'workspace.controlAllowed': '{name}:现在可以请求执行任务',
+  'workspace.controlEnded': '{name}:不再可以请求执行任务',
+  'workspace.controlWithoutAsking': '{name}:现在无需询问你即可执行任务',
+  'workspace.controlAsks': '{name}:每次执行任务前会再次询问你',
+  'workspace.controlAsked': '{name}:请求执行任务',
+  'workspace.controlStopped': '{name}:已停止其启动的任务',
+  'workspace.controlRead': '{name}:查看了会话、文件夹或模型',
+  'workspace.controlRefused': '{name} 请求执行其无权执行的操作',
   'workspace.lineReplaced':
     '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
 
