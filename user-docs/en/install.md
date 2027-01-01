@@ -132,7 +132,7 @@ If you started pi-web by hand on macOS or Linux, it can stay off after the updat
 
 From beta.64 on, running answers, tool calls and `!` commands go on while pi-web restarts, updates or crashes, and so do background jobs of a session. The page shows them again afterwards. This needs a pi-web that runs as a systemd service, as the installer sets it up. [Terminals do the same](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts).
 
-- The update to beta.64 itself still stops what is running, because the older version does it.
+- The update to beta.64 itself still stops running sessions, because the older version does it. Terminals you opened in beta.63 go on.
 - The window before an update names only what will end.
 - `/pi-web stop` and uninstalling end everything. It also ends if pi-web stays away for 10 minutes, and when the computer restarts.
 - Before you install an older version by hand, type `/pi-web stop`. Otherwise two pi can work on one session.
