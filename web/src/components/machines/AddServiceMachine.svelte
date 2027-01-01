@@ -28,7 +28,14 @@
   // Kept while the sheet is closed: the website gives out only a few codes at a time.
   const offer = $derived(addMachineSheet.offer);
 
-  const newMachine = () => machinesStore.machines.find(({ id }) => !offer?.before.has(id));
+  const newMachine = ({ before }) => machinesStore.machines.find(({ id }) => !before.has(id));
+
+  async function askForCode() {
+    addMachineSheet.offer = null;
+    const before = new Set(machinesStore.machines.map(({ id }) => id));
+    const { command, expiresAt } = await postJSON('/api/machines/code', {});
+    addMachineSheet.offer = { command, expiresAt, before };
+  }
 
   async function start() {
     error = '';
@@ -37,13 +44,13 @@
     busy = true;
     try {
       await refreshMachines();
+      if (closed) return;
       // Without the list, a machine that was there would be taken for the new one.
       if (machinesStore.error) throw new Error(machinesStore.error);
-      if (!offer || offer.expiresAt <= Date.now() || newMachine()) {
-        addMachineSheet.offer = null;
-        const before = new Set(machinesStore.machines.map(({ id }) => id));
-        const { command, expiresAt } = await postJSON('/api/machines/code', {});
-        addMachineSheet.offer = { command, expiresAt, before };
+      if (!offer || offer.expiresAt <= Date.now() || newMachine(offer)) {
+        // One that is on its way is waited for, also when the sheet was closed meanwhile.
+        addMachineSheet.asking ??= askForCode().finally(() => (addMachineSheet.asking = null));
+        await addMachineSheet.asking;
       }
       if (!closed) poll = setInterval(look, POLL_MS);
     } catch (err) {
@@ -55,17 +62,20 @@
 
   // Not while nobody looks at the page.
   async function look() {
-    if (!offer || document.visibilityState === 'hidden') return;
-    if (Date.now() > offer.expiresAt) {
+    const current = offer;
+    if (!current || document.visibilityState === 'hidden') return;
+    if (Date.now() > current.expiresAt) {
       clearInterval(poll);
       addMachineSheet.offer = null;
       expired = true;
       return;
     }
     await refreshMachines();
-    const machine = newMachine();
+    // The list can take so long that the code ran out, or another look was first.
+    if (closed || offer !== current) return;
+    const machine = newMachine(current);
     // Listed before it is connected: nothing would tell this page when it is.
-    if (closed || added || !machine || machine.status === 'offline') return;
+    if (!machine || machine.status === 'offline') return;
     clearInterval(poll);
     addMachineSheet.offer = null;
     markTerminalsTold([machine]); // Beside the command.
@@ -129,7 +139,7 @@
   </form>
 {:else}
   <div class="add-machine" data-machine-adding>
-    {#if offer && !busy}
+    {#if offer && !busy && !error}
       <div>
         <p class="add-machine-lead">{t('service.runThis')}</p>
         <p class="hint">{t('service.runThisHint')}</p>

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import AutoUpdateNotice from './AutoUpdateNotice.svelte';
 import AutoUpdateSetting from './AutoUpdateSetting.svelte';
 import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
+import { refreshMachines } from '../../shared/machines-store.svelte.js';
 import ServiceMachines from './ServiceMachines.svelte';
 import { jsonResponse, resetMachines, setMachines, openOptions } from './machines.test-helpers.js';
 import { setPageMachine } from '../../shared/view-machine.svelte.js';
@@ -221,6 +222,46 @@ describe('on the website', () => {
     expect(q('[data-auto-update="studio"] [data-auto-update-switch]').checked).toBe(false);
   });
 
+  function showList(status, machine = studio) {
+    answer(status);
+    const reply = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, init) =>
+      url === '/api/machines'
+        ? jsonResponse({ self: null, machines: [{ ...machine }] })
+        : reply(url, init),
+    );
+    render(ServiceMachines, {});
+  }
+  const failed = { ...last, result: 'rolled_back' };
+  const failure = () => q('[data-machine-row="studio"] [data-auto-update-failed]');
+
+  it('shows a failed update in the row, without the details', async () => {
+    showList({ ...off, last: failed }, { ...studio, version: failed.from });
+    await waitFor(() => expect(failure()?.textContent).toContain('could not update itself'));
+    expect(q('[data-auto-update]')).toBeNull();
+  });
+
+  it.each([
+    ['that worked', last, last.from],
+    ['from before another version came there', failed, 'v9.9.9'],
+  ])('shows nothing in the row of an update %s', async (_, given, version) => {
+    showList({ ...off, last: given }, { ...studio, version });
+    await waitFor(() => expect(asked()).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(failure()).toBeNull();
+  });
+
+  it('does not ask the computer again each time the list is read', async () => {
+    showList(off);
+    await openOptions('studio');
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    for (let i = 0; i < 3; i++) {
+      await refreshMachines();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(asked()).toHaveLength(2);
+  });
+
   const evil = '../../../../../../evil/tool/releases/tag/v9';
   const hostile = {
     'the page’s own line as error': {
@@ -262,7 +303,7 @@ describe('on the website', () => {
       });
       render(ServiceMachines, {});
       await openOptions('bad');
-      await waitFor(() => expect(asked()).toHaveLength(1));
+      await waitFor(() => expect(asked()).toHaveLength(3));
       await new Promise((resolve) => setTimeout(resolve, 20));
       const text = q('[data-machine-row="bad"]').parentElement.textContent;
       expect(text.length).toBeLessThan(5000);

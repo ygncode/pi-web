@@ -232,7 +232,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - `LineEventSource` replaces `EventSource`: one WebSocket per machine, `/m/<id>/live`. It also produces what `/api/machines/events` would send.
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
-- Settings → Machines is `ServiceMachines.svelte`: one row for each machine; its options are folded, and only then is the machine asked about automatic updates.
+- Settings → Machines is `ServiceMachines.svelte`: one row for each machine; its options are folded. Each machine is asked about automatic updates once when the list opens, because a failed one shows in the row, and again when its options are unfolded.
 - "Add machine" is `AddServiceMachine.svelte`, in the sheet of `AddMachineSheet.svelte`. It shows the command at once. While it is open and the page is visible, it looks every 3 seconds whether the machine is connected, until the code runs out. The code is kept in `addMachineSheet.offer` while the sheet is closed, because the website has only a few open at a time.
 - Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).

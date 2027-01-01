@@ -838,6 +838,9 @@ form.settings-row.settings-preview-add {
 .service-machine-actions [aria-expanded="true"] svg {
     transform: rotate(180deg);
 }
+.service-machines p.is-error {
+    color: var(--danger, #e06c75);
+}
 .service-machine-update {
     display: flex;
     flex-wrap: wrap;

@@ -157,3 +157,63 @@ it('takes no machine for new that was there, when the list could not be loaded',
   await fireEvent.click(q('[data-machine-new-code]'));
   await shows('run code-1');
 });
+
+it('takes no old machine for the new one when the code runs out during a request', async () => {
+  const answer = fetch;
+  let delay = 0;
+  vi.stubGlobal('fetch', async (url, init) => {
+    if (url === '/api/machines' && delay) await new Promise((done) => setTimeout(done, delay));
+    return answer(url, init);
+  });
+  open();
+  await shows('run code-1');
+  await vi.advanceTimersByTimeAsync(590_000);
+  delay = 20_000;
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(q('[data-machine-code-expired]')).not.toBeNull();
+  expect(q('[data-machine-added]')).toBeNull();
+});
+
+it('says so when a kept code is shown again and the list cannot be loaded', async () => {
+  open();
+  await shows('run code-1');
+  cleanup();
+  const answer = fetch;
+  let fails = true;
+  vi.stubGlobal('fetch', async (url, init) => {
+    if (url === '/api/machines' && fails) throw new Error('network');
+    return answer(url, init);
+  });
+  open();
+  await waitFor(() => expect(q('[data-machine-error]')).not.toBeNull());
+  expect(command()).toBeUndefined();
+  fails = false;
+  await fireEvent.click(q('[data-machine-new-code]'));
+  await shows('run code-1');
+  machines = [pirc, studio];
+  await vi.advanceTimersByTimeAsync(3100);
+  await waitFor(() => expect(q('[data-machine-added]')).not.toBeNull());
+});
+
+it('takes one code when it is closed and opened again while that is on its way', async () => {
+  let arrive;
+  codeAnswer = () =>
+    new Promise((done) => {
+      arrive = () => done(jsonResponse({ command: 'run late', expiresAt: Date.now() + 600_000 }));
+    });
+  open();
+  await waitFor(() => expect(codes).toBe(1));
+  cleanup();
+  open();
+  await vi.advanceTimersByTimeAsync(100);
+  arrive();
+  await shows('run late');
+  expect(codes).toBe(1);
+});
+
+it('takes no code when it is closed before the list is there', async () => {
+  open();
+  cleanup();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(codes).toBe(0);
+});

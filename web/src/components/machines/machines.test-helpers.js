@@ -22,7 +22,7 @@ export function setMachines(machines = [], self = { name: 'mini' }) {
 }
 
 export function resetMachines() {
-  Object.assign(addMachineSheet, { open: false, offer: null });
+  Object.assign(addMachineSheet, { open: false, offer: null, asking: null });
   Object.assign(machinesStore, {
     self: { name: '' },
     machines: [],

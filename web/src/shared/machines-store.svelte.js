@@ -21,8 +21,9 @@ export const machinesStore = $state({
   error: '',
 });
 
-// The "Add machine" sheet. `offer` is the website's open code: { command, expiresAt, before }.
-export const addMachineSheet = $state({ open: false, offer: null });
+// The "Add machine" sheet. `offer` is the website's open code: { command, expiresAt, before },
+// `asking` the request for it while it is on its way.
+export const addMachineSheet = $state({ open: false, offer: null, asking: null });
 
 export async function refreshMachines({ fetchMachines = () => getJSON('/api/machines') } = {}) {
   try {

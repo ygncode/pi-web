@@ -18,6 +18,7 @@
   import { PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { knowsAutoUpdate } from './auto-update.js';
+  import AutoUpdateFailure from './AutoUpdateFailure.svelte';
   import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import {
     knowsUpdates,
@@ -395,6 +396,12 @@
         {#if machine.version}<span>· {cleanVersion(machine.version)}</span>{/if}
       </div>
       {@render updateState(machine)}
+      {#if knowsAutoUpdate(machine)}
+        <svelte:boundary>
+          <AutoUpdateFailure machineId={machine.id} version={machine.version} />
+          {#snippet failed()}{/snippet}
+        </svelte:boundary>
+      {/if}
       {#if opened === machine.id}{@render options(machine)}{/if}
     </div>
   {:else}
