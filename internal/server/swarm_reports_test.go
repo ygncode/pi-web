@@ -102,6 +102,9 @@ func TestReportsCanBeTurnedOffForASwarm(t *testing.T) {
 	if got := reports(t, s); len(got) != 0 {
 		t.Fatalf("%q", got)
 	}
+	if isNew, err := s.swarms.NoteEnd(childOfLead, "an earlier one"); !isNew || err != nil {
+		t.Fatal(isNew, err)
+	}
 	turn(true)
 	if got := reports(t, s); len(got) != 1 {
 		t.Fatalf("%q", got)
@@ -195,5 +198,57 @@ func TestTheSwarmIsNotDoneWithAReportToRead(t *testing.T) {
 	}
 	if news, _ := s.newsOfSwarm("lead.jsonl"); news.Kind != swarmDone {
 		t.Fatalf("after it: %+v", news)
+	}
+}
+
+func TestAnEndIsReportedOnce(t *testing.T) {
+	s := startReports(t, finished)
+	s.reportToParent(childOfLead)
+	s.reportToParent(childOfLead) // noticed twice, or only the file was written
+	if got := reports(t, s); len(got) != 1 {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestAFailureIsReportedAlsoWhenItWroteBefore(t *testing.T) {
+	s := startReports(t, `{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429"}}`)
+	s.noteTold("lead.jsonl", "[Sent by the session (c0ffee00-1111)]\n\nI have started.")
+	s.reportToParent(childOfLead)
+	if got := reports(t, s); len(got) != 1 || !strings.Contains(got[0], "failed: 429") {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestAReportHasNoDirectionCharacters(t *testing.T) {
+	if got := reportOf(sessions.End{StopReason: "stop", Text: "a\u202eb\x1b[1m\nc\td"}); !strings.HasSuffix(got, "\n\nab[1m\nc\td") {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestAReportDoesNotStartWhatTheUserStopped(t *testing.T) {
+	s := startReports(t, finished)
+	s.reportToParent(childOfLead) // one waits already
+	if _, err := s.chatQueue.Add("lead.jsonl", "his own message", "", nil, sourceThisPage); err != nil {
+		t.Fatal(err)
+	}
+	request := func(path string) *http.Request {
+		r := httptest.NewRequest(http.MethodPost, "http://127.0.0.1"+path, nil)
+		r.Header.Set("Origin", "http://127.0.0.1")
+		return r
+	}
+	s.handleCancelChat(httptest.NewRecorder(), request("/api/chat/cancel?id=lead.jsonl"))
+	if got := reports(t, s); len(got) != 1 || got[0] != "his own message" {
+		t.Fatalf("after the stop: %q", got)
+	}
+	if _, err := s.swarms.NoteEnd(childOfLead, "an earlier one"); err != nil {
+		t.Fatal(err)
+	}
+	s.reportToParent(childOfLead)
+	if got := reports(t, s); len(got) != 1 {
+		t.Fatalf("a later end: %q", got)
+	}
+	s.releaseReports(request("/api/chat?id=lead.jsonl"), "lead.jsonl")
+	if got := reports(t, s); len(got) != 3 || !isReport(got[1]) || !isReport(got[2]) {
+		t.Fatalf("after his next message: %q", got)
 	}
 }

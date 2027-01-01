@@ -64,6 +64,8 @@ type End struct {
 	Text, Error string
 	// IsCutOff: pi stopped in the middle, after a message, a tool call or its result.
 	IsCutOff bool
+	// ID is the last entry of the conversation, "" without one.
+	ID string
 }
 
 func ReadEnd(path string) (End, error) {
@@ -98,6 +100,7 @@ func ReadEnd(path string) (End, error) {
 		if entry.Type == "message" {
 			if role := entry.Message.Role; !isLastSeen && (role == "user" || role == "toolResult" || role == "assistant") {
 				isLastSeen = true
+				end.ID = entry.ID
 				end.IsCutOff = role != "assistant" || entry.Message.StopReason == "toolUse"
 			}
 			switch entry.Message.Role {

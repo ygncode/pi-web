@@ -50,9 +50,11 @@ When a run in a swarm ends, `reportToParent` (`internal/server/swarm_reports.go`
 
 - **Not reported:** a question (the user is asked), a run that the user started in that session, and one whose session still has messages waiting. A message of the user into a run of the parent, or his answer to its question, leaves the run the parent's.
 - **Its own report:** a run that ended well, and in which the session wrote to its parent within the last 2 minutes. That is known by the line with the sender, which is only a hint; a wrong one costs a report.
+- **Stop holds.** When the user stops a session, its reports go to a table of their own (`swarm_held_reports`), also those that were in the queue, and come after the next message that he sends it. A session that stops another one holds nothing back.
+- **Once.** The last entry of each run that was looked at is on disk (`swarm_reported`). So a file that was only written looks like an end, but gives no report, also after a restart.
 - **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks. When the wait runs out of time, the report comes.
 - While the parent's queue is paused, its reports wait and the user is told "NAME is done" without them.
-- Each report starts a run of the parent and so costs something. Nothing but the limits of a swarm bounds how often. So they can be turned off for one swarm (`swarm_options`, `POST /api/swarm?id=` with `reports`, the menu of the lead in the sidebar, `pi-web-ctl swarm reports off`). A report that is in the queue already still goes out.
+- Each report starts a run of the parent and so costs something. The limits of a swarm count sessions and not runs, so they do not bound how often two sessions wake each other. Reports can be turned off for one swarm (`swarm_options`, `POST /api/swarm?id=` with `reports`, the menu of the lead in the sidebar, `pi-web-ctl swarm reports off`). A report that is in the queue already still goes out.
 
 ## What the user is told
 

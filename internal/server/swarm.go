@@ -171,6 +171,14 @@ func (s *Server) startedBy(sessionID string) (string, error) {
 	}
 }
 
+func (s *Server) isInSwarm(sessionID string) bool {
+	if s.swarms == nil {
+		return false
+	}
+	swarm, err := s.swarms.Of(sessionID)
+	return err == nil && swarm.ID != ""
+}
+
 type swarmSession struct {
 	ID        string `json:"id"`
 	Name      string `json:"name,omitempty"`

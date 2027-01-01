@@ -418,6 +418,9 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
+		{"swarm_reported table", swarms.ReportedTableDDL},
+		{"swarm_holds table", swarms.HoldsTableDDL},
+		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that

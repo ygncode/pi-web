@@ -82,6 +82,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if isAnswered {
+		if _, isCompact := chat.CompactCommand(chatReq.Message); !isCompact {
+			s.releaseReports(r, sessionID)
+		}
 		return
 	}
 	if chat.IsReloadCommand(chatReq.Message) {
@@ -140,6 +143,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusServiceUnavailable, "server is shutting down")
 		return
 	}
+	s.releaseReports(r, sessionID)
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "status": "queued"})
 }
 
@@ -287,6 +291,9 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 			"external": true,
 		})
 		return
+	}
+	if s.isInSwarm(resolved.Session.ID) && s.isByUser(r) {
+		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.
 	var stopped []stoppedSteer
