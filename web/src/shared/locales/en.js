@@ -219,7 +219,6 @@ export default {
   'swarm.stateFailed': 'Failed',
   'swarm.stateStopped': 'Stopped',
   'swarm.stateDone': 'Done',
-  'swarm.doneOne': '1 done',
   'swarm.done': '{count} done',
   'swarm.sessionsOf': '{count} of {max} sessions',
   'swarm.pause': 'Pause swarm',

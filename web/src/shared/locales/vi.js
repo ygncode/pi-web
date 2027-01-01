@@ -217,7 +217,6 @@ export default {
   'swarm.stateFailed': 'Thất bại',
   'swarm.stateStopped': 'Đã dừng',
   'swarm.stateDone': 'Hoàn tất',
-  'swarm.doneOne': '1 phiên hoàn tất',
   'swarm.done': '{count} phiên hoàn tất',
   'swarm.sessionsOf': '{count}/{max} phiên',
   'swarm.pause': 'Tạm dừng swarm',

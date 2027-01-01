@@ -132,8 +132,7 @@
   >
     <span class="swarm-node-name">{@render mark(state)}<span>{session.name}</span></span>
     <span class="swarm-node-about"
-      >{t(STATES[state].label)}{#if session.model}
-        · {session.model}{/if}</span
+      >{[t(STATES[state].label), session.model].filter(Boolean).join(' · ')}</span
     >
     {#if session.now}<span class="swarm-node-now" title={session.now}>{session.now}</span>{/if}
   </a>
@@ -151,27 +150,38 @@
   {/if}
 {/snippet}
 
+{#snippet doneLink({ session })}
+  {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+  <a {href} onclick={(event) => handleNavClick(event, href)}>{session.name}</a>
+{/snippet}
+
 {#snippet doneList(done)}
-  <details class="swarm-done" open={done.length < 4}>
-    <summary
-      >{@render mark('done')}{done.length === 1
-        ? t('swarm.doneOne')
-        : t('swarm.done', { count: done.length })}</summary
-    >
-    <ul>
-      {#each done as { session } (session.id)}
-        {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
-        <li><a {href} onclick={(event) => handleNavClick(event, href)}>{session.name}</a></li>
-      {/each}
-    </ul>
-  </details>
+  {#if done.length === 1}
+    <div class="swarm-done swarm-done--one">
+      {@render mark('done')}<span class="sr-only">{t('swarm.stateDone')}</span>{@render doneLink(
+        done[0],
+      )}
+    </div>
+  {:else}
+    <details class="swarm-done" open={done.length < 4}>
+      <summary>{@render mark('done')}{t('swarm.done', { count: done.length })}</summary>
+      <ul>
+        {#each done as node (node.session.id)}
+          <li>{@render doneLink(node)}</li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
 {/snippet}
 
 <section class="swarm-flow" aria-label={t('swarm.flow')}>
   <header class="swarm-flow-head">
     <ul class="swarm-counts">
       {#each counts as [state, count] (state)}
-        <li>{@render mark(state)}<strong>{count}</strong> {t(STATES[state].label)}</li>
+        <li>
+          {@render mark(state)}<strong>{count}</strong>
+          <span class="swarm-count-label">{t(STATES[state].label)}</span>
+        </li>
       {/each}
     </ul>
     {#if swarm?.paused}

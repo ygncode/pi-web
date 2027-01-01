@@ -220,7 +220,6 @@ export default {
   'swarm.stateFailed': 'Fallida',
   'swarm.stateStopped': 'Detenida',
   'swarm.stateDone': 'Terminada',
-  'swarm.doneOne': '1 terminada',
   'swarm.done': '{count} terminadas',
   'swarm.sessionsOf': '{count} de {max} sesiones',
   'swarm.pause': 'Pausar enjambre',

@@ -217,7 +217,6 @@ export default {
   'swarm.stateFailed': 'បានបរាជ័យ',
   'swarm.stateStopped': 'បានបញ្ឈប់',
   'swarm.stateDone': 'រួចរាល់',
-  'swarm.doneOne': 'រួចរាល់ 1',
   'swarm.done': 'រួចរាល់ {count}',
   'swarm.sessionsOf': '{count} នៃ {max} សម័យ',
   'swarm.pause': 'ផ្អាកក្រុម',

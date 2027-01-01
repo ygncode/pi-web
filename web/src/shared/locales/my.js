@@ -220,7 +220,6 @@ export default {
   'swarm.stateFailed': 'မအောင်မြင်ပါ',
   'swarm.stateStopped': 'ရပ်ထားသည်',
   'swarm.stateDone': 'ပြီးပါပြီ',
-  'swarm.doneOne': '1 ခု ပြီးပါပြီ',
   'swarm.done': '{count} ခု ပြီးပါပြီ',
   'swarm.sessionsOf': 'session {max} ခုအနက် {count} ခု',
   'swarm.pause': 'Swarm ကို ခဏရပ်ရန်',

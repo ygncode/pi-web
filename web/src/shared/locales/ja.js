@@ -220,7 +220,6 @@ export default {
   'swarm.stateFailed': '失敗',
   'swarm.stateStopped': '停止',
   'swarm.stateDone': '完了',
-  'swarm.doneOne': '1 件完了',
   'swarm.done': '{count} 件完了',
   'swarm.sessionsOf': 'セッション {count} / {max} 件',
   'swarm.pause': 'スウォームを一時停止',

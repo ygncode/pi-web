@@ -220,7 +220,6 @@ export default {
   'swarm.stateFailed': 'Nabigo',
   'swarm.stateStopped': 'Inihinto',
   'swarm.stateDone': 'Tapos na',
-  'swarm.doneOne': '1 tapos na',
   'swarm.done': '{count} tapos na',
   'swarm.sessionsOf': '{count} ng {max} session',
   'swarm.pause': 'I-pause ang swarm',

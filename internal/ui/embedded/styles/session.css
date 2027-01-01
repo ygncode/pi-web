@@ -6517,6 +6517,8 @@
       white-space: nowrap;
       line-height: 28px;
     }
+    .swarm-done--one { min-height: 40px; display: flex; align-items: center; gap: 8px; }
+    .swarm-done--one a { min-width: 0; padding-left: 0; }
     .swarm-done a:hover { color: var(--text); text-decoration: underline; }
 
     .swarm-computer {
@@ -6534,8 +6536,10 @@
 
     /* One tree from top to bottom. */
     @media (max-width: 900px) {
-      .swarm-flow-head { padding: 8px 16px; flex-wrap: wrap; }
-      .swarm-counts { flex-basis: 100%; }
+      .swarm-flow-head { padding: 8px 16px; }
+      /* Icon and number; the names are on the cards. */
+      .swarm-count-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .swarm-counts { gap: 4px 12px; }
       .swarm-picture { width: auto; padding: 16px 16px 32px; align-items: stretch; }
       .swarm-you { width: 100%; align-items: flex-start; }
       .swarm-lead { width: auto; padding-bottom: 0; }

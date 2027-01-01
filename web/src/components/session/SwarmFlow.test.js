@@ -52,7 +52,7 @@ describe('SwarmFlow', () => {
       '/session?id=b',
     );
     expect(within(column).queryByText('Notes')).not.toBeInTheDocument();
-    expect(screen.getByText('1 done').closest('details')).toHaveTextContent('Notes');
+    expect(screen.getByRole('link', { name: 'Notes' }).parentElement).toHaveTextContent('Done');
     expect(screen.getByText('4 of 20 sessions')).toBeInTheDocument();
   });
 

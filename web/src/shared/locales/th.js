@@ -218,7 +218,6 @@ export default {
   'swarm.stateFailed': 'ล้มเหลว',
   'swarm.stateStopped': 'หยุดแล้ว',
   'swarm.stateDone': 'เสร็จแล้ว',
-  'swarm.doneOne': 'เสร็จแล้ว 1 รายการ',
   'swarm.done': 'เสร็จแล้ว {count} รายการ',
   'swarm.sessionsOf': '{count} จาก {max} เซสชัน',
   'swarm.pause': 'หยุด swarm ชั่วคราว',

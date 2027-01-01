@@ -218,7 +218,6 @@ export default {
   'swarm.stateFailed': 'Gagal',
   'swarm.stateStopped': 'Dihentikan',
   'swarm.stateDone': 'Selesai',
-  'swarm.doneOne': '1 selesai',
   'swarm.done': '{count} selesai',
   'swarm.sessionsOf': '{count} dari {max} sesi',
   'swarm.pause': 'Jeda swarm',

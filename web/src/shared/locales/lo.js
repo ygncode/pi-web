@@ -217,7 +217,6 @@ export default {
   'swarm.stateFailed': 'ລົ້ມເຫຼວ',
   'swarm.stateStopped': 'ຢຸດແລ້ວ',
   'swarm.stateDone': 'ສຳເລັດແລ້ວ',
-  'swarm.doneOne': 'ສຳເລັດ 1 ລາຍການ',
   'swarm.done': 'ສຳເລັດ {count} ລາຍການ',
   'swarm.sessionsOf': '{count} ຈາກ {max} ເຊສຊັນ',
   'swarm.pause': 'ຢຸດ swarm ຊົ່ວຄາວ',

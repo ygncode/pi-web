@@ -423,6 +423,7 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await expect(picture.getByRole("link", { name: /Login review.*Waiting for you/ })).toBeVisible();
   await expect(picture.getByText("2 done")).toBeVisible();
   await expect(page.locator("#pi-chat-composer")).toBeHidden();
+  await expect(picture.getByText("Merge the login PR?")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("swarm-flow.png") });
 
   // No line or card outside what can be scrolled to, and on a phone none to the side.
@@ -434,7 +435,7 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await expect(picture.getByText("Merge the login PR?")).toBeHidden();
 
   // To a session and back to the picture, then to the chat.
-  await picture.getByRole("link", { name: /Slider on phone/ }).first().click().catch(() => {});
+  await picture.getByRole("link", { name: "Slider on phone" }).click();
   await expect(page).toHaveURL(new RegExp(encodeURIComponent(slider).slice(-20)));
   await page.goBack();
   await expect(picture).toBeVisible();

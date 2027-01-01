@@ -220,7 +220,6 @@ export default {
   'swarm.stateFailed': 'Échec',
   'swarm.stateStopped': 'Arrêtée',
   'swarm.stateDone': 'Terminée',
-  'swarm.doneOne': '1 terminée',
   'swarm.done': '{count} terminées',
   'swarm.sessionsOf': '{count} sessions sur {max}',
   'swarm.pause': "Mettre l'essaim en pause",

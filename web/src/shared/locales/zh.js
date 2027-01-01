@@ -216,7 +216,6 @@ export default {
   'swarm.stateFailed': '失败',
   'swarm.stateStopped': '已停止',
   'swarm.stateDone': '已完成',
-  'swarm.doneOne': '1 个已完成',
   'swarm.done': '{count} 个已完成',
   'swarm.sessionsOf': '{count} / {max} 个会话',
   'swarm.pause': '暂停群组',
