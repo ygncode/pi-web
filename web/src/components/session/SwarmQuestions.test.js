@@ -106,6 +106,37 @@ describe('SwarmQuestions', () => {
     expect(wait).not.toBeInTheDocument();
   });
 
+  it('keeps what is typed with its question when another one arrives', async () => {
+    swarm = [ask('login', 'Login review', [merge])];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Answer in your own words' }));
+    await userEvent.type(screen.getByRole('textbox'), 'after lunch');
+    // An older session, so it is first in the list. A fork has the same entry ids.
+    const other = { ...ask('docs', 'Notes', [notes]), question: { id: 'q-login', parts: [notes] } };
+    swarm = [other, ...swarm];
+    machineSessions('').running.set('docs', '/p');
+    const closed = await screen.findByRole('button', { name: /Publish the notes/ });
+    expect(closed).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('textbox')).toHaveValue('after lunch');
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}');
+    await waitFor(() =>
+      expect(sent).toEqual([['/api/chat?id=login', '"Merge the login PR?" = "after lunch"']]),
+    );
+    expect(await screen.findByRole('button', { name: 'Yes' })).toBeInTheDocument();
+  });
+
+  it('skips a question it cannot show', async () => {
+    const twice = { question: 'Twice?', options: [{ label: 'A' }, { label: 'A' }] };
+    swarm = [
+      ask('login', 'L', []),
+      ask('login', 'L', [{ question: 'No options?' }]),
+      ask('docs', 'N', [twice]),
+    ];
+    show();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
   it('looks again when a run below it ends, and shows only what is below it', async () => {
     swarm = [];
     show();

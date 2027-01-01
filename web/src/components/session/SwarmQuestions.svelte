@@ -18,7 +18,8 @@
   const MAX_RETRIES = 3;
 
   let asked = $state.raw([]);
-  let openId = $state('');
+  // What is typed or chosen belongs to this question, and is dropped with it.
+  let openKey = $state('');
   let ownText = $state('');
   let isWriting = $state(false);
   let sending = $state('');
@@ -31,7 +32,19 @@
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
   const runState = $derived(below.map((id) => (sessions.running.has(id) ? 1 : 0) + id).join());
-  const open = $derived(asked.find(({ question }) => question.id === openId) || asked[0]);
+
+  // A fork has the same entry ids as its source.
+  const keyOf = ({ id, question }) => `${id}/${question.id}`;
+
+  // Another computer may run another version, or not be trusted.
+  const isUsable = ({ id, question }) =>
+    below.includes(id) &&
+    question?.parts?.length > 0 &&
+    question.parts.every(
+      ({ options }) =>
+        Array.isArray(options) &&
+        new Set(options.map((option) => option?.label)).size === options.length,
+    );
 
   async function load() {
     const number = ++loads;
@@ -42,8 +55,16 @@
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
     const all = response.ok ? (await response.json()).sessions : [];
     if (number === loads) {
-      asked = all.filter((session) => session.question && below.includes(session.id));
+      const usable = all.filter(isUsable);
+      const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
+      // New ones come last, so that no button moves away under a finger.
+      setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
     }
+  }
+
+  function setAsked(list) {
+    asked = list;
+    if (!list.some((session) => keyOf(session) === openKey)) show(list[0] ? keyOf(list[0]) : '');
   }
 
   function loadSoon(delay = LOAD_DELAY_MS, retries = MAX_RETRIES) {
@@ -63,8 +84,8 @@
     loads += 1;
   });
 
-  function show(id) {
-    openId = id;
+  function show(key) {
+    openKey = key;
     isWriting = false;
     ownText = '';
     chosen = {};
@@ -79,16 +100,18 @@
 
   const needsSend = (question) => question.parts.length > 1 || question.parts[0].multiSelect;
 
-  async function answer({ id, name, question }, answers) {
+  async function answer(session, answers) {
+    const { id, name, question } = session;
+    const key = keyOf(session);
     const lines = question.parts.flatMap((part, index) =>
       answers[index]?.length ? [`"${part.question}" = "${answers[index].join(', ')}"`] : [],
     );
     if (sending || lines.length === 0) return;
-    sending = question.id;
+    sending = key;
     try {
       // Somebody may have answered it elsewhere meanwhile.
       await load();
-      if (!asked.some((other) => other.question.id === question.id)) {
+      if (!asked.some((other) => keyOf(other) === key)) {
         showToast(t('swarm.alreadyAnswered'), { id: 'swarm-answer', duration: 2500 });
         return;
       }
@@ -101,8 +124,7 @@
         throw new Error(error || `HTTP ${response.status}`);
       }
       loads += 1; // an answer from before it was sent
-      asked = asked.filter((other) => other.question.id !== question.id);
-      show('');
+      setAsked(asked.filter((other) => keyOf(other) !== key));
       showToast(t('swarm.answerSent', { name }), { id: 'swarm-answer', duration: 2500 });
       // Its next run tells when it has the answer. This is for when that is not seen.
       loadSoon(RETRY_MS);
@@ -135,15 +157,15 @@
 
 {#if asked.length > 0}
   <section class="swarm-questions" aria-label={t('swarm.questions')}>
-    {#each asked as session (session.question.id)}
+    {#each asked as session (keyOf(session))}
       {@const { question } = session}
       {@const first = question.parts[0]}
-      {#if session !== open}
+      {#if keyOf(session) !== openKey}
         <button
           type="button"
           class="swarm-question swarm-question--closed"
           aria-expanded="false"
-          onclick={() => show(question.id)}
+          onclick={() => show(keyOf(session))}
         >
           <span class="swarm-question-short">{first.question}</span>
           <span class="swarm-question-from">{session.name}</span>
