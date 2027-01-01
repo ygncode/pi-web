@@ -78,6 +78,19 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	isHeld := false
+	if s.stoppedSends.unlessStopped(sendID, func() {
+		var why *noRoom
+		if why, isHeld = s.waitForRoom(r, sessionID); isHeld {
+			s.queueUntilRoom(w, r, sessionID, chatReq, why)
+		}
+	}) {
+		writeStoppedSend(w)
+		return
+	}
+	if isHeld {
+		return
+	}
 	isAnswered := false
 	if s.stoppedSends.unlessStopped(sendID, func() { isAnswered = s.compactOrQueueInsteadOfChat(w, sessionID, sessionPath, chatReq) }) {
 		writeStoppedSend(w)

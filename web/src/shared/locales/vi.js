@@ -194,6 +194,7 @@ export default {
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm mới',
+  'swarm.tooOld': 'pi-web trên máy tính đó quá cũ để dùng swarm. Đây là một phiên thông thường.',
   'swarm.newHint':
     'Phiên này chủ trì một swarm: nó có thể khởi chạy các phiên khác cho từng phần công việc. Quy tắc cho việc đó được gửi kèm tin nhắn đầu tiên của bạn.',
   'swarm.readRules': 'Đọc hoặc thay đổi quy tắc',
@@ -206,6 +207,22 @@ export default {
   'swarm.rulesWords':
     'pi-web tự điền {names}. Một swarm giữ nguyên các quy tắc có từ lúc bắt đầu. Các giới hạn vẫn có hiệu lực dù văn bản viết gì.',
   'swarm.rulesOriginal': 'Quay lại bản gốc',
+  'swarm.held': 'Đang chờ máy tính này có chỗ trống',
+  'swarm.heldTitle': 'Đang chờ chỗ trống trên máy tính này',
+  'swarm.noRoomRunning': '{have} phiên thuộc các swarm đang làm việc, tối đa được phép là {limit}.',
+  'swarm.noRoomMemory': 'Còn trống {have} GB bộ nhớ, cần {limit} GB.',
+  'swarm.noRoomDisk': 'Ổ đĩa còn trống {have} GB, cần {limit} GB.',
+  'swarm.noRoomLoad': 'Bộ xử lý đang bận: {have} cho mỗi nhân, giới hạn là {limit}.',
+  'swarm.lookedAt': 'Đo lúc {time}.',
+  'swarm.roomSoon': 'Hiện đã có chỗ trống. Các phiên sẽ lần lượt khởi chạy.',
+  'swarm.startAnyway': 'Vẫn khởi chạy',
+  'swarm.limits': 'Khi máy tính này có chỗ trống',
+  'swarm.limitsHint':
+    'Phiên do một phiên khác khởi chạy sẽ chờ đến khi tất cả các điều kiện này được đáp ứng. Đặt 0 để tắt một mục kiểm tra.',
+  'swarm.limitRunning': 'Số phiên làm việc cùng lúc, tối đa',
+  'swarm.limitMemory': 'Bộ nhớ trống tính bằng GB, tối thiểu',
+  'swarm.limitDisk': 'Dung lượng đĩa trống tính bằng GB, tối thiểu',
+  'swarm.limitLoad': 'Tải của bộ xử lý cho mỗi nhân, dưới mức',
   'swarm.reportsWait': 'Các báo cáo của swarm này đang chờ bạn',
   'swarm.reportsWaitWhy':
     'Báo cáo đã khởi chạy {runs} lượt chạy kể từ lần cuối bạn viết trong swarm này. Hiện đang chờ: {count}. Chúng sẽ tiếp tục khi bạn nhấn nút hoặc viết một tin nhắn.',

@@ -65,6 +65,23 @@ async function startFromPi(server: StartedServer, from: string, to: string, roun
     .toBe(202);
 }
 
+/** What this computer needs to start one more session of a swarm. 0 is no check. */
+async function setLimits(server: StartedServer, limits: Record<string, number>) {
+  const answer = await fetch(`${server.baseURL}/api/swarm-rules`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: server.baseURL },
+    body: JSON.stringify({ limits: { running: 0, memoryGB: 0, diskGB: 0, load: 0, ...limits } }),
+  });
+  expect(answer.ok).toBe(true);
+}
+
+// The computer that runs the tests is often busy.
+test.beforeEach(async ({ ownServer }) => {
+  await setLimits(ownServer, {});
+  // It would cover the pictures in the first days of January.
+  await post(ownServer, "/api/settings", { settings: { "pi-web:v1:greetings:enabled": "false" } });
+});
+
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
   page.locator(".sidebar-project-sessions .sidebar-row-with-menu").evaluateAll((all) =>
@@ -279,4 +296,44 @@ test("a new swarm gets its rules with the first message, folded in the chat", as
   // Neither the title nor the hint is about the rules.
   await expect(page.locator("#session-header-title")).not.toContainText("Swarm rules");
   await expect(page.getByText("This session leads a swarm")).toBeHidden();
+});
+
+test("a session waits for room, and starts when there is some", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const notes = await startFrom(ownServer, lead, "Release notes", cwd);
+  const stateOf = async (id: string) =>
+    (await swarmOf(ownServer, lead)).find((session) => session.id === id)?.state;
+  await setLimits(ownServer, { memoryGB: 9999 });
+  await startFromPi(ownServer, lead, filter, 1);
+  await expect.poll(() => stateOf(filter)).toBe("held");
+  await startFromPi(ownServer, lead, notes, 2);
+  await expect.poll(() => stateOf(notes)).toBe("held");
+
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.getByText(/GB of memory are free, and 9999 GB are needed/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start anyway" })).toHaveCount(2);
+  if (!(await isMobileLayout(page))) {
+    await page.getByRole("tab", { name: "Projects" }).click();
+    await expect(page.getByRole("img", { name: "Waits for room on this computer" })).toHaveCount(2);
+  }
+  await page.screenshot({ path: testInfo.outputPath("swarm-held.png") });
+  await page.getByRole("button", { name: "Start anyway" }).first().click();
+  const said = async (id: string) => {
+    const all = await (await fetch(`${ownServer.baseURL}/api/session?id=${encodeURIComponent(id)}`)).json();
+    return JSON.stringify(all.entries.filter(({ message }) => message?.role === "user"));
+  };
+  await expect.poll(() => said(filter)).toContain("Round 1");
+  expect(await stateOf(notes)).toBe("held");
+
+  await setLimits(ownServer, {});
+  await expect.poll(() => said(notes), { timeout: 15_000 }).toContain("Round 2");
+  await expect(page.getByRole("button", { name: "Start anyway" })).toHaveCount(0);
+  await expect(page.locator(".swarm-cards")).toBeHidden(); // no gap above the message box
 });

@@ -539,6 +539,9 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	if rules != "" {
 		answer["swarmRules"] = rules
 	}
+	if body.NewSwarm {
+		answer["swarm"] = true // an older pi-web does not say so
+	}
 	writeJSON(w, 0, answer)
 }
 

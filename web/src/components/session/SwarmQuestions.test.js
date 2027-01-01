@@ -18,12 +18,14 @@ const notes = { question: 'Publish the notes?', options: [{ label: 'Yes' }, { la
 
 let swarm;
 let waitingReports;
+let noRoom;
 let sent;
 let chatAnswer;
 
 beforeEach(async () => {
   sent = [];
   waitingReports = 0;
+  noRoom = null;
   chatAnswer = () => Response.json({ ok: true }, { status: 202 });
   vi.stubGlobal('fetch', async (url, options = {}) => {
     if (url.startsWith('/api/session-index')) {
@@ -35,12 +37,16 @@ beforeEach(async () => {
         sessions: [row('lead'), row('login', 'lead'), row('docs', 'login'), row('other')],
       });
     }
+    if (url.startsWith('/api/swarm?id=login')) {
+      sent.push([url, JSON.parse(options.body)]);
+      return Response.json({ sessions: [] });
+    }
     if (url.startsWith('/api/swarm?id=lead')) {
       if (options.method === 'POST') {
         sent.push(JSON.parse(options.body));
         waitingReports = 0;
       }
-      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30 });
+      return Response.json({ sessions: swarm, waitingReports, maxReportRuns: 30, noRoom });
     }
     sent.push([url, options.body.get('message')]);
     return chatAnswer();
@@ -152,6 +158,27 @@ describe('SwarmQuestions', () => {
     waitingReports = 1;
     window.dispatchEvent(new CustomEvent('pi-swarm-news'));
     expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
+  });
+
+  it('says why a session waits, and starts it anyway', async () => {
+    swarm = [
+      { id: 'login', name: 'Login review', state: 'held' },
+      { id: 'other', state: 'held' },
+    ];
+    noRoom = { reason: 'memory', have: 1.2345, limit: 2 };
+    show();
+    expect(
+      await screen.findByText(/^1\.2 GB of memory are free, and 2 GB are needed\. Measured at /),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start anyway' })); // only one
+    expect(sent).toEqual([['/api/swarm?id=login', { startAnyway: true }]]);
+  });
+
+  it('does not round up to the limit', async () => {
+    swarm = [{ id: 'login', name: 'Login review', state: 'held' }];
+    noRoom = { reason: 'memory', have: 1.96, limit: 2 };
+    show();
+    expect(await screen.findByText(/^1\.96 GB of memory are free/)).toBeInTheDocument();
   });
 
   it('skips a question it cannot show', async () => {

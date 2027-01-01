@@ -6492,7 +6492,7 @@
     .swarm-new-hint a { color: var(--accent); }
 
     /* Questions of the sessions that this one started, above the message box. */
-    .swarm-questions {
+    .swarm-cards {
       width: 100%;
       max-width: 760px;
       max-height: 46vh;
@@ -6504,6 +6504,8 @@
       overscroll-behavior: contain;
       font-family: var(--font-interface);
     }
+    .swarm-cards:not(:has(*)) { display: none; }
+    .swarm-questions { min-width: 0; display: grid; gap: 8px; }
 
     .swarm-question {
       min-width: 0;
@@ -6517,6 +6519,12 @@
       border-top: 3px solid var(--warning);
       border-radius: 8px;
     }
+
+    .swarm-question--quiet { border-top: 1px solid var(--border); }
+
+    .swarm-held { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+    .swarm-held li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .swarm-held button { flex-shrink: 0; }
 
     .swarm-question--closed {
       width: 100%;
@@ -9962,8 +9970,8 @@
       overflow: hidden;
     }
     /* With the keyboard there is room for the cards or for the message, not for both. */
-    html.pi-keyboard-open .pi-chat-composer > .swarm-questions:not(:focus-within) { display: none; }
-    html.pi-keyboard-open .pi-chat-composer > .swarm-questions { flex-shrink: 1000; min-height: 0; }
+    html.pi-keyboard-open .pi-chat-composer > .swarm-cards:not(:focus-within) { display: none; }
+    html.pi-keyboard-open .pi-chat-composer > .swarm-cards { flex-shrink: 1000; min-height: 0; }
     html.pi-keyboard-open .pi-chat-composer > .pi-chat-shell {
       flex-shrink: 1;
       min-height: 132px;

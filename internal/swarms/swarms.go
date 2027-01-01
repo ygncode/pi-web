@@ -240,6 +240,7 @@ func (s *Store) Forget(sessionID string) error {
 		{`UPDATE swarm_nodes SET parent_id = ? WHERE parent_id = ?`, []any{parentID, id}},
 		{`DELETE FROM swarm_nodes WHERE id = ?`, []any{id}},
 		{`DELETE FROM swarm_reported WHERE session_id = ?`, []any{sessionID}},
+		{`DELETE FROM swarm_waiting WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},

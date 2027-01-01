@@ -195,6 +195,8 @@ export default {
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
   'swarm.title': 'Schwarm',
   'swarm.new': 'Neuer Schwarm',
+  'swarm.tooOld':
+    'Das pi-web auf diesem Computer ist zu alt für Schwärme. Dies ist eine gewöhnliche Sitzung.',
   'swarm.newHint':
     'Diese Sitzung leitet einen Schwarm: Sie kann andere Sitzungen für Teile der Arbeit starten. Die Regeln dafür werden mit deiner ersten Nachricht gesendet.',
   'swarm.readRules': 'Lesen oder ändern',
@@ -207,6 +209,23 @@ export default {
   'swarm.rulesWords':
     'pi-web setzt {names} ein. Ein Schwarm behält die Regeln, mit denen er begonnen hat. Die Grenzen gelten unabhängig davon, was im Text steht.',
   'swarm.rulesOriginal': 'Zurück zum Original',
+  'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
+  'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',
+  'swarm.noRoomRunning': '{have} Sitzungen von Schwärmen arbeiten gerade, {limit} sind erlaubt.',
+  'swarm.noRoomMemory': '{have} GB Arbeitsspeicher sind frei, {limit} GB werden benötigt.',
+  'swarm.noRoomDisk': '{have} GB Speicherplatz sind frei, {limit} GB werden benötigt.',
+  'swarm.noRoomLoad':
+    'Der Prozessor ist ausgelastet: {have} pro Kern, die Grenze liegt bei {limit}.',
+  'swarm.lookedAt': 'Gemessen um {time}.',
+  'swarm.roomSoon': 'Jetzt ist Kapazität frei. Sie starten nacheinander.',
+  'swarm.startAnyway': 'Trotzdem starten',
+  'swarm.limits': 'Wann dieser Computer freie Kapazität hat',
+  'swarm.limitsHint':
+    'Eine Sitzung, die von einer anderen gestartet wird, wartet, bis all diese Bedingungen erfüllt sind. 0 schaltet eine Prüfung aus.',
+  'swarm.limitRunning': 'Gleichzeitig arbeitende Sitzungen, höchstens',
+  'swarm.limitMemory': 'Freier Arbeitsspeicher in GB, mindestens',
+  'swarm.limitDisk': 'Freier Speicherplatz in GB, mindestens',
+  'swarm.limitLoad': 'Prozessorlast pro Kern, unter',
   'swarm.reportsWait': 'Die Berichte dieses Schwarms warten auf dich',
   'swarm.reportsWaitWhy':
     'Berichte haben {runs} Läufe gestartet, seit du zuletzt in diesem Schwarm geschrieben hast. Derzeit wartend: {count}. Es geht weiter, wenn du auf die Schaltfläche klickst oder eine Nachricht schreibst.',

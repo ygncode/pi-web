@@ -194,6 +194,7 @@ export default {
   'swarm.answerFailed': '你的回答未发送:{error}',
   'swarm.title': '群组',
   'swarm.new': '新建群组',
+  'swarm.tooOld': '那台计算机上的 pi-web 版本过旧,不支持群组。这是一个普通会话。',
   'swarm.newHint':
     '此会话主导一个群组:它可以启动其他会话来处理部分工作。相关规则会随你的第一条消息一起发送。',
   'swarm.readRules': '查看或更改规则',
@@ -205,6 +206,22 @@ export default {
   'swarm.rulesWords':
     'pi-web 会自动填入 {names}。群组会一直沿用其开始时的规则。无论文本内容如何,限制始终有效。',
   'swarm.rulesOriginal': '恢复为原始内容',
+  'swarm.held': '等待此计算机有空余资源',
+  'swarm.heldTitle': '正在等待此计算机有空余资源',
+  'swarm.noRoomRunning': '群组中有 {have} 个会话正在工作,上限为 {limit} 个。',
+  'swarm.noRoomMemory': '可用内存为 {have} GB,需要 {limit} GB。',
+  'swarm.noRoomDisk': '可用磁盘空间为 {have} GB,需要 {limit} GB。',
+  'swarm.noRoomLoad': '处理器繁忙:每个核心的负载为 {have},上限为 {limit}。',
+  'swarm.lookedAt': '测量于 {time}。',
+  'swarm.roomSoon': '现在有空余资源了。会话将依次启动。',
+  'swarm.startAnyway': '仍然启动',
+  'swarm.limits': '此计算机何时算有空余资源',
+  'swarm.limitsHint':
+    '由其他会话启动的会话会一直等待,直到以下条件全部满足。设为 0 可关闭相应检查。',
+  'swarm.limitRunning': '同时工作的会话数上限',
+  'swarm.limitMemory': '可用内存下限(GB)',
+  'swarm.limitDisk': '可用磁盘空间下限(GB)',
+  'swarm.limitLoad': '每个核心的处理器负载低于',
   'swarm.reportsWait': '此群组的汇报正在等你处理',
   'swarm.reportsWaitWhy':
     '自你上次在此群组中发送消息以来,汇报已触发 {runs} 次运行。当前等待中:{count}。按下按钮或发送消息后,汇报会继续。',
