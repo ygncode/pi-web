@@ -58,7 +58,10 @@ func (s *Server) SetControlCallers(enrollment string, callers []remote.ControlCa
 	if allowed == nil {
 		return
 	}
-	if err := s.control.Withdraw(func(caller control.Caller) bool { _, ok := allowed[caller.ID]; return ok }); err != nil {
+	if err := s.control.Withdraw(func(caller control.Caller) bool {
+		now, ok := allowed[caller.ID]
+		return ok && now.Grant == caller.Grant
+	}); err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
 }
@@ -105,6 +108,10 @@ func (s *Server) controlAsks(w http.ResponseWriter, r *http.Request, from contro
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if kind == control.KindMessage {
+		s.controlMessages.Lock()
+		defer s.controlMessages.Unlock()
+	}
 	job, isNew, err := s.control.Ask(job, withoutAsking)
 	switch {
 	case errors.Is(err, control.ErrNotYours):
@@ -140,6 +147,9 @@ func newControlJob(ask controlAsk, from control.Caller, kind string) (control.Jo
 	}
 	if len(job.Message) > maxControlMessage {
 		return job, errors.New("the message is too long: at most 64 KiB")
+	}
+	if hasLongGap(job.Message) {
+		return job, errors.New("refused: the message has more than 10 empty lines in a row, and the user could miss what comes after them")
 	}
 	if hasHiddenText(job.Message) {
 		return job, errors.New("refused: the message has characters that cannot be seen or that change the order of the text, and the user has to see what he agrees to")
@@ -189,6 +199,20 @@ func controlProject(path string) (string, error) {
 		return "", errors.New("project must be an absolute path on this computer")
 	}
 	return filepath.Clean(path), nil
+}
+
+const maxEmptyLines = 10
+
+func hasLongGap(text string) bool {
+	empty := 0
+	for line := range strings.Lines(text) {
+		if strings.TrimSpace(line) != "" {
+			empty = 0
+		} else if empty++; empty > maxEmptyLines {
+			return true
+		}
+	}
+	return false
 }
 
 // hasHiddenText finds what a page does not show and a model can read: control characters,
@@ -387,6 +411,8 @@ func (s *Server) answerControlJob(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "id and yes are required")
 		return
 	}
+	s.controlMessages.Lock()
+	defer s.controlMessages.Unlock()
 	job, err := s.control.Answer(body.ID, *body.Yes, func(job control.Job) error { return s.mayControlNow(job.Caller) })
 	switch {
 	case errors.Is(err, control.ErrNotWaiting), errors.Is(err, errMayNotAskNow):
@@ -426,6 +452,33 @@ func controlMark(job control.Job) string {
 	return mark + "]\n\n"
 }
 
+// stopControl is for a session that the user stops: the computer that started it has to
+// ask again, and what it wrote and pi has not got yet is refused. Before the run ends,
+// or the queue would send it.
+func (s *Server) stopControl(sessionID string) {
+	if s.control == nil || s.chatQueue == nil {
+		return // a Server of a test, without a database
+	}
+	s.controlMessages.Lock()
+	defer s.controlMessages.Unlock()
+	if err := s.control.EndYes(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	}
+	stopped, err := s.control.StopQueued(sessionID, func(position int64) (bool, error) {
+		_, taken, err := s.chatQueue.Take(sessionID, position)
+		return taken, err
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "control: messages to the stopped %s: %v\n", sessionID, err)
+	}
+	for _, job := range stopped {
+		s.noteControl(job.Caller, control.Declined, sessionID)
+	}
+	if len(stopped) > 0 {
+		s.notifyQueueChanged(sessionID)
+	}
+}
+
 // runControlJob gives an agreed job to pi, once. isYes: the user himself agreed to this one.
 func (s *Server) runControlJob(job control.Job, isYes bool) control.Job {
 	fail := func(err error, problem string) control.Job {
@@ -448,8 +501,13 @@ func (s *Server) runControlJob(job control.Job, isYes bool) control.Job {
 			return fail(err, "it could not be saved")
 		}
 		// The queue sends it at once, or after the present run.
-		if _, err := s.chatQueue.Add(job.SessionID, message, message, nil, ""); err != nil {
+		item, err := s.chatQueue.Add(job.SessionID, message, message, nil, "")
+		if err != nil {
 			return fail(err, "the message could not be saved")
+		}
+		if err := s.control.Queued(job.ID, item.Position); err != nil {
+			_ = s.chatQueue.Remove(job.SessionID, item.Position) // Stop could not find it
+			return fail(err, "it could not be saved")
 		}
 		s.notifyQueueChanged(job.SessionID)
 		job.State = control.Done

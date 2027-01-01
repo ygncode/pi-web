@@ -267,11 +267,8 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	// Another computer that may write to the session has to ask again after this.
-	if s.control != nil {
-		if err := s.control.EndYes(r.URL.Query().Get("id")); err != nil {
-			fmt.Fprintf(os.Stderr, "control: %v\n", err)
-		}
+	if resolved, err := s.resolveSummary(r.URL.Query().Get("id")); err == nil {
+		s.stopControl(resolved.Session.ID)
 	}
 	s.cancelChat(w, r, s.isByUser)
 }

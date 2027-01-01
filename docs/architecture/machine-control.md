@@ -65,9 +65,9 @@ says `withoutAsking` for that computer.
 | `failed` | `problem` says why. What was being started when pi-web ended is never started again |
 
 - **Sent twice is one job.** The one who asks chooses `number`. The same number with other content is refused.
-- **He agrees to what he saw.** A job never changes, and one with characters that a page does not show (control, direction, invisible) is refused. The folder is made only after the yes, and the card says that it is new.
+- **He agrees to what he saw.** A job never changes, and one with characters that a page does not show (control, direction, invisible), or with more than 10 empty lines in a row, is refused. The folder is made only after the yes, and the card says that it is new.
 - **Who answers:** `POST /api/control/jobs {id, yes}` from a page of this pi-web or through the website, not from a hub, `pi-web-ctl` or another computer. Before a yes counts, the switch, the line and the list are looked at again. Without a line nobody knows whether the pair still is allowed, so there is no yes.
-- **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer. It ends when the user stops that session, and with the permission: each time he allows the pair, or switches this on here, is a new `grant`, and a yes counts only for the one it was given under.
+- **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer. It ends when the user stops that session, which also refuses messages of that computer that still wait in its queue, and with the permission: each time he allows the pair, or switches this on here, is a new `grant`, and a yes counts only for the one it was given under.
 - **The text** is in the table only while the job waits. Then it is in the session, or nowhere: the database writes over it (`secure_delete`) and empties its log. A backup or the disk itself can still have it.
 - This computer writes the first line of the message, `[Sent from the computer "…", by the session "…"]`. It keeps the text from being a command (`/compact`), too.
 - At most 60 requests an hour from each computer, also those without a question.

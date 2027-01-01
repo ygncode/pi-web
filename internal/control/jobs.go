@@ -42,6 +42,7 @@ const JobsTableDDL = `CREATE TABLE IF NOT EXISTS control_jobs (
 	thinking     TEXT NOT NULL,
 	message      TEXT NOT NULL,
 	problem      TEXT NOT NULL,
+	queued_at    INTEGER NOT NULL DEFAULT 0, -- its position in the chat queue, 0: never there
 	created_at   INTEGER NOT NULL,
 	UNIQUE (caller, number)
 )`
@@ -92,6 +93,8 @@ type Job struct {
 	Message     string
 	Problem     string
 	CreatedAt   time.Time
+
+	queuedAt int64
 }
 
 var (
@@ -288,6 +291,33 @@ func (s *Store) EndYes(sessionID string) error {
 	return err
 }
 
+// Queued says where in the chat queue a message waits for the present run to end.
+func (s *Store) Queued(id string, position int64) error {
+	_, err := s.db.Exec(`UPDATE control_jobs SET queued_at = ? WHERE id = ?`, position, id)
+	return err
+}
+
+// StopQueued refuses the messages to a session that take removes from its queue. Those
+// that pi has already are not there any more.
+func (s *Store) StopQueued(sessionID string, take func(position int64) (bool, error)) (stopped []Job, err error) {
+	jobs, err := s.jobs(`session_id = ? AND state = ? AND queued_at > 0`, sessionID, Done)
+	if err != nil {
+		return nil, err
+	}
+	for _, job := range jobs {
+		taken, err := take(job.queuedAt)
+		if err == nil && taken {
+			job.State = No
+			err = s.end(job.ID, No, "")
+			stopped = append(stopped, job)
+		}
+		if err != nil {
+			return stopped, err
+		}
+	}
+	return stopped, nil
+}
+
 // Fail says why pi did not get a job.
 func (s *Store) Fail(id, problem string) error { return s.end(id, Failed, problem) }
 
@@ -296,7 +326,8 @@ func (s *Store) end(id string, state State, problem string) error {
 	return errors.Join(err, s.wipe())
 }
 
-// Withdraw ends what waits from computers that may not ask any more, and every yes they had.
+// Withdraw ends what waits from computers that may not ask any more, or only with another
+// permission than they asked with, and every yes they had.
 func (s *Store) Withdraw(may func(Caller) bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -304,26 +335,26 @@ func (s *Store) Withdraw(may func(Caller) bool) error {
 	if err != nil {
 		return err
 	}
-	rows, err := s.db.Query(`SELECT DISTINCT caller FROM control_sessions WHERE yes_until > 0`)
+	rows, err := s.db.Query(`SELECT DISTINCT caller, yes_grant FROM control_sessions WHERE yes_until > 0`)
 	if err != nil {
 		return err
 	}
-	var ended []string
+	var ended []Caller
 	for rows.Next() {
 		var caller Caller
-		if err := rows.Scan(&caller.ID); err != nil {
+		if err := rows.Scan(&caller.ID, &caller.Grant); err != nil {
 			rows.Close()
 			return err
 		}
 		if !may(caller) {
-			ended = append(ended, caller.ID)
+			ended = append(ended, caller)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return err
 	}
 	for _, caller := range ended {
-		if _, err := s.db.Exec(`UPDATE control_sessions SET yes_until = 0 WHERE caller = ?`, caller); err != nil {
+		if _, err := s.db.Exec(`UPDATE control_sessions SET yes_until = 0 WHERE caller = ? AND yes_grant = ?`, caller.ID, caller.Grant); err != nil {
 			return err
 		}
 	}
@@ -370,7 +401,7 @@ func (s *Store) expire() error {
 
 func (s *Store) jobs(where string, args ...any) ([]Job, error) {
 	rows, err := s.db.Query(`SELECT id, caller, number, digest, name, granted, from_session, kind, state, session_id, project,
-		title, provider, model, thinking, message, problem, created_at FROM control_jobs WHERE `+where+` ORDER BY created_at, rowid`, args...)
+		title, provider, model, thinking, message, problem, queued_at, created_at FROM control_jobs WHERE `+where+` ORDER BY created_at, rowid`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -380,7 +411,7 @@ func (s *Store) jobs(where string, args ...any) ([]Job, error) {
 		var job Job
 		var createdAt int64
 		if err := rows.Scan(&job.ID, &job.Caller.ID, &job.Number, &job.Digest, &job.Caller.Name, &job.Caller.Grant, &job.FromSession, &job.Kind, &job.State,
-			&job.SessionID, &job.Project, &job.Title, &job.Provider, &job.Model, &job.Thinking, &job.Message, &job.Problem, &createdAt); err != nil {
+			&job.SessionID, &job.Project, &job.Title, &job.Provider, &job.Model, &job.Thinking, &job.Message, &job.Problem, &job.queuedAt, &createdAt); err != nil {
 			return nil, err
 		}
 		job.CreatedAt = time.UnixMilli(createdAt).UTC()

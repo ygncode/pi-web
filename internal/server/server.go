@@ -133,6 +133,7 @@ type Server struct {
 	swarms                *swarms.Store
 	control               *control.Store
 	controlCallers        controlCallers
+	controlMessages       sync.Mutex // a message of another computer, or the user's Stop
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
 	machines              *machines.Registry

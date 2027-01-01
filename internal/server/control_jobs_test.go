@@ -295,6 +295,7 @@ func TestWhatTheUserCannotSeeIsRefused(t *testing.T) {
 		"direction":          {"message": "delete \u202etfel\u202c"},
 		"tags":               {"message": "hi\U000e0068\U000e0069"},
 		"variation selector": {"message": "hi\U000e0110"},
+		"a gap":              {"message": "a" + strings.Repeat("\n \u3000", 12) + "\nb"},
 		"filler":             {"message": "hi\u3164"},
 		"a row of joiners":   {"message": "مر" + strings.Repeat("\u200c\u200d", 20) + "م"},
 		"joined Latin":       {"message": "a\u200db"},
@@ -379,6 +380,51 @@ func TestTheUsersStopEndsTheYes(t *testing.T) {
 	box.s.handleCancelChat(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context(), box.line)))
 	if got := message("3"); got != "waiting" {
 		t.Fatalf("after the user's stop: %v", got)
+	}
+}
+
+// Before, they blocked the computer and nobody could see them.
+func TestWhatWasAskedUnderAnOldPermissionIsGone(t *testing.T) {
+	box := newControlBox(t)
+	for i := range control.MaxWaiting {
+		box.asks(box.win, "POST", "/start", box.start(fmt.Sprint(i)))
+	}
+	box.win.Grant = "allowed anew"
+	box.s.SetControlCallers(box.line, []remote.ControlCaller{box.win})
+	if jobs := box.waiting(); len(jobs) != 0 {
+		t.Fatalf("%+v", jobs)
+	}
+	if code, got := box.asks(box.win, "POST", "/start", box.start("new")); code != http.StatusAccepted || got["state"] != "waiting" {
+		t.Fatalf("%d %v", code, got)
+	}
+	if _, got := box.asks(box.win, "GET", "/job?number=0", nil); got["state"] != "expired" {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestTheUsersStopRefusesWhatStillWaitsInTheQueue(t *testing.T) {
+	box := newControlBox(t)
+	box.asks(box.win, "POST", "/start", box.start("1"))
+	box.answer("true")
+	box.sent()
+	_, answer := box.asks(box.win, "GET", "/job?number=1", nil)
+	id := answer["sessionId"].(string)
+	box.asks(box.win, "POST", "/message", map[string]string{"number": "2", "id": id, "message": "go on"})
+	own, err := box.s.chatQueue.Add(id, "the user's own", "the user's own", nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest(http.MethodPost, "/api/chat/cancel?id="+id, nil)
+	box.s.handleCancelChat(httptest.NewRecorder(), r.WithContext(auth.WithRemoteLine(r.Context(), box.line)))
+	queue, err := box.s.chatQueue.List(id)
+	if err != nil || len(queue.Items) != 1 || queue.Items[0].Position != own.Position {
+		t.Fatalf("%+v %v", queue.Items, err)
+	}
+	if _, got := box.asks(box.win, "GET", "/job?number=2", nil); got["state"] != "refused" {
+		t.Fatalf("%v", got)
+	}
+	if _, got := box.asks(box.win, "GET", "/job?number=1", nil); got["state"] != "started" {
+		t.Fatalf("the start: %v", got)
 	}
 }
 
