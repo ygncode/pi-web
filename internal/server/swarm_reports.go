@@ -91,11 +91,13 @@ func reportOf(end sessions.End) string {
 		text = string(runes[:maxReport]) + "… (cut; read the session for the rest)"
 	}
 	heading := "pi-web reports: this session has finished its run."
-	switch end.StopReason {
-	case "error":
+	switch {
+	case end.StopReason == "error":
 		heading = "pi-web reports: the run of this session failed: " + sessions.PlainLine(end.Error, 500)
-	case "aborted":
-		heading = "pi-web reports: the run of this session was stopped."
+	case end.StopReason == "aborted":
+		heading = "pi-web reports: the run of this session was stopped. Do not start it again on your own."
+	case end.IsCutOff:
+		heading = "pi-web reports: the run of this session was cut off before its end. Check what it did before anything is repeated."
 	}
 	if text == "" {
 		return heading

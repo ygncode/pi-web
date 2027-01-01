@@ -62,6 +62,8 @@ type End struct {
 	StopReason string
 	// Text is what pi wrote in that answer, and Error why it failed.
 	Text, Error string
+	// IsCutOff: pi stopped in the middle, after a message, a tool call or its result.
+	IsCutOff bool
 }
 
 func ReadEnd(path string) (End, error) {
@@ -85,7 +87,8 @@ func ReadEnd(path string) (End, error) {
 		lines = lines[1:] // cut in the middle
 	}
 	settled := map[string]bool{} // calls whose result waits for no message
-	next := ""                   // the entry before, on the branch that is open
+	isLastSeen := false
+	next := "" // the entry before, on the branch that is open
 	for _, line := range slices.Backward(lines) {
 		var entry questionEntry
 		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
@@ -93,6 +96,10 @@ func ReadEnd(path string) (End, error) {
 		}
 		next = entry.ParentID
 		if entry.Type == "message" {
+			if role := entry.Message.Role; !isLastSeen && (role == "user" || role == "toolResult" || role == "assistant") {
+				isLastSeen = true
+				end.IsCutOff = role != "assistant" || entry.Message.StopReason == "toolUse"
+			}
 			switch entry.Message.Role {
 			case "user":
 				return end, nil

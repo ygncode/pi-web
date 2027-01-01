@@ -98,9 +98,14 @@ test("what a session starts is below it, also after a restart", async ({
   const again = await launchServer(ownServer.agentDir, port);
   ownServer.child = again.child;
   await openTree();
-  // The one that was stopped can count as not seen yet.
-  await page.getByRole("button", { name: /^\d idle$/ }).click();
-  await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
+  // Right after the restart any of them can count as just finished, and is then shown.
+  const fold = page.getByRole("button", { name: /^\d idle$/, expanded: false });
+  await expect
+    .poll(async () => {
+      if (await fold.isVisible()) await fold.click();
+      return sorted(await rows(page));
+    })
+    .toEqual(sorted(tree));
 });
 
 test("a question of a session below is answered in the chat of the lead", async ({
@@ -153,4 +158,26 @@ test("a question of a session below is answered in the chat of the lead", async 
     .toContain('Merge the login PR?');
   await expect(page).toHaveURL(new RegExp(`id=${lead}`));
   await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+});
+
+test("the lead gets the last answer of a session that it started", async ({ page, ownServer }) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+
+  // As pi-web-ctl sends it: no page, so it is not the user's own message.
+  const form = new FormData();
+  form.set("message", "Build the filter");
+  const sent = await fetch(`${ownServer.baseURL}/api/chat?id=${encodeURIComponent(filter)}`, { method: "POST", body: form });
+  expect(sent.ok).toBe(true);
+
+  const report = page.locator(".user-message.from-session").filter({ hasText: "pi-web reports" });
+  await expect(report).toContainText("Length filter");
+  await expect(report).toContainText("Build the filter"); // the stub's answer repeats it
+  await expect(report).toHaveCount(1);
+  // It started a run of the lead, which answered it.
+  await expect(page.locator(".assistant-message").last()).toContainText("pi-web reports");
 });

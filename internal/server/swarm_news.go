@@ -74,7 +74,8 @@ type swarmMember struct {
 	id, name     string
 	lastActivity string
 	question     bool
-	stopReason   string
+	isAborted    bool
+	hasFailed    bool // or was cut off
 }
 
 // newsOfSwarm says what to tell when a run of sessionID has ended. ok is false for a
@@ -101,7 +102,8 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 			isWorking = true
 		} else {
 			end := s.sessionEnds.of(resolved.Path)
-			member.question, member.stopReason = end.Question != nil, end.StopReason
+			member.question, member.isAborted = end.Question != nil, end.StopReason == "aborted"
+			member.hasFailed = end.StopReason == "error" || (end.IsCutOff && !member.question)
 		}
 		members = append(members, member)
 	}
@@ -157,17 +159,19 @@ func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun, hadRep
 		return swarmNews{lead.id, swarmNeedsYou, lead.name}
 	case at > 0 && isUserRun:
 		return swarmNews{Session: ended}
-	case isWorking || own.stopReason == "aborted":
+	case isWorking:
 		return swarmNews{}
 	}
 	isAsking := slices.ContainsFunc(members, func(member swarmMember) bool { return member.question })
 	// One that failed before the lead's last run is the lead's to handle.
 	hasFailed := slices.ContainsFunc(members, func(member swarmMember) bool {
-		return member.stopReason == "error" && (member.id == lead.id || member.lastActivity > lead.lastActivity)
+		return member.hasFailed && (member.id == lead.id || member.lastActivity > lead.lastActivity)
 	})
 	switch {
 	case hasFailed:
 		return swarmNews{lead.id, swarmFailed, lead.name}
+	case own.isAborted:
+		return swarmNews{} // the user did it
 	case at == 0 && !hadReport:
 		return swarmNews{Session: lead.id}
 	case isAsking:

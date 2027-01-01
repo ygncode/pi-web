@@ -119,6 +119,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
+		s.takeUserRun(sessionID) // it did not go out
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
 		if (errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrEnding)) && s.requeue(sessionID, chatReq) == nil {

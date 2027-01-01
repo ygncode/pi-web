@@ -14,7 +14,7 @@ import (
 
 func TestWhatIsToldAboutASwarm(t *testing.T) {
 	member := func(id, stopReason, lastActivity string) swarmMember {
-		return swarmMember{id: id, name: "name of " + id, stopReason: stopReason, lastActivity: lastActivity}
+		return swarmMember{id: id, name: "name of " + id, hasFailed: stopReason == "error", isAborted: stopReason == "aborted", lastActivity: lastActivity}
 	}
 	asking := member("a", "", "2")
 	asking.question = true
@@ -38,6 +38,7 @@ func TestWhatIsToldAboutASwarm(t *testing.T) {
 		"it failed and nothing works":          {[]swarmMember{lead, failed}, "a", false, false, hasFailed},
 		"it failed before the lead's last run": {[]swarmMember{member("lead", "stop", "4"), failed}, "lead", false, false, swarmNews{Session: "lead"}},
 		"the lead failed":                      {[]swarmMember{member("lead", "error", "4"), done}, "lead", false, false, hasFailed},
+		"one failed, the user stops the last":  {[]swarmMember{lead, member("b", "error", "3"), member("a", "aborted", "4")}, "a", false, false, hasFailed},
 		"the user stopped it":                  {[]swarmMember{lead, member("a", "aborted", "3")}, "a", false, false, swarmNews{}},
 	} {
 		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun, false); got != tc.want {
@@ -47,7 +48,7 @@ func TestWhatIsToldAboutASwarm(t *testing.T) {
 }
 
 func TestTheSwarmIsDoneWhenTheLeadHasReadTheReports(t *testing.T) {
-	members := []swarmMember{{id: "lead", name: "R", stopReason: "stop", lastActivity: "4"}, {id: "a", stopReason: "stop", lastActivity: "3"}}
+	members := []swarmMember{{id: "lead", name: "R", lastActivity: "4"}, {id: "a", lastActivity: "3"}}
 	if got, want := tellSwarm(members, "lead", false, false, true), (swarmNews{"lead", swarmDone, "R"}); got != want {
 		t.Fatalf("%+v", got)
 	}
@@ -82,6 +83,7 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 			entry, parent, time.Now().UTC().Format("2006-01-02T15:04:05.000Z")))
 	}
 	write("lead.jsonl", `{"type":"session_info","id":"n","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","name":"Release 2.0"}`)
+	answer("lead.jsonl", "l1", "n")
 	rest := func() {
 		t.Helper()
 		eventually(t, "all to be idle", func() bool { return !s.computeRunningStatus("lead.jsonl") && !s.computeRunningStatus("a.jsonl") })
@@ -90,16 +92,19 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 		for len(pushes) > 0 {
 			<-pushes
 		}
+		_ = s.chatQueue.Clear("lead.jsonl") // reports of those ends
 	}
 	rest()
 	page := s.addClient("lead.jsonl")
 	defer s.removeClient(page)
 
+	s.skipReport("a.jsonl")
 	answer("a.jsonl", "b1", "aaaaaaaa")
 	rest()
 	s.swarmTold.mu.Lock()
 	clear(s.swarmTold.restToldAt)
 	s.swarmTold.mu.Unlock()
+	s.skipReport("a.jsonl") // or the lead would work on it now
 	s.notifyResponseDone("a.jsonl")
 	expectPush(t, pushes, map[string]string{"type": "swarm", "sessionId": "lead.jsonl", "about": "a.jsonl", "title": "Release 2.0", "body": "Release 2.0 is done"})
 	eventually(t, "the open page to be told", func() bool {
@@ -111,6 +116,7 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 		}
 	})
 	// The same rest is not told twice.
+	s.skipReport("a.jsonl")
 	s.notifyResponseDone("a.jsonl")
 	// What the user wrote himself is told as always.
 	s.noteUserMessage("a.jsonl", sourceThisPage)
@@ -175,6 +181,24 @@ func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
 				t.Fatalf("%+v %v", news, ok)
 			}
 		})
+	}
+}
+
+func TestASwarmIsNotDoneWhenOneWasCutOff(t *testing.T) {
+	idle := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m"}
+	s, _ := startPiWeb(t, "", &statusSender{busy: map[string]workers.WorkerStatus{"lead.jsonl": idle, "b.jsonl": idle}})
+	for _, id := range []string{"lead.jsonl", "b.jsonl"} {
+		writeSessionFile(t, s.sessionsDir, "p", id) // ends with the message of the user
+	}
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, "b.jsonl")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if news, _ := s.newsOfSwarm("b.jsonl"); news.Kind != swarmFailed {
+		t.Fatalf("%+v", news)
 	}
 }
 

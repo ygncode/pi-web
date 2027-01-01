@@ -58,7 +58,9 @@ func TestTheParentGetsAReport(t *testing.T) {
 		"failed": {`{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too\nmany"}}`,
 			mark + "pi-web reports: the run of this session failed: 429 too many"},
 		"stopped": {`{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[],"stopReason":"aborted"}}`,
-			mark + "pi-web reports: the run of this session was stopped."},
+			mark + "pi-web reports: the run of this session was stopped. Do not start it again on your own."},
+		"cut off": {`{"type":"message","id":"b","parentId":"n","message":{"role":"user","content":"and now this"}}`,
+			mark + "pi-web reports: the run of this session was cut off before its end. Check what it did before anything is repeated."},
 		"asking": {`{"type":"message","id":"b","parentId":"n","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"}]}]}}],"stopReason":"toolUse"}}`, ""},
 	} {
 		t.Run(name, func(t *testing.T) {

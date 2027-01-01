@@ -60,7 +60,7 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 | Its session asked something | "NAME needs you", once per question, also while others work |
 | Others still work on a response or have queued messages | Nothing, also when it was the lead's or one that failed. A shell command or a manual compaction is no work here |
 | It was the last, and nothing is asked | "NAME is done" |
-| The lead failed, or one that failed after the lead's last run | "NAME stopped because of an error", once nothing works |
+| The lead failed or was cut off, or another one after the lead's last run | "NAME stopped because of an error", once nothing works. Cut off: the file ends with a message, a tool call or its result |
 | The lead's, and nothing works | "NAME is done" when it got a report since the swarm was last at rest, else "Response ready" |
 | The user stopped it | Nothing |
 | The user had written to that session himself | "Response ready", as for any session. An answer on a card does not count (`quiet`) |
@@ -68,7 +68,7 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 - The push names the swarm, never the question. It is not shown to somebody who looks at the lead or at the session that asked.
 - **The sound in the page:** a page of a session in a swarm does not decide by itself. The server sends it `swarm-news` when there is something to tell.
 - After an interruption a hub can tell of a question that is answered by then, for at most 5 minutes after it was asked.
-- **Hubs** get `swarm` in the run end, one of three words, and write their own text. An older hub shows "Response ready".
+- **Hubs** get `swarm` in the run end, one of three words, and write their own text. An older hub shows "Response ready", and so does the piremotecontrol website until it knows the word.
 - Who wrote to which session, and what was told, is in memory only: after a restart it can be told once too often or too little.
 
 ## In the sidebar
