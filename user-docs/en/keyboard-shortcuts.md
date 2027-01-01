@@ -9,7 +9,7 @@
 
 The new keys work at once, in every browser that uses this pi-web. The button beside a changed shortcut brings its first keys back. **Reset all shortcuts** does that for all of them.
 
-- Most shortcuts need `Ctrl` or `⌘`, because they also work while you type. Scrolling, showing and hiding, and the Diff window take a single key.
+- Most shortcuts need `Ctrl` or `⌘`, because they also work while you type. Scrolling, showing and hiding, editing the scratchpad, and the Diff window take a single key.
 - If the keys are already in use, pi-web names the action that has them. To swap two shortcuts, give one of them other keys first.
 - You cannot use `Alt`, arrow or function keys, or keys such as those for copy, paste, undo, save, find, reload and zoom.
 - `g g`, `Enter`, `Escape` and the keys for [queued messages](#queued-messages) cannot be changed.
@@ -90,6 +90,15 @@ These work when focus is **not** in an input or text field. `t`, `o` and `p` wor
 | `t` | Toggle thinking visibility |
 | `o` | Toggle tools visibility |
 | `p` | Toggle tool outputs |
+
+## Scratchpad
+
+These work while the focus is in the [scratchpad](follow-work.md#write-things-down), for example after you clicked in it.
+
+| Shortcut | Action |
+|----------|--------|
+| `i` | In the preview: edit the text, with the cursor where it was |
+| `Escape` | While you edit: show the preview. If the scratchpad is empty, only leave the text field |
 
 ## Diff window
 

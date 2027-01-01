@@ -192,6 +192,20 @@ export default {
   'swarm.answerSent': 'Dihantar kepada {name}',
   'swarm.alreadyAnswered': 'Soalan ini sudah dijawab',
   'swarm.answerFailed': 'Jawapan anda tidak dihantar: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm baharu',
+  'swarm.newHint':
+    'Sesi ini mengetuai swarm: ia boleh memulakan sesi lain untuk sebahagian daripada kerja. Peraturan untuk itu dihantar bersama mesej pertama anda.',
+  'swarm.readRules': 'Baca atau ubah peraturan',
+  'swarm.rules': 'Peraturan swarm',
+  'swarm.rulesLead': 'Peraturan untuk ketua',
+  'swarm.rulesLeadHint':
+    'Diletakkan sebelum mesej pertama anda dalam swarm baharu. Sesi yang memulakan sesi lain dengan sendirinya juga menerimanya.',
+  'swarm.rulesNode': 'Peraturan untuk sesi yang dimulakannya',
+  'swarm.rulesNodeHint': 'Diletakkan sebelum tugasan setiap sesi.',
+  'swarm.rulesWords':
+    'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
+  'swarm.rulesOriginal': 'Kembali kepada yang asal',
   'swarm.reportsWait': 'Laporan swarm ini menunggu anda',
   'swarm.reportsWaitWhy':
     'Laporan telah memulakan {runs} larian sejak kali terakhir anda menulis dalam swarm ini. Sedang menunggu: {count}. Laporan akan diteruskan apabila anda menekan butang atau menulis mesej.',
@@ -199,12 +213,12 @@ export default {
   'swarm.reports': 'Laporan kepada ketua…',
   'swarm.reportsTitle': 'Laporan kepada “{name}”',
   'swarm.reportsOn':
-    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
+    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan menyebabkan sesi itu membuat satu larian, yang menggunakan token. Jika dimatikan, laporan yang sudah sedia menunggu tetap akan dihantar.',
   'swarm.reportsOff':
     'Mati: tiada siapa dimaklumkan apabila sesi dalam swarm ini tamat. Apabila laporan dihidupkan, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
   'swarm.reportsTurnOff': 'Matikan',
   'swarm.reportsTurnOn': 'Hidupkan',
-  'swarm.lead': 'Memulakan sesi lain',
+  'swarm.lead': 'Mengetuai swarm',
   'swarm.idleOne': '1 melahu',
   'swarm.idle': '{count} melahu',
   'session.searchOutline': 'Cari rangka…',
@@ -1477,6 +1491,13 @@ export default {
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Dalam PowerShell di sana, sebagai pengguna biasa anda, bukan sebagai pentadbir. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin tersebut',
+  'service.windowsTried':
+    'Baharu: setakat ini hanya diuji pada Windows Server 2025, belum lagi pada Windows 10 atau 11, pada pemproses ARM atau tanpa hak pentadbir.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
@@ -1609,6 +1630,7 @@ export default {
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHintWindows': 'Pada Windows, dalam PowerShell:',
   'service.uninstallHint':
     'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':

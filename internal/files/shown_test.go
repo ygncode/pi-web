@@ -1,6 +1,7 @@
 package files
 
 import (
+	"encoding/hex"
 	"errors"
 	"image"
 	"image/png"
@@ -114,6 +115,27 @@ func TestOnWindowsDrive(t *testing.T) {
 	} {
 		if got := onWindowsDrive(name); got != want {
 			t.Errorf("%s: %v", name, got)
+		}
+	}
+}
+
+func TestWebpSize(t *testing.T) {
+	for name, tc := range map[string]struct {
+		header        string
+		width, height int
+	}{
+		"lossy":      {"52494646880c000057454250565038207c0c00007047009d012a2c01aa00", 300, 170},
+		"lossless":   {"5249464620040000574542505650384c140400002f2b412a000cc56ddb38", 300, 170},
+		"with alpha": {"52494646d600000057454250565038580a000000100000002b0100a90000", 300, 170},
+		"cut off":    {"52494646880c000057454250565038207c0c0000", 0, 0},
+		"no WebP":    {"89504e470d0a1a0a0000000d4948445200000140000000b408020000000000", 0, 0},
+	} {
+		header, err := hex.DecodeString(tc.header)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if width, height := webpSize(header); width != tc.width || height != tc.height {
+			t.Errorf("%s: %dx%d", name, width, height)
 		}
 	}
 }

@@ -65,6 +65,7 @@ var forwardedPaths = map[string]bool{
 	"/api/session":                  true,
 	"/api/session-index":            true,
 	"/api/swarm":                    true,
+	"/api/swarm-rules":              true,
 	"/api/session/raw":              true,
 	"/api/sessions":                 true,
 	"/api/set-model":                true,

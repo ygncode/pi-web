@@ -4834,6 +4834,21 @@
       border-radius: 8px;
     }
     .embedded-file .image-button img { height: auto; background: var(--surface-2); }
+    /* The place of a picture or video before it is there. FileMedia.svelte sets its size. */
+    .image-button img,
+    .file-video video {
+      --media-width: 320;
+      --media-height: 180;
+    }
+    .chat-pictures.single img[style],
+    .embedded-file .image-button img[style],
+    .file-video video {
+      /* An inline picture without an address has no size in Chrome and Firefox. */
+      display: inline-block;
+      width: calc(min(var(--media-width), 400 * var(--media-width) / var(--media-height)) * 1px);
+      height: auto;
+      aspect-ratio: var(--media-width) / var(--media-height);
+    }
     .chat-picture-more {
       position: absolute;
       inset: 0;
@@ -6363,6 +6378,19 @@
       font-size: 11px;
       line-height: 1.4;
     }
+
+    .swarm-rules { margin-bottom: 8px; color: var(--text-quiet); font: 400 12px/20px var(--font-interface); }
+    .swarm-rules summary { width: fit-content; cursor: pointer; }
+    .swarm-rules p { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .swarm-new-hint {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 10px;
+      color: var(--text-quiet);
+      font: 400 13px/20px var(--font-interface);
+    }
+    .swarm-new-hint a { color: var(--accent); }
 
     /* Questions of the sessions that this one started, above the message box. */
     .swarm-questions {

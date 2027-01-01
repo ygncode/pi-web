@@ -1,4 +1,4 @@
-// scripts/publish-package.sh and note-missing-packages.mjs with stand-ins for npm and gh.
+// scripts/publish-package.sh, say-how-published.sh and note-missing-packages.mjs with stand-ins for npm and gh.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -27,7 +27,6 @@ const versionOf = (spec) => spec.slice(1).split("@")[1];
 if (command === "view") {
   if (state.isDown) fail("E500");
   if (args[1] === "_npmUser") {
-    state.tagsWhenAsked ??= state.tags;
     if (state.cached > 0) { state.cached--; save(); fail("E404"); }
     save();
     console.log(state.by ?? "");
@@ -77,6 +76,10 @@ const publish = (tag, ...args) => publishWith({}, tag, ...args);
 const publishWith = (more, tag, ...args) => {
   const { status, stdout, stderr } = spawnSync(join(SCRIPTS, "publish-package.sh"), [folder, tag, ...args], { env: { ...env, ...more }, encoding: "utf8" });
   return { status, stdout, stderr };
+};
+const sayHow = (...args) => {
+  const { status, stdout } = spawnSync(join(SCRIPTS, "say-how-published.sh"), args, { env: { ...env, NODE_AUTH_TOKEN: "" }, encoding: "utf8" });
+  return { status, stdout };
 };
 const PUBLISH = "publish FOLDER --access public --tag beta --provenance";
 
@@ -140,30 +143,32 @@ const TAG = `dist-tag add ${NAME}@1.0.0-beta.10 latest`;
 const NO_TOKEN = { NODE_AUTH_TOKEN: "" };
 
 test("without a setting on npmjs.com the token publishes, and the release says so", () => {
-  const { status, stdout } = publish("v1.0.0-beta.10");
+  assert.equal(publish("v1.0.0-beta.10").status, 0);
+  const { status, stdout } = sayHow("v1.0.0-beta.10", NAME);
   assert.equal(status, 0);
-  assert.match(stdout, /::warning.*was published with the token, which npm ends on 28 February 2027/);
+  assert.match(stdout, /::warning.*pi-remote 1\.0\.0-beta\.10 was published with the token, which npm ends on 28 February 2027/);
 });
 
-test("says so also when npm's answers are 5 minutes old, and nobody waits for it", () => {
+test("publishing does not wait until npm says how, and the release says it also when npm's answers are 5 minutes old", () => {
   change({ cached: 30 }); // one question every 10 seconds
-  const { status, stdout } = publish("v1.0.0-beta.10");
+  assert.equal(publish("v1.0.0-beta.10").status, 0);
+  assert.equal(state().cached, 30);
+  const { status, stdout } = sayHow("v1.0.0-beta.10", NAME);
   assert.equal(status, 0);
   assert.match(stdout, /::warning.*was published with the token/);
-  assert.equal(state().tagsWhenAsked.latest, "1.0.0-beta.10");
 });
 
 test("a release does not fail because npm never says it", () => {
   change({ cached: 1000 });
-  const { status, stdout } = publish("v1.0.0-beta.10");
+  const { status, stdout } = sayHow("v1.0.0-beta.10", NAME);
   assert.equal(status, 0);
   assert.match(stdout, /::notice.*does not say yet/);
 });
 
 test("with the setting no token is needed", () => {
   change({ setting: ["publish", "dist-tag"] });
-  const { status, stdout } = publishWith(NO_TOKEN, "v1.0.0-beta.10");
-  assert.equal(status, 0);
+  assert.equal(publishWith(NO_TOKEN, "v1.0.0-beta.10").status, 0);
+  const { stdout } = sayHow("v1.0.0-beta.10", NAME);
   assert.match(stdout, /::notice.*was published without the token/);
   assert.doesNotMatch(stdout, /::warning/);
   assert.deepEqual(state().calls, [PUBLISH, TAG]);

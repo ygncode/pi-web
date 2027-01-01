@@ -14,6 +14,7 @@ import (
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/pikeeper"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -66,6 +67,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeChatRequestError(w, err)
 		return
 	}
+	chatReq.Message = sessions.WithoutRuleLines(chatReq.Message)
 	chatReq.Source = s.messageSource(r)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
@@ -94,6 +96,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	var send func(context.Context, func(error)) error
 	var startErr error
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
+		chatReq.Message = s.withSwarmRules(sessionID, chatReq.Message)
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			if r.FormValue("quiet") == "" {
 				s.noteUserMessage(sessionID, chatReq.Source)
@@ -108,6 +111,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		s.rulesDidNotGoOut(sessionID)
 		fmt.Fprintf(os.Stderr, "message for %s could not be saved: %v\n", sessionID, err)
 		writeJSONError(w, http.StatusInternalServerError, "the message could not be saved: "+err.Error())
 		return
@@ -119,6 +123,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
+		s.rulesDidNotGoOut(sessionID)
 		s.messageDidNotGoOut(sessionID)
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
@@ -129,10 +134,14 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.startTask(func(ctx context.Context) {
 		err := send(ctx, keep)
+		if err != nil {
+			s.rulesDidNotGoOut(sessionID) // also when it was stopped before pi had it
+		}
 		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, workers.ErrStartStopped) && !errors.Is(err, workers.ErrCompacting) {
 			fmt.Fprintf(os.Stderr, "chat send failed for %s: %v\n", sessionID, err)
 		}
 	}) {
+		s.rulesDidNotGoOut(sessionID)
 		// Release the place in line without asking pi.
 		cancelled, cancel := context.WithCancel(context.Background())
 		cancel()

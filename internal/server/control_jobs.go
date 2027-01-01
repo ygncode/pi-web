@@ -137,7 +137,8 @@ func (s *Server) controlAsks(w http.ResponseWriter, r *http.Request, from contro
 func newControlJob(ask controlAsk, from control.Caller, kind string) (control.Job, error) {
 	job := control.Job{
 		Caller: from, Number: ask.Number, Kind: kind, FromSession: sessions.PlainLine(ask.Session, maxControlName),
-		Message: strings.TrimSpace(strings.ReplaceAll(ask.Message, "\r\n", "\n")),
+		// Here, so that the user sees on the card exactly what pi gets, by both ways.
+		Message: sessions.WithoutRuleLines(strings.TrimSpace(strings.ReplaceAll(ask.Message, "\r\n", "\n"))),
 	}
 	if ask.Number == "" || len(ask.Number) > maxControlNumber {
 		return job, errors.New("number is required, at most 64 characters")

@@ -50,7 +50,6 @@ No session yet? pi-web asks for a project folder and starts your first one there
 
 ## Good to know
 
-- **Some pictures in these guides are from an earlier version.** They still show **Schedules** at the top of the page. It is in the session menu (**⋯**) now, and there is a new button for the [terminal](browser-terminal.md).
 - **pi-web is in beta.** Things change, and sometimes break. If something does not work, start with [Troubleshooting](troubleshooting.md).
 - **It is a community project.** It is not made by the makers of pi.
 - **Whoever can open your pi-web can run commands on your computer,** because pi can. Read [Security](security.md) before you share an address.

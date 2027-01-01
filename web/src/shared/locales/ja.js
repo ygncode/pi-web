@@ -194,6 +194,20 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.title': 'スウォーム',
+  'swarm.new': '新しいスウォーム',
+  'swarm.newHint':
+    'このセッションはスウォームのリードになり、作業の一部を任せるために他のセッションを開始できます。そのためのルールは最初のメッセージと一緒に送信されます。',
+  'swarm.readRules': 'ルールを確認・変更',
+  'swarm.rules': 'スウォームのルール',
+  'swarm.rulesLead': 'リード向けのルール',
+  'swarm.rulesLeadHint':
+    '新しいスウォームで、最初のメッセージの前に挿入されます。自分の判断で別のセッションを開始したセッションにも適用されます。',
+  'swarm.rulesNode': 'リードが開始するセッション向けのルール',
+  'swarm.rulesNodeHint': '各セッションのタスクの前に挿入されます。',
+  'swarm.rulesWords':
+    '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
+  'swarm.rulesOriginal': '元の内容に戻す',
   'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
   'swarm.reportsWaitWhy':
     'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',
@@ -201,12 +215,12 @@ export default {
   'swarm.reports': 'リードへの報告…',
   'swarm.reportsTitle': '「{name}」への報告',
   'swarm.reportsOn':
-    'オン: このスウォームのセッションが終了すると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
+    'オン: このスウォームのセッションが終了すると、その最後の回答が、そのセッションを開始したセッションに送られます。報告が届くたびに、受け取ったセッションが 1 回実行され、トークンを消費します。オフにしても、すでに待機中の報告は届きます。',
   'swarm.reportsOff':
     'オフ: このスウォームのセッションが終了しても、どこにも通知されません。報告をオンにすると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
   'swarm.reportsTurnOff': 'オフにする',
   'swarm.reportsTurnOn': 'オンにする',
-  'swarm.lead': '他のセッションを開始しました',
+  'swarm.lead': 'スウォームのリード',
   'swarm.idleOne': '1 件が待機中',
   'swarm.idle': '{count} 件が待機中',
   'session.searchOutline': 'アウトラインを検索…',
@@ -1485,6 +1499,13 @@ export default {
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'そのマシンの PowerShell で、管理者ではなく通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'マシンのシステム',
+  'service.windowsTried':
+    '新機能: これまでに Windows Server 2025 でのみテストされています。Windows 10 や 11、ARM プロセッサ、管理者権限のない環境ではまだテストされていません。',
   'service.copy': 'コピー',
   'service.copied': 'コピーしました',
   'service.waiting': 'マシンの接続を待っています…',
@@ -1614,6 +1635,7 @@ export default {
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHintWindows': 'Windows の場合は、PowerShell で:',
   'service.uninstallHint':
     'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':
