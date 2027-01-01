@@ -7,8 +7,7 @@
 // until `save(text)` is done, and shows its error if it fails, so that what was
 // typed can be sent again.
 //
-// `command` is shown under the message with a Copy button, and `commandHint` says
-// what it is for.
+// `commands`, [{ hint, command }], are shown under the message, each with a Copy button.
 //
 // With `choices`, [{ value, label }], the first is chosen at first, and the dialog
 // resolves with the value of the chosen one instead of true.
@@ -25,8 +24,7 @@ export function confirmDialog({
   danger = false,
   input = '',
   save = null,
-  command = '',
-  commandHint = '',
+  commands = [],
   choices = null,
 }) {
   settleConfirm(false);
@@ -39,8 +37,7 @@ export function confirmDialog({
       danger,
       input,
       save,
-      command,
-      commandHint,
+      commands,
       choices,
       chosen: choices?.[0].value,
       saving: false,

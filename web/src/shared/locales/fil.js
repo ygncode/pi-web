@@ -237,6 +237,20 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Bagong swarm',
+  'swarm.newHint':
+    'Nangunguna ang session na ito sa isang swarm: maaari itong magsimula ng ibang mga session para sa mga bahagi ng gawain. Kasama ng una mong mensahe ang mga patakaran para rito.',
+  'swarm.readRules': 'Basahin o baguhin ang mga ito',
+  'swarm.rules': 'Mga patakaran ng swarm',
+  'swarm.rulesLead': 'Mga patakaran para sa nangungunang session',
+  'swarm.rulesLeadHint':
+    'Inilalagay bago ang una mong mensahe sa isang bagong swarm. Nakukuha rin ang mga ito ng session na kusang nagsisimula ng iba pa.',
+  'swarm.rulesNode': 'Mga patakaran para sa mga session na sinisimulan nito',
+  'swarm.rulesNodeHint': 'Inilalagay bago ang gawain ng bawat session.',
+  'swarm.rulesWords':
+    'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
+  'swarm.rulesOriginal': 'Bumalik sa orihinal',
   'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
   'swarm.reportsWaitWhy':
     'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
@@ -244,12 +258,12 @@ export default {
   'swarm.reports': 'Mga ulat sa nangungunang session…',
   'swarm.reportsTitle': 'Mga ulat kay “{name}”',
   'swarm.reportsOn':
-    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token. Kapag naka-off, darating pa rin ang ulat na naghihintay na.',
   'swarm.reportsOff':
     'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
   'swarm.reportsTurnOff': 'I-off',
   'swarm.reportsTurnOn': 'I-on',
-  'swarm.lead': 'Nagsimula ng iba pang session',
+  'swarm.lead': 'Nangunguna sa isang swarm',
   'swarm.idleOne': '1 walang ginagawa',
   'swarm.idle': '{count} walang ginagawa',
   'session.searchOutline': 'Maghanap sa balangkas…',
@@ -452,6 +466,31 @@ export default {
   'sidebar.annotations': 'Mga Anotasyon',
   'sidebar.artifacts': 'Mga Artifact',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Hanapin',
+  'codeEditor.replace': 'Palitan',
+  'codeEditor.next': 'susunod',
+  'codeEditor.previous': 'nakaraan',
+  'codeEditor.all': 'lahat',
+  'codeEditor.matchCase': 'itugma ang case',
+  'codeEditor.regexp': 'regular expression',
+  'codeEditor.byWord': 'ayon sa salita',
+  'codeEditor.replaceOne': 'palitan',
+  'codeEditor.replaceAll': 'palitan lahat',
+  'codeEditor.close': 'isara',
+  'codeEditor.goToLine': 'Pumunta sa linya',
+  'codeEditor.go': 'pumunta',
+  'codeEditor.currentMatch': 'kasalukuyang tugma',
+  'codeEditor.onLine': 'sa linya',
+  'codeEditor.replacedMatches': 'napalitan ang {count} tugma',
+  'codeEditor.replacedMatchOnLine': 'napalitan ang tugma sa linya {line}',
+  'codeEditor.unchangedLines': '{count} linyang hindi nabago',
+  'codeEditor.moreLines': '{count} pang linya',
+  'codeEditor.controlCharacter': 'Karakter na pangkontrol',
+  'codeEditor.selectionDeleted': 'Nabura ang napili',
+  'codeEditor.foldedCode': 'naka-fold na code',
+  'codeEditor.unfold': 'i-unfold',
+  'codeEditor.to': 'hanggang',
   'projectFiles.title': 'Mga File',
   'projectFiles.all': 'Lahat ng file',
   'projectFiles.changes': 'Mga Pagbabago',
@@ -502,6 +541,24 @@ export default {
   'projectFiles.discardDraft': 'I-discard ang draft',
   'projectFiles.confirmDiscard': 'I-discard ang mga hindi na-save na pag-edit mo sa file na ito?',
   'projectFiles.manage': 'Pamahalaan',
+  'projectFiles.showAs': 'Ipakita ang file bilang',
+  'projectFiles.tabEdit': 'I-edit',
+  'projectFiles.tabCode': 'Code',
+  'projectFiles.tabPreview': 'Preview',
+  'projectFiles.tabChanges': 'Mga Pagbabago',
+  'projectFiles.indentMode': 'Mag-indent gamit ang',
+  'projectFiles.indentSpaces': 'Mga space: {size}',
+  'projectFiles.indentTabs': 'Mga tab: {size}',
+  'projectFiles.wrapMode': 'Pag-wrap ng linya',
+  'projectFiles.noWrap': 'Walang wrap',
+  'projectFiles.softWrap': 'Soft wrap',
+  'projectFiles.diffError': 'Hindi maipakita ang mga pagbabago.',
+  'projectFiles.editorLoadError':
+    'Hindi ma-load ang editor. Suriin ang koneksyon at pindutin muli ang I-edit, o i-reload ang page kung na-update ang pi-web.',
+  'projectFiles.keyHint':
+    'Nagse-save ang {save}. Nag-i-indent ang {tab}; para lumipat gamit ang {tab}, pindutin muna ang {esc}, o ang {focus} para magpalit.',
+  'projectFiles.escapeArmed':
+    'Pindutin ang {tab} para umalis sa text, o ang {esc} ulit para isara.',
   'projectFiles.newFile': 'Bagong file',
   'projectFiles.newFolder': 'Bagong folder',
   'projectFiles.renameEntry': 'Palitan ang pangalan',
@@ -1537,6 +1594,13 @@ export default {
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Sa PowerShell doon, gamit ang karaniwan mong user, hindi bilang administrator. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System ng machine',
+  'service.windowsTried':
+    'Bago: sa Windows Server 2025 pa lang ito nasusubukan, hindi pa sa Windows 10 o 11, sa mga ARM processor, o nang walang karapatan bilang administrator.',
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
@@ -1667,6 +1731,7 @@ export default {
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHintWindows': 'Sa Windows, sa PowerShell:',
   'service.uninstallHint':
     'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':

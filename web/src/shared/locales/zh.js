@@ -230,6 +230,19 @@ export default {
   'swarm.answerSent': '已发送给 {name}',
   'swarm.alreadyAnswered': '此问题已被回答',
   'swarm.answerFailed': '你的回答未发送:{error}',
+  'swarm.title': '群组',
+  'swarm.new': '新建群组',
+  'swarm.newHint':
+    '此会话主导一个群组:它可以启动其他会话来处理部分工作。相关规则会随你的第一条消息一起发送。',
+  'swarm.readRules': '查看或更改规则',
+  'swarm.rules': '群组规则',
+  'swarm.rulesLead': '主导会话的规则',
+  'swarm.rulesLeadHint': '放在新群组中你的第一条消息之前。自行启动其他会话的会话也会收到这些规则。',
+  'swarm.rulesNode': '由其启动的会话的规则',
+  'swarm.rulesNodeHint': '放在每个会话的任务之前。',
+  'swarm.rulesWords':
+    'pi-web 会自动填入 {names}。群组会一直沿用其开始时的规则。无论文本内容如何,限制始终有效。',
+  'swarm.rulesOriginal': '恢复为原始内容',
   'swarm.reportsWait': '此群组的汇报正在等你处理',
   'swarm.reportsWaitWhy':
     '自你上次在此群组中发送消息以来,汇报已触发 {runs} 次运行。当前等待中:{count}。按下按钮或发送消息后,汇报会继续。',
@@ -237,12 +250,12 @@ export default {
   'swarm.reports': '向主导会话汇报…',
   'swarm.reportsTitle': '向“{name}”汇报',
   'swarm.reportsOn':
-    '已开启:此群组中的会话结束时,其最后的回答会发送给启动它的会话。每次汇报都会让那个会话运行一次,这会消耗 token。',
+    '开启:当此群组中的会话结束时,它的最后一条回答会发送给启动它的会话。每次汇报都会使该会话运行一次,这会消耗 token。关闭后,已在等待的汇报仍会送达。',
   'swarm.reportsOff':
     '已关闭:此群组中的会话结束时,不会通知任何会话。开启汇报后,其最后的回答会发送给启动它的会话。每次汇报都会让那个会话运行一次,这会消耗 token。',
   'swarm.reportsTurnOff': '关闭',
   'swarm.reportsTurnOn': '开启',
-  'swarm.lead': '启动了其他会话',
+  'swarm.lead': '主导一个群组',
   'swarm.idleOne': '1 个空闲',
   'swarm.idle': '{count} 个空闲',
   'session.searchOutline': '搜索大纲…',
@@ -435,6 +448,31 @@ export default {
   'sidebar.annotations': '批注',
   'sidebar.artifacts': '产物',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': '查找',
+  'codeEditor.replace': '替换',
+  'codeEditor.next': '下一个',
+  'codeEditor.previous': '上一个',
+  'codeEditor.all': '全部',
+  'codeEditor.matchCase': '区分大小写',
+  'codeEditor.regexp': '正则表达式',
+  'codeEditor.byWord': '全字匹配',
+  'codeEditor.replaceOne': '替换',
+  'codeEditor.replaceAll': '全部替换',
+  'codeEditor.close': '关闭',
+  'codeEditor.goToLine': '跳转到行',
+  'codeEditor.go': '跳转',
+  'codeEditor.currentMatch': '当前匹配',
+  'codeEditor.onLine': '位于行',
+  'codeEditor.replacedMatches': '已替换 {count} 处匹配',
+  'codeEditor.replacedMatchOnLine': '已替换第 {line} 行的匹配',
+  'codeEditor.unchangedLines': '{count} 行未更改',
+  'codeEditor.moreLines': '还有 {count} 行',
+  'codeEditor.controlCharacter': '控制字符',
+  'codeEditor.selectionDeleted': '已删除选中内容',
+  'codeEditor.foldedCode': '已折叠代码',
+  'codeEditor.unfold': '展开',
+  'codeEditor.to': '至',
   'projectFiles.title': '文件',
   'projectFiles.all': '所有文件',
   'projectFiles.changes': '更改',
@@ -479,6 +517,23 @@ export default {
   'projectFiles.discardDraft': '放弃草稿',
   'projectFiles.confirmDiscard': '要放弃对此文件的未保存编辑吗？',
   'projectFiles.manage': '管理',
+  'projectFiles.showAs': '文件显示方式',
+  'projectFiles.tabEdit': '编辑',
+  'projectFiles.tabCode': '代码',
+  'projectFiles.tabPreview': '预览',
+  'projectFiles.tabChanges': '更改',
+  'projectFiles.indentMode': '缩进方式',
+  'projectFiles.indentSpaces': '空格：{size}',
+  'projectFiles.indentTabs': '制表符：{size}',
+  'projectFiles.wrapMode': '自动换行',
+  'projectFiles.noWrap': '不换行',
+  'projectFiles.softWrap': '软换行',
+  'projectFiles.diffError': '无法显示更改。',
+  'projectFiles.editorLoadError':
+    '无法加载编辑器。请检查网络连接后再次点击“编辑”；如果 pi-web 已更新，请重新加载页面。',
+  'projectFiles.keyHint':
+    '按 {save} 保存。按 {tab} 缩进；若要用 {tab} 移到下一项，请先按 {esc}，或按 {focus} 切换。',
+  'projectFiles.escapeArmed': '按 {tab} 离开文本，或再次按 {esc} 关闭。',
   'projectFiles.newFile': '新建文件',
   'projectFiles.newFolder': '新建文件夹',
   'projectFiles.renameEntry': '重命名',
@@ -1416,6 +1471,13 @@ export default {
   'service.runThis': '在该机器上运行此命令',
   'service.runThisHint':
     '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    '在该机器的 PowerShell 中，以您的普通用户身份运行，不要以管理员身份运行。代码仅可使用一次，10 分钟内有效。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': '该机器的系统',
+  'service.windowsTried':
+    '新功能：目前仅在 Windows Server 2025 上测试过，尚未在 Windows 10 或 11、ARM 处理器或无管理员权限的环境下测试。',
   'service.copy': '复制',
   'service.copied': '已复制',
   'service.waiting': '正在等待机器连接…',
@@ -1534,6 +1596,7 @@ export default {
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
+  'service.uninstallHintWindows': '在 Windows 上，于 PowerShell 中运行：',
   'service.uninstallHint':
     '如需同时移除安装命令所安装的内容，请在 {name} 上运行此命令。如果 pi-web 是由安装命令安装的，此命令会停止该机器上的 pi-web。',
   'machines.intro':

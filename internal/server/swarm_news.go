@@ -46,6 +46,9 @@ type swarmTold struct {
 	reports map[string]queuedReport
 	// afterReport are the sessions that got a report since the swarm was last at rest.
 	afterReport map[string]bool
+	// rulesOnTheWay are the sessions whose first message got the rules and is not in the
+	// session yet.
+	rulesOnTheWay map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
 	// or failed.
 	restToldAt map[string]string

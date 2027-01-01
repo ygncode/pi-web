@@ -31,8 +31,6 @@ There is now a machine button at the bottom of the sidebar, in all three tabs.
 
 ![The machine menu at the bottom of the sidebar, with "All machines", this machine and one connected machine](../assets/media/machines-dark.webp)
 
-The picture is from an earlier version: the menu now stays inside the sidebar.
-
 - **All machines** shows the projects and sessions of every machine in one sidebar, and `⌘K` searches all of them.
 - Choose one machine to see only that one. The browser remembers your choice.
 - **With the keyboard:** open `⌘K`, hold `⌘` to see a number beside each machine, and press it, for example `⌘1`. On Windows and Linux, use `Ctrl`.
@@ -79,7 +77,7 @@ You cannot change the settings of a machine that is offline.
 
 **Settings → Machines** shows the version of each machine. **Check for updates** looks for a new one, **Update** updates one machine, and **Update all** every machine that needs it. You can close the page meanwhile.
 
-- pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm. On Linux, [terminals can go on](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts); those are not counted here.
+- pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm. On Linux, [sessions and terminals can go on](install.md#on-linux-sessions-go-on-while-pi-web-restarts); those are not counted here.
 - Programs that pi started in the background, such as a dev server or a long build, can end too. From beta.60 on, you see how many background jobs are to wake pi when they finish. pi-web knows only those that an extension of pi reports, so other programs can end without being named.
 - If another session or terminal starts in the meantime, pi-web does not restart, so that it is not stopped. Update again later.
 - **Update all** does the machine you are on last. If one update fails, it stops there and shows why.

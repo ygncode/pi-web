@@ -159,8 +159,16 @@
     const confirmed = await confirmDialog({
       title: t('service.confirmRemove', { name: machine.name }),
       message: t('service.confirmRemoveMessage', { name: machine.name }),
-      command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
-      commandHint: t('service.uninstallHint', { name: machine.name }),
+      commands: [
+        {
+          hint: t('service.uninstallHint', { name: machine.name }),
+          command: `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`,
+        },
+        {
+          hint: t('service.uninstallHintWindows'),
+          command: `irm ${location.origin}/uninstall.ps1 | iex`,
+        },
+      ],
       confirmLabel: t('machines.remove', { name: machine.name }),
       danger: true,
     });

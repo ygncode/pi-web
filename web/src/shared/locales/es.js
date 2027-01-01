@@ -236,6 +236,20 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.title': 'Enjambre',
+  'swarm.new': 'Nuevo enjambre',
+  'swarm.newHint':
+    'Esta sesión dirige un enjambre: puede iniciar otras sesiones para partes del trabajo. Las reglas para ello se envían con tu primer mensaje.',
+  'swarm.readRules': 'Leerlas o cambiarlas',
+  'swarm.rules': 'Reglas del enjambre',
+  'swarm.rulesLead': 'Reglas para la sesión principal',
+  'swarm.rulesLeadHint':
+    'Se colocan antes de tu primer mensaje en un enjambre nuevo. Una sesión que inicia otra por su cuenta también las recibe.',
+  'swarm.rulesNode': 'Reglas para las sesiones que inicia',
+  'swarm.rulesNodeHint': 'Se colocan antes de la tarea de cada sesión.',
+  'swarm.rulesWords':
+    'pi-web rellena {names}. Un enjambre conserva las reglas con las que empezó. Los límites se aplican diga lo que diga el texto.',
+  'swarm.rulesOriginal': 'Volver al original',
   'swarm.reportsWait': 'Los informes de este enjambre te están esperando',
   'swarm.reportsWaitWhy':
     'Los informes han iniciado {runs} ejecuciones desde la última vez que escribiste en este enjambre. En espera ahora: {count}. Continuarán cuando pulses el botón o escribas un mensaje.',
@@ -243,12 +257,12 @@ export default {
   'swarm.reports': 'Informes a la sesión principal…',
   'swarm.reportsTitle': 'Informes a “{name}”',
   'swarm.reportsOn':
-    'Activado: cuando termina una sesión de este enjambre, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
+    'Activado: cuando una sesión de este enjambre termina, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens. Si lo desactivas, un informe que ya esté en espera llegará igualmente.',
   'swarm.reportsOff':
     'Desactivado: no se avisa a nadie cuando termina una sesión de este enjambre. Con los informes activados, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
   'swarm.reportsTurnOff': 'Desactivar',
   'swarm.reportsTurnOn': 'Activar',
-  'swarm.lead': 'Inició otras sesiones',
+  'swarm.lead': 'Dirige un enjambre',
   'swarm.idleOne': '1 inactiva',
   'swarm.idle': '{count} inactivas',
   'session.searchOutline': 'Buscar en el esquema…',
@@ -450,6 +464,31 @@ export default {
   'sidebar.annotations': 'Anotaciones',
   'sidebar.artifacts': 'Artefactos',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Buscar',
+  'codeEditor.replace': 'Reemplazar',
+  'codeEditor.next': 'siguiente',
+  'codeEditor.previous': 'anterior',
+  'codeEditor.all': 'todos',
+  'codeEditor.matchCase': 'distinguir mayúsculas',
+  'codeEditor.regexp': 'expresión regular',
+  'codeEditor.byWord': 'palabra completa',
+  'codeEditor.replaceOne': 'reemplazar',
+  'codeEditor.replaceAll': 'reemplazar todo',
+  'codeEditor.close': 'cerrar',
+  'codeEditor.goToLine': 'Ir a la línea',
+  'codeEditor.go': 'ir',
+  'codeEditor.currentMatch': 'coincidencia actual',
+  'codeEditor.onLine': 'en la línea',
+  'codeEditor.replacedMatches': 'se reemplazaron {count} coincidencias',
+  'codeEditor.replacedMatchOnLine': 'se reemplazó la coincidencia en la línea {line}',
+  'codeEditor.unchangedLines': '{count} líneas sin cambios',
+  'codeEditor.moreLines': '{count} líneas más',
+  'codeEditor.controlCharacter': 'Carácter de control',
+  'codeEditor.selectionDeleted': 'Selección eliminada',
+  'codeEditor.foldedCode': 'código plegado',
+  'codeEditor.unfold': 'desplegar',
+  'codeEditor.to': 'a',
   'projectFiles.title': 'Archivos',
   'projectFiles.all': 'Todos los archivos',
   'projectFiles.changes': 'Cambios',
@@ -500,6 +539,23 @@ export default {
   'projectFiles.discardDraft': 'Descartar borrador',
   'projectFiles.confirmDiscard': '¿Descartar los cambios sin guardar de este archivo?',
   'projectFiles.manage': 'Gestionar',
+  'projectFiles.showAs': 'Mostrar archivo como',
+  'projectFiles.tabEdit': 'Editar',
+  'projectFiles.tabCode': 'Código',
+  'projectFiles.tabPreview': 'Vista previa',
+  'projectFiles.tabChanges': 'Cambios',
+  'projectFiles.indentMode': 'Sangrar con',
+  'projectFiles.indentSpaces': 'Espacios: {size}',
+  'projectFiles.indentTabs': 'Tabulaciones: {size}',
+  'projectFiles.wrapMode': 'Ajuste de línea',
+  'projectFiles.noWrap': 'Sin ajuste',
+  'projectFiles.softWrap': 'Ajuste suave',
+  'projectFiles.diffError': 'No se pudieron mostrar los cambios.',
+  'projectFiles.editorLoadError':
+    'No se pudo cargar el editor. Comprueba la conexión y pulsa Editar de nuevo, o recarga la página si pi-web se actualizó.',
+  'projectFiles.keyHint':
+    '{save} guarda. {tab} sangra; para avanzar con {tab}, pulsa primero {esc}, o {focus} para cambiar.',
+  'projectFiles.escapeArmed': 'Pulsa {tab} para salir del texto, o {esc} otra vez para cerrar.',
   'projectFiles.newFile': 'Nuevo archivo',
   'projectFiles.newFolder': 'Nueva carpeta',
   'projectFiles.renameEntry': 'Renombrar',
@@ -1525,6 +1581,13 @@ export default {
   'service.runThis': 'Ejecuta esto en la máquina',
   'service.runThisHint':
     'En una terminal de esa máquina, con tu usuario normal. El código funciona una sola vez, durante 10 minutos.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'En PowerShell en esa máquina, con tu usuario normal, no como administrador. El código funciona una sola vez, durante 10 minutos.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistema de la máquina',
+  'service.windowsTried':
+    'Nuevo: de momento solo se ha probado en Windows Server 2025, todavía no en Windows 10 u 11, en procesadores ARM ni sin permisos de administrador.',
   'service.copy': 'Copiar',
   'service.copied': 'Copiado',
   'service.waiting': 'Esperando a que la máquina se conecte…',
@@ -1651,6 +1714,7 @@ export default {
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
     'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
+  'service.uninstallHintWindows': 'En Windows, en PowerShell:',
   'service.uninstallHint':
     'Para eliminar también lo que instaló el comando de configuración, ejecuta esto en {name}. Detiene pi-web allí si lo instaló ese comando.',
   'machines.intro':

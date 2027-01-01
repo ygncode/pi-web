@@ -52,6 +52,26 @@ describe('setupThinkingLevelSelector', () => {
     cleanupDom(el);
   });
 
+  it('closes on Escape, also when the focus is not in it, as in Safari after a click', () => {
+    const el = createDom();
+    const api = setupThinkingLevelSelector({ documentImpl: document, windowImpl: window });
+    const popup = document.getElementById('pi-chat-thinking-popup');
+    const label = document.getElementById('pi-chat-thinking-label');
+    api.open();
+    expect(popup.style.display).toBe('flex');
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(escape);
+    expect(popup.style.display).toBe('none');
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(label);
+
+    const later = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(later);
+    expect(later.defaultPrevented).toBe(false);
+    api.dispose();
+    cleanupDom(el);
+  });
+
   describe('cycle', () => {
     it('calls setThinkingLevel with the next level and updates labels on success', async () => {
       const el = createDom();

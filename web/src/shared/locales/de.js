@@ -235,6 +235,20 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.title': 'Schwarm',
+  'swarm.new': 'Neuer Schwarm',
+  'swarm.newHint':
+    'Diese Sitzung leitet einen Schwarm: Sie kann andere Sitzungen für Teile der Arbeit starten. Die Regeln dafür werden mit deiner ersten Nachricht gesendet.',
+  'swarm.readRules': 'Lesen oder ändern',
+  'swarm.rules': 'Schwarmregeln',
+  'swarm.rulesLead': 'Regeln für die Leitung',
+  'swarm.rulesLeadHint':
+    'Werden in einem neuen Schwarm deiner ersten Nachricht vorangestellt. Eine Sitzung, die von sich aus eine andere startet, erhält sie ebenfalls.',
+  'swarm.rulesNode': 'Regeln für die Sitzungen, die sie startet',
+  'swarm.rulesNodeHint': 'Werden der Aufgabe jeder Sitzung vorangestellt.',
+  'swarm.rulesWords':
+    'pi-web setzt {names} ein. Ein Schwarm behält die Regeln, mit denen er begonnen hat. Die Grenzen gelten unabhängig davon, was im Text steht.',
+  'swarm.rulesOriginal': 'Zurück zum Original',
   'swarm.reportsWait': 'Die Berichte dieses Schwarms warten auf dich',
   'swarm.reportsWaitWhy':
     'Berichte haben {runs} Läufe gestartet, seit du zuletzt in diesem Schwarm geschrieben hast. Derzeit wartend: {count}. Es geht weiter, wenn du auf die Schaltfläche klickst oder eine Nachricht schreibst.',
@@ -242,12 +256,12 @@ export default {
   'swarm.reports': 'Berichte an die Leitung…',
   'swarm.reportsTitle': 'Berichte an „{name}“',
   'swarm.reportsOn':
-    'Ein: Wenn eine Sitzung dieses Schwarms endet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
+    'Ein: Wenn eine Sitzung dieses Schwarms endet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht löst in dieser Sitzung einen Lauf aus, was Tokens kostet. Nach dem Ausschalten kommt ein bereits wartender Bericht trotzdem noch an.',
   'swarm.reportsOff':
     'Aus: Niemand wird benachrichtigt, wenn eine Sitzung dieses Schwarms endet. Sind Berichte eingeschaltet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
   'swarm.reportsTurnOff': 'Ausschalten',
   'swarm.reportsTurnOn': 'Einschalten',
-  'swarm.lead': 'Hat andere Sitzungen gestartet',
+  'swarm.lead': 'Leitet einen Schwarm',
   'swarm.idleOne': '1 inaktiv',
   'swarm.idle': '{count} inaktiv',
   'session.searchOutline': 'Gliederung durchsuchen…',
@@ -450,6 +464,31 @@ export default {
   'sidebar.annotations': 'Anmerkungen',
   'sidebar.artifacts': 'Artefakte',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Suchen',
+  'codeEditor.replace': 'Ersetzen',
+  'codeEditor.next': 'nächster',
+  'codeEditor.previous': 'vorheriger',
+  'codeEditor.all': 'alle',
+  'codeEditor.matchCase': 'Groß-/Kleinschreibung beachten',
+  'codeEditor.regexp': 'regulärer Ausdruck',
+  'codeEditor.byWord': 'ganzes Wort',
+  'codeEditor.replaceOne': 'ersetzen',
+  'codeEditor.replaceAll': 'alle ersetzen',
+  'codeEditor.close': 'schließen',
+  'codeEditor.goToLine': 'Gehe zu Zeile',
+  'codeEditor.go': 'los',
+  'codeEditor.currentMatch': 'aktueller Treffer',
+  'codeEditor.onLine': 'in Zeile',
+  'codeEditor.replacedMatches': '{count} Treffer ersetzt',
+  'codeEditor.replacedMatchOnLine': 'Treffer in Zeile {line} ersetzt',
+  'codeEditor.unchangedLines': '{count} unveränderte Zeilen',
+  'codeEditor.moreLines': '{count} weitere Zeilen',
+  'codeEditor.controlCharacter': 'Steuerzeichen',
+  'codeEditor.selectionDeleted': 'Auswahl gelöscht',
+  'codeEditor.foldedCode': 'eingeklappter Code',
+  'codeEditor.unfold': 'ausklappen',
+  'codeEditor.to': 'bis',
   'projectFiles.title': 'Dateien',
   'projectFiles.all': 'Alle Dateien',
   'projectFiles.changes': 'Änderungen',
@@ -503,6 +542,24 @@ export default {
   'projectFiles.discardDraft': 'Entwurf verwerfen',
   'projectFiles.confirmDiscard': 'Deine ungespeicherten Änderungen an dieser Datei verwerfen?',
   'projectFiles.manage': 'Verwalten',
+  'projectFiles.showAs': 'Datei anzeigen als',
+  'projectFiles.tabEdit': 'Bearbeiten',
+  'projectFiles.tabCode': 'Code',
+  'projectFiles.tabPreview': 'Vorschau',
+  'projectFiles.tabChanges': 'Änderungen',
+  'projectFiles.indentMode': 'Einrücken mit',
+  'projectFiles.indentSpaces': 'Leerzeichen: {size}',
+  'projectFiles.indentTabs': 'Tabulatorgröße: {size}',
+  'projectFiles.wrapMode': 'Zeilenumbruch',
+  'projectFiles.noWrap': 'Kein Umbruch',
+  'projectFiles.softWrap': 'Weicher Umbruch',
+  'projectFiles.diffError': 'Die Änderungen konnten nicht angezeigt werden.',
+  'projectFiles.editorLoadError':
+    'Der Editor konnte nicht geladen werden. Prüfe die Verbindung und drücke erneut auf „Bearbeiten“, oder lade die Seite neu, falls pi-web aktualisiert wurde.',
+  'projectFiles.keyHint':
+    '{save} speichert. {tab} rückt ein; um mit {tab} weiterzuspringen, drücke zuerst {esc}, oder {focus} zum Wechseln.',
+  'projectFiles.escapeArmed':
+    'Drücke {tab}, um den Text zu verlassen, oder erneut {esc} zum Schließen.',
   'projectFiles.newFile': 'Neue Datei',
   'projectFiles.newFolder': 'Neuer Ordner',
   'projectFiles.renameEntry': 'Umbenennen',
@@ -1540,6 +1597,13 @@ export default {
   'service.runThis': 'Führe dies auf dem Rechner aus',
   'service.runThisHint':
     'Dort in einem Terminal, als dein normaler Benutzer. Der Code funktioniert einmal und ist 10 Minuten gültig.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Dort in PowerShell, als dein normaler Benutzer, nicht als Administrator. Der Code funktioniert einmal und ist 10 Minuten gültig.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System des Rechners',
+  'service.windowsTried':
+    'Neu: bisher nur unter Windows Server 2025 getestet, noch nicht unter Windows 10 oder 11, auf ARM-Prozessoren oder ohne Administratorrechte.',
   'service.copy': 'Kopieren',
   'service.copied': 'Kopiert',
   'service.waiting': 'Warten auf die Verbindung des Rechners…',
@@ -1670,6 +1734,7 @@ export default {
   'service.confirmRemove': '{name} entfernen?',
   'service.confirmRemoveMessage':
     'Die Verbindung wird sofort getrennt, und von dieser Website aus geöffnete Terminals werden beendet. pi-web, deine Sitzungen, Zeitpläne und laufende Arbeiten bleiben auf {name} und laufen dort weiter. Um den Rechner hier wieder zu verwenden, füge ihn erneut hinzu.',
+  'service.uninstallHintWindows': 'Unter Windows in PowerShell:',
   'service.uninstallHint':
     'Um auch das zu entfernen, was der Einrichtungsbefehl installiert hat, führe dies auf {name} aus. Es stoppt pi-web dort, falls der Befehl es installiert hat.',
   'machines.intro':
