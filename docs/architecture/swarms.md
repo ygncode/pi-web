@@ -27,11 +27,22 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 
 Looking up the process takes about 0.1 s on a computer with 900 processes, so it is not done for pages, and not while no pi runs.
 
-**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, create a schedule, whose sessions pi-web starts later and outside every swarm, open a side chat (`POST /api/btw/new`), or hide its open files from other programs, so that the system cannot say whose connection it is.
+**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`), a hub (`X-Pi-Web-Hub`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, create a schedule, whose sessions pi-web starts later and outside every swarm, open a side chat (`POST /api/btw/new`), or hide its open files from other programs, so that the system cannot say whose connection it is.
 
 ## Limits
 
 20 sessions in a swarm, the lead included, and 2 levels below the lead. `Reserve` checks and takes the place under one lock, so that many requests at once cannot pass it. New sessions, forks and clones that a session asks for go through it (`createSession`). The answer is `409` with `reason: swarm_limit` and a sentence for the agent.
+
+## Rules
+
+Text for the model (`internal/server/swarm_rules.go`), put before the first message of a session in a swarm: one for the lead, one for the others. The chat shows it folded above the message, as "Swarm rules". It is no lock; the limits hold without it.
+
+- **New swarm** (menu of a project) creates a session that leads a swarm without others yet (`newSwarm`), and its first message gets the lead's rules. Asked by a session, the new one goes below that session instead, or it could lead as many swarms as it likes.
+- **By itself:** a session that starts another one has had its first message, so `/api/new-session` answers with the lead's rules once (`swarmRules`).
+- Settings → Swarm changes both for that computer (`/api/swarm-rules`). A swarm keeps the rules it began with (`swarm_rules`).
+- Two lines stand around the rules. By them titles and copied text leave the rules out (`session-sender.js`, `sender.go`), and the chat folds them, only in the first message of the user in a session. So that nobody can hide text that way, pi-web changes these lines in every other text: messages, reports and the rules themselves (`WithoutRuleLines`).
+- Only the user can change the rules, by the process that asks. Like the limits this is no lock.
+- After `/skill:` the rules follow the message, because pi reads the command from its beginning. Other commands get none.
 
 ## Questions
 
@@ -52,7 +63,7 @@ When a run in a swarm ends, `reportToParent` (`internal/server/swarm_reports.go`
 - **Its own report:** a run that ended well, and in which the session wrote to its parent within the last 2 minutes. That is known by the line with the sender, which is only a hint; a wrong one costs a report.
 - **Stop holds.** When the user stops a session, its reports go to a table of their own (`swarm_held_reports`), also those that were in the queue, and come after the next message that he sends it. A session that stops another one holds nothing back.
 - **Once.** The last entry of each run that was looked at is on disk (`swarm_reported`). So a file that was only written looks like an end, but gives no report, also after a restart.
-- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks, and only the report of a run that ended well. When the wait runs out of time, the report comes.
+- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks, and only the report of a run that ended well. When the wait runs out of time, the report comes, and also when the reply is there before it: one run too many, nothing lost.
 - While the parent's queue is paused, its reports wait and the user is told "NAME is done" without them. So do those of a lead that he stopped.
 - Each report starts a run of the parent and so costs something.
 - **30 runs.** Two sessions can wake each other for ever, and the limits of a swarm count sessions, not runs. So reports start at most 30 runs in a swarm (`swarms.MaxReportRuns`, counted on disk in `swarm_report_runs`) until the user writes in it. Then they wait, he is told "NAME needs you", and the lead's chat says why, with "Go on". Only he can let them go on: by that button or by a message to any session of the swarm. A message of a session does not count. As with the other limits, this is no lock: the known ways to look like a page or to detach from one's pi work here too.
@@ -67,7 +78,7 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 | Its session asked something | "NAME needs you", once per question, also while others work |
 | Others still work on a response or have queued messages | Nothing, also when it was the lead's or one that failed. A shell command or a manual compaction is no work here |
 | It was the last, and nothing is asked | "NAME is done" |
-| The lead failed or was cut off, or another one after the lead's last run | "NAME stopped because of an error", once nothing works. Cut off: the file ends with a message, a tool call or its result |
+| The lead failed or was cut off, or another one after the lead's last run | "NAME stopped because of an error", once nothing works. Cut off: the file ends with a message, a tool call or its result. pi lets a tool end a run (`terminate`), and the file does not say so; such a run counts as cut off too |
 | The lead's, and nothing works | "NAME is done" when it got a report since the swarm was last at rest, else "Response ready" |
 | The user stopped it | Nothing |
 | The user had written to that session himself | "Response ready", as for any session. An answer on a card does not count (`quiet`) |
@@ -80,4 +91,4 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 
 ## In the sidebar
 
-`/api/session-index` and its `session-index` events give each row `startedBy`, so the tree needs no request of its own. `SessionIndex.swarmsIn(project)` builds it. The list can come from another computer, so a way up that does not end within 10 levels counts as none. The Projects tab shows a lead where its most recent session would be. Below it are the sessions that run, are open or have a result nobody has seen; the rest is behind one row, "N idle". A session in another project than its lead is in both. The Sessions tab stays a plain list by time.
+`/api/session-index` and its `session-index` events give each row `startedBy` and `lead`, so the tree needs no request of its own. `SessionIndex.swarmsIn(project)` builds it. The list can come from another computer, so a way up that does not end within 10 levels counts as none. The Projects tab shows a lead where its most recent session would be. Below it are the sessions that run, are open or have a result nobody has seen; the rest is behind one row, "N idle". A session in another project than its lead is in both. The Sessions tab stays a plain list by time.

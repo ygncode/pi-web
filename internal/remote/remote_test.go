@@ -32,6 +32,7 @@ type fakeMachine struct {
 	follows map[string]int
 	*terminal.Manager
 	waitsEnded atomic.Int64
+	control    func(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
 }
 
 func (m *fakeMachine) EndWebsiteUpdateWait() { m.waitsEnded.Add(1) }
@@ -78,6 +79,10 @@ func (m *fakeMachine) FollowRunEnds(ctx context.Context, onEnd func(string)) { <
 
 func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 	return machines.Info{APIVersion: 1, Hostname: "box", PiReady: true}
+}
+
+func (m *fakeMachine) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller) {
+	m.control(w, r, enrollment, caller)
 }
 
 func (m *fakeMachine) TerminalsOn() bool                  { return m.OnFor("") }

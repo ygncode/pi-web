@@ -26,6 +26,7 @@ const commandUsage = `Usage:
   pi-web remote connect --code CODE [--url URL]   as --code-stdin, but other users can see the code while it runs
   pi-web remote disconnect                        forget the website on this machine
   pi-web remote terminal on|off                   let the website open a terminal here; on unless you turn it off
+  pi-web remote control on|off                    let other computers of your account work here; off unless you turn it on
   pi-web remote status                            show which website may use this machine
 
   --agent-dir FOLDER   the pi-web that uses this folder, for all of them. Needed only when
@@ -189,6 +190,8 @@ func Command(args []string, dirs AgentDirs, stdin io.Reader, stdout, stderr io.W
 		return disconnectCommand(dirs, stdout, stderr)
 	case "terminal":
 		return terminalCommand(flags, args[1:], &dirs, stdout, stderr)
+	case "control":
+		return controlCommand(flags, args[1:], &dirs, stdout, stderr)
 	case "status":
 		if flags.Parse(args[1:]) != nil {
 			return 2
@@ -216,7 +219,7 @@ func disconnectCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
 		return 1
 	}
 	path := ConfigPath(found[0])
-	if err := os.Remove(path); err != nil {
+	if err := RemoveConfig(path); err != nil {
 		fmt.Fprintf(stderr, "Nothing was disconnected: %v\n", err)
 		return 1
 	}
@@ -228,18 +231,8 @@ func disconnectCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
 // disconnect. Without a key it is the one that connect would use, so that it can
 // be turned off before connecting. The flags may stand before or after on and off.
 func terminalCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout, stderr io.Writer) int {
-	var words []string
-	for rest := args; ; rest = flags.Args()[1:] {
-		if flags.Parse(rest) != nil {
-			return 2
-		}
-		if flags.NArg() == 0 {
-			break
-		}
-		words = append(words, flags.Arg(0))
-	}
-	if len(words) != 1 || words[0] != "on" && words[0] != "off" {
-		fmt.Fprint(stderr, commandUsage)
+	choice, ok := onOrOff(flags, args, stderr)
+	if !ok {
 		return 2
 	}
 	found := dirs.withKey()
@@ -254,14 +247,78 @@ func terminalCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout
 			"Say which one with --agent-dir FOLDER.\n", list(found))
 		return 1
 	}
-	if err := allowTerminal(ConfigPath(found[0]), words[0] == "on"); err != nil {
-		fmt.Fprintf(stderr, "Could not turn the website terminal %s: %v\n", words[0], err)
+	if err := allowTerminal(ConfigPath(found[0]), choice == "on"); err != nil {
+		fmt.Fprintf(stderr, "Could not turn the website terminal %s: %v\n", choice, err)
 		return 1
 	}
-	if words[0] == "on" {
+	if choice == "on" {
 		fmt.Fprintf(stdout, "A connected website can use this computer.\n"+terminalNotice+"\n", dirs.commandFor(found[0], "terminal", "off"))
 	} else {
 		fmt.Fprintf(stdout, terminalTurnedOff, dirs.commandFor(found[0], "disconnect"))
+	}
+	fmt.Fprintf(stdout, "This is for the pi-web that uses %s.\n", found[0])
+	return 0
+}
+
+// onOrOff reads the one word of a switch and prints the usage when it is neither.
+func onOrOff(flags *flag.FlagSet, args []string, stderr io.Writer) (choice string, ok bool) {
+	var words []string
+	for rest := args; ; rest = flags.Args()[1:] {
+		if flags.Parse(rest) != nil {
+			return "", false
+		}
+		if flags.NArg() == 0 {
+			break
+		}
+		words = append(words, flags.Arg(0))
+	}
+	if len(words) != 1 || words[0] != "on" && words[0] != "off" {
+		fmt.Fprint(stderr, commandUsage)
+		return "", false
+	}
+	return words[0], true
+}
+
+const controlTurnedOn = `Other computers of your account can now ask to work here, once you allow each one on the
+website: Settings → Machines. That needs a code from your phone.
+Work that they start runs with the rights of your user. This is not a sandbox: whoever can
+start a session here can run commands here.
+To turn it off: %s
+`
+
+const controlTurnedOff = `Other computers of your account can do nothing here. Sessions that they started are not
+stopped.
+`
+
+// controlCommand switches it for the pi-web that is connected. Without a connection
+// there is nothing to switch on.
+func controlCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout, stderr io.Writer) int {
+	choice, ok := onOrOff(flags, args, stderr)
+	if !ok {
+		return 2
+	}
+	found := dirs.withKey()
+	if len(found) != 1 {
+		if len(found) == 0 {
+			fmt.Fprintf(stderr, "Nothing was changed: there is no key for a website in\n%s", list(dirs.all()))
+		} else {
+			fmt.Fprintf(stderr, "Nothing was changed: there is a key in each of these folders\n%sSay which one with --agent-dir FOLDER.\n", list(found))
+		}
+		return 1
+	}
+	path := ConfigPath(found[0])
+	if choice == "off" {
+		if err := forbidControl(path); err != nil {
+			fmt.Fprintf(stderr, "Could not turn it off: %v\n", err)
+			return 1
+		}
+		fmt.Fprint(stdout, controlTurnedOff)
+	} else {
+		if err := allowControl(context.Background(), path); err != nil {
+			fmt.Fprintf(stderr, "Could not turn it on: %v\n", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, controlTurnedOn, dirs.commandFor(found[0], "control", "off"))
 	}
 	fmt.Fprintf(stdout, "This is for the pi-web that uses %s.\n", found[0])
 	return 0
@@ -288,6 +345,11 @@ func statusCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
 			terminal = "on, if it is on in Settings → Terminal of this pi-web"
 		}
 		fmt.Fprintf(stdout, "Terminal through the website: %s.\n", terminal)
+		if ControlAllowed(ConfigPath(dir)) {
+			fmt.Fprintln(stdout, "Work from other computers of the account: on, for those you allowed on the website.")
+		} else {
+			fmt.Fprintln(stdout, "Work from other computers of the account: off.")
+		}
 	}
 	return exit
 }
