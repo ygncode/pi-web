@@ -194,6 +194,20 @@ export default {
   'swarm.answerSent': 'Sent to {name}',
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'New swarm',
+  'swarm.newHint':
+    'This session leads a swarm: it can start other sessions for parts of the work. Rules for that go with your first message.',
+  'swarm.readRules': 'Read or change them',
+  'swarm.rules': 'Swarm rules',
+  'swarm.rulesLead': 'Rules for the lead',
+  'swarm.rulesLeadHint':
+    'Put before your first message in a new swarm. A session that starts another one by itself gets them too.',
+  'swarm.rulesNode': 'Rules for the sessions it starts',
+  'swarm.rulesNodeHint': 'Put before the task of each session.',
+  'swarm.rulesWords':
+    'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
+  'swarm.rulesOriginal': 'Back to the original',
   'swarm.reportsWait': 'The reports of this swarm wait for you',
   'swarm.reportsWaitWhy':
     'Reports have started {runs} runs since you last wrote in this swarm. Waiting now: {count}. They go on when you press the button or write a message.',
@@ -201,12 +215,12 @@ export default {
   'swarm.reports': 'Reports to the lead…',
   'swarm.reportsTitle': 'Reports to “{name}”',
   'swarm.reportsOn':
-    'On: when a session of this swarm ends, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
+    'On: when a session of this swarm ends, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens. Turned off, a report that waits already still comes.',
   'swarm.reportsOff':
     'Off: nobody is told when a session of this swarm ends. With reports on, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
   'swarm.reportsTurnOff': 'Turn off',
   'swarm.reportsTurnOn': 'Turn on',
-  'swarm.lead': 'Started other sessions',
+  'swarm.lead': 'Leads a swarm',
   'swarm.idleOne': '1 idle',
   'swarm.idle': '{count} idle',
   'session.searchOutline': 'Search outline…',

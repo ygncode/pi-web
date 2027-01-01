@@ -192,6 +192,20 @@ export default {
   'swarm.answerSent': 'Đã gửi tới {name}',
   'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm mới',
+  'swarm.newHint':
+    'Phiên này chủ trì một swarm: nó có thể khởi chạy các phiên khác cho từng phần công việc. Quy tắc cho việc đó được gửi kèm tin nhắn đầu tiên của bạn.',
+  'swarm.readRules': 'Đọc hoặc thay đổi quy tắc',
+  'swarm.rules': 'Quy tắc swarm',
+  'swarm.rulesLead': 'Quy tắc cho phiên chủ trì',
+  'swarm.rulesLeadHint':
+    'Được đặt trước tin nhắn đầu tiên của bạn trong một swarm mới. Phiên nào tự khởi chạy một phiên khác cũng nhận được các quy tắc này.',
+  'swarm.rulesNode': 'Quy tắc cho các phiên do nó khởi chạy',
+  'swarm.rulesNodeHint': 'Được đặt trước nhiệm vụ của mỗi phiên.',
+  'swarm.rulesWords':
+    'pi-web tự điền {names}. Một swarm giữ nguyên các quy tắc có từ lúc bắt đầu. Các giới hạn vẫn có hiệu lực dù văn bản viết gì.',
+  'swarm.rulesOriginal': 'Quay lại bản gốc',
   'swarm.reportsWait': 'Các báo cáo của swarm này đang chờ bạn',
   'swarm.reportsWaitWhy':
     'Báo cáo đã khởi chạy {runs} lượt chạy kể từ lần cuối bạn viết trong swarm này. Hiện đang chờ: {count}. Chúng sẽ tiếp tục khi bạn nhấn nút hoặc viết một tin nhắn.',
@@ -199,12 +213,12 @@ export default {
   'swarm.reports': 'Báo cáo cho phiên chủ trì…',
   'swarm.reportsTitle': 'Báo cáo cho “{name}”',
   'swarm.reportsOn':
-    'Đang bật: khi một phiên trong swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+    'Bật: khi một phiên của swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lượt, tốn token. Khi tắt, báo cáo nào đang chờ sẵn vẫn sẽ được gửi tới.',
   'swarm.reportsOff':
     'Đang tắt: không phiên nào được thông báo khi một phiên trong swarm này kết thúc. Khi bật báo cáo, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
   'swarm.reportsTurnOff': 'Tắt',
   'swarm.reportsTurnOn': 'Bật',
-  'swarm.lead': 'Đã khởi chạy các phiên khác',
+  'swarm.lead': 'Chủ trì một swarm',
   'swarm.idleOne': '1 phiên đang rảnh',
   'swarm.idle': '{count} phiên đang rảnh',
   'session.searchOutline': 'Tìm kiếm đề cương…',

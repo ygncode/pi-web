@@ -208,6 +208,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		d.server.noteUserMessage(sessionID, item.Source)
+		d.server.noteRulesOnTheWay(sessionID, item.Message)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
 			defer func() {
@@ -255,7 +256,9 @@ func (d *queueDrainer) drainSession(sessionID string) {
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
 			}
-			sent = err == nil
+			if sent = err == nil; !sent {
+				d.server.rulesDidNotGoOut(sessionID)
+			}
 		})
 		if !started {
 			// Shutting down: the item was never sent, keep it for next start.
