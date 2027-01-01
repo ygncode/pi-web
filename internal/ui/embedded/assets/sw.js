@@ -135,7 +135,7 @@ self.addEventListener('push', (event) => {
         isSchedule: isSchedule || isSwarm, // opens its own session, and counts no others
         lateTime: lateTime(Number(data.endedAt)),
         // Work that another computer asks for. Its card is only on the pages of one machine.
-        opens: data.type === 'control' && /^\/(?!\/)/.test(data.url || '') ? data.url : '',
+        opens: data.type === 'control' ? ownPage(data.url) : '',
       };
       if (isSchedule || isSwarm || !about.sessionId) {
         const kind = about.opens ? 'control' : isSwarm ? 'swarm' : 'schedule';
@@ -233,6 +233,16 @@ self.addEventListener('message', (event) => {
     }
   }));
 });
+
+// The page of this site that the address names, '' for any other.
+function ownPage(address) {
+  try {
+    const url = new URL(address, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search : '';
+  } catch (_) {
+    return '';
+  }
+}
 
 function sessionIdIn(url) {
   return (url && new URL(url, 'http://localhost').searchParams.get('id')) || '';

@@ -205,7 +205,8 @@ func (s *Server) handleControl(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log, "running": running})
 }
 
-// controlRun is a session that works for another computer now. Computer is the website's
+// controlRun is a session that works for another computer now: one that it started, or one
+// that such a session started. Computer is the website's
 // id of it, which only the website's page knows.
 type controlRun struct {
 	ID       string `json:"id"`
@@ -222,6 +223,20 @@ func (s *Server) controlRunning() ([]controlRun, error) {
 	started, err := s.control.AllStarted()
 	if err != nil {
 		return nil, err
+	}
+	startedBy, err := s.swarms.StartedBy()
+	if err != nil {
+		return nil, err
+	}
+	// Also what those sessions started here, however far down.
+	for id := range startedBy {
+		above := startedBy[id]
+		for range 10 {
+			if caller, ok := started[above]; ok && started[id] == "" {
+				started[id] = caller
+			}
+			above = startedBy[above]
+		}
 	}
 	for id, caller := range started {
 		computer, ok := strings.CutPrefix(caller, remote.ControlCaller{}.Scope(config.Enrollment()))

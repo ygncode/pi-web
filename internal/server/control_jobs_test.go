@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -558,6 +559,22 @@ func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
 	waitUntil(t, "nothing runs", func() bool { return len(running()) == 0 })
 	box.sender.status.State = workers.WorkerStateRunning
 	if got := running(); len(got) != 1 || got[0] != (controlRun{id, "Tests", box.win.ID}) {
+		t.Fatalf("%+v", got)
+	}
+	// What it started, and what that one started.
+	for _, name := range []string{"below.jsonl", "further.jsonl", "own.jsonl"} {
+		writeSessionFile(t, box.s.sessionsDir, "p", name)
+	}
+	for _, pair := range [][2]string{{id, "below.jsonl"}, {"below.jsonl", "further.jsonl"}} {
+		node, err := box.s.swarms.Reserve(pair[0], func(string) bool { return true })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := box.s.swarms.Fill(node, pair[1]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := running(); len(got) != 3 || slices.ContainsFunc(got, func(run controlRun) bool { return run.ID == "own.jsonl" || run.Computer != box.win.ID }) {
 		t.Fatalf("%+v", got)
 	}
 }

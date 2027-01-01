@@ -30,6 +30,7 @@ function loadServiceWorker({
   const badge = { set: [], cleared: 0 };
   const opened = [];
   const self = {
+    location: { origin: 'https://app.test' },
     addEventListener(type, handler) {
       listeners[type] = handler;
     },
@@ -495,6 +496,11 @@ describe('push service worker notifications', () => {
     for (const [url, target] of [
       ['/m/mini/', '/m/mini/'],
       ['//evil.example/', ''],
+      ['/\\evil.example/', ''],
+      ['/\t/evil.example/', ''],
+      ['https://evil.example/m/mini/', ''],
+      ['javascript:alert(1)', ''],
+      ['https://', ''],
     ]) {
       await dispatchPush(listeners.push, { ...asks, url });
       expect(notifications.at(-1).options.body).toBe(asks.body);
