@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web konnte nicht gestartet werden',
   'start.slow': 'Das dauert länger als gewöhnlich',
   'start.hint': 'Prüfe die Verbindung und versuche es dann erneut.',
+  'start.loading': 'Es wird noch geladen. Bitte warten.',
   'start.retry': 'Erneut versuchen',
 
   // ── Sessions index ──
@@ -1723,6 +1724,7 @@ export default {
   'control.allow': 'Zulassen',
   'control.askEachTime': 'Vor jeder Arbeit bei mir nachfragen',
   'control.askEachTimeLabel': 'Vor jeder Arbeit von {computer} bei mir nachfragen',
+  'control.worksWithoutAsking': '{computer} darf auf {machine} arbeiten, ohne Sie zu fragen.',
   'control.withoutTitle': 'Zulassen, dass {computer} auf {machine} arbeitet, ohne Sie zu fragen?',
   'control.withoutMessage':
     'Wer pi auf diesem Computer steuert, kann dann jederzeit Befehle auf {machine} ausführen. Nur das Protokoll zeigt es anschließend.',

@@ -34,6 +34,7 @@ function rememberStartTexts() {
     failed: t('start.failed'),
     slow: t('start.slow'),
     hint: t('start.hint'),
+    loading: t('start.loading'),
     retry: t('start.retry'),
   };
   try {

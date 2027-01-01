@@ -20,6 +20,6 @@ it('tells the start logo when the app cannot be mounted', async () => {
   const failed = vi.fn();
   window.addEventListener('pi:start-failed', failed, { once: true });
   await import('./main.js');
-  expect(failed).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(failed).toHaveBeenCalledOnce());
   expect(reported.mock.calls[0][0].message).toBe('no app');
 });

@@ -103,15 +103,25 @@ func (s *Server) syncProjectPrefs(discovered []string) {
 	if count == 0 {
 		defaultEnabled = 1
 	}
+	// In one transaction: each commit waits for the disk, and the first look at many
+	// projects held up the session list for as long as all of those together.
+	tx, err := s.db.Begin()
+	if err != nil {
+		return
+	}
+	defer tx.Rollback()
 	now := s.now()
 	for _, p := range discovered {
 		if p == "" {
 			continue
 		}
-		_, _ = s.db.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
+		if _, err := tx.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
 			VALUES (?, ?, 'discovered', ?)
-			ON CONFLICT(project_path) DO NOTHING`, p, defaultEnabled, now)
+			ON CONFLICT(project_path) DO NOTHING`, p, defaultEnabled, now); err != nil {
+			return
+		}
 	}
+	_ = tx.Commit()
 }
 
 // enabledProjectSet returns the set of enabled project paths. The second return

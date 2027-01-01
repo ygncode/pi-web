@@ -116,11 +116,26 @@ it('asks for a code to end the questions, and for none to have them again', asyn
   expect(site.posts.at(-1)[1]).not.toHaveProperty('code');
 });
 
+it('warns beside a computer that works without asking, and only there', async () => {
+  const to = 'mini';
+  const pairs = [
+    { from: 'win', to, withoutAsking: true },
+    { from: 'mac', to, withoutAsking: false },
+  ];
+  await show(website({ pairs }));
+  const warnings = [...document.querySelectorAll('[data-control-without]')];
+  expect(warnings.map((warning) => warning.textContent.trim())).toEqual([
+    'setkyar-win may work on mini-pc without asking you.',
+  ]);
+});
+
 it('without two-step sign-in nothing can be allowed, but everything ended', async () => {
   const site = website({ secondFactor: false, pairs: [{ from: 'mac', to: 'mini' }] });
   await show(site);
   expect(toggle('win').disabled).toBe(true);
   expect(toggle('mac').disabled).toBe(false);
+  const isPale = (id) => toggle(id).closest('.settings-row-disabled') !== null;
+  expect([isPale('win'), isPale('mac')]).toEqual([true, false]);
   expect(document.querySelector('[data-control-two-step] a')).not.toBeNull();
 });
 

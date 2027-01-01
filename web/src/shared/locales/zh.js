@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web 无法启动',
   'start.slow': '耗时比平时更长',
   'start.hint': '请检查网络连接，然后重试。',
+  'start.loading': '仍在加载中，请稍候。',
   'start.retry': '重试',
 
   // ── Sessions index ──
@@ -1587,6 +1588,7 @@ export default {
   'control.allow': '允许',
   'control.askEachTime': '每次工作前先询问我',
   'control.askEachTimeLabel': '来自 {computer} 的每次工作前先询问我',
+  'control.worksWithoutAsking': '{computer} 可以在 {machine} 上工作，无需征求你的同意。',
   'control.withoutTitle': '允许 {computer} 在不询问你的情况下在 {machine} 上工作？',
   'control.withoutMessage':
     '这样，控制那台电脑上 pi 的任何人都可以随时在 {machine} 上运行命令，事后只能通过记录查看。',

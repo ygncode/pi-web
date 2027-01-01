@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   t,
   getLocale,
+  loadActiveLocale,
   availableLocales,
   readCustomLanguages,
   englishTemplate,
@@ -34,9 +35,11 @@ describe('i18n', () => {
     expect(getLocale()).toBe('en');
   });
 
-  it('uses a built-in locale when selected', () => {
+  it('uses a built-in locale when selected, and English until it has arrived', async () => {
     localStorage.setItem(LOCALE_KEY, 'es');
     resetI18n();
+    expect(t('settings.title')).toBe('Settings');
+    await loadActiveLocale();
     expect(t('settings.title')).toBe('Ajustes');
     expect(t('composer.send')).toBe('Enviar');
   });
@@ -56,7 +59,7 @@ describe('i18n', () => {
     expect(availableLocales().map((l) => l.code)).toContain('pt');
   });
 
-  it('restores a built-in locale that a custom language overrode once reset', () => {
+  it('restores a built-in locale that a custom language overrode once reset', async () => {
     localStorage.setItem(
       CUSTOM_LANGUAGES_KEY,
       JSON.stringify([{ code: 'es', label: 'Mine', strings: { 'settings.title': 'Override' } }]),
@@ -65,6 +68,7 @@ describe('i18n', () => {
     expect(t('settings.title')).toBe('Override');
     localStorage.setItem(CUSTOM_LANGUAGES_KEY, '');
     resetI18n();
+    await loadActiveLocale();
     expect(t('settings.title')).toBe('Ajustes');
     expect(availableLocales().find((l) => l.code === 'es')).toEqual({
       code: 'es',
@@ -72,6 +76,15 @@ describe('i18n', () => {
       custom: false,
     });
   });
+
+  it('has a file for every built-in locale', async () => {
+    const english = t('settings.title');
+    for (const { code } of availableLocales().filter(({ code }) => code !== 'en')) {
+      seedLanguage({ locale: code });
+      await loadActiveLocale();
+      expect(t('settings.title'), code).not.toBe(english);
+    }
+  }, 30_000);
 
   it('reports the language settings the translations were mounted with', () => {
     expect(mountedLanguage()).toEqual({ locale: 'en', customLanguages: '' });

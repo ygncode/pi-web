@@ -922,6 +922,20 @@ form.settings-row.settings-preview-add {
 .machine-control p {
     margin: 0;
 }
+.machine-control .machine-control-warning {
+    padding-inline-start: 16px;
+    color: var(--warning);
+    font-weight: 600;
+}
+@media (pointer: coarse) {
+    /* A finger must not reach the switch above or below. */
+    .machine-control .settings-toggle {
+        height: 44px;
+    }
+    .machine-control .settings-toggle .slider {
+        inset: 10px 0;
+    }
+}
 .service-machines-empty {
     display: grid;
     justify-items: start;

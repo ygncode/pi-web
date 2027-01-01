@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Không thể khởi động pi-web',
   'start.slow': 'Quá trình này lâu hơn bình thường',
   'start.hint': 'Hãy kiểm tra kết nối, sau đó thử lại.',
+  'start.loading': 'Vẫn đang tải. Vui lòng chờ.',
   'start.retry': 'Thử lại',
 
   // ── Sessions index ──
@@ -1684,6 +1685,7 @@ export default {
   'control.allow': 'Cho phép',
   'control.askEachTime': 'Hỏi tôi trước mỗi công việc',
   'control.askEachTimeLabel': 'Hỏi tôi trước mỗi công việc từ {computer}',
+  'control.worksWithoutAsking': '{computer} có thể làm việc trên {machine} mà không cần hỏi bạn.',
   'control.withoutTitle': 'Cho phép {computer} làm việc trên {machine} mà không cần hỏi bạn?',
   'control.withoutMessage':
     'Khi đó, bất kỳ ai điều khiển pi trên máy tính đó đều có thể chạy lệnh trên {machine} bất cứ lúc nào. Chỉ có nhật ký ghi lại điều này sau đó.',

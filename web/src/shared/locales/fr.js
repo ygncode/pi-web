@@ -22,6 +22,7 @@ export default {
   'start.failed': "pi-web n'a pas pu démarrer",
   'start.slow': "Cela prend plus de temps que d'habitude",
   'start.hint': 'Vérifiez la connexion, puis réessayez.',
+  'start.loading': 'Le chargement est toujours en cours. Veuillez patienter.',
   'start.retry': 'Réessayer',
 
   // ── Sessions index ──
@@ -1728,6 +1729,7 @@ export default {
   'control.allow': 'Autoriser',
   'control.askEachTime': 'Me demander avant chaque travail',
   'control.askEachTimeLabel': 'Me demander avant chaque travail de {computer}',
+  'control.worksWithoutAsking': '{computer} peut travailler sur {machine} sans vous demander.',
   'control.withoutTitle': 'Laisser {computer} travailler sur {machine} sans vous demander ?',
   'control.withoutMessage':
     'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',

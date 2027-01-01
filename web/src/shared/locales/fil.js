@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Hindi nasimulan ang pi-web',
   'start.slow': 'Mas matagal ito kaysa karaniwan',
   'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.loading': 'Naglo-load pa ito. Mangyaring maghintay.',
   'start.retry': 'Subukan muli',
 
   // ── Sessions index ──
@@ -1723,6 +1724,8 @@ export default {
   'control.allow': 'Payagan',
   'control.askEachTime': 'Tanungin ako bago ang bawat trabaho',
   'control.askEachTimeLabel': 'Tanungin ako bago ang bawat trabaho mula sa {computer}',
+  'control.worksWithoutAsking':
+    'Puwedeng magtrabaho ang {computer} sa {machine} nang hindi humihingi ng pahintulot sa iyo.',
   'control.withoutTitle': 'Hayaang gumawa ang {computer} sa {machine} nang hindi ka tinatanong?',
   'control.withoutMessage':
     'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',

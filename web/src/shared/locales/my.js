@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web ကို စတင်၍ မရပါ',
   'start.slow': 'ပုံမှန်ထက် ပိုကြာနေပါသည်',
   'start.hint': 'ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။',
+  'start.loading': 'ဖွင့်နေဆဲဖြစ်ပါသည်။ ခဏစောင့်ပါ။',
   'start.retry': 'ထပ်မံကြိုးစားရန်',
 
   // ── Sessions index ──
@@ -1727,6 +1728,8 @@ export default {
   'control.allow': 'ခွင့်ပြုပါ',
   'control.askEachTime': 'အလုပ်တစ်ခုစီမတိုင်မီ ကျွန်ုပ်ကို မေးပါ',
   'control.askEachTimeLabel': '{computer} မှ အလုပ်တစ်ခုစီမတိုင်မီ ကျွန်ုပ်ကို မေးပါ',
+  'control.worksWithoutAsking':
+    '{computer} သည် သင့်ကို မမေးဘဲ {machine} ပေါ်တွင် အလုပ်လုပ်နိုင်သည်။',
   'control.withoutTitle': '{computer} ကို သင့်ကိုမမေးဘဲ {machine} ပေါ်တွင် အလုပ်လုပ်ခွင့် ပေးမလား။',
   'control.withoutMessage':
     'ထိုကွန်ပျူတာပေါ်ရှိ pi ကို ထိန်းချုပ်သူမည်သူမဆို {machine} ပေါ်တွင် အချိန်မရွေး အမိန့်များကို လည်ပတ်စေနိုင်မည်။ နောက်ပိုင်းတွင် မှတ်တမ်းတွင်သာ ပြသမည်။',
