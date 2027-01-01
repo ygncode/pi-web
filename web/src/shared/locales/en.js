@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': 'Sent to {name}',
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
+  'swarm.reportsWait': 'The reports of this swarm wait for you',
+  'swarm.reportsWaitWhy':
+    'Reports have started {runs} runs since you last wrote in this swarm. Waiting now: {count}. They go on when you press the button or write a message.',
+  'swarm.goOn': 'Go on',
   'swarm.reports': 'Reports to the lead…',
   'swarm.reportsTitle': 'Reports to “{name}”',
   'swarm.reportsOn':

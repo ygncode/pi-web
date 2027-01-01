@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.reportsWait': 'Los informes de este enjambre te están esperando',
+  'swarm.reportsWaitWhy':
+    'Los informes han iniciado {runs} ejecuciones desde la última vez que escribiste en este enjambre. En espera ahora: {count}. Continuarán cuando pulses el botón o escribas un mensaje.',
+  'swarm.goOn': 'Continuar',
   'swarm.reports': 'Informes a la sesión principal…',
   'swarm.reportsTitle': 'Informes a “{name}”',
   'swarm.reportsOn':

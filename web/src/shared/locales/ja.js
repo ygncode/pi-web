@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
+  'swarm.reportsWaitWhy':
+    'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',
+  'swarm.goOn': '続行',
   'swarm.reports': 'リードへの報告…',
   'swarm.reportsTitle': '「{name}」への報告',
   'swarm.reportsOn':

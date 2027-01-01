@@ -192,6 +192,10 @@ export default {
   'swarm.answerSent': 'បានផ្ញើទៅ {name}',
   'swarm.alreadyAnswered': 'សំណួរនេះត្រូវបានឆ្លើយរួចហើយ',
   'swarm.answerFailed': 'ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ៖ {error}',
+  'swarm.reportsWait': 'របាយការណ៍នៃក្រុមនេះកំពុងរង់ចាំអ្នក',
+  'swarm.reportsWaitWhy':
+    'របាយការណ៍បានចាប់ផ្តើមការដំណើរការ {runs} ដង ចាប់តាំងពីអ្នកបានសរសេរចុងក្រោយក្នុងក្រុមនេះ។ កំពុងរង់ចាំឥឡូវនេះ៖ {count}។ វានឹងបន្តនៅពេលអ្នកចុចប៊ូតុង ឬសរសេរសារ។',
+  'swarm.goOn': 'បន្ត',
   'swarm.reports': 'របាយការណ៍ទៅសម័យមេ…',
   'swarm.reportsTitle': 'របាយការណ៍ទៅ “{name}”',
   'swarm.reportsOn':

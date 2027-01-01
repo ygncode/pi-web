@@ -7,6 +7,7 @@
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { showToast } from '../../shared/toast.js';
+  import { postJSON } from '../../shared/api.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
 
@@ -18,6 +19,7 @@
   const MAX_RETRIES = 3;
 
   let asked = $state.raw([]);
+  let swarm = $state.raw({});
   // What is typed or chosen belongs to this question, and is dropped with it.
   let openKey = $state('');
   let isWriting = $state(false);
@@ -28,6 +30,7 @@
   let timer = null;
   let loads = 0;
 
+  const swarmUrl = $derived(apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId));
   const sessions = $derived(machineSessions(machineId));
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
@@ -48,12 +51,12 @@
 
   async function load() {
     const number = ++loads;
-    const response = await fetch(
-      apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId),
-    );
+    const response = await fetch(swarmUrl);
     // An older pi-web does not know it, or the session has just been deleted.
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
-    const all = response.ok ? (await response.json()).sessions : [];
+    const answer = response.ok ? await response.json() : {};
+    const all = answer.sessions || [];
+    if (number === loads) swarm = answer;
     const usable = all.filter(isUsable);
     if (number === loads) {
       const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
@@ -147,6 +150,20 @@
     }
   }
 
+  async function goOn() {
+    sending = 'reports';
+    try {
+      swarm = await postJSON(swarmUrl, { goOn: true });
+    } catch (err) {
+      showToast(t('swarm.answerFailed', { error: err.message }), {
+        id: 'swarm-answer',
+        duration: 4000,
+      });
+    } finally {
+      sending = '';
+    }
+  }
+
   function onOwnKeydown(event, session) {
     if (event.key !== 'Enter' || event.isComposing) return;
     // The message box around this has a form of its own.
@@ -164,6 +181,21 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
+{#if swarm.waitingReports > 0}
+  <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
+    <div class="swarm-question">
+      <div class="swarm-question-part">
+        <p class="swarm-question-text">{t('swarm.reportsWait')}</p>
+        <p class="swarm-question-reason">
+          {t('swarm.reportsWaitWhy', { runs: swarm.maxReportRuns, count: swarm.waitingReports })}
+        </p>
+      </div>
+      <button type="button" class="swarm-question-send" disabled={!!sending} onclick={goOn}
+        >{t('swarm.goOn')}</button
+      >
+    </div>
+  </section>
+{/if}
 {#if asked.length > 0}
   <section class="swarm-questions" aria-label={t('swarm.questions')}>
     {#each asked as session, position (keyOf(session))}

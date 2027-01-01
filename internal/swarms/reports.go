@@ -1,5 +1,20 @@
 package swarms
 
+import (
+	"database/sql"
+	"errors"
+)
+
+// MaxReportRuns is how many runs reports may start in a swarm until the user writes in
+// it again. Two sessions could wake each other for ever otherwise.
+const MaxReportRuns = 30
+
+// ReportRunsTableDDL counts them. No row is 0.
+const ReportRunsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_report_runs (
+	swarm_id TEXT PRIMARY KEY,
+	runs     INTEGER NOT NULL
+)`
+
 // ReportedTableDDL has, for each session, the last entry of its file when its parent was
 // told of a run, or needed not to be. So no end is reported twice, also after a restart.
 const ReportedTableDDL = `CREATE TABLE IF NOT EXISTS swarm_reported (
@@ -10,12 +25,87 @@ const ReportedTableDDL = `CREATE TABLE IF NOT EXISTS swarm_reported (
 // HoldsTableDDL has the sessions that the user stopped and has not written to since.
 const HoldsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_holds (session_id TEXT PRIMARY KEY)`
 
-// HeldReportsTableDDL has the reports for those: in the chat queue they would start them.
+// HeldReportsTableDDL has the reports for those, and the ones above MaxReportRuns: in the
+// chat queue they would start a run.
 const HeldReportsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_held_reports (
 	id         INTEGER PRIMARY KEY AUTOINCREMENT,
 	session_id TEXT NOT NULL,
 	message    TEXT NOT NULL
 )`
+
+// Report is one that waits for the user.
+type Report struct{ SessionID, Message string }
+
+// TakeReportRun counts one more run, and says whether the swarm may have it.
+func (s *Store) TakeReportRun(swarmID string) (ok bool, err error) {
+	result, err := s.db.Exec(`INSERT INTO swarm_report_runs (swarm_id, runs) VALUES (?, 1)
+		ON CONFLICT(swarm_id) DO UPDATE SET runs = runs + 1 WHERE runs < ?`, swarmID, MaxReportRuns)
+	if err != nil {
+		return false, err
+	}
+	changed, err := result.RowsAffected()
+	return changed > 0, err
+}
+
+// GiveBackReportRun is for a report that started none.
+func (s *Store) GiveBackReportRun(swarmID string) error {
+	_, err := s.db.Exec(`UPDATE swarm_report_runs SET runs = runs - 1 WHERE swarm_id = ? AND runs > 0`, swarmID)
+	return err
+}
+
+func (s *Store) ReportRuns(swarmID string) (runs int, err error) {
+	err = s.db.QueryRow(`SELECT runs FROM swarm_report_runs WHERE swarm_id = ?`, swarmID).Scan(&runs)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = nil
+	}
+	return runs, err
+}
+
+// Withhold keeps a report above the limit.
+func (s *Store) Withhold(report Report) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_held_reports (session_id, message) VALUES (?, ?)`, report.SessionID, report.Message)
+	return err
+}
+
+// Those of a session that the user stopped do not count: they wait for something else.
+const withheld = `FROM swarm_held_reports WHERE session_id IN (SELECT session_id FROM swarm_nodes WHERE swarm_id = ?)
+	AND session_id NOT IN (SELECT session_id FROM swarm_holds)`
+
+func (s *Store) Withheld(swarmID string) (count int, err error) {
+	err = s.db.QueryRow(`SELECT COUNT(*) `+withheld, swarmID).Scan(&count)
+	return count, err
+}
+
+// StartReportRunsAgain sets the count to 0 and returns what was withheld, oldest first.
+func (s *Store) StartReportRunsAgain(swarmID string) (reports []Report, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT session_id, message `+withheld+` ORDER BY id`, swarmID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var report Report
+		if err := rows.Scan(&report.SessionID, &report.Message); err != nil {
+			return nil, err
+		}
+		reports = append(reports, report)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	for _, statement := range []string{`DELETE ` + withheld, `DELETE FROM swarm_report_runs WHERE swarm_id = ?`} {
+		if _, err := tx.Exec(statement, swarmID); err != nil {
+			return nil, err
+		}
+	}
+	return reports, tx.Commit()
+}
 
 // NoteEnd says whether this end of a run is a new one.
 func (s *Store) NoteEnd(sessionID, entryID string) (isNew bool, err error) {
@@ -28,22 +118,10 @@ func (s *Store) NoteEnd(sessionID, entryID string) (isNew bool, err error) {
 	return changed > 0, err
 }
 
-// Hold keeps reports away from a session, from now on, and takes the ones given.
-func (s *Store) Hold(sessionID string, reports []string) error {
-	tx, err := s.db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	if _, err := tx.Exec(`INSERT INTO swarm_holds (session_id) VALUES (?) ON CONFLICT DO NOTHING`, sessionID); err != nil {
-		return err
-	}
-	for _, report := range reports {
-		if _, err := tx.Exec(`INSERT INTO swarm_held_reports (session_id, message) VALUES (?, ?)`, sessionID, report); err != nil {
-			return err
-		}
-	}
-	return tx.Commit()
+// Hold keeps reports away from a session, from now on.
+func (s *Store) Hold(sessionID string) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_holds (session_id) VALUES (?) ON CONFLICT DO NOTHING`, sessionID)
+	return err
 }
 
 // HoldReport keeps the report if the session is held.

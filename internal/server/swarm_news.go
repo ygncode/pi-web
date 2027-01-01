@@ -142,6 +142,9 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	if len(members) < 2 {
 		return swarmNews{}, false
 	}
+	if waitingReports, err := s.swarms.Withheld(swarm.ID); err == nil && waitingReports > 0 {
+		isWorking = true // not at rest: it goes on when the user says so, and he was told
+	}
 	isUserRun := s.takeUserRun(sessionID)
 	s.swarmTold.mu.Lock()
 	hadReport := s.swarmTold.afterReport[sessionID]
@@ -210,6 +213,23 @@ func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun, hadRep
 		return swarmNews{} // told already
 	}
 	return swarmNews{lead.id, swarmDone, lead.name}
+}
+
+// tellReportsWait is for a report above swarms.MaxReportRuns. He is told of the first.
+func (s *Server) tellReportsWait(sessionID string) {
+	swarm, err := s.swarms.Of(sessionID)
+	if err != nil {
+		return
+	}
+	if count, err := s.swarms.Withheld(swarm.ID); err != nil || count != 1 {
+		return
+	}
+	lead := swarm.Nodes[0].SessionID
+	name := ""
+	if resolved, err := s.resolveSummary(lead); err == nil {
+		name = resolved.Session.Name
+	}
+	s.tellSwarmNews(sessionID, swarmNews{lead, swarmNeedsYou, name})
 }
 
 func (s *Server) soundOnPagesOf(sessionID string) {

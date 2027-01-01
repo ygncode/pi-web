@@ -192,6 +192,10 @@ export default {
   'swarm.answerSent': '已发送给 {name}',
   'swarm.alreadyAnswered': '此问题已被回答',
   'swarm.answerFailed': '你的回答未发送:{error}',
+  'swarm.reportsWait': '此群组的汇报正在等你处理',
+  'swarm.reportsWaitWhy':
+    '自你上次在此群组中发送消息以来,汇报已触发 {runs} 次运行。当前等待中:{count}。按下按钮或发送消息后,汇报会继续。',
+  'swarm.goOn': '继续',
   'swarm.reports': '向主导会话汇报…',
   'swarm.reportsTitle': '向“{name}”汇报',
   'swarm.reportsOn':

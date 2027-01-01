@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': 'Envoyé à {name}',
   'swarm.alreadyAnswered': 'Cette question a déjà reçu une réponse',
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
+  'swarm.reportsWait': 'Les rapports de cet essaim vous attendent',
+  'swarm.reportsWaitWhy':
+    'Les rapports ont lancé {runs} exécutions depuis votre dernier message dans cet essaim. En attente actuellement : {count}. Ils reprendront quand vous appuierez sur le bouton ou écrirez un message.',
+  'swarm.goOn': 'Continuer',
   'swarm.reports': 'Rapports à la session principale…',
   'swarm.reportsTitle': 'Rapports à « {name} »',
   'swarm.reportsOn':

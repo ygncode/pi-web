@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -187,15 +187,20 @@ func TestReportsOfAStoppedSessionWait(t *testing.T) {
 	if isHeld, err := s.HoldReport("lead", "0"); isHeld || err != nil {
 		t.Fatal(isHeld, err)
 	}
-	if err := s.Hold("lead", []string{"1", "2"}); err != nil {
+	if err := s.Hold("lead"); err != nil {
 		t.Fatal(err)
+	}
+	for _, report := range []string{"1", "2"} {
+		if isHeld, err := s.HoldReport("lead", report); !isHeld || err != nil {
+			t.Fatal(isHeld, err)
+		}
 	}
 	s.db.Close()
 	s = open(t, path) // also after a restart
 	if isHeld, err := s.HoldReport("lead", "3"); !isHeld || err != nil {
 		t.Fatal(isHeld, err)
 	}
-	if err := s.Hold("lead", nil); err != nil { // stopped twice
+	if err := s.Hold("lead"); err != nil { // stopped twice
 		t.Fatal(err)
 	}
 	if reports, err := s.Release("lead"); err != nil || fmt.Sprint(reports) != "[1 2 3]" {
@@ -203,6 +208,58 @@ func TestReportsOfAStoppedSessionWait(t *testing.T) {
 	}
 	if isHeld, err := s.IsHeld("lead"); isHeld || err != nil {
 		t.Fatal(isHeld, err)
+	}
+}
+
+func TestReportRunsAreLimitedUntilTheUserWrites(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "other", "b")
+	swarm, _ := s.Of("a")
+	other, _ := s.Of("b")
+	take := func(swarmID string) bool {
+		ok, err := s.TakeReportRun(swarmID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	for i := range MaxReportRuns {
+		if !take(swarm.ID) {
+			t.Fatalf("only %d", i)
+		}
+	}
+	s.db.Close()
+	s = open(t, path) // a restart does not start the count again
+	if take(swarm.ID) || !take(other.ID) {
+		t.Fatal("the limit is for each swarm")
+	}
+	if err := s.GiveBackReportRun(swarm.ID); err != nil || !take(swarm.ID) || take(swarm.ID) {
+		t.Fatal("one was given back", err)
+	}
+	if err := s.Hold("a"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.HoldReport("a", "stopped"); err != nil {
+		t.Fatal(err)
+	}
+	for _, report := range []Report{{"lead", "1"}, {"lead", "2"}} {
+		if err := s.Withhold(report); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if count, err := s.Withheld(swarm.ID); err != nil || count != 2 {
+		t.Fatal(count, err)
+	}
+	if reports, err := s.StartReportRunsAgain(swarm.ID); err != nil || fmt.Sprint(reports) != "[{lead 1} {lead 2}]" {
+		t.Fatal(reports, err)
+	}
+	if runs, err := s.ReportRuns(swarm.ID); err != nil || runs != 0 || !take(swarm.ID) {
+		t.Fatal(runs, err)
+	}
+	if reports, err := s.Release("a"); err != nil || fmt.Sprint(reports) != "[stopped]" {
+		t.Fatal(reports, err)
 	}
 }
 

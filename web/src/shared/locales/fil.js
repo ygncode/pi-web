@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
+  'swarm.reportsWaitWhy':
+    'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
+  'swarm.goOn': 'Magpatuloy',
   'swarm.reports': 'Mga ulat sa nangungunang session…',
   'swarm.reportsTitle': 'Mga ulat kay “{name}”',
   'swarm.reportsOn':

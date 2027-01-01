@@ -193,6 +193,10 @@ export default {
   'swarm.answerSent': 'Terkirim ke {name}',
   'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.reportsWait': 'Laporan swarm ini menunggu Anda',
+  'swarm.reportsWaitWhy':
+    'Laporan telah memicu sesi berjalan {runs} kali sejak Anda terakhir menulis di swarm ini. Yang menunggu sekarang: {count}. Laporan akan dilanjutkan saat Anda menekan tombol atau menulis pesan.',
+  'swarm.goOn': 'Lanjutkan',
   'swarm.reports': 'Laporan ke sesi pemimpin…',
   'swarm.reportsTitle': 'Laporan ke “{name}”',
   'swarm.reportsOn':

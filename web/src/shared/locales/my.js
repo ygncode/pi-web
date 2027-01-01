@@ -194,6 +194,10 @@ export default {
   'swarm.answerSent': '{name} သို့ ပို့ပြီးပါပြီ',
   'swarm.alreadyAnswered': 'ဤမေးခွန်းကို ဖြေပြီးသားဖြစ်သည်',
   'swarm.answerFailed': 'သင့်အဖြေကို မပို့နိုင်ခဲ့ပါ: {error}',
+  'swarm.reportsWait': 'ဤ swarm ၏ အစီရင်ခံမှုများသည် သင့်ကို စောင့်နေသည်',
+  'swarm.reportsWaitWhy':
+    'ဤ swarm တွင် သင် နောက်ဆုံး ရေးခဲ့ပြီးနောက် အစီရင်ခံမှုများကြောင့် အလုပ်လုပ်ခြင်း {runs} ကြိမ် စတင်ခဲ့သည်။ ယခု စောင့်နေသည်: {count} ခု။ သင် ခလုတ်ကို နှိပ်သည့်အခါ သို့မဟုတ် မက်ဆေ့ချ် ရေးသည့်အခါ ၎င်းတို့ ဆက်သွားမည်။',
+  'swarm.goOn': 'ဆက်သွားရန်',
   'swarm.reports': 'ဦးဆောင် session သို့ အစီရင်ခံမှုများ…',
   'swarm.reportsTitle': '“{name}” သို့ အစီရင်ခံမှုများ',
   'swarm.reportsOn':

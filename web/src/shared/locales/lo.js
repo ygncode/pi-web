@@ -192,6 +192,10 @@ export default {
   'swarm.answerSent': 'ສົ່ງຫາ {name} ແລ້ວ',
   'swarm.alreadyAnswered': 'ຄຳຖາມນີ້ຖືກຕອບໄປແລ້ວ',
   'swarm.answerFailed': 'ບໍ່ໄດ້ສົ່ງຄຳຕອບຂອງທ່ານ: {error}',
+  'swarm.reportsWait': 'ລາຍງານຂອງ swarm ນີ້ກຳລັງລໍຖ້າທ່ານ',
+  'swarm.reportsWaitWhy':
+    'ລາຍງານໄດ້ເລີ່ມການເຮັດວຽກ {runs} ຄັ້ງແລ້ວ ນັບແຕ່ທ່ານຂຽນໃນ swarm ນີ້ຄັ້ງຫຼ້າສຸດ. ກຳລັງລໍຖ້າຕອນນີ້: {count}. ພວກມັນຈະດຳເນີນຕໍ່ເມື່ອທ່ານກົດປຸ່ມ ຫຼື ຂຽນຂໍ້ຄວາມ.',
+  'swarm.goOn': 'ດຳເນີນຕໍ່',
   'swarm.reports': 'ລາຍງານຫາເຊສຊັນຫຼັກ…',
   'swarm.reportsTitle': 'ລາຍງານຫາ “{name}”',
   'swarm.reportsOn':

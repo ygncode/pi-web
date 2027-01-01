@@ -122,7 +122,7 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "add queue item: "+err.Error())
 		return
 	}
-	s.releaseReports(r, sessionID)
+	s.releaseReports(r, sessionID, message)
 	s.notifyQueueChanged(sessionID)
 	writeJSON(w, http.StatusCreated, item)
 }
