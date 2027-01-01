@@ -38,6 +38,15 @@ func (s *Server) awayMachines() map[string]bool {
 			found[away.Machine] = true
 		}
 	}
+	orders, err := s.swarms.Orders()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "pause on other machines: %v\n", err)
+	}
+	for _, order := range orders {
+		if order.State == swarms.OrderOpen {
+			found[order.Machine] = true
+		}
+	}
 	return found
 }
 
@@ -69,7 +78,7 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 			return
 		}
 		retry = nil
-		if err := s.lookAway(ctx, machine, seen); err != nil {
+		if err := errors.Join(s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
 	}
@@ -206,6 +215,9 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	}
 	if isNew, err := s.swarms.NoteEnd(key, shortEntryID(end.ID)); err != nil || !isNew {
 		return
+	}
+	if isByPause, err := s.swarms.NoteEndByPause(away.Machine, away.SessionID, wasStopped(end)); err != nil || isByPause {
+		return // it goes on when the swarm is resumed, or has been told to already
 	}
 	parent := s.listedFrom(away.StartedBy)
 	if parent == "" {

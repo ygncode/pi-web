@@ -243,7 +243,8 @@ export default {
   'swarm.pauseTooOld':
     'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
   'swarm.pausedHere': 'Paused on this computer',
-  'swarm.pausedAway': 'Sessions on other machines go on until you stop them.',
+  'swarm.pausedAway':
+    'The pause did not reach all sessions on other machines. Those go on until you stop them.',
   'swarm.pausedUnknown': 'These do not answer, and may still work: {names}.',
   'swarm.stateIdle': 'Not working',
   'swarm.stateOffline': 'Machine does not answer',

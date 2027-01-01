@@ -245,7 +245,8 @@ export default {
   'swarm.pauseTooOld':
     'El pi-web de ese equipo es demasiado antiguo para esto. No se pausó ni se detuvo nada.',
   'swarm.pausedHere': 'En pausa en este equipo',
-  'swarm.pausedAway': 'Las sesiones en otras máquinas continúan hasta que las detengas.',
+  'swarm.pausedAway':
+    'La pausa no llegó a todas las sesiones de otros equipos. Esas continúan hasta que las detengas.',
   'swarm.pausedUnknown': 'Estas no responden y puede que sigan trabajando: {names}.',
   'swarm.stateIdle': 'Sin trabajar',
   'swarm.stateOffline': 'La máquina no responde',

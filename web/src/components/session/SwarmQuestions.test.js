@@ -238,8 +238,21 @@ describe('SwarmQuestions', () => {
     ];
     show();
     expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
-    expect(screen.getByText(/other machines go on until you stop them/)).toBeInTheDocument();
+    expect(screen.getByText(/did not reach all sessions on other machines/)).toBeInTheDocument();
     expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
+    expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('waits for another machine that the pause has reached', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'running', pause: 'done' },
+    ];
+    show();
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.queryByText(/did not reach/)).not.toBeInTheDocument();
     expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
   });
 

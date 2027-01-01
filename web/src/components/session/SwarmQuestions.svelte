@@ -50,8 +50,8 @@
   );
   const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
   const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
-  // A pause does not reach them.
-  const workingAway = $derived(working.filter(({ machine }) => machine));
+  // The pause has not reached them, or the pi-web there is too old for it.
+  const workingAway = $derived(working.filter(({ machine, pause }) => machine && pause !== 'done'));
   // Nobody knows whether these work.
   const unknownAway = $derived((swarm.sessions || []).filter(({ state }) => state === 'offline'));
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);

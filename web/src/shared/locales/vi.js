@@ -241,7 +241,8 @@ export default {
   'swarm.pauseTooOld':
     'pi-web trên máy tính đó quá cũ để làm việc này. Chưa có gì bị tạm dừng hay dừng lại.',
   'swarm.pausedHere': 'Đã tạm dừng trên máy tính này',
-  'swarm.pausedAway': 'Các phiên trên những máy khác vẫn tiếp tục cho đến khi bạn dừng chúng.',
+  'swarm.pausedAway':
+    'Lệnh tạm dừng chưa đến được tất cả các phiên trên những máy khác. Các phiên đó vẫn tiếp tục chạy cho đến khi bạn dừng chúng.',
   'swarm.pausedUnknown': 'Các phiên sau không phản hồi và có thể vẫn đang làm việc: {names}.',
   'swarm.stateIdle': 'Không làm việc',
   'swarm.stateOffline': 'Máy không phản hồi',

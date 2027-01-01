@@ -214,11 +214,13 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		return nil
 	}
 	answer := make([]swarmSession, len(all))
+	pauses := s.pausesAway()
 	ofMachine := map[string][]int{}
 	for i, away := range all {
 		answer[i] = swarmSession{
 			ID: away.SessionID, Name: away.Name, StartedBy: away.StartedBy, Level: away.Level,
 			Machine: away.Machine, MachineName: away.Machine, State: "offline",
+			Pause: pauses[awayKey(away.Machine, away.SessionID)],
 		}
 		ofMachine[away.Machine] = append(ofMachine[away.Machine], i)
 	}
