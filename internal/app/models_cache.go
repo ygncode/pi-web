@@ -22,6 +22,7 @@ const modelsCacheTTL = 5 * time.Minute
 // fetch, so an incomplete list is not cached: the last good list keeps being
 // served, and pi is asked again after this shorter delay. When pi then names
 // the same providers again, the user really removed one, and the list is cached.
+// An empty list is never sure: pi is asked twice, and again after this delay.
 const modelsIncompleteRetry = 30 * time.Second
 
 type modelsCacheEntry struct {
@@ -110,7 +111,8 @@ func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, err
 	data, err := fetch()
 
 	c.mu.Lock()
-	if force && err == nil && c.incomplete(data) {
+	nothingYet := c.entry == nil && len(providersOf(data)) == 0
+	if err == nil && (nothingYet || force && c.incomplete(data)) {
 		c.shorter = providersOf(data)
 		c.mu.Unlock()
 		data, err = fetch()
@@ -131,6 +133,9 @@ func (c *modelsCache) get(ctx context.Context, force bool) (json.RawMessage, err
 	default:
 		c.entry = &modelsCacheEntry{data: data, at: now, providers: providersOf(data)}
 		c.retryAt = time.Time{}
+		if len(c.entry.providers) == 0 {
+			c.retryAt = now.Add(modelsIncompleteRetry)
+		}
 		c.shorter = nil
 	}
 	c.pendRes, c.pendErr = data, err

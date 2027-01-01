@@ -74,25 +74,40 @@ func settingsBootScript(locale, customLanguages string) string {
 	return `<script id="pi-web-settings-boot" type="application/json">` + string(payload) + `</script>`
 }
 
-const defaultInterfaceStack = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-const defaultMonoStack = "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
-
-// fontProvider returns the resolved CSS font-family stacks and pixel sizes for
-// the interface (--font-sans, --font-interface / --font-size-ui), content (--font-content /
-// --font-content-size) and code (--font-code). Injected into the shell so the
-// page paints with the chosen fonts/sizes before any JS runs. Defaults to the
-// monospace stack; app wiring overrides it via SetFontProvider to read the DB.
-var fontProvider = func() (uiStack, interfaceStack, contentStack, codeStack, uiSize, contentSize string) {
-	return defaultMonoStack, defaultInterfaceStack, defaultMonoStack, defaultMonoStack, "12", "13"
+// FontChoice is what the user picked: CSS font-family stacks, each empty for the font
+// of the theme, and sizes in pixels.
+type FontChoice struct {
+	UI, Content, Code   string
+	UISize, ContentSize string
 }
 
-// SetFontProvider installs the function used to resolve the current
-// server-backed interface/content/code font stacks and sizes for server-side
-// injection.
-func SetFontProvider(fn func() (string, string, string, string, string, string)) {
+// fontProvider returns the fonts to inject into the shell, so that the page paints with
+// them before any JS runs. App wiring overrides it via SetFontProvider to read the DB.
+var fontProvider = func() FontChoice { return FontChoice{UISize: "12", ContentSize: "13"} }
+
+// SetFontProvider installs the function that reads the user's fonts and sizes.
+func SetFontProvider(fn func() FontChoice) {
 	if fn != nil {
 		fontProvider = fn
 	}
+}
+
+// fontStyle comes after every theme, so that the user's fonts win over the theme's.
+// The same as applyFonts in web/src/shared/fonts.js.
+func fontStyle(fonts FontChoice) string {
+	var css strings.Builder
+	for _, variable := range []struct{ name, stack string }{
+		{"--font-sans", fonts.UI},
+		{"--font-interface", fonts.UI},
+		{"--font-content", fonts.Content},
+		{"--font-code", fonts.Code},
+	} {
+		if variable.stack != "" {
+			css.WriteString(variable.name + ":" + variable.stack + ";")
+		}
+	}
+	return `<style id="pi-web-fonts">:root{` + css.String() +
+		"--font-size-ui:" + fonts.UISize + "px;--font-content-size:" + fonts.ContentSize + "px;}</style>\n"
 }
 
 // chromeColorJS is the color of the top bar for a theme that is not built in, or ''.
@@ -126,8 +141,8 @@ const chromeColorJS = `
 //      could not read from its stylesheet.
 const wcoBootScript = `<script>
 (function(){` + chromeColorJS + `
-  var chromeBgs = {dark:'#0f0f14',light:'#ddddda',nord:'#292f3a',dracula:'#242631','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
-  var bodyBgs   = {dark:'#111116',light:'#f6f5f2',nord:'#2e3440',dracula:'#282a36','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
+  var chromeBgs = {dark:'#0f1522',light:'#e2e7f1',nord:'#272c36',dracula:'#1f2029','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
+  var bodyBgs   = {dark:'#182033',light:'#f2f5fb',nord:'#2e3440',dracula:'#282a36','christmas-2026':'#0f1f1a','2027-new-year':'#0b0e23'};
   // Detect WCO via the display-mode media query — the reliable, synchronous
   // signal. navigator.windowControlsOverlay.visible is commonly false during
   // initial load (and the SPA shell renders an empty body first), so relying on
@@ -226,20 +241,7 @@ func renderLiveDocumentStart(data liveDocumentData) string {
 	b.WriteString(seasonalThemeLink(theme))
 	b.WriteString("<link rel=\"stylesheet\" href=\"/custom-themes.css\">\n")
 	b.WriteString(userThemeLinks())
-	fontUI, fontInterface, fontContent, fontCode, fontUISize, fontContentSize := fontProvider()
-	b.WriteString("<style id=\"pi-web-fonts\">:root{--font-sans:")
-	b.WriteString(fontUI)
-	b.WriteString(";--font-interface:")
-	b.WriteString(fontInterface)
-	b.WriteString(";--font-content:")
-	b.WriteString(fontContent)
-	b.WriteString(";--font-code:")
-	b.WriteString(fontCode)
-	b.WriteString(";--font-size-ui:")
-	b.WriteString(fontUISize)
-	b.WriteString("px;--font-content-size:")
-	b.WriteString(fontContentSize)
-	b.WriteString("px;}</style>\n")
+	b.WriteString(fontStyle(fontProvider()))
 	// After the stylesheets so the parser-blocking script can read the custom
 	// theme's --body-bg from the now-loaded /custom-themes.css (see comment on
 	// wcoBootScript). Still inside <head>, before <body>, so there is no flash.
@@ -307,10 +309,10 @@ func themeBootScript(defaultTheme string) template.HTML {
     document.querySelectorAll('[data-theme-icon]').forEach(function(el){ el.innerHTML = iconSvg; });
     document.querySelectorAll('[data-command-theme-icon]').forEach(function(el){ el.innerHTML = iconSvg; });
     var isWCO = (window.matchMedia && window.matchMedia('(display-mode: window-controls-overlay)').matches) || (navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible);
-    var chromeBg = '#0f0f14', bodyBg = '#111116';
-    if(t === 'light')   { chromeBg = '#ddddda'; bodyBg = '#f6f5f2'; }
-    else if(t === 'nord')    { chromeBg = '#292f3a'; bodyBg = '#2e3440'; }
-    else if(t === 'dracula') { chromeBg = '#242631'; bodyBg = '#282a36'; }
+    var chromeBg = '#0f1522', bodyBg = '#182033';
+    if(t === 'light')   { chromeBg = '#e2e7f1'; bodyBg = '#f2f5fb'; }
+    else if(t === 'nord')    { chromeBg = '#272c36'; bodyBg = '#2e3440'; }
+    else if(t === 'dracula') { chromeBg = '#1f2029'; bodyBg = '#282a36'; }
     else if(t === 'christmas-2026') { chromeBg = '#0f1f1a'; bodyBg = '#0f1f1a'; }
     else if(t === '2027-new-year') { chromeBg = '#0b0e23'; bodyBg = '#0b0e23'; }
     else if(t !== 'dark') {

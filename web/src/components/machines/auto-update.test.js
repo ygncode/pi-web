@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
+import AutoUpdateDefaultNotice from './AutoUpdateDefaultNotice.svelte';
 import AutoUpdateNotice from './AutoUpdateNotice.svelte';
 import AutoUpdateSetting from './AutoUpdateSetting.svelte';
 import ServiceAutoUpdateNotice from './ServiceAutoUpdateNotice.svelte';
+import { refreshMachines } from '../../shared/machines-store.svelte.js';
 import ServiceMachines from './ServiceMachines.svelte';
-import { jsonResponse, resetMachines, setMachines } from './machines.test-helpers.js';
+import { jsonResponse, resetMachines, setMachines, openOptions } from './machines.test-helpers.js';
 import { setPageMachine } from '../../shared/view-machine.svelte.js';
 
 const q = (selector) => document.querySelector(selector);
@@ -101,6 +103,133 @@ describe('the switch for automatic updates', () => {
   });
 });
 
+describe('the notice that it is on by default', () => {
+  const hours = { from: '02:00', until: '05:00' };
+  // What is on top at every place of the page, as the browser would say.
+  let onTop;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTop = () => null;
+    document.elementFromPoint = () => onTop();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete document.elementFromPoint;
+  });
+
+  const byDefault = { ...off, on: true, byDefault: true, tell: true };
+  const notice = () => q('[data-auto-update-default]');
+
+  it('counts as told only once it was on the screen, and is closed for good', async () => {
+    const requests = answer(byDefault);
+    render(AutoUpdateDefaultNotice, { hours });
+    for (const part of ['02:00', '05:00', 'restarts', '24 hours', 'Settings → Machines']) {
+      expect(notice().textContent).toContain(part);
+    }
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // under a window of the page, or scrolled away
+    onTop = () => notice().querySelector('h2');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // the way out is not on the screen
+    const parts = ['h2', '[data-auto-update-switch-off]'];
+    let asked = 0;
+    onTop = () => notice()?.querySelector(parts[asked++ % 2]);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // a tab behind
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    await vi.advanceTimersByTimeAsync(3000);
+    await waitFor(() => expect(requests.map(({ body }) => body)).toEqual([{ told: 'shown' }]));
+    await fireEvent.click(q('[data-auto-update-default-close]'));
+    expect(notice()).toBeNull();
+    expect(requests.at(-1).body).toEqual({ told: 'closed' });
+  });
+
+  it('says again that it was shown when that did not arrive', async () => {
+    let isLost = true;
+    const requests = answer(byDefault, () =>
+      isLost ? jsonResponse({ error: 'no' }, 503) : jsonResponse(byDefault),
+    );
+    render(AutoUpdateDefaultNotice, { hours });
+    let asked = 0;
+    onTop = () => notice()?.querySelector(['h2', '[data-auto-update-switch-off]'][asked++ % 2]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(requests).toHaveLength(1);
+    isLost = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(requests.map(({ body }) => body)).toEqual([{ told: 'shown' }, { told: 'shown' }]);
+  });
+
+  it('the switch is asked for again after a lost answer, and not for ever', async () => {
+    answer(off);
+    const good = fetch.getMockImplementation();
+    fetch.mockImplementation(async () => jsonResponse({ error: 'no' }, 503));
+    render(AutoUpdateSetting, { name: 'mini' });
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(q('[data-auto-update]')).toBeNull();
+    fetch.mockImplementation(good);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(q('[data-auto-update]')).not.toBeNull();
+    cleanup();
+
+    fetch.mockClear();
+    fetch.mockImplementation(async () => jsonResponse({ error: 'no' }, 503));
+    render(AutoUpdateSetting, { name: 'mini' });
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(fetch).toHaveBeenCalledTimes(13);
+  });
+
+  it('says in Settings where the owner was told', async () => {
+    await showSwitch({ ...byDefault, toldAt: at, toldBy: 'website' });
+    expect(q('[data-auto-update-by-default]').textContent).toContain('told on the website');
+  });
+
+  it('switches it off, and the switch in Settings follows', async () => {
+    const requests = answer(byDefault);
+    render(AutoUpdateSetting, { name: 'mini' });
+    render(AutoUpdateDefaultNotice, { hours });
+    await waitFor(() => expect(q('[data-auto-update-by-default]')).not.toBeNull());
+    expect(q('[data-auto-update-switch]').checked).toBe(true);
+    vi.mocked(fetch).mockImplementation(async (url, init) => {
+      requests.push({ url, body: JSON.parse(init.body) });
+      return jsonResponse(off);
+    });
+    await fireEvent.click(q('[data-auto-update-switch-off]'));
+    await waitFor(() => expect(notice()).toBeNull());
+    expect(requests.at(-1)).toEqual({ url: '/api/auto-update', body: { on: false } });
+    expect(q('[data-auto-update-switch]').checked).toBe(false);
+  });
+
+  it('stays and says so when it could not be switched off', async () => {
+    answer(byDefault, () => jsonResponse({ error: 'this could not be saved' }, 500));
+    render(AutoUpdateDefaultNotice, { hours });
+    await fireEvent.click(q('[data-auto-update-switch-off]'));
+    await waitFor(() => expect(q('[role="alert"]')?.textContent).toContain('could not be saved'));
+    expect(notice()).not.toBeNull();
+  });
+
+  it('on the website, tells for each computer by itself', async () => {
+    const machines = ['studio', 'mini'].map((id) => ({
+      id,
+      name: id,
+      status: 'ready',
+      autoUpdate: 1,
+    }));
+    const requests = answer(byDefault);
+    setPageMachine('studio');
+    setMachines(machines);
+    render(ServiceAutoUpdateNotice);
+    await waitFor(() => expect(notice()?.textContent).toContain('on studio'));
+    await fireEvent.click(q('[data-auto-update-default-close]'));
+    setPageMachine('mini');
+    await waitFor(() => expect(notice()?.textContent).toContain('on mini'));
+    expect(requests).toEqual([{ url: '/m/studio/api/auto-update', body: { told: 'closed' } }]);
+    setPageMachine(null);
+    resetMachines();
+  });
+});
+
 describe('the notice after an automatic update', () => {
   const show = (update) => render(AutoUpdateNotice, { update: { at, ...update } });
 
@@ -175,6 +304,65 @@ describe('on the website', () => {
     expect(q('[data-auto-update-notice]')).toBeNull();
   });
 
+  it('asks until a computer that is back knows how its update ended', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(asked()).toHaveLength(2);
+      expect(q('[data-auto-update-notice]')).toBeNull();
+      answer({ ...off, last, unread: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(q('h2')?.textContent).toContain('on studio updated itself');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('asks again after a request that failed, but not without end', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(0);
+      fetch.mockImplementation(async () => jsonResponse({ error: 'busy' }, 503));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(asked()).toHaveLength(2);
+      answer({ ...off, last, unread: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(q('h2')?.textContent).toContain('on studio updated itself');
+      cleanup();
+      answer(off);
+      fetch.mockImplementation(async () => {
+        throw new TypeError('no line');
+      });
+      setMachines([studio]);
+      render(ServiceAutoUpdateNotice);
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(asked()).toHaveLength(30);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not ask without end, nor after the page is left', async () => {
+    vi.useFakeTimers();
+    try {
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(asked()).toHaveLength(30);
+      cleanup();
+      showPage({ ...off, unread: false, updating: true });
+      await vi.advanceTimersByTimeAsync(5000);
+      cleanup();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('asks again when the computer comes back', async () => {
     showPage({ ...off, last, unread: false });
     await waitFor(() => expect(asked()).toHaveLength(1));
@@ -209,13 +397,56 @@ describe('on the website', () => {
       url === '/api/machines' ? jsonResponse({ self: null, machines }) : reply(url, init),
     );
     render(ServiceMachines, {});
+    await openOptions('mini');
     await waitFor(() => expect(q('[data-auto-update="mini"]')).not.toBeNull());
     await fireEvent.click(q('[data-auto-update="mini"] [data-auto-update-switch]'));
     await waitFor(() =>
       expect(q('[data-auto-update="mini"] [data-auto-update-switch]').checked).toBe(true),
     );
     expect(requests).toEqual([{ url: '/m/mini/api/auto-update', body: { on: true } }]);
+    await openOptions('studio');
+    await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
     expect(q('[data-auto-update="studio"] [data-auto-update-switch]').checked).toBe(false);
+  });
+
+  function showList(status, machine = studio) {
+    answer(status);
+    const reply = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, init) =>
+      url === '/api/machines'
+        ? jsonResponse({ self: null, machines: [{ ...machine }] })
+        : reply(url, init),
+    );
+    render(ServiceMachines, {});
+  }
+  const failed = { ...last, result: 'rolled_back' };
+  const failure = () => q('[data-machine-row="studio"] [data-auto-update-failed]');
+
+  it('shows a failed update in the row, without the details', async () => {
+    showList({ ...off, last: failed }, { ...studio, version: failed.from });
+    await waitFor(() => expect(failure()?.textContent).toContain('could not update itself'));
+    expect(q('[data-auto-update]')).toBeNull();
+  });
+
+  it.each([
+    ['that worked', last, last.from],
+    ['from before another version came there', failed, 'v9.9.9'],
+  ])('shows nothing in the row of an update %s', async (_, given, version) => {
+    showList({ ...off, last: given }, { ...studio, version });
+    await waitFor(() => expect(asked()).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(failure()).toBeNull();
+  });
+
+  it('does not ask the computer again each time the list is read', async () => {
+    showList(off);
+    await openOptions('studio');
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    for (let i = 0; i < 3; i++) {
+      await refreshMachines();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(asked()).toHaveLength(2);
   });
 
   const evil = '../../../../../../evil/tool/releases/tag/v9';
@@ -258,15 +489,17 @@ describe('on the website', () => {
         );
       });
       render(ServiceMachines, {});
-      await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
-      await waitFor(() => expect(asked()).toHaveLength(2));
+      await openOptions('bad');
+      await waitFor(() => expect(asked()).toHaveLength(3));
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(q('[data-auto-update="studio"] [data-auto-update-switch]').disabled).toBe(false);
       const text = q('[data-machine-row="bad"]').parentElement.textContent;
       expect(text.length).toBeLessThan(5000);
       expect(text).not.toMatch(/native code|evil|wwww/);
       // Its switch is there too, except when it says nothing of use.
       expect(!!q('[data-auto-update="bad"]')).toBe(given !== null);
+      await openOptions('studio');
+      await waitFor(() => expect(q('[data-auto-update="studio"]')).not.toBeNull());
+      expect(q('[data-auto-update="studio"] [data-auto-update-switch]').disabled).toBe(false);
     },
   );
 

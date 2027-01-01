@@ -64,6 +64,7 @@ var forwardedPaths = map[string]bool{
 	"/api/scratchpad":               true,
 	"/api/session":                  true,
 	"/api/session-index":            true,
+	"/api/swarm":                    true,
 	"/api/session/raw":              true,
 	"/api/sessions":                 true,
 	"/api/set-model":                true,

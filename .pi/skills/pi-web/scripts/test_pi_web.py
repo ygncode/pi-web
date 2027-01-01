@@ -586,6 +586,25 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertTrue(out["sent"])
         self.assertIn("/session?id=", out["url"])
 
+    def test_swarm_add_asks_for_a_place_in_the_swarm(self):
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        self.run_cli("swarm", "add", "--project", "/tmp/blog")
+        self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog", "swarm": True})
+
+    def test_swarm_status_is_about_this_session(self):
+        self.routes[("GET", "/api/swarm")] = {"count": 2, "maxSessions": 20, "sessions": []}
+        self.assertEqual(json.loads(self.run_cli("swarm", "status"))["count"], 2)
+        self.assertIn("id=2026-01-01T00-00-00.000Z_cur.jsonl", self.sent("GET", "/api/swarm")[0][1])
+
+    def test_swarm_reports_are_shown_and_switched(self):
+        self.routes[("GET", "/api/swarm")] = {"id": "s1", "reports": True}
+        self.routes[("POST", "/api/swarm")] = {"id": "s1", "reports": False}
+        self.assertEqual(json.loads(self.run_cli("swarm", "reports")), {"swarm": "s1", "reports": True})
+        self.assertEqual(json.loads(self.run_cli("swarm", "reports", "off", "--session", self.SID))["reports"], False)
+        (call,) = self.sent("POST", "/api/swarm")
+        self.assertIn(self.SID, call[1])
+        self.assertEqual(json.loads(call[2]), {"reports": False})
+
     def test_send_is_multipart_and_does_not_wait(self):
         self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued"}
         out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hello"))
@@ -683,9 +702,24 @@ class TestSessionCommands(RoutedClientTestCase):
         self.routes[("GET", "/api/session")] = session
         with patch.object(pi_web, "_sleep", lambda _s: None):
             out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hi", "--wait"))
+        (told,) = self.sent("POST", "/api/swarm")  # so that it gets no report of it as well
+        self.assertEqual(json.loads(told[2]), {"hasAnswer": True})
         self.assertEqual(out["reply"], "done!")
         self.assertEqual(out["status"], "done")
         self.assertIn("from=2&count=3", windows[0])
+
+    def test_send_wait_says_that_the_run_failed(self):
+        states = iter(["running", "idle", "idle"])
+        totals = iter([9, 2, 2, 3, 3])
+        failed = {"message": {"role": "assistant", "content": [], "stopReason": "error", "errorMessage": "429 too many"}}
+        self.routes[("GET", "/api/worker-status")] = lambda: {"state": next(states)}
+        self.routes[("GET", "/api/session")] = lambda: (
+            {"total": next(totals), "entries": []} if "count=0" in self.calls[-1][1] else {"entries": [failed]}
+        )
+        with patch.object(pi_web, "_sleep", lambda _s: None):
+            out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hi", "--wait"))
+        self.assertEqual((out["status"], out["error"]), ("failed", "429 too many"))
+        self.assertEqual(self.sent("POST", "/api/swarm"), [])  # the report comes too
 
     def test_send_wait_times_out_while_running(self):
         self.routes[("GET", "/api/worker-status")] = {"state": "running"}

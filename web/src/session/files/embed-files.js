@@ -1,5 +1,6 @@
 import { mount, unmount } from 'svelte';
 import EmbeddedFile from '../../components/session/EmbeddedFile.svelte';
+import { keepAtBottom } from './keep-at-bottom.js';
 
 /**
  * Svelte action for an element with rendered Markdown: shows the pictures, videos and
@@ -16,7 +17,9 @@ export function embedFiles(node, params) {
   }
 
   function show({ sessionId, machineId, folders = [], gallery }) {
-    shown = [...node.querySelectorAll('.embedded-file')].map((target) => {
+    const targets = [...node.querySelectorAll('.embedded-file')];
+    if (targets.length) keepAtBottom();
+    shown = targets.map((target) => {
       const { file: name, label } = target.dataset;
       return mount(EmbeddedFile, {
         target,

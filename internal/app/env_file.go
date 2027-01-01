@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"slices"
 	"strings"
 
 	"pi-web/internal/agentdir"
@@ -51,6 +53,32 @@ func loadEnvFile(home string, log io.Writer) {
 	for _, line := range badLines {
 		fmt.Fprintf(log, "%s: line %d ignored, expected NAME=value without export\n", path, line)
 	}
+}
+
+// addProgramFolders puts the folders that installers of programs such as Claude
+// Code use at the end of PATH. An extension of pi can need such a program, and the
+// PATH that the installer of pi-web saved can be from before it was installed. An
+// update in place does not save PATH again.
+func addProgramFolders() {
+	var folders []string
+	if home, err := os.UserHomeDir(); err == nil {
+		folders = append(folders, filepath.Join(home, ".local", "bin"))
+	}
+	if appData := os.Getenv("APPDATA"); runtime.GOOS == "windows" && appData != "" {
+		folders = append(folders, filepath.Join(appData, "npm"))
+	}
+	path := filepath.SplitList(os.Getenv("PATH"))
+	for _, folder := range folders {
+		if !slices.ContainsFunc(path, func(known string) bool { return sameFolder(known, folder) }) {
+			path = append(path, folder)
+		}
+	}
+	_ = os.Setenv("PATH", strings.Join(path, string(os.PathListSeparator)))
+}
+
+func sameFolder(a, b string) bool {
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	return a == b || runtime.GOOS == "windows" && strings.EqualFold(a, b)
 }
 
 // remoteAgentDirs says where `pi-web remote` looks for the key: a shell need not

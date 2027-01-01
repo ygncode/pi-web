@@ -134,9 +134,9 @@ also update an `outdated` machine. **Keep these working for older hubs too.**
 isDev, canRestart, runningSessions, openTerminals, backgroundJobs, error}]}`, this pi-web first with the id `''`.
 
 - `canRestart` is whether [a service of pi-web](../sequence-flows/server-startup.md#install-and-update) runs that process. It is left out by versions up to beta.45, and when the service manager does not answer.
-- `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal.
+- `runningSessions` are the sessions a restart would stop: those pi-web runs itself, not those in a terminal, and not those that [go on while it restarts](running-sessions.md) (`survives_restart` in `/api/metrics`).
 - `openTerminals` are the [terminals](terminal.md) a restart would end, from `terminals` in `/api/metrics`. It is left out when the version there does not report them. No release has a terminal but no such report, so nothing is said about it.
-- `backgroundJobs` is the number of [background jobs](../sequence-flows/chat.md#8-worker-lifecycle) that are to wake pi, from `background_jobs` in `/api/metrics`. A restart can end them. It is left out when none is known: also with an older version, or an extension that does not name them. The dialog names the number; nothing has to be agreed to.
+- `backgroundJobs` is the number of [background jobs](../sequence-flows/chat.md#8-worker-lifecycle) that are to wake pi, from `background_jobs` in `/api/metrics`. A restart can end them, but not those of a pi that goes on. It is left out when none is known: also with an older version, or an extension that does not name them. The dialog names the number; nothing has to be agreed to.
 - `error` is one of the results below. The version can be known all the same.
 
 `POST /api/machines/update` takes `{machines: [{id, stopSessions, endTerminals}]}` and answers 202
@@ -168,7 +168,9 @@ For each machine, with this pi-web always last:
 
 **The hub's own restart** ends the job. The run is therefore saved after every step, in
 `~/.pi/agent/pi-web/machine-update.json` and without tokens. The next process compares
-its version with the one expected and completes the record. The page polls until then
+its version with the one expected and completes the record. The new version does so only
+once it is final (`waitUntilFinal`): until the watcher has taken it, the run is still
+`restarting`, and no other update or restart from a page begins. The page polls until then
 and reloads itself.
 
 **Without a service** nothing starts pi-web again after `/api/restart`: the process
@@ -349,8 +351,9 @@ A `ready` machine shows its CPU and memory use in place of "Ready", in ⌘K and 
 machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
 
 - While the palette or menu is open and the tab visible, each such machine gets its own `GET /api/system-usage` through `apiUrl()`, all at the same time, and again 2 seconds after its answer.
+- **On the website** it is 5 seconds after the answer, and after 12 readings, about a minute, the machines show "Ready" until the list is opened again. Both hold for the open list, also when a search hides a row and shows it again. Over the account's live time nothing is asked. The session footer has no numbers there.
 - One that answers with an error, or not within 5 seconds, is not asked again until the palette or menu is opened again. That includes versions without this endpoint. It shows "Ready".
-- Numbers go away after 4 seconds without new ones, and that machine is then not asked again either. Otherwise one that takes 3 seconds would switch between numbers and "Ready".
+- Numbers go away after 4 seconds without new ones (10 on the website, so that a slow answer still counts), and that machine is then not asked again either. Otherwise one that takes 3 seconds would switch between numbers and "Ready".
 - Each open request holds one of the browser's six connections over plain HTTP (see [Event streams](#event-streams)). Several slow machines can therefore delay other requests of the page while the palette or menu is open. Closing it, or moving to a machine, cancels them.
 - In a menu up to 340px wide, as in a narrow sidebar, they stand below the name.
 
@@ -395,6 +398,9 @@ place of an older change of the same page, so it never undoes what another page,
 - `/schedules` and Settings → Schedules both render `components/schedules/SchedulesPanel.svelte`, which lists every machine's schedules. Only the page's own machine sends live updates there; the others are loaded again every 30 seconds and when the page becomes visible.
 
 ### All machines
+
+The website has no machine of its own, so its machine menu is one list, without the headings
+"This machine" and "Connected machines".
 
 With at least one machine added, the machine menu starts with **All machines**. It
 is on by default. The choice is kept per browser in localStorage

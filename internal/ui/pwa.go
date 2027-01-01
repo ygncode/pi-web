@@ -95,6 +95,7 @@ func RegisterPWAHandlers(mux *http.ServeMux, signedIn func(*http.Request) bool) 
 			_, _ = w.Write(png)
 		})
 	}
+	registerFonts(mux)
 	mux.HandleFunc("/pi-logo.svg", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
@@ -116,8 +117,8 @@ func iconFiles() map[string][]byte {
 	return files
 }
 
-// StaticFiles are the files of the pages that every pi-web serves the same way,
-// for the piremotecontrol website.
+// StaticFiles are the files of the pages that every pi-web serves the same way, by
+// path, for the piremotecontrol website.
 func StaticFiles() map[string][]byte {
 	files := map[string][]byte{
 		"manifest.webmanifest": []byte(strings.ReplaceAll(manifestJSON, `"`+appName+`"`, `"`+serviceAppName+`"`)),
@@ -128,5 +129,6 @@ func StaticFiles() map[string][]byte {
 		"cat.webm":             catWebm,
 	}
 	maps.Copy(files, iconFiles())
+	maps.Copy(files, fontFiles())
 	return files
 }

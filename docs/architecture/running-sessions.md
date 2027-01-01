@@ -43,6 +43,14 @@ A message has a copy on disk until pi has written it, see [chat.md](../sequence-
 - **A pi that does not read holds nobody up:** letting go waits a second for a line that is under way. The keeper drops half a line, and the next pi-web sees that it is missing.
 - **10 minutes** without a pi-web, and pis end, also with a job.
 
+## A pi in a terminal meanwhile
+
+The extension asks pi-web whether it runs a session before a pi in a terminal writes to it. While pi-web is down nobody answers, and a pi can still go on. So the keeper then writes `pi-web/running/<session>` every 3 seconds (`internal/pikeeper/sign.go`), until a pi-web has the pi again or it is gone. A sign counts for 10 seconds, so one that is left behind holds nobody up. The terminal gives the text back and says why; another pi-web, such as the development server, queues the message. An idle pi that only waits for a background job can have no sign, because pi-web had said that its lines are not needed: it writes when the job ends.
+
+## What an update says
+
+The question before an update names only what ends, and the website's "when nothing runs" waits only for that. An [automatic update](auto-update.md) waits for everything that runs, also for what goes on. `survives_restart` in `/api/metrics` says of each session whether it goes on, also to a hub and to the piremotecontrol website. An older hub does not know the word and names them all the same.
+
 ## Going back to a version from before this
 
 The watcher of an update goes back when the new version does not say that it serves. Until it has said so, it starts no pi (`holdUntilFinal`), not for a waiting message or a schedule either, so none is left. **By hand, run `/pi-web stop` first:** an older version does not know the keeper and would start a second pi for a session that still runs, for up to 10 minutes.

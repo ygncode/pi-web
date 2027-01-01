@@ -1,0 +1,204 @@
+package sessions
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"os"
+	"slices"
+	"strings"
+	"unicode"
+)
+
+// How much of the end of a session is searched for an open question. pi stops after
+// it has asked, so little follows.
+const questionTailBytes = 1 << 20
+
+// Question is a call of the question tool that nobody has answered. Its texts are from
+// a model: they are cut, and have no characters that could change how they read.
+type Question struct {
+	ID    string         `json:"id"` // of the entry with the call
+	Parts []QuestionPart `json:"parts"`
+}
+
+type QuestionPart struct {
+	Question    string           `json:"question"`
+	Reason      string           `json:"reason,omitempty"`
+	Recommended string           `json:"recommended,omitempty"` // the label of an option
+	MultiSelect bool             `json:"multiSelect,omitempty"`
+	Options     []QuestionOption `json:"options"`
+}
+
+type QuestionOption struct {
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+}
+
+// The same names as QUESTION_TOOLS in activity-rows.js.
+var questionTools = []string{"ask_user_question", "pi_web_ask_user_question", "ask_question"}
+
+type questionEntry struct {
+	Type     string `json:"type"`
+	ID       string `json:"id"`
+	ParentID string `json:"parentId"`
+	Message  struct {
+		Role       string          `json:"role"`
+		Content    json.RawMessage `json:"content"`
+		ToolCallID string          `json:"toolCallId"`
+		StopReason string          `json:"stopReason"`
+		Error      string          `json:"errorMessage"`
+		IsError    bool            `json:"isError"`
+		Details    json.RawMessage `json:"details"`
+	} `json:"message"`
+}
+
+// End is how the conversation of a session stands.
+type End struct {
+	// Question is the last one, nil when there is none or a message of the user came
+	// after it.
+	Question *Question
+	// StopReason is pi's word for how its last answer ended, such as "stop", "error" or
+	// "aborted". "" when a message of the user has no answer.
+	StopReason string
+	// Text is what pi wrote in that answer, and Error why it failed.
+	Text, Error string
+	// IsCutOff: pi stopped in the middle, after a message, a tool call or its result.
+	IsCutOff bool
+	// ID is the last entry of the conversation, "" without one.
+	ID string
+}
+
+func ReadEnd(path string) (End, error) {
+	var end End
+	file, err := os.Open(path)
+	if err != nil {
+		return end, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return end, err
+	}
+	start := max(0, info.Size()-questionTailBytes)
+	tail, err := io.ReadAll(io.NewSectionReader(file, start, info.Size()-start))
+	if err != nil {
+		return end, err
+	}
+	lines := bytes.Split(tail, []byte("\n"))
+	if start > 0 {
+		lines = lines[1:] // cut in the middle
+	}
+	settled := map[string]bool{} // calls whose result waits for no message
+	isLastSeen := false
+	next := "" // the entry before, on the branch that is open
+	for _, line := range slices.Backward(lines) {
+		var entry questionEntry
+		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
+			continue
+		}
+		next = entry.ParentID
+		if entry.Type == "message" {
+			if role := entry.Message.Role; !isLastSeen && (role == "user" || role == "toolResult" || role == "assistant") {
+				isLastSeen = true
+				end.ID = entry.ID
+				end.IsCutOff = role != "assistant" || entry.Message.StopReason == "toolUse"
+			}
+			switch entry.Message.Role {
+			case "user":
+				return end, nil
+			case "toolResult":
+				// Other question tools wait, and have the answer in their result.
+				var details struct {
+					AwaitingChatReply bool `json:"awaitingChatReply"`
+				}
+				_ = json.Unmarshal(entry.Message.Details, &details)
+				if entry.Message.IsError || !details.AwaitingChatReply {
+					settled[entry.Message.ToolCallID] = true
+				}
+			case "assistant":
+				if end.StopReason == "" {
+					end.StopReason, end.Error = entry.Message.StopReason, entry.Message.Error
+					end.Text = strings.TrimSpace(extractRawText(entry.Message.Content))
+				}
+				if end.Question = questionIn(entry, settled); end.Question != nil {
+					return end, nil
+				}
+			}
+		}
+		if next == "" {
+			return end, nil
+		}
+	}
+	return end, nil
+}
+
+func questionIn(entry questionEntry, settled map[string]bool) *Question {
+	var blocks []struct {
+		Type      string          `json:"type"`
+		ID        string          `json:"id"`
+		Name      string          `json:"name"`
+		Arguments json.RawMessage `json:"arguments"`
+	}
+	if json.Unmarshal(entry.Message.Content, &blocks) != nil {
+		return nil
+	}
+	for _, block := range slices.Backward(blocks) {
+		if block.Type != "toolCall" || !slices.Contains(questionTools, block.Name) || settled[block.ID] {
+			continue
+		}
+		var arguments struct {
+			Questions []QuestionPart `json:"questions"`
+		}
+		if json.Unmarshal(block.Arguments, &arguments) != nil {
+			continue
+		}
+		question := &Question{ID: entry.ID}
+		for _, part := range arguments.Questions[:min(len(arguments.Questions), 4)] {
+			if part = cleanPart(part); part.Question != "" {
+				question.Parts = append(question.Parts, part)
+			}
+		}
+		if len(question.Parts) > 0 {
+			return question
+		}
+	}
+	return nil
+}
+
+func cleanPart(part QuestionPart) QuestionPart {
+	options := []QuestionOption{}
+	for _, option := range part.Options[:min(len(part.Options), 6)] {
+		option.Label, option.Description = PlainLine(option.Label, 100), PlainLine(option.Description, 300)
+		isTaken := slices.ContainsFunc(options, func(other QuestionOption) bool { return other.Label == option.Label })
+		if option.Label != "" && !isTaken {
+			options = append(options, option)
+		}
+	}
+	part.Options = options
+	part.Question, part.Reason, part.Recommended = PlainLine(part.Question, 500), PlainLine(part.Reason, 500), PlainLine(part.Recommended, 100)
+	if !slices.ContainsFunc(options, func(option QuestionOption) bool { return option.Label == part.Recommended }) {
+		part.Recommended = ""
+	}
+	return part
+}
+
+// PlainLine is for a text of a model or a name: one line, cut to limit characters. It
+// removes control characters, and those that turn the direction of text.
+func PlainLine(text string, limit int) string {
+	text = strings.Map(func(r rune) rune {
+		switch {
+		case unicode.IsSpace(r):
+			return ' '
+		case r == '\u200c' || r == '\u200d': // joins letters in some languages, and emoji
+			return r
+		case unicode.IsControl(r) || unicode.Is(unicode.Cf, r):
+			return -1
+		}
+		return r
+	}, text)
+	text = strings.Join(strings.Fields(text), " ")
+	if runes := []rune(text); len(runes) > limit {
+		return string(runes[:limit-1]) + "…"
+	}
+	return text
+}

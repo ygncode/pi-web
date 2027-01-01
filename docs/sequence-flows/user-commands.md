@@ -67,7 +67,7 @@ While only a command runs, `state` is `running` with `bashOnly: true`. `running`
 | What | Result |
 |---|---|
 | The command waits for input | It reads end-of-file at once, so most such commands end with an error |
-| The command never ends | It runs until it is stopped. It survives closing the page, not a restart of pi-web |
+| The command never ends | It runs until it is stopped. It survives closing the page, and a restart of pi-web where [a keeper](../architecture/running-sessions.md) holds pi |
 | The answer to `/api/bash` gets lost | The browser compares its `id` with `lastBashId` in `/api/worker-status`. If it cannot tell, the command returns to the box with a warning that it may have run. It is never sent again by itself |
 | The app is killed or reloaded before the answer | The command is kept on the device with its `id`. The next page asks for `lastBashId`: when it started, nothing comes back; otherwise it returns with the same warning, as a notice when other text is in the box too |
 | The command leaves a process in the background (`sleep 1000 & echo x`) | The command ends at once, the process goes on, and Stop cannot reach it any more |

@@ -107,6 +107,35 @@ describe('MachineSwitcher', () => {
     expect(option('pirc').getAttribute('aria-checked')).toBe('true');
   });
 
+  it('is one list without headings on the website, which has no machine of its own', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+    try {
+      const machines = [pirc, { ...pirc, id: 'mac', name: 'Mac' }];
+      fetch.mockImplementation(async () => jsonResponse({ self: null, machines }));
+      window.history.replaceState({}, '', '/m/mac/');
+      setMachines(machines);
+      machinesStore.self = null;
+      await openMenu();
+      const ids = [...document.querySelectorAll('[data-machine-option]')].map(
+        (link) => link.dataset.machineOption,
+      );
+      expect(ids).toEqual(['pirc', 'mac']);
+      expect(option('mac').getAttribute('aria-checked')).toBe('true');
+      expect(q('.machine-menu-heading')).toBeNull();
+      expect(document.querySelectorAll('.machine-menu .row-menu-divider')).toHaveLength(2);
+    } finally {
+      document.head.querySelector('meta[name="pi-web-service"]').remove();
+    }
+  });
+
+  it('has both headings in pi-web', async () => {
+    setMachines([pirc]);
+    await openMenu();
+    expect(
+      [...document.querySelectorAll('.machine-menu-heading')].map((heading) => heading.textContent),
+    ).toEqual(['This machine', 'Connected machines']);
+  });
+
   it('still offers the hub when the list cannot load', async () => {
     window.history.replaceState({}, '', '/m/pirc/');
     fetch.mockRejectedValue(new Error('down'));
@@ -314,6 +343,68 @@ describe('CPU and memory use in the machine menu', () => {
     await toggle();
     await toggle();
     expect(askedOld()).toBe(2);
+  });
+
+  describe('on the website', () => {
+    let liveTime;
+    beforeEach(() => {
+      liveTime = null;
+      document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+      machinesStore.self = null;
+      fetch.mockImplementation(async (url) =>
+        url.endsWith('/api/system-usage')
+          ? jsonResponse({ cpuPercent: 7.4, memoryPercent: 58.6 })
+          : jsonResponse({ self: null, machines, liveTime }),
+      );
+    });
+    afterEach(() => {
+      document.head.querySelector('meta[name="pi-web-service"]').remove();
+      machinesStore.isOverLimit = false;
+      machinesStore.liveTime = null;
+    });
+
+    it('keeps the numbers between two readings, and ends with "Ready"', async () => {
+      await toggle();
+      for (let second = 0; second < 55; second++) {
+        expect(shown(option('pirc'))).toBe('CPU 7% MEM 59%');
+        await vi.advanceTimersByTimeAsync(1000);
+      }
+      expect(asked().some((url) => url.startsWith('/m/off/'))).toBe(false);
+      await vi.advanceTimersByTimeAsync(60_000);
+      const before = asked().length;
+      expect(before).toBe(24);
+      expect(shown(option('pirc'))).toBeUndefined();
+      expect(option('pirc').textContent).toContain('Ready');
+      await toggle();
+      await toggle();
+      expect(asked()).toHaveLength(before + 2);
+    });
+
+    it('keeps the numbers of a machine whose answers take 3 seconds', async () => {
+      const answer = fetch.getMockImplementation();
+      fetch.mockImplementation(async (url) => {
+        if (url.endsWith('/api/system-usage')) await new Promise((done) => setTimeout(done, 3000));
+        return answer(url);
+      });
+      await toggle();
+      await vi.advanceTimersByTimeAsync(3000);
+      for (let second = 0; second < 30; second++) {
+        expect(shown(option('pirc'))).toBe('CPU 7% MEM 59%');
+        await vi.advanceTimersByTimeAsync(1000);
+      }
+    });
+
+    it.each([
+      ['the line', () => (machinesStore.isOverLimit = true)],
+      ['the list', () => (liveTime = { state: 'over' })],
+    ])('asks nothing over the live time, said by %s', async (_, say) => {
+      say();
+      machinesStore.liveTime = liveTime;
+      await toggle();
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(asked()).toEqual([]);
+      expect(option('pirc').textContent).toContain('Ready');
+    });
   });
 
   it('follows the setting', async () => {

@@ -1,4 +1,5 @@
-import { machinesStore } from '../../shared/machines-store.svelte.js';
+import { fireEvent, waitFor } from '@testing-library/svelte';
+import { addMachineSheet, machinesStore } from '../../shared/machines-store.svelte.js';
 
 export const pirc = {
   id: 'pirc',
@@ -21,6 +22,7 @@ export function setMachines(machines = [], self = { name: 'mini' }) {
 }
 
 export function resetMachines() {
+  Object.assign(addMachineSheet, { open: false, offer: null, asking: null });
   Object.assign(machinesStore, {
     self: { name: '' },
     machines: [],
@@ -38,3 +40,12 @@ export function resetMachines() {
 }
 
 export const jsonResponse = (body, status = 200) => new Response(JSON.stringify(body), { status });
+
+/** Unfolds the options of a machine in the list of the website. */
+export async function openOptions(id) {
+  const button = () => document.querySelector(`[data-machine-row="${id}"] [data-machine-options]`);
+  await waitFor(() => {
+    if (!button()) throw new Error(`no options for ${id}`);
+  });
+  await fireEvent.click(button());
+}

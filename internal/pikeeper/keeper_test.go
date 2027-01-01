@@ -617,6 +617,35 @@ func TestAPiThatEndsWhileItIsTaken(t *testing.T) {
 	}
 }
 
+// pi has ended, and the pi-web that takes it needs long for its lines.
+func TestTheKeeperServesUntilTheLastLinesAreTaken(t *testing.T) {
+	p := newPlace(t, func(k *Keeper) { k.empty = 100 * time.Millisecond; k.hasJobs = func() bool { return false } })
+	// More than fits into the connection.
+	process := p.start(`i=0; while [ $i -lt 40 ]; do i=$((i+1)); head -c 100000 /dev/zero | tr "\\0" x; echo; done; echo last words`)
+	waitFor(t, "the end of pi", func() bool { return len(p.keeper.list()) == 0 })
+	select {
+	case <-p.served:
+		t.Fatal("the keeper has gone with lines that nobody has yet")
+	case <-time.After(1500 * time.Millisecond):
+	}
+	last := ""
+	for {
+		line, exit, err := process.Next()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if exit != nil {
+			break
+		}
+		last = line.Text
+	}
+	if last != "last words" {
+		t.Errorf("the last line has %d bytes", len(last))
+	}
+	process.Leave()
+	<-p.served // now it goes
+}
+
 func TestFewerLinesThanPromisedAreLost(t *testing.T) {
 	socket := filepath.Join(t.TempDir(), "k")
 	listener, err := net.Listen("unix", socket)
@@ -741,6 +770,75 @@ func TestPisEndWhenNobodyHasThem(t *testing.T) {
 	}
 	leave()
 	<-p.served
+}
+
+// Somebody at a terminal has no pi-web to ask.
+func TestASessionThatRunsWithoutPiWebHasASign(t *testing.T) {
+	p := newPlace(t, nil)
+	runs := func() bool { return RunsWithoutPiWeb(p.agentDir, "s.jsonl") }
+	process := p.start(echoes)
+	last := p.expect(process, "ready")
+	if runs() {
+		t.Error("a sign while pi-web has it")
+	}
+	process.Leave()
+	waitFor(t, "the sign", runs)
+	written := func() time.Time {
+		info, err := os.Stat(signPath(p.webDir, p.session))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.ModTime()
+	}
+	first := written()
+	waitFor(t, "the sign to be written again", func() bool { return written().After(first) })
+	if late := written().Sub(first); late >= signCounts {
+		t.Errorf("written again after %v, when it no longer counts", late)
+	}
+	if text, _ := os.ReadFile(signPath(p.webDir, p.session)); strings.TrimSpace(string(text)) != fmt.Sprintf(`{"pid":%d}`, process.PID) {
+		t.Errorf("%s", text)
+	}
+
+	process, _, _ = p.attach(process.ID)
+	if runs() {
+		t.Error("a sign although pi-web has it again")
+	}
+	process.Drop(last.Number, nil) // it has nothing to do
+	process.Leave()
+	process, _, _ = p.attach(process.ID)
+	process.Leave()
+	time.Sleep(100 * time.Millisecond)
+	if runs() {
+		t.Error("a sign for a pi that has nothing to do")
+	}
+
+	process, _, _ = p.attach(process.ID)
+	p.say(process, "more")
+	p.expect(process, "got more")
+	process.Leave()
+	waitFor(t, "the sign", runs)
+	if err := p.client.End(process.ID); err != nil || runs() {
+		t.Errorf("a sign of a pi that is gone: %v", err)
+	}
+}
+
+func TestASignThatIsLeftBehindHoldsNobodyUp(t *testing.T) {
+	agentDir := t.TempDir()
+	webDir := agentdir.WebDir(agentDir)
+	writeSign(webDir, "/x/old.jsonl", 1)
+	writeSign(webDir, "/x/new.jsonl", 1)
+	before := time.Now().Add(-signCounts - time.Second)
+	if err := os.Chtimes(signPath(webDir, "old.jsonl"), before, before); err != nil {
+		t.Fatal(err)
+	}
+	if RunsWithoutPiWeb(agentDir, "old.jsonl") || !RunsWithoutPiWeb(agentDir, "new.jsonl") {
+		t.Error("the age does not count")
+	}
+	clearSigns(webDir)
+	entries, _ := os.ReadDir(filepath.Join(webDir, signFolder))
+	if len(entries) != 1 || entries[0].Name() != "new.jsonl" {
+		t.Errorf("left %v", entries)
+	}
 }
 
 func TestAKeeperWithoutPisEnds(t *testing.T) {

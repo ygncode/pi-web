@@ -1,5 +1,5 @@
-import { test, expect, openFixtureSession } from "../lib/test";
-import { routeLocale } from "../lib/locale";
+import { expect, openFixtureSession } from "../lib/test";
+import { testWithLocale as test } from "../lib/locale";
 
 // The server's boot tag decides the first-render language (#132), so each test
 // rewrites it for its own page instead of switching the shared server's locale,
@@ -15,8 +15,8 @@ test.describe("i18n", () => {
     );
   });
 
-  test("renders the settings page in the selected locale", async ({ page }) => {
-    await routeLocale(page, "es");
+  test("renders the settings page in the selected locale", async ({ page, routeLocale }) => {
+    await routeLocale("es");
     await page.goto("/settings");
 
     // Header title + first section title come straight from t(). Appearance is
@@ -36,8 +36,9 @@ test.describe("i18n", () => {
 
   test("renders the session view in the selected locale", async ({
     page,
+    routeLocale,
   }) => {
-    await routeLocale(page, "fr");
+    await routeLocale("fr");
     await openFixtureSession(page, "demo");
 
     // Header chrome whose strings differ from English, proving the session
@@ -51,10 +52,10 @@ test.describe("i18n", () => {
     );
   });
 
-  test("renders settings in a built-in ASEAN locale", async ({ page }) => {
+  test("renders settings in a built-in ASEAN locale", async ({ page, routeLocale }) => {
     // Vietnamese is one of the 8 ASEAN built-ins; proves the new locale files
     // load and resolve through t().
-    await routeLocale(page, "vi");
+    await routeLocale("vi");
     await page.goto("/settings");
 
     await expect(page.locator(".session-header-title")).toHaveText("Cài đặt");

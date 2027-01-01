@@ -1152,6 +1152,8 @@ def cmd_session_read(client, args):
 def cmd_session_new(client, args):
     path = _abs_project(client, args.project, home_ok=True)
     body = {"path": path}
+    if args.swarm:
+        body["swarm"] = True
     if args.like:
         body["sourceSessionId"] = resolve_session(client, args.like)
     sid = client.request("POST", "/api/new-session", body)["id"]
@@ -1174,6 +1176,16 @@ def cmd_session_new(client, args):
         client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
     emit(out)
+
+
+def cmd_swarm_status(client, args):
+    emit(client.request("GET", _query("/api/swarm", id=resolve_session(client, args.target))))
+
+
+def cmd_swarm_reports(client, args):
+    path = _query("/api/swarm", id=resolve_session(client, args.target))
+    answer = client.request("POST", path, {"reports": args.state == "on"}) if args.state else client.request("GET", path)
+    emit({"swarm": answer["id"], "reports": answer.get("reports")})
 
 
 def cmd_session_rename(client, args):
@@ -1203,6 +1215,18 @@ def cmd_session_send(client, args):
             # A lost connection must not look like a message that was never sent.
             raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(status="done", reply=last_assistant_text(entries))
+        messages = [e["message"] for e in entries if isinstance(e.get("message"), dict)]
+        answers = [m for m in messages if m.get("role") == "assistant"]
+        last = answers[-1] if answers else {}
+        if last.get("stopReason") in ("error", "aborted"):
+            sent["status"] = "failed" if last["stopReason"] == "error" else "stopped"
+            if last.get("errorMessage"):
+                sent["error"] = last["errorMessage"]
+        elif client.machine is None and client.env.get("PI_SESSION_FILE"):
+            try:  # It is printed here, so a session that this one started need not report it too.
+                client.request("POST", _query("/api/swarm", id=sid), {"hasAnswer": True})
+            except CtlError:
+                pass  # In no swarm, or an older pi-web.
     emit(sent)
 
 
@@ -2052,13 +2076,16 @@ def build_parser():
     p.add_argument("--tools", action="store_true", help="Include tool arguments and tool results")
     p.add_argument("--max-chars", type=int, default=2000, help="Clip each block (0 = no clipping)")
     p.add_argument("--json", action="store_true", help="Raw entries")
-    p = command(session, "new", cmd_session_new, "Create a session, optionally named and started", target=False)
-    p.add_argument("--project", help="Working directory (default: current directory; required on another machine)")
-    p.add_argument("--name")
-    p.add_argument("--model", help="provider/id")
-    p.add_argument("--thinking", help="off, minimal, low, medium, high, xhigh")
-    p.add_argument("--like", metavar="SESSION", help="Copy model and thinking level from this session")
-    message_flags(p)
+
+    def new_session_flags(p):
+        p.add_argument("--project", help="Working directory (default: current directory; required on another machine)")
+        p.add_argument("--name")
+        p.add_argument("--model", help="provider/id")
+        p.add_argument("--thinking", help="off, minimal, low, medium, high, xhigh")
+        p.add_argument("--like", metavar="SESSION", help="Copy model and thinking level from this session")
+        message_flags(p)
+
+    new_session_flags(command(session, "new", cmd_session_new, "Create a session, optionally named and started", target=False, swarm=False))
     p = command(session, "rename", cmd_session_rename, "Set the session name")
     p.add_argument("name")
     p = command(session, "send", cmd_session_send, "Send a prompt to a session")
@@ -2095,6 +2122,16 @@ def build_parser():
     p.add_argument("name")
     p = command(session, "files", cmd_session_files, "Files under the session's directory")
     p.add_argument("--query", default="")
+
+    swarm = group("swarm", "The sessions that a session started")
+    new_session_flags(command(swarm, "add", cmd_session_new, "Like session new, but only into the swarm of this session", target=False, swarm=True))
+    p = swarm.add_parser("status", help="Every session of the swarm, and how many it may have")
+    p.add_argument("target", nargs="?", default="current", help=session_help)
+    p.set_defaults(func=cmd_swarm_status)
+    p = swarm.add_parser("reports", help="Whether a session gets the last answer of each one that it started. Each report makes it run once")
+    p.add_argument("state", nargs="?", choices=("on", "off"))
+    p.add_argument("--session", dest="target", default="current", help="Any session of the swarm: " + session_help)
+    p.set_defaults(func=cmd_swarm_reports)
 
     queue = group("queue", "Messages queued behind a session's current run")
     command(queue, "list", cmd_queue_list, "Queued messages and the paused flag")

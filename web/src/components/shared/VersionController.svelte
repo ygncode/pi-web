@@ -9,8 +9,8 @@
     machinesStore,
     refreshMachines,
   } from '../../shared/machines-store.svelte.js';
-  import { listTerminals } from '../../session/terminal/terminal-api.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
+  import AutoUpdateDefaultNotice from '../machines/AutoUpdateDefaultNotice.svelte';
   import AutoUpdateNotice from '../machines/AutoUpdateNotice.svelte';
   import FullScreenSheet from '../session/FullScreenSheet.svelte';
   import {
@@ -82,29 +82,19 @@
   const fetchInTime = (url, init) =>
     effectiveFetch(url, { ...init, signal: AbortSignal.timeout(STOPS_TIMEOUT_MS) });
 
-  async function readWorkers() {
+  // Not those that go on while pi-web restarts.
+  async function readStops() {
     try {
-      const { workers } = await getJSON(apiUrl('/api/metrics', ''), { fetchImpl: fetchInTime });
+      const metrics = await getJSON(apiUrl('/api/metrics', ''), { fetchImpl: fetchInTime });
+      const workers = metrics.workers.filter((worker) => !worker.survives_restart);
       return {
         sessions: workers.filter(({ state }) => state === 'running').map((w) => w.session_id),
         jobs: workers.reduce((sum, worker) => sum + (worker.background_jobs || 0), 0),
+        terminals: metrics.terminals ?? null,
       };
     } catch {
-      return { sessions: null, jobs: 0 };
+      return { sessions: null, jobs: 0, terminals: null };
     }
-  }
-
-  async function readTerminals() {
-    try {
-      return (await listTerminals({ fetchImpl: fetchInTime })).map(({ id }) => id);
-    } catch (err) {
-      return err.code === 'off' ? [] : null;
-    }
-  }
-
-  async function readStops() {
-    const [workers, terminals] = await Promise.all([readWorkers(), readTerminals()]);
-    return { ...workers, terminals };
   }
 
   // Reads again what the restart stops, and says what was not in the warning:
@@ -388,7 +378,11 @@
   </div>
 {/snippet}
 
-<AutoUpdateNotice update={info?.autoUpdate} />
+{#if info?.autoUpdateDefault}
+  <AutoUpdateDefaultNotice hours={info.autoUpdateDefault} />
+{:else}
+  <AutoUpdateNotice update={info?.autoUpdate} />
+{/if}
 
 {#if mobile}
   <FullScreenSheet

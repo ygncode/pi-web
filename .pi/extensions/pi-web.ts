@@ -39,6 +39,7 @@ import {
   lastSessionModel,
   noteSessionModel,
   startModelRestore,
+  refuseInput,
 } from "./lib/terminal-live.ts";
 import {
   PACKAGE_NAMES,
@@ -54,6 +55,7 @@ import {
 } from "./lib/program.ts";
 import { SessionStatusHeartbeat } from "./lib/session-status.ts";
 import { registerPreviewTool } from "./lib/preview-tool.ts";
+import { runsWithoutPiWeb } from "./lib/kept-session.ts";
 import { isRpcMode } from "./pi-ask.ts";
 
 interface PiWebState {
@@ -562,7 +564,7 @@ async function uninstallPiWeb(
   }
   const confirmed = await ctx.ui.confirm(
     "Uninstall pi-web?",
-    "This stops pi-web and the sessions it is running, and removes the program, its auto-start and the pi package. Your sessions, settings and token are kept.",
+    "This stops pi-web, the sessions it is running and its open terminals, and removes the program, its auto-start and the pi package. Your sessions, settings and token are kept.",
   );
   if (!confirmed) return;
 
@@ -578,6 +580,7 @@ async function uninstallPiWeb(
       : // The package name tells uninstall.sh where the package put the binary.
         await pi.exec("env", [
           "npm_package_name=@ygncode/pi-web",
+          "PI_WEB_TERMINALS_LATER=1",
           "bash",
           join(PACKAGE_ROOT, "uninstall.sh"),
         ]);
@@ -590,6 +593,11 @@ async function uninstallPiWeb(
   }
   const left = await removeOtherPackage(pi, ctx.cwd, removeArgs);
   const removed = await pi.exec("pi", removeArgs);
+  // Only now: this pi can run in one of them, and ends with it.
+  const terminals = /^terminals to end:(.+)$/m.exec(uninstaller.stdout)?.[1];
+  if (terminals) {
+    await pi.exec("pkill", ["-u", String(process.getuid?.()), "-f", "--", terminals]).catch(() => {});
+  }
   if (removed.code !== 0) left.push(`pi ${removeArgs.join(" ")}`);
   if (left.length > 0) {
     ctx.ui.notify(
@@ -1081,6 +1089,7 @@ function registerPiWeb(pi: ExtensionAPI) {
       sessionFile,
       baseUrl: localPiWebBaseUrl(detected.host, detected.port),
       token: readPiWebToken(),
+      isKept: () => isKept(sessionFile),
       panelAllowed: !pi.getFlag("no-pi-web-live") && !terminalLiveDisabledByEnv(),
       ensureModel: async () => {
         // The model this session had before a sync replaced the runtime.
@@ -1101,7 +1110,12 @@ function registerPiWeb(pi: ExtensionAPI) {
     terminalLive = undefined;
   });
 
+  const isKept = (sessionFile: string | undefined) => runsWithoutPiWeb(agentDir(), sessionFile);
+
   pi.on("input", async (event, ctx) => {
+    if (ctx.mode !== "rpc" && event.source === "interactive" && !event.streamingBehavior && isKept(ctx.sessionManager.getSessionFile())) {
+      return refuseInput(event, ctx);
+    }
     if (!terminalLive) return { action: "continue" };
     return terminalLive.guardInput(event, ctx);
   });
@@ -1338,7 +1352,7 @@ function registerPiWeb(pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web and stops the sessions it is running. Programs that they started in the background may end too.",
+            "This restarts pi-web. Where a systemd service runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }

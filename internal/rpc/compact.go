@@ -146,7 +146,9 @@ func (w *piRPCWorker) runCompaction(ctx context.Context, customInstructions stri
 	if err := w.syncIfFileChanged(ctx); err != nil {
 		return compactionFailure(workers.ForBrowser(err))
 	}
-	w.restoreModelIfLost(ctx)
+	if err := w.restoreModelIfLost(ctx); err != nil {
+		return compactionFailure(workers.ForBrowser(err))
+	}
 	// Reloading and restoring the model can take seconds, and a stop in that
 	// time had nothing in pi to abort. The check and the write share the
 	// lock Abort takes to record the stop, so a stop is either seen here or

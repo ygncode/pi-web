@@ -27,6 +27,7 @@ import (
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
+	"pi-web/internal/swarms"
 	"pi-web/internal/terminal"
 	"pi-web/internal/updater"
 
@@ -128,6 +129,9 @@ type Server struct {
 	schedules             *schedules.Store
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
+	swarms                *swarms.Store
+	sessionEnds           sessionEnds
+	swarmTold             swarmTold
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
@@ -241,6 +245,7 @@ func New(deps Deps) (*Server, error) {
 		db:                    db,
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
+		swarms:                swarms.NewStore(db, now),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -319,6 +324,10 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
+	// The requests that reserved them ended with the pi-web before.
+	if err := s.swarms.GiveBackAll(); err != nil {
+		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
+	}
 	s.wg.Add(3)
 	go func() {
 		defer s.wg.Done()
@@ -406,6 +415,14 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_sent table", chatqueue.SentTableDDL},
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
+		{"swarms table", swarms.SwarmsTableDDL},
+		{"swarm_nodes table", swarms.NodesTableDDL},
+		{"swarm_options table", swarms.OptionsTableDDL},
+		{"swarm_reported table", swarms.ReportedTableDDL},
+		{"swarm_holds table", swarms.HoldsTableDDL},
+		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
+		{"swarm_report_runs table", swarms.ReportRunsTableDDL},
+		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
 	// busy_timeout applies when another pi-web is writing. The pool has a single
@@ -515,6 +532,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
+	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
 	mux.HandleFunc("/api/rename-session", s.auth.Wrap(s.handleRenameSession))

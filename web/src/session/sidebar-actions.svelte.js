@@ -147,3 +147,22 @@ export async function runArchiveAction(
   }
   return true;
 }
+
+/** Turns reports on or off for the swarm that this session leads. */
+export async function askAboutReports({ id, name }, { machineId }) {
+  const url = apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId);
+  try {
+    const { reports } = await getJSON(url);
+    const isConfirmed = await confirmDialog({
+      title: t('swarm.reportsTitle', { name }),
+      message: t(reports ? 'swarm.reportsOn' : 'swarm.reportsOff'),
+      confirmLabel: t(reports ? 'swarm.reportsTurnOff' : 'swarm.reportsTurnOn'),
+    });
+    if (isConfirmed) await postJSON(url, { reports: !reports });
+  } catch (err) {
+    showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
+      id: 'sidebar-action',
+      duration: 4000,
+    });
+  }
+}

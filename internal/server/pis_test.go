@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/machines"
 	"pi-web/internal/ownerlock"
 	"pi-web/internal/pikeeper"
 	"pi-web/internal/workers"
@@ -349,4 +351,62 @@ func TestAMessageWhoseTurnComesWhilePiWebEndsKeepsItsPlace(t *testing.T) {
 			return err == nil && len(snap.Items) == 1 && snap.Items[0].Message == "next" && !snap.Items[0].Stopped
 		})
 	}
+}
+
+// survivingPi is one that a keeper holds.
+type survivingPi struct{ *stubPi }
+
+func (survivingPi) SurvivesRestart() bool { return true }
+
+func TestAnUpdateDoesNotNameWhatGoesOn(t *testing.T) {
+	for _, survives := range []bool{false, true} {
+		c := newCompactServer(t)
+		c.pi.setRunning(true)
+		var worker workers.ChatWorker = c.pi
+		if survives {
+			worker = survivingPi{c.pi}
+		}
+		c.TakeOverPis([]pikeeper.Pi{c.runningPi(t)}, &stubAdopter{adopt: func(pikeeper.Pi) (workers.Adoption, error) {
+			return workers.Adoption{Worker: worker}, nil
+		}})
+		// An update of this pi-web itself, and of one that a hub asks over HTTP.
+		own, err := thisPiWeb{c.Server}.Process(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		recorder := httptest.NewRecorder()
+		c.handleMetrics(recorder, httptest.NewRequest(http.MethodGet, "/api/metrics", nil))
+		t.Setenv(machines.AllowLoopbackEnv, "1")
+		there := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(recorder.Body.Bytes()) }))
+		defer there.Close()
+		remote, err := machines.Remote{Machine: machines.Machine{ID: "there", URL: there.URL, Token: "made-up"}}.Process(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, process := range map[string]machines.Process{"own": own, "over HTTP": remote} {
+			if ends := slices.Contains(process.RunningSessions, c.id); ends == survives {
+				t.Errorf("%s, survives %v: a restart ends %v", name, survives, process.RunningSessions)
+			}
+		}
+	}
+}
+
+// Another pi-web, such as the development server, sees that the session runs.
+func TestASessionThatRunsWithoutPiWebTakesNoMessage(t *testing.T) {
+	c := newCompactServer(t)
+	sign := filepath.Join(c.agentDir, "pi-web", "running", c.id)
+	if err := errors.Join(os.MkdirAll(filepath.Dir(sign), 0o700), os.WriteFile(sign, []byte(`{"pid":1}`), 0o600)); err != nil {
+		t.Fatal(err)
+	}
+	if code, got := c.chat(t, "wait for it"); code != http.StatusAccepted || got["external"] != true {
+		t.Fatalf("chat = %d %v", code, got)
+	}
+	time.Sleep(100 * time.Millisecond)
+	if n := c.spawned.Load(); n != 0 {
+		t.Fatalf("%d pis started", n)
+	}
+	if err := os.Remove(sign); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "the message", func() bool { return slices.Contains(c.pi.seenPrompts(), "wait for it") })
 }

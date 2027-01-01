@@ -1,6 +1,7 @@
 package files
 
 import (
+	"encoding/binary"
 	"errors"
 	"image"
 	_ "image/gif"
@@ -233,7 +234,35 @@ func DescribeShown(cwd, name string) ShownInfo {
 	if shown.Kind == "image" {
 		if size, _, err := image.DecodeConfig(io.LimitReader(shown.File, maxImageHeader)); err == nil {
 			described.Width, described.Height = size.Width, size.Height
+		} else {
+			header := make([]byte, 30)
+			if _, err := shown.File.ReadAt(header, 0); err == nil {
+				described.Width, described.Height = webpSize(header)
+			}
 		}
 	}
 	return described
+}
+
+// webpSize reads the size from the first 30 bytes of a WebP file, or returns 0, 0. Go's
+// image package does not know WebP.
+func webpSize(header []byte) (width, height int) {
+	if len(header) < 30 || string(header[:4]) != "RIFF" || string(header[8:12]) != "WEBP" {
+		return 0, 0
+	}
+	data := header[20:]
+	switch string(header[12:16]) {
+	case "VP8 ":
+		if data[3] == 0x9d && data[4] == 0x01 && data[5] == 0x2a {
+			return int(binary.LittleEndian.Uint16(data[6:]) & 0x3fff), int(binary.LittleEndian.Uint16(data[8:]) & 0x3fff)
+		}
+	case "VP8L":
+		if data[0] == 0x2f {
+			bits := binary.LittleEndian.Uint32(data[1:])
+			return int(bits&0x3fff) + 1, int(bits>>14&0x3fff) + 1
+		}
+	case "VP8X":
+		return 1 + int(data[4]) + int(data[5])<<8 + int(data[6])<<16, 1 + int(data[7]) + int(data[8])<<8 + int(data[9])<<16
+	}
+	return 0, 0
 }

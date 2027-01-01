@@ -21,6 +21,8 @@ export interface AskQuestionOption {
 export interface AskQuestion {
   question?: unknown;
   header?: unknown;
+  reason?: unknown;
+  recommended?: unknown;
   multiSelect?: unknown;
   options?: unknown;
 }
@@ -175,6 +177,7 @@ function registerAsk(pi: ExtensionAPI) {
       "questions, then stop and wait for their reply.",
     promptGuidelines: [
       "Call pi_web_ask_user_question when a decision is ambiguous and 2-4 concrete options would resolve it, instead of guessing.",
+      "Say in `reason` why you ask, and name the option you recommend in `recommended`. Leave it out when you have no preference.",
       "Keep each option label short; put rationale in the option description.",
       "After calling pi_web_ask_user_question, stop and wait — the user's answer arrives as the next message.",
     ],
@@ -187,6 +190,17 @@ function registerAsk(pi: ExtensionAPI) {
           header: Type.Optional(
             Type.String({
               description: "Short tab label for this question (max 12 chars).",
+            }),
+          ),
+          reason: Type.Optional(
+            Type.String({
+              description:
+                "Why you ask, in one or two sentences. The user may read the question without the conversation.",
+            }),
+          ),
+          recommended: Type.Optional(
+            Type.String({
+              description: "The label of the option you recommend, exactly as in options.",
             }),
           ),
           multiSelect: Type.Optional(

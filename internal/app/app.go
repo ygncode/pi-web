@@ -55,6 +55,7 @@ func Main(version string) {
 			loadEnvFile(home, os.Stderr)
 		}
 	}
+	addProgramFolders()
 	port := flag.String("p", defaultPort, "port to listen on")
 	hostOverride := flag.String("host", "", "host/IP to bind; defaults to 127.0.0.1")
 	open := flag.Bool("o", false, "auto-open browser")
@@ -298,7 +299,7 @@ func Main(version string) {
 	} else {
 		fmt.Fprintf(os.Stderr, "update: %v. Schedules and waiting messages are paused until then.\n", updateProblem)
 	}
-	srv.ResumeMachineUpdate(updateProblem)
+	srv.ResumeMachineUpdate(updateProblem, func(ctx context.Context) { waitUntilFinal(ctx, version) })
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {
 		fmt.Fprintf(os.Stderr, "previews: %v\n", err)

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -73,15 +74,19 @@ var cssLiteralColor = regexp.MustCompile(`^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|(rgba?|h
 
 // ThemeBackground is the page background of a theme as a literal color, for the
 // places that take no CSS variable: the manifest and the theme-color tag. A theme
-// that computes its background, or no longer exists, counts as Dark here.
+// that computes its background, or no longer exists, gets the one that theme.css has
+// for themes without their own.
 func ThemeBackground(theme string) string {
-	css := liveThemeCss
-	if seasonal, ok := seasonalThemeCSS[theme]; ok {
-		css = seasonal
-	} else if theme == "custom" || ValidUserThemeName(theme) {
+	if theme == "" {
+		theme = "dark"
+	}
+	variables := themeVariables(liveThemeCss, theme)
+	fallback := themeVariables(liveThemeCss, "custom")["--body-bg"]
+	css := seasonalThemeCSS[theme]
+	if theme == "custom" || ValidUserThemeName(theme) {
 		css, _ = themeCSSProvider(theme)
 	}
-	variables := themeVariables(css, theme)
+	maps.Copy(variables, themeVariables(css, theme))
 	color := variables["--body-bg"]
 	for range variables {
 		name, isVariable := strings.CutPrefix(color, "var(")
@@ -93,10 +98,7 @@ func ThemeBackground(theme string) string {
 	if cssLiteralColor.MatchString(color) {
 		return color
 	}
-	if theme == "dark" {
-		return manifestColor
-	}
-	return ThemeBackground("dark")
+	return fallback
 }
 
 // themeVariables reads the CSS variables that a stylesheet sets on the page itself
