@@ -103,7 +103,10 @@ on the Artifacts tab.
 
 Previewable artifacts carry a `previewType`. Picking one, in the list or in the chat, shows
 the preview. Markdown is also rendered when it is only the first of the list; HTML and SVG
-then show their source, so nothing runs by itself:
+then show their source, so nothing runs by itself. A preview the user opens makes the sidebar wider,
+and the source keeps that width: a change moves the text of the chat, and a click on it is lost
+when that happens between press and release.
+
 
 | `previewType` | How it renders |
 |---------------|----------------|
