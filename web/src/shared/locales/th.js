@@ -293,6 +293,8 @@ export default {
   'swarm.pausedJobs': 'โปรแกรมที่ยังทำงานอยู่ในเบื้องหลัง: {count}',
   'swarm.held': 'กำลังรอให้คอมพิวเตอร์เครื่องนี้มีทรัพยากรว่าง',
   'swarm.heldTitle': 'กำลังรอให้คอมพิวเตอร์เครื่องนี้มีทรัพยากรว่าง',
+  'swarm.heldTitleOn': 'กำลังรอที่ว่างบน {machine}',
+  'swarm.heldElsewhere': 'เซสชันเหล่านี้จะเริ่มเองเมื่อมีที่ว่าง',
   'swarm.noRoomRunning':
     'มีเซสชันของ swarm กำลังทำงานอยู่ {have} เซสชัน จากที่อนุญาตได้ {limit} เซสชัน',
   'swarm.noRoomMemory': 'หน่วยความจำว่างอยู่ {have} GB แต่ต้องการ {limit} GB',

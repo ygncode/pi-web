@@ -298,6 +298,8 @@ export default {
   'swarm.pausedJobs': "Programmes encore en cours d'exécution en arrière-plan : {count}.",
   'swarm.held': 'Attend de la place sur cet ordinateur',
   'swarm.heldTitle': 'En attente de place sur cet ordinateur',
+  'swarm.heldTitleOn': 'En attente de place sur {machine}',
+  'swarm.heldElsewhere': "Elles démarrent d'elles-mêmes dès qu'il y a de la place.",
   'swarm.noRoomRunning': "{have} sessions d'essaims sont au travail, et la limite est de {limit}.",
   'swarm.noRoomMemory': '{have} Go de mémoire sont libres, et il en faut {limit} Go.',
   'swarm.noRoomDisk': '{have} Go du disque sont libres, et il en faut {limit} Go.',

@@ -164,8 +164,13 @@ A session can start one on another machine through this pi-web (`pi-web-ctl --ma
 
 **Pause and Stop all** (`swarm_pause_away.go`): each session there gets an order, kept on disk (`swarm_away_orders`) and repeated until its machine has confirmed it, also after a restart or when the machine was off. The machine is asked at `/api/pause-session`, which no proxy passes on. It marks the session (`swarm_paused_here`), and then everything that holds for a session of a paused swarm holds for it there: the run ends at a safe point, messages wait, what it started on that machine is paused too. Resume takes back only what the order had paused.
 
-- An end that the pause makes is not reported (`NoteEndByPause`). The machine says whether a run was at work; without one, the next end is the session's own.
+- Each order has a higher number than all before. The machine does not follow one that arrives after a newer one.
+- An end that a pause makes is not reported. The machine answers with the number of the order that has ended a run last (`made`), and this computer keeps which one's end it has seen. So an end of the session's own is told, also one that came before the pause could end the run. Until a machine has answered, its ends wait.
+- What the user does reaches every session again, also one that he has resumed on its own page. A session that was being created during the pause gets the order as soon as it is there.
+- A program of an agent can pause any session of its computer, as it can stop any. It cannot resume one: through a hub the request says that an agent sent it (`X-Pi-Web-Agent`).
 - A pi-web that knows no pause is told to stop its run by Stop all only. The page says that the pause did not reach it, with "Stop now".
 - The page calls a pause safe only when every machine answers and nothing works there. The session's own page says that it is paused, and the user can resume that one there.
 
-Not there yet: room is not checked there, and they get no rules. A run that the user starts there himself is reported too: nothing says here who wrote. What such a session starts itself is not in this swarm: it has no way here.
+**Room and rules** (`swarm_guests`): with the request for the new session its machine gets the filled in rules, and keeps that the session belongs to a swarm elsewhere. Then it does what it does for a session of its own swarms: the first message waits while that machine has no room, by its own numbers in Settings → Swarm, and gets the rules. The proxy says for a message whether a session sent it, because what the user writes need not wait. The lead's chat has one card for each machine where sessions wait, with "Start anyway", and the user is told after 10 minutes. An older pi-web there checks nothing and adds no rules.
+
+Not there yet: a run that the user starts there himself is reported too. What such a session starts itself is not in this swarm: it has no way here.

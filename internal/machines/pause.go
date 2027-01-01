@@ -4,27 +4,29 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strconv"
 )
 
 // PausePath is for the computer of a swarm's lead. Nobody else needs it, so the proxy does
 // not pass it on.
 const PausePath = "/api/pause-session"
 
-// Order is what: pause, stop or resume. wasAtWork: the pause ends a run there.
+// Order is what: pause, stop or resume. The machine does not follow one with a lower number
+// than the newest it got. made is the number of the order that has ended a run there last.
 // ErrUnsupported: the pi-web there knows no pause.
-func (r Remote) Order(ctx context.Context, sessionID, what string) (wasAtWork bool, err error) {
+func (r Remote) Order(ctx context.Context, sessionID, what string, number int64) (made int64, err error) {
 	var answer struct {
-		OK        bool `json:"ok"`
-		WasAtWork bool `json:"wasAtWork"`
+		OK   bool  `json:"ok"`
+		Made int64 `json:"made"`
 	}
-	query := url.Values{"id": {sessionID}, "do": {what}}
+	query := url.Values{"id": {sessionID}, "do": {what}, "number": {strconv.FormatInt(number, 10)}}
 	if err := r.call(ctx, sessionsTimeout, http.MethodPost, PausePath+"?"+query.Encode(), &answer); err != nil {
-		return false, err
+		return 0, err
 	}
 	if !answer.OK {
-		return false, ErrUnsupported
+		return 0, ErrUnsupported
 	}
-	return answer.WasAtWork, nil
+	return answer.Made, nil
 }
 
 // Cancel stops the run of a session at once. Every version knows it.

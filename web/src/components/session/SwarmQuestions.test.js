@@ -39,7 +39,7 @@ beforeEach(async () => {
         sessions: [row('lead'), row('login', 'lead'), row('docs', 'login'), row('other')],
       });
     }
-    if (url.startsWith('/api/swarm?id=login')) {
+    if (url.startsWith('/api/swarm?id=login') || url.startsWith('/m/pirc/api/swarm')) {
       sent.push([url, JSON.parse(options.body)]);
       return Response.json({ sessions: [] });
     }
@@ -241,6 +241,15 @@ describe('SwarmQuestions', () => {
     expect(screen.getByText(/did not reach all sessions on other machines/)).toBeInTheDocument();
     expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
     expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('starts one anyway that waits for room on another machine', async () => {
+    const away = { machine: 'pirc', machineName: 'Pi RC', startedBy: 'lead' };
+    swarm = [{ id: 'lead' }, { id: 'arm', name: 'Arm build', ...away, state: 'held' }];
+    show();
+    expect(await screen.findByText('Waiting for room on Pi RC')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start anyway' }));
+    expect(sent).toEqual([['/m/pirc/api/swarm?id=arm', { startAnyway: true }]]);
   });
 
   it('waits for another machine that the pause has reached', async () => {

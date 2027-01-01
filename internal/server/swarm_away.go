@@ -128,6 +128,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
 		}
+		s.orderToPaused(ctx, caller)
 		s.machinePushesChanged() // it is followed from now on
 		// Nothing else of the machine: the agent follows what stands here.
 		known := map[string]any{"ok": true, "id": id}

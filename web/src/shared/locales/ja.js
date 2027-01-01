@@ -298,6 +298,8 @@ export default {
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',
+  'swarm.heldTitleOn': '{machine} の空き待ち',
+  'swarm.heldElsewhere': '空きができると自動的に開始されます。',
   'swarm.noRoomRunning': 'スウォームのセッションが {have} 件作業中です。上限は {limit} 件です。',
   'swarm.noRoomMemory': 'メモリの空きは {have} GB ですが、{limit} GB 必要です。',
   'swarm.noRoomDisk': 'ディスクの空きは {have} GB ですが、{limit} GB 必要です。',

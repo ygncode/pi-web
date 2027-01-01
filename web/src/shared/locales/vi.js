@@ -292,6 +292,8 @@ export default {
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',
   'swarm.held': 'Đang chờ máy tính này có chỗ trống',
   'swarm.heldTitle': 'Đang chờ chỗ trống trên máy tính này',
+  'swarm.heldTitleOn': 'Đang chờ chỗ trống trên {machine}',
+  'swarm.heldElsewhere': 'Các phiên sẽ tự khởi chạy khi có chỗ trống.',
   'swarm.noRoomRunning': '{have} phiên thuộc các swarm đang làm việc, tối đa được phép là {limit}.',
   'swarm.noRoomMemory': 'Còn trống {have} GB bộ nhớ, cần {limit} GB.',
   'swarm.noRoomDisk': 'Ổ đĩa còn trống {have} GB, cần {limit} GB.',

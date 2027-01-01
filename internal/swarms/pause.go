@@ -32,6 +32,16 @@ func (s *Store) NoteInterrupted(sessionID string) error {
 	return err
 }
 
+// PauseOf is the pause of the swarm that a session is in.
+func (s *Store) PauseOf(sessionID string) (now, isPaused bool, err error) {
+	err = s.db.QueryRow(`SELECT p.now FROM swarm_nodes n JOIN swarm_paused p ON p.swarm_id = n.swarm_id
+		WHERE n.session_id = ? AND n.session_id <> ''`, sessionID).Scan(&now)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, false, nil
+	}
+	return now, err == nil, err
+}
+
 // Resume returns the sessions that were interrupted.
 func (s *Store) Resume(swarmID string) (interrupted []string, err error) {
 	tx, err := s.db.Begin()

@@ -313,7 +313,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			if body.Stop {
 				what = swarms.OrderStop
 			}
-			if err := errors.Join(s.pauseSwarm(swarm, body.Stop), s.orderAway(r.Context(), swarm, what)); err != nil {
+			if err := errors.Join(s.pauseSwarm(swarm, body.Stop), s.orderAway(r.Context(), swarm, what, false)); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
 				return
 			}
@@ -329,7 +329,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 			}
-			if err := errors.Join(s.resumeSwarm(swarm), s.orderAway(r.Context(), swarm, swarms.OrderResume)); err != nil {
+			if err := errors.Join(s.resumeSwarm(swarm), s.orderAway(r.Context(), swarm, swarms.OrderResume, false)); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
 				return
 			}

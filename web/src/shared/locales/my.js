@@ -300,6 +300,8 @@ export default {
   'swarm.pausedJobs': 'နောက်ခံတွင် လုပ်ဆောင်နေဆဲ ပရိုဂရမ်များ: {count} ခု။',
   'swarm.held': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
   'swarm.heldTitle': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
+  'swarm.heldTitleOn': '{machine} တွင် နေရာလွတ်ကို စောင့်နေသည်',
+  'swarm.heldElsewhere': 'နေရာလွတ်ရှိသည့်အခါ ၎င်းတို့ အလိုအလျောက် စတင်ပါမည်။',
   'swarm.noRoomRunning':
     'swarm များ၏ session {have} ခု အလုပ်လုပ်နေပြီး {limit} ခုအထိသာ ခွင့်ပြုထားသည်။',
   'swarm.noRoomMemory': 'မှတ်ဉာဏ် {have} GB လွတ်နေပြီး {limit} GB လိုအပ်သည်။',

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"sync"
 
 	"pi-web/internal/machines"
@@ -20,8 +21,8 @@ import (
 
 // orderAway gives the order and waits for the machines that answer. The others get it
 // when they are back, see watchAway.
-func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string) error {
-	if err := s.swarms.OrderAway(swarm.ID, what); err != nil {
+func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string, isOnlyNew bool) error {
+	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew); err != nil {
 		return err
 	}
 	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
@@ -52,10 +53,9 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string)
 
 // deliverOrders sends the open orders of one machine. An error: it has to be tried again.
 func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) error {
-	// One after the other: a pause that is still on its way must not arrive after a resume.
-	lock, _ := s.orderLocks.LoadOrStore(machine.ID, &sync.Mutex{})
-	lock.(*sync.Mutex).Lock()
-	defer lock.(*sync.Mutex).Unlock()
+	lock := s.orderLock(machine.ID)
+	lock.Lock()
+	defer lock.Unlock()
 	orders, err := s.swarms.Orders()
 	if err != nil {
 		return err
@@ -69,21 +69,65 @@ func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) er
 		}
 		sending.Go(func() {
 			state := swarms.OrderDone
-			wasAtWork, err := remote.Order(ctx, order.SessionID, order.What)
+			made, err := remote.Order(ctx, order.SessionID, order.What, order.Number)
 			if errors.Is(err, machines.ErrUnsupported) {
-				state, err = swarms.OrderTooOld, nil
+				state, made, err = swarms.OrderTooOld, order.Made, nil
 				if order.What == swarms.OrderStop {
-					err = remote.Cancel(ctx, order.SessionID)
+					made, err = stopOlder(ctx, remote, order)
 				}
 			}
 			if err == nil {
-				err = s.swarms.SettleOrder(order, state, wasAtWork || order.What == swarms.OrderResume)
+				err = s.swarms.SettleOrder(order, state, made)
 			}
 			errs[i] = err
 		})
 	}
 	sending.Wait()
 	return errors.Join(errs...)
+}
+
+// stopOlder is Stop all for a pi-web that knows no orders.
+func stopOlder(ctx context.Context, remote machines.Remote, order swarms.Order) (made int64, err error) {
+	work, err := remote.Work(ctx, order.SessionID)
+	isUnknown := errors.Is(err, machines.ErrUnsupported)
+	if err != nil && !isUnknown {
+		return 0, err
+	}
+	if !isUnknown && !work.IsResponding {
+		return order.Made, nil
+	}
+	err = remote.Cancel(ctx, order.SessionID)
+	var refused machines.RefusedError
+	if errors.Is(err, machines.ErrUnsupported) || errors.As(err, &refused) {
+		return order.Made, nil // it is gone, or runs in a terminal: asking again changes nothing
+	}
+	return order.Number, err
+}
+
+// orderLock is held while an order is on its way to a machine, and while it is decided
+// whether an end there was made by one.
+func (s *Server) orderLock(machineID string) *sync.Mutex {
+	lock, _ := s.orderLocks.LoadOrStore(machineID, &sync.Mutex{})
+	return lock.(*sync.Mutex)
+}
+
+// orderToPaused is for a session that was created on another machine while its swarm was
+// being paused.
+func (s *Server) orderToPaused(ctx context.Context, caller string) {
+	now, isPaused, err := s.swarms.PauseOf(caller)
+	if err == nil && isPaused {
+		what := swarms.OrderPause
+		if now {
+			what = swarms.OrderStop
+		}
+		var swarm swarms.Swarm
+		if swarm, err = s.swarms.Of(caller); err == nil {
+			err = s.orderAway(ctx, swarm, what, true)
+		}
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "pause a new session on another machine: %v\n", err)
+	}
 }
 
 // pausesAway says by awayKey how far the pause of each session is.
@@ -121,36 +165,48 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	what := r.URL.Query().Get("do")
-	if what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
-		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume")
+	id, what := r.URL.Query().Get("id"), r.URL.Query().Get("do")
+	number, err := strconv.ParseInt(r.URL.Query().Get("number"), 10, 64)
+	if err != nil || number < 1 || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
+		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume, with the number of the order")
 		return
 	}
-	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
+	if what == swarms.OrderResume && !s.isByUser(r) {
+		writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
+		return
+	}
+	made, err := s.followOrder(id, what, number)
 	if err != nil {
-		// Archived or deleted: nothing of it runs. Not a 404, which an older pi-web gives.
-		writeJSON(w, 0, map[string]any{"ok": true, "gone": true})
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	writeJSON(w, 0, map[string]any{"ok": true, "made": made})
+}
+
+// followOrder follows each order once. One that was overtaken by a newer one is answered,
+// but not followed. made is the order that has ended a run of the session last.
+func (s *Server) followOrder(sessionID, what string, number int64) (made int64, err error) {
+	s.ordersHereMu.Lock()
+	defer s.ordersHereMu.Unlock()
+	newest, made, err := s.swarms.OrderHere(sessionID)
+	if err != nil || number <= newest {
+		return made, err
+	}
+	endsRun := false
 	if what == swarms.OrderResume {
-		if !s.isByUser(r) {
-			writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
-			return
-		}
-		err = s.resumeHere(resolved.Session.ID)
-	} else {
-		err = s.pauseHere(resolved.Session.ID, what == swarms.OrderStop)
+		err = s.resumeHere(sessionID)
+	} else { // also for one that is archived by now: it can come back
+		endsRun = s.isResponding(sessionID)
+		err = s.pauseHere(sessionID, what == swarms.OrderStop)
 	}
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
-		return
+		return 0, err
 	}
-	wasAtWork, err := s.swarms.IsInterrupted(resolved.Session.ID)
-	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
-		return
+	if err := s.swarms.NoteOrderHere(sessionID, number, endsRun); err != nil {
+		return 0, err
 	}
-	writeJSON(w, 0, map[string]any{"ok": true, "wasAtWork": wasAtWork})
+	_, made, err = s.swarms.OrderHere(sessionID)
+	return made, err
 }
 
 // pauseHere is safe to repeat. What the session started on this computer is paused too.
@@ -178,6 +234,7 @@ func (s *Server) pauseHere(sessionID string, now bool) error {
 	return nil
 }
 
+// resumeHere also takes the mark of a session that is archived by now.
 func (s *Server) resumeHere(sessionID string) error {
 	wasPaused, withSwarm, err := s.swarms.ResumeHere(sessionID)
 	if err != nil || !wasPaused {
@@ -195,9 +252,14 @@ func (s *Server) resumeHere(sessionID string) error {
 	if s.isPaused(sessionID) {
 		return nil // the user had paused its swarm here himself
 	}
-	if wasInterrupted, err := s.swarms.TakeInterrupted(sessionID); err != nil {
+	wasAtWork, err := s.swarms.TakeInterrupted(sessionID)
+	if err != nil {
 		return err
-	} else if wasInterrupted {
+	}
+	if _, err := s.resolveSummary(sessionID); err != nil {
+		return nil // archived
+	}
+	if wasAtWork {
 		s.goOn(sessionID)
 	}
 	s.noteSessionChanged(sessionID)

@@ -292,6 +292,8 @@ export default {
   'swarm.pausedJobs': 'ໂປຣແກຣມທີ່ຍັງເຮັດວຽກຢູ່ໃນພື້ນຫຼັງ: {count}.',
   'swarm.held': 'ລໍຖ້າບ່ອນວ່າງໃນຄອມພິວເຕີນີ້',
   'swarm.heldTitle': 'ກຳລັງລໍຖ້າບ່ອນວ່າງໃນຄອມພິວເຕີນີ້',
+  'swarm.heldTitleOn': 'ກຳລັງລໍຖ້າບ່ອນວ່າງໃນ {machine}',
+  'swarm.heldElsewhere': 'ພວກມັນຈະເລີ່ມເອງເມື່ອມີບ່ອນວ່າງ.',
   'swarm.noRoomRunning':
     'ເຊສຊັນຂອງ swarm ກຳລັງເຮັດວຽກຢູ່ {have} ເຊສຊັນ, ແລະ ອະນຸຍາດໄດ້ {limit} ເຊສຊັນ.',
   'swarm.noRoomMemory': 'ໜ່ວຍຄວາມຈຳວ່າງ {have} GB, ແລະ ຕ້ອງການ {limit} GB.',

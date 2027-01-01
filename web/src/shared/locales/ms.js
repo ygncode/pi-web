@@ -295,6 +295,8 @@ export default {
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
+  'swarm.heldTitleOn': 'Menunggu ruang pada {machine}',
+  'swarm.heldElsewhere': 'Sesi-sesi ini bermula dengan sendirinya apabila ada ruang.',
   'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan hadnya ialah {limit}.',
   'swarm.noRoomMemory': '{have} GB memori kosong, dan {limit} GB diperlukan.',
   'swarm.noRoomDisk': '{have} GB ruang cakera kosong, dan {limit} GB diperlukan.',
