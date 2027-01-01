@@ -124,7 +124,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		return len(list.Items)
 	}
 	status, answer := askFromProgram(t, url+"/api/chat/queue?id="+child, `{"message":"Build it"}`, "")
-	if status != http.StatusCreated || answer["held"] != "1.00 GB of memory are free on this computer, and 2 are needed" {
+	if status != http.StatusCreated || answer["held"] != "1.00 GB of memory are free on this computer, and 2 are needed; it starts by itself when there is room" {
 		t.Fatalf("%d %v", status, answer)
 	}
 	var swarm struct {
