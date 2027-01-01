@@ -85,6 +85,7 @@ import {
   Trash2,
   UnfoldVertical,
   TreePine,
+  TrendingUp,
   Wrench,
   X,
 } from 'lucide';
@@ -254,6 +255,7 @@ export {
   Terminal,
   TextQuote,
   Trash2,
+  TrendingUp,
   UnfoldVertical,
   Wrench,
   X,

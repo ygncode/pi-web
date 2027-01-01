@@ -4,6 +4,7 @@
   import SessionLayout from './routes/SessionLayout.svelte';
   import SettingsPage from './routes/SettingsPage.svelte';
   import SchedulesPage from './routes/SchedulesPage.svelte';
+  import InsightsPage from './routes/InsightsPage.svelte';
   import NotFoundPage from './routes/NotFoundPage.svelte';
   import MachineUnavailable from './components/machines/MachineUnavailable.svelte';
   import VersionController from './components/shared/VersionController.svelte';
@@ -399,6 +400,8 @@
           <SettingsPage />
         {:else if route === '/schedules'}
           <SchedulesPage />
+        {:else if route === '/insights' && !machineId && !isServiceMode()}
+          <InsightsPage />
         {:else}
           <NotFoundPage />
         {/if}

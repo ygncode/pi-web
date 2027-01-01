@@ -62,6 +62,45 @@ export default {
   'index.filterOnDesc': 'មានតែគម្រោងដែលបានធីកប៉ុណ្ណោះដែលបង្ហាញនៅទំព័រដើម។',
   'index.filterOffDesc': 'បង្ហាញគម្រោងទាំងអស់។ បើកដើម្បីបង្ហាញតែគម្រោងដែលបានធីក។',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'ស្ថិតិ',
+  'insights.period': 'រយៈពេល',
+  'insights.days7': '7 ថ្ងៃ',
+  'insights.days30': '30 ថ្ងៃ',
+  'insights.days90': '90 ថ្ងៃ',
+  'insights.allTime': 'គ្រប់ពេល',
+  'insights.figure': 'តួលេខដែលត្រូវបង្ហាញ',
+  'insights.tokens': 'Token',
+  'insights.cost': 'ថ្លៃប៉ាន់ស្មាន',
+  'insights.time': 'រយៈពេលធ្វើការ',
+  'insights.sessions': 'សម័យ',
+  'insights.chart': '{figure} តាមពេលវេលា។ ប្រើគ្រាប់ចុចព្រួញ ដើម្បីអានរបារនីមួយៗ។',
+  'insights.weekOf': 'សប្ដាហ៍នៃ {date}',
+  'insights.most': 'ខ្ពស់បំផុត៖ {when}',
+  'insights.tokensInput': 'បញ្ចូល',
+  'insights.tokensOutput': 'បញ្ចេញ',
+  'insights.tokensCacheRead': 'អានឃ្លាំងសម្ងាត់',
+  'insights.tokensCacheWrite': 'សរសេរឃ្លាំងសម្ងាត់',
+  'insights.costHint': 'ថ្លៃម៉ូដែលគិតតាមតម្លៃ API ផ្លូវការ។ បើអ្នកប្រើការជាវ អ្នកមិនបង់ចំនួននេះទេ។',
+  'insights.timeHint':
+    'រយៈពេលដែល pi បានឆ្លើយ និងដំណើរការឧបករណ៍។ រយៈពេលនៃសម័យដែលដំណើរការក្នុងពេលតែមួយត្រូវបានបូកបញ្ចូលគ្នា។',
+  'insights.sessionsHint': 'សម័យដែល pi បានធ្វើការ។ សម័យមួយអាចត្រូវបានរាប់ក្នុងច្រើនថ្ងៃ។',
+  'insights.models': 'ម៉ូដែល',
+  'insights.unknownModel': 'ម៉ូដែលមិនស្គាល់',
+  'insights.projects': 'គម្រោង',
+  'insights.others': '{count} ផ្សេងទៀត',
+  'insights.hours': 'ពេលដែល pi ធ្វើការ',
+  'insights.largestSessions': 'សម័យធំបំផុត',
+  'insights.loading': 'កំពុងអានសម័យរបស់អ្នក។ លើកដំបូងអាចចំណាយពេលបន្តិច។',
+  'insights.failed': 'មិនអាចបូកសរុបសម័យរបស់អ្នកបានទេ៖ {error}',
+  'insights.empty': 'pi មិនត្រូវបានប្រើក្នុងរយៈពេលនេះទេ។',
+  'insights.source':
+    'រាប់នៅលើកុំព្យូទ័រនេះពីឯកសារសម័យរបស់វា រួមទាំងឯកសារដែលបានទុកក្នុងប័ណ្ណសារ។ គ្មានអ្វីត្រូវបានផ្ញើទៅណាទេ។',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

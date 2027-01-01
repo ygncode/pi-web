@@ -26,6 +26,7 @@
     CalendarClock,
     Settings,
     Tag,
+    TrendingUp,
   } from '../../shared/icons.js';
   import { isMobileLayout } from '../../session/ui/sidebar.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
@@ -102,6 +103,15 @@
       icon: CalendarClock,
       label: 'schedules.navTitle',
     },
+    // It is about this computer only; other machines do not answer for theirs.
+    !machineId &&
+      !isServiceMode() && {
+        kind: 'link',
+        href: '/insights',
+        hasBackButton: true,
+        icon: TrendingUp,
+        label: 'insights.title',
+      },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
       kind: 'action',

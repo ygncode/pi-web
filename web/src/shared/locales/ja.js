@@ -64,6 +64,47 @@ export default {
   'index.filterOffDesc':
     'すべてのプロジェクトを表示中。オンにするとチェックしたものだけ表示します。',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'インサイト',
+  'insights.period': '期間',
+  'insights.days7': '7日間',
+  'insights.days30': '30日間',
+  'insights.days90': '90日間',
+  'insights.allTime': '全期間',
+  'insights.figure': '表示する指標',
+  'insights.tokens': 'トークン',
+  'insights.cost': '推定コスト',
+  'insights.time': '稼働時間',
+  'insights.sessions': 'セッション',
+  'insights.chart': '{figure}の推移。矢印キーで各棒の値を確認できます。',
+  'insights.weekOf': '{date}の週',
+  'insights.most': '最高:{when}',
+  'insights.tokensInput': '入力',
+  'insights.tokensOutput': '出力',
+  'insights.tokensCacheRead': 'キャッシュ読み取り',
+  'insights.tokensCacheWrite': 'キャッシュ書き込み',
+  'insights.costHint':
+    '各モデルのAPI定価で計算した金額です。サブスクリプションの場合、この金額を支払うわけではありません。',
+  'insights.timeHint':
+    'piが応答やツールの実行に費やした時間です。同時に実行されたセッションの時間は合算されます。',
+  'insights.sessionsHint':
+    'piが作業したセッションの数です。1つのセッションが複数の日に数えられることがあります。',
+  'insights.models': 'モデル',
+  'insights.unknownModel': '不明なモデル',
+  'insights.projects': 'プロジェクト',
+  'insights.others': 'その他{count}件',
+  'insights.hours': 'piが稼働する時間帯',
+  'insights.largestSessions': '最大のセッション',
+  'insights.loading': 'セッションを読み込んでいます。初回は少し時間がかかることがあります。',
+  'insights.failed': 'セッションを集計できませんでした: {error}',
+  'insights.empty': 'この期間にpiは使用されていません。',
+  'insights.source':
+    'このコンピューター上のセッションファイル(アーカイブ済みを含む)から集計しています。データが外部に送信されることはありません。',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

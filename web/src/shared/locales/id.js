@@ -63,6 +63,47 @@ export default {
   'index.filterOffDesc':
     'Semua proyek ditampilkan. Aktifkan untuk menampilkan hanya yang dicentang.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Wawasan',
+  'insights.period': 'Periode',
+  'insights.days7': '7 hari',
+  'insights.days30': '30 hari',
+  'insights.days90': '90 hari',
+  'insights.allTime': 'Sepanjang waktu',
+  'insights.figure': 'Angka yang ditampilkan',
+  'insights.tokens': 'Token',
+  'insights.cost': 'Perkiraan biaya',
+  'insights.time': 'Waktu kerja',
+  'insights.sessions': 'Sesi',
+  'insights.chart':
+    '{figure} dari waktu ke waktu. Gunakan tombol panah untuk membaca setiap batang.',
+  'insights.weekOf': 'Minggu {date}',
+  'insights.most': 'Tertinggi: {when}',
+  'insights.tokensInput': 'Masukan',
+  'insights.tokensOutput': 'Keluaran',
+  'insights.tokensCacheRead': 'Baca cache',
+  'insights.tokensCacheWrite': 'Tulis cache',
+  'insights.costHint':
+    'Biaya model menurut harga resmi API-nya. Dengan langganan, Anda tidak membayar jumlah ini.',
+  'insights.timeHint':
+    'Berapa lama pi menjawab dan menjalankan alat. Sesi yang berjalan bersamaan dijumlahkan.',
+  'insights.sessionsHint': 'Sesi tempat pi bekerja. Satu sesi bisa dihitung pada beberapa hari.',
+  'insights.models': 'Model',
+  'insights.unknownModel': 'Model tidak dikenal',
+  'insights.projects': 'Proyek',
+  'insights.others': '{count} lainnya',
+  'insights.hours': 'Kapan pi bekerja',
+  'insights.largestSessions': 'Sesi terbesar',
+  'insights.loading': 'Membaca sesi Anda. Pertama kali mungkin perlu beberapa saat.',
+  'insights.failed': 'Tidak dapat menjumlahkan sesi Anda: {error}',
+  'insights.empty': 'pi tidak digunakan dalam periode ini.',
+  'insights.source':
+    'Dihitung di komputer ini dari file sesinya, termasuk yang diarsipkan. Tidak ada yang dikirim ke mana pun.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

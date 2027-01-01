@@ -21,6 +21,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
 	"pi-web/internal/control"
+	"pi-web/internal/insights"
 	"pi-web/internal/machines"
 	"pi-web/internal/ownerlock"
 	"pi-web/internal/preview"
@@ -101,6 +102,7 @@ type Server struct {
 	chatSender            ChatSender
 	cache                 *sessions.Cache
 	archiveCache          *sessions.Cache
+	insights              *insights.Store
 	auth                  *auth.Middleware
 	now                   func() time.Time
 	renderAppShell        func(w io.Writer, bootstrap string) error
@@ -249,6 +251,7 @@ func New(deps Deps) (*Server, error) {
 		chatQueue:             chatqueue.NewStore(db),
 		swarms:                swarms.NewStore(db, now),
 		control:               control.NewStore(db, now),
+		insights:              insights.NewStore(db),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -419,6 +422,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 		{"control_log table", control.LogTableDDL},
+		{"insights_sessions table", insights.TableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
@@ -575,6 +579,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/schedule", s.auth.Wrap(s.handleApiSchedule))
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
 	mux.HandleFunc("/api/schedule/runs", s.auth.Wrap(s.handleApiScheduleRuns))
+	mux.HandleFunc("/api/insights", s.auth.Wrap(s.handleInsights))
 	mux.HandleFunc("/api/system-usage", s.auth.Wrap(s.handleSystemUsage))
 	mux.HandleFunc("/api/metrics", s.auth.Wrap(s.handleMetrics))
 	if s.updater != nil {
@@ -598,6 +603,7 @@ func (s *Server) registerWeb(mux *http.ServeMux) {
 	mux.HandleFunc("/", s.auth.Wrap(s.handleIndex))
 	mux.HandleFunc("/session", s.auth.Wrap(s.handleSession))
 	mux.HandleFunc("/settings", s.auth.Wrap(s.handleSettingsPage))
+	mux.HandleFunc("/insights", s.auth.Wrap(s.handleSettingsPage))
 	// Public (no auth): the login gate needs the custom palette to theme
 	// correctly before the user authenticates. Contents are non-secret color
 	// variables only.

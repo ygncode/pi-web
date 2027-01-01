@@ -63,6 +63,47 @@ export default {
   'index.filterOnDesc': 'အမှန်ခြစ်ထားသော ပရောဂျက်များသာ ပင်မစာမျက်နှာတွင် ပေါ်သည်။',
   'index.filterOffDesc': 'ပရောဂျက်အားလုံး ပြသထားသည်။ အမှန်ခြစ်ထားသည်များသာ ပြရန် ဖွင့်ပါ။',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'အသုံးပြုမှု စာရင်းအင်း',
+  'insights.period': 'ကာလ',
+  'insights.days7': '၇ ရက်',
+  'insights.days30': 'ရက် ၃၀',
+  'insights.days90': 'ရက် ၉၀',
+  'insights.allTime': 'အချိန်အားလုံး',
+  'insights.figure': 'ပြသမည့် ကိန်းဂဏန်း',
+  'insights.tokens': 'တိုကင်များ',
+  'insights.cost': 'ခန့်မှန်း ကုန်ကျစရိတ်',
+  'insights.time': 'အလုပ်လုပ်ချိန်',
+  'insights.sessions': 'ဆက်ရှင်များ',
+  'insights.chart': 'အချိန်အလိုက် {figure}။ ဘားတစ်ခုစီကို ဖတ်ရန် မြှားခလုတ်များကို သုံးပါ။',
+  'insights.weekOf': '{date} ပါဝင်သည့် အပတ်',
+  'insights.most': 'အမြင့်ဆုံး: {when}',
+  'insights.tokensInput': 'အဝင်',
+  'insights.tokensOutput': 'အထွက်',
+  'insights.tokensCacheRead': 'ကက်ရှ် ဖတ်ခြင်း',
+  'insights.tokensCacheWrite': 'ကက်ရှ် ရေးခြင်း',
+  'insights.costHint':
+    'မော်ဒယ်များ၏ API သတ်မှတ်ဈေးနှုန်းအရ ကုန်ကျစရိတ် ဖြစ်သည်။ စာရင်းသွင်းအစီအစဉ် (subscription) သုံးနေပါက ဤပမာဏကို ပေးရမည် မဟုတ်ပါ။',
+  'insights.timeHint':
+    'pi က ဖြေကြားပြီး တူးလ်များ လုပ်ဆောင်ခဲ့သည့် ကြာချိန် ဖြစ်သည်။ တစ်ချိန်တည်း လုပ်ဆောင်ခဲ့သော ဆက်ရှင်များ၏ ကြာချိန်များကို ပေါင်းထည့်ထားသည်။',
+  'insights.sessionsHint':
+    'pi အလုပ်လုပ်ခဲ့သော ဆက်ရှင်များ ဖြစ်သည်။ ဆက်ရှင်တစ်ခုကို ရက်အများအပြားတွင် ရေတွက်နိုင်သည်။',
+  'insights.models': 'မော်ဒယ်များ',
+  'insights.unknownModel': 'အမည်မသိ မော်ဒယ်',
+  'insights.projects': 'ပရောဂျက်များ',
+  'insights.others': 'အခြား {count} ခု',
+  'insights.hours': 'pi အလုပ်လုပ်သည့် အချိန်များ',
+  'insights.largestSessions': 'အကြီးဆုံး ဆက်ရှင်များ',
+  'insights.loading': 'သင့်ဆက်ရှင်များကို ဖတ်နေသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်အနည်းငယ် ကြာနိုင်သည်။',
+  'insights.failed': 'သင့်ဆက်ရှင်များကို ပေါင်းတွက်၍ မရပါ: {error}',
+  'insights.empty': 'ဤကာလအတွင်း pi ကို အသုံးမပြုခဲ့ပါ။',
+  'insights.source':
+    'ဤကွန်ပျူတာရှိ ဆက်ရှင်ဖိုင်များမှ ရေတွက်ထားပြီး သိမ်းဆည်းထားသော (archived) ဆက်ရှင်များလည်း ပါဝင်သည်။ မည်သည့်အရာကိုမျှ မည်သည့်နေရာသို့မျှ မပို့ပါ။',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

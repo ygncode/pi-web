@@ -63,6 +63,48 @@ export default {
   'index.filterOnDesc': 'Solo los proyectos marcados aparecen en la página de inicio.',
   'index.filterOffDesc': 'Se muestran todos los proyectos. Activa para mostrar solo los marcados.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Estadísticas',
+  'insights.period': 'Período',
+  'insights.days7': '7 días',
+  'insights.days30': '30 días',
+  'insights.days90': '90 días',
+  'insights.allTime': 'Todo el tiempo',
+  'insights.figure': 'Dato que mostrar',
+  'insights.tokens': 'Tokens',
+  'insights.cost': 'Coste estimado',
+  'insights.time': 'Tiempo de trabajo',
+  'insights.sessions': 'Sesiones',
+  'insights.chart':
+    '{figure} a lo largo del tiempo. Usa las teclas de flecha para leer cada barra.',
+  'insights.weekOf': 'Semana del {date}',
+  'insights.most': 'Máximo: {when}',
+  'insights.tokensInput': 'Entrada',
+  'insights.tokensOutput': 'Salida',
+  'insights.tokensCacheRead': 'Lectura de caché',
+  'insights.tokensCacheWrite': 'Escritura de caché',
+  'insights.costHint':
+    'Lo que cuestan los modelos según sus precios de lista de la API. Con una suscripción no pagas este importe.',
+  'insights.timeHint':
+    'Cuánto tiempo pi respondió y ejecutó herramientas. Las sesiones que se ejecutaron al mismo tiempo se suman.',
+  'insights.sessionsHint':
+    'Sesiones en las que pi trabajó. Una misma sesión puede contar en varios días.',
+  'insights.models': 'Modelos',
+  'insights.unknownModel': 'Modelo desconocido',
+  'insights.projects': 'Proyectos',
+  'insights.others': '{count} más',
+  'insights.hours': 'Cuándo trabaja pi',
+  'insights.largestSessions': 'Sesiones más grandes',
+  'insights.loading': 'Leyendo tus sesiones. La primera vez puede tardar un momento.',
+  'insights.failed': 'No se pudieron sumar los datos de tus sesiones: {error}',
+  'insights.empty': 'pi no se usó en este período.',
+  'insights.source':
+    'Calculado en este equipo a partir de sus archivos de sesión, incluidos los archivados. No se envía nada a ningún sitio.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

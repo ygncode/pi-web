@@ -62,6 +62,47 @@ export default {
   'index.filterOnDesc': 'Hanya projek yang ditanda muncul di laman utama.',
   'index.filterOffDesc': 'Semua projek dipaparkan. Hidupkan untuk paparkan hanya yang ditanda.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Statistik penggunaan',
+  'insights.period': 'Tempoh',
+  'insights.days7': '7 hari',
+  'insights.days30': '30 hari',
+  'insights.days90': '90 hari',
+  'insights.allTime': 'Sepanjang masa',
+  'insights.figure': 'Angka untuk dipaparkan',
+  'insights.tokens': 'Token',
+  'insights.cost': 'Anggaran kos',
+  'insights.time': 'Masa bekerja',
+  'insights.sessions': 'Sesi',
+  'insights.chart': '{figure} mengikut masa. Gunakan kekunci anak panah untuk membaca setiap bar.',
+  'insights.weekOf': 'Minggu {date}',
+  'insights.most': 'Tertinggi: {when}',
+  'insights.tokensInput': 'Input',
+  'insights.tokensOutput': 'Output',
+  'insights.tokensCacheRead': 'Bacaan cache',
+  'insights.tokensCacheWrite': 'Tulisan cache',
+  'insights.costHint':
+    'Kos model mengikut harga senarai API. Dengan langganan, anda tidak membayar jumlah ini.',
+  'insights.timeHint':
+    'Tempoh pi menjawab dan menjalankan alat. Masa bagi sesi yang berjalan serentak dijumlahkan.',
+  'insights.sessionsHint':
+    'Sesi yang pi bekerja di dalamnya. Satu sesi boleh dikira pada beberapa hari.',
+  'insights.models': 'Model',
+  'insights.unknownModel': 'Model tidak diketahui',
+  'insights.projects': 'Projek',
+  'insights.others': '{count} yang lain',
+  'insights.hours': 'Waktu pi bekerja',
+  'insights.largestSessions': 'Sesi terbesar',
+  'insights.loading': 'Membaca sesi anda. Kali pertama mungkin mengambil sedikit masa.',
+  'insights.failed': 'Tidak dapat menjumlahkan sesi anda: {error}',
+  'insights.empty': 'pi tidak digunakan dalam tempoh ini.',
+  'insights.source':
+    'Dikira pada komputer ini daripada fail sesinya, termasuk yang diarkibkan. Tiada apa-apa dihantar ke mana-mana.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

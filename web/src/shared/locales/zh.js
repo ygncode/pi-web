@@ -62,6 +62,44 @@ export default {
   'index.filterOnDesc': '只有勾选的项目会出现在主页。',
   'index.filterOffDesc': '显示所有项目。打开以仅显示勾选的项目。',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': '统计',
+  'insights.period': '时间范围',
+  'insights.days7': '7 天',
+  'insights.days30': '30 天',
+  'insights.days90': '90 天',
+  'insights.allTime': '全部时间',
+  'insights.figure': '显示的指标',
+  'insights.tokens': 'Token',
+  'insights.cost': '预估费用',
+  'insights.time': '工作时长',
+  'insights.sessions': '会话',
+  'insights.chart': '{figure}随时间的变化。使用方向键读取每个柱形的数值。',
+  'insights.weekOf': '{date} 当周',
+  'insights.most': '最高:{when}',
+  'insights.tokensInput': '输入',
+  'insights.tokensOutput': '输出',
+  'insights.tokensCacheRead': '缓存读取',
+  'insights.tokensCacheWrite': '缓存写入',
+  'insights.costHint': '按模型的 API 标价计算的费用。如果使用订阅,你无需支付这笔金额。',
+  'insights.timeHint': 'pi 回答和运行工具所用的时间。同时运行的会话,其时长会累加。',
+  'insights.sessionsHint': 'pi 工作过的会话。同一会话可能计入多天。',
+  'insights.models': '模型',
+  'insights.unknownModel': '未知模型',
+  'insights.projects': '项目',
+  'insights.others': '其他 {count} 个',
+  'insights.hours': 'pi 的工作时段',
+  'insights.largestSessions': '最大的会话',
+  'insights.loading': '正在读取你的会话。首次读取可能需要一点时间。',
+  'insights.failed': '无法统计你的会话:{error}',
+  'insights.empty': '这段时间内没有使用过 pi。',
+  'insights.source':
+    '根据这台电脑上的会话文件在本机统计,包括已归档的会话。不会向任何地方发送数据。',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no
