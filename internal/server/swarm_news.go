@@ -221,8 +221,8 @@ func (s *Server) tellReportsWait(sessionID string) {
 	if err != nil {
 		return
 	}
-	if count, err := s.swarms.Withheld(swarm.ID); err != nil || count != 1 {
-		return
+	if isFirst, err := s.swarms.NoteReportsWait(swarm.ID); err == nil && !isFirst {
+		return // better told twice than never
 	}
 	lead := swarm.Nodes[0].SessionID
 	name := ""

@@ -145,6 +145,15 @@ describe('SwarmQuestions', () => {
     expect(sent).toEqual([{ goOn: true }]);
   });
 
+  it('looks again when the server has news after the run has ended', async () => {
+    swarm = [];
+    show();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    waitingReports = 1;
+    window.dispatchEvent(new CustomEvent('pi-swarm-news'));
+    expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
+  });
+
   it('skips a question it cannot show', async () => {
     const twice = { question: 'Twice?', options: [{ label: 'A' }, { label: 'A' }] };
     swarm = [

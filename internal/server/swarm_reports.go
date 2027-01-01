@@ -106,10 +106,7 @@ func (s *Server) queueReport(sessionID, parent, message string) (isWithheld bool
 		return false
 	}
 	if ok, err := s.swarms.TakeReportRun(swarm.ID); err != nil || !ok {
-		if err == nil {
-			err = s.swarms.Withhold(swarms.Report{SessionID: parent, Message: message})
-		}
-		if err != nil {
+		if err := errors.Join(err, s.swarms.Withhold(swarms.Report{SessionID: parent, Message: message})); err != nil {
 			fmt.Fprintf(os.Stderr, "report to %s: %v\n", parent, err)
 		}
 		return true

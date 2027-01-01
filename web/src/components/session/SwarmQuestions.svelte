@@ -1,7 +1,7 @@
 <script>
   // What the sessions below this one asked and wait for, answered from here. An answer is
   // a message to the session that asked, the same as its own page sends.
-  import { onDestroy, tick } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { icon, ArrowUpRight, ChevronDown } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { apiUrl, pageUrl } from '../../shared/machine.js';
@@ -82,6 +82,12 @@
   $effect(() => {
     void runState;
     loadSoon();
+  });
+  // The server can know of something only after the end of the run was seen here.
+  onMount(() => {
+    const onNews = () => loadSoon(0);
+    window.addEventListener('pi-swarm-news', onNews);
+    return () => window.removeEventListener('pi-swarm-news', onNews);
   });
   onDestroy(() => {
     clearTimeout(timer);

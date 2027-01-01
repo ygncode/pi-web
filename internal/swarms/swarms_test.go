@@ -249,11 +249,38 @@ func TestReportRunsAreLimitedUntilTheUserWrites(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	first := 0
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	for range 20 { // many end at the same time
+		wg.Go(func() {
+			isFirst, err := s.NoteReportsWait(swarm.ID)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				t.Error(err)
+			} else if isFirst {
+				first++
+			}
+		})
+	}
+	if wg.Wait(); first != 1 || take(swarm.ID) {
+		t.Fatalf("%d were the first", first)
+	}
 	if count, err := s.Withheld(swarm.ID); err != nil || count != 2 {
 		t.Fatal(count, err)
 	}
 	if reports, err := s.StartReportRunsAgain(swarm.ID); err != nil || fmt.Sprint(reports) != "[{lead 1} {lead 2}]" {
 		t.Fatal(reports, err)
+	}
+	if isFirst, err := s.NoteReportsWait(swarm.ID); !isFirst || err != nil {
+		t.Fatal("not told the next time", err)
+	}
+	if err := s.GiveBackReportRun(swarm.ID); err != nil || !take(swarm.ID) || take(swarm.ID) {
+		t.Fatal("one was given back after he was told", err)
+	}
+	if _, err := s.StartReportRunsAgain(swarm.ID); err != nil {
+		t.Fatal(err)
 	}
 	if runs, err := s.ReportRuns(swarm.ID); err != nil || runs != 0 || !take(swarm.ID) {
 		t.Fatal(runs, err)
