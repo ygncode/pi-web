@@ -1,0 +1,287 @@
+/* What Dark, Light, Nord and Dracula change besides their colors (theme.css): fonts, calmer
+   blocks in the chat, and side panels that step back until they are used. The seasonal
+   themes, Custom and the user's own themes do not have it. After every other stylesheet. */
+:is([data-theme="dark"], [data-theme="light"], [data-theme="nord"], [data-theme="dracula"]) {
+    & body { font-family: var(--font-interface); }
+    & :is(h1, h2, h3, h4) { font-family: var(--font-sans); color: var(--c-primary); letter-spacing: -0.01em; }
+    & :is(button, [role="button"], select) { font-family: var(--font-sans); border-radius: 6px; }
+    & .schedule-editor .field select { font-family: var(--font-sans); }
+
+    /* The conversation is the focus; the side panels are one flat surface and step back until used. */
+    & :is(#sidebar, #right-sidebar) {
+        --body-bg: var(--c-side);
+        --bg: var(--c-side);
+        --surface: var(--c-side);
+        --container-bg: var(--c-side);
+        --surface-2: var(--c-side);
+        --info-bg: var(--c-side);
+        --side-main: var(--c-primary);
+        --side-quiet: var(--c-quiet);
+        background: var(--c-side);
+        border-color: var(--c-line);
+        color: var(--text);
+    }
+    @media (hover: hover) {
+        & :is(#sidebar, #right-sidebar) {
+            --text: color-mix(in srgb, var(--c-body) var(--rest-text), var(--c-side));
+            --text-soft: var(--text);
+            --gray: var(--text);
+            --toolOutput: var(--text);
+            --muted: color-mix(in srgb, var(--c-quiet) var(--rest-quiet), var(--c-side));
+            --dimGray: var(--muted);
+            --accent: var(--c-quiet);
+            --accent-color: var(--c-quiet);
+            --mdHeading: var(--c-body);
+            --side-main: var(--text);
+            --side-quiet: var(--muted);
+        }
+        & :is(#sidebar, #right-sidebar):is(:hover, :focus-within) {
+            --text: var(--c-body);
+            --text-soft: var(--c-body);
+            --gray: var(--c-body);
+            --toolOutput: var(--c-body);
+            --muted: var(--c-quiet);
+            --dimGray: var(--c-quiet);
+            --accent: var(--c-primary);
+            --accent-color: var(--c-primary);
+            --mdHeading: var(--c-primary);
+            --side-main: var(--c-primary);
+            --side-quiet: var(--c-quiet);
+        }
+    }
+    & :is(#sidebar, #right-sidebar) :is(h1, h2, h3, h4) { color: var(--mdHeading); }
+
+    /* Reading: one programmer's font for messages and code, with room between the lines. */
+    & :is(.assistant-text, .user-message, .thinking-text) { line-height: 1.7; }
+    & :is(#messages, .tool-execution, .markdown-content code) { font-variant-ligatures: none; }
+    & .markdown-content code {
+        background: var(--c-block);
+        color: var(--c-body);
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+    & .markdown-content pre { background: var(--c-block); padding: 12px 16px; border-radius: 8px; }
+    & .markdown-content pre code { background: none; padding: 0; line-height: 1.6; }
+    & .markdown-content a { color: var(--c-accent); }
+    & :focus-visible { outline-color: var(--c-accent); }
+
+    /* The folder and the key hint in the message box: quiet already, so not see-through too. */
+    & :is(.pi-chat-cwd, .pi-chat-focus-shortcut) { opacity: 1; }
+
+    /* Your message: a soft tinted box, no bar. */
+    & .user-message { border-left: 0; border-radius: 8px; }
+
+    /* Thinking, tools, output, diffs: one calm surface, a header over a thin line, the same spacing. */
+    & :is(.thinking-text, .thinking-collapsed, .tool-call-collapsed) { font-style: normal; }
+    & :is(.thinking-text, .tool-execution, .tool-output, .tool-diff, .tool-command, .tool-path) {
+        font-family: var(--font-code);
+    }
+    & .message-timestamp + .thinking-block .thinking-text,
+    & .thinking-text {
+        margin: 0;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: var(--c-block);
+        color: var(--c-quiet);
+        font-size: .95em;
+    }
+    & .thinking-text::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        color: var(--c-quiet);
+        font: 600 10px/1.6 var(--font-sans);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    & .thinking-block:has(.thinking-text) { margin-bottom: 8px; }
+    & .tool-execution + .tool-call-collapsed + .tool-execution,
+    & .tool-execution + .tool-execution { margin-top: 8px; }
+    & .tool-execution { padding: 0; border-radius: 8px; overflow: hidden; }
+    & :is(.tool-header, .tool-command) {
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--c-line);
+        color: var(--c-primary);
+        font-weight: 600;
+        font-size: .95em;
+        line-height: 1.6;
+    }
+    & .tool-name {
+        color: var(--c-quiet);
+        font: 600 10px/1.6 var(--font-sans);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-right: 6px;
+    }
+    & .tool-path { color: var(--c-primary); }
+    & .tool-output { margin: 0; padding: 10px 16px; color: var(--c-body); line-height: 1.6; }
+    & .tool-output :is(pre, code, .output-preview, .output-full) { line-height: 1.6; }
+    & .tool-diff { padding: 8px 0; font-size: calc(var(--font-content-size) - 1px); line-height: 1.6; }
+    & .tool-diff > div { padding: 0 16px; }
+    & .diff-added { background: color-mix(in srgb, var(--c-ok) 13%, var(--c-block)); color: var(--c-body); }
+    & .diff-removed {
+        background: color-mix(in srgb, var(--c-bad) 11%, var(--c-block));
+        color: var(--c-body);
+    }
+    & .hljs-comment { font-style: normal; }
+    & .hljs-keyword { font-weight: 500; }
+
+    /* Right panel: three levels. Title and main line are strong; paths, times, counts, previews and labels are quiet. */
+    & #right-sidebar .right-sidebar-tab { color: var(--side-quiet); font-weight: 500; }
+    & #right-sidebar .right-sidebar-tab.active { color: var(--side-main); font-weight: 700; }
+    & #right-sidebar .right-sidebar-tab-count { color: var(--side-quiet); font-weight: 400; }
+    & #right-sidebar .step-title { color: var(--side-main); font-weight: 600; font-size: calc(var(--font-size-ui) + 1px); }
+    & #right-sidebar .step-object { font-weight: 500; font-size: var(--font-size-ui); font-family: var(--font-code); }
+    & #right-sidebar :is(.step-preview, .step-time, .step-chevron, .step-icon, .step-images) {
+        color: var(--side-quiet);
+    }
+    & #right-sidebar .step-preview { font-size: calc(var(--font-size-ui) - .5px); font-family: var(--font-code); font-weight: 400; }
+    & #right-sidebar .step-time { font-size: calc(var(--font-size-ui) - 1px); font-weight: 400; }
+    & #right-sidebar .step-failure { font-size: calc(var(--font-size-ui) - 1px); font-weight: 600; color: var(--c-bad); }
+    & #right-sidebar .step-section-header {
+        color: var(--side-quiet);
+        font: 600 10px/1.6 var(--font-sans);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    & #right-sidebar .step-code {
+        color: var(--text);
+        font-size: var(--font-size-ui);
+        line-height: 1.6;
+        font-variant-ligatures: none;
+    }
+    & #right-sidebar .step-thought { color: var(--text); font-style: normal; line-height: 1.6; }
+    & #right-sidebar .project-files-path { color: var(--side-main); font: 600 var(--font-size-ui)/1.5 var(--font-code); }
+    & #right-sidebar .project-files-action { color: var(--side-quiet); font-weight: 500; font-size: var(--font-size-ui); }
+    & #right-sidebar .project-files-action:hover { color: var(--side-main); }
+    & #right-sidebar .project-files-entry { color: var(--text); font-size: calc(var(--font-size-ui) + 1px); }
+    & #right-sidebar :is(.project-files-kind, .project-files-status, .project-files-told) {
+        color: var(--side-quiet);
+        font-size: calc(var(--font-size-ui) - 1px);
+        font-weight: 400;
+    }
+    & #right-sidebar .artifact-item-title,
+    & #right-sidebar .artifact-view-title { color: var(--side-main); font-weight: 600; }
+    & #right-sidebar :is(.artifact-item-lang, .artifact-badge) {
+        color: var(--side-quiet);
+        font-size: calc(var(--font-size-ui) - 1.5px);
+        font-weight: 500;
+    }
+    & #right-sidebar .artifact-list-item:not(.active) .artifact-item-title { font-weight: 500; }
+    & #right-sidebar .artifact-action { color: var(--side-quiet); font-weight: 500; }
+    & #right-sidebar :is(.artifact-empty, .annotation-empty, .preview-message) {
+        color: var(--side-quiet);
+        font-size: var(--font-size-ui);
+        line-height: 1.6;
+    }
+    & #right-sidebar .scratchpad-textarea { color: var(--text); font: 400 calc(var(--font-size-ui) + 1px)/1.7 var(--font-code); }
+    & #right-sidebar .scratchpad-status { color: var(--side-quiet); font-size: calc(var(--font-size-ui) - 1px); }
+    & #right-sidebar :is(pre, code) { font-variant-ligatures: none; }
+
+    /* Both side panels: thin lines, space and weight separate things; nothing is filled. */
+    & :is(.right-sidebar-header, .sidebar-tabbar) { background: none; border-bottom: 1px solid var(--c-line); }
+    & :is(.right-sidebar-tab, .sidebar-tab),
+    & :is(.right-sidebar-tab, .sidebar-tab).active {
+        background: none;
+        border-color: transparent;
+        border-radius: 0;
+    }
+    & :is(.right-sidebar-tab, .sidebar-tab).active {
+        box-shadow: inset 0 -2px 0 currentColor;
+        font-weight: 700;
+    }
+    & .right-sidebar-tab-count { background: none; padding: 0; }
+    & .right-sidebar-footer { background: none; border-top: 1px solid var(--c-line); }
+    & #right-sidebar :is(pre, .step-code, .artifact-source, .artifact-view-header, .artifact-view-body, .project-files-bar, .scratchpad-textarea) {
+        background: none;
+    }
+    & #right-sidebar .step-code {
+        margin: 4px 0 8px;
+        padding: 2px 0 2px 12px;
+        border-left: 2px solid var(--c-line);
+        border-radius: 0;
+    }
+    & #right-sidebar .step + .step { border-top: 1px solid var(--c-line); }
+    & #right-sidebar .project-files-bar { border-bottom: 1px solid var(--c-line); }
+    & #right-sidebar input:not([type="checkbox"]) { background: transparent; border-color: var(--c-line); }
+    & #right-sidebar .project-files-action { background: none; border-radius: 0; }
+    & #right-sidebar .project-files-action:is(.active, [aria-pressed="true"], [aria-selected="true"]) {
+        color: var(--side-main);
+        font-weight: 700;
+        box-shadow: inset 0 -2px 0 currentColor;
+    }
+    & #right-sidebar .artifact-list-item {
+        padding-left: 0;
+        background: none;
+        border: 0;
+        border-bottom: 1px solid var(--c-line);
+        border-radius: 0;
+    }
+    & #right-sidebar .artifact-badge { background: none; padding: 0; color: var(--side-quiet); }
+    & #right-sidebar .artifact-view-header { border-bottom: 1px solid var(--c-line); }
+    & #sidebar .sidebar-project-session--active {
+        background: color-mix(in srgb, var(--c-accent) 9%, var(--c-side));
+        font-weight: 600;
+    }
+
+    /* Right panel: the text of every tab has room (20px at the sides), and starts on the same edge as the tab names. */
+    & #right-sidebar { --side-pad: 12px; }
+    & #right-sidebar :is(.scratchpad-textarea, .scratchpad-preview) { margin: 0; padding: 16px var(--side-pad); }
+    & #right-sidebar .steps-panel { padding: 12px var(--side-pad) 16px; }
+    & #right-sidebar .step-icon { inset-inline-start: 0; }
+    & #right-sidebar .project-files { padding: 12px var(--side-pad) 16px; }
+    & #right-sidebar .project-files-bar { padding: 4px 0 8px; }
+    & #right-sidebar .project-files-action:not(.project-files-refresh) {
+        padding-inline: 0;
+        margin-inline-end: 8px;
+    }
+    & #right-sidebar .project-files-bar h3 { margin-inline: 0 4px; }
+    & #right-sidebar .project-files-entries ul { padding-inline: 0; }
+    & #right-sidebar .project-files-filters { padding-inline: 0; }
+    & #right-sidebar .project-files pre { padding: 12px 0 8px; }
+    & #right-sidebar .annotation-list-host { padding: 16px var(--side-pad); }
+    & #right-sidebar .annotation-empty { padding: 0; }
+    & #right-sidebar .artifact-panel { padding: 12px var(--side-pad) 16px; }
+    & #right-sidebar .artifact-list-item.active .artifact-item-title {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* Left panel: the same rule as the right one. No filled search field, filter, outline rows or session rows. */
+    & #sidebar :is(.sidebar-search, input:not([type="checkbox"])) {
+        background: transparent;
+        border-color: var(--c-line);
+    }
+    & #sidebar .filter-btn,
+    & #sidebar .filter-btn.active { background: none; border-radius: 0; }
+    & #sidebar .filter-btn.active {
+        color: var(--side-main);
+        font-weight: 700;
+        box-shadow: inset 0 -2px 0 currentColor;
+    }
+    & #sidebar .tree-node,
+    & #sidebar .tree-node.in-path { background: none; }
+    & #sidebar .tree-node.in-path { color: var(--side-main); }
+    & #sidebar .tree-node.active { background: color-mix(in srgb, var(--c-accent) 9%, var(--c-side)); }
+    & #sidebar :is(.sidebar-project-session, .sidebar-project-heading) { color: var(--text); }
+    & #sidebar .sidebar-project-session--active { color: var(--side-main); }
+    & #sidebar .sidebar-search-shell { background: transparent; }
+    & #sidebar .sidebar-session-row:hover { background: var(--c-block); }
+    /* The open one has a tint, on which the quieter text of a panel not in use is too pale. */
+    & #sidebar :is(.sidebar-session-row--active, .sidebar-project-session--active, .tree-node.active) {
+        --text: var(--c-body);
+        --text-soft: var(--c-body);
+        --muted: var(--c-quiet);
+        --dimGray: var(--c-quiet);
+        --side-main: var(--c-primary);
+        --side-quiet: var(--c-quiet);
+    }
+    & #sidebar .sidebar-session-row--active,
+    & #sidebar .sidebar-session-row--active:hover {
+        background: color-mix(in srgb, var(--c-accent) 9%, var(--c-side));
+    }
+    & #sidebar :is(.sidebar-session-meta, .sidebar-session-model, .sidebar-session-group-heading, .sidebar-project-count, .sidebar-session-group-count) {
+        color: var(--side-quiet);
+    }
+}

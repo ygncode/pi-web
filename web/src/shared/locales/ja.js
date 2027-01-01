@@ -154,6 +154,7 @@ export default {
   'session.back': 'セッション',
   'session.toggleTree': 'セッションツリーを切り替え',
   'session.new': '新規',
+  'session.thinking': '思考',
   'session.newSession': '新しいセッションを開始',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
@@ -740,7 +741,7 @@ export default {
   'settings.userThemeNameHint': '小文字の英字、数字、ハイフンで 32 文字以内。',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'セレクター [data-theme="{name}"] にスタイルを指定します。指定しなかった項目は、ダークテーマの値がそのまま使われます。',
+    'セレクター [data-theme="{name}"] にスタイルを指定してください。省略した設定には、ダークのデフォルト値が使われます。',
   'settings.userThemeConfirmRemove': 'テーマ「{name}」を削除しますか？',
   'settings.userThemeConfirmRemoveMessage':
     'CSS ファイルは削除されます。この操作は元に戻せません。',
@@ -750,7 +751,7 @@ export default {
   'settings.contentFontHint':
     'レンダリングされたメッセージ本文のフォント。コードはコードフォントを使用します。',
   'settings.codeFont': 'コードのフォント',
-  'settings.codeFontHint': 'コード、コマンド、ツール出力のフォント。デフォルトは等幅です。',
+  'settings.codeFontHint': 'コード、コマンド、ツール出力に使うフォントです。',
   'settings.interfaceFontSize': 'インターフェースの文字サイズ',
   'settings.interfaceFontSizeHint': 'アプリ UI テキストのサイズ（px）。',
   'settings.contentFontSize': 'コンテンツの文字サイズ',
@@ -761,6 +762,7 @@ export default {
     'このブラウザーではインストール済みフォントを一覧できません。カスタム…を使用してください。',
   'settings.fontDetectDenied': 'インストール済みフォントを読み取れませんでした（権限拒否）。',
   'settings.fontActions': 'アクション',
+  'settings.fontTheme': 'テーマに従う',
   'settings.fontMono': '等幅',
   'settings.fontSystem': 'システム',
   'settings.fontSans': 'サンセリフ',

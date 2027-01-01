@@ -84,7 +84,7 @@ describe('theme helpers', () => {
 
     applyTheme(windowImpl, documentImpl, 'custom');
 
-    expect(documentImpl.documentElement.style.backgroundColor).toBe('#111116');
+    expect(documentImpl.documentElement.style.backgroundColor).toBe('#182033');
   });
 
   it('cycles from 2027-new-year to custom', () => {
