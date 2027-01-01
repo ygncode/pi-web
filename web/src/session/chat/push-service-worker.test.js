@@ -489,28 +489,45 @@ describe('push service worker notifications', () => {
     expect(deleted).toEqual(['old-assets']);
   });
 
-  it('opens the machine where another computer asks for work', async () => {
+  it.each([
+    ['/m/mini/', 'https://app.test/m/mini/'],
+    ['//evil.example/', ''],
+    ['/\\evil.example/', ''],
+    ['/\t/evil.example/', ''],
+    ['https://evil.example/m/mini/', ''],
+    ['javascript:alert(1)', ''],
+    ['https://', ''],
+    // The path alone would be read anew as the address of another site.
+    ['/.//evil.example/', 'https://app.test//evil.example/'],
+    ['/m/..//evil.example/', 'https://app.test//evil.example/'],
+    ['https://app.test//evil.example/', 'https://app.test//evil.example/'],
+    [undefined, ''],
+    [null, ''],
+  ])('a push of another computer with the address %j opens only this site', async (url, target) => {
+    const { listeners, notifications } = loadServiceWorker();
+    const body = 'win wants to start work on mini';
+    await dispatchPush(listeners.push, { type: 'control', title: 'win', body, url });
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].options.body).toBe(body);
+    expect(notifications[0].options.data.opens).toBe(target);
+  });
+
+  it('opens the machine where another computer asks for work, not an open page', async () => {
     const open = page(); // of another machine
-    const { listeners, notifications, opened, shown } = loadServiceWorker({ clients: [open] });
-    const asks = { type: 'control', title: 'win', body: 'win wants to start work on mini' };
-    for (const [url, target] of [
-      ['/m/mini/', '/m/mini/'],
-      ['//evil.example/', ''],
-      ['/\\evil.example/', ''],
-      ['/\t/evil.example/', ''],
-      ['https://evil.example/m/mini/', ''],
-      ['javascript:alert(1)', ''],
-      ['https://', ''],
-    ]) {
-      await dispatchPush(listeners.push, { ...asks, url });
-      expect(notifications.at(-1).options.body).toBe(asks.body);
-      expect(notifications.at(-1).options.data.opens).toBe(target);
-    }
+    const { listeners, opened, shown } = loadServiceWorker({ clients: [open] });
+    await dispatchPush(listeners.push, {
+      type: 'control',
+      title: 'win',
+      body: 'x',
+      url: '/m/mini/',
+    });
     const waits = [];
-    const notification = shown.find(({ data }) => data.opens);
-    listeners.notificationclick({ notification, waitUntil: (promise) => waits.push(promise) });
+    listeners.notificationclick({
+      notification: shown[0],
+      waitUntil: (promise) => waits.push(promise),
+    });
     await Promise.all(waits);
-    expect(opened).toEqual(['/m/mini/']);
+    expect(opened).toEqual(['https://app.test/m/mini/']);
     expect(open.focus).not.toHaveBeenCalled();
   });
 });

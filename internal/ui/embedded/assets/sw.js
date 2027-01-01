@@ -234,11 +234,13 @@ self.addEventListener('message', (event) => {
   }));
 });
 
-// The page of this site that the address names, '' for any other.
+// The whole address of a page of this site, '' for any other. Not only its path: that
+// can begin with "//" and would then be read as another site.
 function ownPage(address) {
+  if (typeof address !== 'string') return '';
   try {
     const url = new URL(address, self.location.origin);
-    return url.origin === self.location.origin ? url.pathname + url.search : '';
+    return url.origin === self.location.origin ? url.href : '';
   } catch (_) {
     return '';
   }
