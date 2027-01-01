@@ -73,7 +73,7 @@ func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
 }
 
 func TestTheKeepersSocketOnMacOS(t *testing.T) {
-	folder, err := os.MkdirTemp("", "mac")
+	folder, err := os.MkdirTemp("/tmp", "mac") // that of macOS is too long for a socket
 	if err != nil {
 		t.Fatal(err)
 	}
