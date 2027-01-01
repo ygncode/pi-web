@@ -315,9 +315,16 @@ test("Select all and copy in the view give the whole file", async ({ page, sessi
       });
     });
     await view.click();
-    // CodeMirror takes its Mod key from navigator.platform: the runner's, also for an iPad.
-    const mod = (await page.evaluate(() => /Mac|iP(hone|ad|od)/.test(navigator.platform))) ? "Meta" : "Control";
-    await page.keyboard.press(`${mod}+a`);
+    const selectsAll = () =>
+      view.evaluate((el) => {
+        const { selection, doc } = (el as any).cmTile.root.view.state;
+        return selection.main.from === 0 && selection.main.to === doc.length;
+      });
+    await page.keyboard.press("ControlOrMeta+a");
+    // CodeMirror counts an iPad as Apple's (Meta) from its browser, though the
+    // runner's platform is Linux.
+    if (!(await selectsAll())) await page.keyboard.press("Meta+a");
+    expect(await selectsAll()).toBe(true);
     // Copy as the menu gives it: WebKit on Linux has no copy key that Playwright can press.
     await page.evaluate(() => document.execCommand("copy"));
     await expect.poll(() => page.evaluate(() => (window as any).__copied?.length ?? 0)).toBe(LONG.length);
