@@ -156,6 +156,8 @@ export default {
   'session.new': 'အသစ်',
   'session.thinking': 'စဉ်းစားနေသည်',
   'session.newSession': 'ဆက်ရှင်အသစ် စတင်',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'ဆက်ရှင်အသစ်',
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',
@@ -1663,6 +1665,29 @@ export default {
   'service.displayAllowedHint': 'Theme၊ ဘာသာစကား၊ ဖောင့်များနှင့် chat တွင် ပြသည့်အရာများ။',
   'service.displayAdd':
     'ထိုစက်ရှိ pi အား ဤဝဘ်ဆိုက်၏ အသွင်အပြင်ဖြစ်သော theme၊ ဘာသာစကား၊ ဖောင့်များနှင့် chat တွင် ပြသည့်အရာများကို ပြောင်းလဲခွင့်ပြုသည်။ သင်ထည့်သော ကွန်ပျူတာတိုင်းအတွက် ဤအရာကို ဖွင့်ထားပြီး ယခင်က ဖယ်ရှားခဲ့ဖူးသော ကွန်ပျူတာအတွက်လည်း ဖွင့်ထားသည်။ နောက်ပိုင်းတွင် ဆက်တင်များ ထဲ၌ ပိတ်နိုင်သည်။',
+  'control.startTitle': '{computer} က {machine} ပေါ်တွင် အလုပ်စတင်ရန် တောင်းဆိုနေသည်',
+  'control.startTitleHere': '{computer} က ဤကွန်ပျူတာပေါ်တွင် အလုပ်စတင်ရန် တောင်းဆိုနေသည်',
+  'control.messageTitle': '{computer} က {machine} ပေါ်တွင် ၎င်း၏အလုပ်ကို ဆက်လုပ်ရန် တောင်းဆိုနေသည်',
+  'control.messageTitleHere':
+    '{computer} က ဤကွန်ပျူတာပေါ်တွင် ၎င်း၏အလုပ်ကို ဆက်လုပ်ရန် တောင်းဆိုနေသည်',
+  'control.fromSession': 'တောင်းဆိုသော セッション',
+  'control.session': 'စက်ရှင်',
+  'control.folder': 'ဖိုလ်ဒါ',
+  'control.newFolder': 'ဤဖိုလ်ဒါ မရှိသေးပါ။ ဖန်တီးပေးမည်။',
+  'control.model': 'မော်ဒယ်',
+  'control.thinking': 'တွေးခေါ်မှုအဆင့်',
+  'control.text': 'pi ကို ပြောမည့်စာသား',
+  'control.lines': '{count} လိုင်း',
+  'control.rights':
+    'ထို့နောက် pi သည် သင့်အသုံးပြုသူ၏ အခွင့်အရေးများဖြင့် အလုပ်လုပ်ပြီး အမိန့်များကို လည်ပတ်စေနိုင်သည်။ သင်၏ ဟုတ်ကဲ့ ဆိုသည်မှာ ဤစက်ရှင်သို့ နောက်ထပ်ပို့မည့် မက်ဆေ့ချ်များကိုပါ ၂၄ နာရီအထိ ခွင့်ပြုသည်။',
+  'control.readAll': 'ဟုတ်ကဲ့ ဟု ပြောရန် စာသား၏ အဆုံးအထိ လှိမ့်ဖတ်ပါ။',
+  'control.yes': 'ဟုတ်ကဲ့၊ စတင်ပါ',
+  'control.yesMessage': 'ဟုတ်ကဲ့၊ ပို့ပါ',
+  'control.no': 'မလုပ်ပါ',
+  'control.later': 'နောက်မှ',
+  'control.more': '၎င်းနောက်တွင် နောက်ထပ် {count} ခု စောင့်နေသည်',
+  'control.started': 'pi က လုပ်ဆောင်နေသည်',
+  'control.failed': 'မစတင်နိုင်ပါ- {error}',
   'service.changesTitle': 'pi က ဤဝဘ်ဆိုက်၏ အသွင်အပြင်ကို ပြောင်းလဲခဲ့သည်',
   'service.changeSetting':
     '{machines} ပေါ်ရှိ pi က “{setting}” ကို {before} မှ {value} သို့ ပြောင်းခဲ့သည်။',

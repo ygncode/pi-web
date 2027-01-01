@@ -22,3 +22,22 @@ test("the right side keeps the width it was dragged to", async ({ page }) => {
   await page.reload();
   await expect.poll(width).toBe(370);
 });
+test("every tab of the right side is in sight", async ({ page }) => {
+  await openFixtureSession(page, "demo");
+  const sidebar = page.locator("#right-sidebar");
+  if (await isMobileLayout(page)) await page.locator("#toggle-right-sidebar-btn").click();
+  const tabs = sidebar.getByRole("tab").filter({ visible: true });
+  await expect(tabs.filter({ hasText: "Artifacts" })).toBeInViewport({ ratio: 0.99 });
+  for (const tab of await tabs.all()) {
+    await expect(tab).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test("links and buttons of the session menu have the same font", async ({ page }) => {
+  await openFixtureSession(page, "demo");
+  await page.locator("#command-menu-btn").click();
+  const items = page.locator(".command-menu-item, .mobile-command-item").filter({ visible: true });
+  await expect(items.filter({ hasText: "Settings" })).toBeVisible();
+  const fonts = await items.evaluateAll((all) => all.map((item) => getComputedStyle(item).fontFamily));
+  expect([...new Set(fonts)]).toHaveLength(1);
+});
