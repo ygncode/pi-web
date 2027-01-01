@@ -29,6 +29,12 @@ Files are asked for when they come near the screen, many in one request. A file 
 `![]()` that cannot show has a line that says why: gone, too large, sign-in data. For a name
 in the text that leads nowhere, nothing shows.
 
+**The chat stays at its end while files arrive.** A picture or video has its place before its
+bytes are there (`FileMedia.svelte`): the server tells the size of PNG, JPEG, GIF and WebP, the others get a
+fixed place until they are loaded. Call `keepAtBottom()` before anything here makes the chat longer.
+"Near the screen" is measured at the part that scrolls, `#content`: at the window, an observer's
+margin does not reach what that part hides.
+
 **Pictures from the web never load.** `![](https://…)` becomes a link that names the host:
 loading it would tell that server when, and from where, the user reads the answer.
 
