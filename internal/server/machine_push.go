@@ -37,7 +37,7 @@ func (s *Server) followMachineRuns(ctx context.Context) {
 		var list []machines.Machine
 		var err error
 		// Like the proxy, never use a stored token once the hub has none.
-		if s.auth.Enabled() && s.machines != nil {
+		if s.auth != nil && s.auth.Enabled() && s.machines != nil {
 			hasPush, withSwarms := s.push != nil && s.push.HasSubscriptions(), s.awayMachines()
 			if hasPush || len(withSwarms) > 0 {
 				list, err = s.machines.List()
