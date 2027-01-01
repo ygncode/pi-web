@@ -61,12 +61,14 @@ type Summary struct {
 	Hours [7][24]float64 `json:"hours"`
 	// The largest by tokens, by cost and by time.
 	Sessions []SessionUse `json:"sessions"`
+	// Unreadable is how many session files and project folders are missing in all this.
+	Unreadable int `json:"unreadable"`
 }
 
 // Summarize adds up the last `days` days until now, today included, or everything when
 // days is 0. Days and hours are those of now's time zone.
 func (s *Store) Summarize(sessionsDir, archivesDir string, now time.Time, days int) (Summary, error) {
-	files, err := s.load(sessionsDir, archivesDir)
+	files, unreadable, err := s.load(sessionsDir, archivesDir)
 	if err != nil {
 		return Summary{}, err
 	}
@@ -84,7 +86,7 @@ func (s *Store) Summarize(sessionsDir, archivesDir string, now time.Time, days i
 		}
 	}
 
-	summary := Summary{Totals: &Group{}, Unit: unitFor(start, today)}
+	summary := Summary{Totals: &Group{}, Unreadable: unreadable, Unit: unitFor(start, today)}
 	periods := map[string]*Group{}
 	for day := startOfUnit(start, summary.Unit); !day.After(today); day = nextUnit(day, summary.Unit) {
 		group := &Group{}

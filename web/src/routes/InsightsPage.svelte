@@ -102,6 +102,9 @@
     pointedPeriod = Math.min(values.length - 1, Math.max(0, shownPeriod + step));
   }
 
+  // A finger leaves with every tap; what it chose stays.
+  const leavesWithMouse = (event) => event.pointerType === 'mouse';
+
   const folderName = (path) => path.split(/[\\/]/).filter(Boolean).pop() || path;
 </script>
 
@@ -169,15 +172,17 @@
 
       {#if isEmpty}
         <p class="insights-note insights-empty">{t('insights.empty')}</p>
+      {:else if highest === 0}
+        <p class="insights-note insights-empty">
+          {t(figureId === 'cost' ? 'insights.noPrice' : 'insights.noFigure')}
+        </p>
       {:else}
         <section class="insights-section">
           <p class="insights-readout" aria-live="polite">
-            {#if highest > 0}
-              <strong>{format(values[shownPeriod])}</strong>
-              {pointedPeriod >= 0
-                ? periodLabel(shownPeriod)
-                : t('insights.most', { when: periodLabel(shownPeriod) })}
-            {/if}
+            <strong>{format(values[shownPeriod])}</strong>
+            {pointedPeriod >= 0
+              ? periodLabel(shownPeriod)
+              : t('insights.most', { when: periodLabel(shownPeriod) })}
           </p>
           <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
           <div
@@ -187,8 +192,7 @@
             aria-label={t('insights.chart', { figure: t(figure.label) })}
             tabindex="0"
             onkeydown={moveInChart}
-            onblur={() => (pointedPeriod = -1)}
-            onpointerleave={() => (pointedPeriod = -1)}
+            onpointerleave={(e) => leavesWithMouse(e) && (pointedPeriod = -1)}
           >
             {#each values as value, index (data.periods[index].start)}
               <span
@@ -198,8 +202,7 @@
                 onpointerenter={() => (pointedPeriod = index)}
                 onpointerdown={() => (pointedPeriod = index)}
               >
-                <span style:height="{highest ? (value / highest) * 100 : 0}%" class:used={value > 0}
-                ></span>
+                <span style:height="{(value / highest) * 100}%" class:used={value > 0}></span>
               </span>
             {/each}
           </div>
@@ -237,7 +240,9 @@
             ({ path }) => path,
           )}
         </div>
+      {/if}
 
+      {#if !isEmpty}
         {#if busiest.value > 0}
           {@const shown = pointedHour || busiest}
           <section class="insights-section">
@@ -250,7 +255,7 @@
               class="insights-hours"
               data-testid="insights-hours"
               aria-hidden="true"
-              onpointerleave={() => (pointedHour = null)}
+              onpointerleave={(e) => leavesWithMouse(e) && (pointedHour = null)}
             >
               {#each data.hours as hours, weekday (weekday)}
                 <span class="insights-weekday">{formatWeekday(weekday)}</span>
@@ -298,6 +303,11 @@
             </ol>
           </section>
         {/if}
+      {/if}
+      {#if data.unreadable}
+        <p class="insights-note" role="status">
+          {t('insights.unreadable', { count: data.unreadable })}
+        </p>
       {/if}
       <p class="insights-note insights-source">{t('insights.source')}</p>
     </div>

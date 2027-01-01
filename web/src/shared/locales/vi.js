@@ -99,6 +99,9 @@ export default {
   'insights.loading': 'Đang đọc các phiên của bạn. Lần đầu có thể mất một lúc.',
   'insights.failed': 'Không thể tổng hợp các phiên của bạn: {error}',
   'insights.empty': 'pi không được sử dụng trong khoảng thời gian này.',
+  'insights.noPrice': 'pi không biết giá của các mô hình được dùng trong khoảng thời gian này.',
+  'insights.noFigure': 'Các phiên trong khoảng thời gian này không có số liệu này.',
+  'insights.unreadable': 'Không được tính vì pi-web không đọc được: {count}',
   'insights.source':
     'Được tính trên máy tính này từ các tệp phiên, kể cả các phiên đã lưu trữ. Không có dữ liệu nào được gửi đi.',
 

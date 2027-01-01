@@ -111,6 +111,43 @@ describe('InsightsPage', () => {
     expect(document.querySelector('.insights-readout').textContent).toMatch(/0\s+May 3/);
   });
 
+  it('keeps what a finger chose, but not what the mouse left', async () => {
+    render(InsightsPage);
+    answer(0, summary());
+    await vi.waitFor(() => expect(document.querySelector('.insights-chart')).toBeTruthy());
+    const [chartText, hoursText] = document.querySelectorAll('.insights-readout');
+    const point = async (selector, index, parent, pointerType) => {
+      const target = document.querySelectorAll(selector)[index];
+      // jsdom has no PointerEvent with a pointerType.
+      const send = (type, to) =>
+        fireEvent(to, Object.assign(new Event(type, { bubbles: true }), { pointerType }));
+      await send('pointerenter', target);
+      await send('pointerdown', target);
+      await send('pointerleave', document.querySelector(parent));
+    };
+    await point('.insights-column', 0, '.insights-chart', 'touch');
+    expect(chartText.textContent).toMatch(/0\s+May 3/);
+    await point('.insights-hour', 5, '.insights-hours', 'touch');
+    expect(hoursText.textContent).toContain('Mon, 5 AM');
+    await point('.insights-column', 0, '.insights-chart', 'mouse');
+    expect(chartText.textContent).toContain('Highest');
+    await point('.insights-hour', 5, '.insights-hours', 'mouse');
+    expect(hoursText.textContent).toContain('Highest');
+  });
+
+  it('says when no price is known and when files could not be read', async () => {
+    render(InsightsPage);
+    const free = summary();
+    for (const item of [free.totals, ...free.periods, ...free.models, ...free.projects])
+      item.cost = 0;
+    answer(0, { ...free, unreadable: 3 });
+    await fireEvent.click(await screen.findByText('Estimated cost'));
+    expect(text()).toContain('pi knows no price');
+    expect(text()).not.toContain('Projects');
+    expect(text()).toContain('When pi works');
+    expect(text()).toContain('could not read them: 3');
+  });
+
   it('says when nothing was used and when it failed', async () => {
     render(InsightsPage);
     answer(0, { ...summary(0), totals: use(0, { sessions: 0 }) });

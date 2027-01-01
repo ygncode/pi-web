@@ -102,6 +102,9 @@ export default {
   'insights.loading': 'Leyendo tus sesiones. La primera vez puede tardar un momento.',
   'insights.failed': 'No se pudieron sumar los datos de tus sesiones: {error}',
   'insights.empty': 'pi no se usó en este período.',
+  'insights.noPrice': 'pi no conoce ningún precio para los modelos usados en este período.',
+  'insights.noFigure': 'Las sesiones de este período no lo indican.',
+  'insights.unreadable': 'No se incluyen en el recuento porque pi-web no pudo leerlas: {count}',
   'insights.source':
     'Calculado en este equipo a partir de sus archivos de sesión, incluidos los archivados. No se envía nada a ningún sitio.',
 

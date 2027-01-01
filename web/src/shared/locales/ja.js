@@ -102,6 +102,9 @@ export default {
   'insights.loading': 'セッションを読み込んでいます。初回は少し時間がかかることがあります。',
   'insights.failed': 'セッションを集計できませんでした: {error}',
   'insights.empty': 'この期間にpiは使用されていません。',
+  'insights.noPrice': 'この期間に使用されたモデルの価格情報がpiにありません。',
+  'insights.noFigure': 'この期間のセッションには、この情報が記録されていません。',
+  'insights.unreadable': 'pi-webが読み取れなかったため、集計に含まれていません:{count}',
   'insights.source':
     'このコンピューター上のセッションファイル(アーカイブ済みを含む)から集計しています。データが外部に送信されることはありません。',
 

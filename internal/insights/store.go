@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 // TableDDL holds what each session file added up to, so that only changed files are
@@ -37,24 +38,25 @@ type sessionFile struct {
 	modTime, size int64
 	archived      bool
 	use           sessionUse
-	fresh, failed bool // read just now; could not be read
+	fresh         bool // read just now
 }
 
-// load returns every session of the two folders. Archiving moves a file without a
+// load returns every session of the two folders, and how many files and project folders
+// could not be read. Archiving moves a file without a
 // change, so it is not read again.
-func (s *Store) load(sessionsDir, archivesDir string) ([]*sessionFile, error) {
+func (s *Store) load(sessionsDir, archivesDir string) (files []*sessionFile, unreadable int, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	live, err := listSessions(sessionsDir, false)
+	live, unreadableLive, err := listSessions(sessionsDir, false)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	archived, err := listSessions(archivesDir, true)
+	archived, unreadableArchived, err := listSessions(archivesDir, true)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	files := append(live, archived...)
+	files = append(live, archived...)
 
 	unread := make(map[string]*sessionFile, len(files))
 	for _, file := range files {
@@ -62,17 +64,22 @@ func (s *Store) load(sessionsDir, archivesDir string) ([]*sessionFile, error) {
 	}
 	gone, err := s.takeStored(unread)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	var wg sync.WaitGroup
+	var failed atomic.Int64
 	slots := make(chan struct{}, parallelReads)
 	for _, file := range unread {
 		wg.Go(func() {
 			slots <- struct{}{}
 			defer func() { <-slots }()
 			use, err := readSession(file.path)
-			file.use, file.fresh, file.failed = use, err == nil, err != nil
+			file.use, file.fresh = use, err == nil
+			// One that was deleted meanwhile is not missed.
+			if err != nil && !errors.Is(err, os.ErrNotExist) {
+				failed.Add(1)
+			}
 		})
 	}
 	wg.Wait()
@@ -83,7 +90,7 @@ func (s *Store) load(sessionsDir, archivesDir string) ([]*sessionFile, error) {
 			fmt.Fprintf(os.Stderr, "insights: could not store the totals: %v\n", err)
 		}
 	}
-	return files, nil
+	return files, unreadableLive + unreadableArchived + int(failed.Load()), nil
 }
 
 // takeStored fills in the files that did not change and takes them out of unread. It
@@ -144,21 +151,21 @@ func (s *Store) save(read map[string]*sessionFile, gone []string) error {
 }
 
 // listSessions looks into the folder of every project, as pi writes them.
-func listSessions(dir string, archived bool) ([]*sessionFile, error) {
+func listSessions(dir string, archived bool) (files []*sessionFile, unreadable int, err error) {
 	projects, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
+		return nil, 0, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	var files []*sessionFile
 	for _, project := range projects {
 		if !project.IsDir() {
 			continue
 		}
 		entries, err := os.ReadDir(filepath.Join(dir, project.Name()))
 		if err != nil {
+			unreadable++
 			continue
 		}
 		for _, entry := range entries {
@@ -178,5 +185,5 @@ func listSessions(dir string, archived bool) ([]*sessionFile, error) {
 			})
 		}
 	}
-	return files, nil
+	return files, unreadable, nil
 }

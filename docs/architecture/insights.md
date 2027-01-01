@@ -9,9 +9,9 @@ It reads the session files and nothing else, and sends nothing anywhere. `/api/i
 `internal/insights/read.go` adds up one file:
 
 - **Tokens and cost:** every `usage` that pi wrote: answers, tool results, compaction and cache warming. Cost is what pi noted, its own estimate from list prices. pi-web has no prices of its own, and a model without a known price costs 0.
-- **Working time:** the time before each answer and each tool result, counted from the message before it. The time before a message of the user does not count. One step counts for 30 minutes at most, because a longer one is mostly a computer that slept. Sessions that ran at the same time are added together, so a day can have more than 24 hours.
+- **Working time:** the time before each answer and each tool result, counted from the message before it, also one of an extension that starts a run. The time before a message of the user does not count. One step counts for 30 minutes at most, because a longer one is mostly a computer that slept. Sessions that ran at the same time are added together, so a day can have more than 24 hours.
 - **Forks and clones** begin with a copy of the messages of another session. What is older than the header of such a file (`parentSession`) is left out, or it would count twice.
-- **Archived sessions** count. Deleted ones do not: there is no file to read.
+- **Archived sessions** count. Deleted ones do not: there is no file to read. When a file or folder cannot be read, the page says how many are missing.
 - **Sessions** are those with an answer in the period. One that was used on three days is in three bars and once in the total.
 
 ## Speed

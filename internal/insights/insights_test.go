@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -79,6 +80,16 @@ func TestReadSession(t *testing.T) {
 				user("2026-05-04T10:00:00Z"), toolResult("2026-05-04T22:00:00Z"),
 			},
 			want: Use{WorkSeconds: 1800},
+		},
+		{
+			name: "a run that an extension starts begins with its message",
+			lines: []string{
+				assistant("2026-05-04T10:00:00Z", "m", 5),
+				`{"type":"custom_message","timestamp":"2026-05-04T11:00:00Z","customType":"job"}`,
+				assistant("2026-05-04T11:00:05Z", "m", 5),
+			},
+			want:  Use{Input: 2, Output: 10, CacheRead: 20, CacheWrite: 4, Cost: 1, WorkSeconds: 5},
+			model: "m",
 		},
 		{
 			name: "compaction belongs to the model before it, cache warming names its own",
@@ -192,6 +203,28 @@ func TestStoreReadsOnlyChangedFiles(t *testing.T) {
 	var stored int
 	if err := store.db.QueryRow(`SELECT COUNT(*) FROM insights_sessions`).Scan(&stored); err != nil || stored != 0 {
 		t.Errorf("%d rows left for deleted files, %v", stored, err)
+	}
+}
+
+func TestUnreadableFilesAreTold(t *testing.T) {
+	if os.Getuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("everything can be read")
+	}
+	store, live := newStore(t), t.TempDir()
+	writeSession(t, live, "a.jsonl", assistant("2026-05-04T10:00:00Z", "m", 5))
+	closed := writeSession(t, live, "b.jsonl", assistant("2026-05-04T10:00:00Z", "m", 5))
+	if err := os.Chmod(closed, 0); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 5, 4, 12, 0, 0, 0, time.UTC)
+	for range 2 {
+		summary, err := store.Summarize(live, live+"-none", now, 7)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if summary.Unreadable != 1 || summary.Totals.Sessions != 1 {
+			t.Errorf("unreadable %d, sessions %d", summary.Unreadable, summary.Totals.Sessions)
+		}
 	}
 }
 

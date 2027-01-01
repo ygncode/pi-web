@@ -102,6 +102,9 @@ export default {
   'insights.loading': 'Lecture de vos sessions. La première fois peut prendre un moment.',
   'insights.failed': 'Impossible de faire le total de vos sessions : {error}',
   'insights.empty': "pi n'a pas été utilisé pendant cette période.",
+  'insights.noPrice': 'pi ne connaît aucun prix pour les modèles utilisés pendant cette période.',
+  'insights.noFigure': 'Les sessions de cette période ne l’indiquent pas.',
+  'insights.unreadable': 'Non comptabilisées, car pi-web n’a pas pu les lire : {count}',
   'insights.source':
     "Calculé sur cet ordinateur à partir de ses fichiers de session, y compris ceux archivés. Rien n'est envoyé où que ce soit.",
 

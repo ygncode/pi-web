@@ -104,6 +104,9 @@ export default {
     'Binabasa ang iyong mga session. Maaaring magtagal nang kaunti sa unang pagkakataon.',
   'insights.failed': 'Hindi ma-total ang iyong mga session: {error}',
   'insights.empty': 'Hindi ginamit ang pi sa panahong ito.',
+  'insights.noPrice': 'Walang alam na presyo ang pi para sa mga model na ginamit sa panahong ito.',
+  'insights.noFigure': 'Hindi ito nakasaad sa mga session ng panahong ito.',
+  'insights.unreadable': 'Hindi ibinilang dahil hindi mabasa ng pi-web: {count}',
   'insights.source':
     'Binilang sa computer na ito mula sa mga session file nito, kasama ang mga naka-archive. Walang ipinapadala kahit saan.',
 

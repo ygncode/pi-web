@@ -102,6 +102,9 @@ export default {
     'Deine Sitzungen werden gelesen. Beim ersten Mal kann das einen Moment dauern.',
   'insights.failed': 'Deine Sitzungen konnten nicht ausgewertet werden: {error}',
   'insights.empty': 'pi wurde in diesem Zeitraum nicht verwendet.',
+  'insights.noPrice': 'pi kennt keinen Preis für die in diesem Zeitraum verwendeten Modelle.',
+  'insights.noFigure': 'Die Sitzungen dieses Zeitraums enthalten dazu keine Angaben.',
+  'insights.unreadable': 'Nicht mitgezählt, weil pi-web sie nicht lesen konnte: {count}',
   'insights.source':
     'Auf diesem Computer aus seinen Sitzungsdateien berechnet, einschließlich der archivierten. Es wird nichts übertragen.',
 

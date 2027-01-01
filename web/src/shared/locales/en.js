@@ -101,6 +101,9 @@ export default {
   'insights.loading': 'Reading your sessions. The first time can take a moment.',
   'insights.failed': 'Could not add up your sessions: {error}',
   'insights.empty': 'pi was not used in this period.',
+  'insights.noPrice': 'pi knows no price for the models used in this period.',
+  'insights.noFigure': 'The sessions of this period do not say.',
+  'insights.unreadable': 'Not counted, because pi-web could not read them: {count}',
   'insights.source':
     'Counted on this computer from its session files, archived ones included. Nothing is sent anywhere.',
 

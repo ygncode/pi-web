@@ -160,6 +160,11 @@ func (r *reader) add(line []byte) {
 		r.model = Model{raw.Provider, raw.ModelID}
 		return
 	}
+	if raw.Type == "custom_message" {
+		// An extension starts a run with it, for example when a background job ends.
+		r.lastMessage = raw.Timestamp
+		return
+	}
 	usage, model := raw.Usage, Model{raw.Provider, raw.Model}
 	if raw.Type == "message" {
 		usage, model = raw.Message.Usage, Model{raw.Message.Provider, raw.Message.Model}

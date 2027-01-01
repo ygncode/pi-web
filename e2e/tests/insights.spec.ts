@@ -41,6 +41,15 @@ test.describe("insights", () => {
     await figure("Estimated cost").click();
     await expect(firstModel).toContainText("small-model");
 
+    // The first day had nothing; a tap shows that, and it stays.
+    const readout = page.locator(".insights-readout").first();
+    await expect(readout).toContainText("Highest");
+    const firstDay = page.locator(".insights-column").first();
+    if (testInfo.project.use.hasTouch) await firstDay.tap();
+    else await firstDay.hover();
+    await expect(readout).toContainText("$0.00");
+    await expect(readout).not.toContainText("Highest");
+
     // Every part fits, also on a phone.
     const width = await page.evaluate(() => [
       document.documentElement.scrollWidth,

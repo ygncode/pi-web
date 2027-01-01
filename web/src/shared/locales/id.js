@@ -101,6 +101,9 @@ export default {
   'insights.loading': 'Membaca sesi Anda. Pertama kali mungkin perlu beberapa saat.',
   'insights.failed': 'Tidak dapat menjumlahkan sesi Anda: {error}',
   'insights.empty': 'pi tidak digunakan dalam periode ini.',
+  'insights.noPrice': 'pi tidak mengetahui harga untuk model yang digunakan dalam periode ini.',
+  'insights.noFigure': 'Sesi pada periode ini tidak memuat informasi tersebut.',
+  'insights.unreadable': 'Tidak dihitung karena pi-web tidak dapat membacanya: {count}',
   'insights.source':
     'Dihitung di komputer ini dari file sesinya, termasuk yang diarsipkan. Tidak ada yang dikirim ke mana pun.',
 
