@@ -1730,6 +1730,8 @@ export default {
     'Wer pi auf diesem Computer steuert, kann dann jederzeit Befehle auf {machine} ausführen. Nur das Protokoll zeigt es anschließend.',
   'control.withoutConfirm': 'Nicht nachfragen',
   'control.stopTitle': 'Auch die Arbeit beenden, die {computer} gestartet hat? Laufend: {count}',
+  'control.stopOnlyHere':
+    'Dies beendet nur die Arbeit auf {machine}. Arbeit, die von dort auf anderen Computern gestartet wurde, läuft weiter.',
   'control.stop': 'Beenden',
   'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
   'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',

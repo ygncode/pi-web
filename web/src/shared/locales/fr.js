@@ -1735,6 +1735,8 @@ export default {
     'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',
   'control.withoutConfirm': 'Ne pas me demander',
   'control.stopTitle': 'Arrêter aussi le travail démarré par {computer} ? En cours : {count}',
+  'control.stopOnlyHere':
+    "Cela n'arrête que le travail sur {machine}. Le travail qui a été démarré depuis cet ordinateur sur d'autres ordinateurs continue.",
   'control.stop': "L'arrêter",
   'service.changesTitle': "pi a modifié l'apparence de ce site web",
   'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',

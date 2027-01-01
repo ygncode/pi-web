@@ -144,7 +144,7 @@
     if (!running.length) return;
     const stop = await confirmDialog({
       title: t('control.stopTitle', { computer: other.name, count: running.length }),
-      message: running.map(({ name }) => name).join('\n'),
+      message: `${t('control.stopOnlyHere', { machine: machine.name })}\n\n${running.map(({ name }) => name).join('\n')}`,
       confirmLabel: t('control.stop'),
       danger: true,
     });

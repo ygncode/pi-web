@@ -93,7 +93,9 @@ it('ends it without a code and offers to stop what runs', async () => {
   });
   await show(site);
   await fireEvent.click(toggle('win'));
-  expect((await dialog()).message).toBe('Tests');
+  expect((await dialog()).message).toBe(
+    'This stops only the work on mini-pc. Work that was started from there on other computers goes on.\n\nTests',
+  );
   expect(site.posts).toEqual([
     ['/api/machines/control', { from: 'win', to: 'mini', allowed: false }],
   ]);

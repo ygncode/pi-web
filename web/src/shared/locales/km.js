@@ -1684,6 +1684,8 @@ export default {
     'អ្នកដែលគ្រប់គ្រង pi លើកុំព្យូទ័រនោះអាចដំណើរការពាក្យបញ្ជាលើ {machine} បានគ្រប់ពេល។ មានតែកំណត់ត្រាប៉ុណ្ណោះដែលបង្ហាញវាជាក្រោយ។',
   'control.withoutConfirm': 'កុំសួរខ្ញុំ',
   'control.stopTitle': 'បញ្ឈប់ការងារដែល {computer} បានចាប់ផ្តើមផងដែរឬទេ? កំពុងដំណើរការ៖ {count}',
+  'control.stopOnlyHere':
+    'វាបញ្ឈប់តែការងារលើ {machine} ប៉ុណ្ណោះ។ ការងារដែលបានចាប់ផ្តើមពីទីនោះលើកុំព្យូទ័រផ្សេងទៀតនៅតែបន្ត។',
   'control.stop': 'បញ្ឈប់វា',
   'service.changesTitle': 'pi បានប្តូររូបរាងគេហទំព័រនេះ',
   'service.changeSetting': 'pi នៅលើ {machines} បានប្តូរ “{setting}” ពី {before} ទៅ {value}។',

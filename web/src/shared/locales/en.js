@@ -1665,6 +1665,8 @@ export default {
     'Whoever controls pi on that computer can then run commands on {machine} at any time. Only the record shows it afterwards.',
   'control.withoutConfirm': 'Do not ask me',
   'control.stopTitle': 'Also stop the work that {computer} started? Running: {count}',
+  'control.stopOnlyHere':
+    'This stops only the work on {machine}. Work that was started from there on other computers goes on.',
   'control.stop': 'Stop it',
   'service.changesTitle': 'pi changed how this website looks',
   'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
