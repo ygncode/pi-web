@@ -650,6 +650,35 @@
         transition: none;
       }
     }
+    .project-files-group {
+      margin: 12px 4px 4px;
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .project-files-group span {
+      margin-inline-start: 4px;
+      font-weight: 400;
+    }
+    .project-files-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 4px 0;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    .project-files-legend svg,
+    .project-files-entry .project-files-edited svg {
+      margin: 0;
+      color: var(--accent);
+    }
+    .project-files-edited {
+      display: inline-block;
+      margin-inline-start: 6px;
+      vertical-align: -2px;
+      line-height: 1;
+    }
     .project-files-kind {
       color: var(--text-soft);
       font-size: 11px;

@@ -28,7 +28,7 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	params := r.URL.Query()
-	_, cwd, err := s.resolveSessionCwd(params.Get("id"))
+	resolved, cwd, err := s.resolveSessionCwd(params.Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
 	}
@@ -53,7 +53,7 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 			_, err := files.ProjectPath(change.Path)
 			return err != nil
 		})
-		response = changes
+		response = markEdited(changes, resolved.Session.Entries, cwd)
 	default:
 		folder := params.Get("dir")
 		if folder == "" {
