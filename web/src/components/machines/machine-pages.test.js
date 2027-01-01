@@ -78,7 +78,9 @@ describe('on another machine', () => {
     await screen.findAllByText('One');
     expect(hrefs()).toContain('/m/pirc/session?id=s1');
     expect(hrefs()).toContain('/m/pirc/schedules');
-    expect(hrefs().filter((href) => !href.startsWith('/m/pirc/'))).toEqual([]);
+    // Insights is one page for all machines.
+    const elsewhere = hrefs().filter((href) => !href.startsWith('/m/pirc/'));
+    expect(new Set(elsewhere)).toEqual(new Set(['/insights']));
     expect(q('a[href="https://t.me/"], a[target="_blank"]').getAttribute('href')).toMatch(
       /^https:/,
     );

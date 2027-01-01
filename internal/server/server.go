@@ -610,6 +610,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
 	mux.HandleFunc("/api/schedule/runs", s.auth.Wrap(s.handleApiScheduleRuns))
 	mux.HandleFunc("/api/insights", s.auth.Wrap(s.handleInsights))
+	mux.HandleFunc("/api/insights/totals", s.auth.Wrap(s.handleInsightsTotals))
 	mux.HandleFunc("/api/system-usage", s.auth.Wrap(s.handleSystemUsage))
 	mux.HandleFunc("/api/metrics", s.auth.Wrap(s.handleMetrics))
 	if s.updater != nil {

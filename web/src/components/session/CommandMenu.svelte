@@ -103,15 +103,14 @@
       icon: CalendarClock,
       label: 'schedules.navTitle',
     },
-    // It is about this computer only; other machines do not answer for theirs.
-    !machineId &&
-      !isServiceMode() && {
-        kind: 'link',
-        href: pageUrl('/insights', machineId),
-        hasBackButton: true,
-        icon: TrendingUp,
-        label: 'insights.title',
-      },
+    // One page for all machines, so it has none in its address.
+    {
+      kind: 'link',
+      href: pageUrl('/insights', ''),
+      hasBackButton: true,
+      icon: TrendingUp,
+      label: 'insights.title',
+    },
     { kind: 'action', action: 'user-docs', icon: BookOpen, label: 'common.userDocs' },
     {
       kind: 'action',

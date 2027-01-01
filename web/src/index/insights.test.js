@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FIGURES, formatDate, formatHour, formatWeekday, largestRows } from './insights.js';
+import {
+  FIGURES,
+  addComputers,
+  formatDate,
+  formatHour,
+  formatWeekday,
+  largestRows,
+} from './insights.js';
 
 const format = (id, value) => FIGURES.find((figure) => figure.id === id).format(value);
 
@@ -50,5 +57,63 @@ describe('largestRows', () => {
   it('shows a single other one instead of "1 others"', () => {
     expect(largestRows(rows(1, 2, 3), valueOf, 2)).toMatchObject({ othersCount: 0 });
     expect(largestRows(rows(1, 2, 3), valueOf, 2).shown).toHaveLength(3);
+  });
+});
+
+describe('addComputers', () => {
+  const use = (input) => ({
+    sessions: 1,
+    input,
+    output: 0,
+    cacheRead: 0,
+    cacheWrite: 0,
+    cost: 0.5,
+    workSeconds: 10,
+  });
+  const computer = (unit, periods, more = {}) => ({
+    totals: use(5),
+    unit,
+    periods,
+    models: [{ provider: 'p', model: 'm', ...use(5) }],
+    hours: [[1, 2]],
+    unreadable: 1,
+    ...more,
+  });
+
+  it('adds days, models and hours, and does not change the answers', () => {
+    const answers = [
+      computer('day', [{ start: '2026-05-04', ...use(5) }]),
+      computer('day', [
+        { start: '2026-05-03', ...use(1) },
+        { start: '2026-05-04', ...use(7) },
+      ]),
+    ];
+    const before = structuredClone(answers);
+    const sum = addComputers(answers);
+    expect(sum.periods.map(({ start, input }) => [start, input])).toEqual([
+      ['2026-05-03', 1],
+      ['2026-05-04', 12],
+    ]);
+    expect(sum.models).toEqual([{ provider: 'p', model: 'm', ...use(10), ...twice }]);
+    expect(sum).toMatchObject({ totals: { input: 10, ...twice }, hours: [[2, 4]], unreadable: 2 });
+    expect(answers).toEqual(before);
+  });
+  const twice = { sessions: 2, cost: 1, workSeconds: 20 };
+
+  it('uses the longest unit that one of them needs', () => {
+    const young = computer('day', [{ start: '2026-05-04', ...use(5) }], {
+      coarser: { week: [], month: [{ start: '2026-05-01', ...use(5) }] },
+    });
+    const old = computer('month', [
+      { start: '2025-01-01', ...use(3) },
+      { start: '2026-05-01', ...use(4) },
+    ]);
+    expect(addComputers([young, old])).toMatchObject({
+      unit: 'month',
+      periods: [
+        { start: '2025-01-01', input: 3 },
+        { start: '2026-05-01', input: 9 },
+      ],
+    });
   });
 });

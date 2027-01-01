@@ -2,7 +2,7 @@
 
 `/insights` shows how much pi was used on this computer: tokens, estimated cost, working time and sessions, per day, model, project, hour and session. It opens from the session menu (⋯).
 
-It reads the session files and nothing else, and sends nothing anywhere. `/api/insights` is not in `forwardedPaths`, so neither a hub nor the piremotecontrol website can ask for it, and the page does not exist below `/m/<id>/` or on the website.
+Each computer reads its own session files and nothing else. With several machines the page can add them up, see [All machines](#all-machines).
 
 ## What counts
 
@@ -22,8 +22,22 @@ Measured with 795 files and 1.8 GB on a busy computer: 7 seconds the first time,
 
 Raise `formatVersion` when what is stored changes or is counted differently. Everything is then read once more.
 
+## All machines
+
+| Path | Who | Answer |
+|---|---|---|
+| `/api/insights` | Only pages of this pi-web | Everything, also the names of projects and sessions |
+| `/api/insights/totals` | Also a hub and the piremotecontrol website, as one of `forwardedPaths` | Numbers, and the names of providers and models. No folder, no name or id of a session |
+
+- **The browser adds up** (`addComputers` in `web/src/index/insights.js`). Each machine is asked once per period while the page is open. There is no timer, and nothing is asked again when the user goes back to a period or to this computer alone; opening the page again shows the last answers and asks once more. So each opening is one request per machine on the website's line, and one more per other period that is looked at.
+- **Who is missing is named, with the reason:** offline, its token rejected, no answer in 90 seconds, or a pi-web that is too old. An old one refuses the path, as a 403 or 404. "Try again" asks only those. A machine is either in the totals or named as missing: one that is off now does not count, also when it has answered before. An answer that does not have the expected shape (`isAnswer`) counts as none, because another computer can run any version. A machine that still counts is named too, and the others are shown already.
+- **Another computer of the account cannot ask** ([machine control](machine-control.md)): it has its own short list, and this is not in it.
+- The page has no machine in its address: `/insights` is the same from everywhere. It starts with all machines when the lists show [all machines](machines.md#all-machines). The other choice has the name of the computer whose pi-web serves the page, because one can come from the page of another machine. The website has no sessions of its own and always shows all.
+- "All time" has longer bars on a computer that was used for longer. That answer therefore also has the longer units in `coarser`: sessions of days cannot be added up to weeks, because one can count on several days.
+- A session that exists on two computers, for example in a synchronized folder, counts on both.
+
 ## The page
 
-`web/src/routes/InsightsPage.svelte` asks when it opens and when another period is chosen, never by timer. The four figures are buttons: the chart, the models, the projects and the largest sessions follow the chosen one, without asking again. Days and hours are those of the browser's time zone, or of this computer when it does not know that zone.
+`web/src/routes/InsightsPage.svelte` asks when it opens and when a period is chosen for the first time, never by timer. The four figures are buttons: the chart, the models, the projects and the largest sessions follow the chosen one, without asking again. Days and hours are those of the browser's time zone, or of this computer when it does not know that zone.
 
 Bars are days up to 32 days, weeks from Monday up to a year, then months. The first week can begin before the period; only what is in the period counts.

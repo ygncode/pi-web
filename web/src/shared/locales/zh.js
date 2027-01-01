@@ -95,14 +95,20 @@ export default {
   'insights.others': '其他 {count} 个',
   'insights.hours': 'pi 的工作时段',
   'insights.largestSessions': '最大的会话',
+  'insights.machines': '机器',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': '未计入以上总数:',
+  'insights.noAnswer': '无响应',
+  'insights.waiting': '仍在等待 {names}',
+  'insights.sourceAll':
+    '每台机器统计自己的会话(包括已归档的会话),只发送总数和模型名称,不发送会话和项目。',
   'insights.loading': '正在读取你的会话。首次读取可能需要一点时间。',
   'insights.failed': '无法统计你的会话:{error}',
   'insights.empty': '这段时间内没有使用过 pi。',
   'insights.noPrice': 'pi 没有此时间范围内所用模型的价格信息。',
   'insights.noFigure': '此时间范围内的会话没有提供该数据。',
   'insights.unreadable': '因 pi-web 无法读取而未计入:{count}',
-  'insights.source':
-    '根据这台电脑上的会话文件在本机统计,包括已归档的会话。不会向任何地方发送数据。',
+  'insights.source': '根据这台电脑上的会话文件统计,包括已归档的会话。',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
