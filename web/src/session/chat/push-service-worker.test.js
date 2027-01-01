@@ -487,4 +487,24 @@ describe('push service worker notifications', () => {
     await Promise.all(waits);
     expect(deleted).toEqual(['old-assets']);
   });
+
+  it('opens the machine where another computer asks for work', async () => {
+    const open = page(); // of another machine
+    const { listeners, notifications, opened, shown } = loadServiceWorker({ clients: [open] });
+    const asks = { type: 'control', title: 'win', body: 'win wants to start work on mini' };
+    for (const [url, target] of [
+      ['/m/mini/', '/m/mini/'],
+      ['//evil.example/', ''],
+    ]) {
+      await dispatchPush(listeners.push, { ...asks, url });
+      expect(notifications.at(-1).options.body).toBe(asks.body);
+      expect(notifications.at(-1).options.data.opens).toBe(target);
+    }
+    const waits = [];
+    const notification = shown.find(({ data }) => data.opens);
+    listeners.notificationclick({ notification, waitUntil: (promise) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(opened).toEqual(['/m/mini/']);
+    expect(open.focus).not.toHaveBeenCalled();
+  });
 });

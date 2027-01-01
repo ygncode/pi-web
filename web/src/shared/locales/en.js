@@ -1592,6 +1592,32 @@ export default {
   'control.more': '{count} more wait after this one',
   'control.started': 'pi works on it',
   'control.failed': 'It was not started: {error}',
+  'control.switches': 'Computers that may ask {machine} for work',
+  'control.switchesHint':
+    'pi on a computer that you allow sees the names of sessions, folders and models on {machine}, and can ask to start work there.',
+  'control.tooOld': 'pi-web on {machine} is too old for this. Update it first.',
+  'control.offThere':
+    'Nothing works yet: this is switched off on {machine}. To switch it on, run there:',
+  'control.lookAgain': 'Look again',
+  'control.needsTwoStep': 'To allow a computer, turn on two-step sign-in first.',
+  'control.notLoaded': 'Which computers may ask for work could not be loaded.',
+  'control.allowLabel': '{computer} may ask {machine} for work',
+  'control.allowTitle': 'Let {computer} ask {machine} for work?',
+  'control.allowMessage':
+    'You are asked before each piece of work. After your yes, pi works on {machine} with the rights of your user and can run commands. This is not a sandbox.',
+  'control.chainOn': '{machine} may ask {others} for work, so {computer} can reach them too.',
+  'control.chainBefore': '{others} may ask {computer} for work, so they can reach {machine} too.',
+  'control.codeHint':
+    'Type a new code from your authenticator app. A recovery code works too and is then used up.',
+  'control.allow': 'Allow',
+  'control.askEachTime': 'Ask me before each piece of work',
+  'control.askEachTimeLabel': 'Ask me before each piece of work from {computer}',
+  'control.withoutTitle': 'Let {computer} work on {machine} without asking you?',
+  'control.withoutMessage':
+    'Whoever controls pi on that computer can then run commands on {machine} at any time. Only the record shows it afterwards.',
+  'control.withoutConfirm': 'Do not ask me',
+  'control.stopTitle': 'Also stop the work that {computer} started? Running: {count}',
+  'control.stop': 'Stop it',
   'service.changesTitle': 'pi changed how this website looks',
   'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
   'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',

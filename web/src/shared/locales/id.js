@@ -1629,6 +1629,35 @@ export default {
   'control.more': '{count} lagi menunggu setelah ini',
   'control.started': 'pi sedang mengerjakannya',
   'control.failed': 'Tidak dimulai: {error}',
+  'control.switches': 'Komputer yang boleh meminta pekerjaan ke {machine}',
+  'control.switchesHint':
+    'pi di komputer yang Anda izinkan dapat melihat nama sesi, folder, dan model di {machine}, serta dapat meminta untuk memulai pekerjaan di sana.',
+  'control.tooOld': 'pi-web di {machine} terlalu lama untuk ini. Perbarui terlebih dahulu.',
+  'control.offThere':
+    'Belum ada yang berfungsi: fitur ini dimatikan di {machine}. Untuk menyalakannya, jalankan di sana:',
+  'control.lookAgain': 'Periksa lagi',
+  'control.needsTwoStep': 'Untuk mengizinkan komputer, aktifkan dulu masuk dua langkah.',
+  'control.notLoaded': 'Daftar komputer yang boleh meminta pekerjaan tidak dapat dimuat.',
+  'control.allowLabel': '{computer} boleh meminta pekerjaan ke {machine}',
+  'control.allowTitle': 'Izinkan {computer} meminta pekerjaan ke {machine}?',
+  'control.allowMessage':
+    'Anda akan ditanya sebelum setiap pekerjaan. Setelah Anda menyetujui, pi bekerja di {machine} dengan hak akses pengguna Anda dan dapat menjalankan perintah. Ini bukan sandbox.',
+  'control.chainOn':
+    '{machine} boleh meminta pekerjaan ke {others}, sehingga {computer} juga dapat menjangkaunya.',
+  'control.chainBefore':
+    '{others} boleh meminta pekerjaan ke {computer}, sehingga mereka juga dapat menjangkau {machine}.',
+  'control.codeHint':
+    'Ketik kode baru dari aplikasi autentikator Anda. Kode pemulihan juga dapat digunakan dan setelah itu tidak berlaku lagi.',
+  'control.allow': 'Izinkan',
+  'control.askEachTime': 'Tanya saya sebelum setiap pekerjaan',
+  'control.askEachTimeLabel': 'Tanya saya sebelum setiap pekerjaan dari {computer}',
+  'control.withoutTitle': 'Biarkan {computer} bekerja di {machine} tanpa bertanya kepada Anda?',
+  'control.withoutMessage':
+    'Siapa pun yang mengendalikan pi di komputer itu kemudian dapat menjalankan perintah di {machine} kapan saja. Hanya catatan yang menunjukkannya setelahnya.',
+  'control.withoutConfirm': 'Jangan tanya saya',
+  'control.stopTitle':
+    'Hentikan juga pekerjaan yang dimulai oleh {computer}? Sedang berjalan: {count}',
+  'control.stop': 'Hentikan',
   'service.changesTitle': 'pi mengubah tampilan situs web ini',
   'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
   'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',

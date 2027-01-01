@@ -1596,6 +1596,34 @@ export default {
   'control.more': 'ຍັງມີອີກ {count} ລາຍການລໍຖ້າຫຼັງຈາກອັນນີ້',
   'control.started': 'pi ກຳລັງເຮັດວຽກນີ້',
   'control.failed': 'ບໍ່ໄດ້ເລີ່ມ: {error}',
+  'control.switches': 'ຄອມພິວເຕີທີ່ອາດຂໍໃຫ້ {machine} ເຮັດວຽກ',
+  'control.switchesHint':
+    'pi ຢູ່ໃນຄອມພິວເຕີທີ່ທ່ານອະນຸຍາດ ຈະເຫັນຊື່ຂອງເຊດຊັນ, ໂຟນເດີ ແລະ ໂມເດວຢູ່ {machine} ແລະ ສາມາດຂໍເລີ່ມເຮັດວຽກຢູ່ບ່ອນນັ້ນໄດ້.',
+  'control.tooOld': 'pi-web ຢູ່ {machine} ເກົ່າເກີນໄປສຳລັບສິ່ງນີ້. ກະລຸນາອັບເດດກ່ອນ.',
+  'control.offThere':
+    'ຍັງໃຊ້ງານບໍ່ໄດ້: ສິ່ງນີ້ຖືກປິດຢູ່ໃນ {machine}. ເພື່ອເປີດ, ໃຫ້ແລ່ນຄຳສັ່ງນີ້ຢູ່ບ່ອນນັ້ນ:',
+  'control.lookAgain': 'ກວດເບິ່ງອີກຄັ້ງ',
+  'control.needsTwoStep': 'ເພື່ອອະນຸຍາດຄອມພິວເຕີ, ກະລຸນາເປີດການເຂົ້າສູ່ລະບົບສອງຂັ້ນຕອນກ່ອນ.',
+  'control.notLoaded': 'ບໍ່ສາມາດໂຫຼດລາຍການຄອມພິວເຕີທີ່ອາດຂໍໃຫ້ເຮັດວຽກໄດ້.',
+  'control.allowLabel': '{computer} ອາດຂໍໃຫ້ {machine} ເຮັດວຽກ',
+  'control.allowTitle': 'ໃຫ້ {computer} ຂໍໃຫ້ {machine} ເຮັດວຽກບໍ?',
+  'control.allowMessage':
+    'ລະບົບຈະຖາມທ່ານກ່ອນເຮັດວຽກທຸກຄັ້ງ. ຫຼັງຈາກທ່ານຕອບຕົກລົງ, pi ຈະເຮັດວຽກຢູ່ {machine} ດ້ວຍສິດຂອງຜູ້ໃຊ້ຂອງທ່ານ ແລະ ສາມາດແລ່ນຄຳສັ່ງໄດ້. ນີ້ບໍ່ແມ່ນ sandbox.',
+  'control.chainOn':
+    '{machine} ອາດຂໍໃຫ້ {others} ເຮັດວຽກ, ດັ່ງນັ້ນ {computer} ຈຶ່ງເຂົ້າເຖິງເຄື່ອງເຫຼົ່ານັ້ນໄດ້ເຊັ່ນກັນ.',
+  'control.chainBefore':
+    '{others} ອາດຂໍໃຫ້ {computer} ເຮັດວຽກ, ດັ່ງນັ້ນເຄື່ອງເຫຼົ່ານັ້ນຈຶ່ງເຂົ້າເຖິງ {machine} ໄດ້ເຊັ່ນກັນ.',
+  'control.codeHint':
+    'ພິມລະຫັດໃໝ່ຈາກແອັບ authenticator ຂອງທ່ານ. ລະຫັດກູ້ຄືນກໍໃຊ້ໄດ້ເຊັ່ນກັນ ແລະ ຈະຖືກໃຊ້ໝົດໄປ.',
+  'control.allow': 'ອະນຸຍາດ',
+  'control.askEachTime': 'ຖາມຂ້ອຍກ່ອນເຮັດວຽກທຸກຄັ້ງ',
+  'control.askEachTimeLabel': 'ຖາມຂ້ອຍກ່ອນເຮັດວຽກທຸກຄັ້ງຈາກ {computer}',
+  'control.withoutTitle': 'ໃຫ້ {computer} ເຮັດວຽກຢູ່ {machine} ໂດຍບໍ່ຕ້ອງຖາມທ່ານບໍ?',
+  'control.withoutMessage':
+    'ຜູ້ທີ່ຄວບຄຸມ pi ຢູ່ຄອມພິວເຕີເຄື່ອງນັ້ນຈະສາມາດແລ່ນຄຳສັ່ງຢູ່ {machine} ໄດ້ທຸກເວລາ. ຈະເຫັນໄດ້ສະເພາະໃນບັນທຶກຫຼັງຈາກນັ້ນເທົ່ານັ້ນ.',
+  'control.withoutConfirm': 'ບໍ່ຕ້ອງຖາມຂ້ອຍ',
+  'control.stopTitle': 'ຢຸດວຽກທີ່ {computer} ໄດ້ເລີ່ມນຳບໍ? ກຳລັງເຮັດຢູ່: {count}',
+  'control.stop': 'ຢຸດມັນ',
   'service.changesTitle': 'pi ໄດ້ປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້',
   'service.changeSetting': 'pi ໃນ {machines} ໄດ້ປ່ຽນ “{setting}” ຈາກ {before} ເປັນ {value}.',
   'service.changeThemeAdded': 'pi ໃນ {machines} ໄດ້ເພີ່ມຮູບແບບສີ “{theme}”.',

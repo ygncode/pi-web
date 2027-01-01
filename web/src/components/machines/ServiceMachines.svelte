@@ -18,6 +18,7 @@
   import { PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { knowsAutoUpdate } from './auto-update.js';
+  import MachineControl from './MachineControl.svelte';
   import AutoUpdateFailure from './AutoUpdateFailure.svelte';
   import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import {
@@ -56,6 +57,7 @@
   let told = $state(updatesTold());
   const hasOptions = (machine) =>
     typeof machine.displayAllowed === 'boolean' ||
+    typeof machine.control === 'number' ||
     (machine.status !== 'offline' &&
       (typeof machine.terminal === 'boolean' || knowsAutoUpdate(machine)));
   const known = $derived(machinesStore.machines.filter(knowsUpdates));
@@ -297,6 +299,9 @@
         </div>
         <span class="hint">{t(machine.terminal ? 'service.on' : 'service.off')}</span>
       </div>
+    {/if}
+    {#if typeof machine.control === 'number'}
+      <MachineControl {machine} machines={machinesStore.machines} {fetchImpl} />
     {/if}
   </div>
 {/snippet}

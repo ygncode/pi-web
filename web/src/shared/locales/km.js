@@ -1608,6 +1608,34 @@ export default {
   'control.more': 'មាន {count} ទៀតកំពុងរង់ចាំបន្ទាប់ពីនេះ',
   'control.started': 'pi កំពុងធ្វើការលើវា',
   'control.failed': 'មិនបានចាប់ផ្តើមទេ៖ {error}',
+  'control.switches': 'កុំព្យូទ័រដែលអាចស្នើសុំការងារពី {machine}',
+  'control.switchesHint':
+    'pi លើកុំព្យូទ័រដែលអ្នកអនុញ្ញាតអាចមើលឃើញឈ្មោះសេសិន ថត និងម៉ូដែលលើ {machine} ហើយអាចស្នើសុំចាប់ផ្តើមការងារនៅទីនោះបាន។',
+  'control.tooOld': 'pi-web លើ {machine} ចាស់ពេកសម្រាប់មុខងារនេះ។ សូមអាប់ដេតវាជាមុនសិន។',
+  'control.offThere':
+    'មិនទាន់ដំណើរការទេ៖ មុខងារនេះត្រូវបានបិទលើ {machine}។ ដើម្បីបើកវា សូមដំណើរការពាក្យបញ្ជានេះនៅទីនោះ៖',
+  'control.lookAgain': 'មើលម្តងទៀត',
+  'control.needsTwoStep': 'ដើម្បីអនុញ្ញាតកុំព្យូទ័រមួយ សូមបើកការចូលពីរជំហានជាមុនសិន។',
+  'control.notLoaded': 'មិនអាចផ្ទុកបញ្ជីកុំព្យូទ័រដែលអាចស្នើសុំការងារបានទេ។',
+  'control.allowLabel': '{computer} អាចស្នើសុំការងារពី {machine}',
+  'control.allowTitle': 'អនុញ្ញាតឱ្យ {computer} ស្នើសុំការងារពី {machine} ឬទេ?',
+  'control.allowMessage':
+    'អ្នកនឹងត្រូវបានសួរមុនការងារនីមួយៗ។ បន្ទាប់ពីអ្នកយល់ព្រម pi ធ្វើការលើ {machine} ដោយប្រើសិទ្ធិរបស់អ្នកប្រើរបស់អ្នក ហើយអាចដំណើរការពាក្យបញ្ជាបាន។ នេះមិនមែនជា sandbox ទេ។',
+  'control.chainOn':
+    '{machine} អាចស្នើសុំការងារពី {others} ដូច្នេះ {computer} ក៏អាចទៅដល់ពួកវាបានដែរ។',
+  'control.chainBefore':
+    '{others} អាចស្នើសុំការងារពី {computer} ដូច្នេះពួកវាក៏អាចទៅដល់ {machine} បានដែរ។',
+  'control.codeHint':
+    'សូមវាយកូដថ្មីពីកម្មវិធីផ្ទៀងផ្ទាត់របស់អ្នក។ កូដស្តារឡើងវិញក៏ប្រើបានដែរ ហើយនឹងត្រូវបានប្រើអស់។',
+  'control.allow': 'អនុញ្ញាត',
+  'control.askEachTime': 'សួរខ្ញុំមុនការងារនីមួយៗ',
+  'control.askEachTimeLabel': 'សួរខ្ញុំមុនការងារនីមួយៗពី {computer}',
+  'control.withoutTitle': 'អនុញ្ញាតឱ្យ {computer} ធ្វើការលើ {machine} ដោយមិនសួរអ្នកឬទេ?',
+  'control.withoutMessage':
+    'អ្នកដែលគ្រប់គ្រង pi លើកុំព្យូទ័រនោះអាចដំណើរការពាក្យបញ្ជាលើ {machine} បានគ្រប់ពេល។ មានតែកំណត់ត្រាប៉ុណ្ណោះដែលបង្ហាញវាជាក្រោយ។',
+  'control.withoutConfirm': 'កុំសួរខ្ញុំ',
+  'control.stopTitle': 'បញ្ឈប់ការងារដែល {computer} បានចាប់ផ្តើមផងដែរឬទេ? កំពុងដំណើរការ៖ {count}',
+  'control.stop': 'បញ្ឈប់វា',
   'service.changesTitle': 'pi បានប្តូររូបរាងគេហទំព័រនេះ',
   'service.changeSetting': 'pi នៅលើ {machines} បានប្តូរ “{setting}” ពី {before} ទៅ {value}។',
   'service.changeThemeAdded': 'pi នៅលើ {machines} បានបន្ថែមរចនាប័ទ្ម “{theme}”។',

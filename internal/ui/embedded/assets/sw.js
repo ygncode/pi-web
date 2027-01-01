@@ -134,9 +134,12 @@ self.addEventListener('push', (event) => {
         sessionId: message.sessionId,
         isSchedule: isSchedule || isSwarm, // opens its own session, and counts no others
         lateTime: lateTime(Number(data.endedAt)),
+        // Work that another computer asks for. Its card is only on the pages of one machine.
+        opens: data.type === 'control' && /^\/(?!\/)/.test(data.url || '') ? data.url : '',
       };
       if (isSchedule || isSwarm || !about.sessionId) {
-        const tag = `pi-${isSwarm ? 'swarm' : 'schedule'}-${data.url || about.sessionId}`;
+        const kind = about.opens ? 'control' : isSwarm ? 'swarm' : 'schedule';
+        const tag = `pi-${kind}-${data.url || about.sessionId}`;
         await show(about, { tag, body: data.body || 'Response ready', silent });
         return;
       }
@@ -245,6 +248,8 @@ self.addEventListener('notificationclick', (event) => {
         await self.navigator.clearAppBadge();
       }
     } catch (_) {}
+    // An open page can be one of another machine: not that one, and it keeps its place.
+    if (about.opens) return self.clients.openWindow && self.clients.openWindow(about.opens);
     // `url` is from a notification shown before this version.
     let sessionId = about.sessionId || sessionIdIn(about.url);
     if (sessionId && !about.isSchedule) {

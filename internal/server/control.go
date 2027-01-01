@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	"pi-web/internal/control"
@@ -196,5 +197,41 @@ func (s *Server) handleControl(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "the log could not be read")
 		return
 	}
-	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log})
+	running, err := s.controlRunning()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "the sessions of other computers could not be read")
+		return
+	}
+	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log, "running": running})
+}
+
+// controlRun is a session that works for another computer now. Computer is the website's
+// id of it, which only the website's page knows.
+type controlRun struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Computer string `json:"computer"`
+}
+
+func (s *Server) controlRunning() ([]controlRun, error) {
+	list := []controlRun{}
+	config, err := remote.LoadConfig(remote.ConfigPath(s.agentDir))
+	if err != nil {
+		return list, nil // not connected
+	}
+	started, err := s.control.AllStarted()
+	if err != nil {
+		return nil, err
+	}
+	for id, caller := range started {
+		computer, ok := strings.CutPrefix(caller, remote.ControlCaller{}.Scope(config.Enrollment()))
+		if !ok || !s.computeRunningStatus(id) {
+			continue
+		}
+		if resolved, err := s.resolveSummary(id); err == nil {
+			list = append(list, controlRun{ID: id, Name: sessions.PlainLine(resolved.Session.Name, maxControlName), Computer: computer})
+		}
+	}
+	slices.SortFunc(list, func(a, b controlRun) int { return strings.Compare(a.ID, b.ID) })
+	return list, nil
 }

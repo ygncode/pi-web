@@ -1653,6 +1653,35 @@ export default {
   'control.more': 'Nach dieser warten noch {count} weitere',
   'control.started': 'pi arbeitet daran',
   'control.failed': 'Es wurde nicht gestartet: {error}',
+  'control.switches': 'Computer, die {machine} um Arbeit bitten dürfen',
+  'control.switchesHint':
+    'pi auf einem Computer, den Sie zulassen, sieht die Namen von Sitzungen, Ordnern und Modellen auf {machine} und kann darum bitten, dort die Arbeit zu starten.',
+  'control.tooOld': 'pi-web auf {machine} ist dafür zu alt. Aktualisieren Sie es zuerst.',
+  'control.offThere':
+    'Noch funktioniert nichts: Dies ist auf {machine} ausgeschaltet. Führen Sie zum Einschalten dort Folgendes aus:',
+  'control.lookAgain': 'Erneut prüfen',
+  'control.needsTwoStep':
+    'Um einen Computer zuzulassen, aktivieren Sie zuerst die Zwei-Schritt-Anmeldung.',
+  'control.notLoaded': 'Welche Computer um Arbeit bitten dürfen, konnte nicht geladen werden.',
+  'control.allowLabel': '{computer} darf {machine} um Arbeit bitten',
+  'control.allowTitle': 'Zulassen, dass {computer} {machine} um Arbeit bittet?',
+  'control.allowMessage':
+    'Vor jeder Arbeit werden Sie gefragt. Nach Ihrem Ja arbeitet pi auf {machine} mit den Rechten Ihres Benutzers und kann Befehle ausführen. Dies ist keine Sandbox.',
+  'control.chainOn':
+    '{machine} darf {others} um Arbeit bitten, sodass {computer} diese ebenfalls erreichen kann.',
+  'control.chainBefore':
+    '{others} dürfen {computer} um Arbeit bitten, sodass sie auch {machine} erreichen können.',
+  'control.codeHint':
+    'Geben Sie einen neuen Code aus Ihrer Authenticator-App ein. Ein Wiederherstellungscode funktioniert ebenfalls und wird dann verbraucht.',
+  'control.allow': 'Zulassen',
+  'control.askEachTime': 'Vor jeder Arbeit bei mir nachfragen',
+  'control.askEachTimeLabel': 'Vor jeder Arbeit von {computer} bei mir nachfragen',
+  'control.withoutTitle': 'Zulassen, dass {computer} auf {machine} arbeitet, ohne Sie zu fragen?',
+  'control.withoutMessage':
+    'Wer pi auf diesem Computer steuert, kann dann jederzeit Befehle auf {machine} ausführen. Nur das Protokoll zeigt es anschließend.',
+  'control.withoutConfirm': 'Nicht nachfragen',
+  'control.stopTitle': 'Auch die Arbeit beenden, die {computer} gestartet hat? Laufend: {count}',
+  'control.stop': 'Beenden',
   'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
   'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
   'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',

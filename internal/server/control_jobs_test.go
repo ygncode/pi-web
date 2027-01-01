@@ -17,6 +17,7 @@ import (
 	"pi-web/internal/control"
 	"pi-web/internal/remote"
 	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
 )
 
 type controlBox struct {
@@ -534,5 +535,29 @@ func TestPagesHearHowManyWait(t *testing.T) {
 	box.s.writeControlJobs(w)
 	if w.Body.Len() != 0 {
 		t.Errorf("switched off: %s", w.Body)
+	}
+}
+
+func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
+	box := newControlBox(t)
+	box.win.WithoutAsking = true
+	_, answer := box.asks(box.win, "POST", "/start", box.start("1"))
+	box.sent()
+	id := answer["sessionId"].(string)
+	running := func() []controlRun {
+		t.Helper()
+		w := httptest.NewRecorder()
+		box.s.handleControl(w, httptest.NewRequest(http.MethodGet, "/api/control", nil))
+		var got struct{ Running []controlRun }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.Running == nil {
+			t.Fatalf("%s %v", w.Body, err)
+		}
+		return got.Running
+	}
+	// Writing its file counts as work for a moment.
+	waitUntil(t, "nothing runs", func() bool { return len(running()) == 0 })
+	box.sender.status.State = workers.WorkerStateRunning
+	if got := running(); len(got) != 1 || got[0] != (controlRun{id, "Tests", box.win.ID}) {
+		t.Fatalf("%+v", got)
 	}
 }
