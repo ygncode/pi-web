@@ -172,6 +172,7 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 		fmt.Fprintf(w, `{"error":"x","code":%q}`, f.Code)
 		return
 	}
+	w.Header().Set("X-Pi-Control-Answer", "1")
 	w.WriteHeader(f.Status)
 	_, _ = w.Write(f.content)
 }

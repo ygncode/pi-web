@@ -37,23 +37,24 @@ var (
 // only while remote.json still is of that one. The address is empty while this
 // computer is not connected. A request is never sent twice.
 func askWebsite(ctx context.Context, configPath, enrollment, method, path string, send any) (address string, status int, body []byte, err error) {
-	return askWebsiteFor(ctx, configPath, enrollment, method, path, send, websiteTimeout, maxWebsiteAnswer)
+	address, status, _, body, err = askWebsiteFor(ctx, configPath, enrollment, method, path, send, websiteTimeout, maxWebsiteAnswer)
+	return address, status, body, err
 }
 
-func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path string, send any, timeout time.Duration, maxAnswer int64) (address string, status int, body []byte, err error) {
+func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path string, send any, timeout time.Duration, maxAnswer int64) (address string, status int, header http.Header, body []byte, err error) {
 	config, err := LoadConfig(configPath)
 	if errors.Is(err, os.ErrNotExist) {
-		return "", 0, nil, nil
+		return "", 0, nil, nil, nil
 	}
 	if err != nil {
-		return "", 0, nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
+		return "", 0, nil, nil, errors.New("the connection to the website cannot be used; `pi-web remote status` says why")
 	}
 	if enrollment != "" && config.Enrollment() != enrollment {
-		return "", 0, nil, ErrOtherEnrollment
+		return "", 0, nil, nil, ErrOtherEnrollment
 	}
 	website, err := websiteURL(config.URL)
 	if err != nil {
-		return "", 0, nil, err
+		return "", 0, nil, nil, err
 	}
 	address = website.String()
 	ctx, cancel := context.WithTimeout(ctx, timeout)
@@ -62,13 +63,13 @@ func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path str
 	if send != nil {
 		data, err := json.Marshal(send)
 		if err != nil {
-			return address, 0, nil, err
+			return address, 0, nil, nil, err
 		}
 		content = bytes.NewReader(data)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, address+path, content)
 	if err != nil {
-		return address, 0, nil, err
+		return address, 0, nil, nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+config.Key)
 	if send != nil {
@@ -78,14 +79,14 @@ func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path str
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, err := client.Do(req)
 	if err != nil {
-		return address, 0, nil, errNoAnswer
+		return address, 0, nil, nil, errNoAnswer
 	}
 	defer res.Body.Close()
 	body, err = io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
 	if err != nil || int64(len(body)) > maxAnswer {
-		return address, res.StatusCode, nil, errUnreadable
+		return address, res.StatusCode, res.Header, nil, errUnreadable
 	}
-	return address, res.StatusCode, body, nil
+	return address, res.StatusCode, res.Header, body, nil
 }
 
 // WebsiteMachines asks the website for the machines of the account. The address is

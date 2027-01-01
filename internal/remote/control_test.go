@@ -382,6 +382,10 @@ func TestAskingAnotherComputer(t *testing.T) {
 		"its refusal":          {403, `{"error":"may not"}`, ControlAnswer{Status: 403}, "may not"},
 		"the website's":        {403, `{"error":"words of the website","code":"control_off"}`, ControlAnswer{Status: 403}, "remote control on"},
 		"an unknown code":      {418, `{"error":"words of the website","code":"new"}`, ControlAnswer{Status: 418}, "could not answer"},
+		"its own fault":        {500, `{"error":"nothing was started"}`, ControlAnswer{Status: 500}, `{"error":"nothing was started"}`},
+		"a brake in between":   {429, `error code: 1015`, ControlAnswer{Status: 429}, codeControlWebsite},
+		"JSON of a stranger":   {403, `{"error":"words of the website"}`, ControlAnswer{Status: 403}, codeControlWebsite},
+		"a 200 of a stranger":  {200, `{"state":"started"}`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
 		"an older website":     {404, `not found`, ControlAnswer{Status: 404}, "does not offer"},
 		"a page":               {200, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
 		"a proxy in between":   {502, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
@@ -396,6 +400,9 @@ func TestAskingAnotherComputer(t *testing.T) {
 				body, _ := io.ReadAll(r.Body)
 				if r.Method != http.MethodPost || r.URL.String() != "/line/control" || string(body) != `{"to":"mini","method":"POST","path":"/start","body":{"a":1}}` {
 					t.Errorf("%s %s %s", r.Method, r.URL, body)
+				}
+				if strings.HasPrefix(name, "its ") {
+					w.Header().Set(controlAnswerHeader, "1")
 				}
 				w.WriteHeader(tc.status)
 				_, _ = w.Write([]byte(tc.body))

@@ -75,9 +75,18 @@ var controlProblems = map[string]string{
 // CodeControlUnconfirmed: the same number asked again tells what happened.
 const CodeControlUnconfirmed = "machine_unconfirmed"
 
-// Control sends one request to another computer. It is never sent twice from here.
+// codeControlWebsite: the website, or something in between, refused it with words that we
+// do not know.
+const codeControlWebsite = "website_refused"
+
+// controlAnswerHeader is on an answer that the other computer gave. Without it, and without
+// a code that we know, nobody can tell who answered.
+const controlAnswerHeader = "X-Pi-Control-Answer"
+
+// Control sends one request to another computer. It is never sent twice from here. An
+// answer without a code is always the other pi-web's.
 func Control(ctx context.Context, configPath, computer, method, path string, body json.RawMessage) (ControlAnswer, error) {
-	address, status, answer, err := askWebsiteFor(ctx, configPath, "", http.MethodPost, "/line/control", struct {
+	address, status, header, answer, err := askWebsiteFor(ctx, configPath, "", http.MethodPost, "/line/control", struct {
 		To     string          `json:"to"`
 		Method string          `json:"method"`
 		Path   string          `json:"path"`
@@ -91,7 +100,8 @@ func Control(ctx context.Context, configPath, computer, method, path string, bod
 	} else if err != nil {
 		return ControlAnswer{}, err
 	}
-	if status >= 200 && status < 300 && json.Valid(answer) {
+	isOfComputer := header.Get(controlAnswerHeader) == "1"
+	if isOfComputer && status >= 200 && status < 300 && json.Valid(answer) {
 		return ControlAnswer{Status: status, Body: answer}, nil
 	}
 	var problem struct {
@@ -105,17 +115,17 @@ func Control(ctx context.Context, configPath, computer, method, path string, bod
 	}{controlProblems[problem.Code], problem.Code}
 	switch {
 	case said.Error != "":
+	case isOfComputer && status >= 400 && problem.Error != "":
+		said.Code, said.Error = "", printableUpTo(problem.Error, 500)
 	case method != http.MethodGet && (status < 400 || status >= 500):
-		// Whoever answered, such as a proxy in between, does not say whether it was done.
+		// Whoever answered, such as a proxy, does not say whether it was done.
 		said.Code, said.Error = CodeControlUnconfirmed, controlProblems[CodeControlUnconfirmed]
-	case status == http.StatusNotFound && problem.Error == "":
-		said.Error = controlProblems["control_unavailable"]
+	case status == http.StatusNotFound:
+		said.Code, said.Error = codeControlWebsite, controlProblems["control_unavailable"]
 	case status == http.StatusUnauthorized || status == http.StatusGone:
-		said.Error = "the website does not accept this computer's key"
-	case problem.Error != "" && problem.Code == "":
-		said.Error = printableUpTo(problem.Error, 500) // of the other pi-web
+		said.Code, said.Error = codeControlWebsite, "the website does not accept this computer's key"
 	default:
-		said.Code, said.Error = "", "the website could not answer; try again later"
+		said.Code, said.Error = codeControlWebsite, "the website could not answer; try again later"
 	}
 	if status < 400 {
 		status = http.StatusBadGateway

@@ -1335,12 +1335,13 @@ def _ask_for_work(client, args, path, body):
                 job, after = ask_website_machine(client, "GET", _query("/job", number=body["number"]))
             except CtlError as missing:
                 if missing.http_status != 404 or missing.code:
+                    missing.code = missing.code or "unknown"  # says nothing about the request
                     raise
                 # Not there, or still on its way. The same number cannot become a second piece of work.
                 job, after = ask_website_machine(client, "POST", path, body)
         except CtlError as unknown:
-            if unknown.http_status and unknown.http_status < 500 and not unknown.code:
-                raise  # the answer of the other pi-web, which has the number now
+            if unknown.http_status and not unknown.code:
+                raise  # the answer of the other pi-web to the number itself
             raise CtlError(f"{client.website_machine}: it is not known whether the request arrived. Do not ask again: "
                            "tell the user to look there") from err
     if args.wait:
@@ -1357,24 +1358,39 @@ def _is_unclear(err):
     return err.code == "machine_unconfirmed" or err.http_status is None
 
 
+class WorkEnded(CtlError):
+    """What became of the work is known."""
+
+
 def _raise_for_state(client, job):
     name, state = client.website_machine, job.get("state")
     if state == "refused":
-        raise CtlError(f"{name}: the user said no. Do not ask again")
+        raise WorkEnded(f"{name}: the user said no. Do not ask again")
     if state == "expired":
-        raise CtlError(f"{name}: nobody answered in time, or this computer may not work there any more")
+        raise WorkEnded(f"{name}: nobody answered in time, or this computer may not work there any more")
     if state == "failed":
-        raise CtlError(f"{name}: it was not started: {job.get('problem') or 'no reason given'}")
+        raise WorkEnded(f"{name}: it was not started: {job.get('problem') or 'no reason given'}")
 
 
 def _wait_for_work(client, job, after, timeout):
-    """Until the run is over. The other computer tells this one when something happens; nobody
-    asks again and again, because every question costs live time of the account."""
+    """Until the run is over. Whatever goes wrong here, the work was asked for already."""
+    known = dict(job)
+    try:
+        return _follow_work(client, known, after, timeout)
+    except WorkEnded:
+        raise
+    except CtlError as err:
+        where = (f"It is the session {known['sessionId']} there" if known.get("sessionId") else "The user has not agreed yet")
+        raise CtlError(f"{client.website_machine}: the work was asked for, so do not ask again. {where}. There is no reply yet: {err}") from err
+
+
+def _follow_work(client, job, after, timeout):
+    """The other computer tells this one when something happens; nobody asks again and
+    again, because every question costs live time of the account. Updates job."""
     number, deadline = job["number"], time.monotonic() + timeout
     while True:
         _raise_for_state(client, job)
-        left = deadline - time.monotonic()
-        seconds = int(min(max(left, 0), 240))
+        seconds = int(min(max(deadline - time.monotonic(), 0), 240))
         query = _query("/api/ui/control/wait", computer=client.website_machine, number=number, session=job.get("sessionId"), after=after, seconds=seconds)
         news = client.request("GET", query, timeout=seconds + 15, local_cli=True)
         after = news.get("after") or after
@@ -1384,7 +1400,7 @@ def _wait_for_work(client, job, after, timeout):
             continue
         if state != "finished":
             # Failed and refused have their reason there. Otherwise something may have been missed.
-            job = ask_website_machine(client, "GET", _query("/job", number=number))[0]
+            job.update(ask_website_machine(client, "GET", _query("/job", number=number))[0])
             _raise_for_state(client, job)
             if state == "started":
                 continue
@@ -1395,9 +1411,7 @@ def _wait_for_work(client, job, after, timeout):
             if data.get("state") == "idle" and data.get("arrived") and (state == "finished" or last_assistant_text(entries)):
                 return {**job, **_outcome(entries)}
         if is_over:
-            where = f"session {job['sessionId']}" if job.get("sessionId") else "the user has not agreed yet"
-            raise CtlError(f"{client.website_machine}: the work was asked for, so do not ask again, but it is not done after "
-                           f"{timeout}s ({where})")
+            raise CtlError(f"not done after {timeout}s")
 
 
 WEBSITE_COMMANDS = {

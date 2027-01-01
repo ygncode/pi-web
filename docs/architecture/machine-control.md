@@ -35,8 +35,8 @@ this computer as a step to another one), and that one the website, by HTTPS with
 | `GET /line/control` | `{available, computers: [name]}`: the names of those that this computer may ask. Wakes no machine |
 | `POST /line/control {to, method, path, body}` | The request for the computer `to`. Answered with its status and JSON |
 
-The website's own refusals have a `code`; the texts for them are `controlProblems` in `control_ask.go`. An error
-without a code is the other pi-web's.
+The website's own refusals have a `code`; the texts for them are `controlProblems` in `control_ask.go`. What the other
+pi-web answered has the header `X-Pi-Control-Answer: 1`, and only that: nothing in between can pass for it.
 
 - **Work is never started twice.** When it is not clear whether a request arrived (`machine_unconfirmed`: no answer, an unreadable one, or a fault without a code we know), `pi-web-ctl` asks what became of the number, and if it is not there, sends the same number once more.
 - **Which reply is ours:** the first line of a message has an id of the job. `GET /session?id=&number=` gives only what came after it, and `arrived: false` while pi does not have it.

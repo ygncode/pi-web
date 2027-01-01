@@ -1394,6 +1394,10 @@ class TestWebsiteMachines(MachinesTestCase):
             ([lost], (502, {"error": "offline", "code": "machine_offline"}), ["POST", "GET"], "not known whether"),
             ([lost, (409, {"error": "too many"})], missing, ["POST", "GET", "POST"], "too many"),
             (["timeout"], there, ["POST", "GET"], None),
+            # Answers of something in between say nothing about the request.
+            ([lost], (429, {"error": "try again later", "code": "website_refused"}), ["POST", "GET"], "not known whether"),
+            ([lost], (403, {"error": "of the other pi-web, but not about the number"}), ["POST", "GET"], "not known whether"),
+            ([lost, (403, {"error": "try again later", "code": "website_refused"})], missing, ["POST", "GET", "POST"], "not known whether"),
         ):
             with self.subTest(posts=posts, looked=looked):
                 self.answers[("POST", "/start")] = posts
@@ -1437,6 +1441,25 @@ class TestWebsiteMachines(MachinesTestCase):
         self.answers[("GET", "/job")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
         self.news = [{"after": "e.2", "state": "look"}]
         self.assertEqual(self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")["reply"], "all green")
+
+    def test_a_fault_while_it_waits_says_that_the_work_was_asked_for(self):
+        argv = ("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
+        self.answers[("POST", "/message")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
+
+        def gone():
+            raise ConnectionRefusedError("own pi-web restarts")
+
+        self.routes[("GET", "/api/ui/control/wait")] = gone
+        for broken in (gone, lambda: {"after": "e.2", "state": "finished"}):
+            self.routes[("GET", "/api/ui/control/wait")] = broken
+            self.answers[("GET", "/session")] = (503, {"error": "try again later", "code": "website_refused"})
+            err = self.error(*argv)
+            self.assertIn("do not ask again", err)
+            self.assertIn(self.OWN, err)
+        # The user has not answered yet: there is no session to name.
+        self.answers[("POST", "/message")] = (202, {"number": "n", "state": "waiting"})
+        self.routes[("GET", "/api/ui/control/wait")] = gone
+        self.assertIn("has not agreed yet", self.error(*argv))
 
     def test_a_session_is_named_among_those_started_from_here(self):
         self.answers[("GET", "/sessions")] = (200, {"total": 2, "sessions": [
