@@ -116,6 +116,14 @@ export class SessionIndex {
       .sort((a, b) => b.activityMs - a.activityMs);
   }
 
+  // Ids of everything a session started, also through others.
+  startedFrom(id) {
+    return (this.#started.get(id) || []).flatMap((session) => [
+      session.id,
+      ...this.startedFrom(session.id),
+    ]);
+  }
+
   // Sessions of every project the Manage Projects filter lets through.
   allSessions() {
     return this.projects()

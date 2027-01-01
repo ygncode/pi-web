@@ -6364,6 +6364,189 @@
       line-height: 1.4;
     }
 
+    /* Questions of the sessions that this one started, above the message box. */
+    .swarm-questions {
+      width: 100%;
+      max-width: 760px;
+      max-height: 46vh;
+      margin: 0 auto 10px;
+      box-sizing: border-box;
+      display: grid;
+      gap: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-family: var(--font-interface);
+    }
+
+    .swarm-question {
+      min-width: 0;
+      padding: 12px 16px 14px;
+      box-sizing: border-box;
+      display: grid;
+      gap: 12px;
+      color: var(--text);
+      background: var(--container-bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--warning);
+      border-radius: 8px;
+    }
+
+    .swarm-question--closed {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 16px;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      font: 400 13px/20px var(--font-interface);
+      text-align: left;
+    }
+
+    .swarm-question-short {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .swarm-question-from {
+      min-width: 0;
+      max-width: 100%;
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-quiet);
+      font-size: 12px;
+      line-height: 16px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    a.swarm-question-from:hover { text-decoration: underline; }
+
+    .swarm-question-part { display: grid; gap: 4px; }
+
+    .swarm-question-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .swarm-question-reason {
+      margin: 0;
+      color: var(--text-quiet);
+      font-size: 13px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .swarm-question-options {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swarm-question-option {
+      min-height: 36px;
+      max-width: 100%;
+      padding: 7px 14px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      align-content: center;
+      column-gap: 8px;
+      color: var(--text);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font: 400 13px/20px var(--font-interface);
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .swarm-question-options:has(.swarm-question-description) .swarm-question-option { width: 100%; }
+
+    .swarm-question-label { font-weight: 600; }
+
+    .swarm-question-recommended,
+    .ask-question-recommended {
+      color: var(--text-quiet);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .ask-question-recommended { margin-left: 8px; }
+
+    .swarm-question-description {
+      flex-basis: 100%;
+      color: var(--text-quiet);
+      font-size: 12px;
+    }
+
+    .swarm-question-option:hover:not(:disabled),
+    .swarm-question-option[aria-pressed='true'],
+    .swarm-question-option--main {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    .swarm-question-option--main:hover:not(:disabled),
+    .swarm-question-option[aria-pressed='true'] {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .swarm-question-head { display: flex; justify-content: space-between; gap: 12px; }
+    .swarm-question-head > span { flex-shrink: 0; }
+
+    .swarm-question-own {
+      width: 100%;
+      margin-top: 8px;
+      box-sizing: border-box;
+      padding: 7px 10px;
+      color: var(--text);
+      background: var(--body-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: 400 14px/20px var(--font-interface);
+    }
+
+    .swarm-question-send {
+      min-height: 36px;
+      padding: 7px 16px;
+      justify-self: start;
+      color: var(--body-bg);
+      background: var(--accent);
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: 600 13px/20px var(--font-interface);
+    }
+
+    .swarm-question :disabled { opacity: 0.55; cursor: default; }
+
+    .swarm-question-link {
+      padding: 0;
+      justify-self: start;
+      color: var(--accent);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font: 400 13px/20px var(--font-interface);
+    }
+
+    .swarm-question-link:hover { text-decoration: underline; }
+
+    @media (pointer: coarse) {
+      .swarm-question-option, .swarm-question-send, .swarm-question-link { min-height: 44px; }
+      .swarm-question-link { margin-block: -8px; }
+      .swarm-question-own { font-size: 16px; }
+    }
+
     /* Floating card above the composer. .pi-chat-composer is a wide flex column
        (it spans the full reading area to anchor the cwd bar / footer), so the
        panel needs to mirror .pi-chat-shell's own centering + max-width or it
@@ -9286,6 +9469,9 @@
       min-height: 42px;
       overflow: hidden;
     }
+    /* With the keyboard there is room for the cards or for the message, not for both. */
+    html.pi-keyboard-open .pi-chat-composer > .swarm-questions:not(:focus-within) { display: none; }
+    html.pi-keyboard-open .pi-chat-composer > .swarm-questions { flex-shrink: 1000; min-height: 0; }
     html.pi-keyboard-open .pi-chat-composer > .pi-chat-shell {
       flex-shrink: 1;
       min-height: 132px;

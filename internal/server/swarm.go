@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"sync"
 	"time"
 
 	psnet "github.com/shirou/gopsutil/v4/net"
@@ -178,6 +179,44 @@ type swarmSession struct {
 	Level     int    `json:"level"`
 	// State is running, idle or archived.
 	State string `json:"state"`
+	// Question is what the session asked and waits for.
+	Question *sessions.Question `json:"question,omitempty"`
+}
+
+// openQuestions remembers what was found in each file until the file changes.
+type openQuestions struct {
+	mu    sync.Mutex
+	found map[string]foundQuestion // by path
+}
+
+type foundQuestion struct {
+	size     int64
+	modTime  time.Time
+	question *sessions.Question
+}
+
+func (o *openQuestions) of(path string) *sessions.Question {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil
+	}
+	o.mu.Lock()
+	known, ok := o.found[path]
+	o.mu.Unlock()
+	if ok && known.size == info.Size() && known.modTime.Equal(info.ModTime()) {
+		return known.question
+	}
+	question, err := sessions.OpenQuestion(path)
+	if err != nil {
+		return nil
+	}
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.found == nil {
+		o.found = make(map[string]foundQuestion)
+	}
+	o.found[path] = foundQuestion{info.Size(), info.ModTime(), question}
+	return question
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
@@ -209,6 +248,8 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			session.State = string(workers.WorkerStateIdle)
 			if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
+			} else {
+				session.Question = s.openQuestions.of(resolved.Path)
 			}
 		}
 		nodes = append(nodes, session)

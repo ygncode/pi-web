@@ -27,11 +27,22 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 
 Looking up the process takes about 0.1 s on a computer with 900 processes, so it is not done for pages, and not while no pi runs.
 
-**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, or create a schedule, whose sessions pi-web starts later and outside every swarm.
+**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, create a schedule, whose sessions pi-web starts later and outside every swarm, open a side chat (`POST /api/btw/new`), or hide its open files from other programs, so that the system cannot say whose connection it is.
 
 ## Limits
 
 20 sessions in a swarm, the lead included, and 2 levels below the lead. `Reserve` checks and takes the place under one lock, so that many requests at once cannot pass it. New sessions, forks and clones that a session asks for go through it (`createSession`). The answer is `409` with `reason: swarm_limit` and a sentence for the agent.
+
+## Questions
+
+A session asks with the question tool (`pi-ask.ts`), which ends its run. The answer is an ordinary message, `"Question" = "Answer"`, so it never starts a command. `reason` and `recommended` are optional.
+
+- `GET /api/swarm?id=` has the open question of each idle session. `sessions.OpenQuestion` reads the last 1 MB of its file, from the end up the open branch to the last message of the user. Nothing is stored; the server remembers a file's answer until the file changes.
+- Other question tools wait for their answer and have it in their result. Only a result with `awaitingChatReply` leaves the question open.
+- The texts are a model's: cut, on one line, without control and direction characters, shown as plain text.
+- `SwarmQuestions.svelte` shows those of every session below the open one, above its message box. It is loaded only for a session that started others, and asks once when a run below it starts or ends. It does not ask in a loop.
+- Before it sends, it looks whether the question is still open. Two devices that answer in the same moment can still both send.
+- Not there yet: undo, a question that goes to the parent first, and questions of a computer that is off.
 
 ## In the sidebar
 

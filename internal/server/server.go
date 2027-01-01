@@ -130,6 +130,7 @@ type Server struct {
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
+	openQuestions         openQuestions
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
