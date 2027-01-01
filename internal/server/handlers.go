@@ -426,6 +426,7 @@ func sessionResponseMap(session sessions.Session, entries []map[string]any, tota
 		"chatDisabledReason": session.ChatDisabledReason,
 		"model":              session.Model,
 		"modelProvider":      session.ModelProvider,
+		"thinkingLevel":      session.ThinkingLevel,
 	}
 	if id := precedingRootedEntry(session.Entries[:from]); id != "" {
 		data["precedingId"] = id
