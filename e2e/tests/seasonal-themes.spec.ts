@@ -138,14 +138,15 @@ test.describe.serial("seasonal themes", () => {
     });
     await select.selectOption(NEW_YEAR);
 
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
-      .toBe(NEW_YEAR);
     // Dark until the stylesheet arrived, then the theme: never its name with
-    // Dark's colors.
-    const states = await page.evaluate(() => [
-      ...new Set((window as unknown as { __states: string[] }).__states),
-    ]);
-    expect(states).toEqual([`dark ${DARK_BG}`, `${NEW_YEAR} ${NEW_YEAR_BG}`]);
+    // Dark's colors, which would stay among the recorded states. The frame with
+    // the theme can come after data-theme has changed, so wait for the record.
+    await expect
+      .poll(() =>
+        page.evaluate(() => [
+          ...new Set((window as unknown as { __states: string[] }).__states),
+        ]),
+      )
+      .toEqual([`dark ${DARK_BG}`, `${NEW_YEAR} ${NEW_YEAR_BG}`]);
   });
 });

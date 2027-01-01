@@ -314,6 +314,31 @@ describe('CommandPalette CPU and memory use', () => {
     expect([asked('old'), asked('slow')]).toEqual([2, 2]);
   });
 
+  it('on the website, a row that a search hides and shows again is not asked more often', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
+    try {
+      await openSessionPalette();
+      for (let second = 0; second < 120; second++) {
+        await search(second % 2 ? '' : 'nothing');
+        await wait(1000);
+        expect(asked('pirc')).toBeLessThanOrEqual(1 + Math.floor((second + 1) / 5));
+      }
+      expect(asked('pirc')).toBeGreaterThan(5);
+      expect(asked('pirc')).toBeLessThanOrEqual(12);
+      await search('');
+      await wait(60_000);
+      expect(asked('pirc')).toBe(12);
+      expect(link('pirc').textContent).toContain('Ready');
+      getSessionPaletteApi().close();
+      await tick();
+      await openSessionPalette();
+      await wait(0);
+      expect(asked('pirc')).toBe(13);
+    } finally {
+      document.head.querySelector('meta[name="pi-web-service"]').remove();
+    }
+  });
+
   it('takes a number away before it is old', async () => {
     await openSessionPalette();
     await wait(0);

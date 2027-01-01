@@ -7,7 +7,7 @@ import { delimiter, join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 
 const SCRIPT = join(import.meta.dirname, "../../scripts/check-tested.mjs");
-const ALL_JOBS = ["Test", "Test (Windows)", "E2E build", "E2E (Playwright)"];
+const ALL_JOBS = ["Test (check-web)", "Test (check-rest)", "Test (Windows)", "E2E build", "E2E (Playwright)"];
 
 const work = mkdtempSync(join(tmpdir(), "check-tested-"));
 after(() => rmSync(work, { recursive: true, force: true }));
@@ -155,7 +155,7 @@ for (const [what, run, message] of [
   ["cancelled", { conclusion: "cancelled" }, /is not green \(cancelled\)/],
   [
     "green without the browser tests",
-    { jobs: ALL_JOBS.slice(0, 3), skipped: ["E2E (Playwright)"] },
+    { jobs: ALL_JOBS.filter((name) => name !== "E2E (Playwright)"), skipped: ["E2E (Playwright)"] },
     /did not run: E2E \(Playwright\)/,
   ],
 ]) {
@@ -187,8 +187,11 @@ test("nothing counts when GitHub does not answer", () => {
 test("the jobs it asks for are those of ci.yml", () => {
   const workflow = readFileSync(join(import.meta.dirname, "../../.github/workflows/ci.yml"), "utf8");
   const script = readFileSync(SCRIPT, "utf8");
+  const halves = workflow.match(/^        half: \[(.*)\]$/m)[1].split(", ");
+  assert.deepEqual(halves.map((half) => `Test (${half})`), ALL_JOBS.filter((name) => name.includes("check-")));
   for (const name of ALL_JOBS) {
-    assert.ok(workflow.includes(`\n    name: ${name}\n`), `${name} in ci.yml`);
+    const inFile = name.includes("check-") ? "Test (${{ matrix.half }})" : name;
+    assert.ok(workflow.includes(`\n    name: ${inFile}\n`), `${name} in ci.yml`);
     assert.ok(script.includes(`"${name}"`), `${name} in check-tested.mjs`);
   }
 });

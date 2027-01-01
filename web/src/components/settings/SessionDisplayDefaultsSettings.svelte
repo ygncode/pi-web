@@ -1,5 +1,6 @@
 <script>
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { boolFor } from '../../settings/settings-support.js';
   import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
   import { TOUCH_FOCUS_KEY } from '../../session/open-focus.js';
@@ -106,7 +107,7 @@
   <div class="settings-row">
     <div class="settings-row-label">
       <span class="name">{t('settings.systemUsage')}</span><span class="hint"
-        >{t('settings.systemUsageHint')}</span
+        >{t(isServiceMode() ? 'settings.systemUsageWebsiteHint' : 'settings.systemUsageHint')}</span
       >
     </div>
     <div class="settings-control">

@@ -25,6 +25,7 @@
     { title: 'shortcuts.catComposer', categories: ['composer'], note: 'shortcuts.noteInsideInput' },
     { title: 'shortcuts.catVim', categories: ['navigation'], note: 'shortcuts.vimNote' },
     { title: 'shortcuts.catToggles', categories: ['toggles'], note: 'shortcuts.vimNote' },
+    { title: 'sidebar.scratchpad', categories: ['scratchpad'], note: 'shortcuts.scratchpadNote' },
     { title: 'diff.title', categories: ['diff'], note: 'shortcuts.diffNote' },
   ];
   const commandKey = comboLabel('mod');

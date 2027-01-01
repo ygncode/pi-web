@@ -136,6 +136,12 @@ const ffmpeg = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args
 export const toWebp = (png, out, quality = 82) =>
   ffmpeg('-i', png, '-c:v', 'libwebp', '-quality', String(quality), '-compression_level', '6', '-preset', 'text', out);
 
+/** Four pictures of the same size in two rows. */
+export const toGrid = (pictures, out, width) =>
+  ffmpeg(...pictures.flatMap((picture) => ['-i', picture]), '-filter_complex',
+    `xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0,scale=${width}:-2:flags=lanczos`,
+    '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', '-preset', 'text', out);
+
 export const toMp4 = (list, out, width) =>
   ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-vf', `fps=30,scale=${width}:-2:flags=lanczos,format=yuv420p`,
     '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-tune', 'animation', '-movflags', '+faststart', '-an', out);

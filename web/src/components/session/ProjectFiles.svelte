@@ -27,7 +27,11 @@
   import FileFrameBar from './FileFrameBar.svelte';
   import FileMarkdown from './FileMarkdown.svelte';
   import FileTree from './FileTree.svelte';
-  import { isMarkdown, loadCodeView } from '../../session/files/code-prefs.svelte.js';
+  import {
+    MAX_PREVIEWED_BYTES,
+    isMarkdown,
+    loadCodeView,
+  } from '../../session/files/code-prefs.svelte.js';
   import { createFolderTree, parentFolder } from '../../session/files/folder-tree.svelte.js';
 
   let { sessionId, active = false } = $props();
@@ -68,6 +72,7 @@
   let inspectAgain = $state(0);
   let actionNotice = $state.raw(null);
   let viewTab = $state('code');
+  let previewPicked = false;
   // Loaded when first opened: most visits only read files.
   let ProjectFileEditor = $state.raw(null);
   let editorFailed = $state(false);
@@ -171,6 +176,13 @@
         // Some older machines send a revision for Edit although nothing can be saved
         // on them through the website.
         preview = isServiceMode() && !data.websiteSaves ? { ...data, revision: '' } : data;
+        // A long markdown file opens as code: drawing it as a page takes seconds.
+        // Preview stays one click away.
+        if (!previewPicked && data.path === selected?.path) {
+          previewPicked = true;
+          if (isMarkdown(data.path) && (data.content ?? '').length <= MAX_PREVIEWED_BYTES)
+            viewTab = 'preview';
+        }
       },
       () => {
         if (!controller.signal.aborted) previewFailed = true;
@@ -226,7 +238,9 @@
     }
     preview = null;
     previewFailed = false;
-    viewTab = isMarkdown(entry.path) ? 'preview' : 'code';
+    // Preview for markdown, once its size is known (see below).
+    viewTab = 'code';
+    previewPicked = false;
     editorFailed = false;
     selected = entry;
     // Fetched while the file is read, so that it shows with its lines at once.

@@ -1,4 +1,4 @@
-import { splitSender } from './session-sender.js';
+import { splitRules, splitSender } from './session-sender.js';
 export function shortenPath(p) {
   if (typeof p !== 'string') return '';
   if (p.startsWith('/Users/')) {
@@ -85,7 +85,7 @@ export function getTreeNodeDisplayHtml(
     case 'message': {
       const msg = entry.message;
       if (msg.role === 'user') {
-        const { sender, text } = splitSender(getContent(msg.content));
+        const { sender, text } = splitSender(splitRules(getContent(msg.content)).text);
         const content = truncate(normalize(text));
         return (
           labelHtml +

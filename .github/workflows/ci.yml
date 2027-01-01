@@ -47,11 +47,16 @@ jobs:
             echo "No green full run of the same code, so all tests run."
           fi
 
+  # The two halves of `make check`. check-tested.mjs asks for both by name.
   test:
-    name: Test
+    name: Test (${{ matrix.half }})
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [check-web, check-rest]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -72,7 +77,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run checks
-        run: make check
+        run: make ${{ matrix.half }}
 
   test-windows:
     name: Test (Windows)
@@ -126,6 +131,10 @@ jobs:
       - name: Test the checksum check of the installer
         shell: powershell
         run: ./tests/install/checksum_test.ps1
+
+      - name: Test the PATH that the installer saves
+        shell: powershell
+        run: ./tests/install/path_test.ps1
 
   # Only on main, to keep pull requests fast.
   test-race:

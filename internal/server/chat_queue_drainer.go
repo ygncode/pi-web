@@ -207,6 +207,8 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		}
 	} else {
 		d.setDispatching(sessionID, true)
+		d.server.noteUserMessage(sessionID, item.Source)
+		d.server.noteRulesOnTheWay(sessionID, item.Message)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
 			defer func() {
@@ -227,6 +229,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				var send func(context.Context, func(error)) error
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
 					err = send(ctx, func(err error) {
+						d.server.messageDidNotGoOut(sessionID)
 						// Or shutting down. Those are restored below, at their old place.
 						outOfTime = ctx.Err() != nil || errors.Is(err, workers.ErrEnding)
 						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
@@ -253,7 +256,9 @@ func (d *queueDrainer) drainSession(sessionID string) {
 					"queue drainer: Send %s position %d failed: %v\n",
 					sessionID, item.Position, err)
 			}
-			sent = err == nil
+			if sent = err == nil; !sent {
+				d.server.rulesDidNotGoOut(sessionID)
+			}
 		})
 		if !started {
 			// Shutting down: the item was never sent, keep it for next start.

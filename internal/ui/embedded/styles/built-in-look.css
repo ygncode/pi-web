@@ -17,6 +17,7 @@
         --info-bg: var(--c-side);
         --side-main: var(--c-primary);
         --side-quiet: var(--c-quiet);
+        --side-line: var(--c-line);
         background: var(--c-side);
         border-color: var(--c-line);
         color: var(--text);
@@ -267,6 +268,7 @@
     & #sidebar :is(.sidebar-project-session, .sidebar-project-heading) { color: var(--text); }
     & #sidebar .sidebar-project-session--active { color: var(--side-main); }
     & #sidebar .sidebar-search-shell { background: transparent; }
+    & #sidebar .sidebar-session-title { color: var(--side-main); }
     & #sidebar .sidebar-session-row:hover { background: var(--c-block); }
     /* The open one has a tint, on which the quieter text of a panel not in use is too pale. */
     & #sidebar :is(.sidebar-session-row--active, .sidebar-project-session--active, .tree-node.active) {

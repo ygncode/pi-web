@@ -185,6 +185,44 @@ export default {
   'session.projectActive': 'May aktibong session ang proyekto',
   'session.runFinishedUnseen': 'Natapos — buksan para tingnan',
   'session.projectSessions': 'mga session ng {project}',
+  'swarm.questions': 'Mga tanong mula sa mga session na sinimulan nito',
+  'swarm.position': '{position} ng {count}',
+  'swarm.recommends': 'Inirerekomenda ng pi',
+  'swarm.ownWords': 'Sumagot sa sarili mong salita',
+  'swarm.yourAnswer': 'Ang sagot mo',
+  'swarm.sendAnswer': 'Ipadala',
+  'swarm.answerSent': 'Naipadala kay {name}',
+  'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
+  'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Bagong swarm',
+  'swarm.newHint':
+    'Nangunguna ang session na ito sa isang swarm: maaari itong magsimula ng ibang mga session para sa mga bahagi ng gawain. Kasama ng una mong mensahe ang mga patakaran para rito.',
+  'swarm.readRules': 'Basahin o baguhin ang mga ito',
+  'swarm.rules': 'Mga patakaran ng swarm',
+  'swarm.rulesLead': 'Mga patakaran para sa nangungunang session',
+  'swarm.rulesLeadHint':
+    'Inilalagay bago ang una mong mensahe sa isang bagong swarm. Nakukuha rin ang mga ito ng session na kusang nagsisimula ng iba pa.',
+  'swarm.rulesNode': 'Mga patakaran para sa mga session na sinisimulan nito',
+  'swarm.rulesNodeHint': 'Inilalagay bago ang gawain ng bawat session.',
+  'swarm.rulesWords':
+    'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
+  'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
+  'swarm.reportsWaitWhy':
+    'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',
+  'swarm.goOn': 'Magpatuloy',
+  'swarm.reports': 'Mga ulat sa nangungunang session…',
+  'swarm.reportsTitle': 'Mga ulat kay “{name}”',
+  'swarm.reportsOn':
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token. Kapag naka-off, darating pa rin ang ulat na naghihintay na.',
+  'swarm.reportsOff':
+    'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+  'swarm.reportsTurnOff': 'I-off',
+  'swarm.reportsTurnOn': 'I-on',
+  'swarm.lead': 'Nangunguna sa isang swarm',
+  'swarm.idleOne': '1 walang ginagawa',
+  'swarm.idle': '{count} walang ginagawa',
   'session.searchOutline': 'Maghanap sa balangkas…',
   'session.projectUnavailable': 'Walang direktoryo ng proyekto ang session na ito.',
   'session.noProjectSessions': 'Walang nahanap na session sa proyektong ito.',
@@ -385,6 +423,31 @@ export default {
   'sidebar.annotations': 'Mga Anotasyon',
   'sidebar.artifacts': 'Mga Artifact',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Hanapin',
+  'codeEditor.replace': 'Palitan',
+  'codeEditor.next': 'susunod',
+  'codeEditor.previous': 'nakaraan',
+  'codeEditor.all': 'lahat',
+  'codeEditor.matchCase': 'itugma ang case',
+  'codeEditor.regexp': 'regular expression',
+  'codeEditor.byWord': 'ayon sa salita',
+  'codeEditor.replaceOne': 'palitan',
+  'codeEditor.replaceAll': 'palitan lahat',
+  'codeEditor.close': 'isara',
+  'codeEditor.goToLine': 'Pumunta sa linya',
+  'codeEditor.go': 'pumunta',
+  'codeEditor.currentMatch': 'kasalukuyang tugma',
+  'codeEditor.onLine': 'sa linya',
+  'codeEditor.replacedMatches': 'napalitan ang {count} tugma',
+  'codeEditor.replacedMatchOnLine': 'napalitan ang tugma sa linya {line}',
+  'codeEditor.unchangedLines': '{count} linyang hindi nabago',
+  'codeEditor.moreLines': '{count} pang linya',
+  'codeEditor.controlCharacter': 'Karakter na pangkontrol',
+  'codeEditor.selectionDeleted': 'Nabura ang napili',
+  'codeEditor.foldedCode': 'naka-fold na code',
+  'codeEditor.unfold': 'i-unfold',
+  'codeEditor.to': 'hanggang',
   'projectFiles.title': 'Mga File',
   'projectFiles.all': 'Lahat ng file',
   'projectFiles.changes': 'Mga Pagbabago',
@@ -628,6 +691,9 @@ export default {
   'composer.expand': 'Palawakin ang composer',
   'composer.searchModels': 'Maghanap ng model…',
   'composer.refreshModels': 'I-reload ang listahan ng mga modelo mula sa pi',
+  'composer.noModels': 'Walang modelong handa sa pi',
+  'composer.noModelsHint':
+    'Mag-log in sa isang provider gamit ang /login sa pi. Kung may extension na nagdaragdag ng mga model mo, tingnan kung nahahanap ng pi-web ang program na kailangan nito (PATH sa ~/.config/pi-web/env) at kung naka-log in ka rito. Pagkatapos ay i-reload ang listahang ito.',
   'composer.switchModel': 'Palitan ang model',
   'composer.switchEffort': 'Palitan ang antas ng effort',
   'composer.modelPlaceholder': 'Model',
@@ -864,6 +930,8 @@ export default {
   'settings.systemUsage': 'Ipakita ang paggamit ng CPU at memory',
   'settings.systemUsageHint':
     'Nasa ibaba ng kahon ng mensahe para sa machine kung saan tumatakbo ang session, at nasa search palette at menu ng machine para sa bawat machine. Nag-a-update bawat 2 segundo.',
+  'settings.systemUsageWebsiteHint':
+    'Sa search palette at sa machine menu, para sa bawat machine, habang bukas ang isa sa mga ito.',
   'settings.touchFocus': 'I-focus ang kahon ng mensahe sa mga telepono at tablet',
   'settings.touchFocusHint':
     'Inilalagay roon ang cursor kapag nagbukas ka ng session. Maaaring matakpan ng keyboard ang chat pagkatapos.',
@@ -1038,6 +1106,9 @@ export default {
   'shortcuts.catComposer': 'Chat Composer',
   'shortcuts.catVim': 'Vim Navigation',
   'shortcuts.diffNote': 'Sa window ng Diff',
+  'shortcuts.scratchpadNote': 'Kapag aktibo ang scratchpad',
+  'shortcuts.editNotes': 'I-edit ang scratchpad',
+  'shortcuts.previewNotes': 'I-preview ang scratchpad',
   'shortcuts.vimNote': 'Kapag hindi aktibo ang chat input',
   'shortcuts.searchSessions': 'Maghanap ng session',
   'shortcuts.toggleSidebar': 'I-toggle ang sidebar (tree)',
@@ -1473,10 +1544,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mga Machine',
-  'service.intro':
-    'Ang sarili mong mga computer, nakakonekta sa website na ito. Bawat isa ay nagpapatakbo ng pi at pi-web, at ito mismo ang nagbubukas ng koneksyon: walang bukas na port, walang Tailscale.',
   'service.securityNote':
-    'Sinumang makakagamit ng account mo rito ay makakapagpatakbo ng mga command sa mga computer na ito. Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+    'Sinumang makakagamit ng account mo ay maaaring magpatakbo ng mga command sa mga computer na ito.',
   'service.emptyTitle': 'Wala pang machine',
   'service.empty': 'Magdagdag ng isa: magpapatakbo ka ng isang command doon, at lalabas ito rito.',
   'service.machineNeeded':
@@ -1485,16 +1554,35 @@ export default {
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Sa PowerShell doon, gamit ang karaniwan mong user, hindi bilang administrator. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System ng machine',
+  'service.windowsTried':
+    'Bago: sa Windows Server 2025 pa lang ito nasusubukan, hindi pa sa Windows 10 o 11, sa mga ARM processor, o nang walang karapatan bilang administrator.',
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
+  'service.preparing': 'Kumukuha ng code…',
+  'service.codeExpired': 'Nag-expire na ang code na ito.',
+  'service.newCode': 'Bagong code',
+  // The new machine has made its connection.
+  'service.added': 'Nakakonekta na ang {name}',
+  'service.addNote':
+    'Sinumang makakagamit ng account mo ay maaaring magpatakbo ng mga command dito, pati sa terminal.',
+  'service.whatItCan': 'Ano ang magagawa roon ng website na ito',
+  'service.passesThrough':
+    'Dumadaan sa website na ito ang nakikita mo, pero wala itong iniimbak sa mga iyon.',
+  'service.manage': 'Pamahalaan ang mga machine',
+  'service.options': 'Mga opsyon para sa {name}',
   'service.readScript': 'Basahin muna ang script',
   'service.rename': 'Palitan ang pangalan ng {name}',
-  'service.terminalOn': 'Terminal: naka-on. Para i-off ito, patakbuhin doon:',
+  'service.terminalOn': 'Para i-off ito, patakbuhin doon:',
   'service.terminalOff':
-    'Terminal: naka-off. Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
+    'Para i-on ito, tingnan ang {place} sa pi-web sa machine na iyon, at patakbuhin doon:',
   'service.terminalNotice':
-    'Maaari ring magbukas dito ang website na ito ng terminal: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin ang command sa ibaba doon. Kung naka-install na ang bersyong ito ng pi-web o mas bago, gumagana rin iyon bago kumonekta. Kung wala ang pi-web sa folder na iyon, gamitin ang sarili nitong path; ipinapakita ito ng setup command.',
+    'Magbukas ng terminal doon: isang totoong shell na may mga karapatan ng user mo. Walang session na nagtatala nito, hindi ito saklaw ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Para i-off ito, patakbuhin doon:',
   'service.terminalNewTitle': 'Maaaring magbukas ang website na ito ng terminal sa {names}',
   'service.terminalNew':
     'Isa itong totoong shell na may mga karapatan ng user mo roon. Walang session na nagtatala nito, hindi naaapektuhan ng mga limit na nakatakda sa loob ng pi, at ang mga password na itina-type mo rito ay dumadaan sa website na ito. Kung ayaw mo nito, patakbuhin ang command sa ibaba doon. Kung wala ang pi-web sa folder na iyon, makikita sa log nito doon ang buong command.',
@@ -1516,10 +1604,10 @@ export default {
   'service.displayOff':
     'Naka-on ito para sa bawat computer. Maaari mo itong i-off para sa bawat isa, kahit bago ka magkumpirma: {place}.',
   'service.displayAllowed': 'Maaaring baguhin ng pi sa {name} ang hitsura ng website na ito',
-  'service.displayAllowedHint':
-    'Theme, wika, mga font at kung ano ang ipinapakita ng chat. Kapag inalis mo ang isang computer at idinagdag ulit, naka-on ito sa simula.',
+  'service.displayAllowedShort': 'Maaaring baguhin ng pi ang hitsura ng website na ito',
+  'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
-    'Maaari ring baguhin ng pi roon ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idinaragdag mo, pati sa inalis mo na dati. Maaari mo itong i-off sa listahang ito pagkatapos.',
+    'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
@@ -1559,7 +1647,7 @@ export default {
     'Dito mo ito sisimulan, at ang bawat computer mismo ang kukuha ng pinakabagong release at titingin kung na-build ito ng sariling release process ng pi-web. Hindi makakapili ang website ng bersyon o ng pagkukunan. Nire-restart ng update ang pi-web doon: maaaring matapos dahil dito ang mga tumatakbong sagot at mga bukas na terminal, pati ang mga hindi binuksan dito. Sinumang makakagamit ng account mo ay makakapagsimula rin ng mga update.',
   'service.updatesConfirm': 'Nauunawaan ko',
   'service.updatesAdding':
-    'Maaari ding magsimula ang website na ito ng mga update ng pi-web doon. Ang machine mismo ang kukuha ng pinakabagong release at titingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong sagot at sa lahat ng bukas na terminal.',
+    'Magsimula ng mga update ng pi-web. Ang machine mismo ang kumukuha ng pinakabagong release at tumitingin kung sino ang nag-build nito. Nire-restart ng update ang pi-web, na maaaring tumapos sa mga tumatakbong tugon at sa lahat ng bukas na terminal. Kusa ring nag-a-update ang pi-web doon sa gabi, kapag walang tumatakbo, maliban kung i-off mo iyon.',
   'service.updateByHand':
     'Hindi maa-update ang bersyong ito mula rito. I-update ito sa sariling terminal ng machine na iyon o sa pamamagitan ng ssh, hindi sa terminal ng pi-web o ng website na ito.',
   'service.updateByHandGuide': 'Paano ito i-update doon',
@@ -1603,6 +1691,7 @@ export default {
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHintWindows': 'Sa Windows, sa PowerShell:',
   'service.uninstallHint':
     'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':
@@ -1730,11 +1819,23 @@ export default {
   'autoUpdate.titleOn': 'Awtomatikong i-update ang pi-web sa {name}',
   'autoUpdate.hint':
     'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
+  'autoUpdate.byDefault': 'Naka-on maliban kung i-off mo.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Ipinaalam ito sa iyo sa computer na ito noong {when}.',
+  'autoUpdate.toldOnWebsite': 'Ipinaalam ito sa iyo sa website noong {when}.',
   'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
   'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
   'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
   'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
   'autoUpdate.saveFailed': 'Hindi nabago: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'Kusang nag-a-update ang pi-web sa gabi',
+  'autoUpdate.defaultTitleOn': 'Kusang nag-a-update sa gabi ang pi-web sa {name}',
+  'autoUpdate.defaultWhen':
+    'Sa pagitan ng {from} at {until}, kapag walang tumatakbo sa computer. Magre-restart ang pi-web sa oras na iyon. Darating ang unang update nang hindi bababa sa 24 na oras matapos mo itong unang makita.',
+  'autoUpdate.defaultOff':
+    'Kung ayaw mo nito, i-off ito rito, o anumang oras sa Mga Setting → Mga machine → Awtomatikong mag-update.',
+  'autoUpdate.switchOff': 'I-off',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Hindi available sa Windows, dahil hindi makakabalik ang pi-web sa dating bersyon doon kapag hindi nagsimula ang bagong bersyon.',

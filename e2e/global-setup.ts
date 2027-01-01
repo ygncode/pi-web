@@ -33,6 +33,9 @@ export default async function globalSetup() {
         // Skip the first-run "how should pi-web open?" chooser; home-view.spec
         // covers it on a private server.
         "pi-web:v1:home-view": "list",
+        // From 1 to 3 January the first page would show a greeting and save that it did.
+        // Every open page hears of a save, with all settings.
+        "pi-web:v1:greetings:enabled": "false",
       },
     }),
   });

@@ -30,7 +30,9 @@ const withPlainLineEnds = (text) => (text ?? '').replace(/\r\n?/g, '\n');
 
 /** Shows `text`, and leaves the cursor and what is in view where they are. */
 function replaceText(textarea, text) {
-  if (textarea.ownerDocument.activeElement !== textarea) {
+  // Behind the preview there is a cursor to come back to, once there was text.
+  const isHiddenText = textarea.hidden && textarea.value !== '';
+  if (textarea.ownerDocument.activeElement !== textarea && !isHiddenText) {
     const { scrollTop } = textarea;
     textarea.value = text;
     textarea.scrollTop = scrollTop;

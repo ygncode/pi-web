@@ -185,6 +185,44 @@ export default {
   'session.projectActive': 'プロジェクトにアクティブなセッションがあります',
   'session.runFinishedUnseen': '完了 — 開いて確認',
   'session.projectSessions': '{project} のセッション',
+  'swarm.questions': 'このセッションが開始したセッションからの質問',
+  'swarm.position': '{count} 件中 {position} 件目',
+  'swarm.recommends': 'pi のおすすめ',
+  'swarm.ownWords': '自分の言葉で回答',
+  'swarm.yourAnswer': 'あなたの回答',
+  'swarm.sendAnswer': '送信',
+  'swarm.answerSent': '{name} に送信しました',
+  'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
+  'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.title': 'スウォーム',
+  'swarm.new': '新しいスウォーム',
+  'swarm.newHint':
+    'このセッションはスウォームのリードになり、作業の一部を任せるために他のセッションを開始できます。そのためのルールは最初のメッセージと一緒に送信されます。',
+  'swarm.readRules': 'ルールを確認・変更',
+  'swarm.rules': 'スウォームのルール',
+  'swarm.rulesLead': 'リード向けのルール',
+  'swarm.rulesLeadHint':
+    '新しいスウォームで、最初のメッセージの前に挿入されます。自分の判断で別のセッションを開始したセッションにも適用されます。',
+  'swarm.rulesNode': 'リードが開始するセッション向けのルール',
+  'swarm.rulesNodeHint': '各セッションのタスクの前に挿入されます。',
+  'swarm.rulesWords':
+    '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
+  'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
+  'swarm.reportsWaitWhy':
+    'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',
+  'swarm.goOn': '続行',
+  'swarm.reports': 'リードへの報告…',
+  'swarm.reportsTitle': '「{name}」への報告',
+  'swarm.reportsOn':
+    'オン: このスウォームのセッションが終了すると、その最後の回答が、そのセッションを開始したセッションに送られます。報告が届くたびに、受け取ったセッションが 1 回実行され、トークンを消費します。オフにしても、すでに待機中の報告は届きます。',
+  'swarm.reportsOff':
+    'オフ: このスウォームのセッションが終了しても、どこにも通知されません。報告をオンにすると、その最後の回答が、開始元のセッションに送信されます。報告のたびに開始元のセッションが 1 回実行され、トークンを消費します。',
+  'swarm.reportsTurnOff': 'オフにする',
+  'swarm.reportsTurnOn': 'オンにする',
+  'swarm.lead': 'スウォームのリード',
+  'swarm.idleOne': '1 件が待機中',
+  'swarm.idle': '{count} 件が待機中',
   'session.searchOutline': 'アウトラインを検索…',
   'session.projectUnavailable': 'このセッションにはプロジェクトディレクトリがありません。',
   'session.noProjectSessions': 'このプロジェクトにセッションが見つかりません。',
@@ -383,6 +421,31 @@ export default {
   'sidebar.annotations': '注釈',
   'sidebar.artifacts': 'アーティファクト',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': '検索',
+  'codeEditor.replace': '置換',
+  'codeEditor.next': '次へ',
+  'codeEditor.previous': '前へ',
+  'codeEditor.all': 'すべて',
+  'codeEditor.matchCase': '大文字と小文字を区別',
+  'codeEditor.regexp': '正規表現',
+  'codeEditor.byWord': '単語単位',
+  'codeEditor.replaceOne': '置換',
+  'codeEditor.replaceAll': 'すべて置換',
+  'codeEditor.close': '閉じる',
+  'codeEditor.goToLine': '行へ移動',
+  'codeEditor.go': '移動',
+  'codeEditor.currentMatch': '現在の一致',
+  'codeEditor.onLine': '行',
+  'codeEditor.replacedMatches': '{count} 件の一致を置換しました',
+  'codeEditor.replacedMatchOnLine': '{line} 行目の一致を置換しました',
+  'codeEditor.unchangedLines': '変更のない {count} 行',
+  'codeEditor.moreLines': 'さらに {count} 行',
+  'codeEditor.controlCharacter': '制御文字',
+  'codeEditor.selectionDeleted': '選択範囲を削除しました',
+  'codeEditor.foldedCode': '折りたたまれたコード',
+  'codeEditor.unfold': '展開',
+  'codeEditor.to': '～',
   'projectFiles.title': 'ファイル',
   'projectFiles.all': 'すべてのファイル',
   'projectFiles.changes': '変更',
@@ -623,6 +686,9 @@ export default {
   'composer.expand': 'エディタを展開',
   'composer.searchModels': 'モデルを検索…',
   'composer.refreshModels': 'pi からモデル一覧を再読み込み',
+  'composer.noModels': 'pi に利用可能なモデルがありません',
+  'composer.noModelsHint':
+    'pi で /login を使ってプロバイダーにログインしてください。拡張機能でモデルを追加している場合は、必要なプログラムを pi-web が見つけられること(~/.config/pi-web/env の PATH)と、そのプログラムにログインしていることを確認してください。その後、この一覧を再読み込みしてください。',
   'composer.switchModel': 'モデルを切り替え',
   'composer.switchEffort': '強度を切り替え',
   'composer.modelPlaceholder': 'モデル',
@@ -860,6 +926,8 @@ export default {
   'settings.systemUsage': 'CPU とメモリの使用状況を表示',
   'settings.systemUsageHint':
     'セッションが動作しているマシンの情報はメッセージ欄の下に、各マシンの情報は検索パレットとマシンメニューに表示されます。2 秒ごとに更新されます。',
+  'settings.systemUsageWebsiteHint':
+    '検索パレットとマシンメニューで、いずれかが開いている間、各マシンについて表示します。',
   'settings.touchFocus': 'スマートフォンとタブレットでメッセージ入力欄にフォーカスする',
   'settings.touchFocusHint':
     'セッションを開いたときに、カーソルをメッセージ入力欄に置きます。その際、キーボードでチャットが隠れることがあります。',
@@ -1029,6 +1097,9 @@ export default {
   'shortcuts.catComposer': 'チャットエディター',
   'shortcuts.catVim': 'Vim ナビゲーション',
   'shortcuts.diffNote': 'Diff ウィンドウ内',
+  'shortcuts.scratchpadNote': 'スクラッチパッドがアクティブのとき',
+  'shortcuts.editNotes': 'スクラッチパッドを編集',
+  'shortcuts.previewNotes': 'スクラッチパッドをプレビュー',
   'shortcuts.vimNote': 'チャット入力欄が非アクティブのとき',
   'shortcuts.searchSessions': 'セッションを検索',
   'shortcuts.toggleSidebar': 'サイドバー（ツリー）を切り替え',
@@ -1463,10 +1534,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'マシン',
-  'service.intro':
-    'このウェブサイトに接続された、あなた自身のコンピューターです。それぞれで pi と pi-web が動作し、接続はコンピューター側から開始します。ポートの開放も Tailscale も不要です。',
   'service.securityNote':
-    'ここであなたのアカウントを使える人は誰でも、これらのコンピューターでコマンドを実行できます。表示される内容はこのウェブサイトを経由しますが、一切保存されません。',
+    'あなたのアカウントを使える人は誰でも、これらのコンピューターでコマンドを実行できます。',
   'service.emptyTitle': 'マシンはまだありません',
   'service.empty':
     'マシンを追加しましょう。追加したいマシンでコマンドを 1 つ実行すると、ここに表示されます。',
@@ -1476,16 +1545,35 @@ export default {
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'そのマシンの PowerShell で、管理者ではなく通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'マシンのシステム',
+  'service.windowsTried':
+    '新機能: これまでに Windows Server 2025 でのみテストされています。Windows 10 や 11、ARM プロセッサ、管理者権限のない環境ではまだテストされていません。',
   'service.copy': 'コピー',
   'service.copied': 'コピーしました',
   'service.waiting': 'マシンの接続を待っています…',
+  'service.preparing': 'コードを取得しています…',
+  'service.codeExpired': 'このコードは有効期限が切れました。',
+  'service.newCode': '新しいコード',
+  // The new machine has made its connection.
+  'service.added': '{name} が接続されました',
+  'service.addNote':
+    'あなたのアカウントを使える人は誰でも、そのマシンでコマンドを実行できます。ターミナルでの実行も含まれます。',
+  'service.whatItCan': 'このウェブサイトがそのマシンでできること',
+  'service.passesThrough':
+    '表示される内容はこのウェブサイトを経由しますが、ウェブサイトには一切保存されません。',
+  'service.manage': 'マシンを管理',
+  'service.options': '{name} のオプション',
   'service.readScript': '先にスクリプトを確認する',
   'service.rename': '{name} の名前を変更',
-  'service.terminalOn': 'ターミナル: オン。オフにするには、そのマシンで次を実行してください:',
+  'service.terminalOn': 'オフにするには、そのマシンで次を実行してください:',
   'service.terminalOff':
-    'ターミナル: オフ。オンにするには、そのマシンの pi-web で {place} を確認し、そのマシンで次を実行してください:',
+    'オンにするには、そのマシンの pi-web で {place} を確認し、そのマシンで次を実行してください:',
   'service.terminalNotice':
-    'その後、このウェブサイトからそのマシンでターミナルを開くこともできます。あなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。オフにするには、そのマシンで下のコマンドを実行してください。このバージョンの pi-web または新しいバージョンがインストール済みであれば、接続前でもこの方法は使えます。pi-web がそのフォルダーにない場合は、その場所のパスを使ってください。セットアップコマンドがパスを表示します。',
+    'そのマシンでターミナルを開くこと。あなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。オフにするには、そのマシンで次を実行してください:',
   'service.terminalNewTitle': 'このウェブサイトは {names} でターミナルを開けます',
   'service.terminalNew':
     'そのマシンであなたのユーザーの権限で動作する本物のシェルです。セッションには記録されず、pi 内で設定した制限は適用されません。入力したパスワードはこのウェブサイトを経由します。これを望まない場合は、そのマシンで下のコマンドを実行してください。pi-web がそのフォルダーにない場合は、そのマシンのログに、コマンドの全文が表示されています。',
@@ -1506,10 +1594,10 @@ export default {
   'service.displayOff':
     'これはすべてのコンピューターでオンになっています。確認する前でも、コンピューターごとにオフにできます: {place}。',
   'service.displayAllowed': '{name} の pi に、このウェブサイトの表示の変更を許可する',
-  'service.displayAllowedHint':
-    'テーマ、言語、フォント、チャットの表示内容が対象です。コンピューターを削除してもう一度追加すると、オンの状態から始まります。',
+  'service.displayAllowedShort': 'pi に、このウェブサイトの表示の変更を許可する',
+  'service.displayAllowedHint': 'テーマ、言語、フォント、チャットの表示内容。',
   'service.displayAdd':
-    'そのマシンの pi は、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）も変更できます。これは追加するすべてのコンピューターでオンになり、以前に削除したコンピューターでも同様です。追加した後、この一覧でオフにできます。',
+    'そのマシンの pi に、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）の変更を許可すること。これは、以前に削除したものも含め、追加するすべてのコンピューターでオンになります。追加後に設定でオフにできます。',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':
     '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',
@@ -1548,7 +1636,7 @@ export default {
     '更新はここから開始します。その後、各コンピューターが自分で最新リリースを取得し、pi-web 自身のリリースプロセスでビルドされたものかどうかを確認します。このウェブサイトがバージョンや取得元を選ぶことはできません。更新すると、そのマシンの pi-web が再起動します。実行中の応答や開いているターミナルは、ここから開いたものでなくても、それに伴って終了することがあります。あなたのアカウントを使える人は誰でも、更新を開始できます。',
   'service.updatesConfirm': '理解しました',
   'service.updatesAdding':
-    'このウェブサイトから、そのマシンの pi-web の更新を開始することもできます。マシンは自分で最新リリースを取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答と開いているすべてのターミナルが終了することがあります。',
+    'pi-web の更新を開始すること。マシンは最新リリースを自分で取得し、誰がビルドしたものかを確認します。更新すると pi-web が再起動し、実行中の応答や開いているすべてのターミナルが終了することがあります。また、そのマシンの pi-web は、オフにしない限り、何も実行されていない夜間に自動で更新されます。',
   'service.updateByHand':
     'このバージョンはここから更新できません。pi-web やこのウェブサイトのターミナルではなく、そのマシン自体のターミナルまたは ssh 経由で更新してください。',
   'service.updateByHandGuide': 'そのマシンでの更新方法',
@@ -1593,6 +1681,7 @@ export default {
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHintWindows': 'Windows の場合は、PowerShell で:',
   'service.uninstallHint':
     'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':
@@ -1721,11 +1810,23 @@ export default {
   'autoUpdate.titleOn': '{name} の pi-web を自動的に更新',
   'autoUpdate.hint':
     '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
+  'autoUpdate.byDefault': 'オフにしない限りオンです。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '{when} にこのコンピューターでお知らせしました。',
+  'autoUpdate.toldOnWebsite': '{when} にウェブサイトでお知らせしました。',
   'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
   'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
   'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
   'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
   'autoUpdate.saveFailed': '変更できませんでした: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web は夜間に自動的に更新されます',
+  'autoUpdate.defaultTitleOn': '{name} の pi-web は夜間に自動的に更新されます',
+  'autoUpdate.defaultWhen':
+    '{from} から {until} の間で、このコンピューターで何も実行されていないときに更新します。その際、pi-web は再起動します。最初の更新は、この通知が初めて表示されてから少なくとも 24 時間後に行われます。',
+  'autoUpdate.defaultOff':
+    'これを望まない場合は、ここでオフにするか、設定 → マシン → 自動的に更新 でいつでもオフにできます。',
+  'autoUpdate.switchOff': 'オフにする',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Windows では利用できません。新しいバージョンが起動しない場合に、pi-web を元のバージョンに戻せないためです。',

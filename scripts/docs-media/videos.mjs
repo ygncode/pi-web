@@ -75,7 +75,9 @@ export const VIDEOS = {
       await click(page, page.locator('#command-menu-btn'));
       await sleep(300);
       await click(page, page.locator('#command-menu-popover [data-action="diff"]'));
-      const file = page.locator('.diff-codeview diffs-container', { hasText: 'trails.ts' }).first();
+      await sleep(600);
+      await click(page, page.getByRole('dialog').getByText('trails.ts', { exact: true }).first());
+      const file = page.locator('.diff-codeview diffs-container').first();
       const line = file.getByText('trail.lengthKm >').last();
       await line.waitFor();
       await sleep(900);

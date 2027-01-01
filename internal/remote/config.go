@@ -157,6 +157,7 @@ func RemoveConfig(path string) error {
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
+	_ = forbidControl(path) // without remote.json it counts for nothing
 	return nil
 }
 

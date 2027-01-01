@@ -44,7 +44,9 @@ func (s *Server) versionInfo(info updater.Info) any {
 		// AutoUpdate is an update that this pi-web made by itself, until somebody has
 		// read what became of it.
 		AutoUpdate *autoUpdateResult `json:"autoUpdate,omitempty"`
-	}{info, s.restartable(), s.unreadAutoUpdate(info.Current)}
+		// AutoUpdateDefault: it is on by default, until somebody has closed the notice.
+		AutoUpdateDefault *autoUpdateDefault `json:"autoUpdateDefault,omitempty"`
+	}{info, s.restartable(), s.unreadAutoUpdate(info.Current), s.untoldAutoUpdate()}
 }
 
 // restartable is whether a service starts pi-web again after /api/restart. It is
