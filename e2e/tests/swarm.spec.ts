@@ -357,7 +357,7 @@ test("a pause waits for the end of the step, and the work goes on afterwards", a
   const isMobile = await isMobileLayout(page);
   if (isMobile) await page.locator("#tree-toggle").click();
   await page.getByRole("tab", { name: "Projects" }).click();
-  const row = page.locator(".sidebar-row-with-menu").filter({ hasText: "Release 2.0" });
+  const row = page.locator(".sidebar-project-sessions .sidebar-row-with-menu").filter({ hasText: "Release 2.0" });
   await row.hover();
   await row.getByRole("button", { name: "More actions" }).click();
   await page.getByRole("menuitem", { name: "Pause swarm" }).click();
