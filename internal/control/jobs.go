@@ -184,6 +184,16 @@ func (s *Store) Started(caller Caller, sessionID string) (bool, error) {
 	return err == nil, err
 }
 
+// Of is the computer that started the session, a zero Caller without one.
+func (s *Store) Of(sessionID string) (Caller, error) {
+	var caller Caller
+	err := s.db.QueryRow(`SELECT caller FROM control_sessions WHERE session_id = ?`, sessionID).Scan(&caller.ID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Caller{}, nil
+	}
+	return caller, err
+}
+
 // StartedBy are all sessions that caller started.
 func (s *Store) StartedBy(caller Caller) (map[string]bool, error) {
 	rows, err := s.db.Query(`SELECT session_id FROM control_sessions WHERE caller = ?`, caller.ID)

@@ -33,13 +33,15 @@ type fakeMachine struct {
 	*terminal.Manager
 	waitsEnded atomic.Int64
 	callers    [][]ControlCaller // each list it was told
+	news       chan ControlNews  // for computers that asked here
+	heard      []*ControlNews
 	control    func(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
 }
 
 func (m *fakeMachine) EndWebsiteUpdateWait() { m.waitsEnded.Add(1) }
 
 func newFakeMachine(handler http.Handler) *fakeMachine {
-	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}, Manager: terminal.NewManager(func() {})}
+	return &fakeMachine{handler: handler, events: map[string]chan machines.Event{}, follows: map[string]int{}, news: make(chan ControlNews, 10), Manager: terminal.NewManager(func() {})}
 }
 
 func (m *fakeMachine) Handler() http.Handler { return m.handler }
@@ -90,6 +92,23 @@ func (m *fakeMachine) SetControlCallers(_ string, callers []ControlCaller) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.callers = append(m.callers, callers)
+}
+
+func (m *fakeMachine) FollowControlNews(ctx context.Context, _ string, onNews func(ControlNews)) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case news := <-m.news:
+			onNews(news)
+		}
+	}
+}
+
+func (m *fakeMachine) HearControlNews(news *ControlNews) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.heard = append(m.heard, news)
 }
 
 func (m *fakeMachine) TerminalsOn() bool                  { return m.OnFor("") }

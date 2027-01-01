@@ -195,6 +195,14 @@ func (l *line) followControl(revision string, on bool) {
 	}
 }
 
+func (l *line) followControlNews() {
+	l.machine.FollowControlNews(l.ctx, l.enrollment, func(news ControlNews) {
+		if _, refused := l.mayControl(news.Computer); refused == "" {
+			l.queue(frame{T: "control-news", To: news.Computer, Number: news.Number, Session: news.SessionID, State: news.State})
+		}
+	})
+}
+
 // mayControl is asked when a request arrives and again right before it runs.
 func (l *line) mayControl(id string) (caller ControlCaller, refused string) {
 	revision, on := l.controlSwitch()

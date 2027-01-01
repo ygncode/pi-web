@@ -7,6 +7,7 @@ describe('splitSender', () => {
     ['[Sent by the session (019e-ab)]\n\nHi', '019e-ab', 'Hi'],
     ['[Sent by the session (019e-ab)]', '019e-ab', ''],
     ['[Sent from the computer "win", by the session "Lead"]\n\nHi', 'Lead (win)', 'Hi'],
+    ['[Sent from the computer "win" (AB12)]\n\nHi', 'win', 'Hi'],
     ['[Sent from the computer "win"]\n\nHi', 'win', 'Hi'],
     ['Hi', '', 'Hi'],
     ['/skill:review [Sent by the session (019e-ab)]', '019e-ab', '/skill:review'],

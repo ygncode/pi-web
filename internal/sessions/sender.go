@@ -11,7 +11,28 @@ var senderMark = regexp.MustCompile(`^\[Sent by the session (?:"[^"\n]*" )?\(([\
 
 // computerMark is what this computer puts before a message of another one (controlMark in
 // internal/server).
-var computerMark = regexp.MustCompile(`^\[Sent from the computer "[^"\n]*"(?:, by the session "[^"\n]*")?\]\s*`)
+var computerMark = regexp.MustCompile(`^\[Sent from the computer "[^"\n]*"(?:, by the session "[^"\n]*")?(?: \(([A-Z0-9]+)\))?\]\s*`)
+
+// AfterComputerMark is what a session wrote after the message of another computer with
+// this id in its mark, up to the next one of a computer. ok is false when the message is
+// not there: pi has not got it yet.
+func AfterComputerMark(entries []map[string]any, id string) (after []map[string]any, ok bool) {
+	for i, entry := range entries {
+		message, _ := entry["message"].(map[string]any)
+		if message == nil || message["role"] != "user" {
+			continue
+		}
+		match := computerMark.FindStringSubmatch(strings.TrimSpace(extractMessageText(message["content"])))
+		switch {
+		case match == nil:
+		case ok:
+			return after[:len(after)-(len(entries)-i)], true
+		case match[1] == id:
+			after, ok = entries[i+1:], true
+		}
+	}
+	return after, ok
+}
 
 // The lines around the rules that pi-web puts before the first message in a swarm, or
 // after it for a skill (internal/server/swarm_rules.go). The page folds what is between
