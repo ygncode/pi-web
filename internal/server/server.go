@@ -132,6 +132,7 @@ type Server struct {
 	swarms                *swarms.Store
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
+	room                  swarmRoom
 	machines              *machines.Registry
 	tailscaleDNS          func(ctx context.Context) (string, error)
 	tailscaleName         atomic.Pointer[string] // first label of tailscaleDNS, once known
@@ -424,6 +425,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
 		{"swarm_report_runs table", swarms.ReportRunsTableDDL},
+		{"swarm_waiting table", swarms.WaitingTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that

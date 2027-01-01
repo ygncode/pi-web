@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, WaitingTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -287,6 +287,45 @@ func TestReportRunsAreLimitedUntilTheUserWrites(t *testing.T) {
 	}
 	if reports, err := s.Release("a"); err != nil || fmt.Sprint(reports) != "[stopped]" {
 		t.Fatal(reports, err)
+	}
+}
+
+func TestTheOneThatWaitsLongestIsFirst(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "lead", "b")
+	at := time.UnixMilli(1000)
+	s.now = func() time.Time { return at }
+	for _, id := range []string{"b", "a", "b"} { // the second time changes nothing
+		if err := s.Wait(id); err != nil {
+			t.Fatal(err)
+		}
+		at = at.Add(time.Second)
+	}
+	if err := s.NoteTold("b"); err != nil {
+		t.Fatal(err)
+	}
+	s.db.Close()
+	s = open(t, path) // also after a restart
+	all, err := s.Waiting()
+	if err != nil || len(all) != 2 || all[0] != (Waiting{"b", time.UnixMilli(1000), true}) || all[1].Told {
+		t.Fatalf("%+v %v", all, err)
+	}
+	if was, err := s.StopWaiting("b"); !was || err != nil {
+		t.Fatal(was, err)
+	}
+	if was, err := s.StopWaiting("b"); was || err != nil {
+		t.Fatal(was, err)
+	}
+	if err := s.Forget("a"); err != nil {
+		t.Fatal(err)
+	}
+	if waits, err := s.IsWaiting("a"); waits || err != nil {
+		t.Fatal("deleted, and it still waits", err)
+	}
+	if started, err := s.Started(); err != nil || len(started) != 1 || !started["b"] {
+		t.Fatal(started, err)
 	}
 }
 
