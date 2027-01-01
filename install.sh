@@ -612,7 +612,10 @@ setup_env() {
 
   # Services launched by systemd/launchd often have a minimal PATH. Preserve the
   # install-time PATH so pi-web can find `pi` for browser chat (`pi --mode rpc`).
-  set_env_var "$env_file" "PATH" "${PATH}"
+  # ~/.local/bin is where installers put programs that extensions of pi need, such as claude.
+  local saved_path="$PATH"
+  [[ ":${PATH}:" == *":${HOME}/.local/bin:"* ]] || saved_path="${PATH}:${HOME}/.local/bin"
+  set_env_var "$env_file" "PATH" "$saved_path"
 }
 
 # A key from an earlier pi-web makes this one connect: nobody should have to guess.

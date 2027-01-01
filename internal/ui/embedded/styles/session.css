@@ -2000,7 +2000,7 @@
     }
 
     .sidebar-project-sessions--scrollable {
-      height: 184px;
+      max-height: 184px;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
@@ -2046,6 +2046,60 @@
 
     .sidebar-project-session--active .sidebar-project-session-title {
       font-weight: 600;
+    }
+
+    /* What a session of a swarm started is indented below it, with one line for all. */
+    .sidebar-row-in-swarm {
+      --swarm-level: 1;
+    }
+
+    .sidebar-row-in-swarm > a {
+      padding-left: calc(23px + 16px * var(--swarm-level));
+    }
+
+    .sidebar-row-in-swarm::before,
+    .sidebar-swarm-fold::before {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+      pointer-events: none;
+    }
+
+    .sidebar-swarm-lead {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--text-quiet);
+    }
+
+    .sidebar-swarm-fold {
+      position: relative;
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 9px 6px 22px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-quiet);
+      background: none;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font: 400 12px/20px var(--font-interface);
+      text-align: left;
+    }
+
+    .sidebar-swarm-fold::before {
+      bottom: 8px;
+    }
+
+    @media (hover: hover) {
+      .sidebar-swarm-fold:hover {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+      }
     }
 
     .sidebar-project-sessions-state {
@@ -2737,7 +2791,7 @@
         .sidebar-tab.active > svg { display: none; }
       }
       .sidebar-search-shell, .sidebar-header .sidebar-search, .sidebar-project-search { height: 44px; }
-      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .row-menu-item { min-height: 44px; }
+      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .sidebar-swarm-fold, .row-menu-item { min-height: 44px; }
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }

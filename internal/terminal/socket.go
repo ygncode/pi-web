@@ -1,8 +1,10 @@
 package terminal
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -43,7 +45,8 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	socket, err := websocket.Accept(w, r, nil)
+	taken := &takenConn{ResponseWriter: w}
+	socket, err := websocket.Accept(taken, r, nil)
 	if err != nil {
 		return nil // Accept has answered.
 	}
@@ -69,10 +72,27 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 	}()
-	if t.serve(ctx, query, socketConn{socket}) {
+	t.serve(ctx, query, socketConn{socket}, func() {
+		_ = taken.conn.SetDeadline(time.Now().Add(closeLimit))
 		_ = socket.Close(websocket.StatusNormalClosure, "")
-	}
+	})
 	return nil
+}
+
+// closeLimit is for a page that does not finish the close. The library has a limit too, but
+// not for one that stops in the middle of a message. Tests shorten it.
+var closeLimit = 5 * time.Second
+
+// takenConn remembers the connection that the WebSocket library takes over.
+type takenConn struct {
+	http.ResponseWriter
+	conn net.Conn
+}
+
+func (c *takenConn) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	conn, buffered, err := http.NewResponseController(c.ResponseWriter).Hijack()
+	c.conn = conn
+	return conn, buffered, err
 }
 
 // Serve shows a terminal to owner over conn until the terminal or ctx ends. The
@@ -82,7 +102,7 @@ func (m *Manager) Serve(ctx context.Context, owner string, query url.Values, con
 	if err != nil {
 		return err
 	}
-	t.serve(ctx, query, conn)
+	t.serve(ctx, query, conn, func() {})
 	return nil
 }
 
@@ -101,8 +121,10 @@ func (c socketConn) Write(ctx context.Context, binary bool, data []byte) error {
 	return c.socket.Write(ctx, kind, data)
 }
 
-// serve reports whether the terminal ended and the page has everything.
-func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn) bool {
+// serve calls finish when the terminal has ended and everything was sent. Until finish
+// returns, the page is still read: ending a read cuts the connection, and what the page has
+// not received yet, such as the message about the end, can be lost with it.
+func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn, finish func()) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cols, _ := strconv.Atoi(query.Get("cols"))
@@ -115,7 +137,9 @@ func (t *Terminal) serve(ctx context.Context, query url.Values, conn Conn) bool 
 		defer cancel()
 		v.receive(ctx, conn, pongs)
 	}()
-	return v.send(ctx, conn, pongs)
+	if v.send(ctx, conn, pongs) {
+		finish()
+	}
 }
 
 func (v *viewer) receive(ctx context.Context, conn Conn, pongs chan<- struct{}) {
