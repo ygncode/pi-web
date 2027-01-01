@@ -136,6 +136,10 @@ jobs:
         shell: powershell
         run: ./tests/install/path_test.ps1
 
+      - name: Test that the installer adds no second pi-web
+        shell: powershell
+        run: ./tests/install/other_pi_web_test.ps1
+
   # Only on main, to keep pull requests fast.
   test-race:
     name: Test (race detector)

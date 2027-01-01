@@ -126,6 +126,9 @@ func addPackage(ctx context.Context, version string) (added bool, err error) {
 	if err != nil {
 		return false, err
 	}
+	if other := server.OtherPiWeb(settings, agentdir.Path()); other != "" {
+		return false, notPossible("pi has pi-web from %s, and does not start with both", other)
+	}
 	if _, err := server.WithPiPackage(settings, name, packageSource(name), wanted); errors.Is(err, server.ErrPinned) {
 		return false, notPossible("%v", err)
 	}
