@@ -33,7 +33,12 @@ type controlBox struct {
 
 func newControlBox(t *testing.T) *controlBox {
 	t.Helper()
-	sender := &fakeSender{sendCh: make(chan struct{}, 20)}
+	return newControlBoxWith(t, &fakeSender{sendCh: make(chan struct{}, 20)})
+}
+
+// newControlBoxWith: the server reads the sender's state from the start, so it is set before.
+func newControlBoxWith(t *testing.T, sender *fakeSender) *controlBox {
+	t.Helper()
 	s, _ := startPiWeb(t, remoteToken, sender)
 	connectToWebsite(t, s, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{"available":true}`)) })
 	box := &controlBox{t: t, s: s, mux: http.NewServeMux(), sender: sender, win: remote.ControlCaller{ID: "winwinwinwinwin0", Name: "win"}, project: t.TempDir()}
@@ -540,7 +545,19 @@ func TestPagesHearHowManyWait(t *testing.T) {
 }
 
 func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
-	box := newControlBox(t)
+	idle := newControlBox(t)
+	idle.win.WithoutAsking = true
+	idle.asks(idle.win, "POST", "/start", idle.start("1"))
+	idle.sent()
+	// Writing its file counts as work for a moment.
+	waitUntil(t, "nothing runs", func() bool {
+		runs, err := idle.s.controlRunning()
+		return err == nil && len(runs) == 0
+	})
+
+	sender := &fakeSender{sendCh: make(chan struct{}, 20)}
+	sender.status.State = workers.WorkerStateRunning // every session
+	box := newControlBoxWith(t, sender)
 	box.win.WithoutAsking = true
 	_, answer := box.asks(box.win, "POST", "/start", box.start("1"))
 	box.sent()
@@ -555,9 +572,6 @@ func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
 		}
 		return got.Running
 	}
-	// Writing its file counts as work for a moment.
-	waitUntil(t, "nothing runs", func() bool { return len(running()) == 0 })
-	box.sender.status.State = workers.WorkerStateRunning
 	if got := running(); len(got) != 1 || got[0] != (controlRun{id, "Tests", box.win.ID}) {
 		t.Fatalf("%+v", got)
 	}
@@ -566,7 +580,7 @@ func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
 		writeSessionFile(t, box.s.sessionsDir, "p", name)
 	}
 	for _, pair := range [][2]string{{id, "below.jsonl"}, {"below.jsonl", "further.jsonl"}} {
-		node, err := box.s.swarms.Reserve(pair[0], func(string) bool { return true })
+		node, err := box.s.swarms.Reserve(pair[0], func(string, string) bool { return true })
 		if err != nil {
 			t.Fatal(err)
 		}
