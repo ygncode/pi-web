@@ -36,6 +36,10 @@ type swarmTold struct {
 	// userRuns are the sessions that another one started and the user wrote to, until the
 	// end of that run.
 	userRuns map[string]bool
+	// noReport are the sessions whose current run its parent hears of in another way.
+	noReport map[string]bool
+	// afterReport are the sessions that got a report since the swarm was last at rest.
+	afterReport map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
 	// or failed.
 	restToldAt map[string]string
@@ -104,7 +108,14 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 	if len(members) < 2 {
 		return swarmNews{}, false
 	}
-	news = tellSwarm(members, sessionID, isWorking, s.takeUserRun(sessionID))
+	isUserRun := s.takeUserRun(sessionID)
+	s.swarmTold.mu.Lock()
+	hadReport := s.swarmTold.afterReport[sessionID]
+	if !isWorking {
+		delete(s.swarmTold.afterReport, sessionID)
+	}
+	s.swarmTold.mu.Unlock()
+	news = tellSwarm(members, sessionID, isWorking, isUserRun, hadReport)
 	if news.Kind == swarmDone || news.Kind == swarmFailed {
 		// When two end together, each finds the other one at rest.
 		last := slices.MaxFunc(members, func(a, b swarmMember) int { return strings.Compare(a.lastActivity, b.lastActivity) }).lastActivity
@@ -134,7 +145,7 @@ func (s *Server) isResponding(sessionID string) bool {
 
 // tellSwarm decides. members are the sessions that are not archived, the lead first if
 // it is one of them.
-func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun bool) swarmNews {
+func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun, hadReport bool) swarmNews {
 	lead := members[0]
 	at := slices.IndexFunc(members, func(member swarmMember) bool { return member.id == ended })
 	if at < 0 {
@@ -157,7 +168,7 @@ func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun bool) s
 	switch {
 	case hasFailed:
 		return swarmNews{lead.id, swarmFailed, lead.name}
-	case at == 0:
+	case at == 0 && !hadReport:
 		return swarmNews{Session: lead.id}
 	case isAsking:
 		return swarmNews{} // told already

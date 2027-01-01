@@ -1193,7 +1193,10 @@ def cmd_session_send(client, args):
     is_current = client.machine is None and sid == os.path.basename((client.env.get("PI_SESSION_FILE") or "").strip())
     if args.wait and is_current:
         raise CtlError("--wait on the current session would wait for this very turn to end")
-    data, content_type = encode_multipart({"message": message}, files)
+    fields = {"message": message}
+    if args.wait:
+        fields["noReport"] = "1"  # The reply is printed here. Without this a session it started would report it too.
+    data, content_type = encode_multipart(fields, files)
     if args.queue:
         emit(client.request("POST", _query("/api/chat/queue", id=sid), data=data, content_type=content_type, timeout=60))
         return

@@ -109,6 +109,7 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
+	s.noteTold(sessionID, message)
 	item, err := s.chatQueue.Add(sessionID, message, displayText, images, s.messageSource(r))
 	switch {
 	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):

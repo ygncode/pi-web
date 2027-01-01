@@ -40,9 +40,16 @@ func TestWhatIsToldAboutASwarm(t *testing.T) {
 		"the lead failed":                      {[]swarmMember{member("lead", "error", "4"), done}, "lead", false, false, hasFailed},
 		"the user stopped it":                  {[]swarmMember{lead, member("a", "aborted", "3")}, "a", false, false, swarmNews{}},
 	} {
-		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun); got != tc.want {
+		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun, false); got != tc.want {
 			t.Errorf("%s: %+v, want %+v", name, got, tc.want)
 		}
+	}
+}
+
+func TestTheSwarmIsDoneWhenTheLeadHasReadTheReports(t *testing.T) {
+	members := []swarmMember{{id: "lead", name: "R", stopReason: "stop", lastActivity: "4"}, {id: "a", stopReason: "stop", lastActivity: "3"}}
+	if got, want := tellSwarm(members, "lead", false, false, true), (swarmNews{"lead", swarmDone, "R"}); got != want {
+		t.Fatalf("%+v", got)
 	}
 }
 

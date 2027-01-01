@@ -95,6 +95,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			if r.FormValue("quiet") == "" {
 				s.noteUserMessage(sessionID, chatReq.Source)
 			}
+			if r.FormValue("noReport") != "" {
+				s.skipReport(sessionID)
+			}
+			s.noteTold(sessionID, chatReq.Message)
 			// Before the answer: the browser sends the next one after it.
 			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
 		}

@@ -46,6 +46,7 @@ type questionEntry struct {
 		Content    json.RawMessage `json:"content"`
 		ToolCallID string          `json:"toolCallId"`
 		StopReason string          `json:"stopReason"`
+		Error      string          `json:"errorMessage"`
 		IsError    bool            `json:"isError"`
 		Details    json.RawMessage `json:"details"`
 	} `json:"message"`
@@ -59,6 +60,8 @@ type End struct {
 	// StopReason is pi's word for how its last answer ended, such as "stop", "error" or
 	// "aborted". "" when a message of the user has no answer.
 	StopReason string
+	// Text is what pi wrote in that answer, and Error why it failed.
+	Text, Error string
 }
 
 func ReadEnd(path string) (End, error) {
@@ -104,7 +107,8 @@ func ReadEnd(path string) (End, error) {
 				}
 			case "assistant":
 				if end.StopReason == "" {
-					end.StopReason = entry.Message.StopReason
+					end.StopReason, end.Error = entry.Message.StopReason, entry.Message.Error
+					end.Text = strings.TrimSpace(extractRawText(entry.Message.Content))
 				}
 				if end.Question = questionIn(entry, settled); end.Question != nil {
 					return end, nil
