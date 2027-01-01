@@ -329,6 +329,12 @@ export function wireSessionEvents({
   // changes — autonomous drainer, another tab, etc. ChatComposer listens for
   // pi-queue-event on the window and refetches /api/chat/queue.
   eventSource.addEventListener('queue', dispatchQueueEvent);
+  // 'swarm-news' is fired when the user is told something about this session's swarm.
+  eventSource.addEventListener('swarm-news', () => {
+    if (windowImpl && CustomEventImpl && isActive()) {
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-swarm-news'));
+    }
+  });
   // 'compaction' is fired when a compaction starts or ends, from any tab or
   // by pi itself. The composer refreshes /api/worker-status on it.
   eventSource.addEventListener('compaction', () => {

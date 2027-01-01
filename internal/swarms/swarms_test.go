@@ -1,0 +1,172 @@
+package swarms
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+func open(t *testing.T, path string) *Store {
+	t.Helper()
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	db.SetMaxOpenConns(1)
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL} {
+		if _, err := db.Exec(ddl); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return NewStore(db, time.Now)
+}
+
+func all(string) bool { return true }
+
+func start(t *testing.T, s *Store, caller, session string) {
+	t.Helper()
+	node, err := s.Reserve(caller, all)
+	if err == nil {
+		err = s.Fill(node, session)
+	}
+	if err != nil {
+		t.Fatalf("%s starts %s: %v", caller, session, err)
+	}
+}
+
+func refused(t *testing.T, s *Store, caller string, exists func(string) bool) {
+	t.Helper()
+	_, err := s.Reserve(caller, exists)
+	if refusal := Refusal(""); !errors.As(err, &refusal) {
+		t.Fatalf("%s: %v, want a refusal", caller, err)
+	}
+}
+
+func TestTheTreeIsThereAfterARestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "a", "a1")
+	start(t, s, "other", "b")
+	s.db.Close()
+
+	s = open(t, path)
+	swarm, err := s.Of("a1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Node{{"lead", "", 0}, {"a", "lead", 1}, {"a1", "a", 2}}
+	if fmt.Sprint(swarm.Nodes) != fmt.Sprint(want) || swarm.MaxSessions != MaxSessions {
+		t.Fatalf("%+v", swarm)
+	}
+	startedBy, err := s.StartedBy()
+	if err != nil || len(startedBy) != 3 || startedBy["a"] != "lead" || startedBy["a1"] != "a" || startedBy["b"] != "other" {
+		t.Fatalf("%v %v", startedBy, err)
+	}
+	if nobody, err := s.Of(""); err != nil || nobody.ID != "" {
+		t.Fatalf("%+v %v", nobody, err)
+	}
+}
+
+func TestTwoLevelsBelowTheLead(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	start(t, s, "lead", "a")
+	start(t, s, "a", "a1")
+	refused(t, s, "a1", all)
+	// Also once the sessions above it are deleted.
+	for _, id := range []string{"lead", "a"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refused(t, s, "a1", all)
+}
+
+func TestTheLimitHoldsWhenManyAskAtOnce(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	started, refusals := 0, 0
+	for i := range 40 {
+		wg.Go(func() {
+			node, err := s.Reserve("lead", all)
+			refusal := Refusal("")
+			mu.Lock()
+			defer mu.Unlock()
+			switch {
+			case err == nil:
+				started++
+				// Some are still being created. Their places are taken too.
+				if i%2 == 0 {
+					if err := s.Fill(node, fmt.Sprint("s", i)); err != nil {
+						t.Error(err)
+					}
+				}
+			case errors.As(err, &refusal):
+				refusals++
+			default:
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	if started != MaxSessions-1 || refusals != 40-started {
+		t.Fatalf("%d started, %d refused", started, refusals)
+	}
+}
+
+func TestPlacesComeBack(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	for i := range MaxSessions - 1 {
+		start(t, s, "lead", fmt.Sprint("s", i))
+	}
+	refused(t, s, "lead", all)
+	archived := func(id string) bool { return id != "s3" }
+	node, err := s.Reserve("lead", archived)
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused(t, s, "lead", archived)
+	if err := s.GiveBack(node); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Reserve("lead", archived); err != nil {
+		t.Fatal(err)
+	}
+	refused(t, s, "lead", archived)
+	if err := s.GiveBackAll(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Forget("s4"); err != nil {
+		t.Fatal(err)
+	}
+	start(t, s, "lead", "new")
+}
+
+func TestForgettingASession(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	start(t, s, "lead", "a")
+	start(t, s, "a", "a1")
+	if err := s.Forget("a"); err != nil {
+		t.Fatal(err)
+	}
+	if parent, err := s.Parent("a1"); err != nil || parent != "lead" {
+		t.Fatalf("%q %v", parent, err)
+	}
+	for _, id := range []string{"lead", "a1", "never"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarms`).Scan(&left); err != nil || left != 0 {
+		t.Fatalf("%d swarms left, %v", left, err)
+	}
+}

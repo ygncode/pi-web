@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n.js';
 import { createRedrawAfterPress } from './redraw-after-press.js';
 import {
   detectCurrentModel,
@@ -186,8 +187,9 @@ export function setupModelSelector({
         if (!data.models || data.models.length === 0) {
           allModels = [];
           if (popupList) {
-            popupList.innerHTML =
-              '<div class="model-empty">No models configured<br><small>Run <code>pi setup</code> to configure</small></div>';
+            popupList.innerHTML = '<div class="model-empty"><span></span><br><small></small></div>';
+            popupList.querySelector('span').textContent = t('composer.noModels');
+            popupList.querySelector('small').textContent = t('composer.noModelsHint');
           }
           return;
         }

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
 import { setupSessionGlobals } from './session-globals.js';
 import { sessionModals, resetSessionModals } from './session-modals.svelte.js';
 import { sessionRuntime, resetSessionRuntime } from './session-runtime.js';
@@ -183,6 +184,36 @@ describe('setupSessionGlobals across session pages', () => {
       await vi.waitFor(() => expect(play).toHaveBeenCalledOnce());
     } finally {
       vi.unstubAllGlobals();
+      localStorage.removeItem('pi-share:v1:notify-on-done');
+    }
+  });
+
+  it('is silent at the end of a run in a swarm until the server has news', async () => {
+    localStorage.setItem('pi-share:v1:notify-on-done', 'true');
+    const play = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('Audio', function () {
+      return { play };
+    });
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        epoch: 'e',
+        seq: 0,
+        projects: [],
+        sessions: [{ id: 's.jsonl' }, { id: 'below.jsonl', startedBy: 's.jsonl' }],
+      }),
+    );
+    await machineSessions('').index.load();
+    open('');
+    try {
+      const detail = { sessionId: 's.jsonl', machineId: '' };
+      window.dispatchEvent(new CustomEvent('pi-worker-done', { detail }));
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(play).not.toHaveBeenCalled();
+      window.dispatchEvent(new CustomEvent('pi-swarm-news'));
+      await vi.waitFor(() => expect(play).toHaveBeenCalledOnce());
+    } finally {
+      vi.unstubAllGlobals();
+      resetMachineSessionsForTests();
       localStorage.removeItem('pi-share:v1:notify-on-done');
     }
   });

@@ -586,6 +586,16 @@ class TestSessionCommands(RoutedClientTestCase):
         self.assertTrue(out["sent"])
         self.assertIn("/session?id=", out["url"])
 
+    def test_swarm_add_asks_for_a_place_in_the_swarm(self):
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        self.run_cli("swarm", "add", "--project", "/tmp/blog")
+        self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog", "swarm": True})
+
+    def test_swarm_status_is_about_this_session(self):
+        self.routes[("GET", "/api/swarm")] = {"count": 2, "maxSessions": 20, "sessions": []}
+        self.assertEqual(json.loads(self.run_cli("swarm", "status"))["count"], 2)
+        self.assertIn("id=2026-01-01T00-00-00.000Z_cur.jsonl", self.sent("GET", "/api/swarm")[0][1])
+
     def test_send_is_multipart_and_does_not_wait(self):
         self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued"}
         out = json.loads(self.run_cli("session", "send", self.SID, "--message", "hello"))

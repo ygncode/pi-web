@@ -80,6 +80,8 @@ pi-web/
 │   │   ├── history.go          # The newest output
 │   │   ├── socket.go           # WebSocket
 │   │   └── shell_*.go          # Unix pty, Windows ConPTY
+│   ├── swarms/
+│   │   └── swarms.go           # Which session started which, and how many it may start (SQLite), see swarms.md
 │   ├── updater/
 │   │   └── updater.go          # Background version checker + changelog fetch
 │   ├── rpc/
@@ -101,6 +103,8 @@ pi-web/
 │   │   ├── bash.go             # /api/bash: shell commands typed with "!"
 │   │   ├── compact.go          # /api/compact, startCompaction, compaction SSE event
 │   │   ├── new_session.go      # New-session creation logic
+│   │   ├── swarm.go            # Which session asks for a new one; /api/swarm
+│   │   ├── swarm_news.go       # What the user is told when a run in a swarm ends
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache
