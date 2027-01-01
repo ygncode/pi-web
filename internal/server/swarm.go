@@ -183,40 +183,40 @@ type swarmSession struct {
 	Question *sessions.Question `json:"question,omitempty"`
 }
 
-// openQuestions remembers what was found in each file until the file changes.
-type openQuestions struct {
-	mu    sync.Mutex
-	found map[string]foundQuestion // by path
+// sessionEnds remembers what was read from each file until the file changes.
+type sessionEnds struct {
+	mu   sync.Mutex
+	read map[string]readEnd // by path
 }
 
-type foundQuestion struct {
-	size     int64
-	modTime  time.Time
-	question *sessions.Question
+type readEnd struct {
+	size    int64
+	modTime time.Time
+	end     sessions.End
 }
 
-func (o *openQuestions) of(path string) *sessions.Question {
+func (e *sessionEnds) of(path string) sessions.End {
 	info, err := os.Stat(path)
 	if err != nil {
-		return nil
+		return sessions.End{}
 	}
-	o.mu.Lock()
-	known, ok := o.found[path]
-	o.mu.Unlock()
+	e.mu.Lock()
+	known, ok := e.read[path]
+	e.mu.Unlock()
 	if ok && known.size == info.Size() && known.modTime.Equal(info.ModTime()) {
-		return known.question
+		return known.end
 	}
-	question, err := sessions.OpenQuestion(path)
+	end, err := sessions.ReadEnd(path)
 	if err != nil {
-		return nil
+		return sessions.End{}
 	}
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	if o.found == nil {
-		o.found = make(map[string]foundQuestion)
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.read == nil {
+		e.read = make(map[string]readEnd)
 	}
-	o.found[path] = foundQuestion{info.Size(), info.ModTime(), question}
-	return question
+	e.read[path] = readEnd{info.Size(), info.ModTime(), end}
+	return end
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
@@ -249,7 +249,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
 			} else {
-				session.Question = s.openQuestions.of(resolved.Path)
+				session.Question = s.sessionEnds.of(resolved.Path).Question
 			}
 		}
 		nodes = append(nodes, session)

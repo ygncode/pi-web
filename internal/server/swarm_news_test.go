@@ -1,0 +1,129 @@
+package server
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"pi-web/internal/machines"
+)
+
+func TestWhatIsToldAboutASwarm(t *testing.T) {
+	member := func(id, stopReason, lastActivity string) swarmMember {
+		return swarmMember{id: id, name: "name of " + id, stopReason: stopReason, lastActivity: lastActivity}
+	}
+	asking := member("a", "", "2")
+	asking.question = true
+	lead, done, failed := member("lead", "stop", "2"), member("a", "stop", "3"), member("a", "error", "3")
+	needsYou, isDone, hasFailed := swarmNews{"lead", swarmNeedsYou, "name of lead"}, swarmNews{"lead", swarmDone, "name of lead"}, swarmNews{"lead", swarmFailed, "name of lead"}
+	for name, tc := range map[string]struct {
+		members   []swarmMember
+		ended     string
+		isWorking bool
+		isUserRun bool
+		want      swarmNews
+	}{
+		"one ends while others work":           {[]swarmMember{lead, done}, "a", true, false, swarmNews{}},
+		"the lead ends while others work":      {[]swarmMember{lead, done}, "lead", true, false, swarmNews{}},
+		"the last one ends":                    {[]swarmMember{lead, done}, "a", false, false, isDone},
+		"the lead ends last":                   {[]swarmMember{lead, done}, "lead", false, false, swarmNews{Session: "lead"}},
+		"a question, also while others work":   {[]swarmMember{lead, asking}, "a", true, false, needsYou},
+		"rest with a question told before":     {[]swarmMember{lead, asking, member("b", "stop", "3")}, "b", false, false, swarmNews{}},
+		"the user wrote to it":                 {[]swarmMember{lead, done}, "a", true, true, swarmNews{Session: "a"}},
+		"it failed while others work":          {[]swarmMember{lead, failed}, "a", true, false, swarmNews{}},
+		"it failed and nothing works":          {[]swarmMember{lead, failed}, "a", false, false, hasFailed},
+		"it failed before the lead's last run": {[]swarmMember{member("lead", "stop", "4"), failed}, "lead", false, false, swarmNews{Session: "lead"}},
+		"the lead failed":                      {[]swarmMember{member("lead", "error", "4"), done}, "lead", false, false, hasFailed},
+		"the user stopped it":                  {[]swarmMember{lead, member("a", "aborted", "3")}, "a", false, false, swarmNews{}},
+	} {
+		if got := tellSwarm(tc.members, tc.ended, tc.isWorking, tc.isUserRun); got != tc.want {
+			t.Errorf("%s: %+v, want %+v", name, got, tc.want)
+		}
+	}
+}
+
+func TestSessionsOfASwarmAreSilent(t *testing.T) {
+	s, _ := startPiWeb(t, "", &swarmSender{session: "lead.jsonl", pid: os.Getpid()}, func(deps *Deps) { deps.DisableBackgroundJobs = false })
+	push, pushes := readablePushes(t)
+	s.push = push
+	for _, id := range []string{"lead.jsonl", "a.jsonl", "alone.jsonl"} {
+		writeSessionFile(t, s.sessionsDir, "p", id)
+	}
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, "a.jsonl")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	write := func(id, line string) {
+		file, err := os.OpenFile(filepath.Join(s.sessionsDir, "p", id), os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		if _, err := file.WriteString(line + "\n"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	answer := func(id, entry, parent string) {
+		write(id, fmt.Sprintf(`{"type":"message","id":%q,"parentId":%q,"timestamp":%q,"message":{"role":"assistant","content":[{"type":"text","text":"ok"}],"stopReason":"stop"}}`,
+			entry, parent, time.Now().UTC().Format("2006-01-02T15:04:05.000Z")))
+	}
+	write("lead.jsonl", `{"type":"session_info","id":"n","parentId":"aaaaaaaa","timestamp":"2026-05-06T00:00:02.000Z","name":"Release 2.0"}`)
+	rest := func() {
+		t.Helper()
+		eventually(t, "all to be idle", func() bool { return !s.computeRunningStatus("lead.jsonl") && !s.computeRunningStatus("a.jsonl") })
+		// The server itself tells the ends of these writes; wait for them.
+		time.Sleep(300 * time.Millisecond)
+		for len(pushes) > 0 {
+			<-pushes
+		}
+	}
+	rest()
+	page := s.addClient("lead.jsonl")
+	defer s.removeClient(page)
+
+	answer("a.jsonl", "b1", "aaaaaaaa")
+	rest()
+	s.swarmTold.mu.Lock()
+	clear(s.swarmTold.restToldAt)
+	s.swarmTold.mu.Unlock()
+	s.notifyResponseDone("a.jsonl")
+	expectPush(t, pushes, map[string]string{"type": "swarm", "sessionId": "lead.jsonl", "about": "a.jsonl", "title": "Release 2.0", "body": "Release 2.0 is done"})
+	eventually(t, "the open page to be told", func() bool {
+		select {
+		case event := <-page.ch:
+			return event == "event: swarm-news\ndata: {}"
+		default:
+			return false
+		}
+	})
+	// The same rest is not told twice.
+	s.notifyResponseDone("a.jsonl")
+	// What the user wrote himself is told as always.
+	s.noteUserMessage("a.jsonl", sourceThisPage)
+	s.notifyResponseDone("a.jsonl")
+	expectPush(t, pushes, map[string]string{"type": "session-done", "sessionId": "a.jsonl", "title": "pi session", "body": "Response ready"})
+	// And a session in no swarm too.
+	s.noteUserMessage("alone.jsonl", sourceThisPage)
+	s.notifyResponseDone("alone.jsonl")
+	expectPush(t, pushes, map[string]string{"type": "session-done", "sessionId": "alone.jsonl", "title": "pi session", "body": "Response ready"})
+	if len(s.swarmTold.userRuns) != 0 {
+		t.Fatalf("%v", s.swarmTold.userRuns)
+	}
+}
+
+func TestAHubTellsNewsOfASwarmInItsOwnWords(t *testing.T) {
+	push, pushes := readablePushes(t)
+	for kind, body := range map[string]string{
+		swarmNeedsYou: "A swarm on PC needs you", swarmDone: "A swarm on PC is done", "<anything>": "Response ready on PC",
+	} {
+		push.NotifyMachineDone(machines.Machine{ID: "pc", Name: "PC"}, runEnd{SessionID: "lead.jsonl", Swarm: kind})
+		if got := <-pushes; got["body"] != body {
+			t.Errorf("%s: %q, want %q", kind, got["body"], body)
+		}
+	}
+}

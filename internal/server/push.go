@@ -227,6 +227,22 @@ func (m *PushManager) NotifyDone(sessionID string) {
 	}, 0)
 }
 
+// NotifySwarm names the swarm and never says what was asked. ended is the session whose
+// run it was: nobody who looks at it has to be told.
+func (m *PushManager) NotifySwarm(news swarmNews, ended string) {
+	title := news.Name
+	if strings.TrimSpace(title) == "" {
+		title = "pi session"
+	}
+	m.notify(map[string]string{
+		"type":      "swarm",
+		"sessionId": news.Session,
+		"about":     ended,
+		"title":     title,
+		"body":      title + " " + swarmNewsBody(news.Kind),
+	}, 0)
+}
+
 // NotifyScheduleDone sends a schedule-specific push when a scheduled run
 // finishes. Unlike session-done, the service worker shows this even when the
 // app is foregrounded, since a schedule firing is a background event the user
@@ -262,6 +278,10 @@ func (m *PushManager) NotifyMachineDone(machine machines.Machine, end runEnd) {
 		"url":         machineSessionURL(machine.ID, end.SessionID),
 		"title":       "pi session",
 		"body":        "Response ready on " + machine.Name,
+	}
+	if body := swarmNewsBody(end.Swarm); body != "" {
+		payload["type"] = "swarm"
+		payload["body"] = "A swarm on " + machine.Name + " " + body
 	}
 	if end.Schedule != "" {
 		payload["type"] = "schedule-done"

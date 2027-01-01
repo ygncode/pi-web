@@ -41,7 +41,8 @@ func TestOpenQuestion(t *testing.T) {
 			if err := os.WriteFile(path, []byte(strings.Join(tc.lines, "\n")+"\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			question, err := OpenQuestion(path)
+			end, err := ReadEnd(path)
+			question := end.Question
 			if err != nil || (question != nil) != tc.open {
 				t.Fatalf("%+v %v", question, err)
 			}
@@ -61,5 +62,26 @@ func TestTextsOfAQuestionAreCut(t *testing.T) {
 	part := cleanPart(QuestionPart{Question: strings.Repeat("ü", 900), Recommended: "nowhere", Options: make([]QuestionOption, 9)})
 	if len([]rune(part.Question)) != 500 || part.Recommended != "" || len(part.Options) != 0 {
 		t.Fatalf("%+v", part)
+	}
+}
+
+func TestHowTheLastAnswerEnded(t *testing.T) {
+	user := message("u", "", "user", `,"content":"go"`)
+	failed := message("a", "u", "assistant", `,"content":[],"stopReason":"error"`)
+	for _, tc := range []struct {
+		want  string
+		lines []string
+	}{
+		{"error", []string{user, failed}},
+		{"stop", []string{user, failed, message("b", "a", "assistant", `,"content":[],"stopReason":"stop"`)}},
+		{"", []string{user, failed, message("u2", "a", "user", `,"content":"again"`)}},
+	} {
+		path := filepath.Join(t.TempDir(), "s.jsonl")
+		if err := os.WriteFile(path, []byte(strings.Join(tc.lines, "\n")+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if end, err := ReadEnd(path); err != nil || end.StopReason != tc.want {
+			t.Errorf("%+v %v, want %q", end, err, tc.want)
+		}
 	}
 }

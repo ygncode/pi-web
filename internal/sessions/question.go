@@ -45,27 +45,37 @@ type questionEntry struct {
 		Role       string          `json:"role"`
 		Content    json.RawMessage `json:"content"`
 		ToolCallID string          `json:"toolCallId"`
+		StopReason string          `json:"stopReason"`
 		IsError    bool            `json:"isError"`
 		Details    json.RawMessage `json:"details"`
 	} `json:"message"`
 }
 
-// OpenQuestion returns the last question of a session, nil when there is none or a
-// message of the user came after it.
-func OpenQuestion(path string) (*Question, error) {
+// End is how the conversation of a session stands.
+type End struct {
+	// Question is the last one, nil when there is none or a message of the user came
+	// after it.
+	Question *Question
+	// StopReason is pi's word for how its last answer ended, such as "stop", "error" or
+	// "aborted". "" when a message of the user has no answer.
+	StopReason string
+}
+
+func ReadEnd(path string) (End, error) {
+	var end End
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	start := max(0, info.Size()-questionTailBytes)
 	tail, err := io.ReadAll(io.NewSectionReader(file, start, info.Size()-start))
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	lines := bytes.Split(tail, []byte("\n"))
 	if start > 0 {
@@ -82,7 +92,7 @@ func OpenQuestion(path string) (*Question, error) {
 		if entry.Type == "message" {
 			switch entry.Message.Role {
 			case "user":
-				return nil, nil
+				return end, nil
 			case "toolResult":
 				var details struct {
 					Cancelled bool `json:"cancelled"`
@@ -92,16 +102,19 @@ func OpenQuestion(path string) (*Question, error) {
 					failed[entry.Message.ToolCallID] = true
 				}
 			case "assistant":
-				if question := questionIn(entry, failed); question != nil {
-					return question, nil
+				if end.StopReason == "" {
+					end.StopReason = entry.Message.StopReason
+				}
+				if end.Question = questionIn(entry, failed); end.Question != nil {
+					return end, nil
 				}
 			}
 		}
 		if next == "" {
-			return nil, nil
+			return end, nil
 		}
 	}
-	return nil, nil
+	return end, nil
 }
 
 func questionIn(entry questionEntry, failed map[string]bool) *Question {

@@ -207,6 +207,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		}
 	} else {
 		d.setDispatching(sessionID, true)
+		d.server.noteUserMessage(sessionID, item.Source)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
 			defer func() {

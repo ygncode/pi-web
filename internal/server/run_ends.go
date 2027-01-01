@@ -27,6 +27,8 @@ type runEnd struct {
 	SessionID    string `json:"sessionId"`
 	Schedule     string `json:"schedule,omitempty"`
 	NeverStarted bool   `json:"neverStarted,omitempty"`
+	// Swarm is the kind of news about a swarm, whose lead SessionID is then.
+	Swarm string `json:"swarm,omitempty"`
 	// AgeMs instead of a time, because two machines' clocks can differ.
 	AgeMs int64 `json:"ageMs"`
 

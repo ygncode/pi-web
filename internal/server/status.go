@@ -149,6 +149,10 @@ func (s *Server) notifyResponseDone(sessionID string) {
 				return
 			}
 		}
+		if news, ok := s.newsOfSwarm(sessionID); ok {
+			s.tellSwarmNews(sessionID, news)
+			return
+		}
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)
 	})
