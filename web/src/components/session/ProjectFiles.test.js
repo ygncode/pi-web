@@ -3,6 +3,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { fileDraftKey } from '../../session/project-file-draft.js';
 import { EditorView } from '@codemirror/view';
 import ProjectFiles from './ProjectFiles.svelte';
+// The app loads these two with import() when a file is edited. Here they come first: beside
+// other tests that takes over a second, which is all the time that findBy… waits.
+import './ProjectFileEditor.svelte';
+import '../../session/files/code-view.js';
 
 afterEach(() => {
   cleanup();
