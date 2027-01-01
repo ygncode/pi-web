@@ -10,6 +10,9 @@ import (
 type FileChange struct {
 	Path string `json:"path"`
 	Kind string `json:"kind"`
+	// What changed from the last commit to the index, and from there to the disk.
+	Staged   string `json:"staged,omitempty"`
+	Unstaged string `json:"unstaged,omitempty"`
 }
 
 type ChangedFiles struct {
@@ -59,6 +62,7 @@ func ListChanges(ctx context.Context, cwd string) (ChangedFiles, error) {
 func parseChanges(records, prefix string, truncated bool) ([]FileChange, bool) {
 	const maxRows = 400
 	changes := []FileChange{}
+	rows := map[string]int{}
 	for records != "" {
 		var record string
 		var complete bool
@@ -78,21 +82,43 @@ func parseChanges(records, prefix string, truncated bool) ([]FileChange, bool) {
 		if !inScope || rel == "" {
 			continue
 		}
-		kind := "modified"
+		change := FileChange{Path: rel, Kind: "modified", Staged: statusKind(status[0]), Unstaged: statusKind(status[1])}
 		switch status {
+		case "??":
+			change.Kind, change.Staged = "new", ""
 		case "DD", "AU", "UD", "UA", "DU", "AA", "UU":
-			kind = "conflict"
+			change.Kind, change.Staged, change.Unstaged = "conflict", "", "conflict"
 		default:
 			switch {
 			case strings.ContainsRune(status, 'D'):
-				kind = "deleted"
-			case status == "??" || strings.ContainsRune(status, 'A'):
-				kind = "new"
+				change.Kind = "deleted"
+			case strings.ContainsRune(status, 'A'):
+				change.Kind = "new"
 			case renames:
-				kind = "renamed"
+				change.Kind = "renamed"
 			}
 		}
-		changes = append(changes, FileChange{Path: rel, Kind: kind})
+		// Removed from the index but still on the disk: git names it twice.
+		if row, known := rows[rel]; known {
+			changes[row].Kind, changes[row].Unstaged = "modified", change.Unstaged
+			continue
+		}
+		rows[rel] = len(changes)
+		changes = append(changes, change)
 	}
 	return changes, truncated
+}
+
+func statusKind(letter byte) string {
+	switch letter {
+	case ' ':
+		return ""
+	case 'D':
+		return "deleted"
+	case 'A', '?':
+		return "new"
+	case 'R', 'C':
+		return "renamed"
+	}
+	return "modified"
 }

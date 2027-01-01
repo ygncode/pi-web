@@ -1,7 +1,15 @@
 <script>
   import { tick, untrack } from 'svelte';
   import { getJSON } from '../../shared/api.js';
-  import { icon, ChevronLeft, Folder, FileText, Pencil, RefreshCw } from '../../shared/icons.js';
+  import {
+    icon,
+    ChevronLeft,
+    Folder,
+    FileText,
+    MessageSquare,
+    Pencil,
+    RefreshCw,
+  } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
@@ -92,6 +100,14 @@
     ),
   );
   const shownList = $derived(isTree ? tree.root : listing);
+  // A file changed again after it was staged is in both. An older machine does not tell them apart.
+  const listGroups = $derived.by(() => {
+    const files = shownList?.files ?? [];
+    if (!files.some((entry) => entry.staged || entry.unstaged)) return [{ id: 'all', files }];
+    return ['staged', 'unstaged']
+      .map((id) => ({ id, files: files.filter((entry) => entry[id]) }))
+      .filter((group) => group.files.length);
+  });
   const listFailed = $derived(isTree ? Boolean(tree.root?.failed) : listingFailed);
 
   $effect(() => {
@@ -497,19 +513,38 @@
       {:else if isTree}
         <FileTree {tree} onOpen={openEntry} onToggle={toggleFolder} />
       {:else}
-        <ul>
-          {#each shownList.files as entry (entry.path)}
-            <li>
-              <button type="button" class="project-files-entry" onclick={() => openEntry(entry)}>
-                {@html icon(entry.isDir ? Folder : FileText, { size: 15 })}
-                <span class="project-files-path">{entry.path}</span>
-                {#if changeLabels[entry.kind]}<span class="project-files-kind"
-                    >{t(changeLabels[entry.kind])}</span
-                  >{/if}
-              </button>
-            </li>
-          {/each}
-        </ul>
+        {#if shownList.files.some((entry) => entry.editedHere)}
+          <p class="project-files-legend">
+            {@html icon(MessageSquare, { size: 13 })}{t('projectFiles.editedHere')}
+          </p>
+        {/if}
+        {#each listGroups as group (group.id)}
+          {#if group.id !== 'all'}
+            <h4 class="project-files-group" id="project-files-{group.id}">
+              {t(`projectFiles.${group.id}`)} <span>{group.files.length}</span>
+            </h4>
+          {/if}
+          <ul aria-labelledby={group.id === 'all' ? undefined : `project-files-${group.id}`}>
+            {#each group.files as entry (entry.path)}
+              {@const kind = changeLabels[entry[group.id] ?? entry.kind]}
+              <li>
+                <button type="button" class="project-files-entry" onclick={() => openEntry(entry)}>
+                  {@html icon(entry.isDir ? Folder : FileText, { size: 15 })}
+                  <span class="project-files-path"
+                    >{entry.path}{#if entry.editedHere}<span
+                        class="project-files-edited"
+                        title={t('projectFiles.editedHere')}
+                        >{@html icon(MessageSquare, { size: 13 })}<span class="sr-only"
+                          >{t('projectFiles.editedHere')}</span
+                        ></span
+                      >{/if}</span
+                  >
+                  {#if kind}<span class="project-files-kind">{t(kind)}</span>{/if}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
       {#if !isTree && listing?.truncated}<p class="project-files-status">
           {t('projectFiles.limited')}
