@@ -220,7 +220,9 @@ func newSessionSummary(dirName, fileName string) SessionSummary {
 func applySummaryContext(s *SessionSummary, path, fileName, sessionInfoName, headerName, firstUserText, headerCwd string) {
 	if s.LastActivity == "" {
 		if info, err := os.Stat(path); err == nil {
-			s.LastActivity = info.ModTime().Format(time.RFC3339)
+			// As pi writes the times of entries. With whole seconds, a new session stood below
+			// one that was active in the same second.
+			s.LastActivity = info.ModTime().UTC().Format("2006-01-02T15:04:05.000Z")
 		}
 	}
 
