@@ -1,5 +1,5 @@
-# A trial, not for main: real updates and uninstalls of pi-web on a throwaway Mac.
-name: Try the keepers on macOS
+# A trial, not for main: kept sessions and terminals in a folder that macOS protects.
+name: Try protected folders on macOS
 on:
   push:
     branches: [try/keeper-macos-runner]
@@ -15,11 +15,10 @@ jobs:
       matrix:
         os: [macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@v6
         with:
@@ -28,7 +27,4 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Build the releases of the trial
-        run: bash try/build.sh
-      - name: Trial
-        run: bash try/run.sh
+      - run: bash try/protected.sh
