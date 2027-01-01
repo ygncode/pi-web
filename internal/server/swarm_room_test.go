@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -120,7 +121,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		return len(list.Items)
 	}
 	status, answer := askFromProgram(t, url+"/api/chat/queue?id="+child, `{"message":"Build it"}`, "")
-	if status != http.StatusCreated || answer["held"] != "1.0 GB of memory are free on this computer, and 2 are needed" {
+	if status != http.StatusCreated || answer["held"] != "1.00 GB of memory are free on this computer, and 2 are needed" {
 		t.Fatalf("%d %v", status, answer)
 	}
 	var swarm struct {
@@ -179,6 +180,22 @@ func TestTheUserNeedNotWait(t *testing.T) {
 }
 
 // Two that ask at once must not both take the last place.
+// Two fields changed one after the other, before the page has the first answer.
+func TestOneLimitChangesNoOther(t *testing.T) {
+	_, srv := startPiWeb(t, "", nil)
+	postSwarm(t, srv.URL+"/api/swarm-rules", `{"limits":{"running":6}}`)
+	answer := postSwarm(t, srv.URL+"/api/swarm-rules", `{"limits":{"memoryGB":1.2}}`)
+	want := map[string]any{"running": 6.0, "memoryGB": 1.2, "diskGB": 5.0, "load": 1.0}
+	if !maps.Equal(answer["limits"].(map[string]any), want) {
+		t.Fatalf("%v", answer["limits"])
+	}
+	for _, bad := range []string{`{"running":-1}`, `{"running":"many"}`, `7`} {
+		if answer := postSwarm(t, srv.URL+"/api/swarm-rules", `{"limits":`+bad+`}`); answer["status"] != http.StatusBadRequest {
+			t.Errorf("%s: %v", bad, answer["status"])
+		}
+	}
+}
+
 func TestALetInSessionCountsBeforeItRuns(t *testing.T) {
 	s, url, _ := startRoomServer(t)
 	if err := s.saveSwarmLimits(swarmLimits{Running: 1}); err != nil {

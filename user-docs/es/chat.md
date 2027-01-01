@@ -1,62 +1,81 @@
-# Chatea con pi en el navegador
+# Chatear con pi en el navegador
 
-Abre una sesión, escribe en el cuadro de abajo y pulsa `Enter`. En un teléfono, toca la flecha. La respuesta aparece mientras pi la escribe. Cada sesión tiene su propio proceso de pi, así que varias sesiones pueden trabajar al mismo tiempo.
+Abre una sesión, escribe en el cuadro de abajo y pulsa `Enter`. En un teléfono, toca la flecha. La respuesta aparece a medida que pi la escribe. Cada sesión tiene su propio proceso de pi, así que varias sesiones pueden trabajar al mismo tiempo.
 
-`Shift+Enter` inicia una nueva línea. En un ordenador, `Shift+I` coloca el cursor en el cuadro desde cualquier lugar de la página.
+`Shift+Enter` empieza una línea nueva. En un ordenador, `Shift+I` lleva el cursor al cuadro desde cualquier punto de la página.
 
-## Cambia de rumbo mientras pi trabaja
+El texto y las imágenes que no has enviado se quedan en el cuadro, también cuando recargas la página o se cierra la aplicación. Se guardan solo en este navegador, durante un máximo de 30 días.
+
+Si la aplicación se cierra o la conexión se corta mientras se envía un mensaje, pi-web comprueba si llegó. Si encuentra el mensaje, el cuadro queda vacío. Si no lo encuentra, o si no puede saberlo, el texto vuelve con un aviso. En ese caso, mira en el chat antes de enviarlo de nuevo: un mensaje que inicia una skill, por ejemplo, puede volver aunque haya llegado.
+
+## Cambiar el rumbo mientras pi trabaja
 
 No tienes que esperar a que pi termine:
 
 - **Pon en cola** un mensaje con `Enter`. Se envía cuando termina la ejecución actual.
-- **Redirige** con `Ctrl+Enter`, o `⌘Enter` en Mac. pi recibe el mensaje durante la ejecución actual y lo tiene en cuenta.
-- **Detén** la ejecución con el botón de detener. Aparece mientras el cuadro de mensajes está vacío.
+- **Reorienta** a pi con `Ctrl+Enter`, o `⌘Enter` en un Mac. pi recibe el mensaje durante la ejecución actual y lo tiene en cuenta.
+- **Detén** la ejecución con el botón de detener. Está visible mientras el cuadro de mensaje está vacío.
 
-![Dos mensajes esperan en la cola encima del cuadro de mensajes, con botones para enviar o eliminar cada uno](../assets/media/queue-dark.webp)
+![Dos mensajes esperan en la cola encima del cuadro de mensaje, con botones para enviar o quitar cada uno](../assets/media/queue-dark.webp)
 
-Los mensajes en cola se guardan en tu ordenador, no en el navegador. Se envían aunque cierres la página. **Pausar** los retiene hasta que los reanudes.
+Los mensajes en cola se guardan en tu ordenador, no en el navegador. Se envían aunque cierres la página. **Pausar** los retiene hasta que reanudes la cola.
 
-Con el cuadro de mensajes vacío, las teclas de flecha se mueven por la cola: `E` edita un mensaje, `Backspace` lo elimina y `Enter` lo envía ahora.
+Con el cuadro de mensaje vacío, las teclas de flecha recorren la cola: `E` edita un mensaje, `Backspace` lo quita y `Enter` lo envía ya.
 
-## Añade archivos e imágenes
+## Añadir archivos e imágenes
 
-Escribe `@` y parte de un nombre para indicar a pi un archivo o una carpeta del proyecto:
+Escribe `@` y parte de un nombre para indicarle a pi un archivo o una carpeta del proyecto:
 
-![Al escribir @tra se muestran los archivos coincidentes en una lista encima del cuadro de mensajes](../assets/media/mentions-dark.webp)
+![Al escribir @tra aparecen los archivos que coinciden en una lista encima del cuadro de mensaje](../assets/media/mentions-dark.webp)
 
-Pega una imagen en el cuadro o elige una con el icono del clip. Una imagen puede pesar hasta 10 MB, y un mensaje hasta 32 MB.
+Pega una imagen en el cuadro o elige una con el clip. Una imagen puede ocupar hasta 10 MB, y un mensaje, hasta 32 MB.
 
-## Usa comandos y habilidades
+## Usar comandos y skills
 
-Escribe `/` al principio de un mensaje para ver tus plantillas de prompts y habilidades:
+Escribe `/` al principio de un mensaje para ver tus plantillas de prompts y tus skills:
 
-![Al escribir una barra se listan /compact, /reload, las plantillas de prompts y las habilidades con sus descripciones](../assets/media/commands-dark.webp)
+![Al escribir una barra aparecen /compact, /reload, las plantillas de prompts y las skills con sus descripciones](../assets/media/commands-dark.webp)
 
-`/reload` vuelve a iniciar pi para esta sesión, de modo que utilice los nuevos servidores MCP, extensiones y habilidades.
+`/reload` vuelve a iniciar pi para esta sesión, de modo que use los nuevos servidores MCP, extensiones y skills.
 
-Los comandos de las extensiones de pi no aparecen en esta lista. Se crearon para la terminal y muchos necesitan su pantalla.
+Los comandos de las extensiones de pi no están en esta lista. Se crearon para el terminal, y muchos necesitan su pantalla.
 
-## Responde preguntas
+## Ejecutar un comando tú mismo
 
-Cuando pi necesita una decisión, puede preguntar con una lista de respuestas. Haz clic en una o escribe tu propia respuesta en el cuadro de mensajes.
+Empieza un mensaje con `!` para ejecutar un comando en la carpeta de la sesión, en la máquina de la sesión:
 
-![Una pregunta de pi con dos respuestas para hacer clic](../assets/media/question-dark.webp)
+```text
+!git status
+```
 
-## Cambia el modelo o el nivel de razonamiento
+La salida aparece en el chat. pi la ve con tu siguiente mensaje, igual que en el terminal propio de pi. Con `!!` en lugar de `!`, pi no la ve.
 
-Haz clic en el nombre del modelo debajo del cuadro de mensajes, o pulsa `Ctrl+I` en el cuadro, y escribe para buscar. El cambio se aplica a esta sesión a partir del siguiente mensaje.
+- Una línea encima del texto indica que se ejecuta como comando. Si querías enviar un mensaje, elige ahí **Enviar como mensaje**.
+- Se ejecuta de inmediato, también mientras pi trabaja. En cada sesión solo se puede ejecutar un comando a la vez.
+- Un comando no puede preguntarte nada y no tiene límite de tiempo. Termínalo con **Detener**. Para cualquier cosa más larga, usa el [terminal](browser-terminal.md).
+- **La salida de `!!` también se guarda en el archivo de la sesión.** Solo queda fuera de lo que recibe el modelo. No lo uses para mostrar una contraseña.
 
-![La lista de modelos, agrupados por proveedor, con un campo de búsqueda](../assets/media/models-dark.webp)
+## Responder preguntas
 
-Haz clic en el nivel de razonamiento que está al lado, o pulsa `Shift+Tab` en el cuadro, para usar más o menos razonamiento. Para elegir con qué empiezan las nuevas sesiones, consulta [Modelos y servidores MCP](models-and-mcp.md).
+Cuando pi necesita una decisión, puede preguntarte con una lista de respuestas. Haz clic en una o escribe tu propia respuesta en el cuadro de mensaje.
 
-## Libera el contexto
+![Una pregunta de pi con dos respuestas en las que hacer clic](../assets/media/question-dark.webp)
 
-El anillo junto al botón de enviar muestra cuánto espacio de la ventana de contexto del modelo está en uso. Haz clic en él para ver las cifras.
+## Cambiar el modelo o el nivel de razonamiento
 
-![La ventana de contexto: 44.5k de 1.0M tokens usados, y un botón para compactar](../assets/media/context-dark.webp)
+Haz clic en el nombre del modelo debajo del cuadro de mensaje, o pulsa `Ctrl+I` en el cuadro, y escribe para buscar. El cambio se aplica a esta sesión, a partir del siguiente mensaje.
 
-**Compactar contexto** reemplaza los mensajes antiguos por un resumen para volver a tener espacio. pi también lo hace por su cuenta cuando el contexto está casi lleno.
+![La lista de modelos, agrupada por proveedor, con un campo de búsqueda](../assets/media/models-dark.webp)
+
+Haz clic en el nivel de razonamiento que está al lado, o pulsa `Shift+Tab` en el cuadro, para que pi razone más o menos. Para elegir con qué empiezan las sesiones nuevas, consulta [Modelos y servidores MCP](models-and-mcp.md).
+
+## Liberar espacio en el contexto
+
+El anillo junto al botón de enviar muestra cuánto de la ventana de contexto del modelo está en uso. Haz clic en él para ver las cifras.
+
+![La ventana de contexto: 44.5k de 1.0M tokens usados y un botón para compactar](../assets/media/context-dark.webp)
+
+**Compactar contexto** sustituye los mensajes más antiguos por un resumen, para que vuelva a haber espacio. pi también lo hace por sí solo cuando el contexto está casi lleno.
 
 Puedes indicar qué debe conservar el resumen:
 
@@ -64,8 +83,8 @@ Puedes indicar qué debe conservar el resumen:
 /compact keep the decisions about the database
 ```
 
-Toda la conversación se conserva en el archivo de la sesión. Solo se acorta lo que ve el modelo.
+La conversación completa permanece en el archivo de la sesión. Solo se acorta lo que ve el modelo.
 
-## Pregunta algo aparte
+## Preguntar algo aparte
 
-**btw**, en la esquina inferior derecha, abre una pequeña ventana de chat para una pregunta rápida. Es una sesión separada, así que tu conversación principal y su contexto se mantienen tal como están.
+**btw**, abajo a la derecha, abre una pequeña ventana de chat para una pregunta rápida. Es una sesión independiente, así que tu conversación principal y su contexto se quedan como están.

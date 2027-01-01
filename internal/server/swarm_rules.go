@@ -1,6 +1,8 @@
 package server
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -149,19 +151,19 @@ func (s *Server) handleSwarmRules(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var body struct {
-			Lead   *string      `json:"lead"`
-			Node   *string      `json:"node"`
-			Limits *swarmLimits `json:"limits"`
+			Lead *string `json:"lead"`
+			Node *string `json:"node"`
+			// Limits has only those that change: a page may not know of another change yet.
+			Limits json.RawMessage `json:"limits"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return
 		}
 		if body.Limits != nil {
-			if !body.Limits.isValid() {
-				writeJSONError(w, http.StatusBadRequest, "a limit is out of range")
+			if err := s.changeSwarmLimits(body.Limits); errors.Is(err, errBadLimit) {
+				writeJSONError(w, http.StatusBadRequest, err.Error())
 				return
-			}
-			if err := s.saveSwarmLimits(*body.Limits); err != nil {
+			} else if err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
 				return
 			}

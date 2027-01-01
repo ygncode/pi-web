@@ -1,8 +1,8 @@
 {
-  "title": "pi-web: dùng trợ lý lập trình pi trên trình duyệt và điện thoại",
-  "description": "pi-web là giao diện web miễn phí, mã nguồn mở cho trợ lý lập trình pi. Đọc, tiếp tục và bắt đầu phiên pi từ bất kỳ trình duyệt nào, trên điện thoại hoặc máy tính khác.",
-  "text": "Mang trợ lý lập trình pi theo bạn",
-  "tagline": "pi-web là giao diện web cho pi. Bắt đầu công việc tại bàn, theo dõi trên điện thoại và dùng pi trên mọi máy tính của bạn từ một trang.",
+  "title": "pi-web: dùng trợ lý lập trình pi từ trình duyệt và điện thoại",
+  "description": "pi-web là giao diện web miễn phí, mã nguồn mở cho trợ lý lập trình pi. Đọc, tiếp tục và bắt đầu các phiên pi từ bất kỳ trình duyệt nào, trên điện thoại hoặc trên máy tính khác.",
+  "text": "Mang trợ lý lập trình pi theo bên mình",
+  "tagline": "pi-web là giao diện web cho pi. Bắt đầu công việc tại bàn, theo dõi trên điện thoại và dùng pi trên mọi máy tính của bạn từ một trang duy nhất.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Miễn phí và mã nguồn mở. Dành cho macOS, Linux và Windows.",
   "actions": [
@@ -16,23 +16,23 @@
     }
   ],
   "demo": {
-    "desktop": "Một tin nhắn được gửi trong pi-web, và các bước trả lời lần lượt hiện ra ở bảng bên phải",
-    "phone": "Trên điện thoại, mở một phiên từ danh sách, gửi tin nhắn và các bước trả lời được hiển thị"
+    "desktop": "Một tin nhắn được gửi trong pi-web, và các bước của câu trả lời lần lượt hiện ra trong khung bên phải",
+    "phone": "Trên điện thoại, một phiên được mở từ danh sách, một tin nhắn được gửi đi và các bước của câu trả lời hiện ra"
   },
   "sections": [
     {
-      "title": "Câu trả lời trước, mọi bước chỉ cách một cú nhấp",
-      "text": "pi đọc, chạy và sửa rất nhiều trước khi trả lời. pi-web tóm tắt mỗi lượt chạy trong một dòng. Mở ra khi bạn muốn xem các lệnh, các chỉnh sửa và những gì bị lỗi.",
+      "title": "Câu trả lời trước tiên, mọi bước chỉ cách một cú nhấp",
+      "text": "pi đọc, chạy lệnh và chỉnh sửa rất nhiều trước khi trả lời. pi-web tóm tắt mỗi lượt chạy trong một dòng. Hãy mở dòng đó khi bạn muốn xem các lệnh, các chỉnh sửa và những gì đã gặp lỗi.",
       "link_text": "Theo dõi công việc",
       "to": "follow-work",
-      "alt": "Các bước của một lượt chạy trên máy tính và điện thoại: tìm kiếm, chỉnh sửa, một bài kiểm thử thất bại và cách sửa",
+      "alt": "Các bước của một lượt chạy trên máy tính và trên điện thoại: tìm kiếm, chỉnh sửa, một bài kiểm thử thất bại và cách sửa",
       "pictures": [
         "steps",
         "phone-steps"
       ]
     },
     {
-      "title": "Phiên của bạn nằm gọn trong túi",
+      "title": "Các phiên nằm gọn trong túi bạn",
       "text": "Quét mã để mở phiên hiện tại trên điện thoại. Thêm pi-web vào màn hình chính, nhận thông báo khi pi làm xong và trả lời từ bất cứ đâu.",
       "link_text": "Dùng pi trên điện thoại",
       "to": "phone",
@@ -41,38 +41,35 @@
         "phone-projects",
         "phone-machines"
       ],
-      "alt": "pi-web trên điện thoại: một cuộc trò chuyện, danh sách dự án và dự án của hai máy"
+      "alt": "pi-web trên điện thoại: một cuộc trò chuyện, danh sách dự án và các dự án của hai máy"
     },
     {
-      "title": "Xem xét mã trước khi commit",
-      "text": "Xem những gì đã thay đổi, bình luận trên một dòng và gửi nhận xét cho pi. Sau đó yêu cầu commit và pull request ngay trên cùng trang.",
-      "link_text": "Xem xét thay đổi",
-      "to": "review-changes",
-      "video": "review",
-      "alt": "Một bình luận được viết trên dòng đã thay đổi, nhận xét được gửi cho pi và pi sửa mã"
-    },
-    {
-      "title": "Một phiên quản lý phần còn lại",
-      "text": "Giao cho một phiên nhiều việc. Nó mở một phiên cho mỗi việc, kiểm tra kết quả và báo cáo cho bạn.",
-      "link_text": "Để các phiên làm việc cùng nhau",
+      "title": "Một phiên quản lý các phiên còn lại",
+      "text": "Giao cho một phiên nhiều việc. Phiên đó mở một phiên riêng cho từng việc, kiểm tra kết quả rồi báo cáo cho bạn.",
+      "link_text": "Để các phiên phối hợp với nhau",
       "to": "manage-sessions",
       "video": "sessions",
-      "alt": "Một phiên mở hai phiên khác trong thư mục riêng. Cả hai báo cáo lại, và phiên đầu tiên kiểm tra công việc của chúng"
+      "alt": "Một phiên khởi động hai phiên khác, mỗi phiên trong thư mục riêng. Cả hai báo cáo lại, và phiên đầu tiên kiểm tra kết quả của chúng"
     },
     {
-      "title": "Mọi máy tính trong một thanh bên",
-      "text": "Thêm máy tính xách tay, máy tính để bàn và máy chủ tại nhà qua Tailscale. Mỗi phiên vẫn chạy trên máy của nó, với tệp và công cụ riêng.",
-      "link_text": "Kết nối các máy",
+      "title": "Mọi máy tính của bạn trong một thanh bên",
+      "text": "Thêm laptop, máy tính để bàn và máy chủ tại nhà qua Tailscale. Mỗi phiên vẫn chạy trên máy của nó, với tệp và công cụ riêng.",
+      "link_text": "Kết nối các máy của bạn",
       "to": "machines",
       "picture": "machines",
-      "alt": "Một thanh bên với dự án của hai máy, và trình đơn để chuyển giữa chúng"
+      "alt": "Một thanh bên với các dự án của hai máy, và menu để chuyển đổi giữa hai máy"
     }
   ],
-  "moreTitle": "Và còn nhiều việc khác trong ngày",
+  "moreTitle": "Và những việc khác trong ngày",
   "more": [
     {
-      "title": "Xếp hàng và điều hướng",
-      "text": "Viết tin nhắn tiếp theo trong khi pi làm việc. Tin nhắn chờ đến lượt, hoặc đổi hướng ngay lập tức.",
+      "title": "Xem lại mã",
+      "text": "Xem những gì đã thay đổi, bình luận trên từng dòng và gửi nhận xét cho pi trước khi commit.",
+      "to": "review-changes"
+    },
+    {
+      "title": "Xếp hàng đợi và điều hướng",
+      "text": "Viết tin nhắn tiếp theo trong khi pi làm việc. Tin nhắn sẽ chờ đến lượt, hoặc đổi hướng công việc ngay lập tức.",
       "to": "chat#change-course-while-pi-works"
     },
     {
@@ -87,11 +84,11 @@
     },
     {
       "title": "Tệp do pi tạo",
-      "text": "Trang, ghi chú và bản nháp trong một danh sách, có xem trước.",
+      "text": "Trang, ghi chú và bản nháp trong một danh sách, có thể xem trước.",
       "to": "follow-work#open-the-files-pi-made"
     },
     {
-      "title": "Mọi mô hình pi hỗ trợ",
+      "title": "Mọi mô hình mà pi hỗ trợ",
       "text": "Đổi mô hình ngay giữa phiên. Thêm công cụ bằng máy chủ MCP.",
       "to": "models-and-mcp"
     },
@@ -102,30 +99,30 @@
     }
   ],
   "themes": {
-    "title": "Chọn màu của bạn",
-    "text": "Ứng dụng có sẵn bốn chủ đề này, và trang web này cũng dùng chúng. Hãy thử tại đây. Bạn cũng có thể tự viết chủ đề riêng, hoặc nhờ pi tạo một cái."
+    "title": "Chọn màu bạn thích",
+    "text": "Bốn chủ đề này có sẵn trong ứng dụng, và trang web này cũng dùng chính các chủ đề đó. Hãy thử ngay tại đây. Bạn cũng có thể tự viết chủ đề riêng, hoặc nhờ pi tạo."
   },
   "questionsTitle": "Trước khi cài đặt",
   "questions": [
     {
       "question": "pi là gì?",
-      "answer": "Một trợ lý lập trình mã nguồn mở chạy trên terminal, từ [pi.dev](https://pi.dev). pi-web bổ sung giao diện web cho nó. Bạn cần có pi và đã đăng nhập vào một nhà cung cấp mô hình trong pi."
+      "answer": "Một trợ lý lập trình mã nguồn mở cho terminal, từ [pi.dev](https://pi.dev). pi-web bổ sung giao diện web cho pi. Bạn cần có pi và thông tin đăng nhập của một nhà cung cấp mô hình trong pi."
     },
     {
-      "question": "pi-web có phải bản chính thức không?",
+      "question": "pi-web có phải sản phẩm chính thức không?",
       "answer": "Không. Đây là dự án cộng đồng, miễn phí và theo giấy phép MIT."
     },
     {
-      "question": "Mã của tôi đi đâu?",
-      "answer": "Mã vẫn nằm trên máy tính của bạn. pi gửi những gì nó đọc để làm một tác vụ đến nhà cung cấp của mô hình bạn chọn, giống như trên terminal. pi-web không có máy chủ và không thu thập dữ liệu phân tích. [Thêm về bảo mật](/security)"
+      "question": "Mã của tôi được gửi đi đâu?",
+      "answer": "Mã vẫn nằm trên máy tính của bạn. pi gửi những gì nó đọc cho một tác vụ đến nhà cung cấp của mô hình bạn chọn, giống như khi dùng trong terminal. pi-web không thu thập dữ liệu sử dụng, và không có máy chủ trung gian nào trừ khi bạn kết nối một máy tính với trang web piremotecontrol. [Tìm hiểu thêm về bảo mật](/security)"
     },
     {
       "question": "Tôi có cần Tailscale không?",
-      "answer": "Chỉ khi muốn mở pi-web trên thiết bị khác. Đó là cách an toàn và dễ nhất. Mạng nội bộ hoặc đường hầm SSH cũng được. [So sánh các cách](/remote-access)"
+      "answer": "Chỉ cần khi bạn muốn mở pi-web trên thiết bị khác. Đó là cách an toàn dễ nhất. Mạng nội bộ hoặc đường hầm SSH cũng dùng được. [So sánh các cách](/remote-access)"
     },
     {
-      "question": "Đã hoàn thiện chưa?",
-      "answer": "Đang ở giai đoạn beta. Phiên bản mới ra thường xuyên và có thể phát sinh lỗi."
+      "question": "pi-web đã hoàn thiện chưa?",
+      "answer": "pi-web đang ở giai đoạn beta. Phiên bản mới ra thường xuyên, và có thể có lỗi phát sinh."
     }
   ]
 }

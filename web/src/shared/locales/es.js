@@ -230,6 +230,7 @@ export default {
   'swarm.noRoomMemory': 'Hay {have} GB de memoria libres y se necesitan {limit} GB.',
   'swarm.noRoomDisk': 'Hay {have} GB de disco libres y se necesitan {limit} GB.',
   'swarm.noRoomLoad': 'El procesador está ocupado: {have} por núcleo, y el límite es {limit}.',
+  'swarm.lookedAt': 'Medido a las {time}.',
   'swarm.roomSoon': 'Ya hay capacidad. Se inician una tras otra.',
   'swarm.startAnyway': 'Iniciar de todos modos',
   'swarm.limits': 'Cuándo tiene capacidad este equipo',
@@ -453,6 +454,31 @@ export default {
   'sidebar.annotations': 'Anotaciones',
   'sidebar.artifacts': 'Artefactos',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Buscar',
+  'codeEditor.replace': 'Reemplazar',
+  'codeEditor.next': 'siguiente',
+  'codeEditor.previous': 'anterior',
+  'codeEditor.all': 'todos',
+  'codeEditor.matchCase': 'distinguir mayúsculas',
+  'codeEditor.regexp': 'expresión regular',
+  'codeEditor.byWord': 'palabra completa',
+  'codeEditor.replaceOne': 'reemplazar',
+  'codeEditor.replaceAll': 'reemplazar todo',
+  'codeEditor.close': 'cerrar',
+  'codeEditor.goToLine': 'Ir a la línea',
+  'codeEditor.go': 'ir',
+  'codeEditor.currentMatch': 'coincidencia actual',
+  'codeEditor.onLine': 'en la línea',
+  'codeEditor.replacedMatches': 'se reemplazaron {count} coincidencias',
+  'codeEditor.replacedMatchOnLine': 'se reemplazó la coincidencia en la línea {line}',
+  'codeEditor.unchangedLines': '{count} líneas sin cambios',
+  'codeEditor.moreLines': '{count} líneas más',
+  'codeEditor.controlCharacter': 'Carácter de control',
+  'codeEditor.selectionDeleted': 'Selección eliminada',
+  'codeEditor.foldedCode': 'código plegado',
+  'codeEditor.unfold': 'desplegar',
+  'codeEditor.to': 'a',
   'projectFiles.title': 'Archivos',
   'projectFiles.all': 'Todos los archivos',
   'projectFiles.changes': 'Cambios',
@@ -503,6 +529,23 @@ export default {
   'projectFiles.discardDraft': 'Descartar borrador',
   'projectFiles.confirmDiscard': '¿Descartar los cambios sin guardar de este archivo?',
   'projectFiles.manage': 'Gestionar',
+  'projectFiles.showAs': 'Mostrar archivo como',
+  'projectFiles.tabEdit': 'Editar',
+  'projectFiles.tabCode': 'Código',
+  'projectFiles.tabPreview': 'Vista previa',
+  'projectFiles.tabChanges': 'Cambios',
+  'projectFiles.indentMode': 'Sangrar con',
+  'projectFiles.indentSpaces': 'Espacios: {size}',
+  'projectFiles.indentTabs': 'Tabulaciones: {size}',
+  'projectFiles.wrapMode': 'Ajuste de línea',
+  'projectFiles.noWrap': 'Sin ajuste',
+  'projectFiles.softWrap': 'Ajuste suave',
+  'projectFiles.diffError': 'No se pudieron mostrar los cambios.',
+  'projectFiles.editorLoadError':
+    'No se pudo cargar el editor. Comprueba la conexión y pulsa Editar de nuevo, o recarga la página si pi-web se actualizó.',
+  'projectFiles.keyHint':
+    '{save} guarda. {tab} sangra; para avanzar con {tab}, pulsa primero {esc}, o {focus} para cambiar.',
+  'projectFiles.escapeArmed': 'Pulsa {tab} para salir del texto, o {esc} otra vez para cerrar.',
   'projectFiles.newFile': 'Nuevo archivo',
   'projectFiles.newFolder': 'Nueva carpeta',
   'projectFiles.renameEntry': 'Renombrar',
@@ -1528,6 +1571,13 @@ export default {
   'service.runThis': 'Ejecuta esto en la máquina',
   'service.runThisHint':
     'En una terminal de esa máquina, con tu usuario normal. El código funciona una sola vez, durante 10 minutos.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'En PowerShell en esa máquina, con tu usuario normal, no como administrador. El código funciona una sola vez, durante 10 minutos.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistema de la máquina',
+  'service.windowsTried':
+    'Nuevo: de momento solo se ha probado en Windows Server 2025, todavía no en Windows 10 u 11, en procesadores ARM ni sin permisos de administrador.',
   'service.copy': 'Copiar',
   'service.copied': 'Copiado',
   'service.waiting': 'Esperando a que la máquina se conecte…',
@@ -1654,6 +1704,7 @@ export default {
   'service.confirmRemove': '¿Eliminar {name}?',
   'service.confirmRemoveMessage':
     'Se desconecta de inmediato y se cierran las terminales abiertas desde este sitio web. pi-web, tus sesiones, las programaciones y el trabajo en curso se quedan en {name} y continúan allí. Para volver a usarla aquí, añádela de nuevo.',
+  'service.uninstallHintWindows': 'En Windows, en PowerShell:',
   'service.uninstallHint':
     'Para eliminar también lo que instaló el comando de configuración, ejecuta esto en {name}. Detiene pi-web allí si lo instaló ese comando.',
   'machines.intro':

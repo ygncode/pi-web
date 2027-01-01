@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { lastFrame, picturePage, prepareFont, toAnimatedWebp, toMp4, toPng, toWebp, videoPage } from './browser.mjs';
+import { lastFrame, picturePage, prepareFont, toAnimatedWebp, toGrid, toMp4, toPng, toWebp, videoPage } from './browser.mjs';
 import { prepareComputers, startComputers } from './demo-computers.mjs';
 import { MACHINE_PICTURES, PICTURES } from './pictures.mjs';
 import { VIDEOS } from './videos.mjs';
@@ -115,6 +115,12 @@ try {
       }
     }
     for (const [name, video] of wanted(VIDEOS)) await recordVideo(theme, name, video);
+  }
+  // All four themes in one picture. It is the same for every theme of the website.
+  const sessions = ['dark', 'light', 'nord', 'dracula'].map((theme) => join(out, `session-${theme}.webp`));
+  if ((!only || only.includes('themes')) && sessions.every((picture) => existsSync(picture))) {
+    for (const theme of options.themes.split(',')) toGrid(sessions, join(out, `themes-${theme}.webp`), 2000);
+    sizes.themes = { width: sizes.session.width, height: sizes.session.height };
   }
   // The translated guides show these two by name.
   const assets = join(out, '..');

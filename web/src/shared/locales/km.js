@@ -227,6 +227,7 @@ export default {
   'swarm.noRoomMemory': 'អង្គចងចាំនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',
   'swarm.noRoomDisk': 'ថាសនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',
   'swarm.noRoomLoad': 'អង្គដំណើរការកំពុងរវល់៖ {have} សម្រាប់ស្នូលនីមួយៗ ហើយដែនកំណត់គឺ {limit}។',
+  'swarm.lookedAt': 'បានវាស់នៅម៉ោង {time}។',
   'swarm.roomSoon': 'ឥឡូវនេះមានកន្លែងទំនេរហើយ។ សម័យទាំងនោះចាប់ផ្តើមម្តងមួយៗ។',
   'swarm.startAnyway': 'ចាប់ផ្តើមទោះយ៉ាងណាក៏ដោយ',
   'swarm.limits': 'នៅពេលកុំព្យូទ័រនេះមានកន្លែងទំនេរ',
@@ -447,6 +448,31 @@ export default {
   'sidebar.annotations': 'ចំណារ',
   'sidebar.artifacts': 'អាទីហ្វាក់',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'ស្វែងរក',
+  'codeEditor.replace': 'ជំនួស',
+  'codeEditor.next': 'បន្ទាប់',
+  'codeEditor.previous': 'មុន',
+  'codeEditor.all': 'ទាំងអស់',
+  'codeEditor.matchCase': 'ប្រកាន់អក្សរធំតូច',
+  'codeEditor.regexp': 'កន្សោមធម្មតា',
+  'codeEditor.byWord': 'តាមពាក្យ',
+  'codeEditor.replaceOne': 'ជំនួស',
+  'codeEditor.replaceAll': 'ជំនួសទាំងអស់',
+  'codeEditor.close': 'បិទ',
+  'codeEditor.goToLine': 'ទៅកាន់បន្ទាត់',
+  'codeEditor.go': 'ទៅ',
+  'codeEditor.currentMatch': 'លទ្ធផលដែលត្រូវគ្នាបច្ចុប្បន្ន',
+  'codeEditor.onLine': 'នៅបន្ទាត់',
+  'codeEditor.replacedMatches': 'បានជំនួសលទ្ធផលដែលត្រូវគ្នាចំនួន {count}',
+  'codeEditor.replacedMatchOnLine': 'បានជំនួសលទ្ធផលដែលត្រូវគ្នានៅបន្ទាត់ {line}',
+  'codeEditor.unchangedLines': 'បន្ទាត់ដែលមិនបានផ្លាស់ប្តូរចំនួន {count}',
+  'codeEditor.moreLines': 'បន្ទាត់ទៀតចំនួន {count}',
+  'codeEditor.controlCharacter': 'តួអក្សរបញ្ជា',
+  'codeEditor.selectionDeleted': 'បានលុបផ្នែកដែលបានជ្រើសរើស',
+  'codeEditor.foldedCode': 'កូដដែលបានបង្រួម',
+  'codeEditor.unfold': 'ពន្លាត',
+  'codeEditor.to': 'ដល់',
   'projectFiles.title': 'ឯកសារ',
   'projectFiles.all': 'ឯកសារទាំងអស់',
   'projectFiles.changes': 'ការផ្លាស់ប្ដូរ',
@@ -495,6 +521,23 @@ export default {
   'projectFiles.discardDraft': 'បោះបង់សេចក្ដីព្រាង',
   'projectFiles.confirmDiscard': 'បោះបង់ការកែសម្រួលដែលមិនទាន់រក្សាទុករបស់អ្នកចំពោះឯកសារនេះឬ?',
   'projectFiles.manage': 'គ្រប់គ្រង',
+  'projectFiles.showAs': 'បង្ហាញឯកសារជា',
+  'projectFiles.tabEdit': 'កែសម្រួល',
+  'projectFiles.tabCode': 'កូដ',
+  'projectFiles.tabPreview': 'មើលជាមុន',
+  'projectFiles.tabChanges': 'ការផ្លាស់ប្ដូរ',
+  'projectFiles.indentMode': 'ចូលបន្ទាត់ដោយប្រើ',
+  'projectFiles.indentSpaces': 'ដកឃ្លា៖ {size}',
+  'projectFiles.indentTabs': 'Tab៖ {size}',
+  'projectFiles.wrapMode': 'រុំបន្ទាត់',
+  'projectFiles.noWrap': 'មិនរុំបន្ទាត់',
+  'projectFiles.softWrap': 'រុំបន្ទាត់ទន់',
+  'projectFiles.diffError': 'មិនអាចបង្ហាញការផ្លាស់ប្ដូរបានទេ។',
+  'projectFiles.editorLoadError':
+    'មិនអាចផ្ទុកកម្មវិធីកែសម្រួលបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយចុច កែសម្រួលម្ដងទៀត ឬផ្ទុកទំព័រឡើងវិញ ប្រសិនបើ pi-web ត្រូវបានធ្វើបច្ចុប្បន្នភាព។',
+  'projectFiles.keyHint':
+    '{save} ដើម្បីរក្សាទុក។ {tab} ដើម្បីចូលបន្ទាត់។ ដើម្បីបន្តទៅមុខដោយប្រើ {tab} សូមចុច {esc} ជាមុនសិន ឬចុច {focus} ដើម្បីប្ដូរ។',
+  'projectFiles.escapeArmed': 'ចុច {tab} ដើម្បីចាកចេញពីអត្ថបទ ឬចុច {esc} ម្ដងទៀតដើម្បីបិទ។',
   'projectFiles.newFile': 'ឯកសារថ្មី',
   'projectFiles.newFolder': 'ថតថ្មី',
   'projectFiles.renameEntry': 'ប្ដូរឈ្មោះ',
@@ -1502,6 +1545,13 @@ export default {
   'service.runThis': 'ដំណើរការពាក្យបញ្ជានេះនៅលើម៉ាស៊ីន',
   'service.runThisHint':
     'នៅក្នុងទែមីណាល់លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'នៅក្នុង PowerShell លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក មិនមែនជាអ្នកគ្រប់គ្រង (administrator) ទេ។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'ប្រព័ន្ធរបស់ម៉ាស៊ីន',
+  'service.windowsTried':
+    'ថ្មី៖ រហូតមកដល់ពេលនេះ បានសាកល្បងតែលើ Windows Server 2025 ប៉ុណ្ណោះ មិនទាន់បានសាកល្បងលើ Windows 10 ឬ 11 លើប្រូសេសស័រ ARM ឬដោយគ្មានសិទ្ធិអ្នកគ្រប់គ្រងនៅឡើយទេ។',
   'service.copy': 'ចម្លង',
   'service.copied': 'បានចម្លង',
   'service.waiting': 'កំពុងរង់ចាំម៉ាស៊ីនតភ្ជាប់…',
@@ -1629,6 +1679,7 @@ export default {
   'service.confirmRemove': 'ដក {name} ចេញឬ?',
   'service.confirmRemoveMessage':
     'វានឹងត្រូវផ្តាច់ភ្លាមៗ ហើយទែមីណាល់ដែលបើកពីគេហទំព័រនេះនឹងបញ្ចប់។ pi-web សេសិន កាលវិភាគ និងការងារដែលកំពុងដំណើរការរបស់អ្នក នៅតែមាននៅលើ {name} ហើយបន្តដំណើរការនៅទីនោះ។ ដើម្បីប្រើវានៅទីនេះម្តងទៀត សូមបន្ថែមវាឡើងវិញ។',
+  'service.uninstallHintWindows': 'នៅលើ Windows ក្នុង PowerShell៖',
   'service.uninstallHint':
     'ដើម្បីលុបអ្វីដែលពាក្យបញ្ជាដំឡើងបានដំឡើងចេញផងដែរ សូមដំណើរការពាក្យបញ្ជានេះនៅលើ {name}។ វានឹងបញ្ឈប់ pi-web នៅទីនោះ ប្រសិនបើពាក្យបញ្ជាដំឡើងបានដំឡើងវា។',
   'machines.intro':

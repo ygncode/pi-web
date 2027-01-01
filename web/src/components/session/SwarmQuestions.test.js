@@ -184,10 +184,17 @@ describe('SwarmQuestions', () => {
     noRoom = { reason: 'memory', have: 1.2345, limit: 2 };
     show();
     expect(
-      await screen.findByText('1.2 GB of memory are free, and 2 GB are needed.'),
+      await screen.findByText(/^1\.2 GB of memory are free, and 2 GB are needed\. Measured at /),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Start anyway' })); // only one
     expect(sent).toEqual([['/api/swarm?id=login', { startAnyway: true }]]);
+  });
+
+  it('does not round up to the limit', async () => {
+    swarm = [{ id: 'login', name: 'Login review', state: 'held' }];
+    noRoom = { reason: 'memory', have: 1.96, limit: 2 };
+    show();
+    expect(await screen.findByText(/^1\.96 GB of memory are free/)).toBeInTheDocument();
   });
 
   it('skips a question it cannot show', async () => {

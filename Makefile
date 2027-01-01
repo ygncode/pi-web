@@ -1,4 +1,4 @@
-.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test pi-web-ctl-test sync-locales-test go-test install-test release-test vet test check clean dev docs docs-check docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
+.PHONY: build setup frontend-setup go-setup root-setup frontend-build frontend-test frontend-knip frontend-lint frontend-format-check extension-test pi-web-ctl-test sync-locales-test go-test install-test release-test vet test check check-web check-rest clean dev docs docs-check docs-dev release-patch release-minor release-major release-beta e2e e2e-setup dev-install dev-uninstall dev-status
 
 BINARY ?= pi-web
 WEB_DIR := web
@@ -75,7 +75,12 @@ vet: go-setup
 
 test: frontend-test extension-test pi-web-ctl-test sync-locales-test go-test install-test release-test
 
-check: frontend-lint frontend-format-check frontend-knip frontend-test extension-test pi-web-ctl-test sync-locales-test frontend-build go-test install-test release-test vet
+# CI runs the two halves beside each other. A new check belongs in one of them.
+check: check-web check-rest
+
+check-web: frontend-lint frontend-format-check frontend-knip frontend-test extension-test
+
+check-rest: pi-web-ctl-test sync-locales-test frontend-build go-test install-test release-test vet
 
 dev: frontend-setup go-setup
 	@echo "Starting secondary dev instance at http://127.0.0.1:31416 (frontend watcher + Go hot-reloader)..."

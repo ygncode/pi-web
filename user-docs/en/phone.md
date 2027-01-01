@@ -33,6 +33,7 @@ Turn on **Settings → Notifications → Notify when a response is ready**, and 
 - **With [several machines](machines.md#notifications)** it covers the sessions on all of them, and names the machine.
 - You also get it while you use pi-web, unless you are looking at the session that finished.
 - When several sessions finish, one notification for each machine counts them. Tap it to open the newest. Scheduled runs have a notification of their own.
+- Sessions that [another session started](manage-sessions.md#what-you-are-told) do not each notify you when they finish.
 - There is at most one notification sound every 30 seconds.
 
 The computer has to stay awake. A laptop that sleeps pauses pi, and pi-web with it.

@@ -229,6 +229,7 @@ export default {
   'swarm.noRoomMemory': 'Memori yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',
   'swarm.noRoomDisk': 'Ruang disk yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',
   'swarm.noRoomLoad': 'Prosesor sedang sibuk: {have} untuk setiap core, dan batasnya {limit}.',
+  'swarm.lookedAt': 'Diukur pada {time}.',
   'swarm.roomSoon': 'Sekarang sudah ada ruang. Sesi dimulai satu per satu.',
   'swarm.startAnyway': 'Tetap mulai',
   'swarm.limits': 'Kapan komputer ini punya ruang',
@@ -451,6 +452,31 @@ export default {
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artefak',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Cari',
+  'codeEditor.replace': 'Ganti',
+  'codeEditor.next': 'berikutnya',
+  'codeEditor.previous': 'sebelumnya',
+  'codeEditor.all': 'semua',
+  'codeEditor.matchCase': 'cocokkan huruf besar/kecil',
+  'codeEditor.regexp': 'ekspresi reguler',
+  'codeEditor.byWord': 'per kata',
+  'codeEditor.replaceOne': 'ganti',
+  'codeEditor.replaceAll': 'ganti semua',
+  'codeEditor.close': 'tutup',
+  'codeEditor.goToLine': 'Buka baris',
+  'codeEditor.go': 'buka',
+  'codeEditor.currentMatch': 'kecocokan saat ini',
+  'codeEditor.onLine': 'pada baris',
+  'codeEditor.replacedMatches': '{count} kecocokan diganti',
+  'codeEditor.replacedMatchOnLine': 'kecocokan pada baris {line} diganti',
+  'codeEditor.unchangedLines': '{count} baris tidak berubah',
+  'codeEditor.moreLines': '{count} baris lagi',
+  'codeEditor.controlCharacter': 'Karakter kontrol',
+  'codeEditor.selectionDeleted': 'Pilihan dihapus',
+  'codeEditor.foldedCode': 'kode yang dilipat',
+  'codeEditor.unfold': 'buka lipatan',
+  'codeEditor.to': 'ke',
   'projectFiles.title': 'File',
   'projectFiles.all': 'Semua file',
   'projectFiles.changes': 'Perubahan',
@@ -500,6 +526,23 @@ export default {
   'projectFiles.discardDraft': 'Buang draf',
   'projectFiles.confirmDiscard': 'Buang hasil edit yang belum disimpan pada file ini?',
   'projectFiles.manage': 'Kelola',
+  'projectFiles.showAs': 'Tampilkan file sebagai',
+  'projectFiles.tabEdit': 'Sunting',
+  'projectFiles.tabCode': 'Kode',
+  'projectFiles.tabPreview': 'Pratinjau',
+  'projectFiles.tabChanges': 'Perubahan',
+  'projectFiles.indentMode': 'Indentasi dengan',
+  'projectFiles.indentSpaces': 'Spasi: {size}',
+  'projectFiles.indentTabs': 'Tab: {size}',
+  'projectFiles.wrapMode': 'Bungkus baris',
+  'projectFiles.noWrap': 'Tanpa bungkus',
+  'projectFiles.softWrap': 'Bungkus lunak',
+  'projectFiles.diffError': 'Perubahan tidak dapat ditampilkan.',
+  'projectFiles.editorLoadError':
+    'Editor tidak dapat dimuat. Periksa koneksi dan tekan Edit lagi, atau muat ulang halaman jika pi-web telah diperbarui.',
+  'projectFiles.keyHint':
+    '{save} menyimpan. {tab} membuat indentasi; untuk berpindah dengan {tab}, tekan {esc} terlebih dahulu, atau {focus} untuk beralih.',
+  'projectFiles.escapeArmed': 'Tekan {tab} untuk keluar dari teks, atau {esc} lagi untuk menutup.',
   'projectFiles.newFile': 'File baru',
   'projectFiles.newFolder': 'Folder baru',
   'projectFiles.renameEntry': 'Ganti nama',
@@ -1521,6 +1564,13 @@ export default {
   'service.runThis': 'Jalankan ini di mesin tersebut',
   'service.runThisHint':
     'Di terminal mesin tersebut, sebagai pengguna biasa Anda. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Di PowerShell mesin tersebut, sebagai pengguna biasa Anda, bukan sebagai administrator. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin',
+  'service.windowsTried':
+    'Baru: sejauh ini hanya diuji di Windows Server 2025, belum di Windows 10 atau 11, di prosesor ARM, atau tanpa hak administrator.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin terhubung…',
@@ -1651,6 +1701,7 @@ export default {
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHintWindows': 'Di Windows, di PowerShell:',
   'service.uninstallHint':
     'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':

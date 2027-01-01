@@ -59,6 +59,59 @@ it('shows the command at once, and copies it', async () => {
   await waitFor(() => expect(q('[data-machine-copy]').textContent).toContain('Copied'));
 });
 
+const withWindows = () =>
+  jsonResponse({
+    command: 'for unix',
+    commands: { unix: 'for unix', windows: 'for windows' },
+    expiresAt: Date.now() + 600_000,
+  });
+const onPlatform = (platform) => vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+
+it.each([
+  ['Win32', 'for windows', '/install.ps1'],
+  ['MacIntel', 'for unix', '/install'],
+  ['Linux x86_64', 'for unix', '/install'],
+  ['iPhone', 'for unix', '/install'],
+])(
+  'starts with the command for the system of this browser: %s',
+  async (platform, wanted, script) => {
+    onPlatform(platform);
+    codeAnswer = withWindows;
+    open();
+    await shows(wanted);
+    expect(q('.add-machine-about > a').getAttribute('href')).toBe(script);
+  },
+);
+
+it('switches between the systems with one code, and says what was not tried', async () => {
+  const writeText = vi.fn(async () => {});
+  onPlatform('MacIntel');
+  vi.stubGlobal('navigator', { platform: 'MacIntel', clipboard: { writeText } });
+  codeAnswer = withWindows;
+  open();
+  await shows('for unix');
+  expect(q('[data-machine-untried]')).toBeNull();
+  await fireEvent.click(q('[data-machine-copy]'));
+  await waitFor(() => expect(q('[data-machine-copy]').textContent).toContain('Copied'));
+  await fireEvent.click(q('[data-machine-system="windows"]'));
+  await shows('for windows');
+  expect(q('[data-machine-system="windows"]').getAttribute('aria-pressed')).toBe('true');
+  expect(q('[data-machine-copy]').textContent).not.toContain('Copied');
+  expect(q('[data-machine-untried]').textContent).toMatch(/not yet on Windows 10 or 11/);
+  expect(q('[data-machine-adding]').textContent).toMatch(/In PowerShell there/);
+  await fireEvent.click(q('[data-machine-copy]'));
+  expect(writeText).toHaveBeenLastCalledWith('for windows');
+  expect(codes).toBe(1);
+});
+
+it('has no switch with a website that knows only one command', async () => {
+  onPlatform('Win32');
+  open();
+  await shows('run code-1');
+  expect(q('[data-machine-system]')).toBeNull();
+  expect(q('[data-machine-untried]')).toBeNull();
+});
+
 it('says in one line who can run commands there, and the rest on request', async () => {
   open();
   await shows('run code-1');
