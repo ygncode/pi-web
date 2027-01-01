@@ -192,8 +192,9 @@ Type this in pi, in a terminal:
 /pi-web uninstall
 ```
 
-It asks first. Then it stops pi-web and the runs it started, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
+It asks first. Then it stops pi-web, the runs it started and its open terminals, and removes the program, the start at login and the pi package. Restart pi afterwards, so that its pi-web commands go away too.
 
+- From beta.64 on, you can also do this in a terminal of pi-web. That terminal ends as the last step. With beta.63 on Linux, use another terminal: there, uninstalling stops halfway.
 - `pi remove` alone leaves pi-web running, because npm no longer runs a package's own uninstall script.
 - If you used Tailscale, also remove the address: `tailscale serve --https=31415 off`.
 - If you used the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), uninstalling removes its key here. If another pi-web on this computer may use the key, it stays, and the uninstaller says where it is and how to remove it. Remove the computer on the website too, in **Settings → Machines**.
