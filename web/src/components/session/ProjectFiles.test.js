@@ -36,7 +36,7 @@ it.each([true, false])(
       });
     });
     render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-    await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
+    await fireEvent.click(await screen.findByRole('treeitem', { name: 'a.txt' }));
     await screen.findByText('hello');
     await vi.waitFor(() =>
       expect(asked.filter((path) => path === '/api/project-file-actions')).toHaveLength(2),
@@ -90,7 +90,7 @@ function machine({ saves = true, act = () => reply({}, 500) } = {}) {
 
 async function openFile() {
   render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-  await fireEvent.click(await screen.findByRole('button', { name: 'a.txt' }));
+  await fireEvent.click(await screen.findByRole('treeitem', { name: 'a.txt' }));
   await screen.findByText('hello');
 }
 
@@ -145,8 +145,8 @@ it.each([
   setList(['other.txt']);
   await fireEvent.click(await screen.findByRole('button', { name: 'Delete file' }));
   await screen.findByText(/it is not known whether that was done/);
-  await screen.findByRole('button', { name: 'other.txt' });
-  screen.getByText(/The list shows what is there now/);
+  await screen.findByRole('treeitem', { name: 'other.txt' });
+  await screen.findByText(/The list shows what is there now/);
   expect(listed.mock.calls.length).toBeGreaterThan(before);
   expect(screen.queryByText(/^Deleted/)).toBeNull();
 });
@@ -227,8 +227,190 @@ it('has a heading between unsaved drafts and the files', async () => {
     JSON.stringify({ text: 'x', revision: 'r' }),
   );
   render(ProjectFiles, { sessionId: 's.jsonl', active: true });
-  await screen.findByRole('button', { name: 'a.txt' });
+  await screen.findByRole('treeitem', { name: 'a.txt' });
   const names = screen.getAllByRole('heading').map(({ textContent }) => textContent.trim());
   expect(names.slice(-2)).toEqual(['Unsaved drafts', 'All files']);
   sessionStorage.clear();
+});
+
+// Folders by path, '' is the session's. `asked` has the folders in the order they were read.
+function folders(disk, { act, found = 'src/deep', foundDir = true, slow } = {}) {
+  const asked = [];
+  vi.stubGlobal('fetch', async (address, options) => {
+    const url = new URL(address, 'http://localhost');
+    if (url.pathname === '/api/project-file-actions') {
+      if (options?.method === 'POST') return act();
+      return reply({ path: url.searchParams.get('path'), isDir: true, revision: 'r' });
+    }
+    if (url.searchParams.has('file'))
+      return reply({ path: url.searchParams.get('file'), kind: 'text', content: 'hello' });
+    if (url.searchParams.has('q'))
+      return reply({ files: [{ path: found, isDir: foundDir }], truncated: false });
+    const folder = url.searchParams.get('dir') ?? '';
+    asked.push(folder);
+    await slow?.(folder);
+    if (!disk[folder]) return reply({ error: 'gone' }, 404);
+    const files = disk[folder].map((name) => ({
+      path: [folder, name.replace('/', '')].filter(Boolean).join('/'),
+      isDir: name.endsWith('/'),
+    }));
+    return reply({ files, truncated: false });
+  });
+  render(ProjectFiles, { sessionId: 's.jsonl', active: true });
+  return asked;
+}
+
+const rows = () => screen.queryAllByRole('treeitem').map(({ textContent }) => textContent.trim());
+const row = (name) => screen.findByRole('treeitem', { name });
+const press = (key) => fireEvent.keyDown(document.activeElement, { key });
+const focusedRow = () => document.activeElement.textContent.trim();
+
+it('reads a folder only when it is opened, and again when it is opened again', async () => {
+  const disk = { '': ['src/', 'docs/', 'a.txt'], src: ['deep/', 'b.js'], 'src/deep': ['c.js'] };
+  const asked = folders(disk);
+  await fireEvent.click(await row('src'));
+  await row('b.js');
+  expect(rows()).toEqual(['src', 'deep', 'b.js', 'docs', 'a.txt']);
+  expect(asked).toEqual(['', 'src']);
+  expect((await row('deep')).getAttribute('aria-level')).toBe('2');
+  await fireEvent.click(await row('src'));
+  expect(rows()).toEqual(['src', 'docs', 'a.txt']);
+  disk.src = ['new.js'];
+  await fireEvent.click(await row('src'));
+  // What was there shows at once.
+  await row('b.js');
+  await row('new.js');
+  expect(rows()).toEqual(['src', 'new.js', 'docs', 'a.txt']);
+  expect(asked).toEqual(['', 'src', 'src']);
+});
+
+it('refreshes the open folders on screen and no others', async () => {
+  const disk = { '': ['a/', 'b/'], a: ['in/'], 'a/in': ['x.js'], b: [] };
+  const asked = folders(disk);
+  for (const name of ['a', 'in', 'b']) await fireEvent.click(await row(name));
+  await screen.findByText('No files to show in this folder.');
+  await fireEvent.click(await row('a'));
+  asked.length = 0;
+  disk.b = ['y.js'];
+  await fireEvent.click(screen.getByRole('button', { name: 'Refresh files' }));
+  await row('y.js');
+  expect(asked).toEqual(['', 'b']);
+});
+
+it('opens, closes and walks the tree with the keys', async () => {
+  folders({ '': ['src/', 'z.txt'], src: ['deep/', 'b.js'], 'src/deep': ['c.js'] });
+  (await row('src')).focus();
+  await press('ArrowRight');
+  await row('deep');
+  expect(focusedRow()).toBe('src');
+  await press('ArrowRight');
+  expect(focusedRow()).toBe('deep');
+  await press('ArrowDown');
+  expect(focusedRow()).toBe('b.js');
+  await press('End');
+  expect(focusedRow()).toBe('z.txt');
+  await press('ArrowDown');
+  expect(focusedRow()).toBe('z.txt');
+  await press('ArrowUp');
+  await press('ArrowLeft');
+  expect(focusedRow()).toBe('src');
+  expect(screen.getAllByRole('treeitem').filter((item) => item.tabIndex === 0)).toHaveLength(1);
+  await press('ArrowLeft');
+  expect(rows()).toEqual(['src', 'z.txt']);
+  await press('End');
+  await press('Enter');
+  await screen.findByText('hello');
+});
+
+it('comes back from a file to its row, with the folders still open', async () => {
+  folders({ '': ['src/'], src: ['b.js'] });
+  await fireEvent.click(await row('src'));
+  (await row('b.js')).focus();
+  await press('Enter');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+  await vi.waitFor(() => expect(focusedRow()).toBe('b.js'));
+  expect(rows()).toEqual(['src', 'b.js']);
+});
+
+it('opens a found folder in the tree, with those around it', async () => {
+  folders({ '': ['src/'], src: ['deep/'], 'src/deep': ['c.js'] });
+  await row('src');
+  await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'deep' } });
+  await fireEvent.click(await screen.findByRole('button', { name: 'src/deep' }));
+  await row('c.js');
+  expect(rows()).toEqual(['src', 'deep', 'c.js']);
+  await vi.waitFor(() => expect(focusedRow()).toBe('deep'));
+  screen.getByRole('heading', { name: 'src/deep' });
+});
+
+it('says it in the tree when a folder cannot be read', async () => {
+  folders({ '': ['gone/', 'a.txt'] });
+  await fireEvent.click(await row('gone'));
+  await screen.findByText('Could not list files. Try refreshing.');
+  expect(rows()).toEqual(['gone', 'a.txt']);
+});
+
+async function openFound(name) {
+  await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'x' } });
+  await fireEvent.click(await screen.findByRole('button', { name }));
+}
+
+it('opens the folder of a file whose deletion got no answer', async () => {
+  folders(
+    { '': ['a/'], a: ['x.js', 'y.js'] },
+    { act: () => reply({}, 500), found: 'a/x.js', foundDir: false },
+  );
+  await row('a');
+  await openFound('a/x.js');
+  await fireEvent.click(await screen.findByRole('button', { name: 'Manage' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete folder' }));
+  await screen.findByText(/The list shows what is there now/);
+  expect(rows()).toEqual(['a', 'x.js', 'y.js']);
+  screen.getByRole('heading', { name: 'a' });
+});
+
+it('asks no more for an open folder that is gone', async () => {
+  const disk = { '': ['a/', 'b/'], a: [], b: ['y.js'] };
+  const asked = folders(disk);
+  for (const name of ['a', 'b']) await fireEvent.click(await row(name));
+  await row('y.js');
+  const refresh = screen.getByRole('button', { name: 'Refresh files' });
+  disk[''] = ['b/'];
+  delete disk.a;
+  await fireEvent.click(refresh);
+  await vi.waitFor(() => expect(rows()).toEqual(['b', 'y.js']));
+  asked.length = 0;
+  await fireEvent.click(refresh);
+  await vi.waitFor(() => expect(asked).toEqual(['', 'b']));
+});
+
+it('leaves the focus where the user went while a found folder was read', async () => {
+  let answer;
+  const slow = (folder) => folder === 'src' && new Promise((resolve) => (answer = resolve));
+  folders({ '': ['src/'], src: ['deep/'], 'src/deep': ['c.js'] }, { slow });
+  await row('src');
+  await openFound('src/deep');
+  await vi.waitFor(() => expect(answer).toBeTruthy());
+  screen.getByRole('searchbox').focus();
+  answer();
+  await row('c.js');
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+});
+
+it('shows a found folder that the listing around it leaves out', async () => {
+  folders({ '': ['a.txt'], out: ['c.js'] }, { found: 'out' });
+  await row('a.txt');
+  await openFound('out');
+  await row('c.js');
+  expect(rows()).toEqual(['a.txt', 'out', 'c.js']);
+});
+
+it('says so when a folder to open does not exist', async () => {
+  folders({ '': ['a.txt'] }, { found: 'missing' });
+  await row('a.txt');
+  await openFound('missing');
+  await screen.findByText('Could not list files. Try refreshing.');
+  expect(rows()).toEqual(['a.txt']);
 });

@@ -59,8 +59,8 @@ test("asks before it deletes a file, and says which", async ({ page, sessionsDir
   mkdirSync(join(cwd, "notes"));
   writeFileSync(join(cwd, "notes", "plan.txt"), "");
   const { pane, sheet, button, manage } = await openFiles(page, sessionsDir, info);
-  await pane.getByRole("button", { name: "notes", exact: true }).click();
-  await pane.getByRole("button", { name: "plan.txt", exact: true }).click();
+  await pane.getByRole("treeitem", { name: "notes", exact: true }).click();
+  await pane.getByRole("treeitem", { name: "plan.txt", exact: true }).click();
   await manage("Delete");
   await expect(sheet.getByText("notes/plan.txt", { exact: true })).toBeVisible();
   await expect(button("Delete file")).toBeInViewport({ ratio: 1 });
@@ -76,7 +76,7 @@ test("asks before it deletes a file, and says which", async ({ page, sessionsDir
 
 test("replaces nothing and deletes no folder that has something in it", async ({ page, sessionsDir }, info) => {
   const { pane, sheet, button, manage } = await openFiles(page, sessionsDir, info);
-  await pane.getByRole("button", { name: "keep.txt", exact: true }).click();
+  await pane.getByRole("treeitem", { name: "keep.txt", exact: true }).click();
   await manage("Rename");
   await sheet.getByLabel("Rename").fill("full");
   await button("Rename").click();
@@ -85,7 +85,7 @@ test("replaces nothing and deletes no folder that has something in it", async ({
   await expect(sheet).toBeHidden();
   await pane.getByRole("button", { name: "Back", exact: true }).click();
 
-  await pane.getByRole("button", { name: "full", exact: true }).click();
+  await pane.getByRole("treeitem", { name: "full", exact: true }).click();
   await manage("Delete");
   await button("Delete folder").click();
   await expect(sheet.getByRole("alert")).toContainText("not empty");

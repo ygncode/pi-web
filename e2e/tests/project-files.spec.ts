@@ -45,9 +45,9 @@ test("browses working files and changes without leaving the session folder", asy
     expect(requests).toHaveLength(0);
     await page.getByRole("tab", { name: "Files", exact: true }).click();
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
-    await expect(pane.getByRole("button", { name: "src", exact: true })).toBeVisible();
+    await expect(pane.getByRole("treeitem", { name: "src", exact: true })).toBeVisible();
     expect(requests).toHaveLength(1);
-    const rowParts = await pane.getByRole("button", { name: "src", exact: true }).evaluate((row) =>
+    const rowParts = await pane.getByRole("treeitem", { name: "src", exact: true }).evaluate((row) =>
       [row, row.querySelector("svg")!, row.querySelector(".project-files-path")!].map((el) => {
         const { top, height } = el.getBoundingClientRect();
         return top + height / 2;
@@ -62,23 +62,30 @@ test("browses working files and changes without leaving the session folder", asy
       await expect(sidebar.locator("#expand-right-sidebar")).toBeHidden();
       expect((await sidebar.locator("#close-right-sidebar").boundingBox())?.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(pane.getByRole("button", { name: "scratch.txt" })).toHaveCount(0);
+    await expect(pane.getByRole("treeitem", { name: "scratch.txt" })).toHaveCount(0);
     const showIgnored = pane.getByRole("checkbox", { name: "Show ignored files" });
     await showIgnored.check();
-    await expect(pane.getByRole("button", { name: "scratch.txt" })).toBeVisible();
+    await expect(pane.getByRole("treeitem", { name: "scratch.txt" })).toBeVisible();
     await showIgnored.uncheck();
 
-    await pane.getByRole("button", { name: "src", exact: true }).click();
-    await pane.getByRole("button", { name: longName }).click();
+    await pane.getByRole("treeitem", { name: "src", exact: true }).click();
+    await pane.getByRole("treeitem", { name: longName }).click();
     await expect(pane.getByLabel("Read-only file contents")).toContainText("export const trail = 3;");
     await expect(pane.getByRole("heading", { name: `src/${longName}` })).toBeFocused();
     const back = pane.getByRole("button", { name: "Back", exact: true });
     await back.click();
-    await back.click();
-    await pane.getByRole("button", { name: "blob.bin" }).click();
+    await expect(pane.getByRole("treeitem", { name: longName })).toBeFocused();
+    const src = pane.getByRole("treeitem", { name: "src", exact: true });
+    await page.keyboard.press("ArrowLeft");
+    await expect(src).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(pane.getByRole("treeitem", { name: longName })).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(pane.getByRole("treeitem", { name: longName })).toBeVisible();
+    await pane.getByRole("treeitem", { name: "blob.bin" }).click();
     await expect(pane.getByText("Only text files can be shown here.")).toBeVisible();
     await back.click();
-    await pane.getByRole("button", { name: "large.txt" }).click();
+    await pane.getByRole("treeitem", { name: "large.txt" }).click();
     await expect(pane.getByText(/over 1 MiB/)).toBeVisible();
     await back.click();
 
