@@ -12,6 +12,7 @@
 
 </div>
 
+---
 pi-web es una interfaz web para [pi](https://pi.dev), el agente de programación de código abierto. Se ejecuta en tu computadora, junto a pi. Lee, continúa e inicia tus sesiones de pi en el navegador, en tu teléfono o en otra computadora.
 
 <a href="https://ygncode.github.io/pi-web/">
@@ -24,45 +25,57 @@ pi-web es una interfaz web para [pi](https://pi.dev), el agente de programación
 **[Sitio web](https://ygncode.github.io/pi-web/)** · **[Documentación](https://ygncode.github.io/pi-web/guide)** · **[Grupo de Telegram](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> pi-web está en **beta**. Las cosas cambian y a veces se rompen.
+> pi-web está en **beta**. Las cosas cambian y a veces fallan.
 
 ## Instalación
 
-Necesitas [pi](https://pi.dev). Luego ejecuta:
+En macOS y Linux, en una terminal:
 
 ```bash
-pi install npm:@ygncode/pi-web@beta
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-pi-web se inicia automáticamente y vuelve a iniciarse en cada inicio de sesión. **Con npm 12,** inicia pi y escribe `/pi-web install` una vez. Compruébalo con `npm -v`. [Por qué](../en/install.md#with-npm-12)
+En Windows, en PowerShell:
 
-Abre `http://127.0.0.1:31415` o escribe `/web` en pi. Funciona en macOS, Linux y Windows. [Otras formas de instalar](../en/install.md)
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
+
+Si falta [pi](https://pi.dev), te pregunta si quieres instalarlo. pi-web se inicia y vuelve a iniciarse cada vez que inicias sesión.
+
+Si ya tienes pi, `pi install npm:@ygncode/pi-web@beta` hace lo mismo. **Con npm 12,** inicia después pi y escribe `/pi-web install` una vez. Compruébalo con `npm -v`. [Por qué](../en/install.md#with-npm-12)
+
+Abre `http://127.0.0.1:31415`, o escribe `/web` en pi. Funciona en macOS, Linux y Windows. [Otras formas de instalarlo](../en/install.md)
 
 **En tu teléfono:** conecta ambos dispositivos a [Tailscale](https://tailscale.com), escribe `/remote` en pi y escanea el código. [Paso a paso](../en/phone.md)
 
 > [!CAUTION]
-> Quien pueda abrir tu pi-web puede ejecutar comandos en tu computadora. Por defecto, solo la propia computadora puede hacerlo. [Lee sobre seguridad](../en/security.md) antes de cambiar eso.
+> Cualquiera que pueda abrir tu pi-web puede ejecutar comandos en tu computadora. De forma predeterminada, solo puede hacerlo la propia computadora. [Lee sobre la seguridad](../en/security.md) antes de cambiar eso.
 
 ## Qué hace
 
-- **[Muestra la respuesta primero.](../en/follow-work.md)** Cada ejecución del trabajo del agente es una sola línea. Ábrela para ver cada comando, edición y pensamiento.
-- **[Funciona en tu teléfono.](../en/phone.md)** Añádelo a la pantalla de inicio y recibe una notificación cuando pi termine.
-- **[Te permite cambiar de rumbo.](../en/chat.md)** Pon en cola el siguiente mensaje o redirige mientras pi trabaja. Añade imágenes, archivos y comandos.
-- **[Revisa código.](../en/review-changes.md)** Comenta en líneas del diff, envía la revisión a pi y luego haz commit y abre un pull request.
+- **[Muestra primero la respuesta.](../en/follow-work.md)** Cada tanda de trabajo del agente ocupa una línea. Ábrela para ver cada comando, edición y razonamiento.
+- **[Funciona en tu teléfono.](../en/phone.md)** Añádelo a la pantalla de inicio y recibe una notificación cuando pi termine, en cualquiera de tus máquinas.
+- **[Te permite cambiar de rumbo.](../en/chat.md)** Pon en cola el siguiente mensaje o redirige a pi mientras trabaja. Añade imágenes y archivos, o ejecuta un comando con `!`.
+- **[Revisa código.](../en/review-changes.md)** Lee el diff archivo por archivo y pide a un modelo que lo explique. Comenta líneas, envía la revisión a pi y luego haz commit y abre un pull request. Lee los demás archivos del proyecto [junto al chat](../en/follow-work.md#look-through-the-files-of-a-project).
+- **[Tiene una terminal.](../en/browser-terminal.md)** Abre un shell en la carpeta de una sesión, también desde tu teléfono.
+- **[Muestra tu aplicación.](../en/preview.md)** Abre un servidor de desarrollo de tu computadora desde cualquiera de tus dispositivos.
 - **[Conecta tus computadoras.](../en/machines.md)** Las sesiones de todas tus máquinas en una sola barra lateral.
-- **[Permite que una sesión gestione las demás.](../en/manage-sessions.md)** Dale varias tareas. Inicia una sesión para cada una, revisa el trabajo y te informa.
-- **[Se ejecuta de forma programada.](../en/schedules.md)** Envía un prompt cada mañana o mediante una expresión cron.
-- **[Comparte sesiones con la terminal.](../en/terminal.md)** Empieza en una, continúa en la otra.
-- **[Recibe órdenes desde pi.](../en/pi-web-ctl.md)** "Inicia una sesión en ~/blog", "cambia al modo oscuro": solo pídelo.
-- **[Se ve como te gusta.](../en/customize.md)** Temas propios, fuentes y 14 idiomas.
+- **[Permite que una sesión gestione las demás.](../en/manage-sessions.md)** Dale varios trabajos. Inicia una sesión para cada uno, comprueba el trabajo y te informa.
+- **[Se ejecuta según un horario.](../en/schedules.md)** Envía un prompt cada mañana, o según una expresión cron.
+- **[Comparte sesiones con la terminal.](../en/terminal.md)** Empieza en una y continúa en la otra.
+- **[Recibe órdenes de pi.](../en/pi-web-ctl.md)** «Inicia una sesión en ~/blog», «cambia al modo oscuro»: solo pídelo.
+- **[Se ve como tú quieras.](../en/customize.md)** Temas propios, fuentes y 14 idiomas.
 
 ## Capturas de pantalla
 
-| Revisa los cambios | Todas las máquinas en una barra lateral |
+Algunas imágenes son de una versión anterior y todavía muestran **Schedules** en la parte superior de la página. Ahora está en el menú de la sesión (**⋯**).
+
+| Todas las máquinas en una barra lateral | Archivos creados por pi |
 |---|---|
-| ![Dos archivos modificados lado a lado, con un comentario en una línea](../assets/media/diff-dark.webp) | ![Los proyectos de dos máquinas en una barra lateral](../assets/media/machines-dark.webp) |
-| **Programaciones** | **Archivos creados por pi** |
-| ![Tres programaciones con su próxima ejecución](../assets/media/schedules-light.webp) | ![La vista previa de una página HTML creada por pi](../assets/media/artifacts-light.webp) |
+| ![Los proyectos de dos máquinas en una sola barra lateral](../assets/media/machines-dark.webp) | ![La vista previa de una página HTML creada por pi](../assets/media/artifacts-light.webp) |
+
+![Tres tareas programadas con su próxima ejecución](../assets/media/schedules-light.webp)
 
 ![pi-web en un teléfono: un chat, los pasos de una ejecución y la lista de proyectos](../assets/pi-web-mobile-screenshot.png)
 
@@ -71,9 +84,9 @@ Abre `http://127.0.0.1:31415` o escribe `/web` en pi. Funciona en macOS, Linux y
 | Comando | Qué hace |
 |---|---|
 | `/web` | Abre la sesión actual en el navegador |
-| `/remote` | Muestra un código para abrirlo en tu teléfono |
-| `/pi-web` | Muestra el estado. `/pi-web help` lista los subcomandos: start, stop, restart, install, update, uninstall, token y más |
-| `/refresh` | Carga los mensajes del navegador en la sesión de la terminal |
+| `/remote` | Muestra un código para abrirla en tu teléfono |
+| `/pi-web` | Muestra el estado. `/pi-web help` enumera los subcomandos: start, stop, restart, install, update, uninstall, token y más |
+| `/refresh` | Carga en la sesión de la terminal los mensajes del navegador |
 
 ## Cómo funciona
 
@@ -91,8 +104,8 @@ Abre `http://127.0.0.1:31415` o escribe `/web` en pi. Funciona en macOS, Linux y
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** escribe cada sesión en un archivo en `~/.pi/agent/sessions/`. pi-web lee los mismos archivos, por lo que la terminal y el navegador muestran las mismas sesiones.
-- Para cada sesión en la que chateas desde el navegador, pi-web inicia un proceso **`pi --mode rpc`**. Si queda inactivo, se detiene después de 10 minutos.
+- **pi** escribe cada sesión en un archivo en `~/.pi/agent/sessions/`. pi-web lee los mismos archivos, así que la terminal y el navegador muestran las mismas sesiones.
+- Por cada sesión en la que chateas desde el navegador, pi-web inicia un proceso **`pi --mode rpc`**. Si queda inactivo, termina a los 10 minutos.
 - **Tailscale Serve** le da a pi-web una dirección HTTPS que solo tus propios dispositivos pueden abrir.
 
 [Arquitectura](../../docs/architecture/README.md) · [Configuración](../en/configuration.md)
@@ -101,11 +114,11 @@ Abre `http://127.0.0.1:31415` o escribe `/web` en pi. Funciona en macOS, Linux y
 
 Empieza por [Solución de problemas](../en/troubleshooting.md). Pregunta en el [grupo de Telegram](https://t.me/+NJvFOTTa0wNjNTc9) o [abre un issue](https://github.com/ygncode/pi-web/issues).
 
-Si pi-web te resulta útil, una estrella ayuda a que otros lo encuentren, y un [patrocinio](https://github.com/sponsors/setkyar) o un [café](https://buymeacoffee.com/setkyar) ayuda a mantenerlo en marcha.
+Si pi-web te resulta útil, una estrella ayuda a que otros lo encuentren, y un [patrocinio](https://github.com/sponsors/setkyar) o un [café](https://buymeacoffee.com/setkyar) ayudan a que siga adelante.
 
 ## Desarrollo
 
-pi-web está en una etapa temprana. Por favor, [abre un issue](../../CONTRIBUTING.md) antes de escribir código.
+pi-web está en una fase temprana. Por favor, [abre un issue](../../CONTRIBUTING.md) antes de escribir código.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -115,7 +128,7 @@ make build   # setup if needed, build frontend, then build ./pi-web
 
 ### Ejecuta tu propia compilación
 
-Para usar el código más reciente antes de que se publique, ejecuta la compilación de este repositorio como tu pi-web principal:
+Para usar el código más reciente antes de que se publique, ejecuta la compilación de este checkout como tu pi-web principal:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -123,8 +136,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Usa el mismo servicio, puerto, token y datos que la instalación normal, así que tu URL de Tailscale sigue funcionando. La versión aparece como una compilación de desarrollo (por ejemplo, `v0.0.1-beta.40-3-gabc1234`), y el actualizador integrado no modifica las compilaciones de desarrollo. El primer `make dev-install` guarda el binario de lanzamiento como `~/.pi/agent/bin/pi-web.release`. Un `pi install npm:@ygncode/pi-web@beta` (o `/pi-web update`) posterior vuelve a instalar un binario de lanzamiento; ejecuta `make dev-install` de nuevo para volver a tu compilación.
+Usa el mismo servicio, puerto, token y datos que la instalación normal, así que tu URL de Tailscale sigue funcionando. La versión aparece como una compilación de desarrollo (por ejemplo, `v0.0.1-beta.40-3-gabc1234`), y el actualizador integrado en la aplicación no toca las compilaciones de desarrollo. El primer `make dev-install` conserva el binario de la versión publicada como `~/.pi/agent/bin/pi-web.release`. Un `pi install npm:@ygncode/pi-web@beta` posterior (o `/pi-web update`) vuelve a poner un binario publicado; ejecuta `make dev-install` de nuevo para volver a tu compilación.
 
 ## Licencia
 
-[MIT](../../LICENSE). pi-web es un proyecto comunitario y no está afiliado con pi.
+[MIT](../../LICENSE). pi-web es un proyecto de la comunidad y no está afiliado a pi.
