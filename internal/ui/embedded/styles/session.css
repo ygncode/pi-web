@@ -2832,7 +2832,7 @@
       position: relative;
       gap: 8px;
     }
-    .tree-status:has(> .session-header-machine) > span:first-child {
+    .tree-status > span:first-child:has(~ .session-header-machine) {
       min-width: 0;
       flex-shrink: 6;
       overflow: hidden;
@@ -2840,7 +2840,7 @@
       white-space: nowrap;
     }
     /* Only numbers there, which say nothing when cut. */
-    .sidebar-session-status:has(> .session-header-machine) > span:first-child { flex-shrink: 0; }
+    .sidebar-session-status > span:first-child:has(~ .session-header-machine) { flex-shrink: 0; }
     .tree-status > .session-header-machine {
       margin-left: auto;
     }
@@ -3174,8 +3174,7 @@
     .session-header-right button:disabled { pointer-events: none; }
     /* When it cannot be shown they stay disabled, so they must look it. */
     #app.machine-unavailable .session-header-right button:disabled,
-    .session-header-bar:has(+ .content-container > .session-loading--error)
-      .session-header-right button:disabled { opacity: 0.4; }
+    .session-header-bar.cannot-show .session-header-right button:disabled { opacity: 0.4; }
 
     .session-header-actions {
       width: 32px;
@@ -3915,8 +3914,9 @@
     .assistant-message[data-hides-steps] > .copy-message-btn { --actions-after: 1; }
     .assistant-message[data-hides-steps] > .label-btn { --actions-after: 2; }
     .assistant-message[data-hides-steps] > .fork-btn { --actions-after: 3; }
-    .assistant-message[data-hides-steps]:has(> button:focus-visible) > button { opacity: 1; }
-    .assistant-message[data-hides-steps]:is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .assistant-text) {
+    .assistant-message[data-hides-steps] > button:is(:focus-visible, :focus-visible ~ button, :has(~ button:focus-visible)) { opacity: 1; }
+    .assistant-message[data-hides-steps]:hover > .message-timestamp:has(+ .assistant-text),
+    .assistant-message[data-hides-steps] > button:focus-visible ~ .message-timestamp:has(+ .assistant-text) {
       visibility: hidden;
     }
     @media (hover: none) {
