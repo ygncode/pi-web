@@ -681,7 +681,7 @@ func (p *parsedSession) add(line []byte) {
 		}
 		if p.firstUserText == "" {
 			if role, _ := msg["role"].(string); role == "user" {
-				p.firstUserText = extractMessageText(msg["content"])
+				p.firstUserText = withoutSenderMark(extractMessageText(msg["content"]))
 			}
 		}
 	case "model_change":
