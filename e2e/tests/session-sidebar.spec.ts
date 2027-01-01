@@ -57,6 +57,13 @@ test.describe("session sidebar", () => {
     expect(activeBackground).not.toBe(idleBackground);
     expect(activeBackground).not.toBe("rgba(0, 0, 0, 0)");
 
+    // A line between two sessions, and none below the heading of the day.
+    const lines = await page.locator(".sidebar-session-group").first().evaluate((group) =>
+      [...group.querySelectorAll(".sidebar-row-with-menu")].map((row) => getComputedStyle(row).borderTopWidth),
+    );
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines).toEqual(["0px", ...lines.slice(1).map(() => "1px")]);
+
     await page
       .locator("#pi-chat-message")
       .fill("Keep the sidebar cat running [[slow:30000]]");

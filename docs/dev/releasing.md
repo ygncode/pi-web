@@ -1,15 +1,16 @@
 # Releases
 
-A tag `v*` starts `.github/workflows/release.yml`. Its jobs run one after another:
+A tag `v*` starts `.github/workflows/release.yml`. The tests run beside the builds; from `release` on, one job follows the other:
 
 | Job | Does | If it stops here |
 |---|---|---|
-| `test`, `build` | `make check`, and the six programs | Only the tag exists |
+| `test`, `build` | `make check` in two halves, and the six programs | Only the tag exists |
 | `package` | `scripts/write-checksums.sh` on the built programs: exactly the six files, and an npm package that contains `checksums.txt` | Only the tag exists |
 | `tested` | `scripts/check-tested.mjs`: a green full CI run on `main`, all seven browser setups, for this code | Only the tag exists |
 | `release` | The GitHub release with the programs | The tag exists, and perhaps a release without all files |
 | `npm` | The same script again, now also comparing with the files of the GitHub release, then `npm publish` | The tag and the GitHub release exist, the npm package does not |
 | `npm-remote` | Builds `@ygncode/pi-remote` with `scripts/build-remote-package.mjs` and publishes it | `@ygncode/pi-web` is out, `@ygncode/pi-remote` is not |
+| `missing`, `how-published` | The notes name a package that is missing; the run says whether npm still needed the token, which npm can take minutes to tell | Everything is out |
 
 **Two npm packages from one commit,** with the same version and checksums. `@ygncode/pi-remote` has only what a computer needs that is used through the website: extension, skill, installers. `NPM_TOKEN` has to be allowed to publish both, and to create the second one the first time. **From its first release on, publish it with every version:** a computer that has it gets its updates only from there.
 
@@ -79,7 +80,7 @@ pi-web goes first on purpose. Most computers have it, and the other way round a 
 
 ## Stop a bad release
 
-Computers with [automatic updates](../architecture/auto-update.md) install a release only when it has been out for 12 hours, is the newest of the tag `beta`, and is not deprecated. **Within these 12 hours you can keep it from all of them.** Do it for **both** packages:
+Computers update [by themselves at night](../architecture/auto-update.md), unless somebody switched that off there. They install a release only when it has been out for 12 hours, is the newest of the tag `beta`, and is not deprecated. **Within these 12 hours you can keep it from all of them.** Do it for **both** packages:
 
 ```bash
 for package in @ygncode/pi-web @ygncode/pi-remote; do

@@ -31,6 +31,48 @@ import {
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import { languages } from '@codemirror/language-data';
 import { tags } from '@lezer/highlight';
+import { t } from '../../shared/i18n.js';
+
+// CodeMirror's own words, in the user's language. Its "$" is our {count}/{line}.
+const PHRASES = {
+  Find: 'codeEditor.find',
+  Replace: 'codeEditor.replace',
+  next: 'codeEditor.next',
+  previous: 'codeEditor.previous',
+  all: 'codeEditor.all',
+  'match case': 'codeEditor.matchCase',
+  regexp: 'codeEditor.regexp',
+  'by word': 'codeEditor.byWord',
+  replace: 'codeEditor.replaceOne',
+  'replace all': 'codeEditor.replaceAll',
+  close: 'codeEditor.close',
+  'Go to line': 'codeEditor.goToLine',
+  go: 'codeEditor.go',
+  'current match': 'codeEditor.currentMatch',
+  'on line': 'codeEditor.onLine',
+  'replaced $ matches': ['codeEditor.replacedMatches', 'count'],
+  'replaced match on line $': ['codeEditor.replacedMatchOnLine', 'line'],
+  '$ unchanged lines': ['codeEditor.unchangedLines', 'count'],
+  '$ more lines': ['codeEditor.moreLines', 'count'],
+  'Control character': 'codeEditor.controlCharacter',
+  'Selection deleted': 'codeEditor.selectionDeleted',
+  'folded code': 'codeEditor.foldedCode',
+  unfold: 'codeEditor.unfold',
+  to: 'codeEditor.to',
+};
+
+/** EditorState.phrases for the language shown now. */
+export function phrases() {
+  return EditorState.phrases.of(
+    Object.fromEntries(
+      Object.entries(PHRASES).map(([english, key]) => {
+        if (typeof key === 'string') return [english, t(key)];
+        const [name, param] = key;
+        return [english, t(name, { [param]: '$' })];
+      }),
+    ),
+  );
+}
 
 // The colours of the theme, so that every theme has them without more CSS.
 export const colours = HighlightStyle.define([
@@ -91,6 +133,7 @@ export function createCodeView(parent, options) {
     indentUnit.of(tabs ? '\t' : ' '.repeat(size)),
   ];
   const extensions = [
+    phrases(),
     lineNumbers(),
     highlightSpecialChars(),
     syntaxHighlighting(colours, { fallback: true }),

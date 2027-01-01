@@ -783,10 +783,17 @@ func TestASessionThatRunsWithoutPiWebHasASign(t *testing.T) {
 	}
 	process.Leave()
 	waitFor(t, "the sign", runs)
-	time.Sleep(signEvery + time.Second)
-	info, err := os.Stat(signPath(p.webDir, p.session))
-	if err != nil || time.Since(info.ModTime()) > signEvery {
-		t.Errorf("not written again: %v, %v", info, err)
+	written := func() time.Time {
+		info, err := os.Stat(signPath(p.webDir, p.session))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.ModTime()
+	}
+	first := written()
+	waitFor(t, "the sign to be written again", func() bool { return written().After(first) })
+	if late := written().Sub(first); late >= signCounts {
+		t.Errorf("written again after %v, when it no longer counts", late)
 	}
 	if text, _ := os.ReadFile(signPath(p.webDir, p.session)); strings.TrimSpace(string(text)) != fmt.Sprintf(`{"pid":%d}`, process.PID) {
 		t.Errorf("%s", text)

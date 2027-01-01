@@ -71,6 +71,9 @@ type SessionSummary struct {
 	ModelProvider      string
 	ChatAvailable      bool
 	ChatDisabledReason string
+	// IsNamed is false when Name is the start of the first message, the file's name or one
+	// that is marked as a title of pi-web. Only summaries have it.
+	IsNamed bool `json:"-"`
 }
 
 type Session struct {
@@ -263,6 +266,7 @@ type parsedSummary struct {
 
 	sums                                                  SessionSummary
 	headerName, sessionInfoName, firstUserText, headerCwd string
+	sessionInfoAuto                                       bool
 }
 
 // update reads what is new in the file, or all of it when it was replaced.
@@ -286,6 +290,11 @@ func (known parsedSummary) update(path, dirName, fileName string) (SessionSummar
 	base := newSessionSummary(dirName, fileName)
 	s.ID, s.Filename, s.Project, s.ChatAvailable = base.ID, base.Filename, base.Project, base.ChatAvailable
 	applySummaryContext(&s, path, fileName, latest.sessionInfoName, latest.headerName, latest.firstUserText, latest.headerCwd)
+	if latest.sessionInfoName != "" {
+		s.IsNamed = !latest.sessionInfoAuto
+	} else {
+		s.IsNamed = latest.headerName != ""
+	}
 	return s, next, nil
 }
 
@@ -308,7 +317,7 @@ func (p *parsedSummary) add(line []byte) {
 		}
 	case "session_info":
 		if raw.Name != "" {
-			p.sessionInfoName = raw.Name
+			p.sessionInfoName, p.sessionInfoAuto = raw.Name, raw.AutoTitle
 		}
 	case "message":
 		if raw.Timestamp != "" {
@@ -681,7 +690,7 @@ func (p *parsedSession) add(line []byte) {
 		}
 		if p.firstUserText == "" {
 			if role, _ := msg["role"].(string); role == "user" {
-				p.firstUserText = extractMessageText(msg["content"])
+				p.firstUserText = withoutSenderMark(extractMessageText(msg["content"]))
 			}
 		}
 	case "model_change":

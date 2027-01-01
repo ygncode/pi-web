@@ -83,6 +83,14 @@
       ],
     },
     {
+      category: t('sidebar.scratchpad'),
+      note: t('shortcuts.scratchpadNote'),
+      items: [
+        { action: 'edit-notes' },
+        { desc: t('shortcuts.previewNotes'), keys: ['Esc'], keysWin: ['Esc'] },
+      ],
+    },
+    {
       category: t('diff.title'),
       note: t('shortcuts.diffNote'),
       items: [

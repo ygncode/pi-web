@@ -28,6 +28,9 @@ it('says what stays on a machine that is removed, and how to uninstall there', a
   const command = `curl -fsSL ${location.origin}/install | sh -s -- --uninstall`;
   expect(dialog.querySelector('[data-confirm-command]').textContent).toBe(command);
 
+  const windows = [...dialog.querySelectorAll('[data-confirm-command]')].at(-1);
+  expect(windows.textContent).toBe(`irm ${location.origin}/uninstall.ps1 | iex`);
+
   // Copying answers nothing: the machine is removed only with the button for that.
   await fireEvent.click(dialog.querySelector('[data-confirm-copy]'));
   expect(writeText).toHaveBeenCalledWith(command);

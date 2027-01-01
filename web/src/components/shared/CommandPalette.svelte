@@ -136,6 +136,7 @@
   let spinnerTimer = null;
   const observedRunningSessionIds = new SvelteSet();
   const machinesWithoutUsage = new SvelteSet();
+  let usageReadings = new Map();
 
   // With every machine shown, only the empty query stays in the open project.
   const searchesAll = $derived(showsAllMachines() && (!cwd || query.trim() !== ''));
@@ -247,6 +248,7 @@
     onOpen?.();
     cwd = getCwd?.() || '';
     machinesWithoutUsage.clear();
+    usageReadings = new Map();
     open = true;
     if (hasSeveralMachines()) refreshMachines();
     startSpinner();
@@ -496,6 +498,7 @@
                   {machine}
                   descriptionId={`palette-usage-${machine.id}`}
                   unanswered={machinesWithoutUsage}
+                  readings={usageReadings}
                 />
               {/if}
               <span class="machine-menu-status">{machineStatusLabel(machine.status)}</span>

@@ -76,6 +76,13 @@ func (s *Server) isAutoTitle(sessionID, name string) (userMsgs int, ok bool) {
 	return userMsgs, err == nil
 }
 
+// mayBeAutoTitle is isAutoTitle for showing a name to others: yes when it is not known.
+func (s *Server) mayBeAutoTitle(sessionID, name string) bool {
+	var known bool
+	err := s.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM auto_titles WHERE session_id = ? AND name = ?)`, sessionID, name).Scan(&known)
+	return err != nil || known
+}
+
 // copyAutoTitles is for a fork or clone, which has the names of its source.
 func (s *Server) copyAutoTitles(fromID, toID string) {
 	if s.db == nil {

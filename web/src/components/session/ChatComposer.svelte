@@ -13,12 +13,16 @@
   import { isAtBottom, scrollToBottom } from '../../session/live/live-scroll.js';
   import { escapeHtml } from '../../session/render/session-format.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { getSessionModel } from '../../session/session-context.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { focusOpenedSession } from '../../session/open-focus.js';
   import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { handleNavClick } from '../../shared/navigation.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -50,6 +54,19 @@
   const machineId = viewMachine();
   const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
+  const row = $derived(machineSessions(machineId).index.session(sessionId));
+  const sessionModel = getSessionModel();
+  // The chat knows of the first message before the list does. A "!" command is none.
+  const isNewSwarm = $derived(
+    !!row?.lead &&
+      !!sessionModel &&
+      !sessionModel.isOutlineMissing &&
+      !sessionModel.mergedEntries.some((entry) => entry.message?.role === 'user'),
+  );
+  const rulesHref = pageUrl('/settings?section=swarm', machineId);
+  const hasStartedOthers = $derived(
+    machineSessions(machineId).index.startedFrom(sessionId).length > 0,
+  );
 
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
@@ -166,6 +183,11 @@
     disabled={!chatAvailable}
   />
   {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
+  {#if hasStartedOthers}
+    {#await import('./SwarmQuestions.svelte') then { default: SwarmQuestions }}
+      <SwarmQuestions {sessionId} {machineId} />
+    {/await}
+  {/if}
   <QueuePanel store={queueStore} />
   <ExtensionStatusBar store={extensionStatusStore} />
   {#if toolbar.startError}
@@ -177,6 +199,14 @@
     <div class="pi-chat-start-error" role="alert">
       {t('composer.sendError', { error: toolbar.sendError })}
     </div>
+  {/if}
+  {#if isNewSwarm}
+    <p class="swarm-new-hint">
+      {t('swarm.newHint')}
+      <a href={rulesHref} onclick={(event) => handleNavClick(event, rulesHref)}
+        >{t('swarm.readRules')}</a
+      >
+    </p>
   {/if}
   <DraftNotice notices={toolbar.draftNotices} />
   <DraftNotice notices={toolbar.isStopWaiting ? [t('composer.stopNoAnswer')] : []} />

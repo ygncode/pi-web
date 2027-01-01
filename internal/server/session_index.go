@@ -52,6 +52,10 @@ type sessionIndexRow struct {
 	MessageCount  int    `json:"messageCount"`
 	Model         string `json:"model,omitempty"`
 	ModelProvider string `json:"modelProvider,omitempty"`
+	// StartedBy is the session that started this one, see internal/swarms.
+	StartedBy string `json:"startedBy,omitempty"`
+	// Lead: the session leads a swarm, also one without other sessions yet.
+	Lead bool `json:"lead,omitempty"`
 }
 
 type sessionIndexProject struct {
@@ -230,7 +234,16 @@ func (s *Server) readSessionIndexRow(id string) (*sessionIndexRow, error) {
 	if len(s.filterBtwSummaries([]sessions.SessionSummary{sum})) == 0 {
 		return nil, nil
 	}
-	return newSessionIndexRow(sum), nil
+	row := newSessionIndexRow(sum)
+	if s.swarms != nil {
+		if row.StartedBy, err = s.startedBy(id); err != nil {
+			return nil, err
+		}
+		if row.Lead, err = s.swarms.IsLead(id); err != nil {
+			return nil, err
+		}
+	}
+	return row, nil
 }
 
 // projectEnabled reports a project's Manage Projects choice. A project without
@@ -283,10 +296,31 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var startedBy map[string]string
+	var leads map[string]bool
+	if s.swarms != nil {
+		if startedBy, err = s.swarms.StartedBy(); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if leads, err = s.swarms.Leads(); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
 	visible := s.filterBtwSummaries(summaries)
+	isListed := make(map[string]bool, len(visible))
+	for _, sum := range visible {
+		isListed[sum.ID] = true
+	}
 	rows := make([]*sessionIndexRow, 0, len(visible))
 	for _, sum := range visible {
-		rows = append(rows, newSessionIndexRow(sum))
+		row := newSessionIndexRow(sum)
+		row.StartedBy, row.Lead = startedBy[sum.ID], leads[sum.ID]
+		for row.StartedBy != "" && !isListed[row.StartedBy] {
+			row.StartedBy = startedBy[row.StartedBy]
+		}
+		rows = append(rows, row)
 	}
 	writeJSON(w, 0, map[string]any{
 		"epoch":         epoch,

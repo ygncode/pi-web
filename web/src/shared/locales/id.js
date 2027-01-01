@@ -184,6 +184,44 @@ export default {
   'session.projectActive': 'Proyek memiliki sesi aktif',
   'session.runFinishedUnseen': 'Selesai — buka untuk memeriksa',
   'session.projectSessions': 'Sesi {project}',
+  'swarm.questions': 'Pertanyaan dari sesi yang dimulai oleh sesi ini',
+  'swarm.position': '{position} dari {count}',
+  'swarm.recommends': 'pi merekomendasikan',
+  'swarm.ownWords': 'Jawab dengan kata-kata Anda sendiri',
+  'swarm.yourAnswer': 'Jawaban Anda',
+  'swarm.sendAnswer': 'Kirim',
+  'swarm.answerSent': 'Terkirim ke {name}',
+  'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
+  'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm baru',
+  'swarm.newHint':
+    'Sesi ini memimpin sebuah swarm: sesi ini dapat memulai sesi lain untuk mengerjakan bagian-bagian pekerjaan. Aturan untuk itu disertakan bersama pesan pertama Anda.',
+  'swarm.readRules': 'Baca atau ubah aturannya',
+  'swarm.rules': 'Aturan swarm',
+  'swarm.rulesLead': 'Aturan untuk sesi pemimpin',
+  'swarm.rulesLeadHint':
+    'Ditempatkan sebelum pesan pertama Anda di swarm baru. Sesi yang memulai sesi lain dengan sendirinya juga mendapatkannya.',
+  'swarm.rulesNode': 'Aturan untuk sesi yang dimulainya',
+  'swarm.rulesNodeHint': 'Ditempatkan sebelum tugas setiap sesi.',
+  'swarm.rulesWords':
+    'pi-web mengisi {names}. Sebuah swarm tetap memakai aturan yang berlaku saat dimulai. Batasannya tetap berlaku apa pun isi teksnya.',
+  'swarm.rulesOriginal': 'Kembali ke aslinya',
+  'swarm.reportsWait': 'Laporan swarm ini menunggu Anda',
+  'swarm.reportsWaitWhy':
+    'Laporan telah memicu sesi berjalan {runs} kali sejak Anda terakhir menulis di swarm ini. Yang menunggu sekarang: {count}. Laporan akan dilanjutkan saat Anda menekan tombol atau menulis pesan.',
+  'swarm.goOn': 'Lanjutkan',
+  'swarm.reports': 'Laporan ke sesi pemimpin…',
+  'swarm.reportsTitle': 'Laporan ke “{name}”',
+  'swarm.reportsOn':
+    'Aktif: saat sebuah sesi di swarm ini berakhir, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakai token. Jika dinonaktifkan, laporan yang sudah menunggu tetap akan masuk.',
+  'swarm.reportsOff':
+    'Nonaktif: tidak ada yang diberi tahu saat sebuah sesi dalam swarm ini berakhir. Jika laporan aktif, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
+  'swarm.reportsTurnOff': 'Nonaktifkan',
+  'swarm.reportsTurnOn': 'Aktifkan',
+  'swarm.lead': 'Memimpin swarm',
+  'swarm.idleOne': '1 menganggur',
+  'swarm.idle': '{count} menganggur',
   'session.searchOutline': 'Cari garis besar…',
   'session.projectUnavailable': 'Sesi ini tidak memiliki direktori proyek.',
   'session.noProjectSessions': 'Tidak ada sesi yang ditemukan di proyek ini.',
@@ -382,6 +420,31 @@ export default {
   'sidebar.annotations': 'Anotasi',
   'sidebar.artifacts': 'Artefak',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Cari',
+  'codeEditor.replace': 'Ganti',
+  'codeEditor.next': 'berikutnya',
+  'codeEditor.previous': 'sebelumnya',
+  'codeEditor.all': 'semua',
+  'codeEditor.matchCase': 'cocokkan huruf besar/kecil',
+  'codeEditor.regexp': 'ekspresi reguler',
+  'codeEditor.byWord': 'per kata',
+  'codeEditor.replaceOne': 'ganti',
+  'codeEditor.replaceAll': 'ganti semua',
+  'codeEditor.close': 'tutup',
+  'codeEditor.goToLine': 'Buka baris',
+  'codeEditor.go': 'buka',
+  'codeEditor.currentMatch': 'kecocokan saat ini',
+  'codeEditor.onLine': 'pada baris',
+  'codeEditor.replacedMatches': '{count} kecocokan diganti',
+  'codeEditor.replacedMatchOnLine': 'kecocokan pada baris {line} diganti',
+  'codeEditor.unchangedLines': '{count} baris tidak berubah',
+  'codeEditor.moreLines': '{count} baris lagi',
+  'codeEditor.controlCharacter': 'Karakter kontrol',
+  'codeEditor.selectionDeleted': 'Pilihan dihapus',
+  'codeEditor.foldedCode': 'kode yang dilipat',
+  'codeEditor.unfold': 'buka lipatan',
+  'codeEditor.to': 'ke',
   'projectFiles.title': 'File',
   'projectFiles.all': 'Semua file',
   'projectFiles.changes': 'Perubahan',
@@ -618,6 +681,9 @@ export default {
   'composer.expand': 'Perluas editor',
   'composer.searchModels': 'Cari model…',
   'composer.refreshModels': 'Muat ulang daftar model dari pi',
+  'composer.noModels': 'pi tidak memiliki model yang siap',
+  'composer.noModelsHint':
+    'Masuk ke penyedia dengan /login di pi. Jika sebuah ekstensi menambahkan model Anda, periksa bahwa pi-web dapat menemukan program yang dibutuhkannya (PATH di ~/.config/pi-web/env) dan bahwa Anda sudah masuk ke program tersebut. Lalu muat ulang daftar ini.',
   'composer.switchModel': 'Ganti model',
   'composer.switchEffort': 'Ganti tingkat usaha',
   'composer.modelPlaceholder': 'Model',
@@ -852,6 +918,8 @@ export default {
   'settings.systemUsage': 'Tampilkan penggunaan CPU dan memori',
   'settings.systemUsageHint':
     'Di bawah kotak pesan untuk mesin tempat sesi berjalan, serta di palet pencarian dan menu mesin untuk setiap mesin. Diperbarui setiap 2 detik.',
+  'settings.systemUsageWebsiteHint':
+    'Di palet pencarian dan menu mesin, untuk setiap mesin, selama salah satunya terbuka.',
   'settings.touchFocus': 'Fokuskan kotak pesan di ponsel dan tablet',
   'settings.touchFocusHint':
     'Menempatkan kursor di sana saat Anda membuka sesi. Keyboard mungkin akan menutupi obrolan.',
@@ -1023,6 +1091,9 @@ export default {
   'shortcuts.catComposer': 'Editor Obrolan',
   'shortcuts.catVim': 'Navigasi Vim',
   'shortcuts.diffNote': 'Di jendela Diff',
+  'shortcuts.scratchpadNote': 'Saat papan coret aktif',
+  'shortcuts.editNotes': 'Edit papan coret',
+  'shortcuts.previewNotes': 'Pratinjau papan coret',
   'shortcuts.vimNote': 'Saat input obrolan tidak aktif',
   'shortcuts.searchSessions': 'Cari sesi',
   'shortcuts.toggleSidebar': 'Alihkan bilah sisi (pohon)',
@@ -1450,10 +1521,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Mesin',
-  'service.intro':
-    'Komputer Anda sendiri, terhubung ke situs web ini. Masing-masing menjalankan pi dan pi-web, dan membuka koneksinya sendiri: tanpa port terbuka, tanpa Tailscale.',
   'service.securityNote':
-    'Siapa pun yang dapat menggunakan akun Anda di sini dapat menjalankan perintah di komputer-komputer ini. Apa yang Anda lihat melewati situs web ini, yang tidak menyimpan satu pun darinya.',
+    'Siapa pun yang dapat menggunakan akun Anda dapat menjalankan perintah di komputer-komputer ini.',
   'service.emptyTitle': 'Belum ada mesin',
   'service.empty':
     'Tambahkan satu: jalankan satu perintah di mesin tersebut, lalu mesin itu akan muncul di sini.',
@@ -1463,16 +1532,35 @@ export default {
   'service.runThis': 'Jalankan ini di mesin tersebut',
   'service.runThisHint':
     'Di terminal mesin tersebut, sebagai pengguna biasa Anda. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Di PowerShell mesin tersebut, sebagai pengguna biasa Anda, bukan sebagai administrator. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin',
+  'service.windowsTried':
+    'Baru: sejauh ini hanya diuji di Windows Server 2025, belum di Windows 10 atau 11, di prosesor ARM, atau tanpa hak administrator.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin terhubung…',
+  'service.preparing': 'Mengambil kode…',
+  'service.codeExpired': 'Kode ini sudah kedaluwarsa.',
+  'service.newCode': 'Kode baru',
+  // The new machine has made its connection.
+  'service.added': '{name} terhubung',
+  'service.addNote':
+    'Siapa pun yang dapat menggunakan akun Anda dapat menjalankan perintah di mesin tersebut, juga di terminal.',
+  'service.whatItCan': 'Apa yang dapat dilakukan situs web ini di sana',
+  'service.passesThrough':
+    'Yang Anda lihat melewati situs web ini, yang tidak menyimpan apa pun darinya.',
+  'service.manage': 'Kelola mesin',
+  'service.options': 'Opsi untuk {name}',
   'service.readScript': 'Baca skripnya terlebih dahulu',
   'service.rename': 'Ganti nama {name}',
-  'service.terminalOn': 'Terminal: aktif. Untuk mematikannya, jalankan di sana:',
+  'service.terminalOn': 'Untuk menonaktifkannya, jalankan di sana:',
   'service.terminalOff':
-    'Terminal: nonaktif. Untuk mengaktifkannya, periksa {place} di pi-web pada mesin tersebut, lalu jalankan di sana:',
+    'Untuk mengaktifkannya, periksa {place} di pi-web pada mesin tersebut, lalu jalankan di sana:',
   'service.terminalNotice':
-    'Situs web ini kemudian juga dapat membuka terminal di sana: shell asli dengan hak akses pengguna Anda. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Untuk mematikannya, jalankan perintah di bawah ini di sana. Jika versi pi-web ini atau yang lebih baru sudah terpasang, itu juga berfungsi sebelum terhubung. Jika pi-web tidak ada di folder tersebut, gunakan jalur miliknya; perintah penyiapan akan menampilkannya.',
+    'Membuka terminal di sana: shell asli dengan hak akses pengguna Anda. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Untuk menonaktifkannya, jalankan di sana:',
   'service.terminalNewTitle': 'Situs web ini dapat membuka terminal di {names}',
   'service.terminalNew':
     'Ini adalah shell asli dengan hak akses pengguna Anda di sana. Tidak ada sesi yang mencatatnya, batasan yang diatur di dalam pi tidak berlaku, dan kata sandi yang Anda ketik di dalamnya melewati situs web ini. Jika Anda tidak menginginkannya, jalankan perintah di bawah ini di sana. Jika pi-web tidak ada di folder itu, log-nya di sana menampilkan seluruh perintah.',
@@ -1495,10 +1583,10 @@ export default {
   'service.displayOff':
     'Ini aktif untuk setiap komputer. Anda dapat mematikannya untuk masing-masing komputer, juga sebelum Anda mengonfirmasi: {place}.',
   'service.displayAllowed': 'pi di {name} boleh mengubah tampilan situs web ini',
-  'service.displayAllowedHint':
-    'Tema, bahasa, font, dan apa yang ditampilkan di chat. Komputer yang Anda hapus lalu tambahkan kembali akan dimulai dengan opsi ini aktif.',
+  'service.displayAllowedShort': 'pi boleh mengubah tampilan situs web ini',
+  'service.displayAllowedHint': 'Tema, bahasa, font, dan apa yang ditampilkan di chat.',
   'service.displayAdd':
-    'pi di sana juga boleh mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, termasuk yang pernah Anda hapus sebelumnya. Anda dapat mematikannya di daftar ini setelahnya.',
+    'Mengizinkan pi di sana mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, juga untuk komputer yang pernah Anda hapus. Anda dapat menonaktifkannya di Pengaturan setelahnya.',
   'service.changesTitle': 'pi mengubah tampilan situs web ini',
   'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
   'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',
@@ -1536,7 +1624,7 @@ export default {
     'Anda memulainya di sini, lalu setiap komputer mengambil sendiri rilis terbaru dan memeriksa bahwa rilis itu dibuat oleh proses rilis pi-web sendiri. Situs web ini tidak dapat memilih versi atau sumbernya. Pembaruan memulai ulang pi-web di sana: respons yang sedang berjalan dan terminal yang terbuka dapat ikut berakhir, termasuk yang tidak dibuka dari sini. Siapa pun yang dapat menggunakan akun Anda juga dapat memulai pembaruan.',
   'service.updatesConfirm': 'Saya mengerti',
   'service.updatesAdding':
-    'Situs web ini juga dapat memulai pembaruan pi-web di sana. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat mengakhiri respons yang sedang berjalan dan semua terminal yang terbuka.',
+    'Memulai pembaruan pi-web. Mesin tersebut mengambil sendiri rilis terbaru dan memeriksa siapa yang membuatnya. Pembaruan memulai ulang pi-web, yang dapat menghentikan respons yang sedang berjalan dan semua terminal yang terbuka. pi-web di sana juga memperbarui dirinya sendiri pada malam hari, saat tidak ada yang berjalan, kecuali Anda menonaktifkannya.',
   'service.updateByHand':
     'Versi ini tidak dapat diperbarui dari sini. Perbarui di terminal mesin itu sendiri atau melalui ssh, bukan di terminal pi-web atau terminal situs web ini.',
   'service.updateByHandGuide': 'Cara memperbaruinya di sana',
@@ -1581,6 +1669,7 @@ export default {
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHintWindows': 'Di Windows, di PowerShell:',
   'service.uninstallHint':
     'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':
@@ -1707,11 +1796,23 @@ export default {
   'autoUpdate.titleOn': 'Perbarui pi-web di {name} secara otomatis',
   'autoUpdate.hint':
     'Antara pukul {from} dan {until} malam hari, jika komputer ini menyala dan tidak ada yang berjalan di dalamnya selama {minutes} menit. Rilis baru ditunda {hours} jam terlebih dahulu.',
+  'autoUpdate.byDefault': 'Aktif kecuali Anda menonaktifkannya.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Anda telah diberi tahu di komputer ini pada {when}.',
+  'autoUpdate.toldOnWebsite': 'Anda telah diberi tahu di situs web pada {when}.',
   'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
   'autoUpdate.offFromHere': 'Dinonaktifkan di komputer ini pada {when}.',
   'autoUpdate.offFromWebsite': 'Dinonaktifkan dari situs web pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web memperbarui dirinya sendiri pada malam hari',
+  'autoUpdate.defaultTitleOn': 'pi-web di {name} memperbarui dirinya sendiri pada malam hari',
+  'autoUpdate.defaultWhen':
+    'Antara pukul {from} dan {until}, saat tidak ada yang berjalan di komputer. pi-web akan dimulai ulang saat itu. Pembaruan pertama dilakukan paling cepat 24 jam setelah Anda pertama kali melihat ini.',
+  'autoUpdate.defaultOff':
+    'Jika Anda tidak menginginkannya, nonaktifkan di sini, atau kapan saja di Pengaturan → Mesin → Perbarui secara otomatis.',
+  'autoUpdate.switchOff': 'Nonaktifkan',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Tidak tersedia di Windows, karena di sana pi-web tidak dapat kembali ke versi sebelumnya jika versi baru gagal dijalankan.',

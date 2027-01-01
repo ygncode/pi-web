@@ -13,8 +13,12 @@ permissions:
 
 jobs:
   test:
-    name: Test
+    name: Test (${{ matrix.half }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [check-web, check-rest]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -35,11 +39,11 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run checks
-        run: make check
+        run: make ${{ matrix.half }}
 
+  # Beside the tests. Nothing is public before "release", which needs both.
   build:
     name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
-    needs: test
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -155,7 +159,7 @@ jobs:
 
   release:
     name: Create GitHub Release
-    needs: tested
+    needs: [test, tested]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -277,3 +281,21 @@ jobs:
           NPM: ${{ needs.npm.result }}
           NPM_REMOTE: ${{ needs.npm-remote.result }}
         run: node scripts/note-missing-packages.mjs "$GITHUB_REF_NAME" "@ygncode/pi-web=$NPM" "@ygncode/pi-remote=$NPM_REMOTE"
+
+  # Last and on its own, because npm can take minutes to say it: nobody has to wait for that.
+  how-published:
+    name: Say how the packages were published
+    needs: [npm, npm-remote]
+    if: ${{ !cancelled() && needs.npm.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Ask npm
+        env:
+          NPM_REMOTE: ${{ needs.npm-remote.result }}
+        run: |
+          packages=(@ygncode/pi-web)
+          if [ "$NPM_REMOTE" = success ]; then packages+=(@ygncode/pi-remote); fi
+          scripts/say-how-published.sh "$GITHUB_REF_NAME" "${packages[@]}"

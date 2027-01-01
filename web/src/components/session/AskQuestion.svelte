@@ -4,6 +4,7 @@
   // composer's delegated click handler turns into a chat reply. Mirrors the former
   // renderAskUserQuestionTool().
   import { icon, Check } from '../../shared/icons.js';
+  import { t } from '../../shared/i18n.js';
 
   let { args = {}, result = null } = $props();
 
@@ -42,6 +43,7 @@
     if (typeof q?.prompt === 'string') return q.prompt;
     return `Question ${i + 1}`;
   }
+  const textOf = (value) => (typeof value === 'string' ? value : '');
   function questionHeaderOf(q) {
     return q?.header ?? q?.label ?? '';
   }
@@ -84,12 +86,14 @@
           {String(questionHeaderOf(q))}
         </div>{/if}
       <div class="ask-question-text">{questionText}</div>
+      {#if textOf(q?.reason)}<div class="ask-question-option-desc">{q.reason}</div>{/if}
       {#if options.length > 0}
         <div class="ask-question-options">
           {#each options as option, optionIndex (optionIndex)}
             {@const label = optionLabel(option)}
             {@const desc = optionDesc(option)}
             {@const selected = isSelected(answer, label)}
+            {@const isRecommended = label !== '' && label === textOf(q?.recommended)}
             {#if isInteractive}
               <button
                 type="button"
@@ -99,7 +103,9 @@
               >
                 <div class="ask-question-option-label">
                   {#if selected}{@html icon(Check, { size: 13 })}
-                  {/if}{label}
+                  {/if}{label}{#if isRecommended}<span class="ask-question-recommended"
+                      >{t('swarm.recommends')}</span
+                    >{/if}
                 </div>
                 {#if desc}<div class="ask-question-option-desc">{desc}</div>{/if}
               </button>
@@ -107,7 +113,9 @@
               <div class="ask-question-option{selected ? ' selected' : ''}">
                 <div class="ask-question-option-label">
                   {#if selected}{@html icon(Check, { size: 13 })}
-                  {/if}{label}
+                  {/if}{label}{#if isRecommended}<span class="ask-question-recommended"
+                      >{t('swarm.recommends')}</span
+                    >{/if}
                 </div>
                 {#if desc}<div class="ask-question-option-desc">{desc}</div>{/if}
               </div>

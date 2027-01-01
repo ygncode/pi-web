@@ -12,6 +12,7 @@ import { setupKeyboardNav } from '../shared/keyboard-nav.js';
 import { pageUrl } from '../shared/machine.js';
 import { currentMachineName } from '../shared/machines-store.svelte.js';
 import { navigate } from '../shared/navigation.js';
+import { machineSessions } from '../index/machine-sessions.svelte.js';
 import { confirmRequest } from '../shared/confirm-dialog.svelte.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
@@ -53,12 +54,16 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   });
   cleanups.push(doneCue.dispose);
   on(target, 'pi-worker-running', doneCue.runStarted);
+  const isInSwarm = () => machineSessions(machineId).index.isInSwarm(sessionId);
   on(target, 'pi-worker-done', (event) => {
     const { detail } = event;
     if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     if (detail.noResponse) return;
+    // Sessions of a swarm are silent. The server says when there is news, see below.
+    if (isInSwarm()) return;
     doneCue.runDone();
   });
+  on(target, 'pi-swarm-news', () => isInSwarm() && doneCue.runDone());
 
   cleanups.push(
     setupKeyboardNav({

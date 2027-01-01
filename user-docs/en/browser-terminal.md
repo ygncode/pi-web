@@ -35,8 +35,18 @@ A shell keeps running when you hide the panel, close the page or lose the connec
 A shell ends when
 
 - you end it, or type `exit`
-- pi-web stops, restarts or updates. The [update window](install.md#update) says how many are open
 - you turn the terminal off
+- pi-web stops, restarts or updates, unless it is kept as described below
+
+### On Linux, shells go on while pi-web restarts
+
+From beta.63 on, your shells and the programs in them keep running while pi-web restarts, updates or crashes. The page connects to them again. This needs a pi-web that runs as a systemd service, as the installer sets it up.
+
+- A shell that you opened with an older version still ends with the update to beta.63.
+- `/pi-web stop` and uninstalling end all shells. They also end if pi-web stays away for 10 minutes, and when the computer restarts.
+- In beta.63, the [update window](install.md#update) also counts shells that go on. From beta.64 on, it counts only those that will end.
+
+On macOS, on Windows and with a pi-web you started by hand, all shells end with pi-web.
 
 ## Turn it off
 

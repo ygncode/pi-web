@@ -23,6 +23,7 @@ exists. It makes no connection, and its pages do not change.
 | `connect --code CODE` | As `--code-stdin`, but other users of the computer can see the code in the process list |
 | `terminal on`, `terminal off` | Lets the website open terminals here, or not. On unless the user turned it off; `off` holds when this computer is connected again |
 | `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
+| `control on`, `control off` | Lets other computers of the account [work here](machine-control.md). Off; `on` refuses until the website offers it |
 | `status` | Which website `remote.json` names |
 
 **Which folder.** The key belongs in the agent dir of the pi-web that shall connect. A shell
@@ -121,7 +122,7 @@ read and change the display settings of the account and the themes that pi made 
 "use the dark theme" works for somebody who is on the website.
 
 - The website decides alone what a key may do: a fixed list of settings and values, themes made of the colors in `ui.ThemeTokens` (`contract.json`) and never CSS, limits for each computer and each account. Themes and fonts the user added are neither shown nor changed. A theme's name can still carry a few words to other computers of the account.
-- **On from the start, but 409 until the user has confirmed a notice for exactly this** (`displayNotice` in `GET /api/machines`, `POST /api/machines/display-told`). Who confirmed only the names is told again; the names go on working. `ServiceMachines.svelte` has a switch for each computer. A computer that was removed and added again is a new one and starts with it on; the switch and Add machine say so.
+- **On from the start, but 409 until the user has confirmed a notice for exactly this** (`displayNotice` in `GET /api/machines`, `POST /api/machines/display-told`). Who confirmed only the names is told again; the names go on working. `ServiceMachines.svelte` has a switch for each computer, in its options. A computer that was removed and added again is a new one and starts with it on; Add machine says so.
 - `DisplayChanges.svelte` shows each change until it is closed, with Undo, from `/api/display-changes`. Its colors and size are fixed, and after a change of the language it is in the one from before: whatever pi changed, Undo stays readable.
 - The website tells open pages `{t:"account"}` over their WebSocket. They then load settings, themes and changes again, as they do when they are shown or connect again.
 - pi-web sends a change once. When there is no answer it says that the change may have been made. When the website refuses, nothing is changed here instead.
@@ -209,9 +210,10 @@ must not have a shell here must not be connected.
 
 What a terminal adds to chat: no session records it, limits set inside pi do not apply, and
 it is interactive. Passwords typed into it, such as for `sudo`, pass through the website.
-`remote connect` says so before it sends anything, and the website where a machine is added. Computers that were connected before
-get it with an update, so the website also says it once in each browser when a machine first
-reports a terminal (`TerminalNotice.svelte`).
+`remote connect` says so before it sends anything, and the website in the details of "Add machine".
+The website also says it once in each browser when a machine first reports a terminal
+(`TerminalNotice.svelte`), unless those details were open while it was added. Computers that were
+connected before get the terminal with an update.
 The commands that pi-web prints have its own path (`ownCommand`): its folder is often not in
 `PATH`, and an older pi-web there takes `remote` for nothing and starts a server.
 
@@ -232,12 +234,20 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - `LineEventSource` replaces `EventSource`: one WebSocket per machine, `/m/<id>/live`. It also produces what `/api/machines/events` would send.
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
 - There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
-- Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
+- Settings → Machines is `ServiceMachines.svelte`: one row for each machine; its options are folded. Each machine is asked about automatic updates once when the list opens, because a failed one shows in the row, and again when its options are unfolded.
+- "Add machine" is `AddServiceMachine.svelte`, in the sheet of `AddMachineSheet.svelte`. It shows the command at once. While it is open and the page is visible, it looks every 3 seconds whether the machine is connected, until the code runs out. With `commands: { unix, windows }` from the website it has a switch, set from the system of the browser; a website that sends only `command` gets none. The Windows line needs PowerShell, and the sheet says where it was not tried: change `service.windowsTried` when that changes. The code is kept in `addMachineSheet.offer` while the sheet is closed, because the website has only a few open at a time.
+- Previews are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
 - Two-step sign-in is `components/account/SecondFactor.svelte`, below the devices. It knows only the shape of `/api/account/second-factor…` and `/api/account/prove`, and shows nothing where the website answers 404 or `available: false`. The website decides everything: a change without a recent proof is answered with 403 `prove`, and the page asks for a code and then does the same change again. The key and the recovery codes are only in the open page. After a lost answer it asks what is so and never guesses.
 - Starting over without the second step is a step of the sign-in page (`signin-website.js`, `/auth/start-over`), offered only where the website has it. While a deletion is asked, `deletion` in `GET /api/machines` puts `components/account/DeletionNotice.svelte` on every page: it gets smaller but does not close, because it is the one warning that whoever reads the mailbox cannot remove. Whether it can be stopped here (`firm`, `mine`) is decided by the website.
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
+- CPU and memory of a machine are shown only in the machine menu and ⌘K, see [there](machines.md#moving-between-machines). One reading counts as about a second of live time.
+
+**No constant traffic through the website, and no polling without an end.** Every message keeps
+a machine's line awake, and that time counts against the account. Ask again and again only while
+a run or an update goes on, or for live data while somebody looks at it: slowly, with an end,
+and not after it was closed or while the page is hidden.
 
 ## Tests
 

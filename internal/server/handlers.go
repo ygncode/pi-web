@@ -118,9 +118,10 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Its last message is a copy, not a response that just became ready.
-	id, err := sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now, s.noteOwnWrite)
-	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+	id, _, ok := s.createSession(w, r, false, func() (string, error) {
+		return sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now, s.noteOwnWrite)
+	})
+	if !ok {
 		return
 	}
 	s.copyAutoTitles(resolved.Session.ID, id)
@@ -169,9 +170,10 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Its last message is a copy, not a response that just became ready.
-	id, err := sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now, s.noteOwnWrite)
-	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+	id, _, ok := s.createSession(w, r, false, func() (string, error) {
+		return sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now, s.noteOwnWrite)
+	})
+	if !ok {
 		return
 	}
 	s.copyAutoTitles(resolved.Session.ID, id)
@@ -492,6 +494,10 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Path            string `json:"path"`
 		SourceSessionID string `json:"sourceSessionId"`
+		// Swarm: only when the session that asks gets it below itself.
+		Swarm bool `json:"swarm"`
+		// NewSwarm: the session is to lead one. From a session it goes below that one.
+		NewSwarm bool `json:"newSwarm"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
@@ -502,10 +508,18 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	settings := s.initialSettingsFromSource(r.Context(), body.SourceSessionID)
-	id, err := sessions.CreateSessionFile(s.sessionsDir, body.Path)
-	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, err.Error())
+	id, rules, ok := s.createSession(w, r, body.Swarm, func() (string, error) {
+		return sessions.CreateSessionFile(s.sessionsDir, body.Path)
+	})
+	if !ok {
 		return
+	}
+	if body.NewSwarm && s.swarms != nil && !s.isInSwarm(id) {
+		if err := s.swarms.Begin(id); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, "the session was created, but not its swarm: "+err.Error())
+			return
+		}
+		s.noteSessionChanged(id)
 	}
 
 	// Pre-initialize a worker so the session page can read default model and
@@ -520,7 +534,11 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	writeJSON(w, 0, map[string]any{"ok": true, "id": id})
+	answer := map[string]any{"ok": true, "id": id}
+	if rules != "" {
+		answer["swarmRules"] = rules
+	}
+	writeJSON(w, 0, answer)
 }
 
 func (s *Server) handleRenameSession(w http.ResponseWriter, r *http.Request) {

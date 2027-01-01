@@ -183,6 +183,44 @@ export default {
   'session.projectActive': 'Dự án có phiên đang hoạt động',
   'session.runFinishedUnseen': 'Đã hoàn tất — mở để xem',
   'session.projectSessions': 'Phiên của {project}',
+  'swarm.questions': 'Câu hỏi từ các phiên do phiên này khởi chạy',
+  'swarm.position': '{position}/{count}',
+  'swarm.recommends': 'pi đề xuất',
+  'swarm.ownWords': 'Trả lời theo cách của bạn',
+  'swarm.yourAnswer': 'Câu trả lời của bạn',
+  'swarm.sendAnswer': 'Gửi',
+  'swarm.answerSent': 'Đã gửi tới {name}',
+  'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
+  'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'Swarm mới',
+  'swarm.newHint':
+    'Phiên này chủ trì một swarm: nó có thể khởi chạy các phiên khác cho từng phần công việc. Quy tắc cho việc đó được gửi kèm tin nhắn đầu tiên của bạn.',
+  'swarm.readRules': 'Đọc hoặc thay đổi quy tắc',
+  'swarm.rules': 'Quy tắc swarm',
+  'swarm.rulesLead': 'Quy tắc cho phiên chủ trì',
+  'swarm.rulesLeadHint':
+    'Được đặt trước tin nhắn đầu tiên của bạn trong một swarm mới. Phiên nào tự khởi chạy một phiên khác cũng nhận được các quy tắc này.',
+  'swarm.rulesNode': 'Quy tắc cho các phiên do nó khởi chạy',
+  'swarm.rulesNodeHint': 'Được đặt trước nhiệm vụ của mỗi phiên.',
+  'swarm.rulesWords':
+    'pi-web tự điền {names}. Một swarm giữ nguyên các quy tắc có từ lúc bắt đầu. Các giới hạn vẫn có hiệu lực dù văn bản viết gì.',
+  'swarm.rulesOriginal': 'Quay lại bản gốc',
+  'swarm.reportsWait': 'Các báo cáo của swarm này đang chờ bạn',
+  'swarm.reportsWaitWhy':
+    'Báo cáo đã khởi chạy {runs} lượt chạy kể từ lần cuối bạn viết trong swarm này. Hiện đang chờ: {count}. Chúng sẽ tiếp tục khi bạn nhấn nút hoặc viết một tin nhắn.',
+  'swarm.goOn': 'Tiếp tục',
+  'swarm.reports': 'Báo cáo cho phiên chủ trì…',
+  'swarm.reportsTitle': 'Báo cáo cho “{name}”',
+  'swarm.reportsOn':
+    'Bật: khi một phiên của swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lượt, tốn token. Khi tắt, báo cáo nào đang chờ sẵn vẫn sẽ được gửi tới.',
+  'swarm.reportsOff':
+    'Đang tắt: không phiên nào được thông báo khi một phiên trong swarm này kết thúc. Khi bật báo cáo, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+  'swarm.reportsTurnOff': 'Tắt',
+  'swarm.reportsTurnOn': 'Bật',
+  'swarm.lead': 'Chủ trì một swarm',
+  'swarm.idleOne': '1 phiên đang rảnh',
+  'swarm.idle': '{count} phiên đang rảnh',
   'session.searchOutline': 'Tìm kiếm đề cương…',
   'session.projectUnavailable': 'Phiên này không có thư mục dự án.',
   'session.noProjectSessions': 'Không tìm thấy phiên nào trong dự án này.',
@@ -382,6 +420,31 @@ export default {
   'sidebar.annotations': 'Chú thích',
   'sidebar.artifacts': 'Tạo phẩm',
 
+  // Words inside the file editor (CodeMirror): its search panel and diff.
+  'codeEditor.find': 'Tìm',
+  'codeEditor.replace': 'Thay thế',
+  'codeEditor.next': 'tiếp',
+  'codeEditor.previous': 'trước',
+  'codeEditor.all': 'tất cả',
+  'codeEditor.matchCase': 'khớp chữ hoa/thường',
+  'codeEditor.regexp': 'biểu thức chính quy',
+  'codeEditor.byWord': 'theo từ',
+  'codeEditor.replaceOne': 'thay thế',
+  'codeEditor.replaceAll': 'thay thế tất cả',
+  'codeEditor.close': 'đóng',
+  'codeEditor.goToLine': 'Đi đến dòng',
+  'codeEditor.go': 'đi',
+  'codeEditor.currentMatch': 'kết quả hiện tại',
+  'codeEditor.onLine': 'trên dòng',
+  'codeEditor.replacedMatches': 'đã thay thế {count} kết quả',
+  'codeEditor.replacedMatchOnLine': 'đã thay thế kết quả trên dòng {line}',
+  'codeEditor.unchangedLines': '{count} dòng không thay đổi',
+  'codeEditor.moreLines': 'thêm {count} dòng',
+  'codeEditor.controlCharacter': 'Ký tự điều khiển',
+  'codeEditor.selectionDeleted': 'Đã xóa vùng chọn',
+  'codeEditor.foldedCode': 'mã đã thu gọn',
+  'codeEditor.unfold': 'mở rộng',
+  'codeEditor.to': 'đến',
   'projectFiles.title': 'Tệp',
   'projectFiles.all': 'Tất cả tệp',
   'projectFiles.changes': 'Thay đổi',
@@ -615,6 +678,9 @@ export default {
   'composer.expand': 'Mở rộng trình soạn',
   'composer.searchModels': 'Tìm mô hình…',
   'composer.refreshModels': 'Tải lại danh sách model từ pi',
+  'composer.noModels': 'pi không có mô hình nào sẵn sàng',
+  'composer.noModelsHint':
+    'Đăng nhập vào một nhà cung cấp bằng /login trong pi. Nếu một phần mở rộng thêm các mô hình của bạn, hãy kiểm tra xem pi-web có tìm thấy chương trình mà phần mở rộng đó cần hay không (PATH trong ~/.config/pi-web/env) và bạn đã đăng nhập vào chương trình đó chưa. Sau đó tải lại danh sách này.',
   'composer.switchModel': 'Đổi mô hình',
   'composer.switchEffort': 'Đổi mức nỗ lực',
   'composer.modelPlaceholder': 'Mô hình',
@@ -846,6 +912,8 @@ export default {
   'settings.systemUsage': 'Hiển thị mức sử dụng CPU và bộ nhớ',
   'settings.systemUsageHint':
     'Hiển thị bên dưới ô nhập tin nhắn đối với máy đang chạy phiên, và trong bảng tìm kiếm cùng menu máy đối với từng máy. Cập nhật mỗi 2 giây.',
+  'settings.systemUsageWebsiteHint':
+    'Trong bảng tìm kiếm và trình đơn máy, cho từng máy, khi một trong hai đang mở.',
   'settings.touchFocus': 'Đặt con trỏ vào ô nhập tin nhắn trên điện thoại và máy tính bảng',
   'settings.touchFocusHint':
     'Đặt sẵn con trỏ vào đó khi bạn mở một phiên. Khi ấy bàn phím có thể che mất cuộc trò chuyện.',
@@ -1015,6 +1083,9 @@ export default {
   'shortcuts.catComposer': 'Trình soạn trò chuyện',
   'shortcuts.catVim': 'Điều hướng Vim',
   'shortcuts.diffNote': 'Trong cửa sổ Diff',
+  'shortcuts.scratchpadNote': 'Khi bảng ghi chú đang hoạt động',
+  'shortcuts.editNotes': 'Chỉnh sửa bảng ghi chú',
+  'shortcuts.previewNotes': 'Xem trước bảng ghi chú',
   'shortcuts.vimNote': 'Khi ô nhập trò chuyện không hoạt động',
   'shortcuts.searchSessions': 'Tìm phiên',
   'shortcuts.toggleSidebar': 'Bật/tắt thanh bên (cây)',
@@ -1439,10 +1510,8 @@ export default {
 
   // ── Machines ──
   'machines.title': 'Máy',
-  'service.intro':
-    'Các máy tính của chính bạn, được kết nối với trang web này. Mỗi máy chạy pi và pi-web, và tự mở kết nối: không cần mở cổng, không cần Tailscale.',
   'service.securityNote':
-    'Bất kỳ ai dùng được tài khoản của bạn ở đây đều có thể chạy lệnh trên các máy tính này. Những gì bạn thấy đi qua trang web này, nhưng trang web không lưu lại bất cứ nội dung nào.',
+    'Bất kỳ ai có thể dùng tài khoản của bạn đều có thể chạy lệnh trên các máy tính này.',
   'service.emptyTitle': 'Chưa có máy nào',
   'service.empty': 'Thêm một máy: bạn chạy một lệnh trên máy đó và nó sẽ xuất hiện ở đây.',
   'service.machineNeeded': 'Các cài đặt và lịch này thuộc về một máy. Hãy thêm một máy trước.',
@@ -1450,16 +1519,35 @@ export default {
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Trong PowerShell trên máy đó, bằng người dùng thông thường của bạn, không phải với quyền quản trị viên. Mã chỉ dùng được một lần, trong 10 phút.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Hệ điều hành của máy',
+  'service.windowsTried':
+    'Mới: đến nay mới chỉ được thử trên Windows Server 2025, chưa thử trên Windows 10 hoặc 11, trên bộ xử lý ARM hay khi không có quyền quản trị viên.',
   'service.copy': 'Sao chép',
   'service.copied': 'Đã sao chép',
   'service.waiting': 'Đang chờ máy kết nối…',
+  'service.preparing': 'Đang lấy mã…',
+  'service.codeExpired': 'Mã này đã hết hạn.',
+  'service.newCode': 'Mã mới',
+  // The new machine has made its connection.
+  'service.added': '{name} đã kết nối',
+  'service.addNote':
+    'Bất kỳ ai có thể dùng tài khoản của bạn đều có thể chạy lệnh trên máy đó, kể cả trong terminal.',
+  'service.whatItCan': 'Những gì trang web này có thể làm trên máy đó',
+  'service.passesThrough':
+    'Những gì bạn thấy đi qua trang web này, và trang web không lưu trữ bất kỳ nội dung nào trong đó.',
+  'service.manage': 'Quản lý máy',
+  'service.options': 'Tùy chọn cho {name}',
   'service.readScript': 'Đọc script trước',
   'service.rename': 'Đổi tên {name}',
-  'service.terminalOn': 'Terminal: bật. Để tắt, chạy lệnh này trên máy:',
+  'service.terminalOn': 'Để tắt, hãy chạy trên máy đó:',
   'service.terminalOff':
-    'Terminal: tắt. Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy lệnh này trên máy:',
+    'Để bật, hãy kiểm tra {place} trong pi-web trên máy đó, rồi chạy trên máy đó:',
   'service.terminalNotice':
-    'Trang web này cũng có thể mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web phiên bản này hoặc một phiên bản mới hơn đã được cài đặt, cách này cũng hoạt động trước khi kết nối. Nếu pi-web không nằm trong thư mục đó, hãy dùng đường dẫn riêng của nó; lệnh thiết lập sẽ in đường dẫn ra.',
+    'Mở terminal trên máy đó: một shell thật với quyền của người dùng của bạn. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Để tắt, hãy chạy trên máy đó:',
   'service.terminalNewTitle': 'Trang web này có thể mở terminal trên {names}',
   'service.terminalNew':
     'Đây là một shell thật với quyền của người dùng của bạn trên máy đó. Không phiên nào ghi lại nội dung này, các giới hạn đặt trong pi không áp dụng, và mật khẩu bạn nhập vào đó đi qua trang web này. Nếu bạn không muốn điều này, hãy chạy lệnh bên dưới trên máy đó. Nếu pi-web không nằm trong thư mục đó, nhật ký của pi-web trên máy đó sẽ hiển thị toàn bộ lệnh.',
@@ -1482,10 +1570,10 @@ export default {
   'service.displayOff':
     'Tính năng này đang bật cho mọi máy tính. Bạn có thể tắt cho từng máy, kể cả trước khi xác nhận: {place}.',
   'service.displayAllowed': 'pi trên {name} được phép thay đổi giao diện của trang web này',
-  'service.displayAllowedHint':
-    'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Máy tính mà bạn xóa rồi thêm lại sẽ bắt đầu với tính năng này được bật.',
+  'service.displayAllowedShort': 'pi được phép thay đổi giao diện của trang web này',
+  'service.displayAllowedHint': 'Chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị.',
   'service.displayAdd':
-    'pi trên máy đó cũng có thể thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó bạn có thể tắt trong danh sách này.',
+    'Cho phép pi trên máy đó thay đổi giao diện của trang web này: chủ đề, ngôn ngữ, phông chữ và những gì cuộc trò chuyện hiển thị. Tính năng này được bật cho mọi máy tính bạn thêm, kể cả máy bạn đã xóa trước đây. Sau đó, bạn có thể tắt trong Cài đặt.',
   'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',
   'service.changeSetting': 'pi trên {machines} đã thay đổi “{setting}” từ {before} thành {value}.',
   'service.changeThemeAdded': 'pi trên {machines} đã thêm chủ đề “{theme}”.',
@@ -1524,7 +1612,7 @@ export default {
     'Bạn bắt đầu cập nhật tại đây, sau đó mỗi máy tính tự tải bản phát hành mới nhất và kiểm tra rằng bản đó được tạo bởi chính quy trình phát hành của pi-web. Trang web không thể chọn phiên bản hay nguồn. Việc cập nhật sẽ khởi động lại pi-web trên máy đó: các phản hồi đang chạy và các terminal đang mở có thể bị kết thúc theo, kể cả những phản hồi và terminal không được mở từ đây. Bất kỳ ai dùng được tài khoản của bạn cũng có thể bắt đầu cập nhật.',
   'service.updatesConfirm': 'Tôi hiểu',
   'service.updatesAdding':
-    'Trang web này cũng có thể bắt đầu cập nhật pi-web trên máy đó. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Việc cập nhật sẽ khởi động lại pi-web, có thể làm kết thúc các phản hồi đang chạy và mọi terminal đang mở.',
+    'Bắt đầu cập nhật pi-web. Máy tự tải bản phát hành mới nhất và kiểm tra ai đã tạo ra bản đó. Mỗi lần cập nhật sẽ khởi động lại pi-web, có thể làm dừng các phản hồi đang chạy và mọi terminal đang mở. pi-web trên máy đó cũng tự cập nhật vào ban đêm, khi không có gì đang chạy, trừ khi bạn tắt tính năng này.',
   'service.updateByHand':
     'Không thể cập nhật phiên bản này từ đây. Hãy cập nhật trong terminal của chính máy đó hoặc qua ssh, không phải trong terminal của pi-web hay của trang web này.',
   'service.updateByHandGuide': 'Cách cập nhật trên máy đó',
@@ -1568,6 +1656,7 @@ export default {
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHintWindows': 'Trên Windows, trong PowerShell:',
   'service.uninstallHint':
     'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':
@@ -1694,11 +1783,23 @@ export default {
   'autoUpdate.titleOn': 'Tự động cập nhật pi-web trên {name}',
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
+  'autoUpdate.byDefault': 'Bật, trừ khi bạn tắt đi.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Bạn đã được thông báo tại máy tính này vào {when}.',
+  'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
   'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
+  // The notice, once, before the first such update. {name} is the computer.
+  'autoUpdate.defaultTitle': 'pi-web tự cập nhật vào ban đêm',
+  'autoUpdate.defaultTitleOn': 'pi-web trên {name} tự cập nhật vào ban đêm',
+  'autoUpdate.defaultWhen':
+    'Từ {from} đến {until}, khi không có gì đang chạy trên máy tính. Khi đó pi-web sẽ khởi động lại. Lần cập nhật đầu tiên diễn ra sớm nhất là 24 giờ sau khi bạn thấy thông báo này lần đầu.',
+  'autoUpdate.defaultOff':
+    'Nếu bạn không muốn điều đó, hãy tắt tại đây, hoặc bất cứ lúc nào trong Cài đặt → Máy → Tự động cập nhật.',
+  'autoUpdate.switchOff': 'Tắt',
   // Why a computer cannot do it.
   'autoUpdate.problem.windows':
     'Không khả dụng trên Windows, vì pi-web không thể quay lại phiên bản cũ ở đó khi phiên bản mới không khởi động được.',

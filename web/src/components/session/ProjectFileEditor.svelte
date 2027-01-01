@@ -249,8 +249,9 @@
 >
   <header class="file-editor-header">
     <h2 class="file-editor-path" title={path}>
+      <!-- The folder is cut on its left; <bdi> keeps its text left to right there. -->
       {#if path.includes('/')}<span class="file-editor-dir"
-          >{path.slice(0, path.lastIndexOf('/') + 1)}</span
+          ><bdi>{path.slice(0, path.lastIndexOf('/') + 1)}</bdi></span
         >{/if}<span class="file-editor-name">{path.split('/').at(-1)}</span>
     </h2>
     <p
@@ -314,8 +315,8 @@
       </div>
       {#if tab === 'preview'}
         <div class="file-frame-pane">
-          <!-- A link here stays on the page: the draft is open. -->
-          <FileMarkdown {text} {path} {sessionId} {machineId} onOpenFile={() => {}} />
+          <!-- Links to files do nothing here: the draft is open. -->
+          <FileMarkdown {text} {path} {sessionId} {machineId} />
         </div>
       {:else if tab === 'changes'}
         <div class="file-frame-pane">

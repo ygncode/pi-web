@@ -17,6 +17,8 @@ export function normalizeSession(raw = {}) {
     costTotal: raw.costTotal ?? raw.CostTotal ?? 0,
     model: raw.model || raw.Model || '',
     modelProvider: raw.modelProvider || raw.ModelProvider || '',
+    startedBy: raw.startedBy || '',
+    lead: !!raw.lead,
     chatAvailable: raw.chatAvailable ?? raw.ChatAvailable ?? true,
     chatDisabledReason: raw.chatDisabledReason || raw.ChatDisabledReason || '',
   };
@@ -95,8 +97,8 @@ export function defaultFetchSessions({ limit, offset, query, project } = {}, mac
 export function defaultFetchRecent(machineId) {
   return getJSON(apiUrl('/api/recent-locations', machineId));
 }
-export function defaultCreateSession(path, machineId) {
-  return postJSON(apiUrl('/api/new-session', machineId), { path });
+export function defaultCreateSession(path, machineId, options = {}) {
+  return postJSON(apiUrl('/api/new-session', machineId), { path, ...options });
 }
 export function defaultFetchProjects(machineId) {
   return getJSON(apiUrl('/api/projects', machineId));

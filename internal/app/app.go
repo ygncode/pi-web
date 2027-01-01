@@ -55,6 +55,7 @@ func Main(version string) {
 			loadEnvFile(home, os.Stderr)
 		}
 	}
+	addProgramFolders()
 	port := flag.String("p", defaultPort, "port to listen on")
 	hostOverride := flag.String("host", "", "host/IP to bind; defaults to 127.0.0.1")
 	open := flag.Bool("o", false, "auto-open browser")

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
@@ -375,6 +375,111 @@ test("markdown preview shows its pictures and opens linked files in Files", asyn
     await pane.getByRole("link", { name: "the other page" }).click();
     await expect(pane.getByRole("heading", { name: "Other page" })).toBeVisible();
     expect(page.url()).toBe(before);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("shows a folder's path left to right in the editor, cut on the left", async ({ page, sessionsDir }, info) => {
+  const cwd = mkdtempSync(join(tmpdir(), "pi-web-file-editor-"));
+  try {
+    mkdirSync(join(cwd, ".github", "workflows"), { recursive: true });
+    writeFileSync(join(cwd, ".github", "workflows", "ci.yml"), "on: push\n");
+    const name = uniqueSessionName(info, "project-file-path");
+    writeSession(sessionsDir, name, buildSession({ cwd }).entries);
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+    await openFiles(page);
+    const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
+    await pane.getByLabel("Show ignored files").check();
+    await pane.getByRole("button", { name: ".github", exact: true }).click();
+    await pane.getByRole("button", { name: "workflows", exact: true }).click();
+    await pane.getByRole("button", { name: "ci.yml", exact: true }).click();
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    const heading = page.getByRole("dialog", { name: ".github/workflows/ci.yml" }).locator(".file-editor-path");
+    await expect(heading).toHaveText(".github/workflows/ci.yml");
+    // Where each character is drawn: left to right in the order it is written.
+    const order = await heading.evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const drawn: [string, number][] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.textContent!.length; i++) {
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const { left, width } = range.getBoundingClientRect();
+          if (width) drawn.push([node.textContent![i], left]);
+        }
+      }
+      return drawn.sort((a, b) => a[1] - b[1]).map(([char]) => char).join("");
+    });
+    // On a narrow phone the folder is cut, and WebKit draws no width for what is under
+    // the ellipsis: what is drawn must then be the path's end, with some of its folder.
+    expect(order.length).toBeGreaterThan("ci.yml".length);
+    expect(".github/workflows/ci.yml".endsWith(order), order).toBe(true);
+    if (info.project.name.startsWith("Mobile") || info.project.name === "iPad") {
+      // One row on a phone: the path gives way to Cancel, Save and Close.
+      const header = page.locator(".file-editor-header");
+      const middle = async (box: Promise<{ y: number; height: number } | null>) => {
+        const { y, height } = (await box)!;
+        return y + height / 2;
+      };
+      // Measured in one go, the sheet may still be sliding up.
+      const offsets = () =>
+        Promise.all(
+          ["Cancel", "Save", "Close"].map(
+            async (name) =>
+              Math.abs(
+                (await middle(header.getByRole("button", { name, exact: true }).boundingBox())) -
+                  (await middle(heading.boundingBox())),
+              ) < 12,
+          ),
+        );
+      await expect.poll(offsets).toEqual([true, true, true]);
+    }
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("links in the editor's preview keep the editor open", async ({ page, sessionsDir }, info) => {
+  const filler = Array.from({ length: 80 }, (_, i) => `Paragraph ${i}.`).join("\n\n");
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, {
+    "toc.md": `# Top\n\n- [Far](#far)\n- [Root link](/toc.md)\n- [Other](other.md)\n\n${filler}\n\n## Far\n\nThe end.\n`,
+    "other.md": "# Other\n",
+  });
+  try {
+    await pane.getByRole("treeitem", { name: "toc.md", exact: true }).click();
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "toc.md" });
+    await editor.getByRole("button", { name: "Preview", exact: true }).click();
+    const before = page.url();
+    await editor.getByRole("link", { name: "Far" }).click();
+    await expect(editor.getByRole("heading", { name: "Far" })).toBeInViewport();
+    for (const name of ["Root link", "Other"]) {
+      await editor.getByRole("link", { name }).click();
+      await page.waitForTimeout(300);
+    }
+    await expect(editor).toBeVisible();
+    expect(page.url()).toBe(before);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("a long markdown file opens as code, with Preview one click away", async ({ page, sessionsDir }, info) => {
+  const long = `# Changes\n\n${Array.from({ length: 9000 }, (_, i) => `- change number ${i} in this release`).join("\n")}\n`;
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, { "CHANGELOG.md": long, "short.md": "# Short\n" });
+  try {
+    expect(long.length).toBeGreaterThan(200 * 1024);
+    await pane.getByRole("treeitem", { name: "CHANGELOG.md", exact: true }).click();
+    await expect(pane.getByRole("button", { name: "Code", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(pane.getByRole("textbox", { name: "Read-only file contents" })).toContainText("# Changes");
+    await pane.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(pane.getByRole("heading", { name: "Changes", exact: true })).toBeVisible();
+    await pane.getByRole("button", { name: "Back", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "short.md", exact: true }).click();
+    await expect(pane.getByRole("heading", { name: "Short", exact: true })).toBeVisible();
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
