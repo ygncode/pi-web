@@ -2,6 +2,7 @@ package chatqueue
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -29,7 +30,10 @@ const isSent = ` EXISTS (SELECT 1 FROM chat_queue_sent c
 
 // Copies of another pi-web are listed, with the warning, and the user can take them.
 const notSentByUs = ` NOT EXISTS (SELECT 1 FROM chat_queue_sent c
-	WHERE c.session_id = q.session_id AND c.position = q.position AND c.owner = ?)`
+	WHERE c.session_id = q.session_id AND c.position = q.position AND c.owner IN` + ours + `)`
+
+// ours takes ourOwners.
+const ours = ` (SELECT value FROM json_each(?))`
 
 // SourceTableDDL creates the table with chat.Request.Source of an item. An item without
 // a row is from a pi-web that did not know it.
@@ -39,6 +43,41 @@ const SourceTableDDL = `CREATE TABLE IF NOT EXISTS chat_queue_source (
 	source     TEXT NOT NULL,
 	PRIMARY KEY (session_id, position)
 )`
+
+// HoldOwner counts an owner as ours: a pi that a keeper holds for this pi-web has a lock of
+// its own. Until ReleaseOwner only its worker settles its copies.
+func (s *Store) HoldOwner(id string) {
+	s.ownersMu.Lock()
+	defer s.ownersMu.Unlock()
+	if s.piOwners == nil {
+		s.piOwners = map[string]bool{}
+	}
+	s.piOwners[id] = true
+}
+
+func (s *Store) ReleaseOwner(id string) {
+	s.ownersMu.Lock()
+	defer s.ownersMu.Unlock()
+	delete(s.piOwners, id)
+}
+
+func (s *Store) ourOwners() string {
+	s.ownersMu.Lock()
+	defer s.ownersMu.Unlock()
+	owners := []string{s.Owner}
+	for id := range s.piOwners {
+		owners = append(owners, id)
+	}
+	list, _ := json.Marshal(owners)
+	return string(list)
+}
+
+// GiveSent makes a copy the one of the pi that is about to get the message.
+func (s *Store) GiveSent(sessionID string, position int64, owner string) error {
+	s.HoldOwner(owner)
+	_, err := s.db.Exec(`UPDATE chat_queue_sent SET owner = ? WHERE session_id = ? AND position = ?`, owner, sessionID, position)
+	return err
+}
 
 type Copy struct {
 	Position int64
@@ -160,7 +199,7 @@ func (s *Store) Sent(sessionID, owner string) ([]Copy, error) {
 
 // OtherOwners lists the sessions in which other owners have copies.
 func (s *Store) OtherOwners() (map[string][]string, error) {
-	rows, err := s.db.Query(`SELECT DISTINCT owner, session_id FROM chat_queue_sent WHERE owner <> ?`, s.Owner)
+	rows, err := s.db.Query(`SELECT DISTINCT owner, session_id FROM chat_queue_sent WHERE owner NOT IN`+ours, s.ourOwners())
 	if err != nil {
 		return nil, err
 	}

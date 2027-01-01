@@ -9,6 +9,10 @@ body {
   font: 1rem/1.5 var(--font-interface);
 }
 [data-theme='light'] body { --error: var(--danger); }
+/* As in the app (built-in-look.css): the heading font on headings and buttons. */
+:is([data-theme='dark'], [data-theme='light'], [data-theme='nord'], [data-theme='dracula']) :is(h1, .brand, button) { font-family: var(--font-sans); }
+:is([data-theme='dark'], [data-theme='light'], [data-theme='nord'], [data-theme='dracula']) :is(h1, .brand) { color: var(--c-primary); }
+:is([data-theme='dark'], [data-theme='light'], [data-theme='nord'], [data-theme='dracula']) input:focus { outline-color: var(--c-accent); border-color: var(--c-accent); }
 main { width: min(100%, 28rem); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: clamp(1.5rem, 6vh, 4rem) 1.25rem; display: grid; align-content: center; }
 .card { background: var(--surface); border: 1px solid var(--dim); border-radius: 10px; padding: clamp(1.25rem, 5vw, 2rem); box-shadow: 0 2px 6px rgba(0, 0, 0, .05); }
 .brand { display: flex; align-items: center; gap: .625rem; margin: 0 0 1.5rem; font-size: .875rem; font-weight: 650; }

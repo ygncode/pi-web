@@ -164,7 +164,7 @@ pi-web-ctl settings get [NAME]
 pi-web-ctl settings set NAME VALUE    # e.g. theme dark, language ja, auto-title off
 ```
 
-Names: theme, language, font-ui, font-content, font-code, font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), files-edit (saving files in the Files tab, on by default; each machine has its own), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
+Names: theme, language, font-ui, font-content, font-code (`theme`, the default: the font of the theme; `mono`, `system`, `sans`, `serif` or the name of a font on the device), font-ui-size, font-content-size, spinner, layout, home-view (`list` or `session`), notify-on-done, done-sound, auto-title, auto-title-mode, auto-title-model, explain-model, artifacts, artifacts-include, activity (each run of agent work as one line in the chat; while it is on, thinking, tools and tool-outputs have no effect), thinking, tools, tool-outputs, terminal-live, terminal (a shell in the browser, on by default; turning it off ends every open one, so change it only when the user asks), files-edit (saving files in the Files tab, on by default; each machine has its own), system-usage, touch-focus (on phones and tablets, opening a session focuses the message box, which can open the keyboard; off by default), greetings, show-btw, cat, cat-focus, cat-break, bedtime, wakeup, sleep-min. Booleans take on/off. Changes apply to open pi-web tabs at once. Report the new value.
 
 ## Which pages settings and themes change
 
@@ -203,7 +203,7 @@ pi-web-ctl theme remove NAME --yes             # deletes its CSS file
 ```
 
 - A name is lowercase letters, digits and hyphens, up to 32 characters, and not a built-in name.
-- The CSS must style `[data-theme="NAME"]` and set the color tokens below. A token left out keeps its Dark value, so a light theme needs all of them.
+- The CSS must style `[data-theme="NAME"]` and set the color tokens below. A token left out keeps a dark default, so a light theme needs all of them.
 - Never set `--line-height` in a theme: the session page needs it to stay a length (`18px`), and a unitless value collapses its spacing.
 - To write a theme: put the CSS in a temporary file, `theme add NAME --file FILE --use`, then tell the user it is on. Open tabs repaint at once. To adjust it, `theme get`, edit, `theme update`.
 - Do not edit files in the themes folder or `custom-themes.css` yourself.

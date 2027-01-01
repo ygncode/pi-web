@@ -37,6 +37,7 @@ type autoUpdateBox struct {
 	offline  bool
 	running  []string
 	jobs     int
+	survive  bool // a keeper holds the pis
 	problem  string
 	installs []string      // the versions that were asked for
 	before   time.Time     // what they need has to be older than this
@@ -91,9 +92,9 @@ type autoSender struct {
 func (s autoSender) Snapshot() []workers.WorkerSnapshot {
 	s.box.mu.Lock()
 	defer s.box.mu.Unlock()
-	out := []workers.WorkerSnapshot{{SessionID: "idle.jsonl", State: workers.WorkerStateIdle, BackgroundJobs: s.box.jobs}}
+	out := []workers.WorkerSnapshot{{SessionID: "idle.jsonl", State: workers.WorkerStateIdle, BackgroundJobs: s.box.jobs, SurvivesRestart: s.box.survive}}
 	for _, id := range s.box.running {
-		out = append(out, workers.WorkerSnapshot{SessionID: id, State: workers.WorkerStateRunning})
+		out = append(out, workers.WorkerSnapshot{SessionID: id, State: workers.WorkerStateRunning, SurvivesRestart: s.box.survive})
 	}
 	return out
 }
@@ -387,12 +388,15 @@ func TestAutoUpdateWaitsForTheRightMoment(t *testing.T) {
 		"a clock here that is a day behind": {func(_ *testing.T, box *autoUpdateBox) {
 			box.npmClock, box.released = 24*time.Hour, box.at.Add(11*time.Hour)
 		}, true},
-		"a withdrawn release":          {func(_ *testing.T, box *autoUpdateBox) { box.note = "broken, do not use" }, false},
-		"the tag back to this version": {func(_ *testing.T, box *autoUpdateBox) { box.latest = oldRelease }, false},
-		"the tag back to an older one": {func(_ *testing.T, box *autoUpdateBox) { box.latest = "0.0.1-beta.1" }, false},
-		"no network":                   {func(_ *testing.T, box *autoUpdateBox) { box.offline = true }, false},
-		"a running session":            {func(_ *testing.T, box *autoUpdateBox) { box.running = []string{"a.jsonl"} }, false},
-		"a background job":             {func(_ *testing.T, box *autoUpdateBox) { box.jobs = 1 }, false},
+		"a withdrawn release":                   {func(_ *testing.T, box *autoUpdateBox) { box.note = "broken, do not use" }, false},
+		"the tag back to this version":          {func(_ *testing.T, box *autoUpdateBox) { box.latest = oldRelease }, false},
+		"the tag back to an older one":          {func(_ *testing.T, box *autoUpdateBox) { box.latest = "0.0.1-beta.1" }, false},
+		"no network":                            {func(_ *testing.T, box *autoUpdateBox) { box.offline = true }, false},
+		"a running session":                     {func(_ *testing.T, box *autoUpdateBox) { box.running = []string{"a.jsonl"} }, false},
+		"a background job":                      {func(_ *testing.T, box *autoUpdateBox) { box.jobs = 1 }, false},
+		"a running session that goes on":        {func(_ *testing.T, box *autoUpdateBox) { box.survive, box.running = true, []string{"a.jsonl"} }, false},
+		"a background job of a pi that goes on": {func(_ *testing.T, box *autoUpdateBox) { box.survive, box.jobs = true, 1 }, false},
+		"an idle pi in a keeper":                {func(_ *testing.T, box *autoUpdateBox) { box.survive = true }, true},
 		"a pi in a terminal runs": {func(_ *testing.T, box *autoUpdateBox) {
 			box.lastKnown["terminal.jsonl"] = struct{}{}
 		}, false},

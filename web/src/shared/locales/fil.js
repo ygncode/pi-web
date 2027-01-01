@@ -154,6 +154,7 @@ export default {
   'session.back': 'Mga Session',
   'session.toggleTree': 'I-toggle ang session tree',
   'session.new': 'Bago',
+  'session.thinking': 'Nag-iisip',
   'session.newSession': 'Magsimula ng bagong session',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
@@ -742,7 +743,7 @@ export default {
   'settings.userThemeNameHint': 'Maliliit na titik, mga numero, at gitling, hanggang 32 character.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'I-style ang selector na [data-theme="{name}"]. Anumang setting na hindi mo isasama ay mananatili sa value nito mula sa Madilim na tema.',
+    'I-style ang selector na [data-theme="{name}"]. Ang anumang setting na hindi mo isasama ay mananatili sa madilim na default na value.',
   'settings.userThemeConfirmRemove': 'Alisin ang temang “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Buburahin ang CSS file nito. Hindi na ito maaaring bawiin.',
@@ -751,8 +752,7 @@ export default {
   'settings.contentFont': 'Font ng nilalaman',
   'settings.contentFontHint': 'Font para sa teksto ng mensahe. Gumagamit ang code ng code font.',
   'settings.codeFont': 'Font ng code',
-  'settings.codeFontHint':
-    'Font para sa code, mga command, at output ng tool. Monospace bilang default.',
+  'settings.codeFontHint': 'Font para sa code, mga command, at output ng tool.',
   'settings.interfaceFontSize': 'Laki ng font ng interface',
   'settings.interfaceFontSizeHint': 'Laki ng teksto ng app UI (px).',
   'settings.contentFontSize': 'Laki ng font ng nilalaman',
@@ -764,6 +764,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Mga Aksyon',
+  'settings.fontTheme': 'Mula sa tema',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'System',
   'settings.fontSans': 'Sans-serif',

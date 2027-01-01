@@ -61,6 +61,9 @@ func export(out string) error {
 		return err
 	}
 	for name, data := range ui.StaticFiles() {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(public, name)), 0o755); err != nil {
+			return err
+		}
 		if err := os.WriteFile(filepath.Join(public, name), data, 0o644); err != nil {
 			return err
 		}

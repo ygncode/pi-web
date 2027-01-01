@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/ui"
 )
 
 // handleSettingsPage renders the global /settings page through the SPA shell.
@@ -65,9 +66,9 @@ var settingDefaults = map[string]string{
 	"pi-web-theme":                   "dark",
 	"pi-web:v1:locale":               "en",
 	"pi-web:v1:custom-languages":     "",
-	"pi-web:v1:font-ui":              "mono",
-	"pi-web:v1:font-content":         "mono",
-	"pi-web:v1:font-code":            "mono",
+	"pi-web:v1:font-ui":              "theme",
+	"pi-web:v1:font-content":         "theme",
+	"pi-web:v1:font-code":            "theme",
 	"pi-web:v1:font-ui-size":         "12",
 	"pi-web:v1:font-content-size":    "13",
 	"pi-sessions:spinner-style":      "runcat",
@@ -148,15 +149,6 @@ func (s *Server) getSetting(key, fallback string) string {
 	return value
 }
 
-// isSettingStored tells a value the user saved from a default, also when they are equal.
-func (s *Server) isSettingStored(key string) bool {
-	if s.db == nil {
-		return false
-	}
-	var found int
-	return s.db.QueryRow("SELECT 1 FROM settings WHERE key = ?", key).Scan(&found) == nil
-}
-
 // ThemeSetting returns the persisted theme, used for server-side injection so
 // the page paints the correct theme before any JS runs.
 func (s *Server) ThemeSetting() string {
@@ -185,6 +177,10 @@ var fontKeywords = map[string]string{
 	"serif":  "Georgia, 'Times New Roman', Times, serif",
 }
 
+// fontOfTheme is the stored font value of somebody who wants the font of the theme: the
+// default. "mono" is always somebody's own choice, because defaults are never stored.
+const fontOfTheme = "theme"
+
 // sanitizeFontFamily strips a raw family name down to a safe subset so it can be
 // injected into a CSS <style> block without breaking out of the value context.
 func sanitizeFontFamily(value string) string {
@@ -202,9 +198,12 @@ func sanitizeFontFamily(value string) string {
 }
 
 // resolveFontStack turns a stored font value (a keyword or a raw family name)
-// into a CSS font-family stack. Raw families are sanitized, quoted, and given
-// the monospace stack as a fallback so text always renders.
+// into a CSS font-family stack, "" for the font of the theme. Raw families are
+// sanitized, quoted, and given the monospace stack as a fallback so text always renders.
 func resolveFontStack(value string) string {
+	if value == fontOfTheme {
+		return ""
+	}
 	if stack, ok := fontKeywords[value]; ok {
 		return stack
 	}
@@ -229,22 +228,16 @@ func sanitizeFontSize(value, fallback string) string {
 	return strconv.Itoa(n)
 }
 
-// FontStyles returns the resolved interface/content/code font stacks and pixel
-// sizes for server-side injection so the page paints with the chosen
-// fonts/sizes before any JS runs.
-// interfaceStack is for the screens in the new look: the interface font if the
-// user picked one, also the monospace one, else the font of the device.
-func (s *Server) FontStyles() (uiStack, interfaceStack, contentStack, codeStack, uiSize, contentSize string) {
-	uiStack = resolveFontStack(s.getSetting("pi-web:v1:font-ui", "mono"))
-	interfaceStack = uiStack
-	if !s.isSettingStored("pi-web:v1:font-ui") {
-		interfaceStack = fontKeywords["system"]
+// FontStyles returns the user's fonts and sizes for server-side injection, so the page
+// paints with them before any JS runs.
+func (s *Server) FontStyles() ui.FontChoice {
+	return ui.FontChoice{
+		UI:          resolveFontStack(s.getSetting("pi-web:v1:font-ui", "")),
+		Content:     resolveFontStack(s.getSetting("pi-web:v1:font-content", "")),
+		Code:        resolveFontStack(s.getSetting("pi-web:v1:font-code", "")),
+		UISize:      sanitizeFontSize(s.getSetting("pi-web:v1:font-ui-size", "12"), "12"),
+		ContentSize: sanitizeFontSize(s.getSetting("pi-web:v1:font-content-size", "13"), "13"),
 	}
-	contentStack = resolveFontStack(s.getSetting("pi-web:v1:font-content", "mono"))
-	codeStack = resolveFontStack(s.getSetting("pi-web:v1:font-code", "mono"))
-	uiSize = sanitizeFontSize(s.getSetting("pi-web:v1:font-ui-size", "12"), "12")
-	contentSize = sanitizeFontSize(s.getSetting("pi-web:v1:font-content-size", "13"), "13")
-	return
 }
 
 func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {

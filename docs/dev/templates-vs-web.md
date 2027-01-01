@@ -46,6 +46,7 @@ API, SSE, PWA, static asset, and sound routes remain server-handled.
 
 The live SPA shell inlines the core CSS needed by all migrated routes:
 
+- `styles/fonts.css`
 - `styles/theme.css`
 - `styles/index.css`
 - `styles/settings.css`
@@ -53,8 +54,10 @@ The live SPA shell inlines the core CSS needed by all migrated routes:
 - `styles/session.css`
 - `styles/menu.css`
 - `styles/palette.css`
+- `styles/start-logo.css`
+- `styles/built-in-look.css`, last: what Dark, Light, Nord and Dracula change besides colors
 
-The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, and `cat.webm`. The only standalone stylesheet routes are `/custom-themes.css` and `/themes/<name>.css`: the user's own CSS, and the two seasonal built-in themes (`christmas-2026.css`, `2027-new-year.css`), which are too heavy to inline and are linked only while active.
+The inlined CSS is the only delivery path for these files: `internal/ui/pwa.go` serves just the manifest, service worker, icons, fonts, and `cat.webm`. The only standalone stylesheet routes are `/custom-themes.css` and `/themes/<name>.css`: the user's own CSS, and the two seasonal built-in themes (`christmas-2026.css`, `2027-new-year.css`), which are too heavy to inline and are linked only while active.
 
 ### The sign-in page
 

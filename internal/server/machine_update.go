@@ -217,7 +217,11 @@ func (u *machineUpdateState) saveLocked() error {
 //
 // problem is what went wrong with the files of an update, or nil. The update then
 // says so, whatever it said before.
-func (s *Server) ResumeMachineUpdate(problem error) {
+//
+// waitUntilFinal returns once nobody takes this version back any more, or with its
+// context. Until then the update is still restarting: a page that has read a result asks
+// no more. Nil: this version stays.
+func (s *Server) ResumeMachineUpdate(problem error, waitUntilFinal func(context.Context)) {
 	if s.machineUpdate.path == "" {
 		return
 	}
@@ -225,28 +229,39 @@ func (s *Server) ResumeMachineUpdate(problem error) {
 	if s.updater != nil {
 		current = s.updater.Info().Current
 	}
-	s.machineUpdate.resume(current, s.now(), s.wasRefusedSince)
+	isOpen := s.machineUpdate.resume(current, s.now(), s.wasRefusedSince, waitUntilFinal == nil)
 	if problem != nil {
 		s.machineUpdate.reportProblem(problem, s.now())
+	} else if isOpen {
+		s.startTask(func(ctx context.Context) {
+			waitUntilFinal(ctx)
+			if ctx.Err() == nil { // else the next process says how it went
+				s.machineUpdate.resume(current, s.now(), s.wasRefusedSince, true)
+				s.keepAutoUpdateResult()
+			}
+		})
 	}
 	s.keepAutoUpdateResult()
 }
 
 // resume loads the last run. One that was still going ended with the previous
 // process: either this pi-web restarted to finish its own update, or something
-// else stopped it.
-func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRefusedSince func(string, time.Time) bool) {
+// else stopped it. isOpen is when this is the new version and not final yet.
+func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRefusedSince func(string, time.Time) bool, isFinal bool) (isOpen bool) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	data, err := os.ReadFile(u.path)
-	if err != nil {
-		return
+	if u.run == nil { // else the file can be gone since
+		data, err := os.ReadFile(u.path)
+		if err != nil {
+			return false
+		}
+		var saved machineUpdate
+		if json.Unmarshal(data, &saved) != nil {
+			return false
+		}
+		u.run = &saved
 	}
-	var run machineUpdate
-	if json.Unmarshal(data, &run) != nil {
-		return
-	}
-	u.run = &run
+	run := u.run
 	if !run.FinishedAt.IsZero() {
 		// The new version can have written that it runs, and then not have answered.
 		for i := range run.Machines {
@@ -256,7 +271,7 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRef
 				_ = u.saveLocked()
 			}
 		}
-		return
+		return false
 	}
 	for i := range run.Machines {
 		status := &run.Machines[i]
@@ -265,6 +280,8 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRef
 			continue
 		case status.State == updateWaiting:
 			status.Result = resultNotStarted
+		case status.ID == "" && status.State == updateRestarting && !isFinal && !updater.Newer(status.To, currentVersion):
+			return true // the hub is the last one
 		case status.ID == "" && status.State == updateRestarting:
 			status.Version = currentVersion
 			status.Result = resultUpdated
@@ -281,6 +298,7 @@ func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRef
 	}
 	run.FinishedAt = now
 	_ = u.saveLocked()
+	return false
 }
 
 // reportProblem shows a problem of this pi-web where its updates are shown.
@@ -341,6 +359,9 @@ func (t thisPiWeb) release(info updater.Info) machines.Release {
 func (t thisPiWeb) Process(context.Context) (machines.Process, error) {
 	process := machines.Process{PID: os.Getpid(), Uptime: t.s.now().Sub(t.s.metrics.startedAt).Seconds(), Terminals: t.s.terminalsEndingWithPiWeb()}
 	for _, worker := range t.s.workerSnapshots() {
+		if worker.SurvivesRestart {
+			continue
+		}
 		process.BackgroundJobs += worker.BackgroundJobs
 		if worker.State == workers.WorkerStateRunning {
 			process.RunningSessions = append(process.RunningSessions, worker.SessionID)

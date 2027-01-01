@@ -153,6 +153,7 @@ export default {
   'session.back': 'Sitzungen',
   'session.toggleTree': 'Sitzungsbaum umschalten',
   'session.new': 'Neu',
+  'session.thinking': 'Denkt nach',
   'session.newSession': 'Neue Sitzung starten',
   'session.toggleScratchpad': 'Notizblock umschalten',
   'session.actions': 'Sitzungsaktionen',
@@ -749,7 +750,7 @@ export default {
   'settings.userThemeNameHint': 'Kleinbuchstaben, Ziffern und Bindestriche, bis zu 32 Zeichen.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Gestalte den Selektor [data-theme="{name}"]. Jede Einstellung, die du weglässt, behält ihren Wert aus dem Design „Dunkel“.',
+    'Gestalte den Selektor [data-theme="{name}"]. Jede Einstellung, die du weglässt, behält einen dunklen Standardwert.',
   'settings.userThemeConfirmRemove': 'Design „{name}“ entfernen?',
   'settings.userThemeConfirmRemoveMessage':
     'Die zugehörige CSS-Datei wird gelöscht. Dies kann nicht rückgängig gemacht werden.',
@@ -758,8 +759,7 @@ export default {
   'settings.contentFont': 'Inhaltsschrift',
   'settings.contentFontHint': 'Schrift für den Nachrichtentext. Code verwendet die Code-Schrift.',
   'settings.codeFont': 'Code-Schrift',
-  'settings.codeFontHint':
-    'Schrift für Code, Befehle und Tool-Ausgaben. Standardmäßig dicktengleich.',
+  'settings.codeFontHint': 'Schriftart für Code, Befehle und Werkzeugausgaben.',
   'settings.interfaceFontSize': 'Schriftgröße der Oberfläche',
   'settings.interfaceFontSizeHint': 'Größe des Oberflächentexts (px).',
   'settings.contentFontSize': 'Schriftgröße des Inhalts',
@@ -771,6 +771,7 @@ export default {
   'settings.fontDetectDenied':
     'Installierte Schriften konnten nicht gelesen werden (Berechtigung verweigert).',
   'settings.fontActions': 'Aktionen',
+  'settings.fontTheme': 'Aus dem Design',
   'settings.fontMono': 'Dicktengleich',
   'settings.fontSystem': 'System',
   'settings.fontSans': 'Serifenlos',

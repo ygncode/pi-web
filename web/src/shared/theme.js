@@ -8,18 +8,18 @@ import { listUserThemes } from './user-themes.js';
 // same inline style on a live theme switch, otherwise the page surround keeps
 // the previous theme's color until the next reload.
 const BODY_BGS = {
-  dark: '#111116',
-  light: '#f6f5f2',
+  dark: '#182033',
+  light: '#f2f5fb',
   nord: '#2e3440',
   dracula: '#282a36',
   'christmas-2026': '#0f1f1a',
   '2027-new-year': '#0b0e23',
 };
 const CHROME_BGS = {
-  dark: '#0f0f14',
-  light: '#ddddda',
-  nord: '#292f3a',
-  dracula: '#242631',
+  dark: '#0f1522',
+  light: '#e2e7f1',
+  nord: '#272c36',
+  dracula: '#1f2029',
   'christmas-2026': '#0f1f1a',
   '2027-new-year': '#0b0e23',
 };

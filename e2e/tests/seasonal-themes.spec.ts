@@ -9,7 +9,7 @@ import { startServer, stopServer, type StartedServer } from "../lib/server";
 
 const NEW_YEAR = "2027-new-year";
 const NEW_YEAR_BG = "rgb(11, 14, 35)";
-const DARK_BG = "rgb(17, 17, 22)";
+const DARK_BG = "rgb(24, 32, 51)";
 
 async function postSettings(server: StartedServer, settings: Record<string, string>) {
   const res = await fetch(`${server.baseURL}/api/settings`, {

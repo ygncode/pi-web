@@ -29,11 +29,11 @@ func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
 	agent := folder("home/.pi/agent", 0o755)
 
 	t.Setenv("XDG_RUNTIME_DIR", short)
-	socket, err := keeperSocket(agent)
+	socket, err := keeperSocket(agent, "-1")
 	if err != nil || !strings.HasPrefix(socket, short+"/pi-web-keeper/") {
 		t.Fatalf("%q, %v", socket, err)
 	}
-	if other, _ := keeperSocket(agent + "2"); other == socket {
+	if other, _ := keeperSocket(agent + "2", "-1"); other == socket {
 		t.Error("two agent folders share a socket")
 	}
 	if err := filepath.WalkDir(agent, func(path string, _ os.DirEntry, err error) error {
@@ -63,7 +63,7 @@ func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
 		"the folder is a file": func() string { d := folder("c", 0o700); _ = os.WriteFile(d+"/pi-web-keeper", nil, 0o600); return d }(),
 	} {
 		t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
-		if socket, err := keeperSocket(agent); err == nil {
+		if socket, err := keeperSocket(agent, "-1"); err == nil {
 			t.Errorf("%s: %s", name, socket)
 		}
 	}
