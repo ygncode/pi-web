@@ -46,7 +46,8 @@
   // How many sessions each project shows; scrolling its list shows more.
   const shownSessionCounts = new SvelteMap();
 
-  const sessionPageSize = 5;
+  // One more than fits in .sidebar-project-sessions--scrollable, or it could not scroll.
+  const sessionPageSize = 6;
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   // The project last open here stays first when the user moves to another machine.

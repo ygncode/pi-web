@@ -95,15 +95,15 @@ describe('SessionSidebarProjects', () => {
     ).toEqual(['B three', 'B renamed']);
   });
 
-  it('shows five more sessions when a list is scrolled to the bottom', async () => {
+  it('shows more sessions when a list is scrolled to the bottom', async () => {
     const { index } = await loadedIndex({
-      sessions: Array.from({ length: 7 }, (_, i) => row(`s${i}`, `S${i}`)),
+      sessions: Array.from({ length: 8 }, (_, i) => row(`s${i}`, `S${i}`)),
     });
     render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
     const list = screen.getByRole('region', { name: 'a sessions' });
-    expect(within(list).getAllByRole('link')).toHaveLength(5);
+    expect(within(list).getAllByRole('link')).toHaveLength(6);
     await fireEvent.scroll(list);
-    expect(within(list).getAllByRole('link')).toHaveLength(7);
+    expect(within(list).getAllByRole('link')).toHaveLength(8);
   });
 
   it('expands the project of a newly opened session and keeps the others open', async () => {
