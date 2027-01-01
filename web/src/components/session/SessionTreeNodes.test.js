@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SessionTreeNodes from './SessionTreeNodes.svelte';
 import { SessionDataModel } from '../../session/data/session-data.svelte.js';
@@ -42,8 +43,6 @@ function mount(extra = {}) {
 }
 
 describe('a long outline', () => {
-  afterEach(() => vi.useRealTimers());
-
   const COUNT = 1000;
   const long = Array.from({ length: COUNT }, (_, i) => ({
     id: `m${i}`,
@@ -58,47 +57,61 @@ describe('a long outline', () => {
     [...container.querySelectorAll('.tree-node')].map((node) => node.dataset.id);
   const allIds = long.map(({ id }) => id);
 
+  const ROWS = 300;
+  const spaces = (container) =>
+    [...container.querySelectorAll('#tree-container > [style]')].map(({ style }) =>
+      parseInt(style.height, 10),
+    );
+
   it.each([
     ['the newest message', {}, `m${COUNT - 1}`],
     ['a linked message', { urlTargetId: 'm400' }, 'm400'],
     ['the first message', { urlTargetId: 'm0' }, 'm0'],
-  ])('is built around %s first, then completely', async (_name, extra, active) => {
-    vi.useFakeTimers();
+  ])('has the rows around %s, and room for the others', async (_name, extra, active) => {
     const { container } = render(SessionTreeNodes, { props: { model: longModel(extra) } });
-    const first = shownIds(container);
-    expect(first).toContain(active);
-    expect(first.length).toBeLessThanOrEqual(150);
+    await tick();
+    const ids = shownIds(container);
+    expect(ids).toContain(active);
+    expect(ids).toHaveLength(ROWS);
+    const start = allIds.indexOf(ids[0]);
+    expect(ids).toEqual(allIds.slice(start, start + ROWS));
+    expect(spaces(container)).toEqual([start * 22, (COUNT - ROWS - start) * 22]);
+  });
 
-    await vi.runAllTimersAsync();
-    expect(shownIds(container)).toEqual(allIds);
+  it('has the rows that are scrolled to', async () => {
+    const { container } = render(SessionTreeNodes, { props: { model: longModel() } });
+    await tick();
+    const list = container.querySelector('#tree-container');
+    for (const row of [500, 0, COUNT - 10]) {
+      list.scrollTop = row * 22;
+      await fireEvent.scroll(list);
+      expect(shownIds(container)).toContain(`m${row}`);
+      expect(shownIds(container)).toHaveLength(ROWS);
+    }
   });
 
   it('is built only when it is shown, and stays then', async () => {
-    vi.useFakeTimers();
     const model = longModel();
     const { container, rerender } = render(SessionTreeNodes, { props: { model, shown: false } });
-    await vi.runAllTimersAsync();
     expect(shownIds(container)).toEqual([]);
     expect(container.querySelector('#tree-status').textContent).toBe(`${COUNT} / ${COUNT} entries`);
     await rerender({ model, shown: true });
-    await vi.runAllTimersAsync();
     await rerender({ model, shown: false });
-    expect(shownIds(container)).toEqual(allIds);
+    expect(shownIds(container)).toHaveLength(ROWS);
   });
 
-  it('is complete when messages arrive or a search changes it while it is built', async () => {
-    vi.useFakeTimers();
+  it('follows a search and new messages', async () => {
     const model = longModel();
     const { container } = render(SessionTreeNodes, { props: { model } });
-    await vi.advanceTimersToNextTimerAsync();
-    model.reconcile([...long, { ...long[1], id: 'new', parentId: `m${COUNT - 1}` }]);
-    await vi.advanceTimersToNextTimerAsync();
+    await tick();
     model.searchQuery = 'text 1';
-    await vi.runAllTimersAsync();
+    await tick();
     expect(shownIds(container)).toEqual(model.filteredNodes.map(({ node }) => node.entry.id));
     model.searchQuery = '';
-    await vi.runAllTimersAsync();
-    expect(shownIds(container)).toEqual([...allIds, 'new']);
+    model.reconcile([...long, { ...long[1], id: 'new', parentId: `m${COUNT - 1}` }]);
+    model.navigateTo('new', 'new');
+    await tick();
+    expect(shownIds(container)).toContain('new');
   });
 });
 

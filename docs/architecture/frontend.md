@@ -173,7 +173,7 @@ A long session opens in three parts, so that the chat shows as early as possible
 
 Everything that arrives late is put next to what the page holds at that moment, never next to what it held when it asked: answers, earlier entries and the outline can overtake each other. A live update merges and reconciles without an `await` in between for the same reason.
 
-`SessionTreeNodes` builds the rows of the outline the first time the Outline tab is shown, in pieces of 150: around the active row, then to the end, then to the start. Building thousands of rows at once blocked the page. The status line below it is always there, so tests wait for that and not for a row.
+`SessionTreeNodes` builds rows of the outline once the Outline tab is shown, and at most 300: those around the visible part, which change while the list is scrolled. Empty blocks stand for the others, so all rows must have the same height. With thousands of rows, a click far up in a long session blocked the page for seconds. The browser's own search (Ctrl+F) finds only the rows that are there; the search field above finds all. The status line below it is always there, so tests wait for that and not for a row.
 
 Pictures of tool results come without data. `use:resultImage` (`session/render/result-image.js`) is the one place that gives such an `<img>` its address: an empty picture of the same size first, and the real one, through `loadResultImages`, once it is near the screen.
 

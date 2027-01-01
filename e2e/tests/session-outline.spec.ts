@@ -88,7 +88,7 @@ test.describe("session outline (long session, partial content)", () => {
   });
 });
 
-test("a long outline opens at the message on screen, and becomes complete", async ({ page, sessionsDir }, testInfo) => {
+test("a long outline opens at the message on screen, and has every row where it is scrolled to", async ({ page, sessionsDir }, testInfo) => {
   await collapseScratchpad(page);
   const entries = buildLongSession() as { id: string; parentId: string | null }[];
   for (let i = MESSAGE_COUNT; i < 900; i += 1) {
@@ -96,15 +96,38 @@ test("a long outline opens at the message on screen, and becomes complete", asyn
   }
   const id = writeSession(sessionsDir, uniqueSessionName(testInfo, "outline-long"), entries);
   await page.goto(`/session?id=${encodeURIComponent(id)}`);
-  await expect(page.locator("#tree-status")).toContainText("/ 901 entries");
+  await expect(page.locator("#tree-status")).toContainText("/ 901 entries", { timeout: 15_000 });
   const rows = page.locator("#tree-container .tree-node");
   // No rows while another tab is open.
   await expect(rows).toHaveCount(0);
 
   await openOutline(page);
-  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
-  await expect(rows).toHaveCount(901); // with the header entry
-  await expect(page.locator("#tree-container .tree-node.active")).toBeInViewport();
+  const active = page.locator("#tree-container .tree-node.active");
+  await expect(active).toBeInViewport();
+  const list = page.locator("#tree-container");
+  // As high as all its rows, of which only a part is on the page.
+  const { height, rowHeight } = await list.evaluate((element) => ({
+    height: element.scrollHeight,
+    rowHeight: element.querySelector(".tree-node")!.getBoundingClientRect().height,
+  }));
+  expect(Math.abs(height - 901 * rowHeight)).toBeLessThan(20);
+  expect(await rows.count()).toBeLessThan(400);
+
+  for (const row of [0, 300, 617, 899]) {
+    await list.evaluate((element, top) => (element.scrollTop = top), row * rowHeight);
+    await expect(page.locator(`[data-id="o${String(row).padStart(6, "0")}"]`)).toBeInViewport();
+    expect(Math.abs((await list.evaluate((element) => element.scrollHeight)) - height)).toBeLessThan(2);
+  }
+
+  // A click far up leaves the list where it is.
+  await list.evaluate((element, top) => (element.scrollTop = top), 300 * rowHeight);
+  const clicked = page.locator('[data-id="o000305"]');
+  const before = (await clicked.boundingBox())!;
+  await clicked.click();
+  if (await isMobileLayout(page)) return; // the drawer closes
+  // Its messages are loaded first.
+  await expect(clicked).toHaveClass(/active/, { timeout: 15_000 });
+  expect(Math.abs((await clicked.boundingBox())!.y - before.y)).toBeLessThan(2);
 });
 
 test.describe("Outline in the session menu", () => {

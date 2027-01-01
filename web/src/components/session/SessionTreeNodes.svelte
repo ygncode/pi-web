@@ -20,38 +20,32 @@
 
   let containerEl = $state(null);
 
-  // A long outline has thousands of rows, and building all of them at once blocks the
-  // page. They are built in pieces: first around the active row, then to the end, then
-  // to the start. Null until the outline is shown. A model has its own component.
-  const PIECE = 150;
-  let built = $state.raw(null);
-  const rows = $derived(built ? model.filteredNodes.slice(built.from, built.to) : []);
+  // A long outline has thousands of rows, each of which makes the page slower. Only those
+  // around the visible part are there, with empty space for the others. All rows have the
+  // same height. None are there until the outline is shown.
+  const MAX_ROWS = 300;
+  const STEP = 50;
+  let rowHeight = $state(22);
+  let firstNear = $state(0);
+  let hasBeenShown = $state(false);
+  const nodes = $derived(hasBeenShown ? model.filteredNodes : []);
+  const from = $derived(Math.max(0, Math.min(firstNear, nodes.length - MAX_ROWS)));
+  const rows = $derived(nodes.slice(from, from + MAX_ROWS));
 
   $effect.pre(() => {
-    if (!shown || untrack(() => built)) return;
-    const { filteredNodes, currentTargetId } = untrack(() => model);
-    const active = filteredNodes.findIndex(({ node }) => node.entry.id === currentTargetId);
-    const from = Math.max(0, active - PIECE / 2);
-    built = { from, to: from + PIECE };
+    if (shown) hasBeenShown = true;
   });
 
-  $effect(() => {
-    if (!built || (built.from === 0 && built.to === Infinity)) return;
-    const { from, to } = built;
-    const timer = setTimeout(async () => {
-      const count = model.filteredNodes.length;
-      if (to < count) {
-        built = { from, to: to + PIECE };
-        return;
-      }
-      // Rows come in front: what is on screen stays where it is.
-      const below = containerEl.scrollHeight - containerEl.scrollTop;
-      built = { from: Math.max(0, from - PIECE), to: Infinity };
-      await tick();
-      if (containerEl) containerEl.scrollTop = containerEl.scrollHeight - below;
-    });
-    return () => clearTimeout(timer);
-  });
+  function measureRow() {
+    rowHeight = containerEl.querySelector('.tree-node')?.offsetHeight || rowHeight;
+  }
+
+  function followScroll() {
+    measureRow();
+    const firstVisible = Math.floor(containerEl.scrollTop / rowHeight);
+    // In steps, so that most scroll events change nothing.
+    firstNear = Math.max(0, (Math.floor(firstVisible / STEP) - 1) * STEP);
+  }
 
   const displayHtml = (flatNode) =>
     getTreeNodeDisplayHtml(flatNode.node.entry, flatNode.node.label, {
@@ -72,14 +66,22 @@
   // Keep the active node visible when the target changes. Depend on
   // currentTargetId so it re-runs on navigation.
   $effect(() => {
-    void model.currentTargetId;
+    const target = model.currentTargetId;
     if (!containerEl || !shown) return;
-    const active = containerEl.querySelector('.tree-node.active');
-    active?.scrollIntoView?.({ block: 'nearest' });
+    const index = untrack(() => nodes.findIndex(({ node }) => node.entry.id === target));
+    if (index < 0) return;
+    untrack(measureRow);
+    if (untrack(() => index < from || index >= from + MAX_ROWS)) {
+      firstNear = Math.max(0, index - MAX_ROWS / 2);
+    }
+    void tick().then(() => {
+      containerEl?.querySelector('.tree-node.active')?.scrollIntoView?.({ block: 'nearest' });
+    });
   });
 </script>
 
-<div class="tree-container" id="tree-container" bind:this={containerEl}>
+<div class="tree-container" id="tree-container" bind:this={containerEl} onscroll={followScroll}>
+  <div style:height="{from * rowHeight}px"></div>
   {#each rows as flatNode (flatNode.node.entry.id)}
     <TreeNode
       id={flatNode.node.entry.id}
@@ -91,6 +93,7 @@
       onnavigate={navigate}
     />
   {/each}
+  <div style:height="{(nodes.length - from - rows.length) * rowHeight}px"></div>
 </div>
 <div class="tree-status" id="tree-status">
   <span>{model.filteredNodes.length} / {model.flatNodes.length} entries</span><MachineSwitcher />
