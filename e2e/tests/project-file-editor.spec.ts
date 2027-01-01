@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Page, TestInfo } from "@playwright/test";
+import type { Locator, Page, TestInfo } from "@playwright/test";
 import { collapseScratchpad, expect, test } from "../lib/test";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 
@@ -31,11 +31,20 @@ async function withEditor(
     const parts = editorParts(page);
     await parts.pane.getByRole("button", { name: "trail.txt", exact: true }).click();
     await parts.pane.getByRole("button", { name: "Edit", exact: true }).click();
-    await expect(parts.field).toHaveValue("first line\nsecond line\n");
+    await expect.poll(() => textOf(parts.field)).toBe("first line\nsecond line\n");
     await check({ ...parts, file });
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
+}
+
+/** The text in a CodeMirror field, and setting all of it, as typing would. */
+const textOf = (field: Locator) =>
+  field.evaluate((el) => (el as any).cmTile?.root?.view?.state.doc.toString() ?? el.textContent);
+async function fillCode(field: Locator, text: string) {
+  await field.click();
+  await field.press("ControlOrMeta+a");
+  await field.page().keyboard.insertText(text);
 }
 
 function editorParts(page: Page) {
@@ -54,16 +63,21 @@ function editorParts(page: Page) {
 
 test("restores a Files draft after a reload, and saves it", async ({ page, sessionsDir }, info) => {
   await withEditor(page, sessionsDir, info, async ({ editor, field, save, reopenDraft, file }) => {
-    await expect(field).toBeInViewport({ ratio: 1 });
-    await expect(field).toHaveCSS("font-size", "16px");
-    expect((await field.boundingBox())?.height).toBeGreaterThan(128);
-    // Polled, because the desktop window grows to its size while it opens.
-    await expect.poll(async () => (await save.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await field.fill("my edited line\nsecond line\n");
+    await expect(editor.locator(".cm-scroller")).toBeInViewport({ ratio: 1 });
+    if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches))
+      await expect(field).toHaveCSS("font-size", "16px");
+    expect((await editor.locator(".cm-scroller").boundingBox())?.height).toBeGreaterThan(128);
+    // Polled, because the desktop window grows to its size while it opens. 44px
+    // for a finger; with a mouse it is as small as GitHub's.
+    const touch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+    await expect
+      .poll(async () => (await save.boundingBox())?.height)
+      .toBeGreaterThanOrEqual(touch ? 44 : 32);
+    await fillCode(field, "my edited line\nsecond line\n");
     await expect(editor.getByText("Unsaved draft", { exact: true })).toBeVisible();
     await reopenDraft();
     await expect(editor.getByText("Draft restored")).toBeVisible();
-    await expect(field).toHaveValue("my edited line\nsecond line\n");
+    await expect.poll(() => textOf(field)).toBe("my edited line\nsecond line\n");
     expect(readFileSync(file, "utf8")).toBe(START);
     await save.click();
     await expect(editor.getByText("Saved to disk")).toBeVisible();
@@ -73,7 +87,7 @@ test("restores a Files draft after a reload, and saves it", async ({ page, sessi
 
 test("confirms each newer disk version before replacing it", async ({ page, sessionsDir }, info) => {
   await withEditor(page, sessionsDir, info, async ({ pane, editor, field, save, file }) => {
-    await field.fill("my edited line\nsecond line\n");
+    await fillCode(field, "my edited line\nsecond line\n");
     writeFileSync(file, "someone else's edit\r\n");
     await save.click();
     const overwrite = editor.getByRole("button", { name: "Overwrite disk version" });
@@ -99,7 +113,7 @@ test("confirms each newer disk version before replacing it", async ({ page, sess
 
 test("says when a file changed again after saving", async ({ page, sessionsDir }, info) => {
   await withEditor(page, sessionsDir, info, async ({ editor, field, save, file }) => {
-    await field.fill("another edit\n");
+    await fillCode(field, "another edit\n");
     await save.click();
     await expect(editor.getByText("Saved to disk")).toBeVisible();
     writeFileSync(file, "an outside writer saved again\r\n");
@@ -109,10 +123,10 @@ test("says when a file changed again after saving", async ({ page, sessionsDir }
 
 test("keeps a Files draft whose file was deleted", async ({ page, sessionsDir }, info) => {
   await withEditor(page, sessionsDir, info, async ({ editor, field, save, reopenDraft, file }) => {
-    await field.fill("still recoverable after deletion");
+    await fillCode(field, "still recoverable after deletion");
     rmSync(file);
     await reopenDraft();
-    await expect(field).toHaveValue("still recoverable after deletion");
+    await expect.poll(() => textOf(field)).toBe("still recoverable after deletion");
     await expect(save).toBeDisabled();
     await expect(editor.getByText("This file can no longer be saved here.", { exact: false })).toBeVisible();
   });
@@ -135,28 +149,20 @@ test("keeps the line being typed above an on-screen keyboard", async ({ page, se
     const editor = page.getByRole("dialog", { name: "long.txt" });
     const field = editor.getByRole("textbox", { name: "File contents" });
 
-    // Where the caret's line is on the page, measured with a second textarea.
+    // Where the caret is on the page, as CodeMirror draws it.
     const caretLineIsVisible = () =>
-      field.evaluate((el: HTMLTextAreaElement) => {
-        const style = getComputedStyle(el);
-        const copy = document.createElement("textarea");
-        copy.value = el.value.slice(0, el.selectionEnd);
-        copy.style.cssText = `position:fixed;visibility:hidden;height:0;border:0;overflow:hidden;box-sizing:border-box;width:${el.clientWidth}px;padding:${style.padding};font:${style.font};line-height:${style.lineHeight};tab-size:${style.tabSize}`;
-        document.body.append(copy);
-        const height = parseFloat(style.lineHeight);
-        const box = el.getBoundingClientRect();
-        const bottom = box.top + el.clientTop + copy.scrollHeight - parseFloat(style.paddingBottom) - el.scrollTop;
-        copy.remove();
-        return bottom - height >= box.top - 1 && bottom <= Math.min(box.bottom, innerHeight) + 1;
+      field.evaluate((el) => {
+        const view = (el as any).cmTile?.root?.view;
+        const caret = view.coordsAtPos(view.state.selection.main.head);
+        const box = view.scrollDOM.getBoundingClientRect();
+        return !!caret && caret.top >= box.top - 1 && caret.bottom <= Math.min(box.bottom, innerHeight) + 1;
       });
 
-    await expect(field).toBeInViewport({ ratio: 1 });
+    // The text is as tall as the file; the box that scrolls it is on screen.
+    await expect(editor.locator(".cm-scroller")).toBeInViewport({ ratio: 1 });
     const { width, height } = page.viewportSize()!;
-    await field.evaluate((el: HTMLTextAreaElement) => {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-      el.scrollTop = el.scrollHeight;
-    });
+    await field.click();
+    await field.press("ControlOrMeta+End");
     await page.setViewportSize({ width, height: 360 });
     await expect.poll(caretLineIsVisible).toBe(true);
     await expect(editor.getByRole("button", { name: "Save", exact: true })).toBeInViewport({ ratio: 1 });
@@ -173,7 +179,7 @@ test("keeps the line being typed above an on-screen keyboard", async ({ page, se
 
 test("a file can be renamed right after it was saved", async ({ page, sessionsDir }, info) => {
   await withEditor(page, sessionsDir, info, async ({ pane, editor, field, save, file }) => {
-    await field.fill("saved before the new name\n");
+    await fillCode(field, "saved before the new name\n");
     await save.click();
     await expect(editor.getByText("Saved to disk")).toBeVisible();
     await editor.getByRole("button", { name: /^Close/ }).first().click();
@@ -187,4 +193,52 @@ test("a file can be renamed right after it was saved", async ({ page, sessionsDi
       "saved before the new name\r\n",
     );
   });
+});
+
+test("Tab indents, Esc then Tab leaves the text, and Esc twice closes with the draft kept", async ({
+  page,
+  sessionsDir,
+}, info) => {
+  test.skip(info.project.name.startsWith("Mobile"), "keys of a hardware keyboard");
+  await withEditor(page, sessionsDir, info, async ({ pane, editor, field }) => {
+    await field.click();
+    await field.press("ControlOrMeta+Home");
+    await page.keyboard.press("Tab");
+    await expect.poll(() => textOf(field)).toBe("    first line\nsecond line\n");
+    await expect(field).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(editor.getByText("Press Tab to leave the text", { exact: false })).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(field).not.toBeFocused();
+    await field.click();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(editor).toBeHidden();
+    await expect(pane.getByRole("button", { name: "Resume edit" })).toBeVisible();
+  });
+});
+
+test("shows a markdown file as it reads, and keeps the wrap choice", async ({ page, sessionsDir }, info) => {
+  const cwd = mkdtempSync(join(tmpdir(), "pi-web-file-editor-"));
+  try {
+    writeFileSync(join(cwd, "notes.md"), "# A heading\n\nSome **bold** words.\n");
+    const name = uniqueSessionName(info, "project-file-markdown");
+    writeSession(sessionsDir, name, buildSession({ cwd }).entries);
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+    await openFiles(page);
+    const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
+    await pane.getByRole("button", { name: "notes.md", exact: true }).click();
+    await expect(pane.getByRole("heading", { name: "A heading" })).toBeVisible();
+    await pane.getByRole("button", { name: "Code", exact: true }).click();
+    await expect(pane.getByRole("textbox", { name: "Read-only file contents" })).toContainText("# A heading");
+    await pane.getByRole("combobox", { name: "Line wrap" }).selectOption("nowrap");
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "notes.md" });
+    await expect(editor.getByRole("combobox", { name: "Line wrap" })).toHaveValue("nowrap");
+    await editor.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(editor.getByRole("heading", { name: "A heading" })).toBeVisible();
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });

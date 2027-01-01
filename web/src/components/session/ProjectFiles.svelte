@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { getJSON } from '../../shared/api.js';
-  import { icon, ChevronLeft, Folder, FileText, RefreshCw } from '../../shared/icons.js';
+  import { icon, ChevronLeft, Folder, FileText, Pencil, RefreshCw } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
@@ -14,8 +14,11 @@
     readFileDraft,
     storeFileDraft,
   } from '../../session/project-file-draft.js';
-  import ProjectFileEditor from './ProjectFileEditor.svelte';
   import ProjectFileActions from './ProjectFileActions.svelte';
+  import FileCode from './FileCode.svelte';
+  import FileFrameBar from './FileFrameBar.svelte';
+  import FileMarkdown from './FileMarkdown.svelte';
+  import { isMarkdown, loadCodeView } from '../../session/files/code-prefs.svelte.js';
 
   let { sessionId, active = false } = $props();
   const machineId = viewMachine();
@@ -53,6 +56,9 @@
   let manageButton = $state(null);
   let inspectAgain = $state(0);
   let actionNotice = $state.raw(null);
+  let viewTab = $state('code');
+  // Loaded when first opened: most visits only read files.
+  const loadEditor = () => import('./ProjectFileEditor.svelte');
   // On the website, said once in each browser before anything can be changed there.
   let told = $state(!isServiceMode() || loadJSON(TOLD_KEY, false) === true);
   const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
@@ -167,7 +173,10 @@
     } else {
       preview = null;
       previewFailed = false;
+      viewTab = isMarkdown(entry.path) ? 'preview' : 'code';
       selected = entry;
+      // Fetched while the file is read, so that it shows with its lines at once.
+      loadCodeView().catch(() => {});
     }
     focusHeading();
   }
@@ -278,15 +287,9 @@
         aria-label={t('common.back')}
         onclick={goBack}>{@html icon(ChevronLeft)}</button
       >
-      <h3 tabindex="-1" bind:this={heading}>{selected.path}</h3>
-      {#if told && (preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted')))}
-        <button
-          type="button"
-          class="project-files-action"
-          bind:this={editButton}
-          onclick={openEditor}>{t(draft ? 'projectFiles.resumeEdit' : 'projectFiles.edit')}</button
-        >
-      {/if}
+      <h3 tabindex="-1" bind:this={heading} class="project-files-file-path" title={selected.path}>
+        {selected.path}
+      </h3>
       {@render manage()}
       {#if selected.kind !== 'deleted'}
         <button
@@ -298,20 +301,57 @@
         >
       {/if}
     </div>
-    {#if selected.kind === 'deleted'}
-      <p class="project-files-status">{t('projectFiles.deleted')}</p>
-    {:else if previewFailed}
-      <p class="project-files-status" role="status">{t('projectFiles.previewError')}</p>
-    {:else if !preview}
-      <p class="project-files-status" role="status">{t('projectFiles.loading')}</p>
-    {:else if preview.kind === 'text'}
-      {#if preview.content}
-        <pre tabindex="0" aria-label={t('projectFiles.preview')}>{preview.content}</pre>
-      {:else}
-        <p class="project-files-status">{t('projectFiles.emptyFile')}</p>
+    {#snippet editAction()}
+      {#if told && (preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted')))}
+        <button
+          type="button"
+          class="file-button file-frame-edit"
+          bind:this={editButton}
+          onclick={openEditor}
+          >{@html icon(Pencil, { size: 14 })}<span
+            >{t(draft ? 'projectFiles.resumeEdit' : 'projectFiles.edit')}</span
+          ></button
+        >
       {/if}
-    {:else if previewLabels[preview.kind]}
-      <p class="project-files-status">{t(previewLabels[preview.kind])}</p>
+    {/snippet}
+    {#if preview?.kind === 'text' && preview.content}
+      <div class="file-frame project-files-frame">
+        <FileFrameBar
+          tabs={isMarkdown(selected.path) ? ['preview', 'code'] : ['code']}
+          tab={viewTab}
+          onTab={(next) => (viewTab = next)}
+        >
+          {@render editAction()}
+        </FileFrameBar>
+        <div class="file-frame-body">
+          {#if viewTab === 'preview'}
+            <FileMarkdown text={preview.content} />
+          {:else}
+            {#key selected.path}
+              <FileCode
+                text={preview.content}
+                path={selected.path}
+                label={t('projectFiles.preview')}
+              />
+            {/key}
+          {/if}
+        </div>
+      </div>
+    {:else}
+      {#if draft || preview?.revision}<div class="project-files-bar">
+          {@render editAction()}
+        </div>{/if}
+      {#if selected.kind === 'deleted'}
+        <p class="project-files-status">{t('projectFiles.deleted')}</p>
+      {:else if previewFailed}
+        <p class="project-files-status" role="status">{t('projectFiles.previewError')}</p>
+      {:else if !preview}
+        <p class="project-files-status" role="status">{t('projectFiles.loading')}</p>
+      {:else if preview.kind === 'text'}
+        <p class="project-files-status">{t('projectFiles.emptyFile')}</p>
+      {:else if previewLabels[preview.kind]}
+        <p class="project-files-status">{t(previewLabels[preview.kind])}</p>
+      {/if}
     {/if}
   {:else}
     <div class="project-files-bar">
@@ -429,15 +469,17 @@
 </div>
 
 {#if selected && editing}
-  <ProjectFileEditor
-    path={selected.path}
-    url={projectFilesUrl({ id: sessionId, file: selected.path })}
-    initial={preview}
-    {draft}
-    {draftKey}
-    onSaved={showSaved}
-    onClose={closeEditor}
-  />
+  {#await loadEditor() then { default: ProjectFileEditor }}
+    <ProjectFileEditor
+      path={selected.path}
+      url={projectFilesUrl({ id: sessionId, file: selected.path })}
+      initial={preview}
+      {draft}
+      {draftKey}
+      onSaved={showSaved}
+      onClose={closeEditor}
+    />
+  {/await}
 {/if}
 
 {#if managing}
