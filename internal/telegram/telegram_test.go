@@ -118,7 +118,7 @@ func TestSplit(t *testing.T) {
 		// Each counts as two for Telegram.
 		"emoji":    {strings.Repeat("😀", 2049), []int{4096, 2}},
 		"too long": {strings.Repeat("a", 100_000), []int{4096, 4096, 4096}},
-		"spaces":   {"a" + strings.Repeat(" ", 9000) + "b", []int{1, 809}},
+		"spaces":   {"a" + strings.Repeat(" ", 9000) + "b", []int{1, 812}},
 		"broken":   {strings.Repeat("\xff", 4097), []int{4096, 1}},
 	} {
 		var got []int

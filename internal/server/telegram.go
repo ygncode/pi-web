@@ -122,11 +122,10 @@ type telegramBot struct {
 }
 
 func newTelegramBot(s *Server, api string) *telegramBot {
-	b := &telegramBot{
+	return &telegramBot{
 		s: s, api: api, path: filepath.Join(agentdir.WebDir(s.agentDir), "telegram.json"), state: telegramOff,
 		changed: make(chan struct{}, 1), hasUnsent: make(chan struct{}, 1),
 	}
-	return b
 }
 
 func readTelegramConfig(path string) (telegramConfig, error) {
@@ -253,9 +252,7 @@ func (b *telegramBot) change(config *telegramConfig) error {
 	if isOtherFolder {
 		b.talk.Session = ""
 	}
-	err := b.saveTalk()
-	b.tellPages()
-	return err
+	return b.saveTalk()
 }
 
 func (b *telegramBot) removeWaiting() int {
@@ -293,19 +290,9 @@ func (b *telegramBot) saveTalk() error {
 
 func (b *telegramBot) setState(turn int, state string) {
 	b.mu.Lock()
-	isNew := b.turn == turn && b.state != state
-	if isNew {
+	defer b.mu.Unlock()
+	if b.turn == turn {
 		b.state = state
-	}
-	b.mu.Unlock()
-	if isNew {
-		b.tellPages()
-	}
-}
-
-func (b *telegramBot) tellPages() {
-	if message, err := formatSSEJSONEvent("telegram", map[string]any{}); err == nil {
-		b.s.broadcast(globalSessID, message)
 	}
 }
 
@@ -634,7 +621,6 @@ func (b *telegramBot) openSession() (string, error) {
 	if err := b.saveTalk(); err != nil {
 		return "", err
 	}
-	b.tellPages()
 	return b.talk.Session, nil
 }
 

@@ -18,6 +18,7 @@
   import SessionDisplayDefaultsSettings from '../components/settings/SessionDisplayDefaultsSettings.svelte';
   import SessionsListSettings from '../components/settings/SessionsListSettings.svelte';
   import ShortcutsSettings from '../components/settings/ShortcutsSettings.svelte';
+  import TelegramSettings from '../components/settings/TelegramSettings.svelte';
   import TerminalSettings from '../components/settings/TerminalSettings.svelte';
   import ThisPiWebSettings from '../components/settings/ThisPiWebSettings.svelte';
   import WorkspaceSettings from '../components/settings/WorkspaceSettings.svelte';
@@ -75,14 +76,17 @@
     { id: 'previews', labelKey: 'previews.title' },
     { id: 'terminal', labelKey: 'terminal.title' },
     { id: 'notifications', labelKey: 'settings.notifications' },
+    { id: 'telegram', labelKey: 'telegram.title' },
     { id: 'catGatekeeper', labelKey: 'settings.catGatekeeper' },
     { id: 'workspace', labelKey: 'workspace.title' },
     { id: 'machines', labelKey: 'machines.title' },
     { id: 'account', labelKey: isServiceMode() ? 'account.title' : 'thisPiWeb.title' },
     { id: 'about', labelKey: 'settings.about' },
-    // On the website there are no previews or terminal yet; their sections
+    // On the website there are no previews, terminal or Telegram bot; their sections
     // would only ask again and again for what is not there.
-  ].filter((section) => !isServiceMode() || !['previews', 'terminal'].includes(section.id));
+  ].filter(
+    (section) => !isServiceMode() || !['previews', 'terminal', 'telegram'].includes(section.id),
+  );
   const machineSections = [
     { id: 'defaultModel', labelKey: 'settings.defaultModel' },
     { id: 'mcpServers', labelKey: 'settings.mcpServers' },
@@ -355,6 +359,8 @@
       <TerminalSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'notifications'}
       <NotificationSettings {settings} onSave={saveSetting} onSaved={flashSaved} />
+    {:else if activeSection === 'telegram'}
+      <TelegramSettings onSaved={flashSaved} />
     {:else if activeSection === 'catGatekeeper'}
       <CatGatekeeperSettings {settings} onSave={saveSetting} />
     {:else if activeSection === 'workspace'}

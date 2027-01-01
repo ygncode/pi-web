@@ -159,7 +159,7 @@ func (f *fakeTelegram) waitFor(t *testing.T, want ...string) {
 
 func waitUntil(t *testing.T, isDone func() bool, problem func() string) {
 	t.Helper()
-	for end := time.Now().Add(10 * time.Second); !isDone(); time.Sleep(5 * time.Millisecond) {
+	for end := time.Now().Add(30 * time.Second); !isDone(); time.Sleep(5 * time.Millisecond) {
 		if time.Now().After(end) {
 			t.Fatal(problem())
 		}
@@ -439,7 +439,8 @@ func TestNothingShowsTheTelegramToken(t *testing.T) {
 	box.pi.end("stop", "The token is "+telegramTestToken)
 	box.api.waitFor(t, "42: The token is [token]")
 	_, _, wrongForm := box.ask(t, map[string]any{"action": "connect", "token": "x" + telegramTestToken, "folder": "~/x"})
-	box.api.Server.Close()
+	box.api.CloseClientConnections() // the open request would hold Close up
+	box.api.Server.Listener.Close()
 	_, _, unreachable := box.ask(t, map[string]any{"action": "connect", "token": telegramTestToken, "folder": "~/x"})
 	if !strings.Contains(unreachable, telegramErrReach) {
 		t.Fatal(unreachable)

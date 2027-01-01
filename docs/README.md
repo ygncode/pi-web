@@ -7,6 +7,7 @@
 | How one pi-web uses the sessions on other machines | [architecture/machines.md](architecture/machines.md) |
 | How pi-web is used from the piremotecontrol website | [architecture/remote-control.md](architecture/remote-control.md) |
 | How one computer of an account works on another through the website | [architecture/machine-control.md](architecture/machine-control.md) |
+| How the Telegram bot works | [architecture/telegram.md](architecture/telegram.md) |
 | How a session's own sessions are kept and limited (swarms) | [architecture/swarms.md](architecture/swarms.md) |
 | How pi-web updates itself at night | [architecture/auto-update.md](architecture/auto-update.md) |
 | What happens at runtime (startup, chat, live reload, sharing) | [sequence-flows/](sequence-flows/) |
