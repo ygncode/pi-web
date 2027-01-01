@@ -46,7 +46,7 @@ Before the first message to a session that another one started goes to pi, `wait
 
 The numbers are in Settings → Swarm. What the system does not tell holds nobody up.
 
-- **No room:** the session exists, and its message waits in its chat queue, closed by a row in `swarm_waiting`. So both survive a restart. The agent gets `held` with the reason, the sidebar marks the session, and the chat of the lead says why, with "Start anyway".
+- **No room:** the session exists, and its message waits in its chat queue, closed by a row in `swarm_waiting`. So both survive a restart. The agent gets `held`, a whole sentence with the reason and what happens next, which `pi-web-ctl` passes on as it is, the sidebar marks the session, and the chat of the lead says why, with "Start anyway".
 - **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
 - **Longer than 10 minutes:** the user is told "NAME needs you", once.
 - **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
