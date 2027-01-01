@@ -208,6 +208,22 @@ export default {
   'swarm.rulesWords':
     'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
   'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.held': 'Naghihintay ng puwang sa computer na ito',
+  'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
+  'swarm.noRoomRunning':
+    '{have} session ng mga swarm ang gumagana ngayon, at {limit} ang pinapayagan.',
+  'swarm.noRoomMemory': '{have} GB ng memory ang libre, at {limit} GB ang kailangan.',
+  'swarm.noRoomDisk': '{have} GB ng disk ang libre, at {limit} GB ang kailangan.',
+  'swarm.noRoomLoad': 'Abala ang processor: {have} sa bawat core, at ang limitasyon ay {limit}.',
+  'swarm.roomSoon': 'May puwang na ngayon. Magsisimula ang mga ito nang sunod-sunod.',
+  'swarm.startAnyway': 'Simulan pa rin',
+  'swarm.limits': 'Kailan may puwang ang computer na ito',
+  'swarm.limitsHint':
+    'Ang session na sinisimulan ng iba pang session ay naghihintay hanggang matugunan ang lahat ng ito. Ino-off ng 0 ang isang pagsusuri.',
+  'swarm.limitRunning': 'Mga session na sabay-sabay na gumagana, hindi hihigit sa',
+  'swarm.limitMemory': 'Libreng memory sa GB, hindi bababa sa',
+  'swarm.limitDisk': 'Libreng espasyo sa disk sa GB, hindi bababa sa',
+  'swarm.limitLoad': 'Load ng processor sa bawat core, mas mababa sa',
   'swarm.reportsWait': 'Naghihintay sa iyo ang mga ulat ng swarm na ito',
   'swarm.reportsWaitWhy':
     'Nakapagsimula na ang mga ulat ng {runs} pagtakbo mula noong huli kang sumulat sa swarm na ito. Naghihintay ngayon: {count}. Magpapatuloy ang mga ito kapag pinindot mo ang button o sumulat ka ng mensahe.',

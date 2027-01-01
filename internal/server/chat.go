@@ -79,7 +79,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
 	if why, isWaiting := s.waitForRoom(r, sessionID); isWaiting {
-		s.queueUntilRoom(w, r, sessionID, chatReq, why)
+		s.queueUntilRoom(w, sessionID, chatReq, why)
 		return
 	}
 	isAnswered := false

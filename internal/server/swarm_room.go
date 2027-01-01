@@ -12,6 +12,8 @@ import (
 
 	"github.com/shirou/gopsutil/v4/load"
 	"github.com/shirou/gopsutil/v4/mem"
+
+	"pi-web/internal/chat"
 )
 
 const (
@@ -58,7 +60,10 @@ type noRoom struct {
 }
 
 // forAgent is for the session that asked for the new one.
-func (n noRoom) forAgent() string {
+func (n *noRoom) forAgent() string {
+	if n == nil {
+		return ""
+	}
 	switch n.Reason {
 	case "running":
 		return fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
@@ -179,6 +184,25 @@ func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, is
 	}
 	s.noteSessionChanged(sessionID)
 	return why, true
+}
+
+// queueUntilRoom answers the request.
+func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message chat.Request, why *noRoom) {
+	text := message.Message
+	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
+		message.Message = s.withSwarmRules(sessionID, text)
+		s.rulesDidNotGoOut(sessionID) // it can still be deleted there
+	}
+	if _, err := s.chatQueue.Add(sessionID, message.Message, text, message.Images, message.Source); err != nil {
+		s.writeQueueAddError(w, err)
+		return
+	}
+	s.notifyQueueChanged(sessionID)
+	answer := map[string]any{"ok": true, "status": "queued"}
+	if why != nil {
+		answer["held"] = why.forAgent()
+	}
+	writeJSON(w, http.StatusAccepted, answer)
 }
 
 func (s *Server) isNewInSwarm(sessionID string) bool {

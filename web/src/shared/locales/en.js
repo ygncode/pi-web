@@ -208,6 +208,21 @@ export default {
   'swarm.rulesWords':
     'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
   'swarm.rulesOriginal': 'Back to the original',
+  'swarm.held': 'Waits for room on this computer',
+  'swarm.heldTitle': 'Waiting for room on this computer',
+  'swarm.noRoomRunning': '{have} sessions of swarms are at work, and {limit} may be.',
+  'swarm.noRoomMemory': '{have} GB of memory are free, and {limit} GB are needed.',
+  'swarm.noRoomDisk': '{have} GB of the disk are free, and {limit} GB are needed.',
+  'swarm.noRoomLoad': 'The processor is busy: {have} for each core, and the limit is {limit}.',
+  'swarm.roomSoon': 'There is room now. They start one after the other.',
+  'swarm.startAnyway': 'Start anyway',
+  'swarm.limits': 'When this computer has room',
+  'swarm.limitsHint':
+    'A session that another one starts waits until all of these are true. 0 turns a check off.',
+  'swarm.limitRunning': 'Sessions at work at the same time, at most',
+  'swarm.limitMemory': 'Free memory in GB, at least',
+  'swarm.limitDisk': 'Free disk space in GB, at least',
+  'swarm.limitLoad': 'Load of the processor for each core, below',
   'swarm.reportsWait': 'The reports of this swarm wait for you',
   'swarm.reportsWaitWhy':
     'Reports have started {runs} runs since you last wrote in this swarm. Waiting now: {count}. They go on when you press the button or write a message.',

@@ -208,6 +208,21 @@ export default {
   'swarm.rulesWords':
     'pi-web rellena {names}. Un enjambre conserva las reglas con las que empezó. Los límites se aplican diga lo que diga el texto.',
   'swarm.rulesOriginal': 'Volver al original',
+  'swarm.held': 'Espera a que haya capacidad en este equipo',
+  'swarm.heldTitle': 'En espera de capacidad en este equipo',
+  'swarm.noRoomRunning': 'Hay {have} sesiones de enjambres trabajando y el máximo es {limit}.',
+  'swarm.noRoomMemory': 'Hay {have} GB de memoria libres y se necesitan {limit} GB.',
+  'swarm.noRoomDisk': 'Hay {have} GB de disco libres y se necesitan {limit} GB.',
+  'swarm.noRoomLoad': 'El procesador está ocupado: {have} por núcleo, y el límite es {limit}.',
+  'swarm.roomSoon': 'Ya hay capacidad. Se inician una tras otra.',
+  'swarm.startAnyway': 'Iniciar de todos modos',
+  'swarm.limits': 'Cuándo tiene capacidad este equipo',
+  'swarm.limitsHint':
+    'Una sesión iniciada por otra espera hasta que se cumplan todas estas condiciones. 0 desactiva una comprobación.',
+  'swarm.limitRunning': 'Sesiones trabajando al mismo tiempo, como máximo',
+  'swarm.limitMemory': 'Memoria libre en GB, como mínimo',
+  'swarm.limitDisk': 'Espacio libre en disco en GB, como mínimo',
+  'swarm.limitLoad': 'Carga del procesador por núcleo, por debajo de',
   'swarm.reportsWait': 'Los informes de este enjambre te están esperando',
   'swarm.reportsWaitWhy':
     'Los informes han iniciado {runs} ejecuciones desde la última vez que escribiste en este enjambre. En espera ahora: {count}. Continuarán cuando pulses el botón o escribas un mensaje.',

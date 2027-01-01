@@ -194,7 +194,7 @@ type swarmSession struct {
 	Project   string `json:"project,omitempty"`
 	StartedBy string `json:"startedBy,omitempty"`
 	Level     int    `json:"level"`
-	// State is running, idle or archived.
+	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
@@ -253,6 +253,8 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			HasAnswer bool `json:"hasAnswer"`
 			// GoOn: reports that wait for the user may come.
 			GoOn bool `json:"goOn"`
+			// StartAnyway: this session need not wait for room.
+			StartAnyway bool `json:"startAnyway"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return
@@ -272,6 +274,15 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			}
 			s.startReportsAgain(swarm.ID)
 		}
+		if body.StartAnyway {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can start a session without room for it")
+				return
+			}
+			s.room.mu.Lock()
+			s.stopWaitingLocked(r.URL.Query().Get("id"))
+			s.room.mu.Unlock()
+		}
 		if body.Reports != nil {
 			if err := s.swarms.SetReports(swarm.ID, *body.Reports); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -280,6 +291,12 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			swarm.Reports = *body.Reports
 		}
 	}
+	isWaiting, err := s.waitingSessions()
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	hasHeld := false
 	nodes := make([]swarmSession, 0, len(swarm.Nodes))
 	taken := 0
 	for _, node := range swarm.Nodes {
@@ -294,6 +311,8 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			session.State = string(workers.WorkerStateIdle)
 			if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
+			} else if isWaiting[node.SessionID] {
+				session.State, hasHeld = "held", true
 			} else {
 				session.Question = s.sessionEnds.of(resolved.Path).Question
 			}
@@ -305,7 +324,14 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	var why *noRoom
+	if hasHeld {
+		s.room.mu.Lock()
+		why = s.lookForRoomLocked(r.Context())
+		s.room.mu.Unlock()
+	}
 	writeJSON(w, 0, map[string]any{
+		"noRoom":         why,
 		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,
 		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel, "reports": swarm.Reports,
 	})

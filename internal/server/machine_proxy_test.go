@@ -62,6 +62,9 @@ func startPiWeb(t *testing.T, token string, sender ChatSender, configure ...func
 	if err != nil {
 		t.Fatal(err)
 	}
+	s.room.mu.Lock()
+	s.room.read = func() roomReading { return roomReading{} } // a busy computer must not change a test
+	s.room.mu.Unlock()
 	t.Cleanup(s.Shutdown)
 	mux := http.NewServeMux()
 	s.Register(mux)

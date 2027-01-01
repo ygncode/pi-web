@@ -6419,6 +6419,12 @@
       border-radius: 8px;
     }
 
+    .swarm-question--quiet { border-top: 1px solid var(--border); }
+
+    .swarm-held { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+    .swarm-held li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .swarm-held button { flex-shrink: 0; }
+
     .swarm-question--closed {
       width: 100%;
       min-height: 44px;

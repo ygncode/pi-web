@@ -34,7 +34,12 @@
   const sessions = $derived(machineSessions(machineId));
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
-  const runState = $derived(below.map((id) => (sessions.running.has(id) ? 1 : 0) + id).join());
+  const runState = $derived(
+    below.map((id) => `${id}${sessions.running.has(id)}${sessions.index.session(id)?.held}`).join(),
+  );
+  const held = $derived(
+    (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
+  );
 
   // A fork has the same entry ids as its source.
   const keyOf = ({ id, question }) => `${id}/${question.id}`;
@@ -156,10 +161,25 @@
     }
   }
 
-  async function goOn() {
-    sending = 'reports';
+  function whyHeld({ reason, have, limit } = {}) {
+    const texts = {
+      running: 'swarm.noRoomRunning',
+      memory: 'swarm.noRoomMemory',
+      disk: 'swarm.noRoomDisk',
+      load: 'swarm.noRoomLoad',
+    };
+    if (!texts[reason]) return t('swarm.roomSoon');
+    return t(texts[reason], { have: Number(have.toFixed(1)), limit });
+  }
+
+  const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
+  const startAnyway = (id) =>
+    tell(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { startAnyway: true }, id);
+
+  async function tell(url, body, what) {
+    sending = what;
     try {
-      swarm = await postJSON(swarmUrl, { goOn: true });
+      swarm = await postJSON(url, body);
     } catch (err) {
       showToast(t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
@@ -187,6 +207,29 @@
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
+{#if held.length > 0}
+  <section class="swarm-questions" aria-label={t('swarm.heldTitle')}>
+    <div class="swarm-question swarm-question--quiet">
+      <div class="swarm-question-part">
+        <p class="swarm-question-text">{t('swarm.heldTitle')}</p>
+        <p class="swarm-question-reason">{whyHeld(swarm.noRoom || {})}</p>
+      </div>
+      <ul class="swarm-held">
+        {#each held as session (session.id)}
+          <li>
+            <span class="swarm-question-short">{session.name}</span>
+            <button
+              type="button"
+              class="swarm-question-option"
+              disabled={!!sending}
+              onclick={() => startAnyway(session.id)}>{t('swarm.startAnyway')}</button
+            >
+          </li>
+        {/each}
+      </ul>
+    </div>
+  </section>
+{/if}
 {#if swarm.waitingReports > 0}
   <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
     <div class="swarm-question">

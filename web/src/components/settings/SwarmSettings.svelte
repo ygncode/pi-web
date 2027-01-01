@@ -13,7 +13,14 @@
     { key: 'lead', label: 'swarm.rulesLead', hint: 'swarm.rulesLeadHint' },
     { key: 'node', label: 'swarm.rulesNode', hint: 'swarm.rulesNodeHint' },
   ];
+  const limitFields = [
+    { key: 'running', label: 'swarm.limitRunning', step: 1 },
+    { key: 'memoryGB', label: 'swarm.limitMemory', step: 0.5 },
+    { key: 'diskGB', label: 'swarm.limitDisk', step: 1 },
+    { key: 'load', label: 'swarm.limitLoad', step: 0.1 },
+  ];
   let saved = $state.raw(null);
+  let limits = $state({});
   let text = $state({});
   let error = $state('');
   let saving = $state(false);
@@ -21,6 +28,7 @@
   function show(rules) {
     saved = rules;
     text = { lead: rules.lead, node: rules.node };
+    limits = { ...rules.limits };
   }
 
   async function load() {
@@ -32,13 +40,30 @@
     }
   }
 
-  async function save(key) {
+  const save = (key) =>
+    send({ [key]: text[key] }, (rules) => {
+      text[key] = rules[key];
+    });
+
+  function saveLimit(event, key) {
+    const { valueAsNumber, validity } = event.currentTarget;
+    // An empty or wrong field keeps what is saved.
+    if (!validity.valid || Number.isNaN(valueAsNumber)) {
+      event.currentTarget.value = saved.limits[key];
+      return;
+    }
+    send({ limits: { ...saved.limits, [key]: valueAsNumber } }, (rules) => {
+      limits = { ...rules.limits };
+    });
+  }
+
+  async function send(change, show) {
     saving = true;
     error = '';
     try {
-      const rules = await postJSON(url, { [key]: text[key] });
+      const rules = await postJSON(url, change);
       saved = rules;
-      text[key] = rules[key];
+      show(rules);
       onSaved();
     } catch (err) {
       error = t('settings.machineSaveFailed', { name: machineName, error: err.message });
@@ -54,6 +79,26 @@
   <div class="settings-section-title">{t('swarm.title')}</div>
   {#if error}<p class="settings-mcp-status is-error" role="alert">{error}</p>{/if}
   {#if saved}
+    {#if saved.limits}
+      <div class="swarm-rules-field">
+        <strong>{t('swarm.limits')}</strong>
+        <p>{t('swarm.limitsHint')}</p>
+      </div>
+      {#each limitFields as { key, label, step } (key)}
+        <label class="settings-row">
+          <span class="settings-row-label"><span class="name">{t(label)}</span></span>
+          <input
+            type="number"
+            class="swarm-limit"
+            min="0"
+            max="1000"
+            {step}
+            value={limits[key]}
+            onchange={(event) => saveLimit(event, key)}
+          />
+        </label>
+      {/each}
+    {/if}
     {#each fields as { key, label, hint } (key)}
       <div class="swarm-rules-field">
         <label for={`swarm-rules-${key}`}>{t(label)}</label>

@@ -1477,3 +1477,13 @@ body.pi-session-page .terminal-new {
   resize: vertical;
 }
 .swarm-rules-actions { min-height: 32px; margin-top: 4px; display: flex; gap: 16px; }
+.swarm-limit {
+  width: 88px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  font: inherit;
+  text-align: right;
+}

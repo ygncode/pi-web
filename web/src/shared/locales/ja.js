@@ -208,6 +208,22 @@ export default {
   'swarm.rulesWords':
     '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
   'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.held': 'このコンピューターの空きを待っています',
+  'swarm.heldTitle': 'このコンピューターの空き待ち',
+  'swarm.noRoomRunning': 'スウォームのセッションが {have} 件作業中です。上限は {limit} 件です。',
+  'swarm.noRoomMemory': 'メモリの空きは {have} GB ですが、{limit} GB 必要です。',
+  'swarm.noRoomDisk': 'ディスクの空きは {have} GB ですが、{limit} GB 必要です。',
+  'swarm.noRoomLoad':
+    'プロセッサーがビジー状態です。コアあたりの負荷は {have}、上限は {limit} です。',
+  'swarm.roomSoon': '空きができました。セッションは 1 つずつ順番に開始されます。',
+  'swarm.startAnyway': 'それでも開始',
+  'swarm.limits': 'このコンピューターに空きがあるとみなす条件',
+  'swarm.limitsHint':
+    '別のセッションが開始するセッションは、以下の条件がすべて満たされるまで待機します。0 にするとその項目のチェックは無効になります。',
+  'swarm.limitRunning': '同時に作業するセッション数の上限',
+  'swarm.limitMemory': 'メモリの空き容量の下限 (GB)',
+  'swarm.limitDisk': 'ディスクの空き容量の下限 (GB)',
+  'swarm.limitLoad': 'コアあたりのプロセッサー負荷 (この値未満)',
   'swarm.reportsWait': 'このスウォームの報告はあなたの操作を待っています',
   'swarm.reportsWaitWhy':
     'あなたがこのスウォームで最後にメッセージを書いてから、報告によって {runs} 回の実行が開始されました。現在待機中: {count} 件。ボタンを押すかメッセージを書くと再開します。',

@@ -591,6 +591,12 @@ class TestSessionCommands(RoutedClientTestCase):
         self.run_cli("swarm", "add", "--project", "/tmp/blog")
         self.assertEqual(json.loads(self.sent("POST", "/api/new-session")[0][2]), {"path": "/tmp/blog", "swarm": True})
 
+    def test_new_says_that_the_session_waits_for_room(self):
+        self.routes[("POST", "/api/new-session")] = {"ok": True, "id": self.SID}
+        self.routes[("POST", "/api/chat")] = {"ok": True, "status": "queued", "held": "the computer is full"}
+        out = json.loads(self.run_cli("session", "new", "--project", "/tmp/blog", "--message", "go"))
+        self.assertEqual(out["held"], "the computer is full; it starts by itself when there is room")
+
     def test_swarm_status_is_about_this_session(self):
         self.routes[("GET", "/api/swarm")] = {"count": 2, "maxSessions": 20, "sessions": []}
         self.assertEqual(json.loads(self.run_cli("swarm", "status"))["count"], 2)

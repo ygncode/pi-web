@@ -7,6 +7,7 @@
     ChevronRight,
     Folder,
     FolderOpen,
+    Hourglass,
     Network,
     Pencil,
     Plus,
@@ -99,6 +100,7 @@
   function isOfInterest({ session, started }) {
     return (
       isRunning(session.id) ||
+      session.held ||
       session.id === currentSessionId ||
       !!unseenDoneSessionIds?.has(session.id) ||
       started.some(isOfInterest)
@@ -381,6 +383,15 @@
                     >
                   {/if}
                   <span class="sidebar-project-session-title">{session.name}</span>
+                  {#if session.held}
+                    <span
+                      class="sidebar-swarm-lead"
+                      role="img"
+                      aria-label={t('swarm.held')}
+                      title={t('swarm.held')}
+                      >{@html icon(Hourglass, { size: 13, strokeWidth: 1.8 })}</span
+                    >
+                  {/if}
                   {#if activeSession}
                     <span
                       class="sidebar-session-indicator"

@@ -206,6 +206,21 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
   'swarm.rulesOriginal': 'Kembali kepada yang asal',
+  'swarm.held': 'Menunggu ruang pada komputer ini',
+  'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
+  'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan hadnya ialah {limit}.',
+  'swarm.noRoomMemory': '{have} GB memori kosong, dan {limit} GB diperlukan.',
+  'swarm.noRoomDisk': '{have} GB ruang cakera kosong, dan {limit} GB diperlukan.',
+  'swarm.noRoomLoad': 'Pemproses sedang sibuk: {have} bagi setiap teras, dan hadnya ialah {limit}.',
+  'swarm.roomSoon': 'Kini sudah ada ruang. Sesi akan bermula satu demi satu.',
+  'swarm.startAnyway': 'Mulakan juga',
+  'swarm.limits': 'Apabila komputer ini mempunyai ruang',
+  'swarm.limitsHint':
+    'Sesi yang dimulakan oleh sesi lain akan menunggu sehingga semua syarat ini dipenuhi. 0 mematikan sesuatu semakan.',
+  'swarm.limitRunning': 'Sesi yang bekerja pada masa yang sama, paling banyak',
+  'swarm.limitMemory': 'Memori kosong dalam GB, sekurang-kurangnya',
+  'swarm.limitDisk': 'Ruang cakera kosong dalam GB, sekurang-kurangnya',
+  'swarm.limitLoad': 'Beban pemproses bagi setiap teras, di bawah',
   'swarm.reportsWait': 'Laporan swarm ini menunggu anda',
   'swarm.reportsWaitWhy':
     'Laporan telah memulakan {runs} larian sejak kali terakhir anda menulis dalam swarm ini. Sedang menunggu: {count}. Laporan akan diteruskan apabila anda menekan butang atau menulis mesej.',

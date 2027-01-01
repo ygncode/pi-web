@@ -3,12 +3,13 @@ import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import SwarmSettings from './SwarmSettings.svelte';
 
-const original = { lead: 'Lead well.', node: 'Do the task.' };
+const limits = { running: 4, memoryGB: 2, diskGB: 5, load: 1 };
+const original = { lead: 'Lead well.', node: 'Do the task.', limits };
 let stored;
 let saves;
 
 beforeEach(() => {
-  stored = { lead: 'My own.', node: original.node };
+  stored = { lead: 'My own.', node: original.node, limits };
   saves = [];
   vi.stubGlobal('fetch', async (url, { method = 'GET', body } = {}) => {
     expect(url).toBe('/m/pirc/api/swarm-rules');
@@ -39,4 +40,16 @@ it('saves one text at a time and goes back to the original', async () => {
   expect(node).toHaveValue('Do the task. Quickly.'); // what is typed there stays
   await userEvent.click(saveNode);
   await waitFor(() => expect(saves[1]).toEqual({ node: 'Do the task. Quickly.' }));
+});
+
+it('saves a limit, and keeps what is saved when the field is empty', async () => {
+  render(SwarmSettings, { props: { machineId: 'pirc', machineName: 'pirc' } });
+  const running = await screen.findByRole('spinbutton', { name: /at the same time/ });
+  await userEvent.clear(running);
+  await userEvent.tab();
+  expect(running).toHaveValue(4);
+  await userEvent.clear(running);
+  await userEvent.type(running, '6');
+  await userEvent.tab();
+  await waitFor(() => expect(saves).toEqual([{ limits: { ...limits, running: 6 } }]));
 });
