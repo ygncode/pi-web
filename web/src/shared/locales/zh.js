@@ -1594,6 +1594,8 @@ export default {
     '这样，控制那台电脑上 pi 的任何人都可以随时在 {machine} 上运行命令，事后只能通过记录查看。',
   'control.withoutConfirm': '不再询问我',
   'control.stopTitle': '是否同时停止 {computer} 已启动的工作？正在运行：{count}',
+  'control.stopOnlyHere':
+    '此操作仅会停止 {machine} 上的工作。从该机器在其他电脑上启动的工作将继续进行。',
   'control.stop': '停止',
   'service.changesTitle': 'pi 更改了本网站的外观',
   'service.changeSetting': '{machines} 上的 pi 将“{setting}”从 {before} 更改为 {value}。',

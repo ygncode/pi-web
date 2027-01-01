@@ -1716,6 +1716,8 @@ export default {
     'そのコンピューターの pi を操作できる人は、いつでも {machine} でコマンドを実行できるようになります。後から記録でしか確認できません。',
   'control.withoutConfirm': '確認しない',
   'control.stopTitle': '{computer} が開始した作業も停止しますか? 実行中: {count}',
+  'control.stopOnlyHere':
+    'これにより停止するのは {machine} 上の作業のみです。そちらから他のコンピューターで開始された作業は続行されます。',
   'control.stop': '停止する',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':

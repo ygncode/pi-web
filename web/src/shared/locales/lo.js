@@ -1671,6 +1671,8 @@ export default {
     'ຜູ້ທີ່ຄວບຄຸມ pi ຢູ່ຄອມພິວເຕີເຄື່ອງນັ້ນຈະສາມາດແລ່ນຄຳສັ່ງຢູ່ {machine} ໄດ້ທຸກເວລາ. ຈະເຫັນໄດ້ສະເພາະໃນບັນທຶກຫຼັງຈາກນັ້ນເທົ່ານັ້ນ.',
   'control.withoutConfirm': 'ບໍ່ຕ້ອງຖາມຂ້ອຍ',
   'control.stopTitle': 'ຢຸດວຽກທີ່ {computer} ໄດ້ເລີ່ມນຳບໍ? ກຳລັງເຮັດຢູ່: {count}',
+  'control.stopOnlyHere':
+    'ສິ່ງນີ້ຢຸດສະເພາະວຽກຢູ່ {machine} ເທົ່ານັ້ນ. ວຽກທີ່ຖືກເລີ່ມຈາກບ່ອນນັ້ນຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນຍັງສືບຕໍ່ເຮັດວຽກຕໍ່ໄປ.',
   'control.stop': 'ຢຸດມັນ',
   'service.changesTitle': 'pi ໄດ້ປ່ຽນໜ້າຕາຂອງເວັບໄຊນີ້',
   'service.changeSetting': 'pi ໃນ {machines} ໄດ້ປ່ຽນ “{setting}” ຈາກ {before} ເປັນ {value}.',

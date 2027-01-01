@@ -272,7 +272,7 @@
       <div class="swarm-picture">
         <div class="swarm-you" class:swarm-asks={tree.lead.asks}>
           <span class="swarm-you-name">{@html icon(UserRound, { size: 16 })}{t('swarm.you')}</span>
-          <SwarmQuestions {sessionId} {machineId} />
+          <SwarmQuestions {sessionId} {machineId} known={swarm} />
         </div>
         <div class="swarm-lead" class:swarm-lead--alone={tree.lead.started.length === 0}>
           {@render card(tree.lead, true)}

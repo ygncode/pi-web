@@ -435,8 +435,21 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   // To a session and back to the picture, then to the chat.
   await picture.getByRole("link", { name: "Slider on phone" }).click();
   await expect(page).toHaveURL(new RegExp(encodeURIComponent(slider).slice(-20)));
+  // No card moves once it is there, or a click hits another one.
+  await page.evaluate(() => {
+    const tops = ((window as any).leadTops = [] as number[]);
+    const look = () => {
+      const card = document.querySelector(".swarm-lead a");
+      if (card) tops.push(Math.round(card.getBoundingClientRect().top));
+      if (tops.length < 60) requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.goBack();
   await expect(picture).toBeVisible();
+  await expect(picture.getByRole("button", { name: "Start anyway" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as any).leadTops.length)).toBe(60);
+  expect(new Set(await page.evaluate(() => (window as any).leadTops)).size).toBe(1);
   await picture.getByRole("link", { name: /Release 2.0/ }).click();
   await expect(picture).toBeHidden();
   await expect(page.locator("#pi-chat-composer")).toBeVisible();

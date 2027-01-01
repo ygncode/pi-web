@@ -1711,6 +1711,8 @@ export default {
     'Quien controle pi en ese equipo podrá entonces ejecutar comandos en {machine} en cualquier momento. Solo el registro lo mostrará después.',
   'control.withoutConfirm': 'No preguntarme',
   'control.stopTitle': '¿Detener también el trabajo que inició {computer}? En ejecución: {count}',
+  'control.stopOnlyHere':
+    'Esto detiene solo el trabajo en {machine}. El trabajo que se inició desde allí en otros equipos continúa.',
   'control.stop': 'Detenerlo',
   'service.changesTitle': 'pi ha cambiado el aspecto de este sitio web',
   'service.changeSetting': 'pi en {machines} ha cambiado «{setting}» de {before} a {value}.',
