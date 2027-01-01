@@ -2,7 +2,7 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "$(uname -s)" == Darwin ]] || { echo "only on a macOS runner of GitHub"; exit 2; }
 export W=/tmp/kbw-trial/www; mkdir -p "$W/deps" /tmp/kbw-trial/overlay
-git worktree add -q --detach /tmp/kbw-trial/old v0.0.1-beta.63
+git worktree add -q --detach /tmp/kbw-trial/old v0.0.1-beta.64
 for t in /tmp/kbw-trial/old "$PWD"; do (cd "$t/web" && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npm run build >/dev/null 2>&1); echo "frontend $t"; done
 python3 try/build.py
 npm install --global --ignore-scripts --no-audit --no-fund @earendil-works/pi-coding-agent@1.11.0 >/dev/null; pi --version

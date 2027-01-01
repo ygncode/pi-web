@@ -8,7 +8,7 @@ openssl req -newkey rsa:2048 -nodes -keyout $T/leaf.key -out $T/leaf.csr -subj "
 openssl x509 -req -in $T/leaf.csr -CA $T/ca.crt -CAkey $T/ca.key -CAcreateserial -days 3 -out $T/leaf.crt -extfile <(printf 'subjectAltName=DNS:registry.npmjs.org,DNS:github.com,DNS:api.github.com\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n') 2>/dev/null
 sudo security authorizationdb write com.apple.trust-settings.admin allow >/dev/null 2>&1 || true
 sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain $T/ca.crt
-echo 0.0.1-beta.63 > $T/latest; cat /etc/ssl/cert.pem $T/ca.crt > $T/all.pem
+echo 0.0.1-beta.64 > $T/latest; cat /etc/ssl/cert.pem $T/ca.crt > $T/all.pem
 sudo "$(command -v node)" "$PWD/registry.mjs" > $T/registry.out 2>&1 &
 echo '127.0.0.1 registry.npmjs.org github.com api.github.com' | sudo tee -a /etc/hosts >/dev/null; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
 trap 'sudo sed -i "" "/registry.npmjs.org/d" /etc/hosts' EXIT

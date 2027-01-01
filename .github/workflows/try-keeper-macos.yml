@@ -1,5 +1,5 @@
-# A trial, not for main: what is kept over a restart, by folder.
-name: Try what is kept on macOS
+# A trial, not for main: real updates and uninstalls of pi-web on a throwaway Mac.
+name: Try the keepers on macOS
 on:
   push:
     branches: [try/keeper-macos-runner]
@@ -15,10 +15,11 @@ jobs:
       matrix:
         os: [macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@v6
         with:
@@ -27,4 +28,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: bash try/kept.sh
+      - name: Build the releases of the trial
+        run: bash try/build.sh
+      - name: Trial
+        run: bash try/run.sh

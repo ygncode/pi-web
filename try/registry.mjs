@@ -1,6 +1,6 @@
 // Stands in for registry.npmjs.org, github.com and api.github.com on this throwaway computer.
 import https from "node:https"; import fs from "node:fs"; import { createHash } from "node:crypto";
-const T = "/tmp/kbw-trial", W = T + "/www", NAME = "@ygncode/pi-web", order = ["63", "901", "902", "903"].map((n) => "0.0.1-beta." + n);
+const T = "/tmp/kbw-trial", W = T + "/www", NAME = "@ygncode/pi-web", order = ["64", "901", "902", "903"].map((n) => "0.0.1-beta." + n);
 const say = (l) => fs.appendFileSync(T + "/registry.log", l + "\n"), tarball = (v) => `${W}/v${v}/${fs.readdirSync(`${W}/v${v}`).find((f) => f.endsWith(".tgz"))}`;
 function packument() { const latest = fs.readFileSync(T + "/latest", "utf8").trim(), versions = {}, time = {};
   for (const v of order.slice(0, order.indexOf(latest) + 1)) { const data = fs.readFileSync(tarball(v)), sum = (a, e) => createHash(a).update(data).digest(e);

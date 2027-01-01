@@ -18,4 +18,4 @@ def build(root,version,exits=False):
     m=json.load(open(p+"/package.json")); m["version"]=version; json.dump(m,open(p+"/package.json","w"),indent=2)
     open(p+"/checksums.txt","w").write(hashlib.sha256(open(f"{d}/{A}","rb").read()).hexdigest()+f"  {A}\n")
     sh(f"npm pack --ignore-scripts --silent --pack-destination {d}",p); json.dump(m,open(d+"/package.json","w")); print("built",version,"exits" if exits else "",flush=True)
-build(OLD,"0.0.1-beta.63"); build(NEW,"0.0.1-beta.901"); build(NEW,"0.0.1-beta.902"); build(NEW,"0.0.1-beta.903",True)
+build(OLD,"0.0.1-beta.64"); build(NEW,"0.0.1-beta.901"); build(NEW,"0.0.1-beta.902"); build(NEW,"0.0.1-beta.903",True)
