@@ -197,13 +197,17 @@ func (w *piRPCWorker) stopBash(id string, ch chan response) (response, error) {
 // stop a shell command, and while one runs a terminal is refused, so the file
 // can only have gained names and labels, which need no reload.
 func (w *piRPCWorker) syncUnlessBashRuns(ctx context.Context) error {
-	w.mu.Lock()
-	running := w.bashRunningLocked() && w.bash[len(w.bash)-1].id != ""
-	w.mu.Unlock()
-	if running {
+	if w.shellCommandRuns() {
 		return nil
 	}
 	return w.syncIfFileChanged(ctx)
+}
+
+// shellCommandRuns reports whether pi runs a command that a reload would stop.
+func (w *piRPCWorker) shellCommandRuns() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.bashRunningLocked() && w.bash[len(w.bash)-1].id != ""
 }
 
 func (w *piRPCWorker) respondingLocked() bool {

@@ -135,6 +135,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 		return
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
+		s.soundOnPagesOf(sessionID) // used by those of a lead, see swarm_news.go
 		s.startTask(func(context.Context) {
 			neverStarted := s.scheduleStartError(sessionID) != ""
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
@@ -148,6 +149,15 @@ func (s *Server) notifyResponseDone(sessionID string) {
 			if resolved, err := s.cache.Resolve(s.sessionsDir, sessionID); err == nil && !hasMessage(resolved.Session) {
 				return
 			}
+		}
+		// First: the parent has work to do then.
+		if s.reportToParent(sessionID) {
+			s.tellReportsWait(sessionID)
+			return
+		}
+		if news, ok := s.newsOfSwarm(sessionID); ok {
+			s.tellSwarmNews(sessionID, news)
+			return
 		}
 		s.runEnds.add(runEnd{SessionID: sessionID})
 		s.push.NotifyDone(sessionID)

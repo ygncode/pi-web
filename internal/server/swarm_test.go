@@ -220,6 +220,49 @@ func TestNoSessionCallsThroughAProxyOrTheWebsite(t *testing.T) {
 	}
 }
 
+func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
+	s, url := startSwarmServer(t, os.Getpid())
+	path := writeSessionFile(t, s.sessionsDir, "p", "child.jsonl")
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, "child.jsonl")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A file that was just written counts as running for a moment, and then has no question.
+	asks := func(want string) {
+		t.Helper()
+		eventually(t, "the question "+want, func() bool {
+			var swarm struct{ Sessions []swarmSession }
+			getSwarmJSON(t, url+"/api/swarm?id=lead.jsonl", &swarm)
+			child := swarm.Sessions[1]
+			if child.State != string(workers.WorkerStateIdle) {
+				return false
+			}
+			if want == "" {
+				return child.Question == nil
+			}
+			return child.Question != nil && child.Question.Parts[0].Question == want
+		})
+	}
+	add := func(line string) {
+		file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		if _, err := file.WriteString(line + "\n"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	asks("")
+	add(`{"type":"message","id":"q","parentId":"aaaaaaaa","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"}]}]}}]}}`)
+	asks("Merge?")
+	add(`{"type":"message","id":"u","parentId":"q","message":{"role":"user","content":"Yes"}}`)
+	asks("")
+}
+
 // Lead, mid and leaf: without mid, leaf is below the lead, and open pages are told.
 func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 	for _, action := range []string{"archive", "delete"} {

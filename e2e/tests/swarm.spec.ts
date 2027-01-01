@@ -1,3 +1,5 @@
+import { appendFileSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { launchServer, stopServerAndWait, type StartedServer } from "../lib/server";
 import {
@@ -42,6 +44,25 @@ async function startFrom(server: StartedServer, parent: string, name: string, cw
     .toBeTruthy();
   await post(server, `/api/rename-session?id=${encodeURIComponent(started.id)}`, { name });
   return started.id as string;
+}
+
+/** A program that one session's pi runs writes to another session, as pi-web-ctl does. */
+async function startFromPi(server: StartedServer, from: string, to: string, round: number) {
+  const body = JSON.stringify({
+    id: `round-${round}`,
+    command: `curl -s -F 'message=Round ${round}' '${server.baseURL}/api/chat?id=${to}'`,
+  });
+  // 409 while the command of the round before is not over yet.
+  await expect
+    .poll(async () => {
+      const answer = await fetch(`${server.baseURL}/api/bash?id=${encodeURIComponent(from)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      return answer.status;
+    })
+    .toBe(202);
 }
 
 /** The rows of the Projects tab as [name, level]. */
@@ -96,7 +117,119 @@ test("what a session starts is below it, also after a restart", async ({
   const again = await launchServer(ownServer.agentDir, port);
   ownServer.child = again.child;
   await openTree();
-  // The one that was stopped can count as not seen yet.
-  await page.getByRole("button", { name: /^\d idle$/ }).click();
-  await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
+  // Right after the restart any of them can count as just finished, and is then shown.
+  const fold = page.getByRole("button", { name: /^\d idle$/, expanded: false });
+  await expect
+    .poll(async () => {
+      if (await fold.isVisible()) await fold.click();
+      return sorted(await rows(page));
+    })
+    .toEqual(sorted(tree));
+});
+
+test("a question of a session below is answered in the chat of the lead", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const login = await startFrom(ownServer, lead, "Login review", cwd);
+  const notes = await startFrom(ownServer, lead, "Release notes", cwd);
+  const fileOf = (id: string) => {
+    const folder = readdirSync(ownServer.sessionsDir).find((name) =>
+      readdirSync(join(ownServer.sessionsDir, name)).includes(id),
+    );
+    return join(ownServer.sessionsDir, folder!, id);
+  };
+  const entries = (id: string) =>
+    readFileSync(fileOf(id), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  const ask = (id: string, question: unknown) => {
+    const message = {
+      role: "assistant",
+      content: [{ type: "toolCall", id: "c1", name: "pi_web_ask_user_question", arguments: { questions: [question] } }],
+    };
+    const entry = { type: "message", id: `q-${id}`, parentId: entries(id).at(-1).id, timestamp: new Date().toISOString(), message };
+    appendFileSync(fileOf(id), `${JSON.stringify(entry)}\n`);
+  };
+
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  ask(login, {
+    question: "Merge the login PR?",
+    reason: "All 212 tests pass. Two files changed since you last looked.",
+    recommended: "Merge",
+    options: [{ label: "Merge" }, { label: "Wait" }],
+  });
+  ask(notes, { question: "Publish the notes today?", options: [{ label: "Today" }, { label: "Tomorrow" }] });
+  const cards = page.locator(".swarm-question");
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: /Merge the login PR|Publish the notes/ }).first().click();
+  if (await page.getByRole("button", { name: "Today" }).isVisible()) {
+    await page.getByRole("button", { name: /Merge the login PR/ }).click();
+  }
+  await page.screenshot({ path: testInfo.outputPath("swarm-questions.png") });
+  await page.getByRole("button", { name: /^Merge/ }).click();
+  await expect(cards).toHaveCount(1);
+  await expect
+    .poll(() => JSON.stringify(entries(login).filter((entry) => entry.message?.role === "user")))
+    .toContain('Merge the login PR?');
+  await expect(page).toHaveURL(new RegExp(`id=${lead}`));
+  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+});
+
+test("the lead gets the last answer of a session that it started", async ({ page, ownServer }) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+
+  // As pi-web-ctl sends it: no page, so it is not the user's own message.
+  const form = new FormData();
+  form.set("message", "Build the filter");
+  const sent = await fetch(`${ownServer.baseURL}/api/chat?id=${encodeURIComponent(filter)}`, { method: "POST", body: form });
+  expect(sent.ok).toBe(true);
+
+  const report = page.locator(".user-message.from-session").filter({ hasText: "pi-web reports" });
+  await expect(report).toContainText("Length filter");
+  await expect(report).toContainText("Build the filter"); // the stub's answer repeats it
+  await expect(report).toHaveCount(1);
+  // It started a run of the lead, which answered it.
+  await expect(page.locator(".assistant-message").last()).toContainText("pi-web reports");
+});
+
+test("two sessions that wake each other stop until the user says go on", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  test.slow(); // 30 real runs of the lead
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const swarm = async () =>
+    (await fetch(`${ownServer.baseURL}/api/swarm?id=${encodeURIComponent(lead)}`)).json();
+  const reportsIn = async () => {
+    const all = await (await fetch(`${ownServer.baseURL}/api/session?id=${lead}`)).json();
+    return all.entries.filter(
+      ({ message }) => message?.role === "user" && JSON.stringify(message.content).includes("pi-web reports"),
+    ).length;
+  };
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  for (let round = 1; round <= 30; round++) {
+    await startFromPi(ownServer, lead, filter, round);
+    await expect.poll(reportsIn).toBe(round);
+  }
+  await startFromPi(ownServer, lead, filter, 31);
+  await expect.poll(async () => (await swarm()).waitingReports).toBe(1);
+  await expect(page.getByText("The reports of this swarm wait for you")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-limit.png") });
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect.poll(reportsIn).toBe(31);
+  await expect(page.getByRole("button", { name: "Go on" })).toBeHidden();
 });

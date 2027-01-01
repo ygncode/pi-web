@@ -104,6 +104,8 @@ pi-web/
 │   │   ├── compact.go          # /api/compact, startCompaction, compaction SSE event
 │   │   ├── new_session.go      # New-session creation logic
 │   │   ├── swarm.go            # Which session asks for a new one; /api/swarm
+│   │   ├── swarm_reports.go    # The last answer of a run goes to the session that started it
+│   │   ├── swarm_news.go       # What the user is told when a run in a swarm ends
 │   │   ├── git.go              # /api/git/info, /api/git/rename-branch handlers
 │   │   ├── diff.go             # /api/git/diff, /api/diff/reviews handlers
 │   │   ├── files.go            # /api/files handler + per-cwd file-walk cache

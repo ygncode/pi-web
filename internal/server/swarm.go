@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"sync"
 	"time"
 
 	psnet "github.com/shirou/gopsutil/v4/net"
@@ -170,6 +171,14 @@ func (s *Server) startedBy(sessionID string) (string, error) {
 	}
 }
 
+func (s *Server) isInSwarm(sessionID string) bool {
+	if s.swarms == nil {
+		return false
+	}
+	swarm, err := s.swarms.Of(sessionID)
+	return err == nil && swarm.ID != ""
+}
+
 type swarmSession struct {
 	ID        string `json:"id"`
 	Name      string `json:"name,omitempty"`
@@ -178,14 +187,47 @@ type swarmSession struct {
 	Level     int    `json:"level"`
 	// State is running, idle or archived.
 	State string `json:"state"`
+	// Question is what the session asked and waits for.
+	Question *sessions.Question `json:"question,omitempty"`
+}
+
+// sessionEnds remembers what was read from each file until the file changes.
+type sessionEnds struct {
+	mu   sync.Mutex
+	read map[string]readEnd // by path
+}
+
+type readEnd struct {
+	size    int64
+	modTime time.Time
+	end     sessions.End
+}
+
+func (e *sessionEnds) of(path string) sessions.End {
+	info, err := os.Stat(path)
+	if err != nil {
+		return sessions.End{}
+	}
+	e.mu.Lock()
+	known, ok := e.read[path]
+	e.mu.Unlock()
+	if ok && known.size == info.Size() && known.modTime.Equal(info.ModTime()) {
+		return known.end
+	}
+	end, err := sessions.ReadEnd(path)
+	if err != nil {
+		return sessions.End{}
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.read == nil {
+		e.read = make(map[string]readEnd)
+	}
+	e.read[path] = readEnd{info.Size(), info.ModTime(), end}
+	return end
 }
 
 func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", "GET")
-		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
-		return
-	}
 	swarm, err := s.swarms.Of(r.URL.Query().Get("id"))
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -194,6 +236,40 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 	if swarm.ID == "" {
 		writeJSONError(w, http.StatusNotFound, "this session is in no swarm")
 		return
+	}
+	if r.Method == http.MethodPost {
+		var body struct {
+			Reports *bool `json:"reports"`
+			// HasAnswer: the session that asks has the answer of this one and needs no report.
+			HasAnswer bool `json:"hasAnswer"`
+			// GoOn: reports that wait for the user may come.
+			GoOn bool `json:"goOn"`
+		}
+		if !decodeJSONBody(w, r, &body) {
+			return
+		}
+		if body.HasAnswer {
+			caller, err := s.callingSession(r)
+			if err != nil {
+				writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+				return
+			}
+			s.dropReport(caller, r.URL.Query().Get("id"))
+		}
+		if body.GoOn {
+			if !s.isByUser(r) {
+				writeJSONError(w, http.StatusForbidden, "only the user can let the reports of a swarm go on")
+				return
+			}
+			s.startReportsAgain(swarm.ID)
+		}
+		if body.Reports != nil {
+			if err := s.swarms.SetReports(swarm.ID, *body.Reports); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			swarm.Reports = *body.Reports
+		}
 	}
 	nodes := make([]swarmSession, 0, len(swarm.Nodes))
 	taken := 0
@@ -209,11 +285,19 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			session.State = string(workers.WorkerStateIdle)
 			if s.computeRunningStatus(node.SessionID) {
 				session.State = string(workers.WorkerStateRunning)
+			} else {
+				session.Question = s.sessionEnds.of(resolved.Path).Question
 			}
 		}
 		nodes = append(nodes, session)
 	}
+	waitingReports, err := s.swarms.Withheld(swarm.ID)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	writeJSON(w, 0, map[string]any{
-		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel,
+		"waitingReports": waitingReports, "maxReportRuns": swarms.MaxReportRuns,
+		"id": swarm.ID, "sessions": nodes, "count": taken, "maxSessions": swarm.MaxSessions, "maxLevel": swarms.MaxLevel, "reports": swarm.Reports,
 	})
 }
