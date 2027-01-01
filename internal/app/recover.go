@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"pi-web/internal/agentdir"
@@ -263,6 +265,16 @@ func holdUntilFinal(version string, holdStarts func() (release func())) (final f
 			time.AfterFunc(readyLimit, release) // the watcher has gone back by then, or there is none
 		}
 	}
+}
+
+// waitUntilFinal returns once the watcher has taken version for good, which it does by
+// deleting the old files. After readyLimit it has gone back, or there is none.
+func waitUntilFinal(ctx context.Context, version string) {
+	_ = waitUntil(ctx, readyLimit, func() bool {
+		return !slices.ContainsFunc(committedUpdates(version), func(dir string) bool {
+			return !fileExists(filepath.Join(dir, keptName))
+		})
+	})
 }
 
 // finishCommitted runs when the server serves. It tells a watcher that this version

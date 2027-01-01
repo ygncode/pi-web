@@ -298,7 +298,7 @@ func Main(version string) {
 	} else {
 		fmt.Fprintf(os.Stderr, "update: %v. Schedules and waiting messages are paused until then.\n", updateProblem)
 	}
-	srv.ResumeMachineUpdate(updateProblem)
+	srv.ResumeMachineUpdate(updateProblem, func(ctx context.Context) { waitUntilFinal(ctx, version) })
 	previews := newPreviews(agentDir, *port, developmentMode, tailscaleServe, authMiddleware, pages)
 	if err := previews.Restore(); err != nil {
 		fmt.Fprintf(os.Stderr, "previews: %v\n", err)
