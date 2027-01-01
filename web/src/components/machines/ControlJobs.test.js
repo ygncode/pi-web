@@ -87,7 +87,15 @@ it('says yes to the job that is shown, and a second tap does not reach the next'
   expect(yes().disabled).toBe(true);
   await waitFor(() => expect(yes().disabled).toBe(false), { timeout: 6000 });
   await fireEvent.click(yes());
-  await waitFor(() => expect(card().textContent).toContain('more'));
+  // Before every step while the first one is answered and the second takes its place.
+  // dispatchEvent, because click() does nothing on a button that still shows as disabled.
+  const click = () => new MouseEvent('click', { bubbles: true });
+  for (let tap = 1; !card().textContent.includes(second.sessionName); tap += 1) {
+    yes().dispatchEvent(click());
+    no().dispatchEvent(click());
+    await (tap % 100 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve)));
+  }
+  await waitFor(() => expect(card().textContent).toContain(second.sessionName));
   await fireEvent.click(yes());
   await fireEvent.click(no());
   expect(site.posts).toEqual([{ id: 'a', yes: true }]);

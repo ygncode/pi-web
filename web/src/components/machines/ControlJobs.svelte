@@ -17,11 +17,15 @@
   let busy = $state(false);
   // Until the next one comes, or the page is opened again.
   let isPutOff = $state(false);
-  let isSettled = $state(false);
-  let hasReadAll = $state(false);
+  // The job that can be answered, and the one whose text was read to its end. Ids, so that
+  // the next job has neither, also in the moment before it is drawn.
+  let settledId = $state('');
+  let readId = $state('');
 
   const job = $derived(isPutOff ? undefined : jobs[0]);
   const jobId = $derived(job?.id);
+  const isSettled = $derived(!!job && settledId === jobId);
+  const hasReadAll = $derived(!!job && readId === jobId);
   const lines = $derived(job ? job.message.split('\n').length : 0);
   const machineName = $derived(
     machineId && machinesStore.machines?.find((machine) => machine.id === machineId)?.name,
@@ -67,18 +71,18 @@
   });
 
   $effect(() => {
-    void jobId;
-    isSettled = false;
-    const timer = setTimeout(() => (isSettled = true), settleMs);
+    const id = jobId;
+    settledId = '';
+    const timer = setTimeout(() => (settledId = id), settleMs);
     return () => clearTimeout(timer);
   });
 
   // Rebuilt for each job, so a text is never taken for read because of the one before.
-  function watchEnd(text) {
+  function watchEnd(text, id) {
     const look = () => {
-      if (text.scrollTop + text.clientHeight >= text.scrollHeight - 4) hasReadAll = true;
+      if (text.scrollTop + text.clientHeight >= text.scrollHeight - 4) readId = id;
     };
-    hasReadAll = false;
+    readId = '';
     look();
     text.addEventListener('scroll', look);
     return { destroy: () => text.removeEventListener('scroll', look) };
@@ -142,7 +146,7 @@
           >{/if}
       </h3>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <pre tabindex="0" aria-labelledby="control-job-text" use:watchEnd>{job.message}</pre>
+      <pre tabindex="0" aria-labelledby="control-job-text" use:watchEnd={job.id}>{job.message}</pre>
       <p class="control-job-quiet">{t('control.rights')}</p>
       {#if !hasReadAll}<p class="control-job-quiet">{t('control.readAll')}</p>{/if}
       <div class="control-job-actions">
