@@ -386,6 +386,8 @@ type autoUpdateStatus struct {
 	Last         *autoUpdateResult `json:"last,omitempty"`
 	// Unread is whether the pages still have to tell about Last.
 	Unread bool `json:"unread"`
+	// Updating is while an automatic update is not at its end, so Last can still change.
+	Updating bool `json:"updating,omitempty"`
 }
 
 func (s *Server) handleGetAutoUpdate(w http.ResponseWriter, r *http.Request) {
@@ -403,6 +405,9 @@ func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code in
 		From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil),
 		ReleaseHours: int(autoUpdateReleaseAge.Hours()), IdleMinutes: int(autoUpdateIdle.Minutes()), Last: file.Last,
 		Unread: s.unreadAutoUpdate(s.updater.Info().Current) != nil,
+	}
+	if run := s.machineUpdate.snapshot(); run != nil {
+		status.Updating = run.Automatic && run.FinishedAt.IsZero()
 	}
 	if status.Last != nil && auth.FromRemoteLine(r.Context()) {
 		status.Last.Error = "" // the output of npm, with paths of this computer

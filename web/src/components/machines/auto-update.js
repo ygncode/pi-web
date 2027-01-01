@@ -62,6 +62,7 @@ export function checkedAutoUpdate(answer, machineId = '') {
     idleMinutes: numberOf(answer.idleMinutes),
     last,
     unread: answer.unread === true && !!last,
+    updating: answer.updating === true,
   };
 }
 

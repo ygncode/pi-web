@@ -250,15 +250,18 @@ func (s *Server) ResumeMachineUpdate(problem error, waitUntilFinal func(context.
 func (u *machineUpdateState) resume(currentVersion string, now time.Time, wasRefusedSince func(string, time.Time) bool, isFinal bool) (isOpen bool) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	data, err := os.ReadFile(u.path)
-	if err != nil {
-		return false
+	if u.run == nil { // else the file can be gone since
+		data, err := os.ReadFile(u.path)
+		if err != nil {
+			return false
+		}
+		var saved machineUpdate
+		if json.Unmarshal(data, &saved) != nil {
+			return false
+		}
+		u.run = &saved
 	}
-	var run machineUpdate
-	if json.Unmarshal(data, &run) != nil {
-		return false
-	}
-	u.run = &run
+	run := u.run
 	if !run.FinishedAt.IsZero() {
 		// The new version can have written that it runs, and then not have answered.
 		for i := range run.Machines {
