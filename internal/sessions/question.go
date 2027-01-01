@@ -153,22 +153,23 @@ func questionIn(entry questionEntry, failed map[string]bool) *Question {
 func cleanPart(part QuestionPart) QuestionPart {
 	options := []QuestionOption{}
 	for _, option := range part.Options[:min(len(part.Options), 6)] {
-		option.Label, option.Description = plainLine(option.Label, 100), plainLine(option.Description, 300)
+		option.Label, option.Description = PlainLine(option.Label, 100), PlainLine(option.Description, 300)
 		isTaken := slices.ContainsFunc(options, func(other QuestionOption) bool { return other.Label == option.Label })
 		if option.Label != "" && !isTaken {
 			options = append(options, option)
 		}
 	}
 	part.Options = options
-	part.Question, part.Reason, part.Recommended = plainLine(part.Question, 500), plainLine(part.Reason, 500), plainLine(part.Recommended, 100)
+	part.Question, part.Reason, part.Recommended = PlainLine(part.Question, 500), PlainLine(part.Reason, 500), PlainLine(part.Recommended, 100)
 	if !slices.ContainsFunc(options, func(option QuestionOption) bool { return option.Label == part.Recommended }) {
 		part.Recommended = ""
 	}
 	return part
 }
 
-// plainLine removes control characters, and those that turn the direction of text.
-func plainLine(text string, limit int) string {
+// PlainLine is for a text of a model or a name: one line, cut to limit characters. It
+// removes control characters, and those that turn the direction of text.
+func PlainLine(text string, limit int) string {
 	text = strings.Map(func(r rune) rune {
 		switch {
 		case unicode.IsSpace(r):

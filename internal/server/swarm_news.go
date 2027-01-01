@@ -93,7 +93,7 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 			continue // being created, archived or deleted
 		}
 		member := swarmMember{id: node.SessionID, name: resolved.Session.Name, lastActivity: resolved.Session.LastActivity}
-		if node.SessionID != sessionID && (s.computeRunningStatus(node.SessionID) || slices.Contains(waiting, node.SessionID)) {
+		if node.SessionID != sessionID && (s.isResponding(node.SessionID) || slices.Contains(waiting, node.SessionID)) {
 			isWorking = true
 		} else {
 			end := s.sessionEnds.of(resolved.Path)
@@ -119,6 +119,17 @@ func (s *Server) newsOfSwarm(sessionID string) (news swarmNews, ok bool) {
 		s.swarmTold.restToldAt[swarm.ID] = last
 	}
 	return news, true
+}
+
+// isResponding is false while only a shell command or a manual compaction runs: no
+// response comes at its end, and a command may never end.
+func (s *Server) isResponding(sessionID string) bool {
+	if s.chatSender != nil {
+		if status := s.chatSender.Status(sessionID); manualCompactionRunning(status) || status.BashOnly {
+			return false
+		}
+	}
+	return s.computeRunningStatus(sessionID)
 }
 
 // tellSwarm decides. members are the sessions that are not archived, the lead first if
@@ -154,13 +165,17 @@ func tellSwarm(members []swarmMember, ended string, isWorking, isUserRun bool) s
 	return swarmNews{lead.id, swarmDone, lead.name}
 }
 
+func (s *Server) soundOnPagesOf(sessionID string) {
+	s.broadcast(sessionID, "event: "+swarmNewsEvent+"\ndata: {}")
+}
+
 func (s *Server) tellSwarmNews(ended string, news swarmNews) {
 	if news.Session == "" {
 		return
 	}
-	s.broadcast(news.Session, "event: "+swarmNewsEvent+"\ndata: {}")
+	s.soundOnPagesOf(news.Session)
 	if ended != news.Session {
-		s.broadcast(ended, "event: "+swarmNewsEvent+"\ndata: {}")
+		s.soundOnPagesOf(ended)
 	}
 	s.runEnds.add(runEnd{SessionID: news.Session, Swarm: news.Kind})
 	if news.Kind == "" {

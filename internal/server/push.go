@@ -16,6 +16,7 @@ import (
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/machines"
+	"pi-web/internal/sessions"
 )
 
 // PushManager owns the VAPID key pair and the set of browser push
@@ -230,8 +231,8 @@ func (m *PushManager) NotifyDone(sessionID string) {
 // NotifySwarm names the swarm and never says what was asked. ended is the session whose
 // run it was: nobody who looks at it has to be told.
 func (m *PushManager) NotifySwarm(news swarmNews, ended string) {
-	title := news.Name
-	if strings.TrimSpace(title) == "" {
+	title := sessions.PlainLine(news.Name, 100)
+	if title == "" {
 		title = "pi session"
 	}
 	m.notify(map[string]string{

@@ -54,15 +54,16 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
   });
   cleanups.push(doneCue.dispose);
   on(target, 'pi-worker-running', doneCue.runStarted);
+  const isInSwarm = () => machineSessions(machineId).index.isInSwarm(sessionId);
   on(target, 'pi-worker-done', (event) => {
     const { detail } = event;
     if (detail.sessionId !== sessionId || detail.machineId !== machineId) return;
     if (detail.noResponse) return;
     // Sessions of a swarm are silent. The server says when there is news, see below.
-    if (machineSessions(machineId).index.isInSwarm(sessionId)) return;
+    if (isInSwarm()) return;
     doneCue.runDone();
   });
-  on(target, 'pi-swarm-news', () => doneCue.runDone());
+  on(target, 'pi-swarm-news', () => isInSwarm() && doneCue.runDone());
 
   cleanups.push(
     setupKeyboardNav({

@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/workers"
 )
 
 func TestWhatIsToldAboutASwarm(t *testing.T) {
@@ -111,6 +113,8 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 	s.noteUserMessage("alone.jsonl", sourceThisPage)
 	s.notifyResponseDone("alone.jsonl")
 	expectPush(t, pushes, map[string]string{"type": "session-done", "sessionId": "alone.jsonl", "title": "pi session", "body": "Response ready"})
+	s.swarmTold.mu.Lock()
+	defer s.swarmTold.mu.Unlock()
 	if len(s.swarmTold.userRuns) != 0 {
 		t.Fatalf("%v", s.swarmTold.userRuns)
 	}
@@ -125,5 +129,67 @@ func TestAHubTellsNewsOfASwarmInItsOwnWords(t *testing.T) {
 		if got := <-pushes; got["body"] != body {
 			t.Errorf("%s: %q, want %q", kind, got["body"], body)
 		}
+	}
+}
+
+// statusSender says how each session is.
+type statusSender struct {
+	fakeSender
+	busy map[string]workers.WorkerStatus
+}
+
+func (s *statusSender) Status(sessionID string) workers.WorkerStatus { return s.busy[sessionID] }
+
+func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
+	running := workers.WorkerStatus{State: workers.WorkerStateRunning, Model: "m"}
+	onlyBash, compacting := running, running
+	onlyBash.BashOnly = true
+	compacting.Compaction = &workers.Compaction{State: workers.CompactionRunning, Reason: workers.CompactionReasonManual}
+	for name, tc := range map[string]struct {
+		other workers.WorkerStatus
+		want  string
+	}{
+		"a response": {running, ""}, "a shell command": {onlyBash, "lead.jsonl"}, "a compaction": {compacting, "lead.jsonl"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			idle := workers.WorkerStatus{State: workers.WorkerStateIdle, Model: "m"}
+			s, _ := startPiWeb(t, "", &statusSender{busy: map[string]workers.WorkerStatus{"lead.jsonl": idle, "b.jsonl": tc.other}})
+			for _, id := range []string{"lead.jsonl", "b.jsonl"} {
+				writeSessionFile(t, s.sessionsDir, "p", id)
+			}
+			node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+			if err == nil {
+				err = s.swarms.Fill(node, "b.jsonl")
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if news, ok := s.newsOfSwarm("lead.jsonl"); !ok || news.Session != tc.want {
+				t.Fatalf("%+v %v", news, ok)
+			}
+		})
+	}
+}
+
+func TestTheNameOfASwarmFitsIntoAPush(t *testing.T) {
+	push, pushes := readablePushes(t)
+	push.NotifySwarm(swarmNews{"lead.jsonl", swarmDone, "Re\u202elease\n2.0 " + strings.Repeat("x", 5000)}, "a.jsonl")
+	if got := (<-pushes)["title"]; !strings.HasPrefix(got, "Release 2.0 xxx") || len([]rune(got)) != 100 {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestAHubHearsOfAQuestionAfterAnInterruption(t *testing.T) {
+	s, _ := startPiWeb(t, "", nil)
+	question := runEnd{SessionID: "lead.jsonl", Seq: 1, Swarm: swarmNeedsYou}
+	ends := []runEnd{question, {SessionID: "lead.jsonl", Seq: 2}, {SessionID: "lead.jsonl", Seq: 3}}
+	if got := s.stillFinished(ends); len(got) != 2 || got[0].Seq != 1 || got[1].Seq != 3 {
+		t.Fatalf("%+v", got)
+	}
+	s.lastKnownMu.Lock()
+	s.lastKnown["lead.jsonl"] = struct{}{} // it works again
+	s.lastKnownMu.Unlock()
+	if got := s.stillFinished(ends); len(got) != 1 || got[0].Seq != 1 {
+		t.Fatalf("%+v", got)
 	}
 }

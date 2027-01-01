@@ -129,12 +129,18 @@ func (s *Server) handleRunEnds(w http.ResponseWriter, r *http.Request) {
 }
 
 // stillFinished keeps each session's last end, and none of a session that works on
-// a response again: "Response ready" would be wrong by now. A shell command or a
+// a response again: "Response ready" would be wrong by now. A question is one of another
+// session of the swarm, so neither says that it is answered. A shell command or a
 // compaction does not take a response back.
 func (s *Server) stillFinished(ends []runEnd) []runEnd {
-	last := map[string]int64{}
+	type news struct {
+		sessionID  string
+		isQuestion bool
+	}
+	of := func(end runEnd) news { return news{end.SessionID, end.Swarm == swarmNeedsYou} }
+	last := map[news]int64{}
 	for _, end := range ends {
-		last[end.SessionID] = end.Seq
+		last[of(end)] = end.Seq
 	}
 	s.lastKnownMu.Lock()
 	defer s.lastKnownMu.Unlock()
@@ -142,7 +148,7 @@ func (s *Server) stillFinished(ends []runEnd) []runEnd {
 	for _, end := range ends {
 		_, running := s.lastKnown[end.SessionID]
 		responding := running && !s.withoutResponse[end.SessionID]
-		if !responding && last[end.SessionID] == end.Seq {
+		if last[of(end)] == end.Seq && (!responding || end.Swarm == swarmNeedsYou) {
 			kept = append(kept, end)
 		}
 	}

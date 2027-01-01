@@ -50,7 +50,7 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 | A run ends | Told, with the lead's page as target |
 |---|---|
 | Its session asked something | "NAME needs you", once per question, also while others work |
-| Others still work or have queued messages | Nothing, also when it was the lead's or one that failed |
+| Others still work on a response or have queued messages | Nothing, also when it was the lead's or one that failed. A shell command or a manual compaction is no work here |
 | It was the last, and nothing is asked | "NAME is done" |
 | The lead failed, or one that failed after the lead's last run | "NAME stopped because of an error", once nothing works |
 | The lead's, and nothing works | "Response ready", as for any session |

@@ -135,6 +135,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 		return
 	}
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
+		s.soundOnPagesOf(sessionID) // used by those of a lead, see swarm_news.go
 		s.startTask(func(context.Context) {
 			neverStarted := s.scheduleStartError(sessionID) != ""
 			s.runEnds.add(runEnd{SessionID: sessionID, Schedule: name, NeverStarted: neverStarted})
