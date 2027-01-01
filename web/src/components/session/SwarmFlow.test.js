@@ -57,6 +57,13 @@ describe('SwarmFlow', () => {
     expect(screen.getByText('4 of 20 sessions')).toBeInTheDocument();
   });
 
+  it('shows what waits for the user together with the cards, which would move down', async () => {
+    swarm.sessions[1].state = 'held';
+    show();
+    await screen.findByRole('link', { name: /Release/ });
+    expect(screen.getByRole('button', { name: 'Start anyway' })).toBeInTheDocument();
+  });
+
   it('pauses from here, and leads back to the chat', async () => {
     toggleFlow('', 'lead');
     show();

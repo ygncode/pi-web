@@ -1,7 +1,7 @@
 <script>
   // What the sessions below this one asked and wait for, answered from here. An answer is
   // a message to the session that asked, the same as its own page sends.
-  import { onDestroy, onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { icon, ArrowUpRight, ChevronDown } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
@@ -12,7 +12,9 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
 
-  let { sessionId, machineId } = $props();
+  // known: the answer of /api/swarm that the page around this has just got. Then the cards
+  // are there at once, and nothing below them moves.
+  let { sessionId, machineId, known = null } = $props();
 
   // Runs of several sessions often end together.
   const LOAD_DELAY_MS = 150;
@@ -86,18 +88,24 @@
     // An older pi-web does not know it, or the session has just been deleted.
     if (response.status !== 404 && !response.ok) throw new Error(`HTTP ${response.status}`);
     const answer = response.ok ? await response.json() : {};
-    const all = answer.sessions || [];
-    const usable = all.filter(isUsable);
+    const usable = (answer.sessions || []).filter(isUsable);
     if (number > shown) {
       shown = number;
-      swarm = answer;
-      lookedAt = new Date();
-      const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
-      // New ones come last, so that no button moves away under a finger.
-      setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
+      take(answer, usable);
     }
     return usable; // also when a newer look is under way
   }
+
+  function take(answer, usable) {
+    swarm = answer;
+    lookedAt = new Date();
+    const isKnown = (session) => asked.some((other) => keyOf(other) === keyOf(session));
+    // New ones come last, so that no button moves away under a finger.
+    setAsked([...usable.filter(isKnown), ...usable.filter((session) => !isKnown(session))]);
+  }
+
+  let hasLook = untrack(() => !!known);
+  untrack(() => known && take(known, (known.sessions || []).filter(isUsable)));
 
   function setAsked(list) {
     asked = list;
@@ -114,7 +122,8 @@
 
   $effect(() => {
     void runState;
-    loadSoon();
+    if (!hasLook) loadSoon();
+    hasLook = false;
   });
   // The server can know of something only after the end of the run was seen here.
   onMount(() => {
