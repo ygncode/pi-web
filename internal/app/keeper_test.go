@@ -138,6 +138,28 @@ func TestAKeeperIsAskedOnceItsFolderIsKnown(t *testing.T) {
 	}
 	t.Cleanup(func() { os.RemoveAll(folder) })
 	says := getconfSays(t)
+	// It listens before anybody can know the folder.
+	says("echo " + folder)
+	socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listener, err := net.Listen("unix", socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = conn.Read(make([]byte, 1024))
+			_, _ = conn.Write([]byte(`{"Pis":[{"ID":"a"}]}` + "\n"))
+			conn.Close()
+		}
+	}()
 	says("exit 1")
 	find, err := socketFinder("darwin", "/Users/me/.pi/agent", "-pi-1")
 	if err != nil {
@@ -166,22 +188,6 @@ func TestAKeeperIsAskedOnceItsFolderIsKnown(t *testing.T) {
 		t.Fatal("pis may start")
 	case <-time.After(100 * time.Millisecond):
 	}
-	listener, err := net.Listen("unix", mustSocket(t, folder))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer listener.Close()
-	go func() {
-		for {
-			conn, err := listener.Accept()
-			if err != nil {
-				return
-			}
-			_, _ = conn.Read(make([]byte, 1024))
-			_, _ = conn.Write([]byte(`{"Pis":[{"ID":"a"}]}` + "\n"))
-			conn.Close()
-		}
-	}()
 	says("echo " + folder)
 	select {
 	case running := <-taken:
@@ -195,18 +201,6 @@ func TestAKeeperIsAskedOnceItsFolderIsKnown(t *testing.T) {
 	if _, err := terminals.FindSocket(); err != nil {
 		t.Error(err)
 	}
-}
-
-func mustSocket(t *testing.T, folder string) string {
-	t.Helper()
-	was, _ := os.ReadFile(getconf)
-	defer func() { _ = os.WriteFile(getconf, was, 0o755) }()
-	_ = os.WriteFile(getconf, []byte("#!/bin/sh\necho "+folder+"\n"), 0o755)
-	socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return socket
 }
 
 // Without a folder there is no keeper, as on a Linux without a systemd user session.
