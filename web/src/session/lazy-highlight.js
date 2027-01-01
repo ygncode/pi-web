@@ -19,11 +19,15 @@ export async function applyLazyHighlighting(documentImpl) {
   };
   if (!pending().length) return;
   try {
-    const highlighter = await loadHighlighter();
-    const isReady = ({ dataset: { lang } }) => !lang || highlighter.knows(lang);
-    colorBlocks(pending().filter(isReady), highlighter);
+    const colorNamed = (highlighter, others = []) => {
+      // Looked up after each wait: another call may have colored some of them meanwhile.
+      const isReady = ({ dataset: { lang } }) =>
+        !lang || highlighter.knows(lang) || others.includes(lang);
+      colorBlocks(pending().filter(isReady), highlighter);
+    };
+    colorNamed(await loadHighlighter());
     const others = pending().map(({ dataset }) => dataset.lang);
-    if (others.length) colorBlocks(pending(), await loadHighlighter(others));
+    if (others.length) colorNamed(await loadHighlighter(others), others);
   } catch {
     // The file did not arrive: the code stays plain until the next change of the page.
   }
