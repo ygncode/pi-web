@@ -392,9 +392,9 @@ test("shows a folder's path left to right in the editor, cut on the left", async
     await openFiles(page);
     const pane = page.getByRole("tabpanel", { name: "Files", exact: true });
     await pane.getByLabel("Show ignored files").check();
-    await pane.getByRole("button", { name: ".github", exact: true }).click();
-    await pane.getByRole("button", { name: "workflows", exact: true }).click();
-    await pane.getByRole("button", { name: "ci.yml", exact: true }).click();
+    await pane.getByRole("treeitem", { name: ".github", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "workflows", exact: true }).click();
+    await pane.getByRole("treeitem", { name: "ci.yml", exact: true }).click();
     await pane.getByRole("button", { name: "Edit", exact: true }).click();
     const heading = page.getByRole("dialog", { name: ".github/workflows/ci.yml" }).locator(".file-editor-path");
     await expect(heading).toHaveText(".github/workflows/ci.yml");
