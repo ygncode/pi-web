@@ -212,10 +212,13 @@
     resizes.observe(screenEl);
     // The style attribute also changes for reasons that do not concern us.
     let shownAppearance = JSON.stringify(terminalAppearance());
-    const themes = new MutationObserver(() => {
+    const themes = new MutationObserver(async () => {
       const appearance = terminalAppearance();
-      if (JSON.stringify(appearance) === shownAppearance) return;
-      shownAppearance = JSON.stringify(appearance);
+      const wanted = JSON.stringify(appearance);
+      if (wanted === shownAppearance) return;
+      shownAppearance = wanted;
+      await loadFont(appearance);
+      if (!term || shownAppearance !== wanted) return;
       Object.assign(term.options, appearance);
       connection.resize();
     });
@@ -234,11 +237,20 @@
     };
   }
 
+  // xterm measures a letter once, so the font has to be there before. A font that
+  // cannot be loaded is replaced by the next one of the stack.
+  function loadFont({ fontFamily, fontSize }) {
+    return document.fonts?.load(`${fontSize}px ${fontFamily}`).catch(() => {});
+  }
+
   let mounted = true;
   async function load() {
     phase = 'loading';
     try {
-      const xterm = await import('../../session/terminal/xterm.js');
+      const [xterm] = await Promise.all([
+        import('../../session/terminal/xterm.js'),
+        loadFont(terminalAppearance()),
+      ]);
       if (mounted) start(xterm);
     } catch (err) {
       if (mounted) phase = 'failed';

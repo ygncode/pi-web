@@ -153,6 +153,7 @@ export default {
   'session.back': 'Sesi',
   'session.toggleTree': 'Alihkan pohon sesi',
   'session.new': 'Baru',
+  'session.thinking': 'Berpikir',
   'session.newSession': 'Mulai sesi baru',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
@@ -736,7 +737,7 @@ export default {
   'settings.userThemeNameHint': 'Huruf kecil, angka, dan tanda hubung, hingga 32 karakter.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Atur gaya selektor [data-theme="{name}"]. Pengaturan apa pun yang tidak Anda cantumkan akan tetap memakai nilai dari tema Gelap.',
+    'Atur gaya untuk selektor [data-theme="{name}"]. Pengaturan apa pun yang tidak Anda cantumkan akan tetap memakai nilai default gelap.',
   'settings.userThemeConfirmRemove': 'Hapus tema “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'File CSS-nya akan dihapus. Tindakan ini tidak dapat dibatalkan.',
@@ -745,7 +746,7 @@ export default {
   'settings.contentFont': 'Font konten',
   'settings.contentFontHint': 'Font untuk teks pesan yang ditampilkan. Kode memakai font kode.',
   'settings.codeFont': 'Font kode',
-  'settings.codeFontHint': 'Font untuk kode, perintah, dan keluaran alat. Default monospace.',
+  'settings.codeFontHint': 'Font untuk kode, perintah, dan keluaran alat.',
   'settings.interfaceFontSize': 'Ukuran font antarmuka',
   'settings.interfaceFontSizeHint': 'Ukuran teks antarmuka aplikasi (px).',
   'settings.contentFontSize': 'Ukuran font konten',
@@ -757,6 +758,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Tindakan',
+  'settings.fontTheme': 'Dari tema',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Sistem',
   'settings.fontSans': 'Sans-serif',

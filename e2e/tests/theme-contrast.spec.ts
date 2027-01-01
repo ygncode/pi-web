@@ -22,7 +22,14 @@ async function contrastPerTheme(page: Page, front: Paint, back: Paint) {
     ({ themes, front, back }) => {
       const canvas = document.createElement("canvas").getContext("2d")!;
       const luminance = ({ selector, pseudo, property }: Paint) => {
-        canvas.fillStyle = getComputedStyle(document.querySelector(selector)!, pseudo)[property];
+        let element = document.querySelector(selector)!;
+        // What is seen behind a transparent element is the background of one around it.
+        const isTransparent = () =>
+          property === "backgroundColor" &&
+          !pseudo &&
+          getComputedStyle(element).backgroundColor === "rgba(0, 0, 0, 0)";
+        while (isTransparent() && element.parentElement) element = element.parentElement;
+        canvas.fillStyle = getComputedStyle(element, pseudo)[property];
         canvas.fillRect(0, 0, 1, 1);
         const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((value) => {
           const channel = value / 255;
@@ -59,6 +66,24 @@ for (const { side, tab, bar } of [
     expect(measured.filter(({ contrast }) => contrast < 4.5)).toEqual([]);
   });
 }
+
+test("side panels that are not in use are readable in every theme", async ({ page }) => {
+  await openFixtureSession(page, "demo");
+  await page.mouse.move(700, 400);
+  for (const [panel, selector] of [
+    ["#sidebar", "#tree-status"],
+    ["#right-sidebar", ".scratchpad-textarea"],
+    ["#right-sidebar", ".scratchpad-status"],
+  ]) {
+    await expect(page.locator(selector).first()).toBeAttached();
+    const measured = await contrastPerTheme(
+      page,
+      { selector, property: "color" },
+      { selector: panel, property: "backgroundColor" },
+    );
+    expect(measured.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
+  }
+});
 
 test("the knob of a switched-on setting is visible in every theme", async ({ page }) => {
   await page.goto("/settings?section=appearance");

@@ -11,8 +11,8 @@ import (
 
 func TestServiceShellHasPlaceholdersInsteadOfThisMachinesSettings(t *testing.T) {
 	before := fontProvider
-	fontProvider = func() (string, string, string, string, string, string) {
-		return "MyFont", "MyFont", "MyFont", "MyFont", "12", "13"
+	fontProvider = func() FontChoice {
+		return FontChoice{UI: "MyFont", Content: "MyFont", Code: "MyFont", UISize: "12", ContentSize: "13"}
 	}
 	t.Cleanup(func() { fontProvider = before })
 	var page bytes.Buffer

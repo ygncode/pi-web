@@ -152,6 +152,7 @@ export default {
   'session.back': 'เซสชัน',
   'session.toggleTree': 'สลับแผนผังเซสชัน',
   'session.new': 'ใหม่',
+  'session.thinking': 'กำลังคิด',
   'session.newSession': 'เริ่มเซสชันใหม่',
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
@@ -719,7 +720,7 @@ export default {
   'settings.userThemeNameHint': 'ตัวอักษรภาษาอังกฤษพิมพ์เล็ก ตัวเลข และยัติภังค์ ไม่เกิน 32 อักขระ',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'กำหนดสไตล์ให้ selector [data-theme="{name}"] การตั้งค่าใดที่คุณไม่ได้ระบุจะใช้ค่าจากธีมมืด',
+    'กำหนดสไตล์ให้ตัวเลือก [data-theme="{name}"] การตั้งค่าใดที่คุณไม่ได้ระบุจะใช้ค่าเริ่มต้นแบบมืด',
   'settings.userThemeConfirmRemove': 'ลบธีม “{name}” หรือไม่',
   'settings.userThemeConfirmRemoveMessage':
     'ไฟล์ CSS ของธีมจะถูกลบ การดำเนินการนี้ไม่สามารถย้อนกลับได้',
@@ -728,8 +729,7 @@ export default {
   'settings.contentFont': 'ฟอนต์เนื้อหา',
   'settings.contentFontHint': 'ฟอนต์สำหรับข้อความที่แสดง โค้ดใช้ฟอนต์โค้ด',
   'settings.codeFont': 'ฟอนต์โค้ด',
-  'settings.codeFontHint':
-    'ฟอนต์สำหรับโค้ด คำสั่ง และผลลัพธ์ของเครื่องมือ ค่าเริ่มต้นเป็น monospace',
+  'settings.codeFontHint': 'ฟอนต์สำหรับโค้ด คำสั่ง และเอาต์พุตของเครื่องมือ',
   'settings.interfaceFontSize': 'ขนาดฟอนต์อินเทอร์เฟซ',
   'settings.interfaceFontSizeHint': 'ขนาดข้อความ UI ของแอป (px)',
   'settings.contentFontSize': 'ขนาดฟอนต์เนื้อหา',
@@ -741,6 +741,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'การดำเนินการ',
+  'settings.fontTheme': 'ตามธีม',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ระบบ',
   'settings.fontSans': 'Sans-serif',

@@ -152,6 +152,7 @@ export default {
   'session.back': 'Phiên',
   'session.toggleTree': 'Bật/tắt cây phiên',
   'session.new': 'Mới',
+  'session.thinking': 'Suy nghĩ',
   'session.newSession': 'Bắt đầu phiên mới',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
@@ -731,7 +732,7 @@ export default {
   'settings.userThemeNameHint': 'Chữ thường, chữ số và dấu gạch nối, tối đa 32 ký tự.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị của chủ đề Tối.',
+    'Định kiểu cho bộ chọn [data-theme="{name}"]. Mọi thiết lập bạn bỏ qua sẽ giữ giá trị mặc định của chủ đề tối.',
   'settings.userThemeConfirmRemove': 'Xóa chủ đề “{name}”?',
   'settings.userThemeConfirmRemoveMessage':
     'Tệp CSS của chủ đề sẽ bị xóa. Không thể hoàn tác thao tác này.',
@@ -740,7 +741,7 @@ export default {
   'settings.contentFont': 'Phông nội dung',
   'settings.contentFontHint': 'Phông cho văn bản tin nhắn hiển thị. Mã dùng phông mã.',
   'settings.codeFont': 'Phông mã',
-  'settings.codeFontHint': 'Phông cho mã, lệnh và đầu ra công cụ. Mặc định monospace.',
+  'settings.codeFontHint': 'Phông chữ cho mã, lệnh và kết quả công cụ.',
   'settings.interfaceFontSize': 'Cỡ phông giao diện',
   'settings.interfaceFontSizeHint': 'Cỡ chữ giao diện ứng dụng (px).',
   'settings.contentFontSize': 'Cỡ phông nội dung',
@@ -752,6 +753,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Hành động',
+  'settings.fontTheme': 'Theo chủ đề',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'Hệ thống',
   'settings.fontSans': 'Sans-serif',

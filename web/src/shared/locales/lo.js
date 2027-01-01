@@ -152,6 +152,7 @@ export default {
   'session.back': 'ເຊດຊັນ',
   'session.toggleTree': 'ສະຫຼັບແຜນຜັງເຊດຊັນ',
   'session.new': 'ໃໝ່',
+  'session.thinking': 'ກຳລັງຄິດ',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
@@ -719,7 +720,7 @@ export default {
   'settings.userThemeNameHint': 'ຕົວອັກສອນພິມນ້ອຍ, ຕົວເລກ ແລະ ຂີດຕໍ່, ສູງສຸດ 32 ຕົວອັກສອນ.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'ກຳນົດຮູບແບບໃຫ້ selector [data-theme="{name}"]. ການຕັ້ງຄ່າໃດທີ່ທ່ານບໍ່ໄດ້ລະບຸຈະໃຊ້ຄ່າຈາກຮູບແບບມືດ.',
+    'ຂຽນສະໄຕລ໌ໃຫ້ selector [data-theme="{name}"]. ການຕັ້ງຄ່າໃດທີ່ທ່ານບໍ່ໄດ້ໃສ່ ຈະໃຊ້ຄ່າເລີ່ມຕົ້ນແບບມືດຕໍ່ໄປ.',
   'settings.userThemeConfirmRemove': 'ລຶບຮູບແບບ “{name}” ບໍ?',
   'settings.userThemeConfirmRemoveMessage':
     'ໄຟລ໌ CSS ຂອງມັນຈະຖືກລຶບ. ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.',
@@ -728,7 +729,7 @@ export default {
   'settings.contentFont': 'ຟອນເນື້ອຫາ',
   'settings.contentFontHint': 'ຟອນສຳລັບຂໍ້ຄວາມທີ່ສະແດງ. ໂຄ້ດໃຊ້ຟອນໂຄ້ດ.',
   'settings.codeFont': 'ຟອນໂຄ້ດ',
-  'settings.codeFontHint': 'ຟອນສຳລັບໂຄ້ດ, ຄຳສັ່ງ ແລະ ຜົນອອກຂອງເຄື່ອງມື. ຄ່າເລີ່ມຕົ້ນ monospace.',
+  'settings.codeFontHint': 'ຟອນສຳລັບໂຄ້ດ, ຄຳສັ່ງ ແລະ ຜົນລັບຂອງເຄື່ອງມື.',
   'settings.interfaceFontSize': 'ຂະໜາດຟອນອິນເຕີເຟດ',
   'settings.interfaceFontSizeHint': 'ຂະໜາດຂໍ້ຄວາມ UI ແອັບ (px).',
   'settings.contentFontSize': 'ຂະໜາດຟອນເນື້ອຫາ',
@@ -740,6 +741,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'ການກະທຳ',
+  'settings.fontTheme': 'ຈາກຮູບແບບສີ',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'ລະບົບ',
   'settings.fontSans': 'Sans-serif',

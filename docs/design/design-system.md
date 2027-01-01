@@ -6,8 +6,8 @@ This document details the core design system for `pi-web`. The design system is 
 
 ## 1. Core Principles
 
-1. **Monospace Typography:** Highly tailored to developer workflows, using a clean monospace typeface stack.
-2. **Obsidian Dark by Default:** Provides a premium, high-contrast visual footprint that is comfortable for long hours of pairing.
+1. **Fonts come with the theme:** The four main themes bring their own, from pi-web itself. Other themes start with a clean monospace stack. A font the user picked always wins.
+2. **Dark by Default:** A visual footprint that is comfortable for long hours of pairing.
 3. **Fully Semantic Visual Tokens:** No hardcoded hex values in CSS rules or component styles. Every color, border, padding, and layout attribute references semantic tokens. (Note: `<meta name="theme-color">` requires a literal color value and is the sole exception.)
 4. **Zero Compilation Overhead:** Themes are resolved purely at runtime by the browser, removing the need for server-side CSS precompilation.
 5. **User Themes:** Anyone can add their own themes, from Settings, by dropping a CSS file into a folder, or by asking the agent.
@@ -18,21 +18,25 @@ This document details the core design system for `pi-web`. The design system is 
 
 `pi-web` packages six highly polished, built-in themes out of the box:
 
-### A. Carbon/Obsidian Dark (`[data-theme="dark"]`)
-- **Theme Color:** `#0e0e13` / `#111116`
-- **Contrast Style:** Deep black-zinc background with teal highlights (`#9cc7c0`). Emits a clean, developer-focused, distraction-free environment.
+### A–D. Dark, Light, Nord and Dracula
 
-### B. Warm Linen Light (`[data-theme="light"]`)
-- **Theme Color:** `#f6f5f2`
-- **Contrast Style:** Soft, warm linen background with dark charcoal text (`#1f2328`) and warm pine-green accent indicators (`#496f69`). Avoids high-glare blinding whites.
+They share one design and differ only in their colors. The conversation in the middle is the focus; the top bar and the two side panels are one flat surface of another shade, and their text is quieter until the pointer or the focus is in them.
 
-### C. Arctic Frost Nord (`[data-theme="nord"]`)
-- **Theme Color:** `#2e3440`
-- **Contrast Style:** A beautifully balanced slate-polar color scheme inspired by Nord, emphasizing crisp cyan highlights (`#88c0d0`) and cool blue borders (`#81a1c1`).
+| | Page (`--c-paper`), `theme-color` | Top bar, side panels (`--c-side`) | Accent |
+|---|---|---|---|
+| **Dark** | `#182033` | `#0f1522` | `#7fabf5` blue |
+| **Light** | `#f2f5fb` | `#e2e7f1` | `#1a56c4` blue |
+| **Nord** | `#2e3440` | `#272c36` | `#88c0d0` frost |
+| **Dracula** | `#282a36` | `#1f2029` | `#8be9fd` cyan |
 
-### D. Cyberpunk Dracula (`[data-theme="dracula"]`)
-- **Theme Color:** `#282a36`
-- **Contrast Style:** High-contrast cyberpunk palette, utilizing vibrant neon pink (`#ff79c6`), light green (`#50fa7b`), and soft violet (`#bd93f9`).
+- **Colors** (`theme.css`): each theme has eleven, `--c-paper`, `--c-side`, `--c-block`, `--c-line`, `--c-primary`, `--c-body`, `--c-quiet`, `--c-accent`, `--c-ok`, `--c-warn` and `--c-bad`. One rule for all four gives every token one of them. To change a color, change it there; the page and the bar color are also in `BODY_BGS` / `CHROME_BGS` of `web/src/shared/theme.js` and in the two boot scripts of `live_page.go`, and `TestBootColorsAreThoseOfTheStylesheet` compares them.
+- **Everything else** (`built-in-look.css`): which font is where, the calmer blocks for thinking, tools and diffs, and the side panels. All of it is inside one rule for the four themes, so the seasonal themes, Custom and the user's own do not get it. It is the last built-in stylesheet, and uses the fonts only through `--font-*`.
+- **Fonts** (`fonts.css`, `internal/ui/fonts.go`): Chakra Petch for headings and buttons (`--font-sans`), IBM Plex Sans for the interface (`--font-interface`), JetBrains Mono for messages and code (`--font-content`, `--font-code`). The files are in the binary, in `internal/ui/embedded/fonts/` with their licenses (SIL Open Font License), and are served at `/fonts/`; no page asks another site for a font. They cover Latin with its extensions and Vietnamese, a browser fetches only the parts a page needs, and other scripts use the fonts of the device.
+- **Contrast:** text has at least 4.5:1, also in a side panel that is not in use. `theme-contrast.spec.ts` checks it.
+
+### What a theme gets that leaves tokens out
+
+The `:root` rule of `theme.css` has a value for every token: a dark palette on `#111116`, which was pi-web's Dark before. The user's own themes and Custom are built on it, so its values must stay.
 
 ### E. Christmas 2026 (`[data-theme="christmas-2026"]`)
 - **Theme Color:** `#0f1f1a`
@@ -77,6 +81,8 @@ Settings and the agent go through `GET/POST /api/themes`; all three end up as th
 - **CSS:** any CSS is accepted. The API only checks that it mentions `[data-theme="<name>"]`. A file put in the folder by hand is not checked at all.
 - **Do not set `--line-height`.** `session.css` defines it on `:root` as a length (`18px`) and uses it for padding, margins and gaps. A theme that sets a unitless value such as `1.5` overrides it and collapses the session page's spacing. The built-in blocks in `theme.css` do set `--line-height: 1.5`, but the `:root` rule in `session.css` comes later with the same specificity and wins. A user theme's stylesheet loads after both, so its value would win instead.
 
+- **Fonts:** a theme may set `--font-sans`, `--font-interface`, `--font-content` and `--font-code`. They show as long as the user has **From the theme** in the font settings, which is the default. A font the user picked comes later, in `#pi-web-fonts`, and wins.
+
 ### How it works under the hood
 
 1. On every page request the server lists the folder and links one stylesheet per theme, after `/custom-themes.css` and before the boot scripts:
@@ -110,13 +116,13 @@ Settings and the agent go through `GET/POST /api/themes`; all three end up as th
     --syntaxString: #b5bd68;
     --syntaxComment: #969896;
 
-    /* ... any token left out keeps its Dark value */
+    /* ... any token left out keeps its value from :root in theme.css */
 }
 ```
 
 ### The color of the app window
 
-Before the page arrives, the browser paints the window of the installed app and its title bar. Both take a literal color, which `ui.ThemeBackground()` reads from the theme's `--body-bg`. It understands colors and `var(--other)`. A theme that computes its background (`color-mix()`) counts as Dark there; the page itself corrects the title bar as soon as its stylesheets are loaded.
+Before the page arrives, the browser paints the window of the installed app and its title bar. Both take a literal color, which `ui.ThemeBackground()` reads from the theme's `--body-bg`. It understands colors and `var(--other)`. A theme that computes its background (`color-mix()`) gets the one from `:root` there; the page itself corrects the title bar as soon as its stylesheets are loaded.
 
 - **`theme-color` tag:** in the first HTML, for every theme. While the start logo covers the page it is `--body-bg`, afterwards the color of the top bar. In the app with its own title bar (`window-controls-overlay`) that is `--chrome-bg`, which the browser computes for themes that are not built in.
 - **Manifest:** `background_color` and `theme_color` follow the theme only for whoever is signed in. Everyone else gets the neutral `#0e0e13`, so the public route does not tell the theme. The page links it with `crossorigin="use-credentials"`, or the browser would leave the cookie out.
@@ -138,7 +144,7 @@ Every component (the index list cards, sidebar tree, chat bubbles, buttons, and 
 - `--surface-2`: Hovers, action lists, active states.
 - `--frame-bg`: What lies around a sheet in the new look (Diff window), a touch darker than `--body-bg`.
 - `--text-quiet`: Text that is less important but must be readable, at least 4.5:1 on the frame and the sheet. Prefer it to `--muted`.
-- `--font-interface`: The font of the screens in the new look. It is the interface font if the user picked one, and otherwise the font of the device. `--font-sans` stays monospace by default until every screen has the new look.
+- `--font-interface`: The font of the screens in the new look. It is the interface font if the user picked one, else that of the theme, else the font of the device.
 - `--sheet-bg`: The sheet that code in the diff lies on, a touch lighter than `--body-bg`. It follows `--body-bg`, so a theme need not set it.
 - `--diff-added-bg`, `--diff-removed-bg`, `--diff-added-word-bg`, `--diff-removed-word-bg`: Backgrounds of added and removed lines in the Diff window, and of the changed words in them. They are made from `--sheet-bg` and not from `--toolDiffAdded`, so that they differ clearly in every theme. A theme can set its own.
 - `--sheet-line`: The quiet line on that sheet, for example between the two columns of a diff.

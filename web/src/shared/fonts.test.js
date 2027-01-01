@@ -63,14 +63,24 @@ describe('applyFonts', () => {
     expect(doc._props['--font-content']).toBeUndefined();
   });
 
-  it('changes the font of the new screens only when the user has picked one', () => {
+  it('uses the interface font on the new screens too', () => {
     const doc = fakeDoc();
     applyFonts(doc, { ui: 'mono' });
-    expect(doc._props['--font-interface']).toBeUndefined();
-    applyFonts(doc, { ui: 'mono', isPicked: true });
     expect(doc._props['--font-interface']).toBe(FONT_KEYWORDS.mono);
-    applyFonts(doc, { ui: 'serif' });
-    expect(doc._props['--font-interface']).toBe(FONT_KEYWORDS.serif);
+  });
+
+  it('gives the theme its font back, also in place of one the server put into the page', () => {
+    document.head.innerHTML =
+      '<style id="pi-web-fonts">:root{--font-sans:serif;--font-interface:serif;--font-code:serif;--font-size-ui:12px;}</style>';
+    applyFonts(document, { ui: 'sans', code: 'sans' });
+    applyFonts(document, { ui: 'theme' });
+    const { style } = document.getElementById('pi-web-fonts').sheet.cssRules[0];
+    for (const name of ['--font-sans', '--font-interface']) {
+      expect(document.documentElement.style.getPropertyValue(name)).toBe('');
+      expect(style.getPropertyValue(name)).toBe('');
+    }
+    expect(document.documentElement.style.getPropertyValue('--font-code')).toBe(FONT_KEYWORDS.sans);
+    expect(style.getPropertyValue('--font-size-ui')).toBe('12px');
   });
 
   it('sets the code font custom property independently', () => {

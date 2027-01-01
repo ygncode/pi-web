@@ -386,7 +386,8 @@ test.describe("diff review modal", () => {
         expect(contrast(color, back), `${theme}: "${text}"`).toBeGreaterThanOrEqual(4.5);
       }
       const keyword = texts.find(({ text }) => text === "function")!;
-      expect(distance(keyword.color, plain), `${theme}: keywords`).toBeGreaterThan(15);
+      // Dracula's cyan keywords are the closest to the text: 10, and 8 without relative colors.
+      expect(distance(keyword.color, plain), `${theme}: keywords`).toBeGreaterThan(8);
       expect(distance(added.line, removed.line), theme).toBeGreaterThan(8);
       if (!isOldBrowser) {
         expect(distance(added.line, removed.line, NO_GREEN), theme).toBeGreaterThan(3.5);

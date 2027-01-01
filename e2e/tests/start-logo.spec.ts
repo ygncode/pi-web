@@ -11,8 +11,8 @@ test.use({ serviceWorkers: "block" });
 
 const TOKEN = "e2e-dummy-token";
 const THEMES = {
-  dark: "rgb(17, 17, 22)",
-  light: "rgb(246, 245, 242)",
+  dark: "rgb(24, 32, 51)",
+  light: "rgb(242, 245, 251)",
   nord: "rgb(46, 52, 64)",
   dracula: "rgb(40, 42, 54)",
   "christmas-2026": "rgb(15, 31, 26)",
@@ -102,7 +102,7 @@ test("the manifest has the theme only for whoever is signed in", async ({ page, 
       const response = await fetch("/manifest.webmanifest", { credentials });
       return (await response.json()).background_color;
     });
-  expect(await readManifest(page)).toBe("#f6f5f2");
+  expect(await readManifest(page)).toBe("#f2f5fb");
 
   // The page that asks for the token does not link it, and may not fetch anything.
   const stranger = await browser.newContext();

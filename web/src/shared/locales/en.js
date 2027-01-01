@@ -154,6 +154,7 @@ export default {
   'session.back': 'Sessions',
   'session.toggleTree': 'Toggle session sidebar',
   'session.new': 'New',
+  'session.thinking': 'Thinking',
   'session.newSession': 'Start a new session',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
@@ -724,7 +725,7 @@ export default {
   'settings.userThemeNameHint': 'Lowercase letters, digits and hyphens, up to 32 characters.',
   'settings.userThemeCss': 'CSS',
   'settings.userThemeCssHint':
-    'Style the selector [data-theme="{name}"]. Any setting you leave out keeps its value from the Dark theme.',
+    'Style the selector [data-theme="{name}"]. Any setting you leave out keeps a dark default value.',
   'settings.userThemeConfirmRemove': 'Remove theme “{name}”?',
   'settings.userThemeConfirmRemoveMessage': 'Its CSS file is deleted. This cannot be undone.',
   'settings.interfaceFont': 'Interface font',
@@ -732,7 +733,7 @@ export default {
   'settings.contentFont': 'Content font',
   'settings.contentFontHint': 'Font for rendered message prose. Code uses the code font.',
   'settings.codeFont': 'Code font',
-  'settings.codeFontHint': 'Font for code, commands, and tool output. Defaults to monospace.',
+  'settings.codeFontHint': 'Font for code, commands, and tool output.',
   'settings.interfaceFontSize': 'Interface font size',
   'settings.interfaceFontSizeHint': 'Size of the app UI text (px).',
   'settings.contentFontSize': 'Content font size',
@@ -744,6 +745,7 @@ export default {
   'settings.fontDetectDenied':
     'Could not read installed fonts (permission denied). Use Custom… to type a font name.',
   'settings.fontActions': 'Actions',
+  'settings.fontTheme': 'From the theme',
   'settings.fontMono': 'Monospace',
   'settings.fontSystem': 'System',
   'settings.fontSans': 'Sans-serif',
