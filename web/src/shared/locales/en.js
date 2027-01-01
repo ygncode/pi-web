@@ -597,6 +597,9 @@ export default {
   'composer.expand': 'Expand composer',
   'composer.searchModels': 'Search models…',
   'composer.refreshModels': 'Reload the model list from pi',
+  'composer.noModels': 'pi has no model that is ready',
+  'composer.noModelsHint':
+    'Log in to a provider with /login in pi. If an extension adds your models, check that the program it needs runs and is logged in. Then reload this list.',
   'composer.switchModel': 'Switch model',
   'composer.switchEffort': 'Switch effort',
   'composer.modelPlaceholder': 'Model',

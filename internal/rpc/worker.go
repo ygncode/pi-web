@@ -350,7 +350,15 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		}
 		// Only here, right before pi-web writes anyway: set_model appends a
 		// model_change, which must not land while a terminal runs the session.
-		w.restoreModelIfLost(ctx)
+		if err := w.restoreModelIfLost(ctx); err != nil {
+			w.treeMu.Unlock()
+			w.mu.Lock()
+			w.promptsStarting--
+			// The next message starts a new pi.
+			w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
+			w.mu.Unlock()
+			return err
+		}
 	}
 	id := w.nextID()
 	if chat.CopyID != 0 {

@@ -191,3 +191,25 @@ func TestModelsCacheAcceptsAShorterListPiRepeats(t *testing.T) {
 		}
 	})
 }
+
+// pi can be asked before a provider of an extension is ready.
+func TestModelsCacheAsksAgainWhenTheFirstListIsEmpty(t *testing.T) {
+	clock := &fakeClock{t: time.Unix(0, 0)}
+	empty, full := modelsPayload(), modelsPayload("claude-code")
+
+	c, calls := newTestModelsCache(clock, empty, full)
+	if got, err := c.get(context.Background(), false); err != nil || string(got) != string(full) || *calls != 2 {
+		t.Fatalf("got %s, %v after %d fetches; want the list of the second", got, err, *calls)
+	}
+
+	c, calls = newTestModelsCache(clock, empty, empty, full)
+	for range 2 {
+		if got, err := c.get(context.Background(), false); err != nil || string(got) != string(empty) || *calls != 2 {
+			t.Fatalf("got %s, %v after %d fetches; want the empty list after 2", got, err, *calls)
+		}
+	}
+	clock.advance(modelsIncompleteRetry + time.Second)
+	if got, err := c.get(context.Background(), false); err != nil || string(got) != string(full) {
+		t.Fatalf("got %s, %v; want pi asked again after the retry delay", got, err)
+	}
+}
