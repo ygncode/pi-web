@@ -138,8 +138,8 @@ func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) 
 	if !ok {
 		return
 	}
-	if entries, err := (machines.Remote{Machine: machine}).LastEntries(ctx, sessionID); err == nil {
-		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), sessions.EndOf(entries).ID)
+	if end, err := readEndAway(ctx, machines.Remote{Machine: machine}, sessionID, true); err == nil {
+		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), end.ID)
 	}
 }
 
@@ -283,17 +283,20 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 			known, _ := s.awayEnds.Load(key)
 			last, isKnown := known.(awayEnd)
 			isKnown = isKnown && last.lastActivity == session.LastActivity
-			isRunning, end, err := false, last.end, error(nil)
+			work, end, err := machines.Work{}, last.end, error(nil)
 			if isKnown {
-				isRunning, err = remote.IsRunning(ctx, session.ID)
+				work, err = remote.Work(ctx, session.ID)
 			} else {
-				isRunning, end, err = endAway(ctx, remote, session.ID)
+				work, end, err = endAway(ctx, remote, session.ID)
 			}
 			if err != nil {
 				return
 			}
-			if session.State = string(workers.WorkerStateIdle); isRunning {
+			session.isResponding = work.IsResponding
+			if session.State = string(workers.WorkerStateIdle); work.IsRunning {
 				session.State = string(workers.WorkerStateRunning)
+			}
+			if work.IsResponding {
 				return
 			}
 			s.awayEnds.Store(key, awayEnd{session.LastActivity, end})

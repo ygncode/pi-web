@@ -43,7 +43,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - For "how busy are my machines?" use `machine usage all`. Memory and disk are in GiB; the disk is the one that holds pi's folder and sessions. A value that is missing could not be read: say so, never report it as 0. `errors` names the machines that did not answer, and `note` one whose pi-web is too old to tell everything: tell the user about both.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
-- Access is one-way: a session on another machine cannot message back to this one. Do not ask it to report here; read it from here with `session status` or `session read`, or use `session send --wait`.
+- Access is one-way: a session on another machine cannot message back to this one, so do not ask it to. pi-web brings you the end of each run of a session that you started there, see [Swarms](#swarms). Others you read from here with `session status` or `session read`, or use `session send --wait`.
 - Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw`.
 
 ```bash

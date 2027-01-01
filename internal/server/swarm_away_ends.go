@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -20,7 +21,8 @@ const awayLookRetry = time.Minute
 // id. No id has a slash.
 func awayKey(machineID, sessionID string) string { return machineID + "/" + sessionID }
 
-// awayMachines are those with a session of a swarm here whose starter is not archived.
+// awayMachines are those with a session of a swarm here with somebody to
+// tell: not all above it are archived.
 func (s *Server) awayMachines() map[string]bool {
 	if s.swarms == nil {
 		return nil
@@ -31,11 +33,26 @@ func (s *Server) awayMachines() map[string]bool {
 	}
 	found := map[string]bool{}
 	for _, away := range all {
-		if _, err := s.resolveSummary(away.StartedBy); err == nil {
+		if s.listedFrom(away.StartedBy) != "" {
 			found[away.Machine] = true
 		}
 	}
 	return found
+}
+
+// listedFrom is this session, or the nearest one above it that is not archived, or "".
+func (s *Server) listedFrom(sessionID string) string {
+	if sessionID == "" {
+		return ""
+	}
+	if _, err := s.resolveSummary(sessionID); err == nil {
+		return sessionID
+	}
+	parent, err := s.startedBy(sessionID)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "who started %s: %v\n", sessionID, err)
+	}
+	return parent
 }
 
 // watchAway looks at the sessions of swarms on one machine each time something may have
@@ -85,33 +102,90 @@ func (s *Server) lookAway(ctx context.Context, machine machines.Machine, seen ma
 		if !ok || seen[away.SessionID] == row.LastActivity {
 			continue
 		}
-		isRunning, end, err := endAway(ctx, remote, away.SessionID)
-		switch {
-		case err != nil:
+		work, end, err := endAway(ctx, remote, away.SessionID)
+		if err != nil {
 			failed = err
-		case !isRunning: // else its end is another sign
-			seen[away.SessionID] = row.LastActivity
-			away.Name = sessions.PlainLine(row.Name, 200)
-			s.endedAway(away, machine.Name, end)
+			continue
 		}
+		if !work.IsResponding { // else its end is another sign
+			seen[away.SessionID] = row.LastActivity
+			s.awayEnds.Store(awayKey(away.Machine, away.SessionID), awayEnd{row.LastActivity, end})
+		}
+		away.Name = sessions.PlainLine(row.Name, 200)
+		s.endedAway(away, machine.Name, end)
 	}
 	return failed
 }
 
-// endAway reads how the last run of a session ended, if it is over.
-func endAway(ctx context.Context, remote machines.Remote, sessionID string) (isRunning bool, end sessions.End, err error) {
-	if isRunning, err = remote.IsRunning(ctx, sessionID); err != nil || isRunning {
-		return isRunning, end, err
-	}
-	entries, err := remote.LastEntries(ctx, sessionID)
+// How many of the last entries are read to find an end. Most ends are in the first few.
+var endWindows = []int{12, 60}
+
+// readEndAway: without hasEnded the last message of the user has no end yet, and it is the
+// one before that.
+func readEndAway(ctx context.Context, remote machines.Remote, sessionID string, hasEnded bool) (end sessions.End, err error) {
+	total, err := remote.CountEntries(ctx, sessionID)
 	if err != nil {
-		return false, end, err
+		return end, err
 	}
-	if end = sessions.EndOf(entries); end.IsCutOff {
-		// Or the next run has begun meanwhile.
-		isRunning, err = remote.IsRunning(ctx, sessionID)
+	for i, count := range endWindows {
+		from := max(0, total-count)
+		// Those written since then, too.
+		entries, err := remote.Entries(ctx, sessionID, from, count+endWindows[0])
+		if errors.Is(err, machines.ErrUnsupported) && i == 0 && total > 2 {
+			entries, err = remote.Entries(ctx, sessionID, total-2, 2+endWindows[0]) // very long ones
+			from = 0                                                                // no more than that
+		}
+		if err != nil {
+			if i > 0 {
+				break // what is known will do
+			}
+			return end, err
+		}
+		isThere := false
+		if hasEnded {
+			end = sessions.EndOf(entries)
+			isThere = end.ID != ""
+		} else {
+			end, isThere = sessions.EndBefore(entries)
+		}
+		if isThere || from == 0 {
+			break
+		}
 	}
-	return isRunning, end, err
+	return end, nil
+}
+
+// endAway reads how the last run of a session that is over ended. While one goes on, that
+// is the run before it. The end is empty when there is none to tell of.
+func endAway(ctx context.Context, remote machines.Remote, sessionID string) (work machines.Work, end sessions.End, err error) {
+	const tries = 3 // while runs begin and end
+	for try := range tries {
+		if work, err = remote.Work(ctx, sessionID); err != nil {
+			return work, end, err
+		}
+		if work.IsResponding {
+			break
+		}
+		if end, err = readEndAway(ctx, remote, sessionID, true); err != nil || !end.IsCutOff || end.Question != nil {
+			return work, end, err
+		}
+		// Cut off, or the next run has begun since the question above.
+		if work, err = remote.Work(ctx, sessionID); err != nil {
+			return work, end, err
+		}
+		if work.IsResponding {
+			break
+		}
+		again, err := readEndAway(ctx, remote, sessionID, true)
+		if err != nil || again.ID == end.ID || try == tries-1 {
+			return work, again, err
+		}
+	}
+	end, err = readEndAway(ctx, remote, sessionID, false)
+	if end.IsCutOff || end.Question != nil {
+		end = sessions.End{} // a message into a run, or an answer
+	}
+	return work, end, err
 }
 
 // endedAway does for a session on another machine what notifyResponseDone does for one
@@ -124,11 +198,9 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	if isNew, err := s.swarms.NoteEnd(key, end.ID); err != nil || !isNew {
 		return
 	}
-	parent := away.StartedBy
-	if _, err := s.resolveSummary(parent); err != nil {
-		if parent, err = s.startedBy(parent); err != nil || parent == "" {
-			return // all above it are archived
-		}
+	parent := s.listedFrom(away.StartedBy)
+	if parent == "" {
+		return // machineRunNotifier tells the user
 	}
 	swarm, err := s.swarms.Of(parent)
 	if err != nil || swarm.ID == "" {

@@ -1,11 +1,16 @@
 package server
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
+	"time"
+
+	"pi-web/internal/machines"
+	"pi-web/internal/workers"
 )
 
 // startedThere is a session on pirc that lead.jsonl started, and its name.
@@ -185,5 +190,150 @@ func TestASwarmIsNotCalledDoneWhileAMachineIsOff(t *testing.T) {
 	remoteSrv.Close()
 	if got := news(); got.Kind != "" || got.Session != "lead.jsonl" {
 		t.Fatalf("%+v", got)
+	}
+}
+
+// startAwayHubWith is startAwayHub with a pi on pirc whose state the test sets.
+func startAwayHubWith(t *testing.T) (hub *Server, url string, remote *Server, there *roomSender) {
+	t.Helper()
+	t.Setenv("SWARM_TEST_TOKEN", hubToken)
+	there = &roomSender{}
+	remote, remoteSrv := startPiWeb(t, remoteToken, there)
+	hub, srv := startHub(t, remoteSrv.URL, func(deps *Deps) {
+		deps.ChatSender = &swarmSender{session: "lead.jsonl", pid: os.Getpid()}
+	})
+	writeSessionFile(t, hub.sessionsDir, "p", "lead.jsonl")
+	return hub, srv.URL, remote, there
+}
+
+const builtThere = `{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Built."}]}`
+
+func TestALongSessionOnAnotherMachineIsReported(t *testing.T) {
+	hub, url, remote, _ := startAwayHub(t)
+	id := startedThere(t, url, remote)
+	resolved, err := remote.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := ""
+	for i := range 120 {
+		entry := fmt.Sprintf("t%d", i)
+		fmt.Fprintf(file, `{"type":"message","id":%q,"parentId":%q,"timestamp":"2027-01-02T00:00:00.000Z","message":{"role":"toolResult","toolCallId":"c","content":[{"type":"text","text":%q}]}}`+"\n", entry, parent, strings.Repeat("x", 50_000))
+		parent = entry
+	}
+	file.Close()
+	saysThere(t, remote, id, "e1", parent, builtThere)
+	waitUntil(t, "an old file", func() bool { return !remote.isResponding(id) }) // one just written counts as running
+	lookAt(t, hub)
+	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 1 || !strings.Contains(got[0], "Built.") {
+		t.Fatalf("%q", got)
+	}
+	if all, _ := swarmOfLead(t, url); !all[1].EndKnown {
+		t.Fatalf("%+v", all[1])
+	}
+}
+
+func TestAShellCommandThereDoesNotHideAnEnd(t *testing.T) {
+	hub, url, remote, there := startAwayHubWith(t)
+	id := startedThere(t, url, remote)
+	saysThere(t, remote, id, "e1", "", builtThere)
+	there.set(map[string]workers.WorkerStatus{id: {State: workers.WorkerStateRunning, BashOnly: true, Model: "m"}})
+	lookAt(t, hub)
+	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 1 {
+		t.Fatalf("%q", got)
+	}
+}
+
+// The next run begins before the end of the one before it was read.
+func TestTheRunBeforeOneThatGoesOnIsReported(t *testing.T) {
+	hub, url, remote, there := startAwayHubWith(t)
+	id := startedThere(t, url, remote)
+	saysThere(t, remote, id, "e1", "", `{"role":"user","content":"Build it"}`)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"And test it"}`)
+	there.set(map[string]workers.WorkerStatus{id: {State: workers.WorkerStateRunning, Model: "m"}})
+	lookAt(t, hub)
+	lookAt(t, hub)
+	got := queueOf(t, hub, "lead.jsonl")
+	if len(got) != 1 || !strings.Contains(got[0], "has finished its run") || !strings.Contains(got[0], "Built.") {
+		t.Fatalf("%q", got)
+	}
+	saysThere(t, remote, id, "e4", "e3", `{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Tested."}]}`)
+	there.set(map[string]workers.WorkerStatus{id: {State: workers.WorkerStateIdle, Model: "m"}})
+	lookAt(t, hub)
+	if got = queueOf(t, hub, "lead.jsonl"); len(got) != 2 || !strings.Contains(got[1], "Tested.") {
+		t.Fatalf("%q", got)
+	}
+}
+
+// What a message into a run, or an answer, is written behind did not end.
+func TestAMessageIntoARunIsNoEnd(t *testing.T) {
+	hub, url, remote, there := startAwayHubWith(t)
+	id := startedThere(t, url, remote)
+	saysThere(t, remote, id, "e1", "", `{"role":"user","content":"Build it"}`)
+	saysThere(t, remote, id, "e2", "e1", `{"role":"assistant","stopReason":"toolUse","content":[{"type":"toolCall","id":"c","name":"bash","arguments":{}}]}`)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"toolResult","toolCallId":"c","content":[]}`)
+	saysThere(t, remote, id, "e4", "e3", `{"role":"user","content":"Also this"}`)
+	there.set(map[string]workers.WorkerStatus{id: {State: workers.WorkerStateRunning, Model: "m"}})
+	lookAt(t, hub)
+	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 0 {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestTheLeadHearsOfOneWhoseStarterIsArchived(t *testing.T) {
+	hub, url, remote, _ := startAwayHub(t)
+	_, answer := askFromProgram(t, url+"/api/new-session", fmt.Sprintf(`{"path":%q}`, t.TempDir()), "")
+	middle, _ := answer["id"].(string)
+	id := startedThere(t, url, remote)
+	if _, err := hub.db.Exec(`UPDATE swarm_away SET level = 2, parent_id = (SELECT id FROM swarm_nodes WHERE session_id = ?)`, middle); err != nil {
+		t.Fatal(err)
+	}
+	archive := func(id string) {
+		resolved, err := hub.resolveSummary(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		past := time.Now().Add(-time.Minute) // a file just written counts as running
+		if err := os.Chtimes(resolved.Path, past, past); err != nil {
+			t.Fatal(err)
+		}
+		req := browserRequest(t, t.Context(), http.MethodPost, url+"/api/archive", strings.NewReader(fmt.Sprintf(`{"action":"archive","id":%q}`, id)))
+		if res, text := do(t, req); res.StatusCode != http.StatusOK {
+			t.Fatal(res.StatusCode, text)
+		}
+	}
+	archive(middle)
+	if !hub.awayMachines()["pirc"] {
+		t.Fatal("the machine is not followed")
+	}
+	saysThere(t, remote, id, "e1", "", builtThere)
+	lookAt(t, hub)
+	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 1 {
+		t.Fatalf("%q", got)
+	}
+
+	// With nobody above it left, it is an ordinary session of that machine.
+	push, pushes := readablePushes(t)
+	hub.push = push
+	end := runEnd{Epoch: "there", Seq: 1, SessionID: id}
+	tell := hub.machineRunNotifier(t.Context(), "pirc")
+	data := func() string { text, _ := json.Marshal(end); return string(text) }
+	tell(machines.Event{Name: runEndEvent, Data: data()})
+	archive("lead.jsonl")
+	if hub.awayMachines()["pirc"] {
+		t.Fatal("it is followed for nobody")
+	}
+	end.Seq++
+	tell(machines.Event{Name: runEndEvent, Data: data()})
+	expectPush(t, pushes, readyOn("pirc", "pirc", id))
+	select {
+	case again := <-pushes:
+		t.Fatalf("told twice: %v", again)
+	case <-time.After(300 * time.Millisecond):
 	}
 }

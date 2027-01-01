@@ -115,7 +115,10 @@ func (s *Server) machineRunNotifier(ctx context.Context, machineID string) func(
 		if !ok || ctx.Err() != nil {
 			return
 		}
-		if isAway, err := s.swarms.IsAway(machineID, end.SessionID); s.push == nil || err == nil && isAway {
+		if s.push == nil {
+			return
+		}
+		if starter, err := s.swarms.AwayStartedBy(machineID, end.SessionID); err == nil && s.listedFrom(starter) != "" {
 			return // the swarm tells, see watchAway
 		}
 		allowance--

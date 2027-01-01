@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"pi-web/internal/swarms"
-	"pi-web/internal/workers"
 )
 
 // What the user is told about a swarm. Its sessions are silent otherwise.
@@ -152,13 +151,21 @@ func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, o
 		}
 		members = append(members, member)
 	}
+	isAway := strings.Contains(sessionID, "/")
+	elsewhere, err := s.swarms.Away(swarm.ID)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "sessions on other machines: %v\n", err)
+	}
+	isAsked := slices.ContainsFunc(members, func(member swarmMember) bool { return member.id == sessionID && member.question })
 	isUnknown := false // whether all of them are done
-	if len(members) > 0 {
+	// Asking the machines takes seconds, so only when their answer matters.
+	needsAway := len(elsewhere) > 0 && len(members) > 0 && (isAway || !isWorking && !isAsked)
+	if needsAway {
 		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true) {
 			if away.ID == "" || away.State == "archived" {
 				continue
 			}
-			isWorking = isWorking || away.State == string(workers.WorkerStateRunning)
+			isWorking = isWorking || away.isResponding
 			isUnknown = isUnknown || away.State == "offline"
 			members = append(members, swarmMember{
 				id: awayKey(away.Machine, away.ID), name: away.Name, lastActivity: away.LastActivity,
@@ -167,8 +174,11 @@ func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, o
 			})
 		}
 	}
-	if len(members) < 2 {
+	if len(members) < 2 && (needsAway || len(elsewhere) == 0) || len(members) == 0 {
 		return swarmNews{}, false
+	}
+	if len(elsewhere) > 0 && !needsAway {
+		isWorking = true // nobody looked whether it is at rest
 	}
 	if waitingReports, err := s.swarms.Withheld(swarm.ID); err == nil && waitingReports > 0 {
 		isWorking = true // not at rest: it goes on when the user says so, and he was told

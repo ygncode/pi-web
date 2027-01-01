@@ -203,6 +203,8 @@ type swarmSession struct {
 	// Now is the step it is at, or why it failed.
 	Now          string `json:"now,omitempty"`
 	LastActivity string `json:"lastActivity,omitempty"`
+
+	isResponding bool // only of one on another machine
 }
 
 func howItEnded(end sessions.End) string {

@@ -95,12 +95,39 @@ func ReadEnd(path string) (End, error) {
 }
 
 // EndOf is ReadEnd for the last entries of a session on another machine.
-func EndOf(entries []json.RawMessage) End {
+func EndOf(entries []json.RawMessage) End { return endOf(linesOf(entries)) }
+
+// EndBefore is how the run before the last message of the user ended. isThere is false
+// when entries do not go back to that message.
+func EndBefore(entries []json.RawMessage) (end End, isThere bool) {
+	lines := linesOf(entries)
+	next := ""
+	for i, line := range slices.Backward(lines) {
+		var entry questionEntry
+		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
+			continue
+		}
+		next = entry.ParentID
+		if entry.Type != "message" || entry.Message.Role != "user" {
+			continue
+		}
+		for before := i; before > 0 && next != ""; before-- {
+			var parent questionEntry
+			if json.Unmarshal(lines[before-1], &parent) == nil && parent.ID == next {
+				return endOf(lines[:before]), true
+			}
+		}
+		return endOf(lines[:i]), true // pi starts a new root when it resumes a session
+	}
+	return End{}, false
+}
+
+func linesOf(entries []json.RawMessage) [][]byte {
 	lines := make([][]byte, len(entries))
 	for i, entry := range entries {
 		lines[i] = entry
 	}
-	return endOf(lines)
+	return lines
 }
 
 func endOf(lines [][]byte) (end End) {

@@ -39,7 +39,8 @@ var responding = workers.WorkerStatus{State: workers.WorkerStateRunning, Model: 
 func startRoomServer(t *testing.T) (*Server, string, *roomSender) {
 	t.Helper()
 	sender := &roomSender{pid: os.Getpid()}
-	s, srv := startPiWeb(t, "", sender)
+	// With a queue drainer, whose loop does not run: the tests look.
+	s, srv := startPiWeb(t, "", sender, func(deps *Deps) { deps.DisableBackgroundJobs = false })
 	writeSessionFile(t, s.sessionsDir, "p", "lead.jsonl")
 	return s, srv.URL, sender
 }
@@ -106,7 +107,6 @@ func TestWhyThereIsNoRoom(t *testing.T) {
 
 func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	s, url, _ := startRoomServer(t)
-	s.queueDrainer = newQueueDrainer(s) // its loop does not run: the test looks
 	child := newBelowLead(t, url)
 	setRoom(s, 1, 50, 0)
 	// Its file was just written, as always when the message follows at once.

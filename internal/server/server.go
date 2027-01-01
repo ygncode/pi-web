@@ -309,14 +309,14 @@ func New(deps Deps) (*Server, error) {
 	if err := s.startSessionStatusWatcher(); err != nil {
 		fmt.Fprintf(os.Stderr, "session-status watcher unavailable: %v\n", err)
 	}
+	if !s.disableBackgroundJobs {
+		s.queueDrainer = newQueueDrainer(s)
+	}
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
 		s.runStatusSweeper(s.stopCh, time.Second)
 	}()
-	if !s.disableBackgroundJobs {
-		s.queueDrainer = newQueueDrainer(s)
-	}
 	return s, nil
 }
 

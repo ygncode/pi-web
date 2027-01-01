@@ -39,9 +39,13 @@ func (s *Store) Away(swarmID string) ([]Away, error) {
 // AllAway are those of all swarms whose session is known.
 func (s *Store) AllAway() ([]Away, error) { return s.away(`a.session_id <> ''`) }
 
-func (s *Store) IsAway(machine, sessionID string) (bool, error) {
+// AwayStartedBy is the session here that started one there, "" without one.
+func (s *Store) AwayStartedBy(machine, sessionID string) (string, error) {
 	all, err := s.away(`a.machine = ? AND a.session_id = ?`, machine, sessionID)
-	return len(all) > 0, err
+	if err != nil || len(all) == 0 {
+		return "", err
+	}
+	return all[0].StartedBy, nil
 }
 
 func (s *Store) away(where string, args ...any) ([]Away, error) {
