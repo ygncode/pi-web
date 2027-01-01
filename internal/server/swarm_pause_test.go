@@ -123,7 +123,9 @@ func TestResume(t *testing.T) {
 			}
 			fmt.Fprintln(file, tc.end)
 			file.Close()
+			sender.askedMu.Lock()
 			sender.isStopping = tc.isStopping
+			sender.askedMu.Unlock()
 			if !tc.isResponding {
 				sender.set(map[string]workers.WorkerStatus{child: {State: workers.WorkerStateIdle, Model: "m"}})
 				if s.reportToParent(child); tc.goesOn && len(queueOf(t, s, "lead.jsonl")) != 0 {
