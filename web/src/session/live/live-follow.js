@@ -125,13 +125,13 @@ export function createFollowScrollController({
     }
     return scrolled;
   }
-  function rememberScroll(
-    top = getScrollPosition(),
-    viewportHeight = contentEl?.clientHeight ?? 0,
-  ) {
-    lastScrollTop = top;
+  function rememberHeights(viewportHeight = contentEl?.clientHeight ?? 0) {
     lastViewportHeight = viewportHeight;
     lastContentHeight = contentEl?.scrollHeight ?? 0;
+  }
+  function rememberScroll(top = getScrollPosition(), viewportHeight) {
+    lastScrollTop = top;
+    rememberHeights(viewportHeight);
   }
   rememberScroll();
 
@@ -150,6 +150,8 @@ export function createFollowScrollController({
       lastScrollTop = Math.min(lastScrollTop, before);
     const result = change();
     lastScrollTop += getScrollPosition() - before;
+    // The new end, for a move that the browser makes when the viewport grows next.
+    if (isAtBottom({ ...scrollImpls, threshold: END_TOLERANCE_PX })) rememberHeights();
     return result;
   }
 
