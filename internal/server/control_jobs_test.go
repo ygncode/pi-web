@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"pi-web/internal/control"
 	"pi-web/internal/remote"
 	"pi-web/internal/sessions"
+	"pi-web/internal/workers"
 )
 
 type controlBox struct {
@@ -31,7 +33,12 @@ type controlBox struct {
 
 func newControlBox(t *testing.T) *controlBox {
 	t.Helper()
-	sender := &fakeSender{sendCh: make(chan struct{}, 20)}
+	return newControlBoxWith(t, &fakeSender{sendCh: make(chan struct{}, 20)})
+}
+
+// newControlBoxWith: the server reads the sender's state from the start, so it is set before.
+func newControlBoxWith(t *testing.T, sender *fakeSender) *controlBox {
+	t.Helper()
 	s, _ := startPiWeb(t, remoteToken, sender)
 	connectToWebsite(t, s, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{"available":true}`)) })
 	box := &controlBox{t: t, s: s, mux: http.NewServeMux(), sender: sender, win: remote.ControlCaller{ID: "winwinwinwinwin0", Name: "win"}, project: t.TempDir()}
@@ -534,5 +541,54 @@ func TestPagesHearHowManyWait(t *testing.T) {
 	box.s.writeControlJobs(w)
 	if w.Body.Len() != 0 {
 		t.Errorf("switched off: %s", w.Body)
+	}
+}
+
+func TestThePageSeesWhatRunsForAnotherComputer(t *testing.T) {
+	idle := newControlBox(t)
+	idle.win.WithoutAsking = true
+	idle.asks(idle.win, "POST", "/start", idle.start("1"))
+	idle.sent()
+	// Writing its file counts as work for a moment.
+	waitUntil(t, "nothing runs", func() bool {
+		runs, err := idle.s.controlRunning()
+		return err == nil && len(runs) == 0
+	})
+
+	sender := &fakeSender{sendCh: make(chan struct{}, 20)}
+	sender.status.State = workers.WorkerStateRunning // every session
+	box := newControlBoxWith(t, sender)
+	box.win.WithoutAsking = true
+	_, answer := box.asks(box.win, "POST", "/start", box.start("1"))
+	box.sent()
+	id := answer["sessionId"].(string)
+	running := func() []controlRun {
+		t.Helper()
+		w := httptest.NewRecorder()
+		box.s.handleControl(w, httptest.NewRequest(http.MethodGet, "/api/control", nil))
+		var got struct{ Running []controlRun }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.Running == nil {
+			t.Fatalf("%s %v", w.Body, err)
+		}
+		return got.Running
+	}
+	if got := running(); len(got) != 1 || got[0] != (controlRun{id, "Tests", box.win.ID}) {
+		t.Fatalf("%+v", got)
+	}
+	// What it started, and what that one started.
+	for _, name := range []string{"below.jsonl", "further.jsonl", "own.jsonl"} {
+		writeSessionFile(t, box.s.sessionsDir, "p", name)
+	}
+	for _, pair := range [][2]string{{id, "below.jsonl"}, {"below.jsonl", "further.jsonl"}} {
+		node, err := box.s.swarms.Reserve(pair[0], func(string, string) bool { return true })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := box.s.swarms.Fill(node, pair[1]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := running(); len(got) != 3 || slices.ContainsFunc(got, func(run controlRun) bool { return run.ID == "own.jsonl" || run.Computer != box.win.ID }) {
+		t.Fatalf("%+v", got)
 	}
 }

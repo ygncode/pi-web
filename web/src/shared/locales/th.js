@@ -1417,6 +1417,14 @@ export default {
   'workspace.updateAsked': 'มีการขออัปเดต {name}',
   'workspace.autoUpdateOn': 'มีการขอเปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
+  'workspace.controlAllowed': '{name}: ขอให้ทำงานได้แล้ว',
+  'workspace.controlEnded': '{name}: ขอให้ทำงานไม่ได้อีกต่อไป',
+  'workspace.controlWithoutAsking': '{name}: ทำงานได้เลยโดยไม่ต้องถามคุณแล้ว',
+  'workspace.controlAsks': '{name}: จะถามคุณอีกครั้งก่อนทำงานแต่ละงาน',
+  'workspace.controlAsked': '{name}: ขอให้ทำงาน',
+  'workspace.controlStopped': '{name}: หยุดงานที่เริ่มไปแล้ว',
+  'workspace.controlRead': '{name}: ดูเซสชัน โฟลเดอร์ หรือโมเดล',
+  'workspace.controlRefused': '{name} ขอสิ่งที่ไม่ได้รับอนุญาตให้ทำ',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
@@ -1628,6 +1636,34 @@ export default {
   'control.more': 'มีอีก {count} รายการที่รออยู่หลังจากรายการนี้',
   'control.started': 'pi กำลังทำงานนี้อยู่',
   'control.failed': 'ไม่ได้เริ่มงาน: {error}',
+  'control.switches': 'คอมพิวเตอร์ที่อาจขอให้ {machine} ทำงาน',
+  'control.switchesHint':
+    'pi บนคอมพิวเตอร์ที่คุณอนุญาตจะเห็นชื่อเซสชัน โฟลเดอร์ และโมเดลบน {machine} และสามารถขอเริ่มงานที่นั่นได้',
+  'control.tooOld': 'pi-web บน {machine} เก่าเกินไปสำหรับสิ่งนี้ โปรดอัปเดตก่อน',
+  'control.offThere':
+    'ยังใช้งานไม่ได้: ฟีเจอร์นี้ปิดอยู่บน {machine} หากต้องการเปิด ให้รันคำสั่งนี้บนเครื่องนั้น:',
+  'control.lookAgain': 'ตรวจสอบอีกครั้ง',
+  'control.needsTwoStep': 'หากต้องการอนุญาตคอมพิวเตอร์ ให้เปิดการลงชื่อเข้าใช้สองขั้นตอนก่อน',
+  'control.notLoaded': 'ไม่สามารถโหลดรายการคอมพิวเตอร์ที่อาจขอให้ทำงานได้',
+  'control.allowLabel': '{computer} อาจขอให้ {machine} ทำงาน',
+  'control.allowTitle': 'อนุญาตให้ {computer} ขอให้ {machine} ทำงานหรือไม่?',
+  'control.allowMessage':
+    'ระบบจะถามคุณก่อนงานแต่ละชิ้น หลังจากที่คุณอนุญาต pi จะทำงานบน {machine} ด้วยสิทธิ์ของผู้ใช้ของคุณและสามารถรันคำสั่งได้ นี่ไม่ใช่แซนด์บ็อกซ์',
+  'control.chainOn':
+    '{machine} อาจขอให้ {others} ทำงาน ดังนั้น {computer} จึงเข้าถึงเครื่องเหล่านั้นได้เช่นกัน',
+  'control.chainBefore':
+    '{others} อาจขอให้ {computer} ทำงาน ดังนั้นจึงเข้าถึง {machine} ได้เช่นกัน',
+  'control.codeHint':
+    'พิมพ์รหัสใหม่จากแอปตรวจสอบสิทธิ์ของคุณ รหัสกู้คืนก็ใช้ได้เช่นกัน และจะถูกใช้หมดไป',
+  'control.allow': 'อนุญาต',
+  'control.askEachTime': 'ถามฉันก่อนงานแต่ละชิ้น',
+  'control.askEachTimeLabel': 'ถามฉันก่อนงานแต่ละชิ้นจาก {computer}',
+  'control.withoutTitle': 'ให้ {computer} ทำงานบน {machine} โดยไม่ต้องถามคุณหรือไม่?',
+  'control.withoutMessage':
+    'ผู้ที่ควบคุม pi บนคอมพิวเตอร์เครื่องนั้นจะสามารถรันคำสั่งบน {machine} ได้ตลอดเวลา และจะเห็นได้จากบันทึกเท่านั้นในภายหลัง',
+  'control.withoutConfirm': 'ไม่ต้องถามฉัน',
+  'control.stopTitle': 'หยุดงานที่ {computer} เริ่มไว้ด้วยหรือไม่? กำลังทำงาน: {count}',
+  'control.stop': 'หยุด',
   'service.changesTitle': 'pi เปลี่ยนรูปลักษณ์ของเว็บไซต์นี้',
   'service.changeSetting': 'pi บน {machines} เปลี่ยน “{setting}” จาก {before} เป็น {value}',
   'service.changeThemeAdded': 'pi บน {machines} เพิ่มธีม “{theme}”',

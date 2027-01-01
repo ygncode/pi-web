@@ -1457,6 +1457,14 @@ export default {
   'workspace.updateAsked': '{name} の更新がリクエストされました',
   'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
   'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
+  'workspace.controlAllowed': '{name}: 作業をリクエストできるようになりました',
+  'workspace.controlEnded': '{name}: 作業をリクエストできなくなりました',
+  'workspace.controlWithoutAsking': '{name}: あなたに確認せずに作業できるようになりました',
+  'workspace.controlAsks': '{name}: 作業のたびに再びあなたに確認します',
+  'workspace.controlAsked': '{name}: 作業をリクエストしました',
+  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlRead': '{name}: セッション、フォルダー、モデルを参照しました',
+  'workspace.controlRefused': '{name} が、許可されていない操作をリクエストしました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 
@@ -1679,6 +1687,34 @@ export default {
   'control.more': 'この後にあと {count} 件が待機しています',
   'control.started': 'pi が作業中です',
   'control.failed': '開始できませんでした: {error}',
+  'control.switches': '{machine} に作業を依頼できるコンピューター',
+  'control.switchesHint':
+    '許可したコンピューター上の pi は、{machine} 上のセッション、フォルダー、モデルの名前を確認でき、そこでの作業の開始をリクエストできます。',
+  'control.tooOld': '{machine} の pi-web はこの機能に対応していません。先に更新してください。',
+  'control.offThere':
+    'まだ何も動作しません。{machine} ではこの機能がオフになっています。オンにするには、そちらで次を実行してください:',
+  'control.lookAgain': '再確認',
+  'control.needsTwoStep': 'コンピューターを許可するには、先に2段階認証をオンにしてください。',
+  'control.notLoaded': '作業を依頼できるコンピューターを読み込めませんでした。',
+  'control.allowLabel': '{computer} が {machine} に作業を依頼することを許可',
+  'control.allowTitle': '{computer} が {machine} に作業を依頼することを許可しますか?',
+  'control.allowMessage':
+    '作業のたびに確認が求められます。「はい」を選ぶと、pi は {machine} 上でお使いのユーザーの権限で動作し、コマンドを実行できます。これはサンドボックスではありません。',
+  'control.chainOn':
+    '{machine} は {others} に作業を依頼できるため、{computer} もそれらにアクセスできます。',
+  'control.chainBefore':
+    '{others} は {computer} に作業を依頼できるため、{machine} にもアクセスできます。',
+  'control.codeHint':
+    '認証アプリの新しいコードを入力してください。リカバリーコードも使用できますが、使用すると無効になります。',
+  'control.allow': '許可',
+  'control.askEachTime': '作業のたびに確認する',
+  'control.askEachTimeLabel': '{computer} からの作業のたびに確認する',
+  'control.withoutTitle': '{computer} が確認なしで {machine} で作業することを許可しますか?',
+  'control.withoutMessage':
+    'そのコンピューターの pi を操作できる人は、いつでも {machine} でコマンドを実行できるようになります。後から記録でしか確認できません。',
+  'control.withoutConfirm': '確認しない',
+  'control.stopTitle': '{computer} が開始した作業も停止しますか? 実行中: {count}',
+  'control.stop': '停止する',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':
     '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',

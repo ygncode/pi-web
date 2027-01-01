@@ -194,6 +194,24 @@ func (s *Store) Of(sessionID string) (Caller, error) {
 	return caller, err
 }
 
+// AllStarted says for each session that another computer started, which one it was.
+func (s *Store) AllStarted() (map[string]string, error) {
+	rows, err := s.db.Query(`SELECT session_id, caller FROM control_sessions`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	started := map[string]string{}
+	for rows.Next() {
+		var id, caller string
+		if err := rows.Scan(&id, &caller); err != nil {
+			return nil, err
+		}
+		started[id] = caller
+	}
+	return started, rows.Err()
+}
+
 // StartedBy are all sessions that caller started.
 func (s *Store) StartedBy(caller Caller) (map[string]bool, error) {
 	rows, err := s.db.Query(`SELECT session_id FROM control_sessions WHERE caller = ?`, caller.ID)

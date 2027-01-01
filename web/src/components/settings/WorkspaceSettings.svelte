@@ -21,6 +21,14 @@
     'auto-update-on': 'workspace.autoUpdateOn',
     'auto-update-off': 'workspace.autoUpdateOff',
     'line-replaced': 'workspace.lineReplaced',
+    'control-allowed': 'workspace.controlAllowed',
+    'control-ended': 'workspace.controlEnded',
+    'control-without-asking': 'workspace.controlWithoutAsking',
+    'control-asks': 'workspace.controlAsks',
+    'control-asked': 'workspace.controlAsked',
+    'control-stopped': 'workspace.controlStopped',
+    'control-read': 'workspace.controlRead',
+    'control-refused': 'workspace.controlRefused',
   };
 
   const number = (value) => value.toLocaleString(undefined, { maximumFractionDigits: 1 });
