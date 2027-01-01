@@ -260,16 +260,16 @@ export function readDraft(key) {
   }).catch(() => undefined);
 }
 
-// For a write that is repeated: newer ones may have been made meanwhile. They must not be
-// undone, but they may still fail, and this write can delete the key their text came from.
-// So the texts of all writes under way are put here too, each under its own key. Whether one
-// is there already is read from the database: browsers can tell its end later than this.
-function keepNewer(newerDrafts, withImages, drafts, images) {
-  for (const { key, draft, images: newerImages } of newerDrafts) {
+// Another write under way may have failed, or still fail, while this one deletes or replaces
+// what its text came from. So the texts of all others are put here too, each under its own
+// key. Whether one is there already is read from the database: browsers can tell its end
+// later than this.
+function keepOthers(others, withImages, drafts, images) {
+  for (const { key, draft, images: otherImages } of others) {
     drafts.get(key).onsuccess = ({ target: { result: stored } }) => {
       if (stored?.writeId === draft.writeId) return;
       drafts.put({ ...withoutCopies(draft), writeId: 0 }, key);
-      if (withImages && newerImages?.length) images.put(newerImages, key);
+      if (withImages && otherImages?.length) images.put(otherImages, key);
     };
   }
 }
@@ -304,7 +304,8 @@ export async function writeDrafts(wanted) {
     let isComplete = true;
     for (const [index, change] of changes.entries()) {
       const { id, newest } = underWay[index];
-      if (isAgain && unfinished.get(id) !== newest) {
+      // A newer write was made, also while this one waited for the database.
+      if (unfinished.get(id) !== newest) {
         isComplete = false;
         continue;
       }
@@ -319,15 +320,11 @@ export async function writeDrafts(wanted) {
       else images.delete(change.key);
     }
     done(isComplete);
-    if (!isAgain) {
-      transaction.commit?.();
-      return;
-    }
     const own = underWay.map(({ newest }) => newest);
-    const newerDrafts = [...unfinished.values()].filter(
-      (newer) => newer.draft && !own.includes(newer),
-    );
-    keepNewer(newerDrafts, withImages, drafts, images);
+    const others = [...unfinished.values()].filter((other) => other.draft && !own.includes(other));
+    // The images of others must not make a first try fail.
+    if (others.length) keepOthers(others, withImages && isAgain, drafts, images);
+    else transaction.commit?.();
   };
   let isStored = false;
   try {
