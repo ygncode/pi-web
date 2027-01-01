@@ -240,9 +240,10 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 - **A timer must not send a request while nothing runs.** The worker status is asked for when something happens, and every 10 seconds during a run.
 - CPU and memory of a machine are shown only in the machine menu and ⌘K, see [there](machines.md#moving-between-machines). One reading counts as about a second of live time.
 
-**No polling and no constant traffic through the website.** Every message keeps a machine's
-line awake, and that time counts against the account. Live data is fetched only while somebody
-looks at it, slowly, and stops when it is closed or the page is hidden.
+**No constant traffic through the website, and no polling without an end.** Every message keeps
+a machine's line awake, and that time counts against the account. Ask again and again only while
+a run or an update goes on, or for live data while somebody looks at it: slowly, with an end,
+and not after it was closed or while the page is hidden.
 
 ## Tests
 

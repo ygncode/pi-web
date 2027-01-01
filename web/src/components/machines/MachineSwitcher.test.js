@@ -317,18 +317,21 @@ describe('CPU and memory use in the machine menu', () => {
   });
 
   describe('on the website', () => {
+    let liveTime;
     beforeEach(() => {
+      liveTime = null;
       document.head.insertAdjacentHTML('beforeend', '<meta name="pi-web-service" content="1">');
       machinesStore.self = null;
       fetch.mockImplementation(async (url) =>
         url.endsWith('/api/system-usage')
           ? jsonResponse({ cpuPercent: 7.4, memoryPercent: 58.6 })
-          : jsonResponse({ self: null, machines }),
+          : jsonResponse({ self: null, machines, liveTime }),
       );
     });
     afterEach(() => {
       document.head.querySelector('meta[name="pi-web-service"]').remove();
       machinesStore.isOverLimit = false;
+      machinesStore.liveTime = null;
     });
 
     it('keeps the numbers between two readings, and ends with "Ready"', async () => {
@@ -348,8 +351,26 @@ describe('CPU and memory use in the machine menu', () => {
       expect(asked()).toHaveLength(before + 2);
     });
 
-    it('asks nothing over the live time', async () => {
-      machinesStore.isOverLimit = true;
+    it('keeps the numbers of a machine whose answers take 3 seconds', async () => {
+      const answer = fetch.getMockImplementation();
+      fetch.mockImplementation(async (url) => {
+        if (url.endsWith('/api/system-usage')) await new Promise((done) => setTimeout(done, 3000));
+        return answer(url);
+      });
+      await toggle();
+      await vi.advanceTimersByTimeAsync(3000);
+      for (let second = 0; second < 30; second++) {
+        expect(shown(option('pirc'))).toBe('CPU 7% MEM 59%');
+        await vi.advanceTimersByTimeAsync(1000);
+      }
+    });
+
+    it.each([
+      ['the line', () => (machinesStore.isOverLimit = true)],
+      ['the list', () => (liveTime = { state: 'over' })],
+    ])('asks nothing over the live time, said by %s', async (_, say) => {
+      say();
+      machinesStore.liveTime = liveTime;
       await toggle();
       await vi.advanceTimersByTimeAsync(20_000);
       expect(asked()).toEqual([]);

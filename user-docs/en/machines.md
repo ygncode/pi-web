@@ -36,7 +36,7 @@ The picture is from an earlier version: the menu now stays inside the sidebar.
 - **All machines** shows the projects and sessions of every machine in one sidebar, and `⌘K` searches all of them.
 - Choose one machine to see only that one. The browser remembers your choice.
 - **With the keyboard:** open `⌘K`, hold `⌘` to see a number beside each machine, and press it, for example `⌘1`. On Windows and Linux, use `Ctrl`.
-- **To find one that is not busy:** the menu and `⌘K` show how much CPU and memory each machine uses. A machine that does not answer in time shows **Ready** instead. To hide the numbers, turn off **Settings → Session Display → Show CPU and memory use**.
+- **To find one that is not busy:** the menu and `⌘K` show how much CPU and memory each machine uses. A machine that does not answer in time shows **Ready** instead. On the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) the numbers end after about a minute; open the list again to see new ones. To hide the numbers, turn off **Settings → Session Display → Show CPU and memory use**.
 
 **Ask pi how busy your machines are.** It tells you the CPU, memory and free disk space of this computer and of every machine you added to this pi-web. The disk is the one with pi's folder and your sessions. A machine that does not answer is named. One with an older pi-web shows only the percentages until you update it. Machines that are only on the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) are not included. This needs the [skill](pi-web-ctl.md) that comes with the pi package.
 

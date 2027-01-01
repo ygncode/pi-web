@@ -3,15 +3,13 @@
   // width from the start, so nothing moves when the numbers arrive.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
-  import { percent, pollSystemUsage, usageRefreshMs } from '../../shared/system-usage.js';
-
-  // Longer than a refresh takes, shorter than a request may wait for its answer.
-  const maxAgeMs = usageRefreshMs() + 2000;
+  import { percent, pollSystemUsage, usageMaxAgeMs } from '../../shared/system-usage.js';
 
   // `unanswered` has the machines that gave no numbers since the list opened, or
   // gave them too slowly: they would come and go.
   // They are not asked again, also when a search hid their row in between.
-  let { machine, descriptionId, unanswered } = $props();
+  // `readings` has how often and when each machine was asked since then.
+  let { machine, descriptionId, unanswered, readings } = $props();
 
   let usage = $state(null);
   let description = $state('');
@@ -37,13 +35,18 @@
 
   $effect(() => {
     if (!usage) return;
-    const timer = setTimeout(giveUp, maxAgeMs);
+    const timer = setTimeout(giveUp, usageMaxAgeMs());
     return () => clearTimeout(timer);
   });
 
   onMount(() => {
     if (unanswered.has(machine.id)) return;
-    stop = pollSystemUsage(machine.id, (latest) => (latest ? show(latest) : giveUp()));
+    if (!readings.has(machine.id)) readings.set(machine.id, { count: 0, lastAt: 0 });
+    stop = pollSystemUsage(
+      machine.id,
+      (latest) => (latest ? show(latest) : giveUp()),
+      readings.get(machine.id),
+    );
     return stop;
   });
 </script>
