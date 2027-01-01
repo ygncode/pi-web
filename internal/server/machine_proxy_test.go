@@ -402,7 +402,7 @@ func TestMachineProxyPreservesGzipWithoutLeakingEarlyHints(t *testing.T) {
 func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	hubOwned := map[string]bool{}
 	for _, path := range []string{
-		"/", "/session", "/settings", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
+		"/", "/session", "/settings", "/insights", "/api/insights", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
 		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/control", "/api/ui/control/wait", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",

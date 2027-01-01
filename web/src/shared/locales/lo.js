@@ -63,6 +63,49 @@ export default {
   'index.filterOnDesc': 'ມີແຕ່ໂປຣເຈັກທີ່ໝາຍໄວ້ເທົ່ານັ້ນທີ່ປະກົດຢູ່ໜ້າຫຼັກ.',
   'index.filterOffDesc': 'ສະແດງໂປຣເຈັກທັງໝົດ. ເປີດເພື່ອສະແດງສະເພາະທີ່ໝາຍໄວ້.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'ຂໍ້ມູນເຊີງເລິກ',
+  'insights.period': 'ໄລຍະເວລາ',
+  'insights.days7': '7 ມື້',
+  'insights.days30': '30 ມື້',
+  'insights.days90': '90 ມື້',
+  'insights.allTime': 'ທັງໝົດ',
+  'insights.figure': 'ຕົວເລກທີ່ຈະສະແດງ',
+  'insights.tokens': 'ໂທເຄັນ',
+  'insights.cost': 'ຄ່າໃຊ້ຈ່າຍໂດຍປະມານ',
+  'insights.time': 'ເວລາເຮັດວຽກ',
+  'insights.sessions': 'ເຊສຊັນ',
+  'insights.chart': '{figure} ຕາມເວລາ. ໃຊ້ປຸ່ມລູກສອນເພື່ອອ່ານແຕ່ລະແທ່ງ.',
+  'insights.weekOf': 'ອາທິດຂອງວັນທີ {date}',
+  'insights.most': 'ສູງສຸດ: {when}',
+  'insights.tokensInput': 'ຂາເຂົ້າ',
+  'insights.tokensOutput': 'ຂາອອກ',
+  'insights.tokensCacheRead': 'ອ່ານແຄຊ',
+  'insights.tokensCacheWrite': 'ຂຽນແຄຊ',
+  'insights.costHint':
+    'ຄ່າໃຊ້ຈ່າຍຂອງໂມເດວຕາມລາຄາ API ທີ່ປະກາດໄວ້. ຖ້າທ່ານໃຊ້ແບບສະໝັກສະມາຊິກ ທ່ານບໍ່ໄດ້ຈ່າຍຈຳນວນນີ້.',
+  'insights.timeHint':
+    'ໄລຍະເວລາທີ່ pi ຕອບ ແລະ ໃຊ້ເຄື່ອງມື. ເວລາຂອງເຊສຊັນທີ່ເຮັດວຽກພ້ອມກັນຈະຖືກບວກເຂົ້າກັນ.',
+  'insights.sessionsHint': 'ເຊສຊັນທີ່ pi ໄດ້ເຮັດວຽກ. ໜຶ່ງເຊສຊັນອາດຖືກນັບໃນຫຼາຍມື້.',
+  'insights.models': 'ໂມເດວ',
+  'insights.unknownModel': 'ໂມເດວທີ່ບໍ່ຮູ້ຈັກ',
+  'insights.projects': 'ໂປຣເຈັກ',
+  'insights.others': 'ອື່ນໆ {count} ລາຍການ',
+  'insights.hours': 'ເວລາທີ່ pi ເຮັດວຽກ',
+  'insights.largestSessions': 'ເຊສຊັນທີ່ໃຫຍ່ທີ່ສຸດ',
+  'insights.loading': 'ກຳລັງອ່ານເຊສຊັນຂອງທ່ານ. ຄັ້ງທຳອິດອາດໃຊ້ເວລາຈັກໜ່ອຍ.',
+  'insights.failed': 'ບໍ່ສາມາດລວມຍອດເຊສຊັນຂອງທ່ານໄດ້: {error}',
+  'insights.empty': 'ບໍ່ມີການໃຊ້ pi ໃນໄລຍະເວລານີ້.',
+  'insights.noPrice': 'pi ບໍ່ຮູ້ລາຄາຂອງໂມເດວທີ່ໃຊ້ໃນໄລຍະເວລານີ້.',
+  'insights.noFigure': 'ເຊສຊັນໃນໄລຍະເວລານີ້ບໍ່ໄດ້ລະບຸຂໍ້ມູນນີ້ໄວ້.',
+  'insights.unreadable': 'ບໍ່ໄດ້ນັບ ເພາະ pi-web ບໍ່ສາມາດອ່ານໄດ້: {count}',
+  'insights.source':
+    'ນັບຢູ່ໃນຄອມພິວເຕີນີ້ຈາກໄຟລ໌ເຊສຊັນຂອງມັນ ລວມທັງເຊສຊັນທີ່ເກັບຖາວອນໄວ້. ບໍ່ມີການສົ່ງຂໍ້ມູນໄປບ່ອນໃດ.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no

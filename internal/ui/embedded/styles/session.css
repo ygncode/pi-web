@@ -6631,8 +6631,12 @@
       flex-direction: column;
       align-items: center;
     }
-    .swarm-you { width: min(720px, 100cqw - 48px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .swarm-you .swarm-cards { max-height: none; margin-bottom: 0; }
+    .swarm-you { width: min(720px, 100cqw - 48px); display: flex; flex-direction: column; align-items: center; }
+    .swarm-you .swarm-cards { max-height: none; margin: 12px 0 0; }
+    .swarm-kept { width: 100%; display: flex; flex-direction: column; }
+    .swarm-kept-cards { display: flow-root; }
+    /* The line to the lead, through what the cards left free. */
+    .swarm-kept::after { content: ''; flex: 1; margin-left: 50%; border-left: var(--swarm-line); }
     .swarm-you-name {
       padding: 6px 16px 6px 12px;
       display: inline-flex;
@@ -6739,6 +6743,7 @@
       .swarm-picture { width: auto; padding: 16px 16px 32px; align-items: stretch; }
       .swarm-you { width: 100%; align-items: flex-start; }
       .swarm-lead { width: auto; padding-bottom: 0; }
+      .swarm-kept::after { margin-left: 20px; }
       .swarm-lead::before { left: 20px; }
       .swarm-lead::after { display: none; }
       .swarm-columns { margin-left: 20px !important; display: block; }

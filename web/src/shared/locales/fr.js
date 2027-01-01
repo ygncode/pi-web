@@ -64,6 +64,51 @@ export default {
   'index.filterOnDesc': 'Seuls les projets cochés apparaissent sur la page d’accueil.',
   'index.filterOffDesc': 'Tous les projets sont affichés. Activez pour n’afficher que ceux cochés.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Statistiques',
+  'insights.period': 'Période',
+  'insights.days7': '7 jours',
+  'insights.days30': '30 jours',
+  'insights.days90': '90 jours',
+  'insights.allTime': 'Depuis le début',
+  'insights.figure': 'Donnée à afficher',
+  'insights.tokens': 'Jetons',
+  'insights.cost': 'Coût estimé',
+  'insights.time': 'Temps de travail',
+  'insights.sessions': 'Sessions',
+  'insights.chart':
+    '{figure} au fil du temps. Utilisez les touches fléchées pour lire chaque barre.',
+  'insights.weekOf': 'Semaine du {date}',
+  'insights.most': 'Maximum : {when}',
+  'insights.tokensInput': 'Entrée',
+  'insights.tokensOutput': 'Sortie',
+  'insights.tokensCacheRead': 'Lecture du cache',
+  'insights.tokensCacheWrite': 'Écriture du cache',
+  'insights.costHint':
+    'Ce que coûtent les modèles au tarif public de leur API. Avec un abonnement, vous ne payez pas ce montant.',
+  'insights.timeHint':
+    'Durée pendant laquelle pi a répondu et exécuté des outils. Les durées des sessions simultanées sont additionnées.',
+  'insights.sessionsHint':
+    'Sessions dans lesquelles pi a travaillé. Une même session peut compter sur plusieurs jours.',
+  'insights.models': 'Modèles',
+  'insights.unknownModel': 'Modèle inconnu',
+  'insights.projects': 'Projets',
+  'insights.others': '{count} autres',
+  'insights.hours': 'Quand pi travaille',
+  'insights.largestSessions': 'Sessions les plus volumineuses',
+  'insights.loading': 'Lecture de vos sessions. La première fois peut prendre un moment.',
+  'insights.failed': 'Impossible de faire le total de vos sessions : {error}',
+  'insights.empty': "pi n'a pas été utilisé pendant cette période.",
+  'insights.noPrice': 'pi ne connaît aucun prix pour les modèles utilisés pendant cette période.',
+  'insights.noFigure': 'Les sessions de cette période ne l’indiquent pas.',
+  'insights.unreadable': 'Non comptabilisées, car pi-web n’a pas pu les lire : {count}',
+  'insights.source':
+    "Calculé sur cet ordinateur à partir de ses fichiers de session, y compris ceux archivés. Rien n'est envoyé où que ce soit.",
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no
