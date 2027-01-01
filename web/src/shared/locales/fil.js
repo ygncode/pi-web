@@ -101,6 +101,13 @@ export default {
   'insights.others': '{count} iba pa',
   'insights.hours': 'Kung kailan gumagawa ang pi',
   'insights.largestSessions': 'Mga pinakamalaking session',
+  'insights.machines': 'Mga machine',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Hindi kasama sa mga kabuuang ito:',
+  'insights.noAnswer': 'Walang sagot',
+  'insights.waiting': 'Hinihintay pa ang {names}',
+  'insights.sourceAll':
+    'Binibilang ng bawat machine ang sarili nitong mga session, kasama ang mga naka-archive, at mga kabuuan at pangalan ng mga model lang ang ipinapadala nito. Walang session, walang proyekto.',
   'insights.loading':
     'Binabasa ang iyong mga session. Maaaring magtagal nang kaunti sa unang pagkakataon.',
   'insights.failed': 'Hindi ma-total ang iyong mga session: {error}',
@@ -109,7 +116,7 @@ export default {
   'insights.noFigure': 'Hindi ito nakasaad sa mga session ng panahong ito.',
   'insights.unreadable': 'Hindi ibinilang dahil hindi mabasa ng pi-web: {count}',
   'insights.source':
-    'Binilang sa computer na ito mula sa mga session file nito, kasama ang mga naka-archive. Walang ipinapadala kahit saan.',
+    'Binilang sa computer na ito mula sa mga session file nito, kasama ang mga naka-archive.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".

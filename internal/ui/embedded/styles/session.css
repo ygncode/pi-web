@@ -2705,9 +2705,15 @@
 
     .tree-container {
       flex: 1;
+      position: relative;
       overflow: auto;
+      overflow-anchor: none;
       padding: 4px 0;
+      --tree-row: 22px;
     }
+
+    /* As high as all rows, of which only those on screen are in the page. */
+    .tree-rows { box-sizing: border-box; }
 
     /* In line with the search field above it. */
     .outline-loading {
@@ -2722,7 +2728,8 @@
       display: flex;
       align-items: baseline;
       font-size: 13px;
-      line-height: 22px;
+      height: var(--tree-row);
+      line-height: var(--tree-row);
       white-space: nowrap;
     }
 
@@ -2889,7 +2896,7 @@
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }
-      .tree-node { line-height: 32px; }
+      .tree-container { --tree-row: 32px; }
       .sidebar-settings-link, .sidebar-session-pagination button { width: 44px; height: 44px; }
     }
     #sidebar:is(:lang(my), :lang(km), :lang(lo), :lang(th))

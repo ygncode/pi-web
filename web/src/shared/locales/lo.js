@@ -97,14 +97,20 @@ export default {
   'insights.others': 'ອື່ນໆ {count} ລາຍການ',
   'insights.hours': 'ເວລາທີ່ pi ເຮັດວຽກ',
   'insights.largestSessions': 'ເຊສຊັນທີ່ໃຫຍ່ທີ່ສຸດ',
+  'insights.machines': 'ເຄື່ອງ',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'ບໍ່ໄດ້ລວມຢູ່ໃນຍອດລວມນີ້:',
+  'insights.noAnswer': 'ບໍ່ມີການຕອບກັບ',
+  'insights.waiting': 'ຍັງລໍຖ້າ {names}',
+  'insights.sourceAll':
+    'ແຕ່ລະເຄື່ອງນັບເຊສຊັນຂອງຕົນເອງ ລວມທັງເຊສຊັນທີ່ເກັບຖາວອນ ແລະ ສົ່ງພຽງແຕ່ຍອດລວມ ແລະ ຊື່ຂອງໂມເດວເທົ່ານັ້ນ. ບໍ່ສົ່ງເຊສຊັນ ແລະ ບໍ່ສົ່ງໂປຣເຈັກ.',
   'insights.loading': 'ກຳລັງອ່ານເຊສຊັນຂອງທ່ານ. ຄັ້ງທຳອິດອາດໃຊ້ເວລາຈັກໜ່ອຍ.',
   'insights.failed': 'ບໍ່ສາມາດລວມຍອດເຊສຊັນຂອງທ່ານໄດ້: {error}',
   'insights.empty': 'ບໍ່ມີການໃຊ້ pi ໃນໄລຍະເວລານີ້.',
   'insights.noPrice': 'pi ບໍ່ຮູ້ລາຄາຂອງໂມເດວທີ່ໃຊ້ໃນໄລຍະເວລານີ້.',
   'insights.noFigure': 'ເຊສຊັນໃນໄລຍະເວລານີ້ບໍ່ໄດ້ລະບຸຂໍ້ມູນນີ້ໄວ້.',
   'insights.unreadable': 'ບໍ່ໄດ້ນັບ ເພາະ pi-web ບໍ່ສາມາດອ່ານໄດ້: {count}',
-  'insights.source':
-    'ນັບຢູ່ໃນຄອມພິວເຕີນີ້ຈາກໄຟລ໌ເຊສຊັນຂອງມັນ ລວມທັງເຊສຊັນທີ່ເກັບຖາວອນໄວ້. ບໍ່ມີການສົ່ງຂໍ້ມູນໄປບ່ອນໃດ.',
+  'insights.source': 'ນັບຢູ່ໃນຄອມພິວເຕີເຄື່ອງນີ້ຈາກໄຟລ໌ເຊສຊັນຂອງມັນ ລວມທັງເຊສຊັນທີ່ເກັບຖາວອນ.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".

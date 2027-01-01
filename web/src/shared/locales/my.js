@@ -99,6 +99,13 @@ export default {
   'insights.others': 'အခြား {count} ခု',
   'insights.hours': 'pi အလုပ်လုပ်သည့် အချိန်များ',
   'insights.largestSessions': 'အကြီးဆုံး ဆက်ရှင်များ',
+  'insights.machines': 'စက်များ',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'ဤစုစုပေါင်းများတွင် မပါဝင်သည်များ:',
+  'insights.noAnswer': 'တုံ့ပြန်မှု မရှိပါ',
+  'insights.waiting': '{names} ကို စောင့်ဆိုင်းနေဆဲ',
+  'insights.sourceAll':
+    'စက်တစ်ခုစီသည် သိမ်းဆည်းထားသော (archived) ဆက်ရှင်များအပါအဝင် ၎င်း၏ ကိုယ်ပိုင်ဆက်ရှင်များကို ရေတွက်ပြီး စုစုပေါင်းများနှင့် မော်ဒယ်အမည်များကိုသာ ပေးပို့သည်။ ဆက်ရှင်များနှင့် ပရောဂျက်များကို မပေးပို့ပါ။',
   'insights.loading': 'သင့်ဆက်ရှင်များကို ဖတ်နေသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်အနည်းငယ် ကြာနိုင်သည်။',
   'insights.failed': 'သင့်ဆက်ရှင်များကို ပေါင်းတွက်၍ မရပါ: {error}',
   'insights.empty': 'ဤကာလအတွင်း pi ကို အသုံးမပြုခဲ့ပါ။',
@@ -106,7 +113,7 @@ export default {
   'insights.noFigure': 'ဤကာလ၏ ဆက်ရှင်များတွင် ဤအချက်အလက် မပါရှိပါ။',
   'insights.unreadable': 'pi-web က မဖတ်နိုင်သောကြောင့် ထည့်မရေတွက်ထားပါ: {count}',
   'insights.source':
-    'ဤကွန်ပျူတာရှိ ဆက်ရှင်ဖိုင်များမှ ရေတွက်ထားပြီး သိမ်းဆည်းထားသော (archived) ဆက်ရှင်များလည်း ပါဝင်သည်။ မည်သည့်အရာကိုမျှ မည်သည့်နေရာသို့မျှ မပို့ပါ။',
+    'ဤကွန်ပျူတာရှိ ဆက်ရှင်ဖိုင်များမှ ရေတွက်ထားပြီး သိမ်းဆည်းထားသော (archived) ဆက်ရှင်များလည်း ပါဝင်သည်။',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".

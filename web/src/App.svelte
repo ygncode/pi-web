@@ -412,7 +412,7 @@
           <SettingsPage />
         {:else if route === '/schedules'}
           <SchedulesPage />
-        {:else if route === '/insights' && !machineId && !isServiceMode()}
+        {:else if route === '/insights' && !machineId}
           <InsightsPage />
         {:else}
           <NotFoundPage />

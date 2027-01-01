@@ -99,6 +99,13 @@ export default {
   'insights.others': '{count} weitere',
   'insights.hours': 'Wann pi arbeitet',
   'insights.largestSessions': 'Größte Sitzungen',
+  'insights.machines': 'Rechner',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Nicht in diesen Summen enthalten:',
+  'insights.noAnswer': 'Keine Antwort',
+  'insights.waiting': 'Warten auf {names}',
+  'insights.sourceAll':
+    'Jeder Rechner zählt seine eigenen Sitzungen, auch archivierte, und sendet nur Summen und die Namen der Modelle. Keine Sitzungen, keine Projekte.',
   'insights.loading':
     'Deine Sitzungen werden gelesen. Beim ersten Mal kann das einen Moment dauern.',
   'insights.failed': 'Deine Sitzungen konnten nicht ausgewertet werden: {error}',
@@ -107,7 +114,7 @@ export default {
   'insights.noFigure': 'Die Sitzungen dieses Zeitraums enthalten dazu keine Angaben.',
   'insights.unreadable': 'Nicht mitgezählt, weil pi-web sie nicht lesen konnte: {count}',
   'insights.source':
-    'Auf diesem Computer aus seinen Sitzungsdateien berechnet, einschließlich der archivierten. Es wird nichts übertragen.',
+    'Auf diesem Computer aus seinen Sitzungsdateien gezählt, auch aus archivierten.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
