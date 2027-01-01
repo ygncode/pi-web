@@ -194,6 +194,20 @@ export default {
   'swarm.answerSent': 'Envoyé à {name}',
   'swarm.alreadyAnswered': 'Cette question a déjà reçu une réponse',
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
+  'swarm.title': 'Essaim',
+  'swarm.new': 'Nouvel essaim',
+  'swarm.newHint':
+    "Cette session dirige un essaim : elle peut démarrer d'autres sessions pour des parties du travail. Les règles correspondantes accompagnent votre premier message.",
+  'swarm.readRules': 'Les lire ou les modifier',
+  'swarm.rules': "Règles de l'essaim",
+  'swarm.rulesLead': 'Règles pour la session principale',
+  'swarm.rulesLeadHint':
+    "Placées avant votre premier message dans un nouvel essaim. Une session qui en démarre une autre d'elle-même les reçoit aussi.",
+  'swarm.rulesNode': "Règles pour les sessions qu'elle démarre",
+  'swarm.rulesNodeHint': 'Placées avant la tâche de chaque session.',
+  'swarm.rulesWords':
+    "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
+  'swarm.rulesOriginal': "Revenir à l'original",
   'swarm.reportsWait': 'Les rapports de cet essaim vous attendent',
   'swarm.reportsWaitWhy':
     'Les rapports ont lancé {runs} exécutions depuis votre dernier message dans cet essaim. En attente actuellement : {count}. Ils reprendront quand vous appuierez sur le bouton ou écrirez un message.',
@@ -201,12 +215,12 @@ export default {
   'swarm.reports': 'Rapports à la session principale…',
   'swarm.reportsTitle': 'Rapports à « {name} »',
   'swarm.reportsOn':
-    "Activé : quand une session de cet essaim se termine, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
+    "Activé : quand une session de cet essaim se termine, sa dernière réponse est envoyée à la session qui l'a démarrée. Chaque rapport déclenche une exécution de cette session, ce qui consomme des tokens. Une fois désactivé, un rapport déjà en attente arrive quand même.",
   'swarm.reportsOff':
     "Désactivé : personne n'est prévenu quand une session de cet essaim se termine. Avec les rapports activés, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
   'swarm.reportsTurnOff': 'Désactiver',
   'swarm.reportsTurnOn': 'Activer',
-  'swarm.lead': "A démarré d'autres sessions",
+  'swarm.lead': 'Dirige un essaim',
   'swarm.idleOne': '1 inactive',
   'swarm.idle': '{count} inactives',
   'session.searchOutline': 'Rechercher dans le plan…',
@@ -1503,6 +1517,13 @@ export default {
   'service.runThis': 'Exécutez ceci sur la machine',
   'service.runThisHint':
     'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    "Dans PowerShell sur celle-ci, avec votre utilisateur habituel, et non en tant qu'administrateur. Le code fonctionne une seule fois, pendant 10 minutes.",
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Système de la machine',
+  'service.windowsTried':
+    "Nouveau : testé pour l'instant uniquement sur Windows Server 2025, pas encore sur Windows 10 ou 11, sur des processeurs ARM ni sans droits d'administrateur.",
   'service.copy': 'Copier',
   'service.copied': 'Copié',
   'service.waiting': 'En attente de la connexion de la machine…',
@@ -1632,6 +1653,7 @@ export default {
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
+  'service.uninstallHintWindows': 'Sous Windows, dans PowerShell :',
   'service.uninstallHint':
     "Pour supprimer aussi ce que la commande d'installation a installé, exécutez ceci sur {name}. Cela y arrête pi-web si c'est la commande qui l'a installé.",
   'machines.intro':

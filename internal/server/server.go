@@ -20,6 +20,7 @@ import (
 	"pi-web/internal/agentdir"
 	"pi-web/internal/auth"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/control"
 	"pi-web/internal/machines"
 	"pi-web/internal/ownerlock"
 	"pi-web/internal/preview"
@@ -130,6 +131,7 @@ type Server struct {
 	chatQueue             *chatqueue.Store
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
+	control               *control.Store
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
 	machines              *machines.Registry
@@ -246,6 +248,7 @@ func New(deps Deps) (*Server, error) {
 		schedules:             schedules.NewStore(db),
 		chatQueue:             chatqueue.NewStore(db),
 		swarms:                swarms.NewStore(db, now),
+		control:               control.NewStore(db, now),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -279,6 +282,7 @@ func New(deps Deps) (*Server, error) {
 	}
 	s.terminals = terminal.NewManager(s.notifyTerminalsChanged)
 	s.schedules.Now = now
+	s.swarms.NewRules = s.swarmRules
 	s.chatQueue.Now = now
 	s.owner = owner
 	s.chatQueue.Owner = owner.ID
@@ -415,9 +419,11 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_sent table", chatqueue.SentTableDDL},
 		{"chat_queue_source table", chatqueue.SourceTableDDL},
 		{"chat_queue_state table", chatqueue.StateTableDDL},
+		{"control_log table", control.LogTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
+		{"swarm_rules table", swarms.RulesTableDDL},
 		{"swarm_reported table", swarms.ReportedTableDDL},
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
@@ -533,6 +539,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
 	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
+	mux.HandleFunc("/api/swarm-rules", s.getPostHandler(s.handleSwarmRules, s.handleSwarmRules))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
 	mux.HandleFunc("/api/clone-session", s.auth.Wrap(s.handleApiCloneSession))
 	mux.HandleFunc("/api/rename-session", s.auth.Wrap(s.handleRenameSession))
@@ -563,6 +570,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
+	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

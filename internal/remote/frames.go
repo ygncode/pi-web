@@ -63,6 +63,14 @@ type frame struct {
 	Update int `json:"update,omitempty"`
 	// AutoUpdate: the same of /api/auto-update.
 	AutoUpdate int `json:"autoUpdate,omitempty"`
+	// Control: the same of requests of other computers, see control.go. ControlOn, also
+	// in state: whether the user switched them on here. Callers, in ready and in frames
+	// of its own: which computers may. An older website leaves it out: then none may.
+	Control   int              `json:"control,omitempty"`
+	ControlOn *bool            `json:"controlOn,omitempty"`
+	Callers   *[]ControlCaller `json:"callers,omitempty"`
+	// From, in control: which computer asks.
+	From string `json:"from,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`

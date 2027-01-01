@@ -54,6 +54,8 @@ type sessionIndexRow struct {
 	ModelProvider string `json:"modelProvider,omitempty"`
 	// StartedBy is the session that started this one, see internal/swarms.
 	StartedBy string `json:"startedBy,omitempty"`
+	// Lead: the session leads a swarm, also one without other sessions yet.
+	Lead bool `json:"lead,omitempty"`
 }
 
 type sessionIndexProject struct {
@@ -237,6 +239,9 @@ func (s *Server) readSessionIndexRow(id string) (*sessionIndexRow, error) {
 		if row.StartedBy, err = s.startedBy(id); err != nil {
 			return nil, err
 		}
+		if row.Lead, err = s.swarms.IsLead(id); err != nil {
+			return nil, err
+		}
 	}
 	return row, nil
 }
@@ -292,8 +297,13 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var startedBy map[string]string
+	var leads map[string]bool
 	if s.swarms != nil {
 		if startedBy, err = s.swarms.StartedBy(); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if leads, err = s.swarms.Leads(); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -306,7 +316,7 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 	rows := make([]*sessionIndexRow, 0, len(visible))
 	for _, sum := range visible {
 		row := newSessionIndexRow(sum)
-		row.StartedBy = startedBy[sum.ID]
+		row.StartedBy, row.Lead = startedBy[sum.ID], leads[sum.ID]
 		for row.StartedBy != "" && !isListed[row.StartedBy] {
 			row.StartedBy = startedBy[row.StartedBy]
 		}

@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -306,6 +306,41 @@ func TestAnEndIsNotedOnce(t *testing.T) {
 	s.db.Close()
 	if s = open(t, path); note("a", "e2") {
 		t.Fatal("forgotten after a restart")
+	}
+}
+
+func TestASwarmKeepsItsRules(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	rules := Rules{"lead 1", "node 1"}
+	s.NewRules = func() Rules { return rules }
+	if err := s.Begin("button"); err != nil {
+		t.Fatal(err)
+	}
+	start(t, s, "lead", "a")
+	rules = Rules{"lead 2", "node 2"}
+	start(t, s, "button", "b")
+	for _, id := range []string{"b", "a"} {
+		if swarm, err := s.Of(id); err != nil || swarm.Rules != (Rules{"lead 1", "node 1"}) {
+			t.Fatalf("%+v %v", swarm, err)
+		}
+	}
+	leads, err := s.Leads()
+	if err != nil || len(leads) != 2 || !leads["button"] || !leads["lead"] {
+		t.Fatalf("%v %v", leads, err)
+	}
+	for id, want := range map[string]bool{"button": true, "b": false, "": false} {
+		if got, err := s.IsLead(id); err != nil || got != want {
+			t.Errorf("%q: %v %v", id, got, err)
+		}
+	}
+	for _, id := range []string{"button", "b"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_rules`).Scan(&left); err != nil || left != 1 {
+		t.Fatalf("%d rules left, %v", left, err)
 	}
 }
 
