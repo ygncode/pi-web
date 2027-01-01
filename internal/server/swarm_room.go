@@ -214,7 +214,8 @@ func (s *Server) isNewInSwarm(sessionID string) bool {
 		return false
 	}
 	said, err := s.cache.TitleInputs(resolved.Path)
-	return err == nil && said.UserMsgCount == 0 && !s.isResponding(sessionID)
+	// Not isResponding: the file of a new session was just written, which counts as running.
+	return err == nil && said.UserMsgCount == 0 && !s.piWebRunsSession(sessionID)
 }
 
 func (s *Server) stopWaitingLocked(sessionID string) {

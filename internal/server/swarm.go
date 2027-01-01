@@ -333,10 +333,10 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			taken++
 			session.Name, session.Project = resolved.Session.Name, resolved.Session.Project
 			session.State = string(workers.WorkerStateIdle)
-			if s.computeRunningStatus(node.SessionID) {
-				session.State = string(workers.WorkerStateRunning)
-			} else if isWaiting[node.SessionID] {
+			if isWaiting[node.SessionID] {
 				session.State, hasHeld = "held", true
+			} else if s.computeRunningStatus(node.SessionID) {
+				session.State = string(workers.WorkerStateRunning)
 			} else {
 				session.Question = s.sessionEnds.of(resolved.Path).Question
 			}
