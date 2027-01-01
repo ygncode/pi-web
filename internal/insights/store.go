@@ -101,10 +101,11 @@ func (s *Store) takeStored(unread map[string]*sessionFile) (gone []string, err e
 		return nil, err
 	}
 	defer rows.Close()
+	stored := map[string][]byte{}
 	for rows.Next() {
 		var id string
 		var version, modTime, size int64
-		var use sql.RawBytes
+		var use []byte
 		if err := rows.Scan(&id, &version, &modTime, &size, &use); err != nil {
 			return nil, err
 		}
@@ -116,11 +117,19 @@ func (s *Store) takeStored(unread map[string]*sessionFile) (gone []string, err e
 		if version != formatVersion || modTime != file.modTime || size != file.size {
 			continue
 		}
-		if json.Unmarshal(use, &file.use) == nil {
+		stored[id] = use
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	// pi-web has one connection: open rows would keep everything else waiting.
+	rows.Close()
+	for id, use := range stored {
+		if json.Unmarshal(use, &unread[id].use) == nil {
 			delete(unread, id)
 		}
 	}
-	return gone, rows.Err()
+	return gone, nil
 }
 
 func (s *Store) save(read map[string]*sessionFile, gone []string) error {
