@@ -156,6 +156,8 @@ export default {
   'session.new': 'အသစ်',
   'session.thinking': 'စဉ်းစားနေသည်',
   'session.newSession': 'ဆက်ရှင်အသစ် စတင်',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'ဆက်ရှင်အသစ်',
   'session.toggleScratchpad': 'မှတ်စုစာရွက် ပြောင်း',
   'session.actions': 'ဆက်ရှင် လုပ်ဆောင်ချက်များ',
   'session.activityView': 'လုပ်ဆောင်မှု',

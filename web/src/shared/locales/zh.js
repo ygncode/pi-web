@@ -154,6 +154,8 @@ export default {
   'session.new': '新建',
   'session.thinking': '思考中',
   'session.newSession': '开始新会话',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': '新会话',
   'session.toggleScratchpad': '切换便笺',
   'session.actions': '会话操作',
   'session.activityView': '活动',

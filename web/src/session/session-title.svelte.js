@@ -1,3 +1,5 @@
+import { shownSessionName } from '../index/sessions.js';
+
 // Shared reactive title of the open session. SessionHeader renders it and owns
 // the document.title sync; the sidebar rows show it for the open session;
 // CommandMenu (manual rename) and LiveReload (auto-title SSE) update it through
@@ -9,7 +11,7 @@ export const sessionTitle = $state({ id: '', machineId: '', name: '' });
 export function setSessionTitle(name, id, machineId) {
   const trimmed = String(name ?? '').trim();
   if (!trimmed) return;
-  sessionTitle.name = trimmed;
+  sessionTitle.name = shownSessionName(trimmed, id || sessionTitle.id);
   if (id) sessionTitle.id = id;
   if (machineId !== undefined) sessionTitle.machineId = machineId;
 }

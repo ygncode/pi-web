@@ -154,6 +154,8 @@ export default {
   'session.new': 'ថ្មី',
   'session.thinking': 'កំពុងគិត',
   'session.newSession': 'ចាប់ផ្ដើមវគ្គថ្មី',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'វគ្គថ្មី',
   'session.toggleScratchpad': 'បិទ/បើកក្រដាសព្រាង',
   'session.actions': 'សកម្មភាពវគ្គ',
   'session.activityView': 'សកម្មភាព',

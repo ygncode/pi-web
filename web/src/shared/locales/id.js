@@ -155,6 +155,8 @@ export default {
   'session.new': 'Baru',
   'session.thinking': 'Berpikir',
   'session.newSession': 'Mulai sesi baru',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Sesi baru',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktivitas',

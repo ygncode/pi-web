@@ -1,9 +1,12 @@
 import { apiUrl } from '../shared/machine.js';
 import { getJSON, postJSON } from '../shared/api.js';
-import { t } from '../shared/i18n.js';
+import { getLocale, t } from '../shared/i18n.js';
 
 export const sessionsCountLabel = (n) =>
   n === 1 ? t('index.sessionCountOne') : t('index.sessionsCount', { count: n });
+
+// pi-web answers with the name of the file when a session has no name and no message yet.
+export const shownSessionName = (name, id) => (name && name !== id ? name : t('session.unnamed'));
 
 export function normalizeSession(raw = {}) {
   return {
@@ -11,7 +14,7 @@ export function normalizeSession(raw = {}) {
     sessionUUID: raw.sessionUUID || raw.SessionUUID || '',
     project: raw.project || raw.Project || '',
     lastActivity: raw.lastActivity || raw.LastActivity || '',
-    name: raw.name || raw.Name || raw.id || raw.ID || '',
+    name: shownSessionName(raw.name || raw.Name || '', raw.id || raw.ID || ''),
     messageCount: raw.messageCount ?? raw.MessageCount ?? 0,
     tokenTotal: raw.tokenTotal ?? raw.TokenTotal ?? 0,
     costTotal: raw.costTotal ?? raw.CostTotal ?? 0,
@@ -29,6 +32,16 @@ export function activityMs(session) {
   return Number.isFinite(ms) ? ms : Number.NEGATIVE_INFINITY;
 }
 
+function relativeTime(count, unit) {
+  const options = { numeric: count ? 'always' : 'auto' };
+  try {
+    return new Intl.RelativeTimeFormat(getLocale(), options).format(-count, unit);
+  } catch {
+    // The code of a language that the user added can be anything.
+    return new Intl.RelativeTimeFormat('en', options).format(-count, unit);
+  }
+}
+
 export function formatRelativeTime(timestamp, now = Date.now()) {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return '';
@@ -43,9 +56,9 @@ export function formatRelativeTime(timestamp, now = Date.now()) {
   ];
   for (const [name, size] of units) {
     const count = Math.floor(seconds / size);
-    if (count >= 1) return `${count} ${name}${count === 1 ? '' : 's'} ago`;
+    if (count >= 1) return relativeTime(count, name);
   }
-  return 'just now';
+  return relativeTime(0, 'second');
 }
 
 export function sessionModelLabel(session = {}) {

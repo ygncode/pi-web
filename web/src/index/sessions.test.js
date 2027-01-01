@@ -1,3 +1,4 @@
+import { registerCustomLocales } from '../shared/i18n.js';
 import { describe, expect, it } from 'vitest';
 import {
   dateBucketFor,
@@ -20,11 +21,33 @@ describe('index sessions helpers', () => {
     });
   });
 
+  it('calls a session that has only the name of its file a new one', () => {
+    const id = '2027-01-01T14-09-10.399Z_f13469e5.jsonl';
+    expect(normalizeSession({ id, name: id }).name).toBe('New session');
+    expect(normalizeSession({ id }).name).toBe('New session');
+    expect(normalizeSession({ id, name: 'Fix bug' }).name).toBe('Fix bug');
+  });
+
   it('formats relative times', () => {
     expect(formatRelativeTime('2024-01-01T00:00:00Z', Date.parse('2024-01-01T00:02:00Z'))).toBe(
       '2 minutes ago',
     );
     expect(formatRelativeTime('not a date')).toBe('');
+  });
+
+  it.each([
+    ['de', 'vor 2 Minuten', 'jetzt'],
+    ['my-own!', '2 minutes ago', 'now'],
+  ])('formats relative times in the language of the page: %s', (locale, past, present) => {
+    const at = Date.parse('2024-01-01T00:02:00Z');
+    registerCustomLocales([{ code: 'my-own!', strings: {} }]);
+    localStorage.setItem('pi-web:v1:locale', locale);
+    try {
+      expect(formatRelativeTime('2024-01-01T00:00:00Z', at)).toBe(past);
+      expect(formatRelativeTime('2024-01-01T00:01:40Z', at)).toBe(present);
+    } finally {
+      localStorage.removeItem('pi-web:v1:locale');
+    }
   });
 
   it('builds model labels', () => {
