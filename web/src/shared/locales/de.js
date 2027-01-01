@@ -235,6 +235,10 @@ export default {
   'swarm.pausingWhy': 'Diese beenden noch ihren aktuellen Schritt. Sonst startet nichts mehr.',
   'swarm.pausedSafe': 'Pausiert. Du kannst jetzt gefahrlos gehen.',
   'swarm.pausedWhy': 'Nachrichten warten, bis du den Schwarm fortsetzt, auch deine.',
+  'swarm.pausedQuestions':
+    'Fragen an dich: {count}. Beantworte sie, nachdem du den Schwarm fortgesetzt hast.',
+  'swarm.pauseTooOld':
+    'Das pi-web auf diesem Computer ist dafür zu alt. Es wurde nichts pausiert oder gestoppt.',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',
   'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
   'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',

@@ -43,7 +43,11 @@ beforeEach(async () => {
       sent.push([url, JSON.parse(options.body)]);
       return Response.json({ sessions: [] });
     }
-    if (url.startsWith('/api/swarm?id=lead')) {
+    if (url.startsWith('/api/chat/cancel')) {
+      sent.push([url, JSON.parse(options.body)]);
+      return Response.json({});
+    }
+    if (/^\/api\/swarm\?id=(lead|docs)$/.test(url)) {
       if (options.method === 'POST') {
         sent.push(JSON.parse(options.body));
         waitingReports = 0;
@@ -174,6 +178,20 @@ describe('SwarmQuestions', () => {
     expect(screen.queryByRole('button', { name: 'Stop now' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Resume swarm' }));
     expect(sent).toEqual([{ resume: true }]);
+  });
+
+  it('follows the whole swarm during a pause, and says that questions wait', async () => {
+    paused = true;
+    swarm = [{ id: 'lead', name: 'Lead', state: 'running' }, ask('login', 'L', [merge])];
+    machineSessions('').running.set('lead', '/p');
+    render(SwarmQuestions, { props: { sessionId: 'docs', machineId: '' } }); // below the lead
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.getByText(/Questions for you: 1\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Stop now' }));
+    expect(sent).toEqual([['/api/chat/cancel?id=lead', {}]]);
+    swarm = [{ id: 'lead', name: 'Lead', state: 'idle' }];
+    machineSessions('').running.delete('lead');
+    expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
   });
 
   it('says why a session waits, and starts it anyway', async () => {

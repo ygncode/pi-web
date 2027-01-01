@@ -233,6 +233,9 @@ export default {
   'swarm.pausingWhy': 'Các phiên này sẽ hoàn thành bước đang làm. Không có gì khác khởi chạy.',
   'swarm.pausedSafe': 'Đã tạm dừng. Bạn có thể yên tâm rời đi.',
   'swarm.pausedWhy': 'Tin nhắn sẽ chờ cho đến khi bạn tiếp tục swarm, kể cả tin nhắn của bạn.',
+  'swarm.pausedQuestions': 'Câu hỏi dành cho bạn: {count}. Hãy trả lời sau khi bạn tiếp tục swarm.',
+  'swarm.pauseTooOld':
+    'pi-web trên máy tính đó quá cũ để làm việc này. Chưa có gì bị tạm dừng hay dừng lại.',
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',
   'swarm.held': 'Đang chờ máy tính này có chỗ trống',
   'swarm.heldTitle': 'Đang chờ chỗ trống trên máy tính này',

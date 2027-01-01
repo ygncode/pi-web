@@ -36,13 +36,15 @@
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
   const runState = $derived(
-    [sessionId, ...below]
+    // During a pause also those beside and above this one.
+    [sessionId, ...below, ...(swarm.paused ? swarm.sessions.map(({ id }) => id) : [])]
       .map((id) => {
         const { held, paused } = sessions.index.session(id) || {};
         return [id, sessions.running.has(id), held, paused];
       })
       .join(),
   );
+  const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
   const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
   const held = $derived(
     (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
@@ -189,8 +191,7 @@
   async function stopNow(id) {
     sending = id;
     try {
-      const response = await createChatApi({ machineId }).cancelChat(id);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await postJSON(apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machineId), {});
     } catch (err) {
       showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
         id: 'swarm-answer',
@@ -245,6 +246,7 @@
           <p class="swarm-question-text" role="status">{title}</p>
           <p class="swarm-question-reason">
             {t(working.length > 0 ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
+            {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
                 count: swarm.backgroundJobs,
               })}{/if}

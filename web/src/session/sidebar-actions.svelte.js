@@ -179,7 +179,10 @@ export async function changeSwarm(what, { id, name }, { machineId }) {
     }));
   if (!isConfirmed) return;
   try {
-    await postJSON(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { [what]: true });
+    const url = apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId);
+    const { paused } = await postJSON(url, { [what]: true });
+    // beta.64 has swarms but no pause, and answers as if all was well.
+    if (paused !== (what !== 'resume')) throw new Error(t('swarm.pauseTooOld'));
   } catch (err) {
     showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
       id: 'sidebar-action',

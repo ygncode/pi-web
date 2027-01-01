@@ -236,6 +236,10 @@ export default {
   'swarm.pausingWhy': 'Estas terminan el paso en el que están. No se inicia nada más.',
   'swarm.pausedSafe': 'En pausa. Puedes irte sin problema.',
   'swarm.pausedWhy': 'Los mensajes esperan hasta que reanudes el enjambre, también los tuyos.',
+  'swarm.pausedQuestions':
+    'Preguntas para ti: {count}. Respóndelas después de reanudar el enjambre.',
+  'swarm.pauseTooOld':
+    'El pi-web de ese equipo es demasiado antiguo para esto. No se pausó ni se detuvo nada.',
   'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',
   'swarm.held': 'Espera a que haya capacidad en este equipo',
   'swarm.heldTitle': 'En espera de capacidad en este equipo',

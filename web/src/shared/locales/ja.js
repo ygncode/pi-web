@@ -238,6 +238,9 @@ export default {
   'swarm.pausedSafe': '一時停止しました。このまま離れても問題ありません。',
   'swarm.pausedWhy':
     'スウォームを再開するまで、あなたのメッセージも含め、すべてのメッセージは待機します。',
+  'swarm.pausedQuestions': 'あなたへの質問: {count} 件。スウォームを再開してから回答してください。',
+  'swarm.pauseTooOld':
+    'そのコンピューターの pi-web は古いため、この操作に対応していません。一時停止も停止も行われていません。',
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',

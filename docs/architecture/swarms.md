@@ -63,7 +63,7 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **Resume** is for the user only. The sessions that were at work when it was paused, and were stopped by it, get a message to go on and to check a step that was cut off. One that came to its own end gets none.
 - It is on disk (`swarm_paused`, `swarm_interrupted`). The queue drainer asks the runs again every 5 seconds: for a message that was on its way, and after a restart of pi-web. Then nobody knows whether a tool runs, and the end of the next step is awaited.
 - Programs that a session left in the background go on; the page says how many pi-web knows of. A schedule is no part of the swarm.
-- Nothing is told and nothing reported while it is paused, but a question is.
+- Nothing is reported while it is paused, and nothing told but a question. The page then says that questions wait for the resume.
 
 ## Rules
 

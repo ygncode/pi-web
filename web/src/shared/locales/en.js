@@ -235,6 +235,9 @@ export default {
   'swarm.pausingWhy': 'These finish the step they are at. Nothing else starts.',
   'swarm.pausedSafe': 'Paused. Safe to leave.',
   'swarm.pausedWhy': 'Messages wait until you resume the swarm, also yours.',
+  'swarm.pausedQuestions': 'Questions for you: {count}. Answer them after you resume the swarm.',
+  'swarm.pauseTooOld':
+    'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',
