@@ -1417,6 +1417,13 @@ export default {
   'service.runThis': 'Run this on the machine',
   'service.runThisHint':
     'In a terminal there, as your normal user. The code works once, for 10 minutes.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'In PowerShell there, as your normal user, not as administrator. The code works once, for 10 minutes.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System of the machine',
+  'service.windowsTried':
+    'New: tested so far only on Windows Server 2025, not yet on Windows 10 or 11, on ARM processors or without administrator rights.',
   'service.copy': 'Copy',
   'service.copied': 'Copied',
   'service.waiting': 'Waiting for the machine to connect…',
@@ -1538,6 +1545,7 @@ export default {
   'service.confirmRemove': 'Remove {name}?',
   'service.confirmRemoveMessage':
     'It is disconnected at once, and terminals opened from this website end. pi-web, your sessions, schedules and running work stay on {name} and go on there. To use it here again, add it again.',
+  'service.uninstallHintWindows': 'On Windows, in PowerShell:',
   'service.uninstallHint':
     'To also remove what the setup command installed, run this on {name}. It stops pi-web there if the command installed it.',
   'machines.intro':

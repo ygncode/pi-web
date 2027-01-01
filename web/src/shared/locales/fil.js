@@ -1467,6 +1467,13 @@ export default {
   'service.runThis': 'Patakbuhin ito sa machine',
   'service.runThisHint':
     'Sa isang terminal doon, gamit ang karaniwan mong user. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Sa PowerShell doon, gamit ang karaniwan mong user, hindi bilang administrator. Isang beses lang gagana ang code, sa loob ng 10 minuto.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'System ng machine',
+  'service.windowsTried':
+    'Bago: sa Windows Server 2025 pa lang ito nasusubukan, hindi pa sa Windows 10 o 11, sa mga ARM processor, o nang walang karapatan bilang administrator.',
   'service.copy': 'Kopyahin',
   'service.copied': 'Nakopya',
   'service.waiting': 'Hinihintay na kumonekta ang machine…',
@@ -1597,6 +1604,7 @@ export default {
   'service.confirmRemove': 'Alisin ang {name}?',
   'service.confirmRemoveMessage':
     'Madidiskonekta ito agad, at magtatapos ang mga terminal na binuksan mula sa website na ito. Mananatili sa {name} ang pi-web, ang mga session mo, mga schedule at tumatakbong gawain, at magpapatuloy ang mga iyon doon. Para magamit itong muli rito, idagdag ito ulit.',
+  'service.uninstallHintWindows': 'Sa Windows, sa PowerShell:',
   'service.uninstallHint':
     'Para alisin din ang mga na-install ng setup command, patakbuhin ito sa {name}. Ihihinto nito ang pi-web doon kung ang command ang nag-install nito.',
   'machines.intro':

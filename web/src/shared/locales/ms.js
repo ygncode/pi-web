@@ -1450,6 +1450,13 @@ export default {
   'service.runThis': 'Jalankan ini pada mesin tersebut',
   'service.runThisHint':
     'Dalam terminal di sana, sebagai pengguna biasa anda. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Dalam PowerShell di sana, sebagai pengguna biasa anda, bukan sebagai pentadbir. Kod ini boleh digunakan sekali sahaja, selama 10 minit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin tersebut',
+  'service.windowsTried':
+    'Baharu: setakat ini hanya diuji pada Windows Server 2025, belum lagi pada Windows 10 atau 11, pada pemproses ARM atau tanpa hak pentadbir.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin bersambung…',
@@ -1582,6 +1589,7 @@ export default {
   'service.confirmRemove': 'Alih keluar {name}?',
   'service.confirmRemoveMessage':
     'Sambungannya diputuskan serta-merta, dan terminal yang dibuka dari laman web ini akan ditamatkan. pi-web, sesi, jadual dan kerja anda yang sedang berjalan kekal pada {name} dan diteruskan di sana. Untuk menggunakannya di sini semula, tambahkannya sekali lagi.',
+  'service.uninstallHintWindows': 'Pada Windows, dalam PowerShell:',
   'service.uninstallHint':
     'Untuk turut mengalih keluar apa yang dipasang oleh arahan persediaan, jalankan ini pada {name}. Ia menghentikan pi-web di sana jika arahan itu yang memasangnya.',
   'machines.intro':

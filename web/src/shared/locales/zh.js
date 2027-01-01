@@ -1351,6 +1351,13 @@ export default {
   'service.runThis': '在该机器上运行此命令',
   'service.runThisHint':
     '在该机器的终端中，以您的普通用户身份运行。代码仅可使用一次，10 分钟内有效。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    '在该机器的 PowerShell 中，以您的普通用户身份运行，不要以管理员身份运行。代码仅可使用一次，10 分钟内有效。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': '该机器的系统',
+  'service.windowsTried':
+    '新功能：目前仅在 Windows Server 2025 上测试过，尚未在 Windows 10 或 11、ARM 处理器或无管理员权限的环境下测试。',
   'service.copy': '复制',
   'service.copied': '已复制',
   'service.waiting': '正在等待机器连接…',
@@ -1469,6 +1476,7 @@ export default {
   'service.confirmRemove': '移除 {name}？',
   'service.confirmRemoveMessage':
     '它会立即断开连接，从本网站打开的终端也会结束。pi-web、您的会话、定时任务和正在运行的工作都会保留在 {name} 上，并在那里继续运行。如需在此处再次使用，请重新添加。',
+  'service.uninstallHintWindows': '在 Windows 上，于 PowerShell 中运行：',
   'service.uninstallHint':
     '如需同时移除安装命令所安装的内容，请在 {name} 上运行此命令。如果 pi-web 是由安装命令安装的，此命令会停止该机器上的 pi-web。',
   'machines.intro':
