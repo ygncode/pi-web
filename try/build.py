@@ -1,6 +1,6 @@
 # Trial builds. npm's signed proof is left out, because only the release workflow can make one.
 import hashlib,json,os,platform,re,shutil,subprocess
-T="/tmp/kbw-trial"; NEW=os.getcwd(); OLD=T+"/old"; A="pi-web-darwin-"+("arm64" if platform.machine()=="arm64" else "amd64")
+T="/tmp/kbw-trial"; NEW=os.path.realpath(os.getcwd()); OLD=os.path.realpath(T+"/old") # /tmp is a link on a Mac, and go compares real paths; A="pi-web-darwin-"+("arm64" if platform.machine()=="arm64" else "amd64")
 def sh(c,cwd): subprocess.run(c,shell=True,cwd=cwd,check=True,env={**os.environ,"GOFLAGS":"-buildvcs=false","CGO_ENABLED":"0"})
 def build(root,version,exits=False):
     over={}
@@ -11,6 +11,7 @@ def build(root,version,exits=False):
     if exits: patch("internal/app/app.go",r'(\n	listener, err := net\.Listen\("tcp", addr\)\n)',r'\n	fmt.Fprintln(os.Stderr, "TRIAL: this version does not start")\n	os.Exit(1)\1')
     json.dump({"Replace":over},open(f"{T}/overlay/{version}.json","w")); d=f"{T}/www/v{version}"; os.makedirs(d)
     sh(f'go build -overlay {T}/overlay/{version}.json -ldflags="-s -w -X main.version=v{version}" -o {d}/{A} ./cmd/pi-web',root)
+    data=open(f"{d}/{A}","rb").read(); assert b"TRIAL: the proof is not checked" in data and exits==(b"TRIAL: this version does not start" in data),version
     p=T+"/pkg"; shutil.rmtree(p,ignore_errors=True); os.makedirs(p); sh(f"git archive HEAD | tar x -C {p}",root); shutil.rmtree(p+"/try",ignore_errors=True)
     m=json.load(open(p+"/package.json")); m["version"]=version; json.dump(m,open(p+"/package.json","w"),indent=2)
     open(p+"/checksums.txt","w").write(hashlib.sha256(open(f"{d}/{A}","rb").read()).hexdigest()+f"  {A}\n")
