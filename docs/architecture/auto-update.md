@@ -11,7 +11,7 @@ All of this has to be true. The numbers are constants at the top of the file.
 | | |
 |---|---|
 | Time | From 02:00, the computer's own time. Nothing begins after 04:45 |
-| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. What happened before pi-web started is unknown and counts as work |
+| Idle for 30 minutes | No running session, also of pi in a terminal; no open terminal, also none that outlives pi-web: a command may be running in it; no known background job; no session file that changed. All that also counts when it [goes on while pi-web restarts](running-sessions.md). What happened before pi-web started is unknown and counts as work |
 | Schedules | None is due within 15 minutes: one that is missed during a restart is skipped |
 | Release | The newest of the channel, newer than what runs, **out for 12 hours**, by npm's time for the release and npm's clock for now, so a wrong clock here does not matter, not deprecated there, and not in `update-refused.json` |
 

@@ -418,12 +418,20 @@ interface InputLike {
   streamingBehavior?: string;
 }
 
+export function refuseInput(event: { text: string }, ctx: ExtensionContext): { action: "handled" } {
+  ctx.ui.setEditorText(event.text);
+  ctx.ui.notify("pi-web is answering this session. Wait for it to finish, then send again.", "warning");
+  return { action: "handled" };
+}
+
 export interface TerminalLiveOptions {
   pi: ExtensionAPI;
   ctx: ExtensionContext;
   sessionFile: string;
   baseUrl: string;
   token: string | null;
+  /** Whether a pi goes on with this session while pi-web is down. */
+  isKept?: () => boolean;
   /** False when the user disabled the panel with --no-web-live. */
   panelAllowed: boolean;
   fetchImpl?: typeof fetch;
@@ -530,8 +538,9 @@ export class TerminalLive {
     return scan.foreignIds;
   }
 
-  /** Whether pi-web runs this session now; false when it cannot be reached. */
+  /** Whether a pi of pi-web runs this session now, also while pi-web itself is down. */
   async webRunning(): Promise<boolean> {
+    if (this.options.isKept?.()) return true;
     const status = await this.getJSON<{ state?: string; external?: boolean }>(
       `/api/worker-status?id=${encodeURIComponent(this.sessionId)}`,
     );
@@ -546,11 +555,7 @@ export class TerminalLive {
       webRunning: await this.webRunning(),
       hasForeignEntries: this.foreignEntryIds().length > 0,
     });
-    if (decision === "refuse") {
-      ctx.ui.setEditorText(event.text);
-      ctx.ui.notify("pi-web is answering this session. Wait for it to finish, then send again.", "warning");
-      return { action: "handled" };
-    }
+    if (decision === "refuse") return refuseInput(event, ctx);
     if (decision === "sync-then-send") {
       this.pending = { text: event.text, images: event.images };
       this.triggerSync("resend");

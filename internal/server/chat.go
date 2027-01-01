@@ -13,6 +13,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/pikeeper"
 	"pi-web/internal/workers"
 )
 
@@ -207,6 +208,9 @@ type sessionStatusFile struct {
 func (s *Server) readSessionStatus(sessionID string) *workers.WorkerStatus {
 	if sessionID == "" {
 		return nil
+	}
+	if pikeeper.RunsWithoutPiWeb(s.agentDir, sessionID) {
+		return &workers.WorkerStatus{State: workers.WorkerStateRunning}
 	}
 	path := filepath.Join(s.sessionStatusDir(), sessionID)
 	data, err := os.ReadFile(path)

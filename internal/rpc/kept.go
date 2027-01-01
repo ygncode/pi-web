@@ -179,6 +179,9 @@ func (w *piRPCWorker) endKept() error {
 	return w.kept.process.End()
 }
 
+// SurvivesRestart: a keeper holds pi, so what it does goes on while pi-web restarts.
+func (w *piRPCWorker) SurvivesRestart() bool { return w.kept != nil }
+
 // Leave lets pi go on without this pi-web, if it has something to do. Without a keeper, or
 // when pi is idle, it does nothing and returns false.
 func (w *piRPCWorker) Leave() bool {

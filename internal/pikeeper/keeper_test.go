@@ -743,6 +743,68 @@ func TestPisEndWhenNobodyHasThem(t *testing.T) {
 	<-p.served
 }
 
+// Somebody at a terminal has no pi-web to ask.
+func TestASessionThatRunsWithoutPiWebHasASign(t *testing.T) {
+	p := newPlace(t, nil)
+	runs := func() bool { return RunsWithoutPiWeb(p.agentDir, "s.jsonl") }
+	process := p.start(echoes)
+	last := p.expect(process, "ready")
+	if runs() {
+		t.Error("a sign while pi-web has it")
+	}
+	process.Leave()
+	waitFor(t, "the sign", runs)
+	time.Sleep(signEvery + time.Second)
+	info, err := os.Stat(signPath(p.webDir, p.session))
+	if err != nil || time.Since(info.ModTime()) > signEvery {
+		t.Errorf("not written again: %v, %v", info, err)
+	}
+	if text, _ := os.ReadFile(signPath(p.webDir, p.session)); strings.TrimSpace(string(text)) != fmt.Sprintf(`{"pid":%d}`, process.PID) {
+		t.Errorf("%s", text)
+	}
+
+	process, _, _ = p.attach(process.ID)
+	if runs() {
+		t.Error("a sign although pi-web has it again")
+	}
+	process.Drop(last.Number, nil) // it has nothing to do
+	process.Leave()
+	process, _, _ = p.attach(process.ID)
+	process.Leave()
+	time.Sleep(100 * time.Millisecond)
+	if runs() {
+		t.Error("a sign for a pi that has nothing to do")
+	}
+
+	process, _, _ = p.attach(process.ID)
+	p.say(process, "more")
+	p.expect(process, "got more")
+	process.Leave()
+	waitFor(t, "the sign", runs)
+	if err := p.client.End(process.ID); err != nil || runs() {
+		t.Errorf("a sign of a pi that is gone: %v", err)
+	}
+}
+
+func TestASignThatIsLeftBehindHoldsNobodyUp(t *testing.T) {
+	agentDir := t.TempDir()
+	webDir := agentdir.WebDir(agentDir)
+	writeSign(webDir, "/x/old.jsonl", 1)
+	writeSign(webDir, "/x/new.jsonl", 1)
+	before := time.Now().Add(-signCounts - time.Second)
+	if err := os.Chtimes(signPath(webDir, "old.jsonl"), before, before); err != nil {
+		t.Fatal(err)
+	}
+	if RunsWithoutPiWeb(agentDir, "old.jsonl") || !RunsWithoutPiWeb(agentDir, "new.jsonl") {
+		t.Error("the age does not count")
+	}
+	clearSigns(webDir)
+	entries, _ := os.ReadDir(filepath.Join(webDir, signFolder))
+	if len(entries) != 1 || entries[0].Name() != "new.jsonl" {
+		t.Errorf("left %v", entries)
+	}
+}
+
 func TestAKeeperWithoutPisEnds(t *testing.T) {
 	for _, hasJobs := range []bool{false, true} {
 		p := newPlace(t, func(k *Keeper) { k.empty = 100 * time.Millisecond; k.hasJobs = func() bool { return hasJobs } })

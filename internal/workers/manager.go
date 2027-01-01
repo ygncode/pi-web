@@ -89,6 +89,8 @@ type WorkerSnapshot struct {
 	// BackgroundJobs are those that are to wake pi. Without an extension that names them
 	// it is 0.
 	BackgroundJobs int `json:"background_jobs,omitempty"`
+	// SurvivesRestart: what it does goes on while pi-web restarts.
+	SurvivesRestart bool `json:"survives_restart,omitempty"`
 }
 
 // inspector is the optional interface a worker implements to expose
@@ -557,6 +559,10 @@ func (m *Manager) Snapshot() []WorkerSnapshot {
 		}
 		if runner, ok := w.(jobRunner); ok {
 			snap.BackgroundJobs = runner.BackgroundJobs()
+		}
+		if survivor, ok := w.(interface{ SurvivesRestart() bool }); ok {
+			// Not yet when pi has not got a message that was accepted.
+			snap.SurvivesRestart = survivor.SurvivesRestart() && m.pendingSends[id] == 0
 		}
 		out = append(out, snap)
 	}

@@ -17,6 +17,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/schedules"
 	"pi-web/internal/updater"
+	"pi-web/internal/workers"
 )
 
 // Updates that this pi-web makes by itself, at night, once somebody has switched them
@@ -313,6 +314,12 @@ func (s *Server) noteActivity(now time.Time) {
 	busyAt := time.Time{}
 	if err != nil || unconfirmed(process, &machineUpdateStatus{KeepJobs: true}) != "" {
 		busyAt = now
+	}
+	// Also what goes on while pi-web restarts: Process names only what a restart ends.
+	for _, worker := range s.workerSnapshots() {
+		if worker.State == workers.WorkerStateRunning || worker.BackgroundJobs > 0 {
+			busyAt = now
+		}
 	}
 	// All of them: also in one that outlives pi-web, a command may be running.
 	if s.terminals != nil && len(s.terminals.List("")) > 0 {

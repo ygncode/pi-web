@@ -63,6 +63,8 @@ type heldPi struct {
 	conn    *connection // of the pi-web that has it
 	unseen  time.Time   // since when there is none
 	users   int         // connections that take or have the pi, see Keeper.use
+	webDir  string
+	signed  time.Time // when the sign was last written, zero without one
 	exit    *Exit
 	// isEnding: it was killed. Nobody waits for a pi-web any more.
 	isEnding bool
@@ -79,6 +81,7 @@ type connection struct {
 
 // NewKeeper needs to know whether something else runs in its unit, which ends with it.
 func NewKeeper(agentDir string, hasJobs func() bool) *Keeper {
+	clearSigns(agentdir.WebDir(agentDir))
 	return &Keeper{webDir: agentdir.WebDir(agentDir), hasJobs: hasJobs, alone: alone, empty: empty,
 		pis: map[string]*heldPi{}, starting: map[string]chan struct{}{}, left: time.Now(), emptied: time.Now()}
 }
@@ -130,6 +133,7 @@ func (k *Keeper) isOver() bool {
 		if pi.conn == nil && time.Since(pi.unseen) > k.alone {
 			pi.killLocked()
 		}
+		pi.signLocked()
 		pi.mu.Unlock()
 	}
 	if k.piWebs == 0 && time.Since(k.left) > k.alone {
@@ -297,7 +301,7 @@ func (k *Keeper) start(asked Start) (*heldPi, error) {
 	pi := &heldPi{
 		Pi:   Pi{ID: rand.Text(), SessionID: asked.SessionID, SessionPath: asked.SessionPath, Owner: lock.ID, StartedAt: time.Now()},
 		cmd:  exec.Command(asked.Command[0], asked.Command[1:]...),
-		lock: lock, ended: make(chan struct{}), unseen: time.Now(), record: record{dir: k.webDir, all: &k.recorded},
+		lock: lock, ended: make(chan struct{}), unseen: time.Now(), webDir: k.webDir, record: record{dir: k.webDir, all: &k.recorded},
 	}
 	pi.changed = sync.NewCond(&pi.mu)
 	pi.cmd.Dir, pi.cmd.Env, pi.cmd.Stderr = asked.Dir, asked.Env, &pi.stderr
@@ -393,6 +397,7 @@ func (k *Keeper) ended(pi *heldPi, err error) {
 	if err != nil {
 		pi.exit.Error = err.Error()
 	}
+	pi.signLocked()
 	pi.clearLocked()
 	pi.changed.Broadcast()
 }
@@ -402,6 +407,7 @@ func (p *heldPi) wrote(text string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	encoded := p.addLocked(Line{Text: text})
+	p.signLocked()
 	if p.conn == nil {
 		return
 	}
@@ -417,6 +423,20 @@ func (p *heldPi) addLocked(line Line) []byte {
 	p.checkSessionLocked()
 	line.At = boottime.Now()
 	return p.record.add(&line)
+}
+
+// signLocked keeps the sign true. pi is done when pi-web has dropped all lines, and only
+// pi-web can tell.
+func (p *heldPi) signLocked() {
+	needsSign := p.conn == nil && p.exit == nil && p.record.last > p.record.dropped
+	switch {
+	case needsSign && time.Since(p.signed) >= signEvery:
+		writeSign(p.webDir, p.SessionPath, p.PID)
+		p.signed = time.Now()
+	case !needsSign && !p.signed.IsZero():
+		_ = os.Remove(signPath(p.webDir, p.SessionPath))
+		p.signed = time.Time{}
+	}
 }
 
 // checkSessionLocked deletes the lines and the note if the session was deleted, moved or written anew.
@@ -485,6 +505,7 @@ func (k *Keeper) show(p *heldPi, conn net.Conn, decoder *json.Decoder) {
 		p.mu.Lock()
 		if p.conn == mine {
 			p.conn, p.unseen = nil, time.Now()
+			p.signLocked()
 		}
 		p.changed.Broadcast()
 		p.mu.Unlock()
@@ -548,6 +569,7 @@ func (p *heldPi) take(mine *connection) (Handover, io.Reader) {
 	defer p.mu.Unlock()
 	p.conn = mine
 	p.changed.Broadcast()
+	p.signLocked()
 	p.checkSessionLocked()
 	handover := p.record.handover()
 	handover.Note, handover.NoteAt, handover.Now = p.note, p.noteAt, boottime.Now()

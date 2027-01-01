@@ -43,6 +43,7 @@ test("has exactly what a computer needs", () => {
     execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: folder, encoding: "utf8" }),
   );
   assert.deepEqual(files.map(({ path }) => path).sort(), [
+    ".pi/extensions/lib/kept-session.ts",
     ".pi/extensions/lib/preview-tool.ts",
     ".pi/extensions/lib/program.ts",
     ".pi/extensions/lib/session-status.ts",
