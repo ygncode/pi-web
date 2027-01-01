@@ -214,7 +214,7 @@ export default {
   'swarm.reports': 'Berichte an die Leitung…',
   'swarm.reportsTitle': 'Berichte an „{name}“',
   'swarm.reportsOn':
-    'Ein: Wenn eine Sitzung dieses Schwarms endet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
+    'Ein: Wenn eine Sitzung dieses Schwarms endet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht löst in dieser Sitzung einen Lauf aus, was Tokens kostet. Nach dem Ausschalten kommt ein bereits wartender Bericht trotzdem noch an.',
   'swarm.reportsOff':
     'Aus: Niemand wird benachrichtigt, wenn eine Sitzung dieses Schwarms endet. Sind Berichte eingeschaltet, geht ihre letzte Antwort an die Sitzung, die sie gestartet hat. Jeder Bericht lässt diese Sitzung einmal laufen, was Tokens kostet.',
   'swarm.reportsTurnOff': 'Ausschalten',

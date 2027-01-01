@@ -215,7 +215,7 @@ export default {
   'swarm.reports': 'Informes a la sesión principal…',
   'swarm.reportsTitle': 'Informes a “{name}”',
   'swarm.reportsOn':
-    'Activado: cuando termina una sesión de este enjambre, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
+    'Activado: cuando una sesión de este enjambre termina, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens. Si lo desactivas, un informe que ya esté en espera llegará igualmente.',
   'swarm.reportsOff':
     'Desactivado: no se avisa a nadie cuando termina una sesión de este enjambre. Con los informes activados, su última respuesta se envía a la sesión que la inició. Cada informe hace que esa sesión se ejecute una vez, lo que consume tokens.',
   'swarm.reportsTurnOff': 'Desactivar',

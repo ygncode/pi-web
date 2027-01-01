@@ -215,7 +215,7 @@ export default {
   'swarm.reports': 'Rapports à la session principale…',
   'swarm.reportsTitle': 'Rapports à « {name} »',
   'swarm.reportsOn':
-    "Activé : quand une session de cet essaim se termine, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
+    "Activé : quand une session de cet essaim se termine, sa dernière réponse est envoyée à la session qui l'a démarrée. Chaque rapport déclenche une exécution de cette session, ce qui consomme des tokens. Une fois désactivé, un rapport déjà en attente arrive quand même.",
   'swarm.reportsOff':
     "Désactivé : personne n'est prévenu quand une session de cet essaim se termine. Avec les rapports activés, sa dernière réponse est transmise à la session qui l'a démarrée. Chaque rapport fait s'exécuter cette session une fois, ce qui consomme des tokens.",
   'swarm.reportsTurnOff': 'Désactiver',

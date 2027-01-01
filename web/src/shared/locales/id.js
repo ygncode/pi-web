@@ -214,7 +214,7 @@ export default {
   'swarm.reports': 'Laporan ke sesi pemimpin…',
   'swarm.reportsTitle': 'Laporan ke “{name}”',
   'swarm.reportsOn':
-    'Aktif: saat sebuah sesi dalam swarm ini berakhir, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
+    'Aktif: saat sebuah sesi di swarm ini berakhir, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakai token. Jika dinonaktifkan, laporan yang sudah menunggu tetap akan masuk.',
   'swarm.reportsOff':
     'Nonaktif: tidak ada yang diberi tahu saat sebuah sesi dalam swarm ini berakhir. Jika laporan aktif, jawaban terakhirnya dikirim ke sesi yang memulainya. Setiap laporan membuat sesi tersebut berjalan satu kali, yang memakan token.',
   'swarm.reportsTurnOff': 'Nonaktifkan',

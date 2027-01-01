@@ -215,7 +215,7 @@ export default {
   'swarm.reports': 'Mga ulat sa nangungunang session…',
   'swarm.reportsTitle': 'Mga ulat kay “{name}”',
   'swarm.reportsOn':
-    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
+    'Naka-on: kapag natapos ang isang session ng swarm na ito, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token. Kapag naka-off, darating pa rin ang ulat na naghihintay na.',
   'swarm.reportsOff':
     'Naka-off: walang inaabisuhan kapag natapos ang isang session ng swarm na ito. Kapag naka-on ang mga ulat, ipinapadala ang huling sagot nito sa session na nagsimula rito. Sa bawat ulat, tumatakbo nang isang beses ang session na iyon, na gumagamit ng mga token.',
   'swarm.reportsTurnOff': 'I-off',

@@ -27,7 +27,7 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 
 Looking up the process takes about 0.1 s on a computer with 900 processes, so it is not done for pages, and not while no pi runs.
 
-**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, create a schedule, whose sessions pi-web starts later and outside every swarm, open a side chat (`POST /api/btw/new`), or hide its open files from other programs, so that the system cannot say whose connection it is.
+**The limits stop a session that starts too much. They are not a lock:** a program runs with the user's rights. Known ways around them: claim to be a page (`Origin`), a hub (`X-Pi-Web-Hub`) or a proxy (`X-Forwarded-For`), detach from its pi, start pi itself, create a schedule, whose sessions pi-web starts later and outside every swarm, open a side chat (`POST /api/btw/new`), or hide its open files from other programs, so that the system cannot say whose connection it is.
 
 ## Limits
 
@@ -61,7 +61,7 @@ When a run in a swarm ends, `reportToParent` (`internal/server/swarm_reports.go`
 - **Its own report:** a run that ended well, and in which the session wrote to its parent within the last 2 minutes. That is known by the line with the sender, which is only a hint; a wrong one costs a report.
 - **Stop holds.** When the user stops a session, its reports go to a table of their own (`swarm_held_reports`), also those that were in the queue, and come after the next message that he sends it. A session that stops another one holds nothing back.
 - **Once.** The last entry of each run that was looked at is on disk (`swarm_reported`). So a file that was only written looks like an end, but gives no report, also after a restart.
-- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks, and only the report of a run that ended well. When the wait runs out of time, the report comes.
+- **A parent that waited** (`session send --wait`) takes the report out of its queue once it has the reply (`hasAnswer`). Only the parent can, by the process that asks, and only the report of a run that ended well. When the wait runs out of time, the report comes, and also when the reply is there before it: one run too many, nothing lost.
 - While the parent's queue is paused, its reports wait and the user is told "NAME is done" without them. So do those of a lead that he stopped.
 - Each report starts a run of the parent and so costs something.
 - **30 runs.** Two sessions can wake each other for ever, and the limits of a swarm count sessions, not runs. So reports start at most 30 runs in a swarm (`swarms.MaxReportRuns`, counted on disk in `swarm_report_runs`) until the user writes in it. Then they wait, he is told "NAME needs you", and the lead's chat says why, with "Go on". Only he can let them go on: by that button or by a message to any session of the swarm. A message of a session does not count. As with the other limits, this is no lock: the known ways to look like a page or to detach from one's pi work here too.

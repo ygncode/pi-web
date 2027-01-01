@@ -252,6 +252,17 @@ test("a new swarm gets its rules with the first message, folded in the chat", as
 
   await expect(page.getByText("This session leads a swarm")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("swarm-new.png") });
+  const session = page.url();
+  await page.getByRole("link", { name: "Read or change them" }).click();
+  const lead = page.getByRole("textbox", { name: "Rules for the lead" });
+  await expect(lead).toHaveValue(/^You lead a swarm\./);
+  await expect(page.locator("html")).not.toHaveAttribute("data-pi-nav"); // the change of page is over
+  await page.screenshot({ path: testInfo.outputPath("swarm-settings.png") });
+  await lead.fill("Be brief. You may have {max_sessions} sessions.");
+  await page.getByRole("button", { name: "Save" }).first().click();
+  await expect(page.getByRole("button", { name: "Save" }).first()).toBeDisabled();
+  // This swarm keeps the rules it began with.
+  await page.goto(session);
   await page.locator("#pi-chat-message").fill("Plan release 2.0");
   await page.locator("#pi-chat-message").press("Enter");
   if (await page.locator(".user-message").count().then((count) => count === 0)) {

@@ -215,7 +215,7 @@ export default {
   'swarm.reports': 'Reports to the lead…',
   'swarm.reportsTitle': 'Reports to “{name}”',
   'swarm.reportsOn':
-    'On: when a session of this swarm ends, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
+    'On: when a session of this swarm ends, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens. Turned off, a report that waits already still comes.',
   'swarm.reportsOff':
     'Off: nobody is told when a session of this swarm ends. With reports on, its last answer goes to the session that started it. Each report makes that session run once, which costs tokens.',
   'swarm.reportsTurnOff': 'Turn off',

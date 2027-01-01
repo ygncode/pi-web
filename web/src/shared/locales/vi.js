@@ -213,7 +213,7 @@ export default {
   'swarm.reports': 'Báo cáo cho phiên chủ trì…',
   'swarm.reportsTitle': 'Báo cáo cho “{name}”',
   'swarm.reportsOn':
-    'Đang bật: khi một phiên trong swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
+    'Bật: khi một phiên của swarm này kết thúc, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lượt, tốn token. Khi tắt, báo cáo nào đang chờ sẵn vẫn sẽ được gửi tới.',
   'swarm.reportsOff':
     'Đang tắt: không phiên nào được thông báo khi một phiên trong swarm này kết thúc. Khi bật báo cáo, câu trả lời cuối cùng của nó được gửi tới phiên đã khởi chạy nó. Mỗi báo cáo khiến phiên đó chạy một lần, việc này tốn token.',
   'swarm.reportsTurnOff': 'Tắt',

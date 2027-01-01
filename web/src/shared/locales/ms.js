@@ -213,7 +213,7 @@ export default {
   'swarm.reports': 'Laporan kepada ketua…',
   'swarm.reportsTitle': 'Laporan kepada “{name}”',
   'swarm.reportsOn':
-    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
+    'Hidup: apabila sesi dalam swarm ini tamat, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan menyebabkan sesi itu membuat satu larian, yang menggunakan token. Jika dimatikan, laporan yang sudah sedia menunggu tetap akan dihantar.',
   'swarm.reportsOff':
     'Mati: tiada siapa dimaklumkan apabila sesi dalam swarm ini tamat. Apabila laporan dihidupkan, jawapan terakhirnya dihantar kepada sesi yang memulakannya. Setiap laporan membuatkan sesi itu berjalan sekali, yang menggunakan token.',
   'swarm.reportsTurnOff': 'Matikan',

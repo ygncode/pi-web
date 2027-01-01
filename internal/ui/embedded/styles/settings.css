@@ -1460,7 +1460,8 @@ body.pi-session-page .terminal-new {
 }
 
 /* Settings → Swarm */
-.swarm-rules-field { padding: 16px 0; display: grid; gap: 4px; }
+.swarm-rules-field { padding: 12px 18px; display: grid; gap: 4px; }
+.swarm-rules-note { padding: 4px 18px 18px; }
 .swarm-rules-field label { color: var(--text); font-weight: 600; }
 .swarm-rules-field p, .swarm-rules-note { margin: 0; color: var(--text-quiet); }
 .swarm-rules-field textarea {

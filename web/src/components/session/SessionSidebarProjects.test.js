@@ -225,7 +225,12 @@ describe('SessionSidebarProjects', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     const items = screen.getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent.trim())).toEqual(['New', 'New swarm', 'Archive', 'Delete…']);
+    expect(items.map((item) => item.textContent.trim())).toEqual([
+      'New',
+      'New swarm',
+      'Archive',
+      'Delete…',
+    ]);
     await userEvent.click(items[0]);
 
     expect(createSession).toHaveBeenCalledWith('/repo/other', '');
