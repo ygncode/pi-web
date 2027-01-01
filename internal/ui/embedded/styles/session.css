@@ -6142,6 +6142,36 @@
       }
     }
 
+    /* A low window, or messages in the queue, leave less room than that: the box gives
+       way, or its buttons were below the edge. With a keyboard see "On-screen keyboard".
+       No :has() here: with it, each word of an answer restyled the whole page. */
+    html:not(.pi-keyboard-open) .pi-chat-composer.has-expanded-box {
+      flex-shrink: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      & > *,
+      & > .pi-chat-shell > * { flex-shrink: 0; }
+      & > .pi-chat-shell {
+        flex-shrink: 1;
+        min-height: 132px;
+        display: flex;
+        flex-direction: column;
+      }
+      & > .pi-chat-shell > #pi-chat-message {
+        flex: 0 1 min(56vh, 520px);
+        min-height: 46px;
+      }
+      @media (max-width: 700px) {
+        & > .pi-chat-shell > #pi-chat-message { flex-basis: 60vh; }
+      }
+      /* Only a phone on its side has no room for both. */
+      @media (max-height: 480px) {
+        & > .pi-queue-panel { flex-shrink: 1000; min-height: 42px; overflow: hidden; }
+      }
+    }
+
     .pi-chat-expand-icon, .pi-chat-collapse-icon {
       width: 13px;
       height: 13px;
