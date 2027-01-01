@@ -105,8 +105,8 @@ test("a long outline opens at the message on screen, and all of it can be scroll
   await openOutline(page);
   const active = page.locator("#tree-container .tree-node.active");
   await expect(active).toBeInViewport({ ratio: 0.9 });
-  // With the header entry. Few of them are in the page at a time.
-  expect(await outlineIds(page)).toEqual([expect.any(String), ...entries.slice(1).map(({ id }) => id)]);
+  // The header entry is no part of the conversation and comes last. Few rows are in the page at a time.
+  expect(await outlineIds(page)).toEqual([...entries.slice(1), entries[0]].map(({ id }) => id));
   expect(await rows.count()).toBeLessThan(150);
 
   // The place of a row is right also where the rows before it are not in the page.
@@ -115,7 +115,7 @@ test("a long outline opens at the message on screen, and all of it can be scroll
   await list.evaluate((element) => (element.scrollTop = 0));
   await expect(first).toBeInViewport({ ratio: 0.9 });
   const [listBox, rowBox] = [(await list.boundingBox())!, (await first.boundingBox())!];
-  expect(Math.round(rowBox.y - listBox.y - 4)).toBe((EARLY_INDEX + 1) * Math.round(rowBox.height));
+  expect(Math.round(rowBox.y - listBox.y - 4)).toBe(EARLY_INDEX * Math.round(rowBox.height));
 
   // A search from far down, and back.
   await list.evaluate((element) => (element.scrollTop = element.scrollHeight));

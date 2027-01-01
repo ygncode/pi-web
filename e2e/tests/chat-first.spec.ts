@@ -190,6 +190,8 @@ test("links to old messages, other branches, compactions and labels work", async
   await open(page, id);
   await expect(messages(page)).toContainText("After the compaction.");
   await openSessionOutline(page);
+  // Its row is far above those on screen.
+  await page.locator("#tree-search").fill("Old checkpoint");
   await expect(page.locator("#tree-container .tree-label", { hasText: "[Old checkpoint]" })).toHaveCount(1);
 });
 
