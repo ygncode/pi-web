@@ -4,7 +4,7 @@
 :is([data-theme="dark"], [data-theme="light"], [data-theme="nord"], [data-theme="dracula"]) {
     & body { font-family: var(--font-interface); }
     & :is(h1, h2, h3, h4) { font-family: var(--font-sans); color: var(--c-primary); letter-spacing: -0.01em; }
-    & :is(button, [role="button"], select) { font-family: var(--font-sans); border-radius: 6px; }
+    & :is(button, [role="button"], select, .command-menu-item, .mobile-command-item) { font-family: var(--font-sans); border-radius: 6px; }
     & .schedule-editor .field select { font-family: var(--font-sans); }
 
     /* The conversation is the focus; the side panels are one flat surface and step back until used. */
