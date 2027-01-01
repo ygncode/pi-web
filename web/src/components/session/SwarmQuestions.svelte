@@ -56,10 +56,13 @@
   const unknownAway = $derived((swarm.sessions || []).filter(({ state }) => state === 'offline'));
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);
 
+  // Whatever its pause says: one that the pause has reached still comes to rest.
+  const mayChangeAway = $derived(unknownAway.length > 0 || working.some(({ machine }) => machine));
+
   // No event comes from another machine. On the website each look costs live time.
   const AWAY_MS = 15_000;
   $effect(() => {
-    if (isServiceMode() || !swarm.paused || isSafe) return;
+    if (isServiceMode() || !swarm.paused || !mayChangeAway) return;
     const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
     return () => clearInterval(look);
   });
