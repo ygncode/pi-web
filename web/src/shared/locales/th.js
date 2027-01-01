@@ -1452,6 +1452,13 @@ export default {
   'service.runThis': 'รันคำสั่งนี้บนเครื่อง',
   'service.runThisHint':
     'รันในเทอร์มินัลของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'รันใน PowerShell ของเครื่องนั้นด้วยผู้ใช้ปกติของคุณ ไม่ใช่ในฐานะผู้ดูแลระบบ รหัสใช้ได้ครั้งเดียวภายใน 10 นาที',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'ระบบของเครื่อง',
+  'service.windowsTried':
+    'ใหม่: ขณะนี้ทดสอบบน Windows Server 2025 เท่านั้น ยังไม่ได้ทดสอบบน Windows 10 หรือ 11 บนโปรเซสเซอร์ ARM หรือแบบไม่มีสิทธิ์ผู้ดูแลระบบ',
   'service.copy': 'คัดลอก',
   'service.copied': 'คัดลอกแล้ว',
   'service.waiting': 'กำลังรอให้เครื่องเชื่อมต่อ…',
@@ -1573,6 +1580,7 @@ export default {
   'service.confirmRemove': 'ลบ {name} หรือไม่?',
   'service.confirmRemoveMessage':
     'เครื่องจะถูกตัดการเชื่อมต่อทันที และเทอร์มินัลที่เปิดจากเว็บไซต์นี้จะสิ้นสุดลง ส่วน pi-web เซสชัน กำหนดเวลา และงานที่กำลังรันของคุณจะยังอยู่บน {name} และทำงานต่อที่นั่น หากต้องการใช้เครื่องนี้ที่นี่อีกครั้ง ให้เพิ่มเครื่องใหม่',
+  'service.uninstallHintWindows': 'บน Windows ให้รันใน PowerShell:',
   'service.uninstallHint':
     'หากต้องการลบสิ่งที่คำสั่งตั้งค่าติดตั้งไว้ด้วย ให้รันคำสั่งนี้บน {name} คำสั่งนี้จะหยุด pi-web บนเครื่องนั้น หาก pi-web ถูกติดตั้งโดยคำสั่งตั้งค่า',
   'machines.intro':

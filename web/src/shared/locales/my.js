@@ -1508,6 +1508,13 @@ export default {
   'service.runThis': 'ဤ command ကို စက်တွင် run ပါ',
   'service.runThisHint':
     'ထိုစက်ရှိ terminal တွင် သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'ထိုစက်ရှိ PowerShell တွင် administrator အဖြစ်မဟုတ်ဘဲ သင့်သာမန်အသုံးပြုသူအဖြစ် run ပါ။ ကုဒ်ကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၁၀ မိနစ်အတွင်း အကျုံးဝင်သည်။',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'စက်၏ စနစ်',
+  'service.windowsTried':
+    'အသစ်- ယခုအချိန်အထိ Windows Server 2025 တွင်သာ စမ်းသပ်ထားပြီး Windows 10 သို့မဟုတ် 11 တွင်လည်းကောင်း၊ ARM processor များတွင်လည်းကောင်း၊ administrator အခွင့်အရေးမရှိဘဲလည်းကောင်း မစမ်းသပ်ရသေးပါ။',
   'service.copy': 'ကူးယူရန်',
   'service.copied': 'ကူးယူပြီးပါပြီ',
   'service.waiting': 'စက် ချိတ်ဆက်လာသည်ကို စောင့်နေသည်…',
@@ -1641,6 +1648,7 @@ export default {
   'service.confirmRemove': '{name} ကို ဖယ်ရှားမလား?',
   'service.confirmRemoveMessage':
     '၎င်းကို ချက်ချင်း ချိတ်ဆက်မှု ဖြတ်တောက်မည်ဖြစ်ပြီး ဤဝဘ်ဆိုက်မှ ဖွင့်ထားသော terminal များ ပြီးဆုံးသွားပါမည်။ pi-web၊ သင့် session များ၊ အချိန်ဇယားများနှင့် လုပ်ဆောင်နေဆဲ အလုပ်များသည် {name} ပေါ်တွင် ကျန်ရှိပြီး ထိုစက်တွင် ဆက်လက် လုပ်ဆောင်နေပါမည်။ ဤနေရာတွင် ပြန်လည် အသုံးပြုလိုပါက ၎င်းကို ထပ်ထည့်ပါ။',
+  'service.uninstallHintWindows': 'Windows တွင် PowerShell ၌-',
   'service.uninstallHint':
     'setup command က ထည့်သွင်းခဲ့သည့်အရာများကိုပါ ဖယ်ရှားလိုပါက ဤ command ကို {name} တွင် run ပါ။ pi-web ကို ထို setup command က ထည့်သွင်းခဲ့ခြင်းဖြစ်ပါက ထိုစက်ရှိ pi-web ကို ရပ်တန့်ပါမည်။',
   'machines.intro':

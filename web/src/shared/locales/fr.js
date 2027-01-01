@@ -1517,6 +1517,13 @@ export default {
   'service.runThis': 'Exécutez ceci sur la machine',
   'service.runThisHint':
     'Dans un terminal sur celle-ci, avec votre utilisateur habituel. Le code fonctionne une seule fois, pendant 10 minutes.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    "Dans PowerShell sur celle-ci, avec votre utilisateur habituel, et non en tant qu'administrateur. Le code fonctionne une seule fois, pendant 10 minutes.",
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Système de la machine',
+  'service.windowsTried':
+    "Nouveau : testé pour l'instant uniquement sur Windows Server 2025, pas encore sur Windows 10 ou 11, sur des processeurs ARM ni sans droits d'administrateur.",
   'service.copy': 'Copier',
   'service.copied': 'Copié',
   'service.waiting': 'En attente de la connexion de la machine…',
@@ -1646,6 +1653,7 @@ export default {
   'service.confirmRemove': 'Retirer {name} ?',
   'service.confirmRemoveMessage':
     "Elle est déconnectée immédiatement, et les terminaux ouverts depuis ce site web se ferment. pi-web, vos sessions, vos planifications et les tâches en cours restent sur {name} et s'y poursuivent. Pour l'utiliser à nouveau ici, ajoutez-la de nouveau.",
+  'service.uninstallHintWindows': 'Sous Windows, dans PowerShell :',
   'service.uninstallHint':
     "Pour supprimer aussi ce que la commande d'installation a installé, exécutez ceci sur {name}. Cela y arrête pi-web si c'est la commande qui l'a installé.",
   'machines.intro':

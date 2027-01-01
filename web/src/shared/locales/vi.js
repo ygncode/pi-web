@@ -1477,6 +1477,13 @@ export default {
   'service.runThis': 'Chạy lệnh này trên máy',
   'service.runThisHint':
     'Trong terminal trên máy đó, bằng người dùng thông thường của bạn. Mã chỉ dùng được một lần, trong 10 phút.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Trong PowerShell trên máy đó, bằng người dùng thông thường của bạn, không phải với quyền quản trị viên. Mã chỉ dùng được một lần, trong 10 phút.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Hệ điều hành của máy',
+  'service.windowsTried':
+    'Mới: đến nay mới chỉ được thử trên Windows Server 2025, chưa thử trên Windows 10 hoặc 11, trên bộ xử lý ARM hay khi không có quyền quản trị viên.',
   'service.copy': 'Sao chép',
   'service.copied': 'Đã sao chép',
   'service.waiting': 'Đang chờ máy kết nối…',
@@ -1607,6 +1614,7 @@ export default {
   'service.confirmRemove': 'Xóa {name}?',
   'service.confirmRemoveMessage':
     'Máy sẽ bị ngắt kết nối ngay lập tức, và các terminal được mở từ trang web này sẽ kết thúc. pi-web, các phiên, lịch và công việc đang chạy của bạn vẫn ở trên {name} và tiếp tục hoạt động tại đó. Để dùng lại máy này ở đây, hãy thêm lại máy.',
+  'service.uninstallHintWindows': 'Trên Windows, trong PowerShell:',
   'service.uninstallHint':
     'Để xóa cả những gì lệnh thiết lập đã cài đặt, hãy chạy lệnh này trên {name}. Lệnh sẽ dừng pi-web trên máy đó nếu pi-web do lệnh thiết lập cài đặt.',
   'machines.intro':

@@ -1472,6 +1472,13 @@ export default {
   'service.runThis': 'ដំណើរការពាក្យបញ្ជានេះនៅលើម៉ាស៊ីន',
   'service.runThisHint':
     'នៅក្នុងទែមីណាល់លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'នៅក្នុង PowerShell លើម៉ាស៊ីននោះ ដោយប្រើអ្នកប្រើប្រាស់ធម្មតារបស់អ្នក មិនមែនជាអ្នកគ្រប់គ្រង (administrator) ទេ។ កូដនេះប្រើបានតែម្តង ក្នុងរយៈពេល 10 នាទី។',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'ប្រព័ន្ធរបស់ម៉ាស៊ីន',
+  'service.windowsTried':
+    'ថ្មី៖ រហូតមកដល់ពេលនេះ បានសាកល្បងតែលើ Windows Server 2025 ប៉ុណ្ណោះ មិនទាន់បានសាកល្បងលើ Windows 10 ឬ 11 លើប្រូសេសស័រ ARM ឬដោយគ្មានសិទ្ធិអ្នកគ្រប់គ្រងនៅឡើយទេ។',
   'service.copy': 'ចម្លង',
   'service.copied': 'បានចម្លង',
   'service.waiting': 'កំពុងរង់ចាំម៉ាស៊ីនតភ្ជាប់…',
@@ -1599,6 +1606,7 @@ export default {
   'service.confirmRemove': 'ដក {name} ចេញឬ?',
   'service.confirmRemoveMessage':
     'វានឹងត្រូវផ្តាច់ភ្លាមៗ ហើយទែមីណាល់ដែលបើកពីគេហទំព័រនេះនឹងបញ្ចប់។ pi-web សេសិន កាលវិភាគ និងការងារដែលកំពុងដំណើរការរបស់អ្នក នៅតែមាននៅលើ {name} ហើយបន្តដំណើរការនៅទីនោះ។ ដើម្បីប្រើវានៅទីនេះម្តងទៀត សូមបន្ថែមវាឡើងវិញ។',
+  'service.uninstallHintWindows': 'នៅលើ Windows ក្នុង PowerShell៖',
   'service.uninstallHint':
     'ដើម្បីលុបអ្វីដែលពាក្យបញ្ជាដំឡើងបានដំឡើងចេញផងដែរ សូមដំណើរការពាក្យបញ្ជានេះនៅលើ {name}។ វានឹងបញ្ឈប់ pi-web នៅទីនោះ ប្រសិនបើពាក្យបញ្ជាដំឡើងបានដំឡើងវា។',
   'machines.intro':

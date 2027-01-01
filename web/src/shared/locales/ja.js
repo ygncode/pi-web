@@ -1499,6 +1499,13 @@ export default {
   'service.runThis': 'マシンでこれを実行してください',
   'service.runThisHint':
     'そのマシンのターミナルで、通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'そのマシンの PowerShell で、管理者ではなく通常のユーザーとして実行してください。コードは 1 回限り、10 分間有効です。',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'マシンのシステム',
+  'service.windowsTried':
+    '新機能: これまでに Windows Server 2025 でのみテストされています。Windows 10 や 11、ARM プロセッサ、管理者権限のない環境ではまだテストされていません。',
   'service.copy': 'コピー',
   'service.copied': 'コピーしました',
   'service.waiting': 'マシンの接続を待っています…',
@@ -1628,6 +1635,7 @@ export default {
   'service.confirmRemove': '{name} を削除しますか？',
   'service.confirmRemoveMessage':
     '接続はすぐに切断され、このウェブサイトから開いたターミナルは終了します。pi-web、セッション、スケジュール、実行中の作業は {name} に残り、そのマシンで引き続き動作します。ここで再び使うには、もう一度追加してください。',
+  'service.uninstallHintWindows': 'Windows の場合は、PowerShell で:',
   'service.uninstallHint':
     'セットアップコマンドがインストールしたものも削除するには、{name} でこれを実行してください。pi-web がそのコマンドでインストールされた場合は、そのマシンの pi-web も停止します。',
   'machines.intro':

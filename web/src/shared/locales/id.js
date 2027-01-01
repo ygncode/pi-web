@@ -1490,6 +1490,13 @@ export default {
   'service.runThis': 'Jalankan ini di mesin tersebut',
   'service.runThisHint':
     'Di terminal mesin tersebut, sebagai pengguna biasa Anda. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // PowerShell is the name of a Windows program.
+  'service.runThisHintWindows':
+    'Di PowerShell mesin tersebut, sebagai pengguna biasa Anda, bukan sebagai administrator. Kode ini hanya berlaku sekali, selama 10 menit.',
+  // Above the choice between "macOS / Linux" and "Windows", for screen readers.
+  'service.system': 'Sistem mesin',
+  'service.windowsTried':
+    'Baru: sejauh ini hanya diuji di Windows Server 2025, belum di Windows 10 atau 11, di prosesor ARM, atau tanpa hak administrator.',
   'service.copy': 'Salin',
   'service.copied': 'Disalin',
   'service.waiting': 'Menunggu mesin terhubung…',
@@ -1620,6 +1627,7 @@ export default {
   'service.confirmRemove': 'Hapus {name}?',
   'service.confirmRemoveMessage':
     'Koneksinya langsung diputus, dan terminal yang dibuka dari situs web ini akan berakhir. pi-web, sesi, jadwal, dan pekerjaan Anda yang sedang berjalan tetap ada di {name} dan berlanjut di sana. Untuk menggunakannya di sini lagi, tambahkan kembali.',
+  'service.uninstallHintWindows': 'Di Windows, di PowerShell:',
   'service.uninstallHint':
     'Untuk menghapus juga apa yang dipasang oleh perintah penyiapan, jalankan ini di {name}. Perintah ini menghentikan pi-web di sana jika pi-web dipasang oleh perintah penyiapan tersebut.',
   'machines.intro':
