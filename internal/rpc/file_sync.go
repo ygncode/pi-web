@@ -6,7 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 	"time"
+
+	"pi-web/internal/workers"
 )
 
 type fileStamp struct {
@@ -54,59 +57,121 @@ func (w *piRPCWorker) syncIfFileChanged(ctx context.Context) error {
 	if unchanged {
 		return nil
 	}
-	if err := w.switchSession(ctx); err != nil {
+	if err := w.reload(ctx); err != nil {
 		return fmt.Errorf("reload session changed outside pi-web: %w", err)
 	}
+	return nil
+}
+
+func (w *piRPCWorker) reload(ctx context.Context) error {
+	loaded := statSessionFile(w.sessionPath)
+	if err := w.switchSession(ctx); err != nil {
+		return err
+	}
 	w.mu.Lock()
-	w.syncedFile = current
+	w.syncedFile = loaded
 	w.mu.Unlock()
 	return nil
 }
 
 // pi restores a session's model when it loads the file, but a provider an
 // extension registers as a Provider object (claude-code, pi-ai's faux) only
-// counts as authenticated once an async availability check finishes, and
-// pi does not wait for it. Sometimes the reloaded session therefore comes up
-// with no usable model ("unknown"), and the next prompt fails with "No API
-// key found". After a switch_session, poll set_model for the model the
-// session used until the provider is ready.
-const modelRestoreTimeout = 10 * time.Second
-const modelRestorePoll = 100 * time.Millisecond
+// counts as authenticated once an async availability check finishes. The
+// reloaded session comes up with no usable model ("unknown"), and the next
+// prompt fails with "No API key found", in two cases:
+//   - The check is late. set_model works as soon as it is done, so poll it.
+//   - The check failed, for example because the program it asks did not answer
+//     well once. pi checks again only when it loads the session, so reload it.
+const (
+	modelRestoreTimeout = 10 * time.Second
+	modelRestorePoll    = 100 * time.Millisecond
+	modelReloadAfter    = 2 * time.Second
+)
 
-func (w *piRPCWorker) restoreModelIfLost(ctx context.Context) {
+// restoreModelIfLost returns an error when the session has no usable model after all.
+func (w *piRPCWorker) restoreModelIfLost(ctx context.Context) error {
 	w.mu.Lock()
 	needed := w.modelCheckNeeded
 	w.modelCheckNeeded = false
 	previousProvider, previousModel := w.currentProvider, w.currentModel
 	w.mu.Unlock()
 	if !needed {
-		return
+		return nil
 	}
 	state, err := w.GetState(ctx)
 	if err != nil || (state.ModelProvider != "" && state.ModelProvider != "unknown") {
-		return
+		return nil
 	}
 	provider, modelID := lastSessionModel(w.sessionPath)
 	if provider == "" || provider == "unknown" {
 		provider, modelID = previousProvider, previousModel
 	}
 	if provider == "" || provider == "unknown" || modelID == "" {
-		return
+		return nil
 	}
 	deadline := time.Now().Add(modelRestoreTimeout)
+	reloadAt := time.Now().Add(modelReloadAfter)
 	for {
-		if err := w.SetModel(ctx, provider, modelID); err == nil {
-			return
+		reloadNow := time.Now().After(reloadAt) && !w.shellCommandRuns()
+		if reloadNow {
+			reloadAt = time.Now().Add(modelReloadAfter)
+		}
+		if ready, err := w.tryModel(ctx, provider, modelID, reloadNow); ready || err != nil {
+			return err
 		}
 		if time.Now().After(deadline) {
-			return
+			w.mu.Lock()
+			w.modelCheckNeeded = true
+			w.mu.Unlock()
+			return w.modelLostError(provider, modelID)
 		}
 		select {
 		case <-ctx.Done():
-			return
+			return ctx.Err()
 		case <-time.After(modelRestorePoll):
 		}
 	}
+}
+
+// tryModel reports whether the session has a usable model. That can be another one,
+// which the user picked during the wait: holding fileMu keeps his choice from coming
+// between the check and the commands that would undo it.
+func (w *piRPCWorker) tryModel(ctx context.Context, provider, modelID string, reloadFirst bool) (bool, error) {
+	w.fileMu.Lock()
+	defer w.fileMu.Unlock()
+	if w.hasUsableModel(ctx) {
+		return true, nil
+	}
+	if reloadFirst {
+		err := w.reload(ctx)
+		w.mu.Lock()
+		w.modelCheckNeeded = false
+		w.mu.Unlock()
+		if err != nil || w.hasUsableModel(ctx) {
+			return true, err
+		}
+	}
+	return w.setModelHoldingFile(ctx, provider, modelID) == nil, nil
+}
+
+func (w *piRPCWorker) hasUsableModel(ctx context.Context) bool {
+	state, err := w.GetState(ctx)
+	return err == nil && state.ModelProvider != "" && state.ModelProvider != "unknown"
+}
+
+// modelLostError tells why the session has no model. pi's own answer to a prompt
+// would be "No API key found", whatever the reason.
+func (w *piRPCWorker) modelLostError(provider, modelID string) error {
+	problem := fmt.Sprintf("pi cannot use the model %s/%s: its provider %q is not ready", provider, modelID, provider)
+	words := problem + ". Check that you are logged in to it. If it needs a program, such as claude, that must be in a folder of the PATH in ~/.config/pi-web/env; restart pi-web after a change there. To see whether an extension failed to load, start pi in a terminal."
+	if w.stderrBuf != nil {
+		for line := range strings.Lines(w.stderrBuf.String()) {
+			if _, failure, found := strings.Cut(line, "Failed to load extension "); found {
+				words = problem + ", and pi failed to load the extension " + strings.TrimSpace(failure)
+			}
+		}
+	}
+	return &workers.PiError{Problem: problem, Words: words}
 }
 
 // lastSessionModel is the model the session last used, as pi restores it:

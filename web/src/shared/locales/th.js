@@ -615,6 +615,9 @@ export default {
   'composer.expand': 'ขยายตัวเขียน',
   'composer.searchModels': 'ค้นหาโมเดล…',
   'composer.refreshModels': 'โหลดรายการโมเดลจาก pi ใหม่',
+  'composer.noModels': 'pi ไม่มีโมเดลที่พร้อมใช้งาน',
+  'composer.noModelsHint':
+    'เข้าสู่ระบบผู้ให้บริการด้วย /login ใน pi หากโมเดลของคุณมาจากส่วนขยาย ให้ตรวจสอบว่า pi-web หาโปรแกรมที่ส่วนขยายต้องใช้พบ (PATH ใน ~/.config/pi-web/env) และคุณเข้าสู่ระบบโปรแกรมนั้นแล้ว จากนั้นโหลดรายการนี้ใหม่',
   'composer.switchModel': 'สลับโมเดล',
   'composer.switchEffort': 'สลับระดับความพยายาม',
   'composer.modelPlaceholder': 'โมเดล',

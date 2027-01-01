@@ -622,6 +622,9 @@ export default {
   'composer.expand': 'Mở rộng trình soạn',
   'composer.searchModels': 'Tìm mô hình…',
   'composer.refreshModels': 'Tải lại danh sách model từ pi',
+  'composer.noModels': 'pi không có mô hình nào sẵn sàng',
+  'composer.noModelsHint':
+    'Đăng nhập vào một nhà cung cấp bằng /login trong pi. Nếu một phần mở rộng thêm các mô hình của bạn, hãy kiểm tra xem pi-web có tìm thấy chương trình mà phần mở rộng đó cần hay không (PATH trong ~/.config/pi-web/env) và bạn đã đăng nhập vào chương trình đó chưa. Sau đó tải lại danh sách này.',
   'composer.switchModel': 'Đổi mô hình',
   'composer.switchEffort': 'Đổi mức nỗ lực',
   'composer.modelPlaceholder': 'Mô hình',

@@ -633,6 +633,9 @@ export default {
   'composer.expand': 'ရေးသားကိရိယာ ချဲ့',
   'composer.searchModels': 'မော်ဒယ်များ ရှာဖွေ…',
   'composer.refreshModels': 'pi မှ မော်ဒယ်စာရင်းကို ပြန်တင်ပါ',
+  'composer.noModels': 'pi တွင် အသင့်ဖြစ်နေသော မော်ဒယ် မရှိပါ',
+  'composer.noModelsHint':
+    'pi တွင် /login ဖြင့် ပံ့ပိုးသူတစ်ခုသို့ လော့ဂ်အင်ဝင်ပါ။ တိုးချဲ့မှုတစ်ခုက သင်၏ မော်ဒယ်များကို ထည့်ပေးပါက၊ ၎င်းလိုအပ်သော ပရိုဂရမ်ကို pi-web ရှာတွေ့ခြင်း ရှိ၊ မရှိ (~/.config/pi-web/env ထဲရှိ PATH) နှင့် ၎င်းသို့ သင် လော့ဂ်အင်ဝင်ထားခြင်း ရှိ၊ မရှိ စစ်ဆေးပါ။ ထို့နောက် ဤစာရင်းကို ပြန်ဖွင့်ပါ။',
   'composer.switchModel': 'မော်ဒယ် ပြောင်း',
   'composer.switchEffort': 'ကြိုးစားမှုအဆင့် ပြောင်း',
   'composer.modelPlaceholder': 'မော်ဒယ်',

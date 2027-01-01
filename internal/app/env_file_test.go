@@ -238,3 +238,31 @@ func TestRemoteAgentDirs(t *testing.T) {
 		}
 	}
 }
+
+func TestAddProgramFolders(t *testing.T) {
+	home, appData := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("APPDATA", appData)
+	local := filepath.Join(home, ".local", "bin")
+	added := []string{local}
+	if runtime.GOOS == "windows" {
+		added = append(added, filepath.Join(appData, "npm"))
+	}
+	for name, tc := range map[string]struct{ before, want []string }{
+		"missing: added last":       {[]string{"first", "second"}, append([]string{"first", "second"}, added...)},
+		"there: stays in its place": {append(slices.Clone(added), "last"), append(slices.Clone(added), "last")},
+		"with a separator at the end": {
+			append([]string{local + string(filepath.Separator)}, added[1:]...),
+			append([]string{local + string(filepath.Separator)}, added[1:]...),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("PATH", strings.Join(tc.before, string(os.PathListSeparator)))
+			addProgramFolders()
+			if got := filepath.SplitList(os.Getenv("PATH")); !slices.Equal(got, tc.want) {
+				t.Errorf("PATH = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

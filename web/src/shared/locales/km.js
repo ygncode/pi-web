@@ -619,6 +619,9 @@ export default {
   'composer.expand': 'ពង្រីកកម្មវិធីសរសេរ',
   'composer.searchModels': 'ស្វែងរកម៉ូដែល…',
   'composer.refreshModels': 'ផ្ទុកបញ្ជីម៉ូដែលពី pi ឡើងវិញ',
+  'composer.noModels': 'pi មិនមានម៉ូដែលដែលរួចរាល់ទេ',
+  'composer.noModelsHint':
+    'ចូលគណនីអ្នកផ្ដល់សេវាដោយប្រើ /login ក្នុង pi។ ប្រសិនបើផ្នែកបន្ថែមជាអ្នកបន្ថែមម៉ូដែលរបស់អ្នក សូមពិនិត្យថា pi-web រកឃើញកម្មវិធីដែលវាត្រូវការ (PATH ក្នុង ~/.config/pi-web/env) ហើយអ្នកបានចូលគណនីក្នុងកម្មវិធីនោះ។ បន្ទាប់មកផ្ទុកបញ្ជីនេះឡើងវិញ។',
   'composer.switchModel': 'ប្ដូរម៉ូដែល',
   'composer.switchEffort': 'ប្ដូរកម្រិតការខិតខំ',
   'composer.modelPlaceholder': 'ម៉ូដែល',
