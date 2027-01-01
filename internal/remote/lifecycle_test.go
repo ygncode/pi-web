@@ -630,6 +630,10 @@ func (m *untouchedMachine) ServeWebsiteTerminal(context.Context, string, url.Val
 	return nil
 }
 
+func (m *untouchedMachine) ServeControl(http.ResponseWriter, *http.Request, string, ControlCaller) {
+	m.t.Error("served another computer")
+}
+
 func (m *untouchedMachine) Handler() http.Handler {
 	m.t.Error("asked for the handler")
 	return http.NotFoundHandler()
