@@ -41,7 +41,7 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 
 // asksWhoSent are the requests where it matters to a machine whether the user or a
 // session of this computer sent them.
-var asksWhoSent = map[string]bool{"api/swarm": true}
+var asksWhoSent = map[string]bool{"api/swarm": true, "api/swarm-rules": true}
 
 func isMachinePage(method, rest string) bool {
 	if rest == "" {

@@ -11,22 +11,26 @@ import (
 // not pass it on.
 const PausePath = "/api/pause-session"
 
-// Order is what: pause, stop or resume. The machine does not follow one with a lower number
-// than the newest it got. made is the number of the order that has ended a run there last.
-// ErrUnsupported: the pi-web there knows no pause.
-func (r Remote) Order(ctx context.Context, sessionID, what string, number int64) (made int64, err error) {
-	var answer struct {
-		OK   bool  `json:"ok"`
-		Made int64 `json:"made"`
-	}
+// Followed is the answer to an order. Newest is the highest number the machine has had for
+// the session: when it is above the order's own, the order was not followed. Made is the
+// number of the order that has ended a run there last.
+type Followed struct {
+	OK     bool  `json:"ok"`
+	Newest int64 `json:"newest"`
+	Made   int64 `json:"made"`
+}
+
+// Order is what: pause, stop or resume. ErrUnsupported: the pi-web there knows no pause.
+func (r Remote) Order(ctx context.Context, sessionID, what string, number int64) (Followed, error) {
+	var answer Followed
 	query := url.Values{"id": {sessionID}, "do": {what}, "number": {strconv.FormatInt(number, 10)}}
 	if err := r.call(ctx, sessionsTimeout, http.MethodPost, PausePath+"?"+query.Encode(), &answer); err != nil {
-		return 0, err
+		return Followed{}, err
 	}
 	if !answer.OK {
-		return 0, ErrUnsupported
+		return Followed{}, ErrUnsupported
 	}
-	return answer.Made, nil
+	return answer, nil
 }
 
 // Cancel stops the run of a session at once. Every version knows it.
