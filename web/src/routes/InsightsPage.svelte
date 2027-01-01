@@ -1,6 +1,8 @@
 <script>
   // What the sessions on this computer add up to. Asked for when the page opens and
   // when another period is chosen, never by timer.
+  import { pageUrl } from '../shared/machine.js';
+  import { viewMachine } from '../shared/view-machine.svelte.js';
   import { handleNavClick } from '../shared/navigation.js';
   import { t } from '../shared/i18n.js';
   import { readRouteCache, writeRouteCache } from '../shared/route-cache.js';
@@ -15,6 +17,7 @@
     largestRows,
   } from '../index/insights.js';
 
+  const machineId = viewMachine();
   const LIST_ROWS = 6;
 
   const backHref = typeof window.history.state?.back === 'string' ? window.history.state.back : '/';
@@ -61,7 +64,7 @@
     loading = true;
     error = '';
     try {
-      const answer = await fetchInsights(days);
+      const answer = await fetchInsights(days, machineId);
       if (request !== latestRequest) return;
       data = answer;
       writeRouteCache('insights', { days, figureId, data });
@@ -254,6 +257,7 @@
                 {#each hours as value, hour (hour)}
                   <span
                     class="insights-hour"
+                    role="presentation"
                     class:used={value > 0}
                     style:--share={value / busiest.value}
                     onpointerenter={() => (pointedHour = { weekday, hour, value })}
@@ -274,7 +278,7 @@
             <h2>{t('insights.largestSessions')}</h2>
             <ol class="insights-sessions">
               {#each sessions.shown as { row, value } (row.id)}
-                {@const href = `/session?id=${encodeURIComponent(row.id)}`}
+                {@const href = pageUrl(`/session?id=${encodeURIComponent(row.id)}`, machineId)}
                 <li>
                   {#if row.archived}
                     <span class="insights-name">{row.name}</span>

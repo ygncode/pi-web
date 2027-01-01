@@ -107,7 +107,7 @@
     !machineId &&
       !isServiceMode() && {
         kind: 'link',
-        href: '/insights',
+        href: pageUrl('/insights', machineId),
         hasBackButton: true,
         icon: TrendingUp,
         label: 'insights.title',

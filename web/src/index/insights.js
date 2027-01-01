@@ -1,5 +1,6 @@
 // Numbers and dates of the Insights page, in the language of the page.
 import { getJSON } from '../shared/api.js';
+import { apiUrl } from '../shared/machine.js';
 
 export const PERIODS = [
   { days: 7, label: 'insights.days7' },
@@ -8,9 +9,11 @@ export const PERIODS = [
   { days: 0, label: 'insights.allTime' },
 ];
 
-export function fetchInsights(days) {
+export function fetchInsights(days, machineId) {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  return getJSON(`/api/insights?${new URLSearchParams({ days, tz: timeZone || '' })}`);
+  return getJSON(
+    apiUrl(`/api/insights?${new URLSearchParams({ days, tz: timeZone || '' })}`, machineId),
+  );
 }
 
 // A language the user added can have a code that Intl refuses.

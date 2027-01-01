@@ -134,6 +134,7 @@ pi-web/
 │   │   ├── machine_followers.go # One follower per machine in the hub's list
 │   │   ├── scheduler.go        # Cron tick loop + fireSchedule runner (creates a session, sends instructions)
 │   │   ├── schedules_api.go    # /api/schedules + /api/schedule(/run|/runs) handlers
+│   │   ├── insights.go         # /api/insights
 │   │   ├── terminals.go        # /api/terminals and its socket
 │   │   ├── update.go           # /api/version, check-update, update, restart handlers
 │   │   ├── events.go           # SSE endpoint (/events)
@@ -149,6 +150,7 @@ pi-web/
 │   │   ├── title.go            # ReadTitleInputs: extract auto-title source text from a session
 │   │   ├── cache.go            # Modtime-aware session cache
 │   │   └── lookup.go           # Resolve session by ID
+│   ├── insights/               # Adds up the use of pi in the session files, see insights.md
 │   ├── schedules/
 │   │   └── schedule.go         # Schedule/Run structs, SQLite store, cron next-fire (robfig/cron)
 │   └── workers/
@@ -226,7 +228,8 @@ projects are enabled), `app_settings` (the project-filter master switch, default
 off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
 review notes keyed by session id; see `annotations.go`), `schedules` +
 `schedule_runs` (definitions and firing history; see `internal/schedules`),
-`review_comments` (per-session diff review notes; see `diff.go`), and
+`review_comments` (per-session diff review notes; see `diff.go`),
+`insights_sessions` (what each session file adds up to; see [insights.md](insights.md)), and
 `chat_queue_items` + `chat_queue_images` + `chat_queue_state` (queued
 messages, their image attachments, and per-session pause state; see
 `internal/chatqueue`). See `projects.go`, `settings.go`, `btw.go`,
@@ -417,6 +420,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/push/vapid` | GET | `handleVapid` | VAPID public key (when push enabled) |
 | `/api/push/subscribe` | POST | `handleSubscribe` | Register a web-push subscription |
 | `/api/push/unsubscribe` | POST | `handleUnsubscribe` | Remove a web-push subscription |
+| `/api/insights` | GET | `handleInsights` | Use of pi on this computer: `?days=7\|30\|90\|0&tz=<zone>`, 0 is all time. Not forwarded. See [insights.md](insights.md) |
 | `/api/schedules` | GET/POST | `handleApiSchedules` | List schedules (with `nextRunAt`) / create (SQLite) |
 | `/api/schedule` | GET/POST/PUT/DELETE | `handleApiSchedule` | Read/update/delete one schedule (`?id=`) |
 | `/api/schedule/run` | POST | `handleApiScheduleRun` | Fire a schedule now (`?id=`); returns created `sessionId`, with `background=1` before pi has started |
