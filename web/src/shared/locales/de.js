@@ -1717,6 +1717,9 @@ export default {
   'autoUpdate.hint':
     'Nachts zwischen {from} und {until} Uhr, wenn dieser Computer eingeschaltet ist und seit {minutes} Minuten nichts darauf gelaufen ist. Bei einer neuen Version wird zuerst {hours} Stunden gewartet.',
   'autoUpdate.byDefault': 'An, sofern du es nicht ausschaltest.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Du wurdest an diesem Computer am {when} informiert.',
+  'autoUpdate.toldOnWebsite': 'Du wurdest auf der Website am {when} informiert.',
   'autoUpdate.onFromHere': 'An diesem Computer eingeschaltet am {when}.',
   'autoUpdate.onFromWebsite': 'Über die Website eingeschaltet am {when}.',
   'autoUpdate.offFromHere': 'An diesem Computer ausgeschaltet am {when}.',

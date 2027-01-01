@@ -12,18 +12,24 @@
   let busy = $state(false);
   let error = $state('');
 
-  // Seen, not only made: the page can be in a tab behind, or another notice in this place.
+  // Really on the screen: not in a tab behind, scrolled away, or under a window of the page,
+  // which an IntersectionObserver would not notice. Both what it says and the way out.
+  function isOnScreen(element) {
+    if (document.visibilityState !== 'visible') return false;
+    return ['h2', '[data-auto-update-switch-off]'].every((selector) => {
+      const part = element.querySelector(selector);
+      const { left, top, width, height } = part.getBoundingClientRect();
+      return part.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+  }
+
   function whenSeen(element) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        tellAutoUpdateDefault(machineId, 'shown').catch(() => {}); // Told again the next time.
-      },
-      { threshold: 0.5 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
+    const timer = setInterval(() => {
+      if (!isOnScreen(element)) return;
+      clearInterval(timer);
+      tellAutoUpdateDefault(machineId, 'shown').catch(() => {}); // Told again the next time.
+    }, 1000);
+    return () => clearInterval(timer);
   }
 
   // Also by the switch in Settings: then there is nothing to tell any more.

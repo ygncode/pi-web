@@ -55,6 +55,8 @@ export function checkedAutoUpdate(answer, machineId = '') {
     on: answer.on,
     byDefault: answer.on && answer.byDefault === true,
     tell: answer.on && answer.byDefault === true && answer.tell === true,
+    toldAt: dateOf(answer.toldAt),
+    toldBy: answer.toldBy === 'website' ? 'website' : 'here',
     changedAt: dateOf(answer.changedAt),
     changedBy: answer.changedBy === 'website' ? 'website' : 'here',
     problem: answer.problem ? textLike(answer.problem, CODE) || 'unknown' : '',

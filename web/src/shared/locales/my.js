@@ -1713,6 +1713,9 @@ export default {
   'autoUpdate.hint':
     'ည {from} နှင့် {until} ကြား၊ ဤကွန်ပျူတာ ဖွင့်ထားပြီး ၎င်းပေါ်တွင် {minutes} မိနစ်ကြာ ဘာမျှ မလုပ်ဆောင်ခဲ့လျှင် အပ်ဒိတ်လုပ်ပါမည်။ ဗားရှင်းအသစ်ကို {hours} နာရီ အရင်စောင့်ပါသည်။',
   'autoUpdate.byDefault': 'သင် ပိတ်မထားပါက ဖွင့်ထားသည်။',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '{when} တွင် ဤကွန်ပျူတာ၌ သင့်အား အသိပေးခဲ့သည်။',
+  'autoUpdate.toldOnWebsite': '{when} တွင် ဝဘ်ဆိုက်ပေါ်၌ သင့်အား အသိပေးခဲ့သည်။',
   'autoUpdate.onFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ဖွင့်ခဲ့သည်။',
   'autoUpdate.onFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ဖွင့်ခဲ့သည်။',
   'autoUpdate.offFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ပိတ်ခဲ့သည်။',

@@ -61,10 +61,13 @@ type autoUpdateFile struct {
 	On bool `json:"on"`
 	// ByDefault: nobody has chosen, so it is on.
 	ByDefault bool `json:"byDefault,omitempty"`
-	// ToldAt is when a page first showed that it is on by default. ToldRead is set once
-	// that notice was closed.
+	// ToldBy is who first said that the notice about that was on a screen: changedHere or
+	// changedByWebsite. ToldRead is set once it was closed.
+	ToldBy   string `json:"toldBy,omitempty"`
+	ToldRead bool   `json:"toldRead,omitempty"`
+	// ToldAt is when npm was asked first after that, by npm's clock: that of this
+	// computer can be wrong, and be put right later.
 	ToldAt    time.Time `json:"toldAt,omitzero"`
-	ToldRead  bool      `json:"toldRead,omitempty"`
 	ChangedAt time.Time `json:"changedAt,omitzero"`
 	ChangedBy string    `json:"changedBy,omitempty"`
 	// Tried counts how often the newest release was tried.
@@ -73,9 +76,12 @@ type autoUpdateFile struct {
 	Last *autoUpdateResult `json:"last,omitempty"`
 }
 
-// mayBegin: nobody's computer changes by itself before its owner was told.
-func (f autoUpdateFile) mayBegin(now time.Time) bool {
-	return f.On || f.ByDefault && !f.ToldAt.IsZero() && now.Sub(f.ToldAt) >= autoUpdateToldBefore
+// wasTold: nobody's computer changes by itself before its owner was told. How long ago
+// that has to be is for isToldLongEnough.
+func (f autoUpdateFile) wasTold() bool { return f.On || f.ByDefault && f.ToldBy != "" }
+
+func (f autoUpdateFile) isToldLongEnough(npmNow time.Time) bool {
+	return f.On || f.ByDefault && !f.ToldAt.IsZero() && npmNow.Sub(f.ToldAt) >= autoUpdateToldBefore
 }
 
 type autoUpdateTries struct {
@@ -178,8 +184,36 @@ func (s *Server) tryAutoUpdate(ctx context.Context) {
 	checkCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	info, err := s.updater.Check(checkCtx)
 	cancel()
-	if err == nil && s.mayInstallByItself(info, s.now()) {
+	if err != nil {
+		return
+	}
+	s.noteToldAt(info.AskedAt)
+	if s.autoUpdates.read().isToldLongEnough(info.AskedAt) && s.mayInstallByItself(info, s.now()) {
 		s.updateByItself(ctx, SettledRelease{info.Latest, info.AskedAt.Add(-autoUpdateReleaseAge)})
+	}
+}
+
+// askWhenTold begins the 24 hours at once. Without an answer the next night does it.
+func (s *Server) askWhenTold(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	if info, err := s.updater.Check(ctx); err == nil {
+		s.noteToldAt(info.AskedAt)
+	}
+}
+
+func (s *Server) noteToldAt(npmNow time.Time) {
+	needsTime := func(file autoUpdateFile) bool { return file.ByDefault && file.ToldBy != "" && file.ToldAt.IsZero() }
+	if npmNow.IsZero() || !needsTime(s.autoUpdates.read()) {
+		return
+	}
+	err := s.autoUpdates.change(func(file *autoUpdateFile) {
+		if needsTime(*file) {
+			file.ToldAt = npmNow.UTC()
+		}
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "automatic updates: %v\n", err)
 	}
 }
 
@@ -330,7 +364,7 @@ func (s *Server) autoUpdateWithdrawn(ctx context.Context, version string) string
 // asked before the download, and again right before the restart.
 func (s *Server) autoUpdateStopped() string {
 	now := s.now()
-	if !s.autoUpdates.read().mayBegin(now) {
+	if !s.autoUpdates.read().wasTold() {
 		return resultNotStarted
 	}
 	s.noteActivity(now)
@@ -409,6 +443,8 @@ type autoUpdateStatus struct {
 	// still to be shown.
 	ByDefault bool      `json:"byDefault,omitempty"`
 	Tell      bool      `json:"tell,omitempty"`
+	ToldAt    time.Time `json:"toldAt,omitzero"`
+	ToldBy    string    `json:"toldBy,omitempty"`
 	ChangedAt time.Time `json:"changedAt,omitzero"`
 	ChangedBy string    `json:"changedBy,omitempty"`
 	// Problem is why it does nothing on this computer, also while it is on.
@@ -440,6 +476,9 @@ func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code in
 		From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil),
 		ReleaseHours: int(autoUpdateReleaseAge.Hours()), IdleMinutes: int(autoUpdateIdle.Minutes()), Last: file.Last,
 		Unread: s.unreadAutoUpdate(s.updater.Info().Current) != nil,
+	}
+	if byDefault {
+		status.ToldAt, status.ToldBy = file.ToldAt, file.ToldBy
 	}
 	if status.Last != nil && auth.FromRemoteLine(r.Context()) {
 		status.Last.Error = "" // the output of npm, with paths of this computer
@@ -492,6 +531,7 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	if auth.FromRemoteLine(r.Context()) {
 		by = changedByWebsite
 	}
+	isFirstTold := false
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {
 		switch {
 		case input.Read != nil:
@@ -502,8 +542,8 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 			if !file.ByDefault {
 				return
 			}
-			if file.ToldAt.IsZero() {
-				file.ToldAt = s.now().UTC()
+			if file.ToldBy == "" {
+				file.ToldBy, isFirstTold = by, true
 			}
 			file.ToldRead = file.ToldRead || *input.Told == toldClosed
 		case file.On != *input.On || file.ByDefault:
@@ -514,6 +554,9 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 		fmt.Fprintf(os.Stderr, "automatic updates: %v\n", err)
 		writeJSONError(w, http.StatusInternalServerError, "this could not be saved")
 		return
+	}
+	if isFirstTold {
+		s.startTask(s.askWhenTold)
 	}
 	s.writeAutoUpdate(w, r, 0)
 }

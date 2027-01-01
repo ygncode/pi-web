@@ -1574,6 +1574,9 @@ export default {
   'autoUpdate.hint':
     '在夜间 {from} 至 {until} 之间更新，前提是这台电脑已开机，且已有 {minutes} 分钟没有运行任何任务。新版本发布后会先等待 {hours} 小时。',
   'autoUpdate.byDefault': '默认开启，除非您将其关闭。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '已于 {when} 在这台电脑上告知您。',
+  'autoUpdate.toldOnWebsite': '已于 {when} 在网站上告知您。',
   'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
   'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',

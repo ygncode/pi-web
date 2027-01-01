@@ -1709,6 +1709,9 @@ export default {
   'autoUpdate.hint':
     'Sa pagitan ng {from} at {until} sa gabi, kung naka-on ang computer na ito at walang tumakbo rito sa loob ng {minutes} minuto. Naghihintay muna ng {hours} oras ang bagong release.',
   'autoUpdate.byDefault': 'Naka-on maliban kung i-off mo.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Ipinaalam ito sa iyo sa computer na ito noong {when}.',
+  'autoUpdate.toldOnWebsite': 'Ipinaalam ito sa iyo sa website noong {when}.',
   'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
   'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
   'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',

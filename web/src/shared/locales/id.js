@@ -1689,6 +1689,9 @@ export default {
   'autoUpdate.hint':
     'Antara pukul {from} dan {until} malam hari, jika komputer ini menyala dan tidak ada yang berjalan di dalamnya selama {minutes} menit. Rilis baru ditunda {hours} jam terlebih dahulu.',
   'autoUpdate.byDefault': 'Aktif kecuali Anda menonaktifkannya.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Anda telah diberi tahu di komputer ini pada {when}.',
+  'autoUpdate.toldOnWebsite': 'Anda telah diberi tahu di situs web pada {when}.',
   'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
   'autoUpdate.offFromHere': 'Dinonaktifkan di komputer ini pada {when}.',

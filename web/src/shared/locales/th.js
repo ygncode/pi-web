@@ -1640,6 +1640,9 @@ export default {
   'autoUpdate.hint':
     'ช่วงกลางคืนระหว่าง {from} ถึง {until} หากคอมพิวเตอร์เครื่องนี้เปิดอยู่และไม่มีงานใดทำงานมาแล้ว {minutes} นาที รุ่นใหม่จะรอ {hours} ชั่วโมงก่อนติดตั้ง',
   'autoUpdate.byDefault': 'เปิดอยู่ เว้นแต่คุณจะปิด',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'แจ้งให้คุณทราบที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
+  'autoUpdate.toldOnWebsite': 'แจ้งให้คุณทราบบนเว็บไซต์เมื่อ {when}',
   'autoUpdate.onFromHere': 'เปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
   'autoUpdate.offFromHere': 'ปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',

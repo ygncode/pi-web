@@ -1699,6 +1699,9 @@ export default {
   'autoUpdate.hint':
     '夜間の {from} から {until} の間に、このコンピューターの電源が入っていて、{minutes} 分間何も実行されていない場合に更新します。新しいリリースは、公開から {hours} 時間待ってから適用されます。',
   'autoUpdate.byDefault': 'オフにしない限りオンです。',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': '{when} にこのコンピューターでお知らせしました。',
+  'autoUpdate.toldOnWebsite': '{when} にウェブサイトでお知らせしました。',
   'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
   'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
   'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',

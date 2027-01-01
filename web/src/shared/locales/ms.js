@@ -1695,6 +1695,9 @@ export default {
   'autoUpdate.hint':
     'Antara {from} dan {until} pada waktu malam, jika komputer ini hidup dan tiada apa-apa berjalan padanya selama {minutes} minit. Keluaran baharu menunggu {hours} jam dahulu.',
   'autoUpdate.byDefault': 'Hidup melainkan anda mematikannya.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Anda telah dimaklumkan pada komputer ini pada {when}.',
+  'autoUpdate.toldOnWebsite': 'Anda telah dimaklumkan di laman web pada {when}.',
   'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
   'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',

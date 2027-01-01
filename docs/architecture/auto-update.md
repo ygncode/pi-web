@@ -7,14 +7,18 @@
 | `auto-update.json` | Means |
 |---|---|
 | No file | Nobody chose: **on**, but no update begins before the owner was told |
-| `byDefault: true` | The same; `toldAt` is when he was told |
+| `byDefault: true` | The same, with `toldBy` and `toldAt` once he was told |
 | `on: true` | He switched it on. Nothing has to be told |
 | `on: false` without `byDefault` | He switched it off. It stays off, also across updates |
 | Damaged, unreadable, or a link to nothing | Off |
 
 **beta.63 was off by default.** It wrote the file only after a choice, also when somebody pressed "off" while it was off. So a computer that ran it without a choice has no file. The other way round, beta.63 reads `byDefault` as off and keeps it off; going back never switches it on.
 
-**Told** means that the notice (`AutoUpdateDefaultNotice.svelte`) was really on a screen: the page says so (`POST {told: "shown"}`) only once the browser reports half of it as visible, so not from a tab behind, and not while another notice has its place. Whether somebody read it, nobody can know. The notice names the hours and the restart, has a button that switches it off, and comes back until it is closed. **The first update comes at least 24 hours after it was first shown** (`autoUpdateToldBefore`).
+**Told** means that the notice (`AutoUpdateDefaultNotice.svelte`) was really on a screen: the page says so (`POST {told: "shown"}`) only once the title and the "Switch off" button are on top at their place (`elementFromPoint`) in a tab that is in front. So not from a tab behind, scrolled away, under a window of the page, or while another notice has its place. Whether somebody read it, nobody can know. The notice names the hours and the restart, and comes back until it is closed.
+
+**The first update comes at least 24 hours later** (`autoUpdateToldBefore`), **by npm's clock:** npm is asked once when the notice was shown, else in the next night, and its time then is `toldAt`. A wrong clock here, also one that is put right meanwhile, does not shorten them.
+
+`toldBy` is who said first that it was shown, `here` or `website`. Settings shows it with the time, because a taken-over website could say it without anybody having seen anything.
 
 **A computer that nobody opens is never told, and so never updates itself,** until somebody opens its pi-web, or its page on the website, or runs `pi-web-ctl server auto-update on`. That is also so for a headless one that is used only from another pi-web, and for one whose website is too old to have the notice.
 

@@ -1720,6 +1720,9 @@ export default {
   'autoUpdate.hint':
     'La nuit entre {from} et {until}, si cet ordinateur est allumé et que rien ne s’y est exécuté depuis {minutes} minutes. Une nouvelle version attend d’abord {hours} heures.',
   'autoUpdate.byDefault': 'Activé, sauf si vous le désactivez.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Vous en avez été informé sur cet ordinateur le {when}.',
+  'autoUpdate.toldOnWebsite': 'Vous en avez été informé sur le site web le {when}.',
   'autoUpdate.onFromHere': 'Activé sur cet ordinateur le {when}.',
   'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
   'autoUpdate.offFromHere': 'Désactivé sur cet ordinateur le {when}.',

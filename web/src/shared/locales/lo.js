@@ -1648,6 +1648,9 @@ export default {
   'autoUpdate.hint':
     'ລະຫວ່າງ {from} ຫາ {until} ໃນຕອນກາງຄືນ, ຖ້າຄອມພິວເຕີນີ້ເປີດຢູ່ ແລະ ບໍ່ມີຫຍັງເຮັດວຽກຢູ່ໃນເຄື່ອງເປັນເວລາ {minutes} ນາທີ. ລຸ້ນໃໝ່ຈະລໍຖ້າ {hours} ຊົ່ວໂມງກ່ອນ.',
   'autoUpdate.byDefault': 'ເປີດຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະປິດມັນ.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'ທ່ານໄດ້ຮັບແຈ້ງຢູ່ຄອມພິວເຕີນີ້ເມື່ອ {when}.',
+  'autoUpdate.toldOnWebsite': 'ທ່ານໄດ້ຮັບແຈ້ງຢູ່ເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.onFromHere': 'ເປີດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
   'autoUpdate.onFromWebsite': 'ເປີດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.offFromHere': 'ປິດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',

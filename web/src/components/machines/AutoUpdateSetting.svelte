@@ -74,7 +74,13 @@
         >
       {/if}
       {#if status.byDefault}
-        <span class="hint" data-auto-update-by-default>{t('autoUpdate.byDefault')}</span>
+        <span class="hint" data-auto-update-by-default
+          >{t('autoUpdate.byDefault')}
+          {#if status.toldAt}{t(
+              status.toldBy === 'website' ? 'autoUpdate.toldOnWebsite' : 'autoUpdate.toldHere',
+              { when: formatWhen(status.toldAt) },
+            )}{/if}</span
+        >
       {:else if status.changedAt}
         <span class="hint" data-auto-update-changed
           >{t(

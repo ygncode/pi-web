@@ -104,19 +104,17 @@ describe('the switch for automatic updates', () => {
 
 describe('the notice that it is on by default', () => {
   const hours = { from: '02:00', until: '05:00' };
-  let see;
+  // What is on top at every place of the page, as the browser would say.
+  let onTop;
 
   beforeEach(() => {
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(callback) {
-          see = (isIntersecting) => callback([{ isIntersecting }]);
-        }
-        observe() {}
-        disconnect() {}
-      },
-    );
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTop = () => null;
+    document.elementFromPoint = () => onTop();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete document.elementFromPoint;
   });
 
   const byDefault = { ...off, on: true, byDefault: true, tell: true };
@@ -128,13 +126,28 @@ describe('the notice that it is on by default', () => {
     for (const part of ['02:00', '05:00', 'restarts', '24 hours', 'Settings → Machines']) {
       expect(notice().textContent).toContain(part);
     }
-    see(false);
-    expect(requests).toEqual([]);
-    see(true);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // under a window of the page, or scrolled away
+    onTop = () => notice().querySelector('h2');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // the way out is not on the screen
+    const parts = ['h2', '[data-auto-update-switch-off]'];
+    let asked = 0;
+    onTop = () => notice()?.querySelector(parts[asked++ % 2]);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(requests).toEqual([]); // a tab behind
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    await vi.advanceTimersByTimeAsync(3000);
     await waitFor(() => expect(requests.map(({ body }) => body)).toEqual([{ told: 'shown' }]));
     await fireEvent.click(q('[data-auto-update-default-close]'));
     expect(notice()).toBeNull();
     expect(requests.at(-1).body).toEqual({ told: 'closed' });
+  });
+
+  it('says in Settings where the owner was told', async () => {
+    await showSwitch({ ...byDefault, toldAt: at, toldBy: 'website' });
+    expect(q('[data-auto-update-by-default]').textContent).toContain('told on the website');
   });
 
   it('switches it off, and the switch in Settings follows', async () => {

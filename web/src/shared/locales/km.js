@@ -1668,6 +1668,9 @@ export default {
   'autoUpdate.hint':
     'នៅពេលយប់ចន្លោះម៉ោង {from} និង {until} ប្រសិនបើកុំព្យូទ័រនេះបើក ហើយគ្មានអ្វីដំណើរការលើវាអស់រយៈពេល {minutes} នាទី។ កំណែចេញថ្មីត្រូវរង់ចាំ {hours} ម៉ោងជាមុនសិន។',
   'autoUpdate.byDefault': 'បើក លុះត្រាតែអ្នកបិទវា។',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'អ្នកត្រូវបានជូនដំណឹងនៅលើកុំព្យូទ័រនេះនៅ {when}។',
+  'autoUpdate.toldOnWebsite': 'អ្នកត្រូវបានជូនដំណឹងនៅលើគេហទំព័រនៅ {when}។',
   'autoUpdate.onFromHere': 'បានបើកនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
   'autoUpdate.offFromHere': 'បានបិទនៅលើកុំព្យូទ័រនេះនៅ {when}។',

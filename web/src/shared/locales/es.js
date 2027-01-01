@@ -1692,6 +1692,9 @@ export default {
   'autoUpdate.hint':
     'Entre las {from} y las {until} de la noche, si este equipo está encendido y no se ha ejecutado nada en él durante {minutes} minutos. Una versión nueva espera antes {hours} horas.',
   'autoUpdate.byDefault': 'Activado a menos que lo desactives.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Se te informó en este equipo el {when}.',
+  'autoUpdate.toldOnWebsite': 'Se te informó en el sitio web el {when}.',
   'autoUpdate.onFromHere': 'Activado en este equipo el {when}.',
   'autoUpdate.onFromWebsite': 'Activado desde el sitio web el {when}.',
   'autoUpdate.offFromHere': 'Desactivado en este equipo el {when}.',

@@ -214,6 +214,10 @@ func TestAutoUpdateByDefaultTellsFirst(t *testing.T) {
 		}
 		told := quietNight.AddDate(0, 0, 9)
 		box.request(t, fromWebsite, http.MethodPost, `{"told":"shown"}`)
+		box.awaitToldAt(t)
+		if _, status := box.request(t, false, http.MethodGet, ""); (status.ToldBy == changedByWebsite) != fromWebsite || !status.ToldAt.Equal(told) {
+			t.Errorf("who told it: %+v", status)
+		}
 		for _, after := range []time.Duration{time.Minute, 23*time.Hour + 59*time.Minute} {
 			box.set(func() { box.at = told.Add(after) })
 			box.request(t, fromWebsite, http.MethodPost, `{"told":"shown"}`) // again: the first counts
@@ -231,6 +235,50 @@ func TestAutoUpdateByDefaultTellsFirst(t *testing.T) {
 		box.set(func() { box.at = told.Add(24 * time.Hour) })
 		box.look(t)
 		eventually(t, "the restart", box.isRestarting)
+	}
+}
+
+func (b *autoUpdateBox) awaitToldAt(t *testing.T) {
+	t.Helper()
+	eventually(t, "the time by npm's clock", func() bool { return !b.autoUpdates.read().ToldAt.IsZero() })
+}
+
+// The clock of a computer without a battery is wrong until the network puts it right.
+func TestAutoUpdateCountsFromTheNoticeByNpmsClock(t *testing.T) {
+	for name, wrong := range map[string]time.Duration{"a year behind": -365 * 24 * time.Hour, "two days behind": -48 * time.Hour, "ahead": 48 * time.Hour} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.set(func() { box.at, box.npmClock = quietNight.Add(wrong), -wrong })
+			box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+			box.awaitToldAt(t)
+			box.set(func() { box.at, box.npmClock = quietNight.Add(time.Hour), 0 })
+			if box.look(t); len(box.asked()) != 0 {
+				t.Fatal("it began an hour after it was told")
+			}
+			box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+			if box.look(t); len(box.asked()) != 1 {
+				t.Error("it did not begin after a day")
+			}
+		})
+	}
+}
+
+func TestAutoUpdateToldWithoutANetworkCountsFromTheNextAnswer(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.set(func() { box.offline = true })
+	box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+	box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+	box.look(t)
+	if file := box.autoUpdates.read(); !file.ToldAt.IsZero() {
+		t.Fatalf("%+v", file)
+	}
+	box.set(func() { box.offline, box.at = false, quietNight.Add(48*time.Hour) })
+	if box.look(t); len(box.asked()) != 0 {
+		t.Fatal("it began with the first answer")
+	}
+	box.set(func() { box.at = quietNight.Add(72 * time.Hour) })
+	if box.look(t); len(box.asked()) != 1 {
+		t.Error("it did not begin a day after the first answer")
 	}
 }
 
@@ -711,7 +759,7 @@ func TestAutoUpdateTakesNothingElse(t *testing.T) {
 	if box.mux.ServeHTTP(w, r); w.Code == http.StatusOK {
 		t.Error("without the token")
 	}
-	if file := box.autoUpdates.read(); file.On || !file.ToldAt.IsZero() {
+	if file := box.autoUpdates.read(); file.On || file.ToldBy != "" {
 		t.Errorf("%+v", file)
 	}
 }

@@ -1649,6 +1649,9 @@ export default {
   'autoUpdate.hint':
     'Between {from} and {until} at night, if this computer is on and nothing has run on it for {minutes} minutes. A new release waits {hours} hours first.',
   'autoUpdate.byDefault': 'On unless you switch it off.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'You were told at this computer on {when}.',
+  'autoUpdate.toldOnWebsite': 'You were told on the website on {when}.',
   'autoUpdate.onFromHere': 'Switched on at this computer on {when}.',
   'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
   'autoUpdate.offFromHere': 'Switched off at this computer on {when}.',

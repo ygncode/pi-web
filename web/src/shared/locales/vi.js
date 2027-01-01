@@ -1676,6 +1676,9 @@ export default {
   'autoUpdate.hint':
     'Ban đêm, từ {from} đến {until}, nếu máy tính này đang bật và không có gì chạy trên đó trong {minutes} phút. Bản phát hành mới sẽ được chờ {hours} giờ trước khi cài đặt.',
   'autoUpdate.byDefault': 'Bật, trừ khi bạn tắt đi.',
+  // The notice about it. {when} is a day and a time.
+  'autoUpdate.toldHere': 'Bạn đã được thông báo tại máy tính này vào {when}.',
+  'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',

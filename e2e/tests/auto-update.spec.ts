@@ -68,8 +68,21 @@ test("the notice that it is on by default counts once it is seen, and can switch
   await page.route("**/api/version", (route) =>
     route.fulfill({ json: { current: "v0.0.1-beta.64", latest: "0.0.1-beta.64", autoUpdateDefault: told } }),
   );
+  // Something lies over the whole page at first, as an open window does.
+  await page.addInitScript(() => {
+    addEventListener("DOMContentLoaded", () => {
+      const cover = document.createElement("div");
+      cover.id = "cover";
+      cover.style.cssText = "position:fixed;inset:0;z-index:99999;background:#000";
+      document.body.append(cover);
+    }, { once: true });
+  });
   await page.goto("/settings?section=machines");
   const notice = page.locator("[data-auto-update-default]");
+  await notice.waitFor();
+  await page.waitForTimeout(2500);
+  expect(sent).toEqual([]);
+  await page.evaluate(() => document.getElementById("cover")!.remove());
   await expect(notice).toBeInViewport({ ratio: 1 });
   await expect.poll(() => sent).toEqual([{ told: "shown" }]);
   await expect(page.locator("[data-auto-update-by-default]")).toBeVisible();
