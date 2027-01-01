@@ -1,6 +1,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { marked } from 'marked';
+  import { loadHighlighter } from '../../session/highlighter.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
   import { getSessionModel } from '../../session/session-context.js';
   import { collectArtifacts } from '../../session/artifacts/artifact-registry.js';
@@ -30,7 +31,7 @@
   import { sessionRuntime } from '../../session/session-runtime.js';
 
   // `highlight`/`renderMarkdown` are injectable for tests; in the live app the
-  // component lazy-loads highlight.js itself and renders markdown via marked.
+  // component lazy-loads the highlighter itself and renders markdown via marked.
   // `onWantsRoom`: a preview the user opened needs more than the width of a list.
   let {
     highlight = null,
@@ -65,7 +66,7 @@
   let revealedIds = $state.raw([]);
   let reloads = $state(0);
   let lastSelectedId = '';
-  let loadedHljs = $state(null);
+  let loadedHighlight = $state.raw(null);
 
   // Collected artifacts from the shared model (live only; null standalone).
   // Recomputes when entries change (live reload) or the settings tick bumps.
@@ -168,20 +169,15 @@
   });
   const pageAddress = $derived(pagePath && (page?.path === pagePath ? page.url : null));
 
-  const effectiveHighlight = $derived(
-    highlight ||
-      (loadedHljs
-        ? (code, lang) => {
-            try {
-              return lang && loadedHljs.getLanguage(lang)
-                ? loadedHljs.highlight(code, { language: lang }).value
-                : loadedHljs.highlightAuto(code).value;
-            } catch {
-              return null;
-            }
-          }
-        : null),
-  );
+  const effectiveHighlight = $derived(highlight || loadedHighlight);
+
+  $effect(() => {
+    if (highlight || !selected) return;
+    loadHighlighter([selected.lang]).then(
+      ({ color }) => (loadedHighlight = color),
+      () => {},
+    );
+  });
 
   // Highlighted HTML for the selected artifact's source, or null (→ plain text +
   // data-highlight-pending so the session's lazy highlighter can finish later).
@@ -344,13 +340,6 @@
   });
 
   onMount(() => {
-    if (!highlight) {
-      import('highlight.js')
-        .then(({ default: loaded }) => {
-          loadedHljs = loaded;
-        })
-        .catch(() => {});
-    }
     // Reflect artifact-setting changes made on the /settings page (in another
     // tab) without a reload. The `storage` event fires only in other documents,
     // so this won't double-fire for changes originating in this same tab. A null
