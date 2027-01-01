@@ -48,7 +48,8 @@
     offline: { icon: WifiOff, label: 'swarm.stateOffline' },
   };
 
-  let swarm = $state.raw(null);
+  let newest = $state.raw(null); // { answer, askedAt }
+  const swarm = $derived(newest?.answer);
   let error = $state('');
   let timer = null;
   let askedAt = 0;
@@ -105,13 +106,14 @@
     }
     isLoading = true;
     askedAt = Date.now();
+    const startedAt = performance.now();
     const isFirst = !swarm;
     try {
       const answer = await getJSON(
         apiUrl(`/api/swarm?id=${encodeURIComponent(sessionId)}`, machineId),
       );
       if (isGone) return;
-      swarm = answer;
+      newest = { answer, askedAt: startedAt };
       error = '';
     } catch (err) {
       if (!isGone) error = err.message;
@@ -270,7 +272,7 @@
       <div class="swarm-picture">
         <div class="swarm-you" class:swarm-asks={tree.lead.asks}>
           <span class="swarm-you-name">{@html icon(UserRound, { size: 16 })}{t('swarm.you')}</span>
-          <SwarmQuestions {sessionId} {machineId} />
+          <SwarmQuestions {sessionId} {machineId} known={newest} />
         </div>
         <div class="swarm-lead" class:swarm-lead--alone={tree.lead.started.length === 0}>
           {@render card(tree.lead, true)}

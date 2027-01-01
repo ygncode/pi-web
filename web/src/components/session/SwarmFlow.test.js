@@ -57,6 +57,33 @@ describe('SwarmFlow', () => {
     expect(screen.getByText('4 of 20 sessions')).toBeInTheDocument();
   });
 
+  it('shows what waits for the user together with the cards, which would move down', async () => {
+    swarm.sessions[1].state = 'held';
+    show();
+    await screen.findByRole('link', { name: /Release/ });
+    expect(screen.getByRole('button', { name: 'Start anyway' })).toBeInTheDocument();
+  });
+
+  it('shows a question that comes while the first look is under way', async () => {
+    const answers = [];
+    vi.stubGlobal('fetch', (url) =>
+      url.startsWith('/api/swarm')
+        ? new Promise((resolve) => answers.push(resolve))
+        : Promise.resolve(Response.json({})),
+    );
+    show();
+    await waitFor(() => expect(answers).toHaveLength(1));
+    window.dispatchEvent(new Event('pi-swarm-news'));
+    answers[0](Response.json(swarm));
+    await screen.findByRole('link', { name: /Filter/ });
+    const parts = [{ question: 'Merge?', options: [{ label: 'Yes' }] }];
+    const [lead, filter, ...others] = swarm.sessions;
+    const asking = { ...filter, state: 'idle', question: { id: 'q', parts } };
+    await waitFor(() => expect(answers).toHaveLength(2), { timeout: 4000 });
+    answers[1](Response.json({ ...swarm, sessions: [lead, asking, ...others] }));
+    expect(await screen.findByText('Merge?')).toBeInTheDocument();
+  });
+
   it('pauses from here, and leads back to the chat', async () => {
     toggleFlow('', 'lead');
     show();
