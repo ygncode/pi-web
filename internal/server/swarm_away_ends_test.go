@@ -46,16 +46,15 @@ func saysThere(t *testing.T, remote *Server, id, entryID, parentID, message stri
 	makeOld(t, remote, id, resolved.Path)
 }
 
-// makeOld: a file just written counts as running. The watcher can see it before or after
-// its time is changed, so both are marked as no activity.
+// makeOld: a file just written counts as running, also until the watcher has seen that
+// its time was changed.
 func makeOld(t *testing.T, s *Server, id, path string) {
 	t.Helper()
-	s.noteOwnWrite(id, path)
 	past := time.Now().Add(-time.Minute)
 	if err := os.Chtimes(path, past, past); err != nil {
 		t.Fatal(err)
 	}
-	s.noteOwnWrite(id, path)
+	waitUntil(t, "an old file", func() bool { return !s.hasRecentSessionActivity(id) })
 }
 
 func lookAt(t *testing.T, hub *Server) {
@@ -238,7 +237,6 @@ func TestALongSessionOnAnotherMachineIsReported(t *testing.T) {
 	}
 	file.Close()
 	saysThere(t, remote, id, "e1", parent, builtThere)
-	waitUntil(t, "an old file", func() bool { return !remote.isResponding(id) }) // one just written counts as running
 	lookAt(t, hub)
 	if got := queueOf(t, hub, "lead.jsonl"); len(got) != 1 || !strings.Contains(got[0], "Built.") {
 		t.Fatalf("%q", got)
