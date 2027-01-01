@@ -56,11 +56,13 @@ A computer that is off or asleep during these hours is not updated, and neither 
 
 ## What is kept
 
-`~/.pi/agent/pi-web/auto-update.json`, mode 0600: [the choice](#on-by-default-and-told-first) with `changedAt` and `changedBy` (`here` or `website`), the tries of the current release, and `last`, the last update that did something or failed. `uninstall.sh` removes it under the same rules as the key of the website, so that the owner of a pi-web installed later is told again. **A file that says off, or is damaged, stays:** it is still his choice. The uninstaller of beta.63 removed that too; the notice then comes first, as on a new computer. An update that did not take place because it was switched off, or because the release was withdrawn, is not kept: nothing was changed.
+`~/.pi/agent/pi-web/auto-update.json`, mode 0600: [the choice](#on-by-default-and-told-first) with `changedAt` and `changedBy` (`here` or `website`), the tries of the current release, and `last`, the last update that did something or failed. `uninstall.sh` removes it under the same rules as the key of the website, so that the owner of a pi-web installed later is told again. **A file that says off stays:** it is still his choice. So does a damaged one, unless `"on": true` or `"byDefault": true` can still be found in it; then the owner is told first, as on a new computer. The uninstaller of beta.63 removed that too; the notice then comes first, as on a new computer. An update that did not take place because it was switched off, or because the release was withdrawn, is not kept: nothing was changed.
 
 `machine-update.json` has `automatic: true` for such an update, and the process after the restart copies its result into `last` (`keepAutoUpdateResult`).
 
 **The notice:** `GET /api/version` has `autoUpdate` until somebody closes it, in any browser. The same failure of the same release on another night is not told again. A failure is also over once that version runs.
+
+The file is locked only within one process. Two pi-webs on the same agent folder, such as a development server beside the installed one, can overwrite each other when both write at the same moment; an "off" can be lost then.
 
 ## `/api/auto-update`
 

@@ -24,12 +24,21 @@
   }
 
   function whenSeen(element) {
-    const timer = setInterval(() => {
-      if (!isOnScreen(element)) return;
-      clearInterval(timer);
-      tellAutoUpdateDefault(machineId, 'shown').catch(() => {}); // Told again the next time.
-    }, 1000);
-    return () => clearInterval(timer);
+    let timer;
+    const look = async () => {
+      let wait = 1000;
+      if (isOnScreen(element)) {
+        try {
+          await tellAutoUpdateDefault(machineId, 'shown');
+          return;
+        } catch {
+          wait = 10_000;
+        }
+      }
+      if (element.isConnected) timer = setTimeout(look, wait);
+    };
+    timer = setTimeout(look, 1000);
+    return () => clearTimeout(timer);
   }
 
   // Also by the switch in Settings: then there is nothing to tell any more.
