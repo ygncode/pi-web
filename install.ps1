@@ -227,7 +227,10 @@ function Get-NpmChecksum($asset, $tag) {
       $sum, $name = $line -split '\s+', 2
       if ($name -eq $asset) { return $sum }
     }
-  } catch {} finally { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
+  } catch {} finally {
+    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    $global:LASTEXITCODE = 0 # That of tar, which must not end as that of the installer.
+  }
   return $null
 }
 
