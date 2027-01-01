@@ -65,6 +65,52 @@ export default {
   'index.filterOffDesc':
     'Ipinapakita ang lahat ng proyekto. I-on para ipakita lang ang mga nakacheck.',
 
+  // ── Insights ──
+  // A page with statistics: how much pi was used on this computer. The four figures are
+  // tokens, estimated cost, working time and sessions. 'insights.most' stands after the
+  // highest value and says when that was: a date, a week, or a weekday and hour.
+  // 'insights.others' is the last row of a list of models or projects.
+  'insights.title': 'Mga Insight',
+  'insights.period': 'Panahon',
+  'insights.days7': '7 araw',
+  'insights.days30': '30 araw',
+  'insights.days90': '90 araw',
+  'insights.allTime': 'Lahat ng panahon',
+  'insights.figure': 'Bilang na ipapakita',
+  'insights.tokens': 'Mga token',
+  'insights.cost': 'Tinatayang gastos',
+  'insights.time': 'Oras ng paggawa',
+  'insights.sessions': 'Mga session',
+  'insights.chart':
+    '{figure} sa paglipas ng panahon. Gamitin ang mga arrow key para basahin ang bawat bar.',
+  'insights.weekOf': 'Linggo ng {date}',
+  'insights.most': 'Pinakamataas: {when}',
+  'insights.tokensInput': 'Input',
+  'insights.tokensOutput': 'Output',
+  'insights.tokensCacheRead': 'Binasa sa cache',
+  'insights.tokensCacheWrite': 'Isinulat sa cache',
+  'insights.costHint':
+    'Ang halaga ng mga model ayon sa list price ng API ng mga ito. Kung may subscription ka, hindi ito ang halagang babayaran mo.',
+  'insights.timeHint':
+    'Kung gaano katagal sumagot at nagpatakbo ng mga tool ang pi. Pinagsasama ang oras ng mga session na sabay na tumakbo.',
+  'insights.sessionsHint':
+    'Mga session kung saan gumawa ang pi. Maaaring mabilang ang isang session sa ilang araw.',
+  'insights.models': 'Mga model',
+  'insights.unknownModel': 'Hindi kilalang model',
+  'insights.projects': 'Mga proyekto',
+  'insights.others': '{count} iba pa',
+  'insights.hours': 'Kung kailan gumagawa ang pi',
+  'insights.largestSessions': 'Mga pinakamalaking session',
+  'insights.loading':
+    'Binabasa ang iyong mga session. Maaaring magtagal nang kaunti sa unang pagkakataon.',
+  'insights.failed': 'Hindi ma-total ang iyong mga session: {error}',
+  'insights.empty': 'Hindi ginamit ang pi sa panahong ito.',
+  'insights.noPrice': 'Walang alam na presyo ang pi para sa mga model na ginamit sa panahong ito.',
+  'insights.noFigure': 'Hindi ito nakasaad sa mga session ng panahong ito.',
+  'insights.unreadable': 'Hindi ibinilang dahil hindi mabasa ng pi-web: {count}',
+  'insights.source':
+    'Binilang sa computer na ito mula sa mga session file nito, kasama ang mga naka-archive. Walang ipinapadala kahit saan.',
+
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
   // 'schedules.runs' is a noun: the button that opens the list of past runs, no
