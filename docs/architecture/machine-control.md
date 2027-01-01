@@ -27,7 +27,7 @@ When one of them changes, what is open is cut: within 2 seconds for the switch, 
 |---|---|---|
 | `hello` with `control: 1` and `controlOn` | Computer | The form it knows, and the switch. Without `control` the website must refuse: that pi-web is too old |
 | `state` with `controlOn` | Computer | After a change |
-| `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name}]`, after each change too |
+| `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name, withoutAsking}]`, after each change too |
 | `{t:"control", id, from, method, path, body}` | Website | A request of the computer `from`. Answered with `res`, `end` or `fail` like a `req` |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has
@@ -45,6 +45,34 @@ user, and several ask only whether a request came over the line. `ServeControl` 
 | `GET /projects` | Folders and how many sessions each has |
 | `GET /models` | Provider, id, name. Not the addresses in the full list |
 | `GET /usage` | CPU, memory, disk |
+| `POST /start`, `POST /message`, `GET /job` | [Work](#work) |
+| `GET /session`, `POST /stop` | Reads the last entries of a session that this computer started, and stops it. For any other id the answer is the same 404 |
+
+## Work
+
+`internal/control/jobs.go` and `internal/server/control_jobs.go`.
+
+`POST /start {number, session, project, name, model, thinking, message}` and
+`POST /message {number, id, session, message}` are kept **on this computer** as a job and answered with
+its state; `GET /job?number=` has it later. Nothing runs before the user's yes, unless the website's list
+says `withoutAsking` for that computer.
+
+| State | |
+|---|---|
+| `waiting` | For the user. At most 5 for each computer, at most 24 hours |
+| `started` | pi has it; `sessionId` |
+| `refused`, `expired` | He said no; nobody answered, or the computer may not ask any more |
+| `failed` | `problem` says why. What was being started when pi-web ended is never started again |
+
+- **Sent twice is one job.** The one who asks chooses `number`. The same number with other content is refused.
+- **He agrees to what he saw.** A job never changes, and one with characters that a page does not show (control, direction, invisible) is refused. The folder is made only after the yes, and the card says that it is new.
+- **Who answers:** `POST /api/control/jobs {id, yes}` from a page of this pi-web or through the website, not from a hub, `pi-web-ctl` or another computer. Before a yes counts, the switch, the line and the list are looked at again. Without a line nobody knows whether the pair still is allowed, so there is no yes.
+- **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer.
+- **The text** is in the table only while the job waits. Then it is in the session, or nowhere.
+- This computer writes the first line of the message, `[Sent from the computer "…", by the session "…"]`. It keeps the text from being a command (`/compact`), too.
+- A message waits in the session's queue while it runs.
+
+`control_sessions` has who started what. Only the sessions themselves count, not what they start.
 
 ## The log
 

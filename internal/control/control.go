@@ -5,6 +5,7 @@ package control
 import (
 	"database/sql"
 	"fmt"
+	"sync"
 	"time"
 )
 
@@ -28,8 +29,13 @@ const LogTableDDL = `CREATE TABLE IF NOT EXISTS control_log (
 type Kind string
 
 const (
-	Looked  Kind = "looked"  // lists of sessions, projects and models; how busy it is here
-	Refused Kind = "refused" // something it may not do
+	Looked   Kind = "looked"   // lists of sessions, projects and models; how busy it is here; its own sessions
+	Refused  Kind = "refused"  // something it may not do
+	Asked    Kind = "asked"    // for work that waits for the user
+	Declined Kind = "declined" // the user said no
+	Began    Kind = "started"  // a session
+	Messaged Kind = "message"  // to a session it started
+	Stopped  Kind = "stopped"  // a session it started
 )
 
 // Caller is the computer that asks. ID is that of the website, for one connection of
@@ -51,6 +57,7 @@ type Entry struct {
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
+	mu  sync.Mutex // one change of a job at a time
 }
 
 func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, now: now} }

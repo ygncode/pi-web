@@ -124,7 +124,7 @@ func TestAnotherComputerNeedsTheSwitchAndThePair(t *testing.T) {
 }
 
 func TestEndingControlCutsWhatIsOpen(t *testing.T) {
-	both := frame{Callers: callers(ControlCaller{winID, "win"}, ControlCaller{macID, "mac"})}
+	both := frame{Callers: callers(ControlCaller{ID: winID, Name: "win"}, ControlCaller{ID: macID, Name: "mac"})}
 	open := func(end *lineEnd, asked chan controlAnswer) {
 		end.send(frame{T: "control", ID: 1, From: winID, Method: "GET", Path: "/wait"},
 			frame{T: "control", ID: 2, From: macID, Method: "GET", Path: "/wait"})
@@ -134,7 +134,7 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 	t.Run("one computer, on the website", func(t *testing.T) {
 		end, _, asked := controlled(t, true, both)
 		open(end, asked)
-		end.send(frame{T: "callers", Callers: callers(ControlCaller{macID, "mac"})})
+		end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: macID, Name: "mac"})})
 		end.refused(t, 1, codeControlRefused)
 		end.send(frame{T: "control", ID: 3, From: winID, Method: "GET", Path: "/sessions"})
 		end.refused(t, 3, codeControlRefused)
@@ -164,7 +164,7 @@ func TestEndingControlCutsWhatIsOpen(t *testing.T) {
 }
 
 func TestAtMostAFewRequestsOfOtherComputersAtOnce(t *testing.T) {
-	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{winID, "win"}, ControlCaller{macID, "mac"})})
+	end, _, asked := controlled(t, true, frame{Callers: callers(ControlCaller{ID: winID, Name: "win"}, ControlCaller{ID: macID, Name: "mac"})})
 	for id := range maxControlRequests {
 		end.send(frame{T: "control", ID: uint32(id + 1), From: winID, Method: "GET", Path: "/wait"})
 		<-asked
@@ -278,4 +278,44 @@ func TestARequestOfAnotherComputerIsAFrameOfItsOwn(t *testing.T) {
 		data, _ := json.Marshal(frames)
 		t.Fatalf("answered: %s", data)
 	}
+}
+
+func TestTheMachineHearsWhoMayAsk(t *testing.T) {
+	machine := newFakeMachine(http.NotFoundHandler())
+	setTiming(t, &configCheck, 20*time.Millisecond)
+	w := newWebsite(t)
+	path := startClientWith(t, w, machine, true)
+	end, _ := w.acceptHello()
+	end.send(frame{T: "ready", V: ProtocolVersion, Callers: callers(ControlCaller{ID: winID, Name: "win"})})
+	told := func(want string) {
+		t.Helper()
+		waitFor(t, want, func() bool {
+			machine.mu.Lock()
+			defer machine.mu.Unlock()
+			if len(machine.callers) == 0 {
+				return false
+			}
+			last := machine.callers[len(machine.callers)-1]
+			switch want {
+			case "one":
+				return len(last) == 1 && !last[0].WithoutAsking
+			case "without asking":
+				return len(last) == 1 && last[0].WithoutAsking
+			case "nobody":
+				return last != nil && len(last) == 0
+			}
+			return last == nil
+		})
+	}
+	told("one")
+	end.send(frame{T: "callers", Callers: callers(ControlCaller{ID: winID, Name: "win", WithoutAsking: true})})
+	told("without asking")
+	if err := forbidControl(path); err != nil {
+		t.Fatal(err)
+	}
+	told("nobody")
+	switchControlOn(t, path)
+	told("without asking")
+	end.conn.CloseNow()
+	told("no line")
 }

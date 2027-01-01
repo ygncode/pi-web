@@ -39,6 +39,8 @@ const (
 type ControlCaller struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+	// WithoutAsking: the user wants no question for each job of this computer.
+	WithoutAsking bool `json:"withoutAsking,omitempty"`
 }
 
 // Scope is ID together with the connection of this computer, see Config.Enrollment.
@@ -110,6 +112,28 @@ func (l *line) setCallers(callers []ControlCaller) {
 	l.callers = allowed
 	l.mu.Unlock()
 	l.endControl(func(caller ControlCaller) bool { _, ok := allowed[caller.ID]; return !ok }, codeControlRefused)
+	l.tellCallers()
+}
+
+// tellCallers tells the machine who may ask now.
+func (l *line) tellCallers() {
+	l.controlMu.Lock()
+	defer l.controlMu.Unlock()
+	if l.controlEnded {
+		return
+	}
+	on := l.controlAllowed()
+	l.mu.Lock()
+	isKnown, list := l.callers != nil, []ControlCaller{}
+	if on {
+		for _, caller := range l.callers {
+			list = append(list, caller)
+		}
+	}
+	l.mu.Unlock()
+	if isKnown || !on {
+		l.machine.SetControlCallers(l.enrollment, list)
+	}
 }
 
 func (l *line) endControl(ends func(ControlCaller) bool, code string) {
@@ -147,6 +171,7 @@ func (l *line) followControl(told bool) {
 		}
 		if on != told {
 			told = on
+			l.tellCallers()
 			l.queueState(l.machine.MachineInfo(l.ctx).PiReady, l.terminal && l.machine.TerminalsOn(), on)
 		}
 	}

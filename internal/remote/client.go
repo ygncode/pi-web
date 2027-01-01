@@ -42,6 +42,9 @@ type Machine interface {
 	// ServeControl answers a request of another computer of the account. enrollment is
 	// that of this line.
 	ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
+	// SetControlCallers tells who may ask: nobody (empty) while the user has switched it
+	// off here, and nil once the line is gone.
+	SetControlCallers(enrollment string, callers []ControlCaller)
 
 	// TerminalsOn is the user's setting for the terminal on this computer.
 	TerminalsOn() bool
@@ -402,6 +405,8 @@ type line struct {
 	// controlAllowed is the switch here, callers the website's list; see control.go.
 	controlAllowed func() bool
 	callers        map[string]ControlCaller
+	controlMu      sync.Mutex // the machine hears of one change at a time
+	controlEnded   bool
 
 	mu       sync.Mutex
 	wake     chan struct{}
@@ -503,6 +508,10 @@ func (l *line) close() {
 	}
 	_ = l.conn.CloseNow()
 	l.workers.Wait()
+	l.controlMu.Lock()
+	defer l.controlMu.Unlock()
+	l.controlEnded = true
+	l.machine.SetControlCallers(l.enrollment, nil)
 }
 
 func (l *line) result(err error) result {
@@ -926,6 +935,8 @@ func isForWebsiteOnly(path, method string) bool {
 		return method == http.MethodGet || method == http.MethodPost
 	case "/api/control":
 		return method == http.MethodGet
+	case "/api/control/jobs":
+		return method == http.MethodGet || method == http.MethodPost
 	}
 	return path == "/api/self-update" && (method == http.MethodGet || method == http.MethodPost || method == http.MethodDelete)
 }

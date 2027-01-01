@@ -9,6 +9,10 @@ import (
 // another (sender_mark in pi_web.py). The page reads it too: session-sender.js.
 var senderMark = regexp.MustCompile(`^\[Sent by the session (?:"[^"\n]*" )?\(([\w-]+)\)\]\s*`)
 
+// computerMark is what this computer puts before a message of another one (controlMark in
+// internal/server).
+var computerMark = regexp.MustCompile(`^\[Sent from the computer "[^"\n]*"(?:, by the session "[^"\n]*")?\]\s*`)
+
 // SenderMark is the same line for a message that pi-web writes for a session.
 func SenderMark(name, uuid string) string {
 	name = strings.TrimSpace(strings.Map(func(r rune) rune {
@@ -34,5 +38,5 @@ func SenderOf(message string) string {
 
 // withoutSenderMark is what the message says, for titles.
 func withoutSenderMark(text string) string {
-	return senderMark.ReplaceAllString(strings.TrimSpace(text), "")
+	return senderMark.ReplaceAllString(computerMark.ReplaceAllString(strings.TrimSpace(text), ""), "")
 }
