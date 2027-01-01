@@ -48,10 +48,21 @@ async function startFrom(server: StartedServer, parent: string, name: string, cw
 
 /** A program that one session's pi runs writes to another session, as pi-web-ctl does. */
 async function startFromPi(server: StartedServer, from: string, to: string, round: number) {
-  await post(server, `/api/bash?id=${encodeURIComponent(from)}`, {
+  const body = JSON.stringify({
     id: `round-${round}`,
     command: `curl -s -F 'message=Round ${round}' '${server.baseURL}/api/chat?id=${to}'`,
   });
+  // 409 while the command of the round before is not over yet.
+  await expect
+    .poll(async () => {
+      const answer = await fetch(`${server.baseURL}/api/bash?id=${encodeURIComponent(from)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      return answer.status;
+    })
+    .toBe(202);
 }
 
 /** The rows of the Projects tab as [name, level]. */
