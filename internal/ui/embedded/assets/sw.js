@@ -95,6 +95,7 @@ self.addEventListener('push', (event) => {
 
     // Scheduled runs fire in the background, so they're always shown.
     const isSchedule = data.type === 'schedule-done';
+    const isSwarm = data.type === 'swarm';
     const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const message = {
       type: 'pi-session-done',
@@ -103,7 +104,10 @@ self.addEventListener('push', (event) => {
       alwaysShown: isSchedule,
     };
     // This also tells the pages about the run, so that none announces it again.
-    const answered = await Promise.all(pages.map((page) => askPage(page, message)));
+    const asked = [message];
+    // News of a swarm open its lead, but can be about another session.
+    if (isSwarm && data.about && data.about !== message.sessionId) asked.push({ ...message, sessionId: data.about });
+    const answered = await Promise.all(pages.flatMap((page) => asked.map((each) => askPage(page, each))));
     if (!isSchedule && answered.some((answer) => answer.looking)) return;
 
     // Badge the app icon so the user notices even after the banner is gone.
@@ -128,11 +132,11 @@ self.addEventListener('push', (event) => {
         machine: message.machineId,
         machineName: data.machineName || message.machineId,
         sessionId: message.sessionId,
-        isSchedule,
+        isSchedule: isSchedule || isSwarm, // opens its own session, and counts no others
         lateTime: lateTime(Number(data.endedAt)),
       };
-      if (isSchedule || !about.sessionId) {
-        const tag = `pi-schedule-${data.url || about.sessionId}`;
+      if (isSchedule || isSwarm || !about.sessionId) {
+        const tag = `pi-${isSwarm ? 'swarm' : 'schedule'}-${data.url || about.sessionId}`;
         await show(about, { tag, body: data.body || 'Response ready', silent });
         return;
       }

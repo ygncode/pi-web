@@ -45,34 +45,47 @@ type questionEntry struct {
 		Role       string          `json:"role"`
 		Content    json.RawMessage `json:"content"`
 		ToolCallID string          `json:"toolCallId"`
+		StopReason string          `json:"stopReason"`
 		IsError    bool            `json:"isError"`
 		Details    json.RawMessage `json:"details"`
 	} `json:"message"`
 }
 
-// OpenQuestion returns the last question of a session, nil when there is none or a
-// message of the user came after it.
-func OpenQuestion(path string) (*Question, error) {
+// End is how the conversation of a session stands.
+type End struct {
+	// Question is the last one, nil when there is none or a message of the user came
+	// after it.
+	Question *Question
+	// StopReason is pi's word for how its last answer ended, such as "stop", "error" or
+	// "aborted". "" when a message of the user has no answer.
+	StopReason string
+	// IsCutOff: pi stopped in the middle, after a message, a tool call or its result.
+	IsCutOff bool
+}
+
+func ReadEnd(path string) (End, error) {
+	var end End
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	start := max(0, info.Size()-questionTailBytes)
 	tail, err := io.ReadAll(io.NewSectionReader(file, start, info.Size()-start))
 	if err != nil {
-		return nil, err
+		return end, err
 	}
 	lines := bytes.Split(tail, []byte("\n"))
 	if start > 0 {
 		lines = lines[1:] // cut in the middle
 	}
 	settled := map[string]bool{} // calls whose result waits for no message
-	next := ""                   // the entry before, on the branch that is open
+	isLastSeen := false
+	next := "" // the entry before, on the branch that is open
 	for _, line := range slices.Backward(lines) {
 		var entry questionEntry
 		if json.Unmarshal(line, &entry) != nil || entry.ID == "" || (next != "" && entry.ID != next) {
@@ -80,9 +93,13 @@ func OpenQuestion(path string) (*Question, error) {
 		}
 		next = entry.ParentID
 		if entry.Type == "message" {
+			if role := entry.Message.Role; !isLastSeen && (role == "user" || role == "toolResult" || role == "assistant") {
+				isLastSeen = true
+				end.IsCutOff = role != "assistant" || entry.Message.StopReason == "toolUse"
+			}
 			switch entry.Message.Role {
 			case "user":
-				return nil, nil
+				return end, nil
 			case "toolResult":
 				// Other question tools wait, and have the answer in their result.
 				var details struct {
@@ -93,16 +110,19 @@ func OpenQuestion(path string) (*Question, error) {
 					settled[entry.Message.ToolCallID] = true
 				}
 			case "assistant":
-				if question := questionIn(entry, settled); question != nil {
-					return question, nil
+				if end.StopReason == "" {
+					end.StopReason = entry.Message.StopReason
+				}
+				if end.Question = questionIn(entry, settled); end.Question != nil {
+					return end, nil
 				}
 			}
 		}
 		if next == "" {
-			return nil, nil
+			return end, nil
 		}
 	}
-	return nil, nil
+	return end, nil
 }
 
 func questionIn(entry questionEntry, settled map[string]bool) *Question {
@@ -141,22 +161,23 @@ func questionIn(entry questionEntry, settled map[string]bool) *Question {
 func cleanPart(part QuestionPart) QuestionPart {
 	options := []QuestionOption{}
 	for _, option := range part.Options[:min(len(part.Options), 6)] {
-		option.Label, option.Description = plainLine(option.Label, 100), plainLine(option.Description, 300)
+		option.Label, option.Description = PlainLine(option.Label, 100), PlainLine(option.Description, 300)
 		isTaken := slices.ContainsFunc(options, func(other QuestionOption) bool { return other.Label == option.Label })
 		if option.Label != "" && !isTaken {
 			options = append(options, option)
 		}
 	}
 	part.Options = options
-	part.Question, part.Reason, part.Recommended = plainLine(part.Question, 500), plainLine(part.Reason, 500), plainLine(part.Recommended, 100)
+	part.Question, part.Reason, part.Recommended = PlainLine(part.Question, 500), PlainLine(part.Reason, 500), PlainLine(part.Recommended, 100)
 	if !slices.ContainsFunc(options, func(option QuestionOption) bool { return option.Label == part.Recommended }) {
 		part.Recommended = ""
 	}
 	return part
 }
 
-// plainLine removes control characters, and those that turn the direction of text.
-func plainLine(text string, limit int) string {
+// PlainLine is for a text of a model or a name: one line, cut to limit characters. It
+// removes control characters, and those that turn the direction of text.
+func PlainLine(text string, limit int) string {
 	text = strings.Map(func(r rune) rune {
 		switch {
 		case unicode.IsSpace(r):

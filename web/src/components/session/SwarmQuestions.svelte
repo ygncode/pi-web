@@ -126,6 +126,7 @@
       }
       const form = new FormData();
       form.set('message', lines.join('\n'));
+      form.set('quiet', '1'); // what comes of it is told as news of the swarm
       const response = await createChatApi({ machineId }).sendChat(id, form);
       if (!response.ok) {
         const { error } = await response.json().catch(() => ({}));

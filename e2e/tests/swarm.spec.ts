@@ -98,9 +98,14 @@ test("what a session starts is below it, also after a restart", async ({
   const again = await launchServer(ownServer.agentDir, port);
   ownServer.child = again.child;
   await openTree();
-  // The one that was stopped can count as not seen yet.
-  await page.getByRole("button", { name: /^\d idle$/ }).click();
-  await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
+  // Right after the restart any of them can count as just finished, and is then shown.
+  const fold = page.getByRole("button", { name: /^\d idle$/, expanded: false });
+  await expect
+    .poll(async () => {
+      if (await fold.isVisible()) await fold.click();
+      return sorted(await rows(page));
+    })
+    .toEqual(sorted(tree));
 });
 
 test("a question of a session below is answered in the chat of the lead", async ({

@@ -23,7 +23,7 @@ Two tables in pi-web's SQLite: `swarms` (the limit) and `swarm_nodes` (session, 
 | The piremotecontrol website, a hub, a proxy | Is in no swarm |
 | A pi in a terminal, or a program whose pi has ended | Is in no swarm |
 
-**When nobody can tell who asks** (the program has hung up, or the system gives no answer), no session is created and the answer is `503`: making it outside the swarm would be a way around the limits. A program of another user is known not to be below a pi.
+**When nobody can tell who asks** (the program has hung up, or the system gives no answer), no session is created and the answer is `503`: making it outside the swarm would be a way around the limits. When the connection is there but the system names no program for it, it counts as another user's and is in no swarm. That is also so for `sudo` below a pi and for a program that hides its open files.
 
 Looking up the process takes about 0.1 s on a computer with 900 processes, so it is not done for pages, and not while no pi runs.
 
@@ -43,6 +43,25 @@ A session asks with the question tool (`pi-ask.ts`), which ends its run. The ans
 - `SwarmQuestions.svelte` shows those of every session below the open one, above its message box. It is loaded only for a session that started others, and asks once when a run below it starts or ends. It does not ask in a loop.
 - Before it sends, it looks whether the question is still open. Two devices that answer in the same moment can still both send.
 - Not there yet: undo, a question that goes to the parent first, and questions of a computer that is off.
+
+## What the user is told
+
+Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) decides at the end of each run, at the one place that sends pushes (`notifyResponseDone`):
+
+| A run ends | Told, with the lead's page as target |
+|---|---|
+| Its session asked something | "NAME needs you", once per question, also while others work |
+| Others still work on a response or have queued messages | Nothing, also when it was the lead's or one that failed. A shell command or a manual compaction is no work here |
+| It was the last, and nothing is asked | "NAME is done" |
+| The lead failed or was cut off, or another one after the lead's last run | "NAME stopped because of an error", once nothing works. Cut off: the file ends with a message, a tool call or its result |
+| The lead's, and nothing works | "Response ready", as for any session |
+| The user stopped it | Nothing |
+| The user had written to that session himself | "Response ready", as for any session. An answer on a card does not count (`quiet`) |
+
+- The push names the swarm, never the question. It is not shown to somebody who looks at the lead or at the session that asked.
+- **The sound in the page:** a page of a session in a swarm does not decide by itself. The server sends it `swarm-news` when there is something to tell.
+- **Hubs** get `swarm` in the run end, one of three words, and write their own text. An older hub shows "Response ready", and so does the piremotecontrol website until it knows the word.
+- Who wrote to which session, and what was told, is in memory only: after a restart it can be told once too often or too little.
 
 ## In the sidebar
 

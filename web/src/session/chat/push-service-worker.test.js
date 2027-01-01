@@ -157,6 +157,21 @@ describe('push service worker notifications', () => {
     expect(open.asked[0].alwaysShown).toBe(true);
   });
 
+  it('names the swarm, and is quiet for who looks at the lead or at the one that asked', async () => {
+    const news = { type: 'swarm', sessionId: 'lead', about: 's1', title: 'R', body: 'R needs you' };
+    const away = loadServiceWorker({ clients: [page()] });
+    await dispatchPush(away.listeners.push, news);
+    await dispatchPush(away.listeners.push, { type: 'session-done', sessionId: 'x' });
+    expect(away.shown.map(({ body }) => body)).toEqual(['R needs you', 'Response ready']);
+
+    const asker = page();
+    asker.postMessage = ({ sessionId }, [port]) =>
+      port.postMessage(sessionId === 's1' ? LOOKING : {});
+    const looking = loadServiceWorker({ clients: [asker] });
+    await dispatchPush(looking.listeners.push, news);
+    expect(looking.notifications).toEqual([]);
+  });
+
   it('shows system push notifications when the app is closed', async () => {
     const { listeners, notifications } = loadServiceWorker({ clients: [] });
 
