@@ -22,7 +22,7 @@ foreach ($case in @(
   $env:Path = $case[0]
   Initialize-EnvFile
   $env:Path = $before
-  $saved = (Get-Content $EnvFile) -match '^PATH='
+  $saved = @(Get-Content $EnvFile) -match '^PATH='
   if ("$saved" -cne "PATH=$($case[1])") { throw "With PATH=$($case[0]) the file has: $saved" }
 }
 Remove-Item $work -Recurse -Force
