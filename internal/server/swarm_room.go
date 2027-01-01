@@ -154,17 +154,24 @@ func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, is
 	if s.swarms == nil || s.chatQueue == nil || s.cache == nil {
 		return nil, false
 	}
-	s.room.mu.Lock()
-	defer s.room.mu.Unlock()
 	isWaiting, err := s.swarms.IsWaiting(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "does %s wait: %v\n", sessionID, err)
 		return nil, false
 	}
-	if _, isStarting := s.room.starting[sessionID]; !isWaiting && (isStarting || !s.isNewInSwarm(sessionID)) {
+	if !isWaiting && !s.isNewInSwarm(sessionID) {
 		return nil, false
 	}
-	if s.isByUser(r) {
+	isByUser := s.isByUser(r) // before the lock: it can take seconds
+	s.room.mu.Lock()
+	defer s.room.mu.Unlock()
+	if isWaiting, err = s.swarms.IsWaiting(sessionID); err != nil {
+		return nil, false
+	}
+	if _, isStarting := s.room.starting[sessionID]; isStarting && !isWaiting {
+		return nil, false
+	}
+	if isByUser {
 		if isWaiting {
 			s.stopWaitingLocked(sessionID)
 		}
@@ -188,7 +195,7 @@ func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, is
 }
 
 // queueUntilRoom answers the request. held is for the agent, "" when it starts now.
-func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message chat.Request, held string) {
+func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionID string, message chat.Request, held string) {
 	text := message.Message
 	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
 		message.Message = s.withSwarmRules(sessionID, text)
@@ -198,12 +205,27 @@ func (s *Server) queueUntilRoom(w http.ResponseWriter, sessionID string, message
 		s.writeQueueAddError(w, err)
 		return
 	}
+	s.releaseReports(r, sessionID, text)
 	s.notifyQueueChanged(sessionID)
 	answer := map[string]any{"ok": true, "status": "queued"}
 	if held != "" {
 		answer["held"] = held
 	}
 	writeJSON(w, http.StatusAccepted, answer)
+}
+
+// queueEmptied is called when a message was taken out of a queue by hand. A session with
+// nothing to start waits for nothing.
+func (s *Server) queueEmptied(sessionID string) {
+	if s.swarms == nil {
+		return
+	}
+	if queued, err := s.chatQueue.List(sessionID); err != nil || len(queued.Items) > 0 {
+		return
+	}
+	if wasWaiting, err := s.swarms.StopWaiting(sessionID); err == nil && wasWaiting {
+		s.noteSessionChanged(sessionID)
+	}
 }
 
 func (s *Server) isNewInSwarm(sessionID string) bool {

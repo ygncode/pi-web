@@ -174,6 +174,7 @@ func (s *Server) handleChatQueueTake(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusNotFound, "queue item not found")
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	images := item.Images
 	if images == nil {
@@ -212,6 +213,7 @@ func (s *Server) handleChatQueueDelete(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "remove queue item: "+err.Error())
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

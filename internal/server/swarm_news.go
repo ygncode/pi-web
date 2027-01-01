@@ -51,6 +51,8 @@ type swarmTold struct {
 	// rulesOnTheWay are the sessions whose first message got the rules and is not in the
 	// session yet.
 	rulesOnTheWay map[string]bool
+	// byPause are the sessions whose current run a pause ends. true: an abort is on its way.
+	byPause map[string]bool
 	// restToldAt is, by swarm, its last activity when the user was told that it is done
 	// or failed.
 	restToldAt map[string]string

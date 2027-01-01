@@ -145,3 +145,84 @@ func TestResume(t *testing.T) {
 		})
 	}
 }
+
+// Stop all, and Resume before the run is over: the abort arrives after the resume.
+func TestResumeWhileAStopIsOnItsWay(t *testing.T) {
+	for name, stop := range map[string]func(s *Server, url, child string){
+		"Stop all": func(_ *Server, url, child string) {
+			askFromProgram(t, url+"/api/swarm?id="+child, `{"stop":true}`, url)
+		},
+		"Stop now during a pause": func(_ *Server, url, child string) {
+			askFromProgram(t, url+"/api/swarm?id="+child, `{"pause":true}`, url)
+			askFromProgram(t, url+"/api/chat/cancel?id="+child, `{}`, url)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, url, child, sender := startPauseServer(t)
+			stop(s, url, child)
+			askFromProgram(t, url+"/api/swarm?id="+child, `{"resume":true}`, url)
+			if got := queueOf(t, s, child); len(got) != 1 || !strings.HasPrefix(got[0], "pi-web: The user paused") {
+				t.Fatalf("nothing tells it to go on: %q", got)
+			}
+			// Now it ends. The queue may be empty by then: its message is on the way.
+			if err := s.chatQueue.Clear(child); err != nil {
+				t.Fatal(err)
+			}
+			resolved, err := s.resolveSummary(child)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := os.OpenFile(resolved.Path, os.O_APPEND|os.O_WRONLY, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintln(file, `{"type":"message","id":"b","message":{"role":"assistant","content":[],"stopReason":"aborted"}}`)
+			file.Close()
+			sender.set(map[string]workers.WorkerStatus{child: {State: workers.WorkerStateIdle, Model: "m"}})
+			if s.reportToParent(child); len(queueOf(t, s, "lead.jsonl")) != 0 {
+				t.Fatalf("its lead is told that it was stopped: %q", queueOf(t, s, "lead.jsonl"))
+			}
+			s.swarmTold.mu.Lock()
+			defer s.swarmTold.mu.Unlock()
+			if len(s.swarmTold.byPause) != 0 {
+				t.Fatal("the next stop would not be reported")
+			}
+		})
+	}
+}
+
+func TestChatInAPausedSwarm(t *testing.T) {
+	s, url, child, _ := startPauseServer(t)
+	swarm, err := s.swarms.Of(child)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := s.swarms.TakeReportRun(swarm.ID); !ok || err != nil {
+		t.Fatal(err)
+	}
+	askFromProgram(t, url+"/api/swarm?id="+child, `{"pause":true}`, url)
+	s.stoppedSends.add([]string{"x"})
+	postChat(t, url, "lead.jsonl", map[string]string{"message": "He has it back", "sendId": "x"})
+	if got := queueOf(t, s, "lead.jsonl"); len(got) != 0 {
+		t.Fatalf("a stopped send waits: %q", got)
+	}
+	if status := postChat(t, url, "lead.jsonl", map[string]string{"message": "Later"}); status != http.StatusAccepted {
+		t.Fatal(status)
+	}
+	if got := queueOf(t, s, "lead.jsonl"); len(got) != 1 {
+		t.Fatalf("%q", got)
+	}
+	if runs, err := s.swarms.ReportRuns(swarm.ID); runs != 0 || err != nil {
+		t.Fatal(runs, err)
+	}
+}
+
+func TestADatabaseErrorStartsNothing(t *testing.T) {
+	s, _, child, _ := startPauseServer(t)
+	if _, err := s.db.Exec(`DROP TABLE swarm_paused`); err != nil {
+		t.Fatal(err)
+	}
+	if !s.isPaused(child) {
+		t.Fatal("a message would go out")
+	}
+}
