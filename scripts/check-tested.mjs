@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 // All of these, because a run can be green with jobs that were skipped.
-const REQUIRED_JOBS = ["Test", "Test (Windows)", "E2E build", "E2E (Playwright)"];
+const REQUIRED_JOBS = ["Test (check-web)", "Test (check-rest)", "Test (Windows)", "E2E build", "E2E (Playwright)"];
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 const run = (command, ...args) =>

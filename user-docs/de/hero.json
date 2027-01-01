@@ -1,8 +1,8 @@
 {
-  "title": "pi-web: den Coding-Agent pi im Browser und am Smartphone nutzen",
-  "description": "pi-web ist eine kostenlose Open-Source-Weboberfläche für den Coding-Agent pi. Lies, starte und setze pi-Sitzungen fort – in jedem Browser, am Smartphone oder an einem anderen Computer.",
-  "text": "Nimm deinen Coding-Agent pi überallhin mit",
-  "tagline": "pi-web ist eine Weboberfläche für pi. Starte die Arbeit am Schreibtisch, verfolge sie am Smartphone und nutze pi auf all deinen Computern von einer Seite aus.",
+  "title": "pi-web: den Coding-Agenten pi im Browser und auf dem Handy nutzen",
+  "description": "pi-web ist eine kostenlose, quelloffene Weboberfläche für den Coding-Agenten pi. Lies, starte und führe pi-Sitzungen in jedem Browser weiter, auf dem Handy oder an einem anderen Computer.",
+  "text": "Nimm deinen Coding-Agenten pi mit",
+  "tagline": "pi-web ist eine Weboberfläche für pi. Beginne die Arbeit am Schreibtisch, verfolge sie auf dem Handy und nutze pi auf all deinen Computern über eine einzige Seite.",
   "install": "pi install npm:@ygncode/pi-web@beta",
   "installNote": "Kostenlos und Open Source. Für macOS, Linux und Windows.",
   "actions": [
@@ -16,16 +16,16 @@
     }
   ],
   "demo": {
-    "desktop": "In pi-web wird eine Nachricht gesendet, und die Schritte der Antwort erscheinen nacheinander in einem Bereich rechts",
-    "phone": "Auf einem Smartphone wird eine Sitzung aus der Liste geöffnet, eine Nachricht gesendet, und die Schritte der Antwort werden angezeigt"
+    "desktop": "In pi-web wird eine Nachricht gesendet, und die Schritte der Antwort erscheinen nacheinander in einem Bereich auf der rechten Seite",
+    "phone": "Auf einem Handy wird eine Sitzung aus der Liste geöffnet, eine Nachricht gesendet, und die Schritte der Antwort werden angezeigt"
   },
   "sections": [
     {
-      "title": "Erst die Antwort, jeder Schritt einen Klick entfernt",
-      "text": "pi liest, führt aus und bearbeitet viel, bevor es antwortet. pi-web fasst jeden Durchlauf in einer Zeile zusammen. Öffne sie, wenn du die Befehle, die Änderungen und die Fehler sehen willst.",
+      "title": "Zuerst die Antwort, jeder Schritt nur einen Klick entfernt",
+      "text": "pi liest, bearbeitet und führt vieles aus, bevor es antwortet. pi-web fasst jeden Durchlauf in einer Zeile zusammen. Öffne sie, wenn du die Befehle, die Änderungen und die Fehler sehen willst.",
       "link_text": "Die Arbeit verfolgen",
       "to": "follow-work",
-      "alt": "Die Schritte eines Durchlaufs am Computer und am Smartphone: Suchen, Änderungen, ein fehlgeschlagener Test und die Korrektur",
+      "alt": "Die Schritte eines Durchlaufs auf einem Computer und auf einem Handy: Suchen, Änderungen, ein fehlgeschlagener Test und die Korrektur",
       "pictures": [
         "steps",
         "phone-steps"
@@ -33,27 +33,19 @@
     },
     {
       "title": "Deine Sitzungen passen in die Hosentasche",
-      "text": "Scanne einen Code, um die aktuelle Sitzung am Smartphone zu öffnen. Füge pi-web zum Home-Bildschirm hinzu, erhalte eine Nachricht, wenn pi fertig ist, und antworte von überall.",
-      "link_text": "pi am Smartphone nutzen",
+      "text": "Scanne einen Code, um die aktuelle Sitzung auf dem Handy zu öffnen. Füge pi-web zum Startbildschirm hinzu, lass dich benachrichtigen, wenn pi fertig ist, und antworte von überall.",
+      "link_text": "pi auf dem Handy nutzen",
       "to": "phone",
       "pictures": [
         "phone",
         "phone-projects",
         "phone-machines"
       ],
-      "alt": "pi-web auf einem Smartphone: ein Chat, die Liste der Projekte und die Projekte von zwei Rechnern"
+      "alt": "pi-web auf einem Handy: ein Chat, die Projektliste und die Projekte von zwei Rechnern"
     },
     {
-      "title": "Den Code vor dem Commit prüfen",
-      "text": "Sieh dir die Änderungen an, kommentiere eine Zeile und schick das Review an pi. Fordere dann auf derselben Seite den Commit und den Pull Request an.",
-      "link_text": "Änderungen prüfen",
-      "to": "review-changes",
-      "video": "review",
-      "alt": "Eine geänderte Zeile wird kommentiert, das Review an pi gesendet, und pi korrigiert den Code"
-    },
-    {
-      "title": "Eine Sitzung steuert den Rest",
-      "text": "Gib einer Sitzung mehrere Aufgaben. Sie startet für jede eine Sitzung, prüft die Ergebnisse und berichtet dir.",
+      "title": "Eine Sitzung steuert die anderen",
+      "text": "Gib einer Sitzung mehrere Aufgaben. Sie startet für jede eine eigene Sitzung, prüft die Ergebnisse und berichtet dir.",
       "link_text": "Sitzungen zusammenarbeiten lassen",
       "to": "manage-sessions",
       "video": "sessions",
@@ -65,14 +57,19 @@
       "link_text": "Rechner verbinden",
       "to": "machines",
       "picture": "machines",
-      "alt": "Eine Seitenleiste mit den Projekten von zwei Rechnern und das Menü zum Wechseln zwischen ihnen"
+      "alt": "Eine Seitenleiste mit den Projekten von zwei Rechnern und das Menü, um zwischen ihnen zu wechseln"
     }
   ],
-  "moreTitle": "Und was sonst noch anfällt",
+  "moreTitle": "Und für den Rest des Tages",
   "more": [
     {
+      "title": "Code prüfen",
+      "text": "Sieh dir die Änderungen an, kommentiere eine Zeile und schicke dein Review an pi, bevor etwas committet wird.",
+      "to": "review-changes"
+    },
+    {
       "title": "Einreihen und lenken",
-      "text": "Schreib die nächste Nachricht, während pi arbeitet. Sie wartet, bis sie dran ist, oder ändert sofort den Kurs.",
+      "text": "Schreib die nächste Nachricht, während pi arbeitet. Sie wartet, bis sie an der Reihe ist, oder ändert sofort den Kurs.",
       "to": "chat#change-course-while-pi-works"
     },
     {
@@ -82,34 +79,34 @@
     },
     {
       "title": "Terminal und Browser",
-      "text": "Dieselben Sitzungen in beiden. Beginne im einen, mach im anderen weiter.",
+      "text": "In beiden dieselben Sitzungen. Fang im einen an und mach im anderen weiter.",
       "to": "terminal"
     },
     {
-      "title": "Von pi erstellte Dateien",
+      "title": "Dateien, die pi erstellt hat",
       "text": "Seiten, Notizen und Entwürfe in einer Liste, mit Vorschau.",
       "to": "follow-work#open-the-files-pi-made"
     },
     {
       "title": "Jedes Modell, das pi kennt",
-      "text": "Wechsle das Modell mitten in der Sitzung. Ergänze Werkzeuge über MCP-Server.",
+      "text": "Wechsle das Modell mitten in einer Sitzung. Füge mit MCP-Servern Werkzeuge hinzu.",
       "to": "models-and-mcp"
     },
     {
       "title": "Ein persönlicher Assistent",
-      "text": "Gib pi einen Ordner und eine Aufgabenbeschreibung, auch für mehr als Code.",
+      "text": "Gib pi einen Ordner und eine Aufgabenbeschreibung, für mehr als nur Code.",
       "to": "personal-assistant"
     }
   ],
   "themes": {
     "title": "Wähle deine Farben",
-    "text": "Diese vier Designs gehören zur App, und diese Website nutzt dieselben. Probiere sie hier aus. Du kannst auch ein eigenes schreiben oder pi eines erstellen lassen."
+    "text": "Diese vier Designs sind in der App enthalten, und diese Website verwendet dieselben. Probiere sie hier aus. Du kannst auch ein eigenes schreiben oder pi bitten, eines zu erstellen."
   },
   "questionsTitle": "Vor der Installation",
   "questions": [
     {
       "question": "Was ist pi?",
-      "answer": "Ein Open-Source-Coding-Agent für das Terminal von [pi.dev](https://pi.dev). pi-web ergänzt ihn um eine Weboberfläche. Du brauchst pi und in pi einen Login für einen Modellanbieter."
+      "answer": "Ein quelloffener Coding-Agent für das Terminal, von [pi.dev](https://pi.dev). pi-web ergänzt ihn um eine Weboberfläche. Du brauchst pi und in pi Zugangsdaten für einen Modellanbieter."
     },
     {
       "question": "Ist pi-web offiziell?",
@@ -117,11 +114,11 @@
     },
     {
       "question": "Wohin geht mein Code?",
-      "answer": "Er bleibt auf deinem Computer. pi sendet das, was es für eine Aufgabe liest, an den Anbieter des gewählten Modells, genau wie im Terminal. pi-web hat keinen Server und erfasst keine Nutzungsdaten. [Mehr zur Sicherheit](/security)"
+      "answer": "Er bleibt auf deinem Computer. pi sendet das, was es für eine Aufgabe liest, an den Anbieter des gewählten Modells, genau wie im Terminal. pi-web erfasst keine Nutzungsdaten, und es ist kein Server dazwischengeschaltet, es sei denn, du verbindest einen Computer mit der Website piremotecontrol. [Mehr zur Sicherheit](/security)"
     },
     {
       "question": "Brauche ich Tailscale?",
-      "answer": "Nur, um pi-web auf einem anderen Gerät zu öffnen. Es ist der einfachste sichere Weg. Ein lokales Netzwerk oder ein SSH-Tunnel funktionieren auch. [Die Wege vergleichen](/remote-access)"
+      "answer": "Nur, um pi-web auf einem anderen Gerät zu öffnen. Es ist der einfachste sichere Weg. Ein lokales Netzwerk oder ein SSH-Tunnel funktioniert auch. [Die Möglichkeiten vergleichen](/remote-access)"
     },
     {
       "question": "Ist es fertig?",

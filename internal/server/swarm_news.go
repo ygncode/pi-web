@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"pi-web/internal/swarms"
 )
 
 // What the user is told about a swarm. Its sessions are silent otherwise.
@@ -227,6 +229,10 @@ func (s *Server) tellReportsWait(sessionID string) {
 	if isFirst, err := s.swarms.NoteReportsWait(swarm.ID); err == nil && !isFirst {
 		return // better told twice than never
 	}
+	s.tellNeedsYou(swarm, sessionID)
+}
+
+func (s *Server) tellNeedsYou(swarm swarms.Swarm, sessionID string) {
 	lead := swarm.Nodes[0].SessionID
 	name := ""
 	if resolved, err := s.resolveSummary(lead); err == nil {

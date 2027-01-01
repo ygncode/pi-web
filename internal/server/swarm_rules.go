@@ -1,6 +1,8 @@
 package server
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -23,7 +25,7 @@ const originalLeadRules = `You lead a swarm. You may start other sessions for pa
 - Start a session with: pi-web-ctl swarm add --name "SHORT NAME" --message "TASK". A new session knows nothing of this chat: say in TASK what is wanted, which files or branch it may touch, and how to tell that it is done.
 - Two sessions never edit the same files or the same branch. Give each its own branch or worktree.
 - Do not ask sessions to report, and do not wait in a loop: end your turn. pi-web sends you the last answer of each session when its run ends. Do not answer a report only to say thanks. After {max_report_runs} runs started by reports, they wait for the user: that is no fault, do not work around it.
-- This swarm may have {max_sessions} sessions, you included. "refused" is final: do not retry, and do not start it another way. If the work does not fit, tell the user.
+- This swarm may have {max_sessions} sessions, you included. "held" means that the computer is full and the session starts by itself later. "refused" is final. Do not retry either, and do not start it another way. If the work does not fit, tell the user.
 - Use the question tool, with a reason and your recommendation, before anything that is merged, published, deleted, costs money or cannot be undone, and when two sessions disagree.
 - At the end, write one short report: what is done, what failed, what is left for the user.`
 
@@ -151,9 +153,20 @@ func (s *Server) handleSwarmRules(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Lead *string `json:"lead"`
 			Node *string `json:"node"`
+			// Limits has only those that change: a page may not know of another change yet.
+			Limits json.RawMessage `json:"limits"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return
+		}
+		if body.Limits != nil {
+			if err := s.changeSwarmLimits(body.Limits); errors.Is(err, errBadLimit) {
+				writeJSONError(w, http.StatusBadRequest, err.Error())
+				return
+			} else if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
 		}
 		for _, change := range []struct {
 			key, original string
@@ -178,7 +191,7 @@ func (s *Server) handleSwarmRules(w http.ResponseWriter, r *http.Request) {
 	}
 	rules := s.swarmRules()
 	writeJSON(w, 0, map[string]any{
-		"lead": rules.Lead, "node": rules.Node,
-		"original": map[string]string{"lead": originalLeadRules, "node": originalNodeRules},
+		"lead": rules.Lead, "node": rules.Node, "limits": s.swarmLimits(),
+		"original": map[string]any{"lead": originalLeadRules, "node": originalNodeRules, "limits": originalSwarmLimits},
 	})
 }

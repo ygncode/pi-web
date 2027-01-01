@@ -33,6 +33,26 @@ Looking up the process takes about 0.1 s on a computer with 900 processes, so it
 
 20 sessions in a swarm, the lead included, and 2 levels below the lead. `Reserve` checks and takes the place under one lock, so that many requests at once cannot pass it. New sessions, forks and clones that a session asks for go through it (`createSession`). The answer is `409` with `reason: swarm_limit` and a sentence for the agent.
 
+## Room on the computer
+
+Before the first message to a session that another one started goes to pi, `waitForRoom` (`internal/server/swarm_room.go`) looks whether this computer has room:
+
+| | Room if | 0 turns it off |
+|---|---|---|
+| Sessions of all swarms that answer now, leads not counted | Fewer than 4 | Yes |
+| Free memory | At least 2 GB | Yes |
+| Free disk where pi's folder is | At least 5 GB | Yes |
+| Load of the last minute for each core | Below 1 | Yes |
+
+The numbers are in Settings → Swarm. What the system does not tell holds nobody up.
+
+- **No room:** the session exists, and its message waits in its chat queue, closed by a row in `swarm_waiting`. So both survive a restart. The agent gets `held` with the reason, the sidebar marks the session, and the chat of the lead says why, with "Start anyway".
+- **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
+- **Longer than 10 minutes:** the user is told "NAME needs you", once.
+- **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
+- Only the first message is checked. Later ones, reports and sessions in no swarm are not, nor is a fork or a clone: it has a message of the user from the start.
+- When the message that waits is deleted or taken back, the session waits no more, and its next message is checked anew.
+
 ## Rules
 
 Text for the model (`internal/server/swarm_rules.go`), put before the first message of a session in a swarm: one for the lead, one for the others. The chat shows it folded above the message, as "Swarm rules". It is no lock; the limits hold without it.

@@ -183,6 +183,8 @@ describe('SessionSidebarProjects', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'New swarm' }));
     expect(createSession).toHaveBeenCalledWith('/repo/a', '', { newSwarm: true });
     await waitFor(() => expect(pushState).toHaveBeenCalledWith({}, '', '/session?id=fresh.jsonl'));
+    // This answer is one of an older pi-web.
+    expect(await screen.findByText(/too old for swarms/)).toBeInTheDocument();
     pushState.mockRestore();
   });
 

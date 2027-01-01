@@ -104,6 +104,7 @@ pi-web/
 │   │   ├── compact.go          # /api/compact, startCompaction, compaction SSE event
 │   │   ├── new_session.go      # New-session creation logic
 │   │   ├── swarm.go            # Which session asks for a new one; /api/swarm
+│   │   ├── swarm_room.go       # Whether this computer has room for one more session of a swarm
 │   │   ├── swarm_rules.go      # The rules before the first message in a swarm; /api/swarm-rules
 │   │   ├── swarm_reports.go    # The last answer of a run goes to the session that started it
 │   │   ├── swarm_news.go       # What the user is told when a run in a swarm ends
@@ -378,7 +379,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/api/recent-locations` | GET | `handleRecentLocations` | List known project paths |
 | `/api/files` | GET | `handleApiFiles` | Bounded file listing for @mention autocomplete |
 | `/api/project-file-actions` | GET/POST | `handleProjectFileActions` | GET `id` and `path`: type and revision of a manageable session-relative entry. POST `id` with `{action, path, name?, revision?}` to create a new empty file or folder, rename within one folder without replacing anything, or delete a file or empty folder. Rename and delete require the inspected revision, which covers mode, time, size and the identity of the file. Uses the same server-side Files switch. |
-| `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
+| `/api/project-files` | GET/PUT | `handleProjectFiles` | GET: session-cwd directory (`dir`), filename/path search (`q`), Git changes (`changes=1`; each file has `kind`, and `staged` and `unstaged` with what changed there; `editedHere` when a `write` or `edit` call of the session succeeded on it, read from the cached session), or regular file preview (`file`). `ignored=1` includes Git-ignored entries; `.git` and symlinks aren't browsable. Previews return UTF-8 text up to 1 MiB, or just metadata for other files. PUT: replace an editable existing `file` with a `text/plain` body and a quoted `If-Match` revision from the preview. Responses aren't cached. |
 | `/api/git/info` | GET | `handleGitInfo` | Branch / dirty / PR-URL info for a project |
 | `/api/git/rename-branch` | POST | `handleGitRenameBranch` | Rename the current git branch |
 | `/api/git/diff` | GET | `handleGitDiff` | Uncommitted working-tree diff (tracked + untracked) of the whole repository the session cwd is in, with paths from its root: `{isRepo, diff, branch, root, truncated}`. `root` is only there when the cwd is a folder below it; `truncated` is true when the size limit omits untracked files. With `file` (and `previous` for a renamed file) it is only that file's diff, with all unchanged lines, up to 2 MiB. Files that usually hold secrets are refused (404), and a folder gives an empty diff |

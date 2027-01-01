@@ -113,6 +113,16 @@ export function setupThinkingLevelSelector({
   };
   documentImpl.addEventListener('click', onDocumentClick);
 
+  // On document: Safari does not focus a button that is clicked.
+  const onDocumentKeydown = (e) => {
+    if (e.key !== 'Escape' || thinkingPopup.style.display === 'none') return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeThinkingPopup();
+    thinkingLabelBtn.focus();
+  };
+  documentImpl.addEventListener('keydown', onDocumentKeydown);
+
   // Cycle to the next supported thinking level without opening the popup.
   async function cycleThinkingLevel() {
     const supported = supportedThinkingLevels(getCurrentModel(), THINKING_LEVELS);
@@ -177,6 +187,7 @@ export function setupThinkingLevelSelector({
     cycle: cycleThinkingLevel,
     dispose: () => {
       documentImpl.removeEventListener('click', onDocumentClick);
+      documentImpl.removeEventListener('keydown', onDocumentKeydown);
       windowImpl.removeEventListener?.('pi-tail-loaded', onTailLoaded);
     },
   };
