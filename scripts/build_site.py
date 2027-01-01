@@ -101,7 +101,8 @@ def media_tag(component: str, name: str, size_of: str, alt: str) -> str:
     )
 
 
-HEADING_RE = re.compile(r"^(#{2,4}) (.+)$", re.MULTILINE)
+# The title only as the first line: elsewhere, "# " is a comment in a code block.
+HEADING_RE = re.compile(r"^(\A#|#{2,4}) (.+)$", re.MULTILINE)
 
 
 def has_page(code: str, doc: str) -> bool:
