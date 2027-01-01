@@ -231,7 +231,7 @@ has `<meta name="pi-web-service" content="1">`, which pi-web's own pages never h
 
 - `LineEventSource` replaces `EventSource`: one WebSocket per machine, `/m/<id>/live`. It also produces what `/api/machines/events` would send.
 - A page hidden for a minute gives up its session topics, after 5 minutes the socket. When it is shown again, the session loads what it missed.
-- There is no "this machine": `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
+- There is no "this machine": the machine menu is one list without headings, `GET /api/machines` answers `self: null`, and `/` opens the last machine, else the first one online. `/settings` and `/schedules` may have no machine in the address, see [Settings and schedules](machines.md#settings-and-schedules).
 - Settings → Machines is `ServiceMachines.svelte`. Previews and CPU use are not shown. A terminal is offered where the machine allows it; a page hidden for a minute closes its connection.
 - The page before signing in is `signin.html`, see [the sign-in page](../dev/templates-vs-web.md#the-sign-in-page).
 - Settings → Account is `AccountSettings.svelte`: the address, the signed-in browsers and signing out. It knows only the shape of the website's `/api/account`, `/api/account/sessions` and `/auth/signout`; a 401 leads to the website's `/signin`. A pi-web without the website shows `ThisPiWebSettings.svelte` in that place, from `/api/this-pi-web`.
