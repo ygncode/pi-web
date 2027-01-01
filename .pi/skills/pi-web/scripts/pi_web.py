@@ -1156,8 +1156,11 @@ def cmd_session_new(client, args):
         body["swarm"] = True
     if args.like:
         body["sourceSessionId"] = resolve_session(client, args.like)
-    sid = client.request("POST", "/api/new-session", body)["id"]
+    created = client.request("POST", "/api/new-session", body)
+    sid = created["id"]
     out = {"ok": True, "id": sid, "project": path, "url": session_url(client, sid)}
+    if created.get("swarmRules"):
+        out["swarmRules"] = created["swarmRules"]  # For the session that runs this, with its first one.
     if args.name:
         out["name"] = client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name})["name"]
     if args.model:

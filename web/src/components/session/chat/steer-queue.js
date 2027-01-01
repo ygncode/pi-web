@@ -23,7 +23,7 @@
 // `pi-worker-done` (-> false) events, so the first message of a run is never
 // mistaken for a steer. Runs this page did not start (drained from the queue,
 // or found after a reload) are covered by the event's own `steer` flag.
-import { withoutSender } from '../../../session/render/session-sender.js';
+import { splitRules, withoutSender } from '../../../session/render/session-sender.js';
 import { showToast } from '../../../shared/toast.js';
 import { t } from '../../../shared/i18n.js';
 import { addDraftToComposer } from './draft-store.js';
@@ -71,7 +71,7 @@ export function countSaid(entries, { message, lastEntryId = '' }) {
       (entry) =>
         entry.type === 'message' &&
         entry.message?.role === 'user' &&
-        isSameMessage(extractUserText(entry.message.content), message),
+        isSameMessage(splitRules(extractUserText(entry.message.content)).text, message),
     ).length;
 }
 

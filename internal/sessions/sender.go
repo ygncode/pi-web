@@ -9,6 +9,10 @@ import (
 // another (sender_mark in pi_web.py). The page reads it too: session-sender.js.
 var senderMark = regexp.MustCompile(`^\[Sent by the session (?:"[^"\n]*" )?\(([\w-]+)\)\]\s*`)
 
+// swarmRules are before the first message in a swarm (internal/server/swarm_rules.go),
+// or after a skill.
+var swarmRules = regexp.MustCompile(`(?s)^\[Swarm rules from pi-web\. .*?\n\[End of the swarm rules\]\s*|\s*\[Swarm rules from pi-web\. .*?\n\[End of the swarm rules\]\s*$`)
+
 // SenderMark is the same line for a message that pi-web writes for a session.
 func SenderMark(name, uuid string) string {
 	name = strings.TrimSpace(strings.Map(func(r rune) rune {
@@ -34,5 +38,6 @@ func SenderOf(message string) string {
 
 // withoutSenderMark is what the message says, for titles.
 func withoutSenderMark(text string) string {
-	return senderMark.ReplaceAllString(strings.TrimSpace(text), "")
+	text = swarmRules.ReplaceAllString(strings.TrimSpace(text), "")
+	return senderMark.ReplaceAllString(text, "")
 }

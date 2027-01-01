@@ -194,6 +194,20 @@ export default {
   'swarm.answerSent': 'Sent to {name}',
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
+  'swarm.title': 'Swarm',
+  'swarm.new': 'New swarm',
+  'swarm.newHint':
+    'This session leads a swarm: it can start other sessions for parts of the work. Rules for that go with your first message.',
+  'swarm.readRules': 'Read or change them',
+  'swarm.rules': 'Swarm rules',
+  'swarm.rulesLead': 'Rules for the lead',
+  'swarm.rulesLeadHint':
+    'Put before your first message in a new swarm. A session that starts another one by itself gets them too.',
+  'swarm.rulesNode': 'Rules for the sessions it starts',
+  'swarm.rulesNodeHint': 'Put before the task of each session.',
+  'swarm.rulesWords':
+    'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
+  'swarm.rulesOriginal': 'Back to the original',
   'swarm.lead': 'Started other sessions',
   'swarm.idleOne': '1 idle',
   'swarm.idle': '{count} idle',

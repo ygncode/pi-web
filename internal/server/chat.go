@@ -91,6 +91,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	var send func(context.Context, func(error)) error
 	var startErr error
 	isStopped := s.stoppedSends.unlessStopped(sendID, func() {
+		chatReq.Message = s.withSwarmRules(sessionID, chatReq.Message)
 		if chatReq, err = s.addCopy(sessionID, sessionPath, chatReq); err == nil {
 			if r.FormValue("quiet") == "" {
 				s.noteUserMessage(sessionID, chatReq.Source)
@@ -119,7 +120,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	keep := func(err error) {
-		s.takeUserRun(sessionID) // it did not go out
+		s.rulesDidNotGoOut(sessionID)
+		if !s.isResponding(sessionID) {
+			s.takeUserRun(sessionID) // or it is the mark of the run that goes on
+		}
 		// A compaction started between the check above and the send, or pi-web is ending:
 		// the next one sends it.
 		if (errors.Is(err, workers.ErrCompacting) || errors.Is(err, workers.ErrEnding)) && s.requeue(sessionID, chatReq) == nil {

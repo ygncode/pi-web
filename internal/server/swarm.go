@@ -104,35 +104,40 @@ func sessionOfProcess(pid int32, running []workers.WorkerSnapshot) (string, erro
 }
 
 // createSession runs create, and puts the new session below the one that asked for it.
-// It answers the request itself when there is none.
-func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id string, ok bool) {
+// It answers the request itself when there is none. leadRules is for a caller that has
+// just become a lead: it has had its first message already.
+func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwarm bool, create func() (string, error)) (id, leadRules string, ok bool) {
 	nodeID := ""
 	caller := ""
+	isNewSwarm := false
 	if s.swarms != nil {
 		var err error
 		if caller, err = s.callingSession(r); err != nil {
 			// Not outside the swarm instead: that would be a way around its limits.
 			writeJSONError(w, http.StatusServiceUnavailable, "no session was created: "+err.Error()+". Try again")
-			return "", false
+			return "", "", false
 		}
 	}
 	if onlyInSwarm && caller == "" {
 		writeJSONError(w, http.StatusConflict, "refused: only a session that this pi-web runs can add one to its swarm")
-		return "", false
+		return "", "", false
 	}
 	if caller != "" {
 		var err error
+		if before, err := s.swarms.Of(caller); err == nil {
+			isNewSwarm = before.ID == ""
+		}
 		nodeID, err = s.swarms.Reserve(caller, func(id string) bool {
 			_, err := s.resolveSummary(id)
 			return err == nil
 		})
 		if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
-			return "", false
+			return "", "", false
 		}
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "could not add the session to its swarm: "+err.Error())
-			return "", false
+			return "", "", false
 		}
 	}
 	id, err := create()
@@ -143,17 +148,21 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 			}
 		}
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
-		return "", false
+		return "", "", false
 	}
 	if nodeID != "" {
 		if err := s.swarms.Fill(nodeID, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)
 			_ = s.swarms.GiveBack(nodeID)
 		}
+		if isNewSwarm {
+			leadRules = s.rulesFor(caller)
+			s.noteSessionChanged(caller)
+		}
 		// The list may have been told of the file before it was known who started it.
 		s.noteSessionChanged(id)
 	}
-	return id, true
+	return id, leadRules, true
 }
 
 // startedBy is the nearest session above this one that is listed: one between them can

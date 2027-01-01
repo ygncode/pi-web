@@ -110,6 +110,10 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.noteTold(sessionID, message)
+	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
+		message = s.withSwarmRules(sessionID, message)
+		s.rulesDidNotGoOut(sessionID) // it can still be deleted here
+	}
 	item, err := s.chatQueue.Add(sessionID, message, displayText, images, s.messageSource(r))
 	switch {
 	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):

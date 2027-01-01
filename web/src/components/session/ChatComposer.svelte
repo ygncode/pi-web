@@ -19,6 +19,8 @@
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { pageUrl } from '../../shared/machine.js';
+  import { handleNavClick } from '../../shared/navigation.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
@@ -51,6 +53,9 @@
   const machineId = viewMachine();
   const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
+  const row = $derived(machineSessions(machineId).index.session(sessionId));
+  const isNewSwarm = $derived(!!row?.lead && row.messageCount === 0);
+  const rulesHref = pageUrl('/settings?section=swarm', machineId);
   const hasStartedOthers = $derived(
     machineSessions(machineId).index.startedFrom(sessionId).length > 0,
   );
@@ -186,6 +191,15 @@
     <div class="pi-chat-start-error" role="alert">
       {t('composer.sendError', { error: toolbar.sendError })}
     </div>
+  {/if}
+  {#if isNewSwarm}
+    <p class="swarm-new-hint">
+      {t('swarm.newHint')}
+      <a
+        href={rulesHref}
+        onclick={(event) => handleNavClick(event, rulesHref)}>{t('swarm.readRules')}</a
+      >
+    </p>
   {/if}
   <DraftNotice notices={toolbar.draftNotices} />
   <DraftNotice notices={toolbar.isStopWaiting ? [t('composer.stopNoAnswer')] : []} />

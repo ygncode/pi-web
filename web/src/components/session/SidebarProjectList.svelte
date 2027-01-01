@@ -114,7 +114,7 @@
       });
     const rows = below(lead.started, 1);
     return [
-      { session: lead.session, level: 0, isLead: lead.started.length > 0 },
+      { session: lead.session, level: 0, isLead: lead.session.lead || lead.started.length > 0 },
       ...rows,
       ...(folded ? [{ foldOf: lead.session.id, count: folded, isUnfolded }] : []),
     ];
@@ -142,6 +142,12 @@
         label: t('session.new'),
         icon: Plus,
         onSelect: () => startSessionIn(project),
+      },
+      {
+        key: 'swarm',
+        label: t('swarm.new'),
+        icon: Network,
+        onSelect: () => startSessionIn(project, { newSwarm: true }),
       },
       {
         key: 'archive',
@@ -217,12 +223,14 @@
     if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.layout?.closeSidebar?.();
   }
 
-  async function startSessionIn(project) {
+  async function startSessionIn(project, options) {
     if (creatingSessionIn) return;
     creatingSessionIn = project.path;
     try {
       const askedFrom = window.location.href;
-      const response = await createSession(project.path, machineId);
+      const response = await (options
+        ? createSession(project.path, machineId, options)
+        : createSession(project.path, machineId));
       if (response?.id) {
         // The user may have opened something else meanwhile.
         if (window.location.href !== askedFrom) return;

@@ -118,6 +118,7 @@ pi-web-ctl swarm add --name NAME --message TEXT   # session new, but fails when 
 - A swarm has at most 20 sessions, its lead included, and two levels below the lead. Archived sessions do not count.
 - When a session that you started ends its run, pi-web sends you its last answer as a message, also when the run failed or was stopped. So do not ask it to report and do not wait in a loop: end your turn. Not reported: a run whose reply you got with `session send --wait`, one in which that session wrote to you itself, and one that the user started. What it asks with the question tool goes to the user.
 - Do not answer a report only to say thanks: that starts another run there.
+- With the first session that you start, the answer has `swarmRules`: follow them from then on. The user can change that text in Settings → Swarm.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.
 - Sessions on another machine (`--machine`) and those started by a pi in a terminal are in no swarm yet.

@@ -7,7 +7,7 @@
   import { icon, Copy, GitFork, Link2, Tag } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { safeMarkedParse } from '../../session/render/markdown.js';
-  import { splitSender } from '../../session/render/session-sender.js';
+  import { splitRules, splitSender } from '../../session/render/session-sender.js';
   import { embedFiles } from '../../session/files/embed-files.js';
   import { formatTimestamp } from '../../session/render/entry-format.js';
   import { isQuestionTool } from '../../session/activity/activity-rows.js';
@@ -37,6 +37,7 @@
           .join('\n');
   });
   const fromSession = $derived(splitSender(userText));
+  const swarmRules = $derived(splitRules(userText).rules);
   const userImages = $derived(
     Array.isArray(msg?.content) ? msg.content.filter((b) => b.type === 'image') : [],
   );
@@ -78,6 +79,10 @@
     {#if fromSession.sender}<div class="message-sender">
         {t('session.fromSession', { name: fromSession.sender })}
       </div>{/if}
+    {#if swarmRules}<details class="swarm-rules">
+        <summary>{t('swarm.rules')}</summary>
+        <p>{swarmRules}</p>
+      </details>{/if}
     {#if userImages.length > 0}<div class="message-images">
         {#each userImages as img, imgIndex (imgIndex)}<button
             type="button"
