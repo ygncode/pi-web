@@ -17,6 +17,7 @@ export function setupComposerExpansion({
   function apply(expanded) {
     if (!shell) return;
     shell.classList.toggle('expanded', !!expanded);
+    shell.parentElement?.classList.toggle('has-expanded-box', !!expanded);
     if (expandButton) {
       const label = expanded ? 'Collapse composer' : 'Expand composer';
       expandButton.setAttribute('aria-pressed', expanded ? 'true' : 'false');

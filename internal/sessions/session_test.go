@@ -1238,3 +1238,39 @@ func TestAppendedEntriesDoNotPassOverWhatPiWritesMeanwhile(t *testing.T) {
 		})
 	}
 }
+
+// Right after it was created, a session has only its header, and the time of its file counts.
+func TestANewSessionStandsAboveOneActiveInTheSameSecond(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	header := `{"type":"session","version":3,"id":"sid","timestamp":"2027-01-02T10:00:00.000Z","cwd":"/tmp"}` + "\n"
+	active := write("active.jsonl", header+`{"type":"message","id":"a","timestamp":"2027-01-02T10:00:05.100Z","message":{"role":"user","content":"Hello"}}`+"\n")
+	fresh := write("fresh.jsonl", header)
+	// The computer's own time zone must not show in it: swarms compare these times as text.
+	created := time.Date(2027, 1, 2, 18, 0, 5, 900_000_000, time.FixedZone("", 8*60*60))
+	if err := os.Chtimes(fresh, created, created); err != nil {
+		t.Fatal(err)
+	}
+
+	var all []SessionSummary
+	for _, path := range []string{active, fresh} {
+		summary, err := ParseSummary(path, "--tmp--", filepath.Base(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		all = append(all, summary)
+	}
+	if got := all[1].LastActivity; got != "2027-01-02T10:00:05.900Z" {
+		t.Errorf("time of the new session = %q, want it like pi writes times: in UTC, with milliseconds", got)
+	}
+	SortSummariesByActivity(all)
+	if all[0].ID != "fresh.jsonl" {
+		t.Errorf("first is %q, want the new session", all[0].ID)
+	}
+}

@@ -2828,7 +2828,7 @@
       position: relative;
       gap: 8px;
     }
-    .tree-status:has(> .session-header-machine) > span:first-child {
+    .tree-status > span:first-child:has(~ .session-header-machine) {
       min-width: 0;
       flex-shrink: 6;
       overflow: hidden;
@@ -2836,7 +2836,7 @@
       white-space: nowrap;
     }
     /* Only numbers there, which say nothing when cut. */
-    .sidebar-session-status:has(> .session-header-machine) > span:first-child { flex-shrink: 0; }
+    .sidebar-session-status > span:first-child:has(~ .session-header-machine) { flex-shrink: 0; }
     .tree-status > .session-header-machine {
       margin-left: auto;
     }
@@ -3170,8 +3170,7 @@
     .session-header-right button:disabled { pointer-events: none; }
     /* When it cannot be shown they stay disabled, so they must look it. */
     #app.machine-unavailable .session-header-right button:disabled,
-    .session-header-bar:has(+ .content-container > .session-loading--error)
-      .session-header-right button:disabled { opacity: 0.4; }
+    .session-header-bar.cannot-show .session-header-right button:disabled { opacity: 0.4; }
 
     .session-header-actions {
       width: 32px;
@@ -3911,8 +3910,9 @@
     .assistant-message[data-hides-steps] > .copy-message-btn { --actions-after: 1; }
     .assistant-message[data-hides-steps] > .label-btn { --actions-after: 2; }
     .assistant-message[data-hides-steps] > .fork-btn { --actions-after: 3; }
-    .assistant-message[data-hides-steps]:has(> button:focus-visible) > button { opacity: 1; }
-    .assistant-message[data-hides-steps]:is(:hover, :has(> button:focus-visible)) > .message-timestamp:has(+ .assistant-text) {
+    .assistant-message[data-hides-steps] > button:is(:focus-visible, :focus-visible ~ button, :has(~ button:focus-visible)) { opacity: 1; }
+    .assistant-message[data-hides-steps]:hover > .message-timestamp:has(+ .assistant-text),
+    .assistant-message[data-hides-steps] > button:focus-visible ~ .message-timestamp:has(+ .assistant-text) {
       visibility: hidden;
     }
     @media (hover: none) {
@@ -6139,6 +6139,36 @@
       .pi-chat-shell.expanded #pi-chat-message {
         min-height: 60vh;
         max-height: 72vh;
+      }
+    }
+
+    /* A low window, or messages in the queue, leave less room than that: the box gives
+       way, or its buttons were below the edge. With a keyboard see "On-screen keyboard".
+       No :has() here: with it, each word of an answer restyled the whole page. */
+    html:not(.pi-keyboard-open) .pi-chat-composer.has-expanded-box {
+      flex-shrink: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      & > *,
+      & > .pi-chat-shell > * { flex-shrink: 0; }
+      & > .pi-chat-shell {
+        flex-shrink: 1;
+        min-height: 132px;
+        display: flex;
+        flex-direction: column;
+      }
+      & > .pi-chat-shell > #pi-chat-message {
+        flex: 0 1 min(56vh, 520px);
+        min-height: 46px;
+      }
+      @media (max-width: 700px) {
+        & > .pi-chat-shell > #pi-chat-message { flex-basis: 60vh; }
+      }
+      /* Only a phone on its side has no room for both. */
+      @media (max-height: 480px) {
+        & > .pi-queue-panel { flex-shrink: 1000; min-height: 42px; overflow: hidden; }
       }
     }
 
