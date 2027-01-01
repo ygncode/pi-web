@@ -156,6 +156,8 @@ export default {
   'session.new': 'Nueva',
   'session.thinking': 'Pensando',
   'session.newSession': 'Iniciar una nueva sesión',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Nueva sesión',
   'session.toggleScratchpad': 'Alternar bloc de notas',
   'session.actions': 'Acciones de sesión',
   'session.activityView': 'Actividad',
@@ -210,6 +212,24 @@ export default {
   'swarm.rulesWords':
     'pi-web rellena {names}. Un enjambre conserva las reglas con las que empezó. Los límites se aplican diga lo que diga el texto.',
   'swarm.rulesOriginal': 'Volver al original',
+  'swarm.pause': 'Pausar enjambre',
+  'swarm.resume': 'Reanudar enjambre',
+  'swarm.paused': 'En pausa',
+  'swarm.stopAll': 'Detener todas las sesiones…',
+  'swarm.stop': 'Detener todas',
+  'swarm.stopNow': 'Detener ahora',
+  'swarm.stopTitle': '¿Detener todas las sesiones de “{name}”?',
+  'swarm.stopMessage':
+    'Las que están trabajando se detienen de inmediato, incluso en mitad de un comando, y no se inicia nada hasta que reanudes el enjambre. No se elimina nada. En cambio, “Pausar enjambre” espera a que termine cada paso.',
+  'swarm.pausing': 'Pausando',
+  'swarm.pausingWhy': 'Estas terminan el paso en el que están. No se inicia nada más.',
+  'swarm.pausedSafe': 'En pausa. Puedes irte sin problema.',
+  'swarm.pausedWhy': 'Los mensajes esperan hasta que reanudes el enjambre, también los tuyos.',
+  'swarm.pausedQuestions':
+    'Preguntas para ti: {count}. Respóndelas después de reanudar el enjambre.',
+  'swarm.pauseTooOld':
+    'El pi-web de ese equipo es demasiado antiguo para esto. No se pausó ni se detuvo nada.',
+  'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',
   'swarm.held': 'Espera a que haya capacidad en este equipo',
   'swarm.heldTitle': 'En espera de capacidad en este equipo',
   'swarm.noRoomRunning': 'Hay {have} sesiones de enjambres trabajando y el máximo es {limit}.',

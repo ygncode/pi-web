@@ -69,5 +69,5 @@ ADD_STATUS=3 adds "not possible" yes "Adding" <<< ""
 if grep -q "try again" "$work/out"; then echo "FAIL: says to try again what cannot work" >&2; exit 1; fi
 ADD_STATUS=1 adds "failed" yes "To try again" <<< ""
 printf '#!/bin/sh\nexit 1\n' > "$work/shim/pi"
-adds "pi does not tell" no "did not say" <<< ""
+adds "pi does not tell" no "Only if that shows no pi-web" <<< ""
 echo "PASS: no second pi-web"

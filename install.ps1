@@ -159,7 +159,8 @@ function Add-PiPackage {
   if (-not $pi -or $InstallDir -ne (Join-Path $HOME '.pi\agent\bin')) { return }
   $package = 'npm:@ygncode/pi-web@beta'
   try { $sources = @(Get-PiWebSources $pi) } catch {
-    Warn "pi did not say which packages it has, so pi-web's package was not added. To add it: pi install $package"
+    Warn "pi did not say which packages it has, so pi-web's package was not added. Once pi works, look at: pi list"
+    Warn "Only if that shows no pi-web: pi install $package"
     return
   }
   # pi does not start with two packages that have the same tools. And an entry with a
@@ -532,6 +533,11 @@ function Main {
   # The package comes with pi, and an update must not ask anything.
   $standalone = -not (Get-PackageTag) -and -not $env:PI_WEB_INPLACE_UPDATE
   if ($standalone) {
+    $identity = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
+    if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+      Warn 'This PowerShell runs as administrator, so pi-web, and whoever can open it, gets those rights until you log out.'
+      Warn 'Better: press Ctrl+C, open PowerShell normally and run the same line there.'
+    }
     if (-not (Find-Pi)) { Install-Pi }
     if ((Find-Pi) -and -not (Test-HasBash)) { Install-Bash }
   }

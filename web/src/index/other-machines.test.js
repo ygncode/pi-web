@@ -139,7 +139,7 @@ describe('startOtherMachines', () => {
     expect([...other('work').running]).toEqual([['a', '/r']]);
     expect([...other('').running]).toEqual([['a', '/hub']]);
 
-    const session = { id: 's', name: 's', project: '/r' };
+    const session = { id: 's', name: 'Fix bug', project: '/r' };
     send('work', 'session-index', {
       type: 'upsert',
       epoch: 'e',

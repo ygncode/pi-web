@@ -42,7 +42,7 @@ try {
   Test-Case 'a folder' '' 'from ..\mine,' @("  $beta", "    $work\npm", '  ..\mine', "    $work\clone")
   Test-Case 'one file of a clone' '' 'from ..\ask.ts,' @('  ..\ask.ts', "    $work\clone\.pi\extensions\pi-ask.ts")
   $env:LIST_STATUS = '1'
-  Test-Case 'pi does not tell' '' 'did not say' @('')
+  Test-Case 'pi does not tell' '' 'Only if that shows no pi-web' @('')
   Write-Host 'PASS: no second pi-web'
 } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 # The last program was the stand-in that fails.

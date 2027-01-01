@@ -111,6 +111,7 @@ func (d *queueDrainer) drainAll() {
 	if d.server.chatQueue == nil {
 		return
 	}
+	d.server.keepPaused()
 	d.server.startWaiting(context.Background())
 	ids, err := d.server.chatQueue.SessionsWithItems()
 	if err != nil {
@@ -168,6 +169,9 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		return
 	}
 	if paused {
+		return
+	}
+	if d.server.isPaused(sessionID) {
 		return
 	}
 	if d.server.swarms != nil {

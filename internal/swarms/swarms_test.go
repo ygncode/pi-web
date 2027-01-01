@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, WaitingTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, WaitingTableDDL, PausedTableDDL, InterruptedTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -326,6 +326,56 @@ func TestTheOneThatWaitsLongestIsFirst(t *testing.T) {
 	}
 	if started, err := s.Started(); err != nil || len(started) != 1 || !started["b"] {
 		t.Fatal(started, err)
+	}
+}
+
+func TestPauseAndResume(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	start(t, s, "lead", "a")
+	start(t, s, "other", "b")
+	swarm, _ := s.Of("lead")
+	for _, now := range []bool{false, true, false} { // stopping now is not taken back
+		if err := s.Pause(swarm.ID, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, id := range []string{"a", "b", "a"} {
+		if err := s.NoteInterrupted(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.db.Close()
+	s = open(t, path) // also after a restart
+	all, err := s.PausedSessions()
+	if err != nil || len(all) != 2 || all["lead"] != (Pause{swarm.ID, true}) || all["a"] != all["lead"] {
+		t.Fatal(all, err)
+	}
+	for id, want := range map[string]bool{"a": true, "b": false, "": false} {
+		if got, err := s.IsPaused(id); got != want || err != nil {
+			t.Errorf("%q: %v %v", id, got, err)
+		}
+	}
+	if interrupted, err := s.Resume(swarm.ID); err != nil || fmt.Sprint(interrupted) != "[a]" {
+		t.Fatal(interrupted, err)
+	}
+	if isPaused, err := s.IsPaused("a"); isPaused || err != nil {
+		t.Fatal(isPaused, err)
+	}
+	if interrupted, err := s.Resume(swarm.ID); err != nil || len(interrupted) != 0 {
+		t.Fatal("twice", interrupted, err)
+	}
+	if err := s.Pause(swarm.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"lead", "a"} {
+		if err := s.Forget(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left := 0
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_paused`).Scan(&left); err != nil || left != 0 {
+		t.Fatal(left, err)
 	}
 }
 
