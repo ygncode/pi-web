@@ -6267,7 +6267,7 @@
     .pi-chat-machine-button {
       position: relative;
       min-width: 0;
-      padding: 1px 7px;
+      padding: 0 7px;
       color: var(--text);
       background: color-mix(in srgb, var(--text) 9%, transparent);
       border: 0;
@@ -6296,7 +6296,7 @@
       .pi-chat-machine-button::after {
         content: "";
         position: absolute;
-        inset: -14px -4px -10px;
+        inset: -15px -4px -11px;
       }
     }
 
@@ -6322,12 +6322,13 @@
     }
     .machine-usage-popover-note { color: var(--pi-menu-muted-color); }
     .machine-usage-popover .machine-usage {
-      gap: 24px;
+      gap: 16px;
       opacity: 1;
       font-size: 12px;
     }
     .machine-usage-popover .machine-usage-value {
-      margin-left: 4px;
+      justify-items: start;
+      margin-left: 2px;
       color: var(--text);
       font-size: 16px;
       font-weight: 600;
