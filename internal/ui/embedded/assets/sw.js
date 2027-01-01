@@ -245,7 +245,11 @@ function ownPage(address) {
 }
 
 function sessionIdIn(url) {
-  return (url && new URL(url, 'http://localhost').searchParams.get('id')) || '';
+  try {
+    return (url && new URL(url, 'http://localhost').searchParams.get('id')) || '';
+  } catch (_) {
+    return ''; // A push must be shown whatever its address is.
+  }
 }
 
 self.addEventListener('notificationclick', (event) => {
