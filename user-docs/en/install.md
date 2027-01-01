@@ -122,7 +122,7 @@ pi-web looks for a new version every six hours. When there is one, **Version** i
 
 This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
-An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
+An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md). [On Linux, terminals can go on](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
 
 If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
 
