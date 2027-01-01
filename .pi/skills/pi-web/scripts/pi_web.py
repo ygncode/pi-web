@@ -1324,26 +1324,37 @@ def _ask_for_work(client, args, path, body):
     message = _message_text(args).strip()
     if not message:
         raise CtlError("a message is required (--message or --message-file)")
-    number = uuid.uuid4().hex
+    body = {**body, "number": uuid.uuid4().hex, "message": message}
     try:
-        job, after = ask_website_machine(client, "POST", path, {**body, "number": number, "message": message})
+        job, after = ask_website_machine(client, "POST", path, body)
     except CtlError as err:
-        if err.code != "machine_unconfirmed":
+        if not _is_unclear(err):
             raise
         try:
-            job, after = ask_website_machine(client, "GET", _query("/job", number=number))
+            try:
+                job, after = ask_website_machine(client, "GET", _query("/job", number=body["number"]))
+            except CtlError as missing:
+                if missing.http_status != 404 or missing.code:
+                    raise
+                # Not there, or still on its way. The same number cannot become a second piece of work.
+                job, after = ask_website_machine(client, "POST", path, body)
         except CtlError as unknown:
-            if unknown.http_status == 404 and not unknown.code:
-                raise CtlError(f"{client.website_machine}: the request did not arrive; nothing was started") from err
+            if unknown.http_status and unknown.http_status < 500 and not unknown.code:
+                raise  # the answer of the other pi-web, which has the number now
             raise CtlError(f"{client.website_machine}: it is not known whether the request arrived. Do not ask again: "
                            "tell the user to look there") from err
     if args.wait:
-        job = _wait_for_work(client, job, after, message, args.timeout)
+        job = _wait_for_work(client, job, after, args.timeout)
     elif job.get("state") == "waiting":
         job["note"] = (f"The user has to agree first, in pi-web on {client.website_machine} or on the website. Nothing runs "
                        "before. Do not ask again.")
     _raise_for_state(client, job)
     emit({"machine": client.website_machine, **job})
+
+
+def _is_unclear(err):
+    """Whether the request may have arrived: the answer got lost there, or here."""
+    return err.code == "machine_unconfirmed" or err.http_status is None
 
 
 def _raise_for_state(client, job):
@@ -1356,7 +1367,7 @@ def _raise_for_state(client, job):
         raise CtlError(f"{name}: it was not started: {job.get('problem') or 'no reason given'}")
 
 
-def _wait_for_work(client, job, after, message, timeout):
+def _wait_for_work(client, job, after, timeout):
     """Until the run is over. The other computer tells this one when something happens; nobody
     asks again and again, because every question costs live time of the account."""
     number, deadline = job["number"], time.monotonic() + timeout
@@ -1378,29 +1389,15 @@ def _wait_for_work(client, job, after, message, timeout):
             if state == "started":
                 continue
         if job.get("state") == "started":
-            data = _website_transcript(client, job["sessionId"], 200)
-            entries = _entries_after(data.get("entries") or [], message)
-            if data.get("state") == "idle" and entries is not None and (state == "finished" or last_assistant_text(entries)):
+            # Only what came after this very message: the same text can have been sent before.
+            data = ask_website_machine(client, "GET", _query("/session", id=job["sessionId"], number=number))[0]
+            entries = data.get("entries") or []
+            if data.get("state") == "idle" and data.get("arrived") and (state == "finished" or last_assistant_text(entries)):
                 return {**job, **_outcome(entries)}
         if is_over:
             where = f"session {job['sessionId']}" if job.get("sessionId") else "the user has not agreed yet"
             raise CtlError(f"{client.website_machine}: the work was asked for, so do not ask again, but it is not done after "
                            f"{timeout}s ({where})")
-
-
-def _entries_after(entries, message):
-    """What came after our message. None when it is not there: pi still has it waiting."""
-    for at in range(len(entries) - 1, -1, -1):
-        sent = entries[at].get("message")
-        if isinstance(sent, dict) and sent.get("role") == "user" and message in _plain_text(sent.get("content")):
-            return entries[at + 1 :]
-    return None
-
-
-def _plain_text(content):
-    if isinstance(content, str):
-        return content
-    return "".join(part.get("text") or "" for part in content or [] if isinstance(part, dict))
 
 
 WEBSITE_COMMANDS = {

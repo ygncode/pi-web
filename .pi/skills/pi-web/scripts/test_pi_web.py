@@ -1339,8 +1339,7 @@ class TestWebsiteMachines(MachinesTestCase):
         self.routes[("GET", "/api/ui/control")] = {"computers": ["mini-pc", "laptop"]}
         self.routes[("POST", "/api/ui/control")] = self.ask
         self.routes[("GET", "/api/ui/control/wait")] = lambda: self.news.pop(0)
-        self.transcript = {"id": self.OWN, "state": "idle", "total": 2, "from": 0, "entries": [
-            {"message": {"role": "user", "content": "[Sent from the computer \"win\"]\n\ngo"}},
+        self.transcript = {"id": self.OWN, "state": "idle", "total": 1, "from": 0, "arrived": True, "entries": [
             {"message": {"role": "assistant", "content": [{"type": "text", "text": "all green"}], "stopReason": "stop"}},
         ]}
         self.answers[("GET", "/session")] = (200, self.transcript)
@@ -1348,7 +1347,10 @@ class TestWebsiteMachines(MachinesTestCase):
     def ask(self):
         asked = json.loads(self.calls[-1][2])
         found = self.answers[(asked["method"], asked["path"].split("?")[0])]
-        status, answer = found.pop(0) if isinstance(found, list) else found
+        found = found.pop(0) if isinstance(found, list) else found
+        if found == "timeout":
+            raise TimeoutError("timed out")
+        status, answer = found
         return {"status": status, "answer": answer, "after": "e.1"}
 
     def asked(self):
@@ -1380,21 +1382,30 @@ class TestWebsiteMachines(MachinesTestCase):
         self.assertEqual((asked["body"]["project"], asked["body"]["model"], asked["body"]["message"]), ("/w", "a/b/c", "go"))
         self.assertRegex(asked["body"]["number"], r"^[0-9a-f]{32}$")
 
-    def test_a_lost_answer_is_looked_up_by_number_and_never_sent_again(self):
+    def test_a_lost_answer_never_becomes_a_second_piece_of_work(self):
         lost = (504, {"error": "lost", "code": "machine_unconfirmed"})
-        self.answers[("POST", "/start")] = lost
-        for found, outcome in (((200, {"number": "n", "state": "started", "sessionId": self.OWN}), None),
-                               ((404, {"error": "there is no such request"}), "did not arrive"),
-                               ((502, {"error": "offline", "code": "machine_offline"}), "not known whether")):
-            with self.subTest(outcome=outcome):
-                self.answers[("GET", "/job")] = found
-                argv = ("session", "new", "--machine", "mini-pc", "--project", "/w", "--message", "go")
+        there = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
+        missing = (404, {"error": "there is no such request"})
+        argv = ("session", "new", "--machine", "mini-pc", "--project", "/w", "--message", "go")
+        for posts, looked, calls, outcome in (
+            ([lost], there, ["POST", "GET"], None),
+            ([lost, there], missing, ["POST", "GET", "POST"], None),
+            ([lost, lost], missing, ["POST", "GET", "POST"], "not known whether"),
+            ([lost], (502, {"error": "offline", "code": "machine_offline"}), ["POST", "GET"], "not known whether"),
+            ([lost, (409, {"error": "too many"})], missing, ["POST", "GET", "POST"], "too many"),
+            (["timeout"], there, ["POST", "GET"], None),
+        ):
+            with self.subTest(posts=posts, looked=looked):
+                self.answers[("POST", "/start")] = posts
+                self.answers[("GET", "/job")] = looked
                 if outcome:
                     self.assertIn(outcome, self.error(*argv))
                 else:
                     self.assertEqual(self.ok(*argv)["sessionId"], self.OWN)
-                start, look = self.asked()
-                self.assertEqual(look["path"], "/job?number=" + start["body"]["number"])
+                asked = self.asked()
+                self.assertEqual([a["method"] for a in asked], calls)
+                numbers = {(a["body"] or {}).get("number") or a["path"].split("=")[1] for a in asked}
+                self.assertEqual(len(numbers), 1)
 
     def test_wait_asks_the_other_computer_only_when_something_happened(self):
         self.answers[("POST", "/start")] = (202, {"number": "n", "state": "waiting"})
@@ -1415,7 +1426,7 @@ class TestWebsiteMachines(MachinesTestCase):
 
     def test_the_end_of_the_run_before_is_not_ours(self):
         self.answers[("POST", "/message")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        before = {**self.transcript, "entries": self.transcript["entries"][1:]}
+        before = {**self.transcript, "arrived": False, "entries": []}
         self.answers[("GET", "/session")] = [(200, before), (200, self.transcript)]
         self.news = [{"after": "e.2", "state": "finished"}, {"after": "e.3", "state": "finished"}]
         out = self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")

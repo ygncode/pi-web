@@ -383,7 +383,11 @@ func TestAskingAnotherComputer(t *testing.T) {
 		"the website's":        {403, `{"error":"words of the website","code":"control_off"}`, ControlAnswer{Status: 403}, "remote control on"},
 		"an unknown code":      {418, `{"error":"words of the website","code":"new"}`, ControlAnswer{Status: 418}, "could not answer"},
 		"an older website":     {404, `not found`, ControlAnswer{Status: 404}, "does not offer"},
-		"a page":               {200, `<html>`, ControlAnswer{Status: 502}, "could not answer"},
+		"a page":               {200, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy in between":   {502, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy that gave up": {524, ``, ControlAnswer{Status: 524}, CodeControlUnconfirmed},
+		"a fault there":        {500, `{"error":"internal error"}`, ControlAnswer{Status: 500}, CodeControlUnconfirmed},
+		"offline, said so":     {502, `{"error":"x","code":"machine_offline"}`, ControlAnswer{Status: 502}, "not connected"},
 		"a key that ended":     {401, `{"error":"unauthorized"}`, ControlAnswer{Status: 401}, "does not accept"},
 		"not known if it came": {504, `{"code":"machine_unconfirmed"}`, ControlAnswer{Status: 504}, "not known"},
 	} {

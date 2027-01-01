@@ -2,7 +2,8 @@
 // after a skill (sender_mark in pi_web.py), so that it does not look like the user's own.
 const LINE = String.raw`\[Sent by the session (?:"([^"\n]*)" )?\(([\w-]+)\)\]`;
 // pi-web puts this one before a message of another computer (controlMark in control_jobs.go).
-const COMPUTER = /^\[Sent from the computer "([^"\n]*)"(?:, by the session "([^"\n]*)")?\]\s*/;
+const COMPUTER =
+  /^\[Sent from the computer "([^"\n]*)"(?:, by the session "([^"\n]*)")?(?: \([A-Z0-9]+\))?\]\s*/;
 const BEFORE = new RegExp(`^${LINE}\\s*`);
 const AFTER = new RegExp(`\\n\\n${LINE}\\s*$`);
 const AFTER_SKILL = new RegExp(` ${LINE}\\s*$`);

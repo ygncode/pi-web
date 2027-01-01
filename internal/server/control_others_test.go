@@ -261,7 +261,7 @@ func TestPiWebCtlWorksOnAnotherComputerThroughTheWebsite(t *testing.T) {
 	}
 	id, _ := done["sessionId"].(string)
 	reply, _ := done["reply"].(string)
-	if done["status"] != "done" || id == "" || !strings.HasPrefix(reply, `echo: [Sent from the computer "win"]`) || !strings.HasSuffix(reply, "run the tests") {
+	if done["status"] != "done" || id == "" || !strings.HasPrefix(reply, `echo: [Sent from the computer "win" (`) || !strings.HasSuffix(reply, "run the tests") {
 		t.Fatalf("%v", done)
 	}
 	site.mu.Lock()

@@ -315,6 +315,15 @@ func (s *Server) controlReads(w http.ResponseWriter, r *http.Request, from contr
 		return
 	}
 	entries := resolved.Session.Entries
+	answer := map[string]any{"id": id}
+	if number := r.URL.Query().Get("number"); number != "" {
+		job, err := s.control.Get(from, number)
+		if err != nil || job.SessionID != id {
+			writeJSONError(w, http.StatusNotFound, "there is no such request")
+			return
+		}
+		entries, answer["arrived"] = sessions.AfterComputerMark(entries, controlMarkID(job))
+	}
 	last, err := strconv.Atoi(r.URL.Query().Get("last"))
 	if err != nil || last < 0 || last > maxControlEntries {
 		last = maxControlEntries
@@ -324,7 +333,8 @@ func (s *Server) controlReads(w http.ResponseWriter, r *http.Request, from contr
 		state = workers.WorkerStateRunning
 	}
 	start := max(0, len(entries)-last)
-	writeJSON(w, 0, map[string]any{"id": id, "state": state, "from": start, "total": len(entries), "entries": entries[start:]})
+	answer["state"], answer["from"], answer["total"], answer["entries"] = state, start, len(entries), append([]map[string]any{}, entries[start:]...)
+	writeJSON(w, 0, answer)
 }
 
 func (s *Server) controlStops(w http.ResponseWriter, r *http.Request, from control.Caller) {
@@ -477,6 +487,10 @@ func (s *Server) answerControlJob(w http.ResponseWriter, r *http.Request) {
 
 // ── Running it ─────────────────────────────────────────────────────────────
 
+// controlMarkID finds the message of a job in its session again, also when the same text
+// was sent more than once.
+func controlMarkID(job control.Job) string { return job.ID[:min(len(job.ID), 10)] }
+
 // controlMark says who wrote a message. This computer writes it, so the name of the
 // computer is certain; the session's is only what was said there. It also keeps the
 // message from being a command.
@@ -493,7 +507,7 @@ func controlMark(job control.Job) string {
 	if from := plain(job.FromSession); from != "" {
 		mark += `, by the session "` + from + `"`
 	}
-	return mark + "]\n\n"
+	return mark + " (" + controlMarkID(job) + ")]\n\n"
 }
 
 // stopControl is for a session that the user stops: the computer that started it has to

@@ -38,7 +38,8 @@ this computer as a step to another one), and that one the website, by HTTPS with
 The website's own refusals have a `code`; the texts for them are `controlProblems` in `control_ask.go`. An error
 without a code is the other pi-web's.
 
-- **Nothing is sent twice.** When the answer is lost (`machine_unconfirmed`), `pi-web-ctl` asks once what became of the number.
+- **Work is never started twice.** When it is not clear whether a request arrived (`machine_unconfirmed`: no answer, an unreadable one, or a fault without a code we know), `pi-web-ctl` asks what became of the number, and if it is not there, sends the same number once more.
+- **Which reply is ours:** the first line of a message has an id of the job. `GET /session?id=&number=` gives only what came after it, and `arrived: false` while pi does not have it.
 - **The session's name** in a request comes from the pi-web here, by the process that asks, not from the request.
 - **No third computer:** a session that another one started, or one below it, is refused (`fromAnotherComputer`). That stops mistakes. A program can get around it.
 
@@ -100,7 +101,7 @@ says `withoutAsking` for that computer.
 - **The card** (`ControlJobs.svelte`) shows one job at a time and the whole text. Yes works only once a long text was scrolled to its end, and not in the first moment, so that a second tap does not agree to the next job. Shown for this computer and on the website, not on another pi-web that has this one as a machine.
 - **A yes covers further messages** to that session for 24 hours. A message that it covered does not make it longer. It ends when the user stops that session, which also refuses messages of that computer that still wait in its queue, and with the permission: each time he allows the pair, or switches this on here, is a new `grant`, and a yes counts only for the one it was given under.
 - **The text** is in the table only while the job waits. Then it is in the session, or nowhere: the database writes over it (`secure_delete`) and empties its log. A backup or the disk itself can still have it.
-- This computer writes the first line of the message, `[Sent from the computer "…", by the session "…"]`. It keeps the text from being a command (`/compact`), too.
+- This computer writes the first line of the message, `[Sent from the computer "…", by the session "…" (ID)]`. It keeps the text from being a command (`/compact`), too.
 - At most 60 requests an hour from each computer, also those without a question.
 - A message waits in the session's queue while it runs.
 

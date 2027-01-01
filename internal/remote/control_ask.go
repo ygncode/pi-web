@@ -105,6 +105,9 @@ func Control(ctx context.Context, configPath, computer, method, path string, bod
 	}{controlProblems[problem.Code], problem.Code}
 	switch {
 	case said.Error != "":
+	case method != http.MethodGet && (status < 400 || status >= 500):
+		// Whoever answered, such as a proxy in between, does not say whether it was done.
+		said.Code, said.Error = CodeControlUnconfirmed, controlProblems[CodeControlUnconfirmed]
 	case status == http.StatusNotFound && problem.Error == "":
 		said.Error = controlProblems["control_unavailable"]
 	case status == http.StatusUnauthorized || status == http.StatusGone:
