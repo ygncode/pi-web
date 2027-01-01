@@ -38,6 +38,7 @@ func (s *Server) stopForPause(sessionID string, now bool) {
 	if err := s.swarms.NoteInterrupted(sessionID); err != nil {
 		fmt.Fprintf(os.Stderr, "pause %s: %v\n", sessionID, err)
 	}
+	s.noteStoppedByPause(sessionID, now)
 	if now {
 		s.startTask(func(ctx context.Context) {
 			ctx, cancel := context.WithTimeout(ctx, stopTimeout)
@@ -49,6 +50,16 @@ func (s *Server) stopForPause(sessionID string, now bool) {
 		return
 	}
 	s.stopWhenSafe(sessionID, true)
+}
+
+// noteStoppedByPause is for a run that goes on. It is forgotten at the end of that run.
+func (s *Server) noteStoppedByPause(sessionID string, isAborted bool) {
+	s.swarmTold.mu.Lock()
+	defer s.swarmTold.mu.Unlock()
+	if s.swarmTold.byPause == nil {
+		s.swarmTold.byPause = make(map[string]bool)
+	}
+	s.swarmTold.byPause[sessionID] = s.swarmTold.byPause[sessionID] || isAborted
 }
 
 func (s *Server) stopWhenSafe(sessionID string, stop bool) (isStopping bool) {
@@ -76,7 +87,10 @@ func (s *Server) isPaused(sessionID string) bool {
 		return false
 	}
 	isPaused, err := s.swarms.IsPaused(sessionID)
-	return err == nil && isPaused
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "is %s paused: %v\n", sessionID, err)
+	}
+	return isPaused || err != nil // a message that waits is better than a run nobody wants
 }
 
 // resumeSwarm lets everything that waited start, and those that were interrupted go on.
@@ -87,6 +101,12 @@ func (s *Server) resumeSwarm(swarm swarms.Swarm) error {
 	}
 	for _, sessionID := range interrupted {
 		isStopping := s.stopWhenSafe(sessionID, false)
+		s.swarmTold.mu.Lock()
+		isStopping = isStopping || s.swarmTold.byPause[sessionID]
+		if !isStopping {
+			delete(s.swarmTold.byPause, sessionID) // its next end is its own
+		}
+		s.swarmTold.mu.Unlock()
 		if s.isResponding(sessionID) && !isStopping {
 			continue // it had not come to the end of its step
 		}

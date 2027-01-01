@@ -54,8 +54,10 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	}
 	s.swarmTold.mu.Lock()
 	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
+	_, isByPause := s.swarmTold.byPause[sessionID]
 	delete(s.swarmTold.startedByUser, sessionID)
 	delete(s.swarmTold.wroteAt, sessionID)
+	delete(s.swarmTold.byPause, sessionID)
 	s.swarmTold.mu.Unlock()
 	resolved, err := s.resolveSummary(sessionID)
 	if err != nil {
@@ -65,8 +67,8 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" || end.ID == "" {
 		return false
 	}
-	// It goes on when the swarm is resumed.
-	if (end.IsCutOff || end.StopReason == "aborted") && s.isPaused(sessionID) {
+	// It goes on when the swarm is resumed, or has been told to already.
+	if (end.IsCutOff || end.StopReason == "aborted") && (isByPause || s.isPaused(sessionID)) {
 		return false
 	}
 	// A file that was written for another reason looks like the end of a run too.

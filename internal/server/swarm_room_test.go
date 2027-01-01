@@ -1,8 +1,10 @@
 package server
 
 import (
+	"bytes"
 	"fmt"
 	"maps"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -263,5 +265,111 @@ func TestHeIsToldOnceOfALongWait(t *testing.T) {
 	case again := <-pushes:
 		t.Fatalf("told twice: %v", again)
 	case <-time.After(200 * time.Millisecond):
+	}
+}
+
+// waitingChild is a session whose first message waits.
+func waitingChild(t *testing.T) (s *Server, url, child string) {
+	t.Helper()
+	s, url, _ = startRoomServer(t)
+	child = newBelowLead(t, url)
+	setRoom(s, 1, 50, 0)
+	if _, answer := askFromProgram(t, url+"/api/chat/queue?id="+child, `{"message":"Build it"}`, ""); answer["held"] == nil {
+		t.Fatalf("%v", answer)
+	}
+	return s, url, child
+}
+
+func postChat(t *testing.T, url, id string, fields map[string]string) int {
+	t.Helper()
+	var form bytes.Buffer
+	writer := multipart.NewWriter(&form)
+	for name, value := range fields {
+		_ = writer.WriteField(name, value)
+	}
+	writer.Close()
+	req, _ := http.NewRequest(http.MethodPost, url+"/api/chat?id="+id, &form)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.Header.Set("Origin", url)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	return res.StatusCode
+}
+
+func TestAStoppedSendDoesNotGoToOneThatWaits(t *testing.T) {
+	s, url, child := waitingChild(t)
+	s.stoppedSends.add([]string{"x"})
+	postChat(t, url, child, map[string]string{"message": "He has it back", "sendId": "x"})
+	list, err := s.chatQueue.List(child)
+	if err != nil || len(list.Items) != 1 {
+		t.Fatalf("%+v %v", list.Items, err)
+	}
+	if waits, _ := s.swarms.IsWaiting(child); !waits {
+		t.Fatal("it waits no more")
+	}
+}
+
+func TestWithoutAMessageASessionWaitsForNothing(t *testing.T) {
+	for _, how := range []string{http.MethodDelete, http.MethodPost} {
+		s, url, child := waitingChild(t)
+		path := "/api/chat/queue?id=" + child + "&position=1"
+		if how == http.MethodPost {
+			path = "/api/chat/queue/take?id=" + child + "&position=1"
+		}
+		req, _ := http.NewRequest(how, url+path, nil)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if waits, _ := s.swarms.IsWaiting(child); waits || res.StatusCode != http.StatusOK {
+			t.Fatalf("%s: %d, waits %v", how, res.StatusCode, waits)
+		}
+		s.room.mu.Lock()
+		if len(s.room.starting) != 0 {
+			t.Errorf("%s: it takes a place", how)
+		}
+		s.room.mu.Unlock()
+		// The next one is checked again.
+		if _, answer := askFromProgram(t, url+"/api/chat/queue?id="+child, `{"message":"again"}`, ""); answer["held"] == nil {
+			t.Fatalf("%s: %v", how, answer)
+		}
+	}
+}
+
+// Who asks can take seconds to find out. Nobody else may wait for that.
+func TestTheLockOfTheRoomIsNotHeldWhileLookingForTheCaller(t *testing.T) {
+	s, _, _ := startRoomServer(t)
+	s.room.mu.Lock()
+	defer s.room.mu.Unlock()
+	done := make(chan struct{})
+	go func() {
+		s.waitForRoom(httptest.NewRequest(http.MethodPost, "/", nil), "lead.jsonl") // an ordinary message
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("an ordinary message waits for the lock")
+	}
+}
+
+func TestWhatHeWritesToOneThatWaitsStartsTheReportRunsAgain(t *testing.T) {
+	s, url, child := waitingChild(t)
+	swarm, err := s.swarms.Of(child)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := s.swarms.TakeReportRun(swarm.ID); !ok || err != nil {
+		t.Fatal(err)
+	}
+	if status := postChat(t, url, child, map[string]string{"message": "Start"}); status != http.StatusAccepted {
+		t.Fatal(status)
+	}
+	if runs, err := s.swarms.ReportRuns(swarm.ID); runs != 0 || err != nil {
+		t.Fatal(runs, err)
 	}
 }

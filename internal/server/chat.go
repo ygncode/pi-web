@@ -78,12 +78,21 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
-	if s.isPaused(sessionID) {
-		s.queueUntilRoom(w, sessionID, chatReq, pausedForAgent)
+	isHeld := false
+	if s.stoppedSends.unlessStopped(sendID, func() {
+		if isHeld = s.isPaused(sessionID); isHeld {
+			s.queueUntilRoom(w, r, sessionID, chatReq, pausedForAgent)
+			return
+		}
+		var why *noRoom
+		if why, isHeld = s.waitForRoom(r, sessionID); isHeld {
+			s.queueUntilRoom(w, r, sessionID, chatReq, why.forAgent())
+		}
+	}) {
+		writeStoppedSend(w)
 		return
 	}
-	if why, isWaiting := s.waitForRoom(r, sessionID); isWaiting {
-		s.queueUntilRoom(w, sessionID, chatReq, why.forAgent())
+	if isHeld {
 		return
 	}
 	isAnswered := false
@@ -291,6 +300,9 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
+	}
+	if s.isPaused(resolved.Session.ID) {
+		s.noteStoppedByPause(resolved.Session.ID, true)
 	}
 	unanswered := r.URL.Query()["unanswered"]
 	s.stoppedSends.add(unanswered)

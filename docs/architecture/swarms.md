@@ -50,7 +50,8 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
 - **Longer than 10 minutes:** the user is told "NAME needs you", once.
 - **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
-- Only the first message is checked. Later ones, reports and sessions in no swarm are not.
+- Only the first message is checked. Later ones, reports and sessions in no swarm are not, nor is a fork or a clone: it has a message of the user from the start.
+- When the message that waits is deleted or taken back, the session waits no more, and its next message is checked anew.
 
 ## Pause and Stop all
 
@@ -63,6 +64,8 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **Resume** is for the user only. The sessions that were at work when it was paused, and were stopped by it, get a message to go on and to check a step that was cut off. One that came to its own end gets none.
 - It is on disk (`swarm_paused`, `swarm_interrupted`). The queue drainer asks the runs again every 5 seconds: for a message that was on its way, and after a restart of pi-web. Then nobody knows whether a tool runs, and the end of the next step is awaited.
 - Programs that a session left in the background go on; the page says how many pi-web knows of. A schedule is no part of the swarm.
+- A resume can come before a stopped run is over. The server notes whose run a pause ends (`byPause`), so the session still gets the message to go on, and its lead is not told that it was stopped.
+- When the database cannot say whether a swarm is paused, messages wait.
 - Nothing is reported while it is paused, and nothing told but a question. The page then says that questions wait for the resume.
 
 ## Rules
