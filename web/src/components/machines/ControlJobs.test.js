@@ -75,6 +75,7 @@ it('shows all of it as plain text', async () => {
   await show(computer([first]));
   expect(card().querySelector('pre').textContent).toBe(first.message);
   expect(card().querySelector('b')).toBeNull();
+  expect(card().querySelector('h3').textContent).toContain('2 lines');
   for (const text of ['win', '/home/me/app', 'Lead', 'p/m', 'does not exist yet'])
     expect(card().textContent).toContain(text);
 });

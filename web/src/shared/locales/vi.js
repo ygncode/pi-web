@@ -1543,6 +1543,7 @@ export default {
   'control.model': 'Mô hình',
   'control.thinking': 'Mức độ suy nghĩ',
   'control.text': 'Nội dung sẽ gửi cho pi',
+  'control.lines': '{count} dòng',
   'control.rights':
     'Sau đó pi sẽ làm việc với quyền của người dùng của bạn và có thể chạy lệnh. Việc bạn đồng ý cũng áp dụng cho các tin nhắn tiếp theo gửi đến phiên này trong 24 giờ.',
   'control.readAll': 'Hãy cuộn đến cuối văn bản để đồng ý.',

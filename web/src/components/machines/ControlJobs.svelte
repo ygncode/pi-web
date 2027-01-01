@@ -22,6 +22,7 @@
 
   const job = $derived(isPutOff ? undefined : jobs[0]);
   const jobId = $derived(job?.id);
+  const lines = $derived(job ? job.message.split('\n').length : 0);
   const machineName = $derived(
     machineId && machinesStore.machines?.find((machine) => machine.id === machineId)?.name,
   );
@@ -135,13 +136,17 @@
         {/if}
       </dl>
       {#if job.newFolder}<p>{t('control.newFolder')}</p>{/if}
-      <h3 id="control-job-text">{t('control.text')}</h3>
+      <h3 id="control-job-text">
+        {t('control.text')}
+        {#if lines > 1}<span class="control-job-quiet">{t('control.lines', { count: lines })}</span
+          >{/if}
+      </h3>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <pre tabindex="0" aria-labelledby="control-job-text" use:watchEnd>{job.message}</pre>
       <p class="control-job-quiet">{t('control.rights')}</p>
       {#if !hasReadAll}<p class="control-job-quiet">{t('control.readAll')}</p>{/if}
       <div class="control-job-actions">
-        <button type="button" disabled={busy} onclick={() => answer(false)}
+        <button type="button" disabled={busy || !isSettled} onclick={() => answer(false)}
           >{t('control.no')}</button
         >
         <button

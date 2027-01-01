@@ -1563,6 +1563,7 @@ export default {
   'control.model': 'モデル',
   'control.thinking': '思考レベル',
   'control.text': 'pi に伝える内容',
+  'control.lines': '{count} 行',
   'control.rights':
     'pi はお使いのユーザーの権限で動作し、コマンドを実行できます。「はい」を選ぶと、このセッションへの以降のメッセージも 24 時間許可されます。',
   'control.readAll': '「はい」を選ぶには、テキストの末尾までスクロールしてください。',

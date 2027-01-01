@@ -1519,6 +1519,7 @@ export default {
   'control.model': 'Model',
   'control.thinking': 'Thinking level',
   'control.text': 'What pi will be told',
+  'control.lines': '{count} lines',
   'control.rights':
     'pi then works with the rights of your user and can run commands. Your yes also covers further messages to this session for 24 hours.',
   'control.readAll': 'Scroll to the end of the text to say yes.',

@@ -1556,6 +1556,7 @@ export default {
   'control.model': 'Model',
   'control.thinking': 'Tingkat berpikir',
   'control.text': 'Yang akan disampaikan ke pi',
+  'control.lines': '{count} baris',
   'control.rights':
     'pi kemudian bekerja dengan hak akses pengguna Anda dan dapat menjalankan perintah. Persetujuan Anda juga mencakup pesan-pesan berikutnya ke sesi ini selama 24 jam.',
   'control.readAll': 'Gulir ke akhir teks untuk menyetujui.',

@@ -1452,6 +1452,7 @@ export default {
   'control.model': '模型',
   'control.thinking': '思考级别',
   'control.text': '将告知 pi 的内容',
+  'control.lines': '{count} 行',
   'control.rights':
     '之后 pi 将以你的用户权限工作，并可以运行命令。你的同意也适用于 24 小时内发往此会话的后续消息。',
   'control.readAll': '请滚动到文本末尾后再选择同意。',

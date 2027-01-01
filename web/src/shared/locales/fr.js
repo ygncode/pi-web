@@ -1581,6 +1581,7 @@ export default {
   'control.model': 'Modèle',
   'control.thinking': 'Niveau de réflexion',
   'control.text': 'Ce qui sera transmis à pi',
+  'control.lines': '{count} lignes',
   'control.rights':
     'pi travaille alors avec les droits de votre utilisateur et peut exécuter des commandes. Votre accord vaut aussi pour les messages suivants envoyés à cette session pendant 24 heures.',
   'control.readAll': "Faites défiler jusqu'à la fin du texte pour accepter.",

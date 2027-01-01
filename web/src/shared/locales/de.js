@@ -1577,6 +1577,7 @@ export default {
   'control.model': 'Modell',
   'control.thinking': 'Denkstufe',
   'control.text': 'Was pi mitgeteilt wird',
+  'control.lines': '{count} Zeilen',
   'control.rights':
     'pi arbeitet dann mit den Rechten Ihres Benutzers und kann Befehle ausführen. Ihr Ja gilt auch für weitere Nachrichten an diese Sitzung innerhalb von 24 Stunden.',
   'control.readAll': 'Scrollen Sie bis zum Ende des Textes, um Ja zu sagen.',

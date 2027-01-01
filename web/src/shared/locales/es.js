@@ -1560,6 +1560,7 @@ export default {
   'control.model': 'Modelo',
   'control.thinking': 'Nivel de razonamiento',
   'control.text': 'Lo que se le dirá a pi',
+  'control.lines': '{count} líneas',
   'control.rights':
     'pi trabajará entonces con los permisos de tu usuario y puede ejecutar comandos. Tu sí también cubre los mensajes posteriores a esta sesión durante 24 horas.',
   'control.readAll': 'Desplázate hasta el final del texto para poder aceptar.',

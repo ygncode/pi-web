@@ -1574,6 +1574,7 @@ export default {
   'control.model': 'Modelo',
   'control.thinking': 'Antas ng pag-iisip',
   'control.text': 'Ang sasabihin kay pi',
+  'control.lines': '{count} linya',
   'control.rights':
     'Gagana na ang pi gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Sasaklawin din ng iyong pagsang-ayon ang iba pang mensahe sa session na ito sa loob ng 24 na oras.',
   'control.readAll': 'I-scroll hanggang dulo ng teksto para makapagsabi ng oo.',
