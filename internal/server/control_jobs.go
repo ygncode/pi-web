@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -64,6 +65,7 @@ func (s *Server) SetControlCallers(enrollment string, callers []remote.ControlCa
 	}); err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
+	s.controlJobsChanged()
 }
 
 var errMayNotAskNow = errors.New("this computer may not work here at the moment: it is switched off, or the website cannot be asked")
@@ -130,8 +132,15 @@ func (s *Server) controlAsks(w http.ResponseWriter, r *http.Request, from contro
 		job = s.runControlJob(job, false)
 	} else if isNew {
 		s.noteControl(from, control.Asked, job.SessionID)
+		s.controlJobsChanged()
+		if !s.disableBackgroundJobs {
+			s.startTask(func(context.Context) { s.push.NotifyControlJob(from.Name, kind) })
+		}
+		// The website tells the user when it sees this status, so only once for each job.
+		writeJSON(w, http.StatusAccepted, answerTo(job))
+		return
 	}
-	writeJSON(w, http.StatusAccepted, answerTo(job))
+	writeJSON(w, http.StatusOK, answerTo(job))
 }
 
 func newControlJob(ask controlAsk, from control.Caller, kind string) (control.Job, error) {
@@ -366,17 +375,49 @@ func (s *Server) handleControlJobs(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) listControlJobs(w http.ResponseWriter) {
+// controlJobsToShow are those that the user can answer now.
+func (s *Server) controlJobsToShow() ([]control.Job, error) {
 	waiting, err := s.control.WaitingJobs()
+	return slices.DeleteFunc(waiting, func(job control.Job) bool { return s.mayControlNow(job.Caller) != nil }), err
+}
+
+// controlJobsEvent tells the pages how many wait, so that none asks without a reason.
+// It has no name and no text.
+func (s *Server) controlJobsEvent() string {
+	jobs, err := s.controlJobsToShow()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+		return ""
+	}
+	msg, _ := formatSSEJSONEvent("control-jobs", map[string]int{"count": len(jobs)})
+	return msg
+}
+
+func (s *Server) controlJobsChanged() {
+	if msg := s.controlJobsEvent(); msg != "" {
+		s.broadcast(globalSessID, msg)
+	}
+}
+
+// writeControlJobs is for a page that has just connected, or missed something. Nothing
+// is sent where the user has not switched it on.
+func (s *Server) writeControlJobs(w http.ResponseWriter) {
+	if !remote.ControlAllowed(remote.ConfigPath(s.agentDir)) {
+		return
+	}
+	if msg := s.controlJobsEvent(); msg != "" {
+		fmt.Fprint(w, msg+"\n\n")
+	}
+}
+
+func (s *Server) listControlJobs(w http.ResponseWriter) {
+	waiting, err := s.controlJobsToShow()
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "the requests could not be read")
 		return
 	}
 	list := make([]controlJobView, 0, len(waiting))
 	for _, job := range waiting {
-		if s.mayControlNow(job.Caller) != nil {
-			continue
-		}
 		view := controlJobView{
 			ID: job.ID, Computer: job.Caller.Name, FromSession: job.FromSession, Kind: job.Kind, SessionID: job.SessionID,
 			Project: job.Project, Name: job.Title, Thinking: job.Thinking, Message: job.Message, CreatedAt: job.CreatedAt,
@@ -429,6 +470,7 @@ func (s *Server) answerControlJob(w http.ResponseWriter, r *http.Request) {
 	} else {
 		s.noteControl(job.Caller, control.Declined, job.SessionID)
 	}
+	s.controlJobsChanged()
 	writeJSON(w, 0, answerTo(job))
 }
 

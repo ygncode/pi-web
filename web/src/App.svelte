@@ -11,6 +11,7 @@
   import DisplayChanges from './components/machines/DisplayChanges.svelte';
   import DeletionNotice from './components/account/DeletionNotice.svelte';
   import WebsiteNotices from './components/machines/WebsiteNotices.svelte';
+  import ControlJobs from './components/machines/ControlJobs.svelte';
   import ConfirmDialog from './components/shared/ConfirmDialog.svelte';
   import SeasonalGreeting from './components/shared/SeasonalGreeting.svelte';
   import { machineErrorFromProbe } from './shared/api.js';
@@ -408,6 +409,9 @@
 {/if}
 
 <VersionController />
+{#if !machineId || isServiceMode()}
+  {#key machineId}<ControlJobs {machineId} />{/key}
+{/if}
 <ConfirmDialog />
 <AddMachineSheet />
 {#if isServiceMode()}
