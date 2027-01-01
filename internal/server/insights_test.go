@@ -2,14 +2,18 @@ package server
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"pi-web/internal/insights"
+	"pi-web/internal/machines"
 )
 
 func TestInsights(t *testing.T) {
@@ -67,5 +71,25 @@ func TestInsights(t *testing.T) {
 	}
 	if summary.Totals.Sessions != 2 {
 		t.Errorf("totals: %+v", summary.Totals)
+	}
+
+	// What a hub or the website gets names no folder and no session.
+	rec := httptest.NewRecorder()
+	s.handleInsightsTotals(rec, httptest.NewRequest(http.MethodGet, "/api/insights/totals?days=0", nil))
+	var totals map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &totals); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("%d %v", rec.Code, err)
+	}
+	keys := slices.Sorted(maps.Keys(totals))
+	if want := []string{"coarser", "hours", "models", "periods", "totals", "unit", "unreadable"}; !slices.Equal(keys, want) {
+		t.Errorf("totals have %v, want %v", keys, want)
+	}
+	for _, private := range []string{"/work/app", "From sessions", ".jsonl"} {
+		if strings.Contains(rec.Body.String(), private) {
+			t.Errorf("totals name %q", private)
+		}
+	}
+	if !machines.ForwardedPath("/api/insights/totals", http.MethodGet) || machines.ForwardedPath("/api/insights", http.MethodGet) {
+		t.Error("only the totals may be forwarded")
 	}
 }

@@ -51,18 +51,27 @@ type SessionUse struct {
 	Use
 }
 
-type Summary struct {
-	Totals   *Group       `json:"totals"`
-	Unit     string       `json:"unit"` // of Periods: day, week (from Monday) or month
-	Periods  []Period     `json:"periods"`
-	Models   []ModelUse   `json:"models"`
-	Projects []ProjectUse `json:"projects"`
+// ComputerUse is what the user's other computers may ask for: numbers and names of
+// models, no folders and no sessions.
+type ComputerUse struct {
+	Totals  *Group   `json:"totals"`
+	Unit    string   `json:"unit"` // of Periods: day, week (from Monday) or month
+	Periods []Period `json:"periods"`
+	// Coarser has the same in the longer units, for all time only: another computer that
+	// was used for longer has longer bars, and sessions of days cannot be added to weeks.
+	Coarser map[string][]Period `json:"coarser,omitempty"`
+	Models  []ModelUse          `json:"models"`
 	// WorkSeconds by weekday, from Monday, and hour.
 	Hours [7][24]float64 `json:"hours"`
-	// The largest by tokens, by cost and by time.
-	Sessions []SessionUse `json:"sessions"`
 	// Unreadable is how many session files and project folders are missing in all this.
 	Unreadable int `json:"unreadable"`
+}
+
+type Summary struct {
+	ComputerUse
+	Projects []ProjectUse `json:"projects"`
+	// The largest by tokens, by cost and by time.
+	Sessions []SessionUse `json:"sessions"`
 }
 
 // Summarize adds up the last `days` days until now, today included, or everything when
@@ -86,12 +95,26 @@ func (s *Store) Summarize(sessionsDir, archivesDir string, now time.Time, days i
 		}
 	}
 
-	summary := Summary{Totals: &Group{}, Unreadable: unreadable, Unit: unitFor(start, today)}
-	periods := map[string]*Group{}
-	for day := startOfUnit(start, summary.Unit); !day.After(today); day = nextUnit(day, summary.Unit) {
-		group := &Group{}
-		periods[day.Format(dateFormat)] = group
-		summary.Periods = append(summary.Periods, Period{day.Format(dateFormat), group})
+	summary := Summary{ComputerUse: ComputerUse{Totals: &Group{}, Unreadable: unreadable, Unit: unitFor(start, today)}}
+	units := []string{summary.Unit}
+	if days == 0 {
+		units = allUnits[slices.Index(allUnits, summary.Unit):]
+		summary.Coarser = map[string][]Period{}
+	}
+	type periodKey struct{ unit, start string }
+	periods := map[periodKey]*Group{}
+	for _, unit := range units {
+		var list []Period
+		for day := startOfUnit(start, unit); !day.After(today); day = nextUnit(day, unit) {
+			period := Period{day.Format(dateFormat), &Group{}}
+			periods[periodKey{unit, period.Start}] = period.Group
+			list = append(list, period)
+		}
+		if unit == summary.Unit {
+			summary.Periods = list
+		} else {
+			summary.Coarser[unit] = list
+		}
 	}
 
 	models := map[Model]*Group{}
@@ -107,7 +130,9 @@ func (s *Store) Summarize(sessionsDir, archivesDir string, now time.Time, days i
 			}
 			session.add(b.Use)
 			summary.Totals.addFrom(file, b.Use)
-			periods[startOfUnit(day, summary.Unit).Format(dateFormat)].addFrom(file, b.Use)
+			for _, unit := range units {
+				periods[periodKey{unit, startOfUnit(day, unit).Format(dateFormat)}].addFrom(file, b.Use)
+			}
 			groupOf(models, file.use.Models[b.Model]).addFrom(file, b.Use)
 			groupOf(projects, file.use.Project).addFrom(file, b.Use)
 			summary.Hours[daysSinceMonday(day)][at.Hour()] += b.WorkSeconds
@@ -165,6 +190,8 @@ func groupOf[K comparable](groups map[K]*Group, key K) *Group {
 func dateOf(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
 }
+
+var allUnits = []string{"day", "week", "month"}
 
 // unitFor keeps the number of bars readable, also on a phone.
 func unitFor(first, last time.Time) string {

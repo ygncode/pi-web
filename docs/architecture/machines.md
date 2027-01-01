@@ -18,6 +18,7 @@ behaves as if this feature did not exist.
 - **No chaining.** A hub does not forward `/m/…`, so a remote's own machines stay out of reach.
 - **Access is one-way.** Adding `pirc` to `mini` gives `pirc` nothing on `mini`.
 - **Each machine owns its work:** pi, model login, repos, sessions, schedules and SQLite data stay there.
+- **Insights has no machine.** `/insights` adds up [all machines](insights.md#all-machines) and is never below `/m/<id>`.
 - **One machine per view.** A session page, the Settings page and the Schedules page belong to one machine for their whole life. Moving to another machine does not load the page again; it builds a new view. See [Moving between machines](#moving-between-machines).
 - **Settings and Schedules cover every machine.** See [Settings and schedules](#settings-and-schedules).
 - **Lists can cover every machine.** See [All machines](#all-machines). There, the same path or session id on two machines is two different things: always key by machine id plus path or id.

@@ -308,3 +308,26 @@ func TestPeriodsCoverEveryDay(t *testing.T) {
 		}
 	}
 }
+
+func TestAllTimeAlsoHasTheLongerUnits(t *testing.T) {
+	store, live := newStore(t), t.TempDir()
+	// One session on two days of one week.
+	writeSession(t, live, "a.jsonl", assistant("2026-05-04T10:00:00Z", "m", 1), assistant("2026-05-05T10:00:00Z", "m", 1))
+	now := time.Date(2026, 5, 6, 12, 0, 0, 0, time.UTC)
+	all, err := store.Summarize(live, live+"-none", now, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if all.Unit != "day" || len(all.Periods) != 3 || len(all.Coarser) != 2 {
+		t.Fatalf("%s %d %v", all.Unit, len(all.Periods), all.Coarser)
+	}
+	for unit, start := range map[string]string{"week": "2026-05-04", "month": "2026-05-01"} {
+		list := all.Coarser[unit]
+		if len(list) != 1 || list[0].Start != start || list[0].Sessions != 1 || list[0].Output != 2 {
+			t.Errorf("%s: %+v", unit, list)
+		}
+	}
+	if week, err := store.Summarize(live, live+"-none", now, 7); err != nil || week.Coarser != nil {
+		t.Errorf("a fixed period has the same unit everywhere: %v %v", week.Coarser, err)
+	}
+}
