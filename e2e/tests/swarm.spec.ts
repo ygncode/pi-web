@@ -2,6 +2,7 @@ import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
+import { sendMessage } from "../lib/machines";
 import { launchServer, stopServerAndWait, type StartedServer } from "../lib/server";
 import {
   collapseScratchpad,
@@ -288,11 +289,7 @@ test("a new swarm gets its rules with the first message, folded in the chat", as
   await expect(page.getByRole("button", { name: "Save" }).first()).toBeDisabled();
   // This swarm keeps the rules it began with.
   await page.goto(session);
-  await page.locator("#pi-chat-message").fill("Plan release 2.0");
-  await page.locator("#pi-chat-message").press("Enter");
-  if (await page.locator(".user-message").count().then((count) => count === 0)) {
-    await page.locator("#pi-chat-send").click({ timeout: 2000 }).catch(() => {});
-  }
+  await sendMessage(page, "Plan release 2.0");
   const message = page.locator(".user-message").last();
   await expect(message).toContainText("Plan release 2.0");
   const rules = message.locator("details.swarm-rules");
