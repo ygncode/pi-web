@@ -32,7 +32,7 @@ A new session knows nothing about your conversation. A good order contains:
 - **The place:** the folder, the branch, the files that count
 - **The limits:** what it must not touch, and what needs your approval
 - **The end:** which tests have to pass
-- **The report:** what to send, and to which session
+- **The report:** what its last answer has to say. From beta.64 on, pi-web sends that answer to the managing session by itself, so do not ask for a message too
 
 You do not have to write this yourself. Ask the managing session to include it.
 
@@ -46,28 +46,31 @@ When one of these sessions asks you something, the question is a card above the 
 - **The managing session waits.** It sends a message and stays busy until the answer is there. This is good for a short question.
 - **The session sends a message.** This is the way with an older pi-web, for a session that runs in a terminal, and between sessions that did not start each other. It needs the ID of the other session.
 
+Some runs are not reported: one that ends with a question, because you are asked instead, one that you started in that session yourself, and one whose answer the managing session has waited for.
+
 Every report makes the managing session run once, which costs tokens. To turn reports off for one swarm, open the menu beside its lead in the sidebar and choose **Reports to the lead…**.
 
 **After 30 runs started by reports, they wait for you.** The chat of the lead then says so. Press **Go on**, or write a message in any session of the swarm.
 
-## What you are told
-
-Sessions of a swarm are quiet: no sound and no notification each time one of them finishes. pi-web tells you when
-
-- one of them asks you something
-- the whole swarm is done
-- it stopped because of an error
-
-A session that you wrote to yourself tells you as usual. On the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), these notifications all say **Response ready** for now.
-
-A message to a session that is already working arrives in one of two ways:
+**Messages that a session sends itself** arrive at a busy session in one of two ways. Automatic reports always wait for the end of its run.
 
 | Sent | What a busy session does with it |
 |---|---|
 | Normally | Gets it during the current run, after the commands it is running now. It can change what the session does next |
 | With `--queue` | Gets it when the current run has ended |
 
-Reports should use `--queue`, so that they do not interrupt. If the session runs in a terminal, or is compacting its context, both kinds wait. An idle session starts working on either at once.
+A report sent this way should use `--queue`, so that it does not interrupt. If the busy session runs in a terminal, or is compacting its context, both kinds wait. An idle session starts working on either at once.
+
+## What you are told
+
+Sessions of a swarm are quiet: no sound and no notification each time one of them finishes. pi-web tells you when
+
+- one of them asks you something
+- reports wait for you, after 30 runs
+- the whole swarm is done
+- it stopped because of an error
+
+A session that you wrote to yourself tells you as usual. On the [piremotecontrol website](remote-access.md#the-piremotecontrol-website), these notifications all say **Response ready** for now.
 
 ## On your other machines
 
@@ -107,12 +110,12 @@ pi-web-ctl session new --project ../trail-map-tiles --name "Map tiles" --message
 
 `--model` and `--thinking` choose the model. `--like current` takes those of the session that runs the command.
 
-Send a message, wait for an answer, or leave a report:
+Send a message, or wait for an answer. The last command leaves a message for when the run has ended:
 
 ```bash
 pi-web-ctl session send "Map tiles" --message "Also cover slow connections."
 pi-web-ctl session send "Map tiles" --message "Which files did you change?" --wait
-pi-web-ctl session send SESSION_ID --queue --message "Report from Map tiles: done, 39 tests pass."
+pi-web-ctl session send "Map tiles" --queue --message "Then write the release note."
 ```
 
 - Without `--wait`, the command ends as soon as pi-web has the message. That does not mean that the work is done.
@@ -135,7 +138,7 @@ pi-web-ctl session archive "Map tiles"
 ### Names and IDs
 
 - `current` is the session that runs the command. pi tells its commands which one that is, in the variable `PI_SESSION_FILE`. In a plain terminal there is no current session.
-- For another session, `current` would mean that other one. So an order needs the ID of the managing session: `basename "$PI_SESSION_FILE"` prints it.
+- For another session, `current` would mean that other one. If a session has to send its report itself, as with an older pi-web, its order needs the ID of the managing session: `basename "$PI_SESSION_FILE"` prints it.
 - A name or part of it works too, as long as only one session matches. The full ID, which ends in `.jsonl`, always works. For a session in a project that you have hidden from the sidebar, it is the only way.
 
 ### On another machine
