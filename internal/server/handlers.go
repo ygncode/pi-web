@@ -426,6 +426,7 @@ func sessionResponseMap(session sessions.Session, entries []map[string]any, tota
 		"chatDisabledReason": session.ChatDisabledReason,
 		"model":              session.Model,
 		"modelProvider":      session.ModelProvider,
+		"thinkingLevel":      session.ThinkingLevel,
 	}
 	if id := precedingRootedEntry(session.Entries[:from]); id != "" {
 		data["precedingId"] = id
@@ -537,6 +538,9 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	answer := map[string]any{"ok": true, "id": id}
 	if rules != "" {
 		answer["swarmRules"] = rules
+	}
+	if body.NewSwarm {
+		answer["swarm"] = true // an older pi-web does not say so
 	}
 	writeJSON(w, 0, answer)
 }

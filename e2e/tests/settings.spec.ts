@@ -1,12 +1,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect, openFixtureSession } from "../lib/test";
+import { test, testWithOwnServer, expect, openFixtureSession } from "../lib/test";
 import { STATE_FILE, type ServerState } from "../lib/paths";
 import { startServer, stopServer } from "../lib/server";
 
-function writeCustomThemeFixture() {
-  const state = JSON.parse(readFileSync(STATE_FILE, "utf8")) as ServerState;
-  const webDir = join(state.agentDir, "pi-web");
+function writeCustomThemeFixture(agentDir: string) {
+  const webDir = join(agentDir, "pi-web");
   mkdirSync(webDir, { recursive: true });
   const css = [
     `[data-theme="custom"] {`,
@@ -37,8 +36,10 @@ test.describe("settings page", () => {
     await expect(page.locator(SPINNER)).toBeVisible();
   });
 
-  test("loads and applies a custom theme stylesheet", async ({ page }) => {
-    writeCustomThemeFixture();
+  // Every open page follows the theme of its server at once. On the shared one this moved
+  // the text in the pages of the tests beside it.
+  testWithOwnServer("loads and applies a custom theme stylesheet", async ({ page, ownServer }) => {
+    writeCustomThemeFixture(ownServer.agentDir);
 
     const css = await page.request.get("/custom-themes.css");
     expect(css.ok()).toBeTruthy();
@@ -49,15 +50,6 @@ test.describe("settings page", () => {
     await openSection(page, "appearance");
     const select = page.locator('[data-setting="pi-web-theme"]');
     await expect(select).toBeVisible();
-
-    if ((await select.inputValue()) === "custom") {
-      const savedDark = page.waitForResponse(
-        (r) =>
-          r.url().includes("/api/settings") && r.request().method() === "POST",
-      );
-      await select.selectOption("dark");
-      await savedDark;
-    }
 
     const savedCustom = page.waitForResponse(
       (r) =>
@@ -76,10 +68,7 @@ test.describe("settings page", () => {
       .toBe("rgb(1, 2, 3)");
   });
 
-  // The theme setting is one server-wide value that every open tab follows
-  // live. On the shared server the custom-stylesheet test above sets it to
-  // "custom" from all seven projects, which would switch this page's theme
-  // mid-test, so this runs once against a private server.
+  // On a server of its own too, for the same reason.
   test("adds, applies and removes a user theme", async ({ page }, testInfo) => {
     test.skip(
       testInfo.project.name !== "Desktop Chrome",

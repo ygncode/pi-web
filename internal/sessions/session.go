@@ -74,6 +74,8 @@ type SessionSummary struct {
 	// IsNamed is false when Name is the start of the first message, the file's name or one
 	// that is marked as a title of pi-web. Only summaries have it.
 	IsNamed bool `json:"-"`
+	// ThinkingLevel is the last one set. Only parsed sessions have it, not summaries.
+	ThinkingLevel string `json:"-"`
 }
 
 type Session struct {
@@ -700,6 +702,13 @@ func (p *parsedSession) add(line []byte) {
 		if model, _ := raw["modelId"].(string); model != "" {
 			s.Model = model
 			s.ModelProvider, _ = raw["provider"].(string)
+		}
+	case "thinking_level_change":
+		if ts, ok := raw["timestamp"].(string); ok {
+			s.LastActivity = ts
+		}
+		if level, _ := raw["thinkingLevel"].(string); level != "" {
+			s.ThinkingLevel = level
 		}
 	default:
 		if ts, ok := raw["timestamp"].(string); ok {

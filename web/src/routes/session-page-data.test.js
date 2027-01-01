@@ -48,6 +48,7 @@ describe('session-page-data', () => {
         chatAvailable: false,
         model: 'sonnet',
         modelProvider: 'anthropic',
+        thinkingLevel: 'high',
       },
     });
 
@@ -58,6 +59,7 @@ describe('session-page-data', () => {
     expect(state.chatAvailable).toBe(false);
     expect(state.chatDisabledReason).toContain('chat is disabled');
     expect(state.modelLabel).toBe('sonnet @ anthropic');
+    expect(state.thinkingLevel).toBe('high');
     expect(decodePayload(state.payloadBase64)).toMatchObject({
       name: 'Title',
       leafId: 'b',

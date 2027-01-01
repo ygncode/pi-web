@@ -415,14 +415,10 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      /* Scrolling instead hid the last tabs, and nothing showed that they are there. */
+      flex-wrap: wrap;
       flex: 1 1 auto;
       min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .right-sidebar-tabs::-webkit-scrollbar {
-      display: none;
     }
 
     .right-sidebar-tab {
@@ -589,6 +585,96 @@
       margin-top: calc((1lh - 15px) / 2);
       color: var(--text-soft);
     }
+    .file-tree {
+      --level: 1;
+    }
+    .file-tree-row,
+    .file-tree-note {
+      --indent: calc(min(var(--level) - 1, 12) * 16px);
+      box-sizing: border-box;
+      padding-inline-start: calc(4px + var(--indent));
+    }
+    /* A large folder costs only the rows on screen. */
+    .file-tree-row {
+      content-visibility: auto;
+      contain-intrinsic-height: auto 1lh;
+      border-radius: 4px;
+      /* As padding, so that a row has its size and place before it is drawn. */
+      padding-block: calc((var(--row-height, 32px) - 1lh) / 2);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .file-tree-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .file-tree-icons {
+      display: flex;
+      align-self: start;
+      justify-content: flex-end;
+      gap: 4px;
+      width: 33px;
+    }
+    .file-tree-row[aria-expanded] svg:first-child {
+      transition: transform 0.1s;
+    }
+    .file-tree-row[aria-expanded='true'] svg:first-child {
+      transform: rotate(90deg);
+    }
+    /* Names in a folder start below its name. */
+    .file-tree-note {
+      padding-block: 6px;
+      padding-inline: calc(45px + var(--indent)) 4px;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    .file-tree-note.is-loading {
+      animation: file-tree-wait 0s 0.25s both;
+    }
+    @keyframes file-tree-wait {
+      from { visibility: hidden; }
+    }
+    @media (hover: hover) {
+      .file-tree-row:hover {
+        background: var(--hover);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .file-tree-row[aria-expanded] svg:first-child {
+        transition: none;
+      }
+    }
+    .project-files-group {
+      margin: 12px 4px 4px;
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .project-files-group span {
+      margin-inline-start: 4px;
+      font-weight: 400;
+    }
+    .project-files-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 4px 0;
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+    .project-files-legend svg,
+    .project-files-entry .project-files-edited svg {
+      margin: 0;
+      color: var(--accent);
+    }
+    .project-files-edited {
+      display: inline-block;
+      margin-inline-start: 6px;
+      vertical-align: -2px;
+      line-height: 1;
+    }
     .project-files-kind {
       color: var(--text-soft);
       font-size: 11px;
@@ -632,6 +718,9 @@
       .project-files-filters label,
       .project-files-filters input[type='search'] {
         min-height: 44px;
+      }
+      .file-tree-row {
+        --row-height: 44px;
       }
       .project-files-action {
         min-width: 44px;
@@ -5032,10 +5121,16 @@
     }
 
     .markdown-content table {
+      display: block;
+      overflow-x: auto;
+      /* Like "anywhere" above, but short columns do not get narrower than their words. */
+      overflow-wrap: break-word;
       border-collapse: collapse;
       margin: 0.5em 0;
-      width: 100%;
     }
+    /* A long address would push the other columns out of sight. */
+    .markdown-content td a { overflow-wrap: anywhere; }
+    .markdown-content td:has(a) { min-width: 16ch; }
 
     .markdown-content th,
     .markdown-content td {
@@ -5233,11 +5328,6 @@
 
       #content > * {
         max-width: 100%;
-      }
-
-      .markdown-content table {
-        display: block;
-        overflow-x: auto;
       }
 
 
@@ -5754,7 +5844,7 @@
       min-width: 0;
       box-sizing: border-box;
       padding: 8px 10px;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: inherit;
       font-size: 14px;
       background: var(--input-bg);
       color: var(--text);
@@ -6398,7 +6488,7 @@
     .swarm-new-hint a { color: var(--accent); }
 
     /* Questions of the sessions that this one started, above the message box. */
-    .swarm-questions {
+    .swarm-cards {
       width: 100%;
       max-width: 760px;
       max-height: 46vh;
@@ -6410,6 +6500,8 @@
       overscroll-behavior: contain;
       font-family: var(--font-interface);
     }
+    .swarm-cards:not(:has(*)) { display: none; }
+    .swarm-questions { min-width: 0; display: grid; gap: 8px; }
 
     .swarm-question {
       min-width: 0;
@@ -6423,6 +6515,12 @@
       border-top: 3px solid var(--warning);
       border-radius: 8px;
     }
+
+    .swarm-question--quiet { border-top: 1px solid var(--border); }
+
+    .swarm-held { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+    .swarm-held li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .swarm-held button { flex-shrink: 0; }
 
     .swarm-question--closed {
       width: 100%;
@@ -9868,8 +9966,8 @@
       overflow: hidden;
     }
     /* With the keyboard there is room for the cards or for the message, not for both. */
-    html.pi-keyboard-open .pi-chat-composer > .swarm-questions:not(:focus-within) { display: none; }
-    html.pi-keyboard-open .pi-chat-composer > .swarm-questions { flex-shrink: 1000; min-height: 0; }
+    html.pi-keyboard-open .pi-chat-composer > .swarm-cards:not(:focus-within) { display: none; }
+    html.pi-keyboard-open .pi-chat-composer > .swarm-cards { flex-shrink: 1000; min-height: 0; }
     html.pi-keyboard-open .pi-chat-composer > .pi-chat-shell {
       flex-shrink: 1;
       min-height: 132px;

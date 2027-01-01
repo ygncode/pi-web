@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -167,7 +168,7 @@ func (s *statusSender) Status(sessionID string) workers.WorkerStatus {
 func (s *statusSender) set(busy map[string]workers.WorkerStatus) {
 	s.statusMu.Lock()
 	defer s.statusMu.Unlock()
-	s.busy = busy
+	s.busy = maps.Clone(busy) // the test goes on with its own
 }
 
 func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {

@@ -6,6 +6,7 @@ import { hold } from "../lib/hold";
 import {
   appendEntry,
   assistantTextEntry,
+  realWorkingDir,
   uniqueSessionName,
   writeIdleSession,
 } from "../lib/sessions";
@@ -73,6 +74,20 @@ test("shows the end first, then the rest without moving what is read", async ({ 
   expect(Math.abs((await top()) - before)).toBeLessThan(2);
   await openSessionOutline(page);
   await expect(page.locator("#tree-status")).toContainText("/ 150 entries");
+});
+
+test("knows the thinking level that was set before the loaded entries", async ({ page, sessionsDir }, testInfo) => {
+  const { entries, ids } = longSession();
+  (entries[0] as { cwd: string }).cwd = realWorkingDir();
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "level"), entries);
+  await open(page, id);
+  // All that loads by itself is there, without the change to "medium" at the start.
+  await expect.poll(() => shownIds(page)).toEqual(ids.slice(-50));
+  const level = page.locator("#pi-chat-thinking-label");
+  await expect(level).toHaveText("medium");
+  await page.locator("#pi-chat-message").focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(level).toHaveText("high");
 });
 
 test("stays at the newest message while the rest arrives", async ({ page, sessionsDir }, testInfo) => {

@@ -39,6 +39,25 @@ func getRaw(t *testing.T, s *Server, query string) map[string]any {
 	return data
 }
 
+// The page shows it and cycles from it, also when the entry that set it is not in the reply.
+func TestOpeningReplyHasTheThinkingLevelSetBeforeItsEntries(t *testing.T) {
+	s := openingServer(t, ui.LargeSessionThreshold+100)
+	path := filepath.Join(s.sessionsDir, "proj", "s.jsonl")
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header, messages, _ := strings.Cut(string(content), "\n")
+	change := `{"type":"thinking_level_change","id":"level","parentId":null,"timestamp":"2026-05-06T00:00:00.000Z","thinkingLevel":"high"}`
+	if err := os.WriteFile(path, []byte(header+"\n"+change+"\n"+messages), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opening := getRaw(t, s, "&paginate=1&outline=later&images=later")
+	if opening["from"] == 0.0 || opening["thinkingLevel"] != "high" {
+		t.Errorf("from/thinkingLevel = %v/%v, want a later start and high", opening["from"], opening["thinkingLevel"])
+	}
+}
+
 func TestOpeningReplyAndItsPartsAddUpToThePaginatedReply(t *testing.T) {
 	s := openingServer(t, ui.LargeSessionThreshold+100)
 	paginated := getRaw(t, s, "&paginate=1")

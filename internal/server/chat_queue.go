@@ -110,6 +110,8 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
+	// Before it is added, or the queue drainer could send it first.
+	why, _ := s.waitForRoom(r, sessionID)
 	message, displayText = sessions.WithoutRuleLines(message), sessions.WithoutRuleLines(displayText)
 	s.noteTold(sessionID, message)
 	if queued, err := s.chatQueue.List(sessionID); err == nil && len(queued.Items) == 0 {
@@ -130,7 +132,10 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 	}
 	s.releaseReports(r, sessionID, message)
 	s.notifyQueueChanged(sessionID)
-	writeJSON(w, http.StatusCreated, item)
+	writeJSON(w, http.StatusCreated, struct {
+		chatqueue.Item
+		Held string `json:"held,omitempty"`
+	}{item, why.forAgent()})
 }
 
 // handleChatQueueTake atomically removes one queued item and returns it with
@@ -165,6 +170,7 @@ func (s *Server) handleChatQueueTake(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusNotFound, "queue item not found")
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	images := item.Images
 	if images == nil {
@@ -203,6 +209,7 @@ func (s *Server) handleChatQueueDelete(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "remove queue item: "+err.Error())
 		return
 	}
+	s.queueEmptied(sessionID)
 	s.notifyQueueChanged(sessionID)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

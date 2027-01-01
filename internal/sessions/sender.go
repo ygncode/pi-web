@@ -9,6 +9,10 @@ import (
 // another (sender_mark in pi_web.py). The page reads it too: session-sender.js.
 var senderMark = regexp.MustCompile(`^\[Sent by the session (?:"[^"\n]*" )?\(([\w-]+)\)\]\s*`)
 
+// computerMark is what this computer puts before a message of another one (controlMark in
+// internal/server).
+var computerMark = regexp.MustCompile(`^\[Sent from the computer "[^"\n]*"(?:, by the session "[^"\n]*")?\]\s*`)
+
 // The lines around the rules that pi-web puts before the first message in a swarm, or
 // after it for a skill (internal/server/swarm_rules.go). The page folds what is between
 // them (session-sender.js), so no other text may have them: see WithoutRuleLines.
@@ -82,5 +86,5 @@ func SenderOf(message string) string {
 
 // withoutSenderMark is what the message says, for titles.
 func withoutSenderMark(text string) string {
-	return senderMark.ReplaceAllString(withoutRules(text), "")
+	return senderMark.ReplaceAllString(computerMark.ReplaceAllString(withoutRules(text), ""), "")
 }

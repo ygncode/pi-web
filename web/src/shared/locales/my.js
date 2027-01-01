@@ -240,6 +240,8 @@ export default {
   'swarm.answerFailed': 'သင့်အဖြေကို မပို့နိုင်ခဲ့ပါ: {error}',
   'swarm.title': 'Session အုပ်စု (Swarm)',
   'swarm.new': 'swarm အသစ်',
+  'swarm.tooOld':
+    'ထိုကွန်ပျူတာရှိ pi-web သည် swarm များအတွက် ဗားရှင်းဟောင်းလွန်းသည်။ ဤသည်မှာ သာမန် session တစ်ခုဖြစ်သည်။',
   'swarm.newHint':
     'ဤ session သည် swarm တစ်ခုကို ဦးဆောင်သည်: အလုပ်၏ အစိတ်အပိုင်းများအတွက် အခြား session များကို စတင်နိုင်သည်။ ထိုအတွက် စည်းမျဉ်းများကို သင့်ပထမဆုံး မက်ဆေ့ချ်နှင့်အတူ ပို့ပေးသည်။',
   'swarm.readRules': 'ဖတ်ရန် သို့မဟုတ် ပြောင်းရန်',
@@ -252,6 +254,24 @@ export default {
   'swarm.rulesWords':
     '{names} ကို pi-web က ဖြည့်ပေးသည်။ swarm တစ်ခုသည် စတင်ချိန်က စည်းမျဉ်းများကို ဆက်လက်သုံးသည်။ စာသားတွင် မည်သို့ပင် ရေးထားစေကာမူ ကန့်သတ်ချက်များ အကျုံးဝင်သည်။',
   'swarm.rulesOriginal': 'မူရင်းသို့ ပြန်သွားရန်',
+  'swarm.held': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
+  'swarm.heldTitle': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရန် စောင့်နေသည်',
+  'swarm.noRoomRunning':
+    'swarm များ၏ session {have} ခု အလုပ်လုပ်နေပြီး {limit} ခုအထိသာ ခွင့်ပြုထားသည်။',
+  'swarm.noRoomMemory': 'မှတ်ဉာဏ် {have} GB လွတ်နေပြီး {limit} GB လိုအပ်သည်။',
+  'swarm.noRoomDisk': 'ဒစ်ခ်တွင် {have} GB လွတ်နေပြီး {limit} GB လိုအပ်သည်။',
+  'swarm.noRoomLoad':
+    'ပရိုဆက်ဆာ အလုပ်များနေသည်: core တစ်ခုစီအတွက် {have} ဖြစ်ပြီး ကန့်သတ်ချက်မှာ {limit} ဖြစ်သည်။',
+  'swarm.lookedAt': '{time} တွင် တိုင်းတာထားသည်။',
+  'swarm.roomSoon': 'ယခု နေရာလွတ်ရှိပါပြီ။ ၎င်းတို့ တစ်ခုပြီးတစ်ခု စတင်မည်။',
+  'swarm.startAnyway': 'မည်သို့ပင်ဖြစ်စေ စတင်ရန်',
+  'swarm.limits': 'ဤကွန်ပျူတာတွင် နေရာလွတ်ရှိသည်ဟု သတ်မှတ်ချိန်',
+  'swarm.limitsHint':
+    'အခြား session တစ်ခုက စတင်သော session သည် ဤအချက်အားလုံး ပြည့်စုံသည်အထိ စောင့်သည်။ 0 ထားလျှင် ထိုစစ်ဆေးမှုကို ပိတ်သည်။',
+  'swarm.limitRunning': 'တစ်ချိန်တည်း အလုပ်လုပ်နေသော session အများဆုံး အရေအတွက်',
+  'swarm.limitMemory': 'လွတ်နေသော မှတ်ဉာဏ် အနည်းဆုံး (GB)',
+  'swarm.limitDisk': 'လွတ်နေသော ဒစ်ခ်နေရာ အနည်းဆုံး (GB)',
+  'swarm.limitLoad': 'core တစ်ခုစီအတွက် ပရိုဆက်ဆာ ဝန်အား၊ ဤပမာဏအောက်',
   'swarm.reportsWait': 'ဤ swarm ၏ အစီရင်ခံမှုများသည် သင့်ကို စောင့်နေသည်',
   'swarm.reportsWaitWhy':
     'ဤ swarm တွင် သင် နောက်ဆုံး ရေးခဲ့ပြီးနောက် အစီရင်ခံမှုများကြောင့် အလုပ်လုပ်ခြင်း {runs} ကြိမ် စတင်ခဲ့သည်။ ယခု စောင့်နေသည်: {count} ခု။ သင် ခလုတ်ကို နှိပ်သည့်အခါ သို့မဟုတ် မက်ဆေ့ချ် ရေးသည့်အခါ ၎င်းတို့ ဆက်သွားမည်။',
@@ -519,6 +539,9 @@ export default {
     'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
   'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
   'projectFiles.conflict': 'ကွဲလွဲမှု',
+  'projectFiles.staged': 'Stage လုပ်ထားသည်',
+  'projectFiles.unstaged': 'Stage မလုပ်ရသေးပါ',
+  'projectFiles.editedHere': 'ဤဆက်ရှင်တွင် တည်းဖြတ်ထားသည်',
   'projectFiles.edit': 'တည်းဖြတ်ရန်',
   'projectFiles.resumeEdit': 'ဆက်လက် တည်းဖြတ်ရန်',
   'projectFiles.editorInput': 'ဖိုင်အကြောင်းအရာ',

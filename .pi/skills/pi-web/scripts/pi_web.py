@@ -1176,8 +1176,10 @@ def cmd_session_new(client, args):
         except CtlError as err:
             raise CtlError(f"the session {sid} was created, but its message was not sent: {err}") from err
         data, content_type = encode_multipart({"message": message}, files)
-        client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
+        sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
+        if sent.get("held"):
+            out["held"] = sent["held"] + "; it starts by itself when there is room"
     emit(out)
 
 

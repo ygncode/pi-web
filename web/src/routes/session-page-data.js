@@ -99,6 +99,7 @@ export function buildSessionPageState({
     chatAvailable,
     chatDisabledReason,
     modelLabel: model && provider ? `${model} @ ${provider}` : model,
+    thinkingLevel: data?.thinkingLevel || '',
     payloadBase64: encodePayload(
       {
         header,

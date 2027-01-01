@@ -241,6 +241,8 @@ export default {
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
   'swarm.title': 'Essaim',
   'swarm.new': 'Nouvel essaim',
+  'swarm.tooOld':
+    'Le pi-web de cet ordinateur est trop ancien pour les essaims. Ceci est une session ordinaire.',
   'swarm.newHint':
     "Cette session dirige un essaim : elle peut démarrer d'autres sessions pour des parties du travail. Les règles correspondantes accompagnent votre premier message.",
   'swarm.readRules': 'Les lire ou les modifier',
@@ -253,6 +255,22 @@ export default {
   'swarm.rulesWords':
     "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
   'swarm.rulesOriginal': "Revenir à l'original",
+  'swarm.held': 'Attend de la place sur cet ordinateur',
+  'swarm.heldTitle': 'En attente de place sur cet ordinateur',
+  'swarm.noRoomRunning': "{have} sessions d'essaims sont au travail, et la limite est de {limit}.",
+  'swarm.noRoomMemory': '{have} Go de mémoire sont libres, et il en faut {limit} Go.',
+  'swarm.noRoomDisk': '{have} Go du disque sont libres, et il en faut {limit} Go.',
+  'swarm.noRoomLoad': 'Le processeur est occupé : {have} par cœur, et la limite est de {limit}.',
+  'swarm.lookedAt': 'Mesuré à {time}.',
+  'swarm.roomSoon': "Il y a de la place maintenant. Elles démarrent l'une après l'autre.",
+  'swarm.startAnyway': 'Démarrer quand même',
+  'swarm.limits': 'Quand cet ordinateur a de la place',
+  'swarm.limitsHint':
+    'Une session démarrée par une autre attend que toutes ces conditions soient remplies. 0 désactive une vérification.',
+  'swarm.limitRunning': 'Sessions au travail en même temps, au maximum',
+  'swarm.limitMemory': 'Mémoire libre en Go, au minimum',
+  'swarm.limitDisk': 'Espace disque libre en Go, au minimum',
+  'swarm.limitLoad': 'Charge du processeur par cœur, inférieure à',
   'swarm.reportsWait': 'Les rapports de cet essaim vous attendent',
   'swarm.reportsWaitWhy':
     'Les rapports ont lancé {runs} exécutions depuis votre dernier message dans cet essaim. En attente actuellement : {count}. Ils reprendront quand vous appuierez sur le bouton ou écrirez un message.',
@@ -521,6 +539,9 @@ export default {
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
   'projectFiles.modified': 'Modifié',
   'projectFiles.conflict': 'Conflit',
+  'projectFiles.staged': 'Indexé',
+  'projectFiles.unstaged': 'Non indexé',
+  'projectFiles.editedHere': 'Modifié dans cette session',
   'projectFiles.edit': 'Modifier',
   'projectFiles.resumeEdit': 'Reprendre la modification',
   'projectFiles.editorInput': 'Contenu du fichier',

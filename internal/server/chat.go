@@ -78,6 +78,19 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer s.stoppedSends.noteArrived(sendID)
 	sessionID := resolved.Session.ID
 	sessionPath := resolved.Path
+	isHeld := false
+	if s.stoppedSends.unlessStopped(sendID, func() {
+		var why *noRoom
+		if why, isHeld = s.waitForRoom(r, sessionID); isHeld {
+			s.queueUntilRoom(w, r, sessionID, chatReq, why)
+		}
+	}) {
+		writeStoppedSend(w)
+		return
+	}
+	if isHeld {
+		return
+	}
 	isAnswered := false
 	if s.stoppedSends.unlessStopped(sendID, func() { isAnswered = s.compactOrQueueInsteadOfChat(w, sessionID, sessionPath, chatReq) }) {
 		writeStoppedSend(w)
@@ -276,6 +289,14 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
+	if resolved, err := s.resolveSummary(r.URL.Query().Get("id")); err == nil {
+		s.stopControl(resolved.Session.ID)
+	}
+	s.cancelChat(w, r, s.isByUser)
+}
+
+// cancelChat: a stop that is not by the user does not hold reports of a swarm back.
+func (s *Server) cancelChat(w http.ResponseWriter, r *http.Request, isByUser func(*http.Request) bool) {
 	resolved, err := s.resolveSummary(r.URL.Query().Get("id"))
 	if resolveOrWriteError(w, err) {
 		return
@@ -301,7 +322,7 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if s.isInSwarm(resolved.Session.ID) && s.isByUser(r) {
+	if s.isInSwarm(resolved.Session.ID) && isByUser(r) {
 		s.holdReports(resolved.Session.ID)
 	}
 	// Only for a caller that puts them back in front of the user.
