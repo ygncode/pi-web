@@ -12,7 +12,7 @@
 
 </div>
 
-pi-web ແມ່ນສ່ວນຕິດຕໍ່ຜູ້ໃຊ້ຜ່ານເວັບສຳລັບ [pi](https://pi.dev), coding agent ແບບ open-source. ມັນເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານ, ຄຽງຄູ່ກັບ pi. ອ່ານ, ສືບຕໍ່ ແລະ ເລີ່ມຕົ້ນ session ຂອງ pi ໃນບຣາວເຊີ, ໃນໂທລະສັບຂອງທ່ານ, ຫຼື ໃນຄອມພິວເຕີເຄື່ອງອື່ນ.
+pi-web ແມ່ນໜ້າເວັບສຳລັບ [pi](https://pi.dev), coding agent ແບບ open-source. ມັນເຮັດວຽກຢູ່ໃນຄອມພິວເຕີຂອງທ່ານ ຄຽງຂ້າງກັບ pi. ທ່ານສາມາດອ່ານ, ສືບຕໍ່ ແລະ ເລີ່ມ session ຂອງ pi ໄດ້ໃນບຣາວເຊີ, ໃນໂທລະສັບ ຫຼື ໃນຄອມພິວເຕີເຄື່ອງອື່ນ.
 
 <a href="https://ygncode.github.io/pi-web/">
   <picture>
@@ -24,58 +24,70 @@ pi-web ແມ່ນສ່ວນຕິດຕໍ່ຜູ້ໃຊ້ຜ່ານ�
 **[ເວັບໄຊ](https://ygncode.github.io/pi-web/)** · **[ເອກະສານ](https://ygncode.github.io/pi-web/guide)** · **[ກຸ່ມ Telegram](https://t.me/+NJvFOTTa0wNjNTc9)**
 
 > [!WARNING]
-> pi-web ຢູ່ໃນຊ່ວງ **beta**. ສິ່ງຕ່າງໆອາດມີການປ່ຽນແປງ ແລະ ບາງຄັ້ງອາດເກີດຂໍ້ຜິດພາດໄດ້.
+> pi-web ຍັງຢູ່ໃນຂັ້ນ **beta**. ສິ່ງຕ່າງໆອາດປ່ຽນແປງ ແລະ ບາງຄັ້ງອາດໃຊ້ງານບໍ່ໄດ້.
 
 ## ການຕິດຕັ້ງ
 
-ທ່ານຕ້ອງມີ [pi](https://pi.dev). ຈາກນັ້ນໃຫ້ລັນຄຳສັ່ງ:
+ໃນ macOS ແລະ Linux, ໃຫ້ພິມໃນ terminal:
 
 ```bash
-pi install npm:@ygncode/pi-web@beta
+curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-pi-web ຈະເລີ່ມເຮັດວຽກ ແລະ ຈະເລີ່ມຕົ້ນໃໝ່ທຸກຄັ້ງທີ່ເຂົ້າສູ່ລະບົບ. **ສຳລັບ npm 12,** ໃຫ້ເປີດ pi ແລ້ວພິມ `/pi-web install` ໜຶ່ງຄັ້ງ. ກວດສອບດ້ວຍ `npm -v`. [ເຫດຜົນ](../en/install.md#with-npm-12)
+ໃນ Windows, ໃຫ້ພິມໃນ PowerShell:
 
-ເປີດ `http://127.0.0.1:31415`, ຫຼື ພິມ `/web` ໃນ pi. ມັນຮອງຮັບ macOS, Linux ແລະ Windows. [ວິທີການຕິດຕັ້ງອື່ນໆ](../en/install.md)
+```powershell
+irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
+```
 
-**ໃນໂທລະສັບຂອງທ່ານ:** ເຊື່ອມຕໍ່ທັງສອງອຸປະກອນເຂົ້າກັບ [Tailscale](https://tailscale.com), ພິມ `/remote` ໃນ pi ແລ້ວສະແກນໂຄ້ດ. [ຂັ້ນຕອນລະອຽດ](../en/phone.md)
+ຖ້າຍັງບໍ່ມີ [pi](https://pi.dev), ມັນຈະຖາມເພື່ອຕິດຕັ້ງໃຫ້. pi-web ຈະເລີ່ມເຮັດວຽກ ແລະ ເລີ່ມໃໝ່ທຸກຄັ້ງທີ່ທ່ານເຂົ້າສູ່ລະບົບ.
+
+ຖ້າທ່ານມີ pi ຢູ່ແລ້ວ, `pi install npm:@ygncode/pi-web@beta` ກໍໃຫ້ຜົນຄືກັນ. **ຖ້າໃຊ້ npm 12,** ໃຫ້ເປີດ pi ແລ້ວພິມ `/pi-web install` ໜຶ່ງຄັ້ງ. ກວດສອບເວີຊັນດ້ວຍ `npm -v`. [ຍ້ອນຫຍັງ](../en/install.md#with-npm-12)
+
+ເປີດ `http://127.0.0.1:31415` ຫຼື ພິມ `/web` ໃນ pi. ໃຊ້ໄດ້ໃນ macOS, Linux ແລະ Windows. [ວິທີຕິດຕັ້ງແບບອື່ນ](../en/install.md)
+
+**ໃນໂທລະສັບຂອງທ່ານ:** ເຊື່ອມຕໍ່ທັງສອງອຸປະກອນເຂົ້າກັບ [Tailscale](https://tailscale.com), ພິມ `/remote` ໃນ pi ແລ້ວສະແກນລະຫັດ. [ຂັ້ນຕອນລະອຽດ](../en/phone.md)
 
 > [!CAUTION]
-> ໃຜກໍຕາມທີ່ສາມາດເປີດ pi-web ຂອງທ່ານໄດ້ ຈະສາມາດລັນຄຳສັ່ງຢູ່ໃນຄອມພິວເຕີຂອງທ່ານໄດ້. ໂດຍຄ່າເລີ່ມຕົ້ນ ມີພຽງຄອມພິວເຕີເຄື່ອງນັ້ນເອງທີ່ເປີດໄດ້. [ອ່ານກ່ຽວກັບຄວາມປອດໄພ](../en/security.md) ກ່ອນທີ່ທ່ານຈະປ່ຽນແປງການຕັ້ງຄ່ານັ້ນ.
+> ໃຜກໍຕາມທີ່ເປີດ pi-web ຂອງທ່ານໄດ້ ກໍສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີຂອງທ່ານໄດ້. ຕາມຄ່າເລີ່ມຕົ້ນ ມີແຕ່ຄອມພິວເຕີເຄື່ອງນັ້ນເອງທີ່ເປີດໄດ້. [ອ່ານກ່ຽວກັບຄວາມປອດໄພ](../en/security.md) ກ່ອນທີ່ຈະປ່ຽນຄ່ານີ້.
 
-## ສິ່ງທີ່ມັນເຮັດໄດ້
+## ມັນເຮັດຫຍັງໄດ້
 
-- **[ສະແດງຄຳຕອບກ່ອນ.](../en/follow-work.md)** ການເຮັດວຽກຂອງ agent ແຕ່ລະຄັ້ງຈະສະແດງເປັນໜຶ່ງແຖວ. ເປີດເບິ່ງເພື່ອກວດສອບທຸກຄຳສັ່ງ, ການແກ້ໄຂ ແລະ ຂະບວນການຄິດ.
-- **[ໃຊ້ງານໃນໂທລະສັບຂອງທ່ານ.](../en/phone.md)** ເພີ່ມມັນໄວ້ໃນໜ້າຈໍຫຼັກ ແລະ ຮັບການແຈ້ງເຕືອນເມື່ອ pi ເຮັດວຽກສຳເລັດ.
-- **[ໃຫ້ທ່ານປ່ຽນທິດທາງໄດ້.](../en/chat.md)** ຈັດຄິວຂໍ້ຄວາມຕໍ່ໄປ ຫຼື ຄວບຄຸມທິດທາງໃນຂະນະທີ່ pi ກຳລັງເຮັດວຽກ. ເພີ່ມຮູບພາບ, ໄຟລ໌ ແລະ ຄຳສັ່ງຕ່າງໆ.
-- **[ກວດສອບໂຄ້ດ.](../en/review-changes.md)** ສະແດງຄວາມຄິດເຫັນໃນແຕ່ລະແຖວຂອງ diff, ສົ່ງການກວດສອບໃຫ້ pi, ຈາກນັ້ນ commit ແລະ ເປີດ pull request.
-- **[ເຊື່ອມຕໍ່ຄອມພິວເຕີຂອງທ່ານ.](../en/machines.md)** ລວມ session ຂອງທຸກເຄື່ອງຂອງທ່ານໄວ້ໃນແຖບດ້ານຂ້າງອັນດຽວ.
-- **[ໃຫ້ໜຶ່ງ session ຈັດການ session ອື່ນໆ.](../en/manage-sessions.md)** ມອບໝາຍຫຼາຍໜ້າວຽກໃຫ້ມັນ. ມັນຈະເລີ່ມ session ສຳລັບແຕ່ລະວຽກ, ກວດສອບວຽກ ແລະ ລາຍງານໃຫ້ທ່ານ.
-- **[ເຮັດວຽກຕາມກຳນົດເວລາ.](../en/schedules.md)** ສົ່ງ prompt ທຸກເຊົ້າ, ຫຼື ກຳນົດດ້ວຍ cron expression.
-- **[ແຊຣ໌ session ກັບ terminal.](../en/terminal.md)** ເລີ່ມຕົ້ນໃນບ່ອນໜຶ່ງ, ສືບຕໍ່ໃນອີກບ່ອນໜຶ່ງ.
-- **[ຮັບຄຳສັ່ງຈາກ pi.](../en/pi-web-ctl.md)** "Start a session in ~/blog", "switch to dark mode": ພຽງແຕ່ບອກມັນ.
-- **[ປັບແຕ່ງໜ້າຕາຕາມທີ່ທ່ານມັກ.](../en/customize.md)** ທີມຂອງທ່ານເອງ, ຟອນ ແລະ 14 ພາສາ.
+- **[ສະແດງຄຳຕອບກ່ອນ.](../en/follow-work.md)** ການເຮັດວຽກແຕ່ລະຮອບຂອງ agent ຈະສະແດງເປັນແຖວດຽວ. ເປີດເບິ່ງເພື່ອເຫັນທຸກຄຳສັ່ງ, ການແກ້ໄຂ ແລະ ຄວາມຄິດ.
+- **[ໃຊ້ໄດ້ໃນໂທລະສັບ.](../en/phone.md)** ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ ແລ້ວຮັບການແຈ້ງເຕືອນເມື່ອ pi ເຮັດວຽກແລ້ວ, ຈາກເຄື່ອງໃດກໍໄດ້ຂອງທ່ານ.
+- **[ໃຫ້ທ່ານປ່ຽນທິດທາງໄດ້.](../en/chat.md)** ຕໍ່ຄິວຂໍ້ຄວາມຖັດໄປ ຫຼື ຊີ້ນຳໃນຂະນະທີ່ pi ກຳລັງເຮັດວຽກ. ເພີ່ມຮູບພາບ ແລະ ໄຟລ໌ ຫຼື ສັ່ງຄຳສັ່ງດ້ວຍ `!`.
+- **[ກວດທານໂຄດ.](../en/review-changes.md)** ອ່ານ diff ເທື່ອລະໄຟລ໌ ແລະ ໃຫ້ໂມເດວອະທິບາຍ. ຂຽນຄຳເຫັນໃສ່ແຕ່ລະແຖວ, ສົ່ງຜົນກວດທານໃຫ້ pi, ຈາກນັ້ນ commit ແລະ ເປີດ pull request. ອ່ານໄຟລ໌ອື່ນໆຂອງໂປຣເຈັກໄດ້ [ຢູ່ຂ້າງແຊັດ](../en/follow-work.md#look-through-the-files-of-a-project).
+- **[ມີ terminal.](../en/browser-terminal.md)** ເປີດ shell ໃນໂຟນເດີຂອງ session, ເຮັດໄດ້ໃນໂທລະສັບຄືກັນ.
+- **[ສະແດງແອັບຂອງທ່ານ.](../en/preview.md)** ເປີດ dev server ໃນຄອມພິວເຕີຂອງທ່ານຈາກອຸປະກອນໃດກໍໄດ້ຂອງທ່ານ.
+- **[ເຊື່ອມຕໍ່ຄອມພິວເຕີຂອງທ່ານ.](../en/machines.md)** session ຂອງທຸກເຄື່ອງຢູ່ໃນແຖບຂ້າງດຽວ.
+- **[ໃຫ້ session ໜຶ່ງຈັດການ session ອື່ນ.](../en/manage-sessions.md)** ມອບຫຼາຍວຽກໃຫ້ມັນ. ມັນຈະເລີ່ມ session ສຳລັບແຕ່ລະວຽກ, ກວດຜົນງານ ແລະ ລາຍງານໃຫ້ທ່ານ.
+- **[ເຮັດວຽກຕາມກຳນົດເວລາ.](../en/schedules.md)** ສົ່ງ prompt ທຸກເຊົ້າ ຫຼື ຕາມ cron expression.
+- **[ໃຊ້ session ຮ່ວມກັບ terminal.](../en/terminal.md)** ເລີ່ມຢູ່ບ່ອນໜຶ່ງ, ສືບຕໍ່ຢູ່ອີກບ່ອນໜຶ່ງ.
+- **[ຮັບຄຳສັ່ງຈາກ pi.](../en/pi-web-ctl.md)** "ເລີ່ມ session ໃນ ~/blog", "ປ່ຽນເປັນໂໝດມືດ": ພຽງແຕ່ບອກ.
+- **[ປັບໜ້າຕາໄດ້ຕາມໃຈ.](../en/customize.md)** ທີມຂອງທ່ານເອງ, ຟອນ ແລະ 14 ພາສາ.
 
 ## ພາບໜ້າຈໍ
 
-| ກວດສອບການປ່ຽນແປງ | ທຸກເຄື່ອງໃນແຖບດ້ານຂ້າງອັນດຽວ |
-|---|---|
-| ![ສອງໄຟລ໌ທີ່ມີການປ່ຽນແປງວາງຄຽງຂ້າງກັນ ພ້ອມຄວາມຄິດເຫັນໃນແຖວໜຶ່ງ](../assets/media/diff-dark.webp) | ![ໂປຣເຈັກຂອງສອງເຄື່ອງໃນແຖບດ້ານຂ້າງອັນດຽວ](../assets/media/machines-dark.webp) |
-| **ກຳນົດເວລາ** | **ໄຟລ໌ທີ່ pi ສ້າງ** |
-| ![ສາມກຳນົດເວລາພ້ອມເວລາລັນຄັ້ງຕໍ່ໄປ](../assets/media/schedules-light.webp) | ![ຕົວຢ່າງໜ້າ HTML ທີ່ pi ສ້າງ](../assets/media/artifacts-light.webp) |
+ບາງຮູບມາຈາກເວີຊັນກ່ອນ ແລະ ຍັງສະແດງ **Schedules** ຢູ່ເທິງສຸດຂອງໜ້າ. ປັດຈຸບັນມັນຢູ່ໃນເມນູ session (**⋯**).
 
-![pi-web ໃນໂທລະສັບ: ການສົນທະນາ, ຂັ້ນຕອນການລັນ ແລະ ລາຍຊື່ໂປຣເຈັກ](../assets/pi-web-mobile-screenshot.png)
+| ທຸກເຄື່ອງໃນແຖບຂ້າງດຽວ | ໄຟລ໌ທີ່ pi ສ້າງ |
+|---|---|
+| ![ໂປຣເຈັກຂອງສອງເຄື່ອງໃນແຖບຂ້າງດຽວ](../assets/media/machines-dark.webp) | ![ຕົວຢ່າງໜ້າ HTML ທີ່ pi ສ້າງ](../assets/media/artifacts-light.webp) |
+
+![ສາມກຳນົດເວລາ ພ້ອມການເຮັດວຽກຮອບຖັດໄປ](../assets/media/schedules-light.webp)
+
+![pi-web ໃນໂທລະສັບ: ແຊັດ, ຂັ້ນຕອນການເຮັດວຽກໜຶ່ງຮອບ ແລະ ລາຍຊື່ໂປຣເຈັກ](../assets/pi-web-mobile-screenshot.png)
 
 ## ຄຳສັ່ງໃນ pi
 
 | ຄຳສັ່ງ | ໜ້າທີ່ |
 |---|---|
 | `/web` | ເປີດ session ປັດຈຸບັນໃນບຣາວເຊີ |
-| `/remote` | ສະແດງໂຄ້ດເພື່ອເປີດໃນໂທລະສັບຂອງທ່ານ |
+| `/remote` | ສະແດງລະຫັດເພື່ອເປີດໃນໂທລະສັບຂອງທ່ານ |
 | `/pi-web` | ສະແດງສະຖານະ. `/pi-web help` ສະແດງລາຍຊື່ຄຳສັ່ງຍ່ອຍ: start, stop, restart, install, update, uninstall, token ແລະ ອື່ນໆ |
-| `/refresh` | ໂຫຼດຂໍ້ຄວາມຈາກບຣາວເຊີເຂົ້າມາໃນ terminal session |
+| `/refresh` | ໂຫຼດຂໍ້ຄວາມຈາກບຣາວເຊີເຂົ້າໄປໃນ session ຂອງ terminal |
 
-## ວິທີການເຮັດວຽກ
+## ມັນເຮັດວຽກແນວໃດ
 
 ```
  pi (terminal)                 Browser (phone / tablet / laptop)
@@ -91,21 +103,21 @@ pi-web ຈະເລີ່ມເຮັດວຽກ ແລະ ຈະເລີ່�
              chat worker)                           via MagicDNS)
 ```
 
-- **pi** ຂຽນແຕ່ລະ session ລົງໃນໄຟລ໌ທີ່ `~/.pi/agent/sessions/`. pi-web ອ່ານໄຟລ໌ດຽວກັນ, ດັ່ງນັ້ນ terminal ແລະ ບຣາວເຊີຈຶ່ງສະແດງ session ດຽວກັນ.
-- ສຳລັບແຕ່ລະ session ທີ່ທ່ານສົນທະນາໃນບຣາວເຊີ, pi-web ຈະເລີ່ມໂປຣເຊສ **`pi --mode rpc`**. ໂປຣເຊສທີ່ບໍ່ໄດ້ໃຊ້ງານຈະປິດລົງຫຼັງຈາກ 10 ນາທີ.
-- **Tailscale Serve** ໃຫ້ທີ່ຢູ່ HTTPS ແກ່ pi-web ເຊິ່ງມີພຽງອຸປະກອນຂອງທ່ານເອງເທົ່ານັ້ນທີ່ສາມາດເປີດໄດ້.
+- **pi** ບັນທຶກແຕ່ລະ session ລົງໄຟລ໌ໃນ `~/.pi/agent/sessions/`. pi-web ອ່ານໄຟລ໌ດຽວກັນ, ດັ່ງນັ້ນ terminal ແລະ ບຣາວເຊີຈຶ່ງສະແດງ session ດຽວກັນ.
+- ສຳລັບແຕ່ລະ session ທີ່ທ່ານແຊັດໃນບຣາວເຊີ, pi-web ຈະເລີ່ມໂປຣເຊສ **`pi --mode rpc`**. ໂປຣເຊສທີ່ບໍ່ໄດ້ໃຊ້ງານຈະປິດຫຼັງຈາກ 10 ນາທີ.
+- **Tailscale Serve** ໃຫ້ທີ່ຢູ່ HTTPS ແກ່ pi-web ເຊິ່ງມີແຕ່ອຸປະກອນຂອງທ່ານເອງທີ່ເປີດໄດ້.
 
 [ສະຖາປັດຕະຍະກຳ](../../docs/architecture/README.md) · [ການຕັ້ງຄ່າ](../en/configuration.md)
 
-## ຄວາມຊ່ວຍເຫຼືອ
+## ການຊ່ວຍເຫຼືອ
 
-ເລີ່ມຕົ້ນທີ່ [ການແກ້ໄຂບັນຫາ](../en/troubleshooting.md). ຖາມໄດ້ໃນ [ກຸ່ມ Telegram](https://t.me/+NJvFOTTa0wNjNTc9), ຫຼື [ເປີດ issue](https://github.com/ygncode/pi-web/issues).
+ເລີ່ມຈາກ [ການແກ້ໄຂບັນຫາ](../en/troubleshooting.md). ສອບຖາມໃນ [ກຸ່ມ Telegram](https://t.me/+NJvFOTTa0wNjNTc9) ຫຼື [ເປີດ issue](https://github.com/ygncode/pi-web/issues).
 
-ຖ້າ pi-web ມີປະໂຫຍດຕໍ່ທ່ານ, ການໃຫ້ດາວຈະຊ່ວຍໃຫ້ຄົນອື່ນຄົ້ນພົບມັນໄດ້ງ່າຍຂຶ້ນ, ແລະ ການ [ສະໜັບສະໜູນ](https://github.com/sponsors/setkyar) ຫຼື [ລ້ຽງກາເຟ](https://buymeacoffee.com/setkyar) ຈະຊ່ວຍໃຫ້ໂຄງການດຳເນີນຕໍ່ໄປໄດ້.
+ຖ້າ pi-web ມີປະໂຫຍດຕໍ່ທ່ານ, ການກົດດາວຈະຊ່ວຍໃຫ້ຄົນອື່ນພົບເຫັນມັນ, ແລະ [ການເປັນຜູ້ສະໜັບສະໜູນ](https://github.com/sponsors/setkyar) ຫຼື [ກາເຟຈັກຈອກ](https://buymeacoffee.com/setkyar) ຈະຊ່ວຍໃຫ້ໂຄງການດຳເນີນຕໍ່ໄປໄດ້.
 
 ## ການພັດທະນາ
 
-pi-web ຍັງຢູ່ໃນໄລຍະເລີ່ມຕົ້ນ. ກະລຸນາ [ເປີດ issue](../../CONTRIBUTING.md) ກ່ອນທີ່ທ່ານຈະຂຽນໂຄ້ດ.
+pi-web ຍັງຢູ່ໃນໄລຍະເລີ່ມຕົ້ນ. ກະລຸນາ [ເປີດ issue](../../CONTRIBUTING.md) ກ່ອນທີ່ຈະຂຽນໂຄດ.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -113,9 +125,9 @@ make check   # frontend test/build + Go test/vet
 make build   # setup if needed, build frontend, then build ./pi-web
 ```
 
-### ລັນບິວຂອງທ່ານເອງ
+### ໃຊ້ build ຂອງທ່ານເອງ
 
-ເພື່ອໃຊ້ໂຄ້ດຫຼ້າສຸດກ່ອນທີ່ຈະປ່ອຍອອກມາຢ່າງເປັນທາງການ, ໃຫ້ລັນບິວຈາກ checkout ນີ້ເປັນ pi-web ຫຼັກຂອງທ່ານ:
+ເພື່ອໃຊ້ໂຄດຫຼ້າສຸດກ່ອນທີ່ຈະປ່ອຍອອກມາ, ໃຫ້ໃຊ້ build ຈາກ checkout ນີ້ເປັນ pi-web ຫຼັກຂອງທ່ານ:
 
 ```bash
 make dev-install     # build, swap it in for the installed binary, restart the pi-web service
@@ -123,8 +135,8 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-ມັນໃຊ້ service, ພອດ, token ແລະ ຂໍ້ມູນດຽວກັນກັບການຕິດຕັ້ງປົກກະຕິ, ດັ່ງນັ້ນ URL ຂອງ Tailscale ຂອງທ່ານຈະຍັງຄົງໃຊ້ງານໄດ້. ເວີຊັນຈະສະແດງເປັນ dev build (ຕົວຢ່າງ `v0.0.1-beta.40-3-gabc1234`), ແລະ ຕົວອັບເດດໃນແອັບຈະບໍ່ແຕະຕ້ອງ dev build. ການລັນ `make dev-install` ຄັ້ງທຳອິດຈະເກັບ binary ເວີຊັນ release ໄວ້ທີ່ `~/.pi/agent/bin/pi-web.release`. ການລັນ `pi install npm:@ygncode/pi-web@beta` (ຫຼື `/pi-web update`) ໃນພາຍຫຼັງຈະນຳ binary ເວີຊັນ release ກັບຄືນມາ; ລັນ `make dev-install` ອີກຄັ້ງເພື່ອສະຫຼັບກັບມາໃຊ້ບິວຂອງທ່ານ.
+ມັນໃຊ້ service, port, token ແລະ ຂໍ້ມູນດຽວກັນກັບການຕິດຕັ້ງປົກກະຕິ, ດັ່ງນັ້ນ URL Tailscale ຂອງທ່ານຈຶ່ງຍັງໃຊ້ໄດ້. ເວີຊັນຈະສະແດງເປັນ dev build (ຕົວຢ່າງ `v0.0.1-beta.40-3-gabc1234`), ແລະ ຕົວອັບເດດໃນແອັບຈະບໍ່ແຕະຕ້ອງ dev build. `make dev-install` ຄັ້ງທຳອິດຈະເກັບ binary ຂອງ release ໄວ້ເປັນ `~/.pi/agent/bin/pi-web.release`. ຖ້າພາຍຫຼັງທ່ານສັ່ງ `pi install npm:@ygncode/pi-web@beta` (ຫຼື `/pi-web update`), binary ຂອງ release ຈະຖືກນຳກັບຄືນມາ; ໃຫ້ສັ່ງ `make dev-install` ອີກຄັ້ງເພື່ອສະຫຼັບກັບໄປໃຊ້ build ຂອງທ່ານ.
 
 ## ໃບອະນຸຍາດ
 
-[MIT](../../LICENSE). pi-web ແມ່ນໂຄງການຂອງຊຸມຊົນ ແລະ ບໍ່ໄດ້ຂຶ້ນກັບ pi.
+[MIT](../../LICENSE). pi-web ເປັນໂຄງການຂອງຊຸມຊົນ ແລະ ບໍ່ມີສ່ວນກ່ຽວຂ້ອງກັບ pi.

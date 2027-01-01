@@ -90,9 +90,10 @@ class LinkSectionsTest(unittest.TestCase):
                 mock.patch.object(build_site, "USER_DOCS", Path(folder)),
                 mock.patch.object(build_site, "has_english_sections", return_value=True),
             ):
-                page = build_site.link_sections_in_english("# Tee\n\n## Tee kochen\n\n### Mit Milch\n\n#### Von Hand\n", "de", "chat")
+                page = build_site.link_sections_in_english("# Tee\n\n## Tee kochen\n\n### Mit Milch\n\n#### Von Hand\n\n```\n# Wasser\n```\n", "de", "chat")
         self.assertEqual(
-            page, "# Tee\n\n## Tee kochen {#make-tea}\n\n### Mit Milch {#with-milk}\n\n#### Von Hand {#by-hand}\n"
+            page,
+            "# Tee {#tea}\n\n## Tee kochen {#make-tea}\n\n### Mit Milch {#with-milk}\n\n#### Von Hand {#by-hand}\n\n```\n# Wasser\n```\n",
         )
 
 
