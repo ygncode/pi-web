@@ -980,6 +980,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
   'usage.title': 'CPU và bộ nhớ đang dùng trên {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'Hiện chưa có số liệu. Hãy mở lại mục này để thử lại.',
 
   'settings.artifacts': 'Tạo phẩm',
   'settings.showArtifacts': 'Hiện bảng Tạo phẩm',

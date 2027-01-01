@@ -357,6 +357,11 @@ machine menu (`MachineUsage.svelte`), unless "Show CPU and memory use" is off:
 - Each open request holds one of the browser's six connections over plain HTTP (see [Event streams](#event-streams)). Several slow machines can therefore delay other requests of the page while the palette or menu is open. Closing it, or moving to a machine, cancels them.
 - In a menu up to 340px wide, as in a narrow sidebar, they stand below the name.
 
+The machine's name in "Running on …" above the message box is a button that shows the same
+numbers for that one machine (`RunningOn.svelte`, which uses `MachineUsage.svelte`). The
+limits above hold for it too: nothing is asked while it is closed. It is plain text when
+"Show CPU and memory use" is off or the account is over its live time.
+
 The browser tab's title comes from `claimTitle()` (`shared/document-title.js`): the newest
 view names the tab, and the notice about an unusable machine goes first.
 

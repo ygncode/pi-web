@@ -1004,6 +1004,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
   'usage.title': 'CPU- und Speicherauslastung auf {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'Derzeit keine Werte verfügbar. Zum Wiederholen erneut öffnen.',
 
   'settings.artifacts': 'Artefakte',
   'settings.showArtifacts': 'Artefakte-Panel anzeigen',

@@ -974,6 +974,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'មេម៉ូរី',
   'usage.title': 'CPU និងអង្គចងចាំដែលកំពុងប្រើនៅលើ {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'មិនមានទិន្នន័យលេខនៅពេលនេះទេ។ សូមបើកវាម្ដងទៀតដើម្បីព្យាយាមឡើងវិញ។',
 
   'settings.artifacts': 'អាទីហ្វាក់',
   'settings.showArtifacts': 'បង្ហាញផ្ទាំងអាទីហ្វាក់',

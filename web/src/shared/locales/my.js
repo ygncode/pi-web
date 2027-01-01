@@ -1007,6 +1007,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'မှတ်ဉာဏ်',
   'usage.title': '{name} တွင် အသုံးပြုနေသော CPU နှင့် memory',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'ယခု ကိန်းဂဏန်းများ မရှိသေးပါ။ ထပ်စမ်းကြည့်ရန် ဤအရာကို ပြန်ဖွင့်ပါ။',
 
   'settings.artifacts': 'အာတိဖက်များ',
   'settings.showArtifacts': 'အာတိဖက် အကန့် ပြ',

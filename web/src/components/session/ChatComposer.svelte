@@ -16,7 +16,7 @@
   import { getSessionModel } from '../../session/session-context.js';
   import { getSessionRuntime } from '../../session/session-runtime-context.js';
   import { focusOpenedSession } from '../../session/open-focus.js';
-  import { hasSeveralMachines, viewedMachineName } from '../machines/machine-entries.js';
+  import { hasSeveralMachines } from '../machines/machine-entries.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
@@ -25,6 +25,7 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { isFlowOpen } from '../../session/swarm-flow.svelte.js';
   import MachineUnavailable from '../machines/MachineUnavailable.svelte';
+  import RunningOn from '../machines/RunningOn.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
   import ChatSelectorPopups from './chat/ChatSelectorPopups.svelte';
@@ -55,7 +56,6 @@
   } = $props();
 
   const machineId = viewMachine();
-  const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
   const row = $derived(machineSessions(machineId).index.session(sessionId));
   const sessionModel = getSessionModel();
@@ -222,10 +222,10 @@
   <div class="pi-chat-shell" class:command-mode={toolbar.commandDraft}>
     <ChatExpandButton {chatAvailable} />
     {#if cwd}<div class="pi-chat-toolbar pi-chat-cwd-bar">
-        {#if machineId || hasSeveralMachines()}<span class="pi-chat-machine" data-composer-machine
-            >{t('machines.runningOn', { name: machineName })}</span
-          >{/if}<span class="pi-chat-cwd" title={t('composer.copyPath')} data-cwd={cwd}
-          >cwd: {cwd}</span
+        {#if machineId || hasSeveralMachines()}<RunningOn {machineId} />{/if}<span
+          class="pi-chat-cwd"
+          title={t('composer.copyPath')}
+          data-cwd={cwd}>cwd: {cwd}</span
         ><span class="pi-chat-focus-shortcut"
           >{t('composer.focusShortcut', { key: shortcutLabel('focus-composer') })}</span
         >
