@@ -1728,6 +1728,7 @@ export default {
   'control.allow': 'Autoriser',
   'control.askEachTime': 'Me demander avant chaque travail',
   'control.askEachTimeLabel': 'Me demander avant chaque travail de {computer}',
+  'control.worksWithoutAsking': '{computer} peut travailler sur {machine} sans vous demander.',
   'control.withoutTitle': 'Laisser {computer} travailler sur {machine} sans vous demander ?',
   'control.withoutMessage':
     'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',

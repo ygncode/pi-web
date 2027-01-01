@@ -1658,6 +1658,7 @@ export default {
   'control.allow': 'อนุญาต',
   'control.askEachTime': 'ถามฉันก่อนงานแต่ละชิ้น',
   'control.askEachTimeLabel': 'ถามฉันก่อนงานแต่ละชิ้นจาก {computer}',
+  'control.worksWithoutAsking': '{computer} สามารถทำงานบน {machine} ได้โดยไม่ต้องขออนุญาตจากคุณ',
   'control.withoutTitle': 'ให้ {computer} ทำงานบน {machine} โดยไม่ต้องถามคุณหรือไม่?',
   'control.withoutMessage':
     'ผู้ที่ควบคุม pi บนคอมพิวเตอร์เครื่องนั้นจะสามารถรันคำสั่งบน {machine} ได้ตลอดเวลา และจะเห็นได้จากบันทึกเท่านั้นในภายหลัง',

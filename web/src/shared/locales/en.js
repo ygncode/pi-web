@@ -1658,6 +1658,7 @@ export default {
   'control.allow': 'Allow',
   'control.askEachTime': 'Ask me before each piece of work',
   'control.askEachTimeLabel': 'Ask me before each piece of work from {computer}',
+  'control.worksWithoutAsking': '{computer} may work on {machine} without asking you.',
   'control.withoutTitle': 'Let {computer} work on {machine} without asking you?',
   'control.withoutMessage':
     'Whoever controls pi on that computer can then run commands on {machine} at any time. Only the record shows it afterwards.',

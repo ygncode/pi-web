@@ -1704,6 +1704,7 @@ export default {
   'control.allow': 'Permitir',
   'control.askEachTime': 'Preguntarme antes de cada trabajo',
   'control.askEachTimeLabel': 'Preguntarme antes de cada trabajo de {computer}',
+  'control.worksWithoutAsking': '{computer} puede trabajar en {machine} sin pedirte permiso.',
   'control.withoutTitle': '¿Permitir que {computer} trabaje en {machine} sin preguntarte?',
   'control.withoutMessage':
     'Quien controle pi en ese equipo podrá entonces ejecutar comandos en {machine} en cualquier momento. Solo el registro lo mostrará después.',

@@ -1698,6 +1698,8 @@ export default {
   'control.allow': 'Izinkan',
   'control.askEachTime': 'Tanya saya sebelum setiap pekerjaan',
   'control.askEachTimeLabel': 'Tanya saya sebelum setiap pekerjaan dari {computer}',
+  'control.worksWithoutAsking':
+    '{computer} boleh bekerja di {machine} tanpa meminta persetujuan Anda.',
   'control.withoutTitle': 'Biarkan {computer} bekerja di {machine} tanpa bertanya kepada Anda?',
   'control.withoutMessage':
     'Siapa pun yang mengendalikan pi di komputer itu kemudian dapat menjalankan perintah di {machine} kapan saja. Hanya catatan yang menunjukkannya setelahnya.',

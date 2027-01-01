@@ -1677,6 +1677,7 @@ export default {
   'control.allow': 'អនុញ្ញាត',
   'control.askEachTime': 'សួរខ្ញុំមុនការងារនីមួយៗ',
   'control.askEachTimeLabel': 'សួរខ្ញុំមុនការងារនីមួយៗពី {computer}',
+  'control.worksWithoutAsking': '{computer} អាចធ្វើការលើ {machine} បានដោយមិនចាំបាច់សួរអ្នក។',
   'control.withoutTitle': 'អនុញ្ញាតឱ្យ {computer} ធ្វើការលើ {machine} ដោយមិនសួរអ្នកឬទេ?',
   'control.withoutMessage':
     'អ្នកដែលគ្រប់គ្រង pi លើកុំព្យូទ័រនោះអាចដំណើរការពាក្យបញ្ជាលើ {machine} បានគ្រប់ពេល។ មានតែកំណត់ត្រាប៉ុណ្ណោះដែលបង្ហាញវាជាក្រោយ។',

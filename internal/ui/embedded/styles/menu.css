@@ -725,6 +725,10 @@ body.version-modal-open { overflow: hidden; }
     line-height: 1.4;
 }
 
+.confirm-dialog-message + form > .confirm-dialog-input {
+    margin-top: 12px;
+}
+
 .confirm-dialog-input:focus {
     outline: none;
     border-color: var(--accent, #9cc7c0);

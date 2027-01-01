@@ -1709,6 +1709,7 @@ export default {
   'control.allow': '許可',
   'control.askEachTime': '作業のたびに確認する',
   'control.askEachTimeLabel': '{computer} からの作業のたびに確認する',
+  'control.worksWithoutAsking': '{computer} は、確認なしで {machine} 上で作業できます。',
   'control.withoutTitle': '{computer} が確認なしで {machine} で作業することを許可しますか?',
   'control.withoutMessage':
     'そのコンピューターの pi を操作できる人は、いつでも {machine} でコマンドを実行できるようになります。後から記録でしか確認できません。',
