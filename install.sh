@@ -105,7 +105,7 @@ latest_tag() {
   fi
 
   if [[ -z "$tag" ]]; then
-    tag="$(fetch_url "${NPM_REGISTRY}/beta" | sed -n 's/^{[^{]*"version":"\([0-9][^"]*\)".*/v\1/p' || true)"
+    tag="$(fetch_url "${NPM_REGISTRY}/beta" | grep -o '"version":"[0-9][^"]*"' | head -1 | sed 's/.*:"\(.*\)"/v\1/' || true)"
   fi
 
   if [[ -z "$tag" ]]; then
