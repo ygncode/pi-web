@@ -413,7 +413,10 @@ test("shows a folder's path left to right in the editor, cut on the left", async
       }
       return drawn.sort((a, b) => a[1] - b[1]).map(([char]) => char).join("");
     });
-    expect(order).toBe(".github/workflows/ci.yml");
+    // On a narrow phone the folder is cut, and WebKit draws no width for what is under
+    // the ellipsis: what is drawn must then be the path's end, with some of its folder.
+    expect(order.length).toBeGreaterThan("ci.yml".length);
+    expect(".github/workflows/ci.yml".endsWith(order), order).toBe(true);
     if (info.project.name.startsWith("Mobile") || info.project.name === "iPad") {
       // One row on a phone: the path gives way to Cancel, Save and Close.
       const header = page.locator(".file-editor-header");
