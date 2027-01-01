@@ -415,14 +415,10 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      /* Scrolling instead hid the last tabs, and nothing showed that they are there. */
+      flex-wrap: wrap;
       flex: 1 1 auto;
       min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .right-sidebar-tabs::-webkit-scrollbar {
-      display: none;
     }
 
     .right-sidebar-tab {
@@ -5754,7 +5750,7 @@
       min-width: 0;
       box-sizing: border-box;
       padding: 8px 10px;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: inherit;
       font-size: 14px;
       background: var(--input-bg);
       color: var(--text);
