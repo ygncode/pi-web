@@ -122,11 +122,22 @@ pi-web looks for a new version every six hours. When there is one, **Version** i
 
 This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
-An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md). [On Linux, terminals can go on](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
+An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md), except [on Linux, where they go on](#on-linux-sessions-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
 
 If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
 
 **Version** always updates the pi-web you opened, also while you look at a session on another machine. With several machines, update all of them from **Settings → Machines**. [How that works](machines.md#update-pi-web-on-your-machines) Computers you connected to the piremotecontrol website can also be [updated from there](remote-access.md#update-pi-web-from-the-website).
+
+### On Linux, sessions go on while pi-web restarts
+
+From beta.64 on, running answers, tool calls and `!` commands go on while pi-web restarts, updates or crashes, and so do background jobs of a session. The page shows them again afterwards. This needs a pi-web that runs as a systemd service, as the installer sets it up. [Terminals do the same](browser-terminal.md#on-linux-shells-go-on-while-pi-web-restarts).
+
+- The update to beta.64 itself still stops what is running, because the older version does it.
+- The window before an update names only what will end.
+- `/pi-web stop` and uninstalling end everything. It also ends if pi-web stays away for 10 minutes, and when the computer restarts.
+- Before you install an older version by hand, type `/pi-web stop`. Otherwise two pi can work on one session.
+
+On macOS, on Windows and with a pi-web you started by hand, everything ends with pi-web.
 
 ### Update automatically
 
