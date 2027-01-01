@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Hindi nasimulan ang pi-web',
   'start.slow': 'Mas matagal ito kaysa karaniwan',
   'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.loading': 'Naglo-load pa ito. Mangyaring maghintay.',
   'start.retry': 'Subukan muli',
 
   // ── Sessions index ──

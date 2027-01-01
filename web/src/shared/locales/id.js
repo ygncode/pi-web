@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web tidak dapat dimulai',
   'start.slow': 'Ini memakan waktu lebih lama dari biasanya',
   'start.hint': 'Periksa koneksi, lalu coba lagi.',
+  'start.loading': 'Masih memuat. Harap tunggu.',
   'start.retry': 'Coba lagi',
 
   // ── Sessions index ──

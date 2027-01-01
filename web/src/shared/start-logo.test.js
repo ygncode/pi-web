@@ -50,6 +50,7 @@ it('keeps the translated messages for a start without this code', () => {
     'failed',
     'slow',
     'hint',
+    'loading',
     'retry',
   ]);
 });
