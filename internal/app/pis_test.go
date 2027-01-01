@@ -99,7 +99,11 @@ func TestAKeeperThatIsThereIsAskedWhateverTheServiceManagerSays(t *testing.T) {
 		if err := keeper.Launch(); !errors.Is(err, tc.want) {
 			t.Errorf("%s: started one: %v", name, err)
 		}
-		listener, err := net.Listen("unix", keeper.Socket)
+		socket, err := keeper.FindSocket()
+		if err != nil {
+			t.Fatal(err)
+		}
+		listener, err := net.Listen("unix", socket)
 		if err != nil {
 			t.Fatal(err)
 		}

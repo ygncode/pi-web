@@ -3,6 +3,8 @@
 package app
 
 import (
+	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -10,6 +12,9 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"pi-web/internal/pikeeper"
+	"pi-web/internal/terminal"
 )
 
 func TestTheKeepersSocketIsOutsideOfTheAgentFolder(t *testing.T) {
@@ -81,15 +86,9 @@ func TestTheKeepersSocketOnMacOS(t *testing.T) {
 	if err := os.Chmod(folder, 0o755); err != nil { // as macOS makes it
 		t.Fatal(err)
 	}
-	bin := t.TempDir()
-	t.Setenv("PATH", bin)
+	says := getconfSays(t)
 	t.Setenv("XDG_RUNTIME_DIR", "/nowhere")
 	t.Setenv("TMPDIR", "/nowhere")
-	says := func(script string) {
-		if err := os.WriteFile(filepath.Join(bin, "getconf"), []byte("#!/bin/sh\n"+script+"\n"), 0o755); err != nil {
-			t.Fatal(err)
-		}
-	}
 	says(`[ "$1" = DARWIN_USER_DIR ] && echo ` + folder + "/")
 	socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1")
 	if err != nil || filepath.Dir(socket) != folder+"/pi-web-keeper" {
@@ -104,11 +103,126 @@ func TestTheKeepersSocketOnMacOS(t *testing.T) {
 	if _, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1"); err == nil {
 		t.Error("a folder that is open to others")
 	}
-	for _, script := range []string{"exit 1", "echo", "echo undefined"} {
+	for script, isUnknown := range map[string]bool{"exit 1": true, "echo": false, "echo undefined": false} {
 		says(script)
-		if socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-1"); err == nil {
-			t.Errorf("%s: %s", script, socket)
+		if socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-1"); err == nil || errors.Is(err, errFolderUnknown) != isUnknown {
+			t.Errorf("%s: %q, %v", script, socket, err)
 		}
+	}
+	open := filepath.Join(folder, "open")
+	if err := errors.Join(os.Mkdir(open, 0o700), os.Chmod(open, 0o777)); err != nil {
+		t.Fatal(err)
+	}
+	says("echo " + open)
+	if socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-1"); err == nil || errors.Is(err, errFolderUnknown) {
+		t.Errorf("a folder that others can write to: %q, %v", socket, err)
+	}
+}
+
+func getconfSays(t *testing.T) func(script string) {
+	before := getconf
+	t.Cleanup(func() { getconf = before })
+	getconf = filepath.Join(t.TempDir(), "getconf")
+	return func(script string) {
+		if err := os.WriteFile(getconf, []byte("#!/bin/sh\n"+script+"\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// macOS can be too busy to name the folder when pi-web starts. A keeper may run there.
+func TestAKeeperIsAskedOnceItsFolderIsKnown(t *testing.T) {
+	folder, err := os.MkdirTemp("/tmp", "mac")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(folder) })
+	says := getconfSays(t)
+	says("exit 1")
+	find, err := socketFinder("darwin", "/Users/me/.pi/agent", "-pi-1")
+	if err != nil {
+		t.Fatalf("gave up: %v", err)
+	}
+	launched := false
+	keeper := &pikeeper.Client{FindSocket: find, Launch: func() error { launched = true; return pikeeper.ErrNotWanted }}
+	terminals := &terminal.KeeperClient{FindSocket: find}
+	if running, err := keeper.List(); err == nil {
+		t.Errorf("says that %v run", running)
+	}
+	var notStarted *pikeeper.NotStarted
+	if _, err := keeper.Start(pikeeper.Start{}); err == nil || errors.As(err, &notStarted) || launched {
+		t.Errorf("a second pi for the session could start: %v", err)
+	}
+
+	before := listAgain
+	listAgain = 20 * time.Millisecond
+	t.Cleanup(func() { listAgain = before })
+	released, taken := make(chan struct{}), make(chan []pikeeper.Pi, 1)
+	takeOverPis(keeper, func() func() { return func() { close(released) } }, func(running []pikeeper.Pi) { taken <- running })
+	select {
+	case <-taken:
+		t.Fatal("took over what it cannot know")
+	case <-released:
+		t.Fatal("pis may start")
+	case <-time.After(100 * time.Millisecond):
+	}
+	listener, err := net.Listen("unix", mustSocket(t, folder))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = conn.Read(make([]byte, 1024))
+			_, _ = conn.Write([]byte(`{"Pis":[{"ID":"a"}]}` + "\n"))
+			conn.Close()
+		}
+	}()
+	says("echo " + folder)
+	select {
+	case running := <-taken:
+		if len(running) != 1 {
+			t.Errorf("%v", running)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the keeper is not asked again")
+	}
+	<-released
+	if _, err := terminals.FindSocket(); err != nil {
+		t.Error(err)
+	}
+}
+
+func mustSocket(t *testing.T, folder string) string {
+	t.Helper()
+	was, _ := os.ReadFile(getconf)
+	defer func() { _ = os.WriteFile(getconf, was, 0o755) }()
+	_ = os.WriteFile(getconf, []byte("#!/bin/sh\necho "+folder+"\n"), 0o755)
+	socket, err := keeperSocket("darwin", "/Users/me/.pi/agent", "-pi-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return socket
+}
+
+// Without a folder there is no keeper, as on a Linux without a systemd user session.
+func TestAFolderThatIsRefusedLaterCountsAsNoKeeper(t *testing.T) {
+	says := getconfSays(t)
+	says("exit 1")
+	find, err := socketFinder("darwin", "/Users/me/.pi/agent", "-pi-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	says("echo undefined")
+	if running, err := (&pikeeper.Client{FindSocket: find}).List(); err != nil || len(running) != 0 {
+		t.Errorf("%v, %v", running, err)
+	}
+	if _, err := socketFinder("darwin", "/Users/me/.pi/agent", "-pi-1"); err == nil {
+		t.Error("a folder that is refused at the start")
 	}
 }
 

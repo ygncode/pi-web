@@ -1347,7 +1347,7 @@ function registerPiWeb(pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web. Where a systemd service runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
+            "This restarts pi-web. Where a service of systemd or launchd runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }

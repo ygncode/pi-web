@@ -19,6 +19,8 @@ const leaveLimit = time.Second
 // Client reaches the keeper from pi-web.
 type Client struct {
 	Socket string
+	// FindSocket is asked instead where the path may not be known yet.
+	FindSocket func() (string, error)
 	// Launch starts a keeper and returns once it listens, or ErrNotWanted.
 	Launch func() error
 	// Stays tells the keeper that a pi-web is there, for as long as this one runs.
@@ -28,9 +30,20 @@ type Client struct {
 	isStayed bool
 }
 
+func (c *Client) dial(limit time.Duration) (net.Conn, error) {
+	socket := c.Socket
+	if c.FindSocket != nil {
+		var err error
+		if socket, err = c.FindSocket(); err != nil {
+			return nil, err
+		}
+	}
+	return net.DialTimeout("unix", socket, limit)
+}
+
 func (c *Client) ask(asked request, limit time.Duration) (net.Conn, *json.Decoder, answer, error) {
 	var answered answer
-	conn, err := net.DialTimeout("unix", c.Socket, limit)
+	conn, err := c.dial(limit)
 	if err != nil {
 		return nil, nil, answered, err
 	}
@@ -151,7 +164,7 @@ func (e *NotStarted) Unwrap() error { return e.Err }
 func (c *Client) launch() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if conn, err := net.DialTimeout("unix", c.Socket, timeout); err == nil {
+	if conn, err := c.dial(timeout); err == nil {
 		conn.Close()
 		return nil // another start was faster
 	}

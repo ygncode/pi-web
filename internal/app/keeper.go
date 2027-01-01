@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -70,18 +71,51 @@ func keeperSocket(goos, agentDir, name string) (string, error) {
 	return socket, nil
 }
 
+// errFolderUnknown: the system did not say where the sockets are. A keeper may run there.
+var errFolderUnknown = errors.New("the folder of the keepers is not known")
+
+// socketFinder asks again until the folder is known. Until then its error is none of a
+// keeper that is not there, so that nobody starts a second pi for a session. A folder that
+// is refused has no keeper: that looks like a failed dial. err is of one refused at once.
+func socketFinder(goos, agentDir, name string) (find func() (string, error), err error) {
+	socket, err := keeperSocket(goos, agentDir, name)
+	if err != nil && !errors.Is(err, errFolderUnknown) {
+		return nil, err
+	}
+	var mu sync.Mutex
+	return func() (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if socket != "" {
+			return socket, nil
+		}
+		found, err := keeperSocket(goos, agentDir, name)
+		if err != nil && !errors.Is(err, errFolderUnknown) {
+			err = &net.OpError{Op: "dial", Net: "unix", Err: err}
+		}
+		socket = found
+		return found, err
+	}, nil
+}
+
+// getconf is replaced in tests. Its full path: the env file can have any PATH.
+var getconf = "/usr/bin/getconf"
+
 func runtimeFolder(goos string) (string, error) {
 	if goos == "darwin" {
 		// Not $TMPDIR: macOS deletes there what is older than 3 days. This one is asked for,
 		// because every pi-web has to find the same. Others can look into it, but not write.
 		ctx, cancel := context.WithTimeout(context.Background(), serviceQueryTimeout)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, "getconf", "DARWIN_USER_DIR").Output()
-		folder := strings.TrimSpace(string(out))
-		if err != nil || !filepath.IsAbs(folder) {
-			return "", fmt.Errorf("macOS names no folder for this user (DARWIN_USER_DIR): %q, %v", folder, err)
+		out, err := exec.CommandContext(ctx, getconf, "DARWIN_USER_DIR").Output()
+		if err != nil {
+			return "", fmt.Errorf("%w: getconf DARWIN_USER_DIR: %w", errFolderUnknown, errors.Join(err, ctx.Err()))
 		}
-		return filepath.Clean(folder), nil
+		folder := filepath.Clean(strings.TrimSpace(string(out)))
+		if !filepath.IsAbs(folder) {
+			return "", fmt.Errorf("macOS names no folder for this user (DARWIN_USER_DIR): %q", folder)
+		}
+		return folder, isOwnFolder(folder, 0o022)
 	}
 	folder := os.Getenv("XDG_RUNTIME_DIR")
 	if !filepath.IsAbs(folder) {
@@ -101,13 +135,13 @@ func keepTerminals(srv *server.Server, agentDir string) error {
 	if isService, err := runsAsService(); err != nil || !isService {
 		return err
 	}
-	socket, err := keeperSocket(runtime.GOOS, agentDir, fmt.Sprintf("-%d", terminal.KeeperProtocol))
+	find, err := socketFinder(runtime.GOOS, agentDir, fmt.Sprintf("-%d", terminal.KeeperProtocol))
 	if err != nil {
 		return err
 	}
 	return srv.UseTerminalKeeper(&terminal.KeeperClient{
-		Socket: socket,
-		Launch: func() error { return launchKeeper(startedFrom, socket, agentDir, "Terminals") },
+		FindSocket: find,
+		Launch:     func() error { return launchKeeper(startedFrom, find, agentDir, "Terminals") },
 	})
 }
 
@@ -119,12 +153,12 @@ func keepPis(agentDir string) (*pikeeper.Client, error) {
 	if !canKeep(runtime.GOOS) {
 		return nil, nil
 	}
-	socket, err := keeperSocket(runtime.GOOS, agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
+	find, err := socketFinder(runtime.GOOS, agentDir, fmt.Sprintf("%s%d", pisSocketMark, pikeeper.Protocol))
 	if err != nil {
 		return nil, err
 	}
 	return &pikeeper.Client{
-		Socket: socket,
+		FindSocket: find,
 		Launch: func() error {
 			isService, err := runsAsService()
 			if err != nil {
@@ -133,7 +167,7 @@ func keepPis(agentDir string) (*pikeeper.Client, error) {
 			if !isService {
 				return pikeeper.ErrNotWanted
 			}
-			return launchKeeper(startedFrom, socket, agentDir, "Running sessions")
+			return launchKeeper(startedFrom, find, agentDir, "Running sessions")
 		},
 		Stays: true,
 	}, nil
@@ -141,7 +175,11 @@ func keepPis(agentDir string) (*pikeeper.Client, error) {
 
 // launchKeeper runs program under a name of its own: the installer ends every process
 // that has the path of pi-web in its command.
-func launchKeeper(program, socket, agentDir, what string) error {
+func launchKeeper(program string, find func() (string, error), agentDir, what string) error {
+	socket, err := find()
+	if err != nil {
+		return err
+	}
 	own := filepath.Join(agentdir.WebDir(agentDir), "pi-web-keeper-"+rand.Text())
 	if err := os.Link(program, own); err != nil {
 		if err := copyProgram(program, own); err != nil {
