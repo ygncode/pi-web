@@ -7,10 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"pi-web/internal/chat"
@@ -411,7 +413,7 @@ func TestSwitchSessionRestoresModelAnExtensionProviderLost(t *testing.T) {
 			want := []string{"switch_session", "get_state"}
 			if tc.wantSetCall {
 				for range tc.readyAfter + 1 {
-					want = append(want, "set_model")
+					want = append(want, "get_state", "set_model")
 				}
 				want = append(want, "get_state")
 			}
@@ -433,6 +435,99 @@ func TestSwitchSessionRestoresModelAnExtensionProviderLost(t *testing.T) {
 					t.Fatalf("worker model provider = %q", w.Status().ModelProvider)
 				}
 			}
+		})
+	}
+}
+
+// pi asks the provider only when it loads a session, so one failed check loses the
+// model until the next load.
+func TestReloadsWhenTheProviderCheckFailed(t *testing.T) {
+	const extensionFailure = `extension "C:\\ext\\index.ts": no such module`
+	for name, tc := range map[string]struct {
+		goodLoad   int // the switch_session after which the provider is ready, 0 for never
+		stderr     string
+		shell      bool
+		userPicks  bool // another model, during the wait
+		wantLoads  int
+		wantErrors []string
+	}{
+		"ready after a reload":          {goodLoad: 2, wantLoads: 2},
+		"never ready":                   {wantLoads: 5, wantErrors: []string{"faux/faux-1", "not ready", "logged in"}},
+		"its extension does not load":   {stderr: "Error: Failed to load " + extensionFailure + "\n", wantLoads: 5, wantErrors: []string{"faux/faux-1", extensionFailure}},
+		"a reload would stop a command": {goodLoad: 2, shell: true, wantLoads: 1, wantErrors: []string{"not ready"}},
+		"the user picks another model":  {userPicks: true, wantLoads: 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				loads := 0
+				picked := false
+				w, sent := scriptedWorker(t, writeSessionWithModel(t), func(cmd map[string]any) (string, bool) {
+					switch cmd["type"] {
+					case "switch_session":
+						loads++
+					case "get_state":
+						if picked {
+							return `{"model":{"id":"o1","provider":"other"}}`, true
+						}
+						if loads != tc.goodLoad {
+							return `{"model":{"id":"unknown","provider":"unknown"}}`, true
+						}
+						return `{"model":{"id":"faux-1","provider":"faux"}}`, true
+					case "set_model":
+						if cmd["provider"] == "other" {
+							picked = true
+							return `{"id":"o1","provider":"other"}`, true
+						}
+						if picked {
+							t.Error("the choice of the user is overwritten")
+						}
+						return `{"id":"faux-1","provider":"faux"}`, loads == tc.goodLoad
+					}
+					return `{}`, true
+				})
+				w.stderrBuf = &stderrText{}
+				if err := w.switchSession(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+				w.markSynced()
+				if tc.shell {
+					w.bash = []*bashRun{{id: "b", BashCommand: workers.BashCommand{State: workers.BashRunning}}}
+				}
+				_, _ = w.stderrBuf.Write([]byte(tc.stderr))
+
+				if tc.userPicks {
+					time.AfterFunc(3*time.Second, func() {
+						if err := w.SetModel(t.Context(), "other", "o1"); err != nil {
+							t.Error(err)
+						}
+					})
+				}
+
+				err := w.Prompt(t.Context(), chat.Request{Message: "hi"})
+				if loads != tc.wantLoads {
+					t.Errorf("loads = %d, want %d", loads, tc.wantLoads)
+				}
+				if prompted := slices.Contains(sent(), "prompt"); prompted != (tc.wantErrors == nil) {
+					t.Errorf("pi got the prompt: %v (error %v)", prompted, err)
+				}
+				if tc.wantErrors == nil {
+					if err != nil {
+						t.Fatal(err)
+					}
+					return
+				}
+				if err == nil {
+					t.Fatal("no error")
+				}
+				for _, want := range tc.wantErrors {
+					if !strings.Contains(workers.ForBrowser(err), want) {
+						t.Errorf("error = %q, want %q in it", workers.ForBrowser(err), want)
+					}
+				}
+				if broken := w.Status().State == workers.WorkerStateError; broken == tc.shell {
+					t.Errorf("the next message starts a new pi: %v, while a shell command runs: %v", broken, tc.shell)
+				}
+			})
 		})
 	}
 }

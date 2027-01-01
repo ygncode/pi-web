@@ -350,7 +350,18 @@ func (w *piRPCWorker) prompt(ctx context.Context, chat chat.Request, isStopped f
 		}
 		// Only here, right before pi-web writes anyway: set_model appends a
 		// model_change, which must not land while a terminal runs the session.
-		w.restoreModelIfLost(ctx)
+		if err := w.restoreModelIfLost(ctx); err != nil {
+			shellCommandRuns := w.shellCommandRuns()
+			w.treeMu.Unlock()
+			w.mu.Lock()
+			w.promptsStarting--
+			if !shellCommandRuns {
+				// The next message starts a new pi.
+				w.status = workers.WorkerStatus{State: workers.WorkerStateError, Error: workers.ForBrowser(err)}
+			}
+			w.mu.Unlock()
+			return err
+		}
 	}
 	id := w.nextID()
 	if chat.CopyID != 0 {
@@ -449,6 +460,11 @@ func (w *piRPCWorker) SetModel(ctx context.Context, provider, modelID string) er
 	w.touch()
 	w.fileMu.Lock()
 	defer w.fileMu.Unlock()
+	return w.setModelHoldingFile(ctx, provider, modelID)
+}
+
+// setModelHoldingFile is called with fileMu held.
+func (w *piRPCWorker) setModelHoldingFile(ctx context.Context, provider, modelID string) error {
 	fileWasSynced := w.fileIsSynced()
 	id := w.nextID()
 	ch := make(chan response, 1)
