@@ -1665,6 +1665,7 @@ export default {
   'control.allow': 'ອະນຸຍາດ',
   'control.askEachTime': 'ຖາມຂ້ອຍກ່ອນເຮັດວຽກທຸກຄັ້ງ',
   'control.askEachTimeLabel': 'ຖາມຂ້ອຍກ່ອນເຮັດວຽກທຸກຄັ້ງຈາກ {computer}',
+  'control.worksWithoutAsking': '{computer} ອາດເຮັດວຽກຢູ່ {machine} ໄດ້ໂດຍບໍ່ຕ້ອງຖາມທ່ານ.',
   'control.withoutTitle': 'ໃຫ້ {computer} ເຮັດວຽກຢູ່ {machine} ໂດຍບໍ່ຕ້ອງຖາມທ່ານບໍ?',
   'control.withoutMessage':
     'ຜູ້ທີ່ຄວບຄຸມ pi ຢູ່ຄອມພິວເຕີເຄື່ອງນັ້ນຈະສາມາດແລ່ນຄຳສັ່ງຢູ່ {machine} ໄດ້ທຸກເວລາ. ຈະເຫັນໄດ້ສະເພາະໃນບັນທຶກຫຼັງຈາກນັ້ນເທົ່ານັ້ນ.',

@@ -1702,6 +1702,8 @@ export default {
   'control.allow': 'Benarkan',
   'control.askEachTime': 'Tanya saya sebelum setiap kerja',
   'control.askEachTimeLabel': 'Tanya saya sebelum setiap kerja daripada {computer}',
+  'control.worksWithoutAsking':
+    '{computer} boleh bekerja pada {machine} tanpa bertanya kepada anda.',
   'control.withoutTitle': 'Benarkan {computer} bekerja pada {machine} tanpa bertanya kepada anda?',
   'control.withoutMessage':
     'Sesiapa yang mengawal pi pada komputer itu kemudian boleh menjalankan arahan pada {machine} pada bila-bila masa. Hanya rekod yang menunjukkannya selepas itu.',

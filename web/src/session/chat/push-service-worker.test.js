@@ -496,6 +496,7 @@ describe('push service worker notifications', () => {
     ['/\t/evil.example/', ''],
     ['https://evil.example/m/mini/', ''],
     ['javascript:alert(1)', ''],
+    ['blob:https://app.test/0a1b', ''], // has the origin of this site
     ['https://', ''],
     // The path alone would be read anew as the address of another site.
     ['/.//evil.example/', 'https://app.test//evil.example/'],

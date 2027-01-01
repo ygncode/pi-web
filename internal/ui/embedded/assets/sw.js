@@ -240,7 +240,8 @@ function ownPage(address) {
   if (typeof address !== 'string') return '';
   try {
     const url = new URL(address, self.location.origin);
-    return url.origin === self.location.origin ? url.href : '';
+    // Not by the origin: a blob: address has that of the site that made it.
+    return url.href.startsWith(`${self.location.origin}/`) ? url.href : '';
   } catch (_) {
     return '';
   }

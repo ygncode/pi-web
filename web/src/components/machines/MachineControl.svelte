@@ -200,7 +200,11 @@
       {/if}
       {#each others as other (other.id)}
         {@const pair = pairOf(other.id)}
-        <div class="service-machine-option" data-control-from={other.id}>
+        <div
+          class="service-machine-option"
+          class:settings-row-disabled={!pair && !control.secondFactor}
+          data-control-from={other.id}
+        >
           <span>{other.name}</span>
           <label class="settings-toggle"
             ><input
@@ -214,7 +218,11 @@
           >
         </div>
         {#if pair}
-          <div class="service-machine-option machine-control-asking" data-control-asks={other.id}>
+          <div
+            class="service-machine-option machine-control-asking"
+            class:settings-row-disabled={!pair.withoutAsking && !control.secondFactor}
+            data-control-asks={other.id}
+          >
             <span class="hint">{t('control.askEachTime')}</span>
             <label class="settings-toggle"
               ><input
@@ -227,6 +235,11 @@
               /><span class="slider"></span></label
             >
           </div>
+          {#if pair.withoutAsking}
+            <p class="machine-control-warning" data-control-without={other.id}>
+              {t('control.worksWithoutAsking', { computer: other.name, machine: machine.name })}
+            </p>
+          {/if}
         {/if}
       {/each}
     {/if}
