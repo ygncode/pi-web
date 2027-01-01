@@ -45,6 +45,12 @@ type Machine interface {
 	// SetControlCallers tells who may ask: nobody (empty) while the user has switched it
 	// off here, and nil once the line is gone.
 	SetControlCallers(enrollment string, callers []ControlCaller)
+	// FollowControlNews passes on what computers that asked here have to hear, until ctx
+	// ends. Computer is the website's id of each.
+	FollowControlNews(ctx context.Context, enrollment string, onNews func(ControlNews))
+	// HearControlNews gets news of what this computer asked for elsewhere, and nil when
+	// the line is up again: some can have been missed.
+	HearControlNews(news *ControlNews)
 
 	// TerminalsOn is the user's setting for the terminal on this computer.
 	TerminalsOn() bool
@@ -359,6 +365,8 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 
 	go line.pingLoop()
 	line.workers.Go(func() { line.followControl(controlRevision, controlOn) })
+	line.workers.Go(line.followControlNews)
+	c.machine.HearControlNews(nil)
 	if ready.Push {
 		line.workers.Go(line.followRunEnds)
 	}
@@ -754,6 +762,11 @@ func (l *line) handle(f frame) error {
 		return l.startRequest(f)
 	case "control":
 		return l.startControl(f)
+	case "control-news":
+		if len(f.Number) > maxOwner || len(f.Session) > 200 || len(f.State) > 20 {
+			return l.protocolError("control-news")
+		}
+		l.machine.HearControlNews(&ControlNews{Computer: printable(f.From), Number: f.Number, SessionID: f.Session, State: f.State})
 	case "callers":
 		if f.Callers == nil {
 			return l.protocolError("callers")

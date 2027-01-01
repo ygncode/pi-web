@@ -69,8 +69,14 @@ type frame struct {
 	Control   int              `json:"control,omitempty"`
 	ControlOn *bool            `json:"controlOn,omitempty"`
 	Callers   *[]ControlCaller `json:"callers,omitempty"`
-	// From, in control: which computer asks.
-	From string `json:"from,omitempty"`
+	// From, in control: the id of the computer that asks. In control-news from the
+	// website: the name of the one where it happened. To, in control-news to it: whom it
+	// is for. Number, Session and State are those of ControlNews.
+	From    string `json:"from,omitempty"`
+	To      string `json:"to,omitempty"`
+	Number  string `json:"number,omitempty"`
+	Session string `json:"session,omitempty"`
+	State   string `json:"state,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`

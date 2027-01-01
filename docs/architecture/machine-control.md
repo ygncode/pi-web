@@ -21,6 +21,33 @@ below stops accidents and reading everything at once. It is not a sandbox.
 The switch and the list are looked at when a request arrives and again right before it runs.
 When one of them changes, what is open is cut: within 2 seconds for the switch, at once for the list.
 
+## Asking
+
+`pi-web-ctl --machine NAME` looks among the added machines first. Only when none has the name does it ask
+the website for its list (`GET /line/control`), and then it knows only the commands of `WEBSITE_COMMANDS`.
+One name in both lists is always the added machine: it needs nobody in between, and `--machine` meant it before.
+
+It asks the pi-web here (`/api/ui/control`, only with the private CLI key: no page, hub or website can use
+this computer as a step to another one), and that one the website, by HTTPS with this computer's key:
+
+| | |
+|---|---|
+| `GET /line/control` | `{available, computers: [name]}`: the names of those that this computer may ask. Wakes no machine |
+| `POST /line/control {to, method, path, body}` | The request for the computer `to`. Answered with its status and JSON |
+
+The website's own refusals have a `code`; the texts for them are `controlProblems` in `control_ask.go`. An error
+without a code is the other pi-web's.
+
+- **Nothing is sent twice.** When the answer is lost (`machine_unconfirmed`), `pi-web-ctl` asks once what became of the number.
+- **The session's name** in a request comes from the pi-web here, by the process that asks, not from the request.
+- **No third computer:** a session that another one started, or one below it, is refused (`fromAnotherComputer`). That stops mistakes. A program can get around it.
+
+**Waiting without asking.** The target sends `control-news` when a request is answered, fails, or a run of such a
+session ends: number, session id and state, never text. The website passes it on to the computer that asked, when that
+pair is allowed. `--wait` waits for it on its own computer (`/api/ui/control/wait`). It asks the target only when
+something happened, when its own line was away meanwhile, and once at the end of its time. The target keeps news for 10
+minutes while it has no line.
+
 ## On the line
 
 | Frame | From | |
@@ -29,6 +56,8 @@ When one of them changes, what is open is cut: within 2 seconds for the switch, 
 | `state` with `controlOn` | Computer | After a change |
 | `ready` with `callers`, `{t:"callers", callers}` | Website | The whole list, `[{id, name, withoutAsking, grant}]`, `grant` a new random text each time the pair is allowed, after each change too |
 | `{t:"control", id, from, method, path, body}` | Website | A request of the computer `from`. Answered with `res`, `end` or `fail` like a `req` |
+| `{t:"control-news", to, number, session, state}` | Target | `to` is the id of the computer that asked |
+| `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is the target's name |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has
 `control_off`, `control_not_allowed`, `machine_path_forbidden` or `control_busy` (8 open from one computer, 32 from all).
@@ -88,3 +117,8 @@ A caller is known by the website's id **and** the enrollment of this computer, s
 account cannot speak for one of before. Which computer asked is certain, as far as the website is;
 which session there asked is only what it says. What is refused on the line, for the switch, the pair, the path or the
 limit, is not in the log. Whoever copies the whole agent folder to another computer takes the switch along with the key.
+
+## Tests
+
+`TestPiWebCtlWorksOnAnotherComputerThroughTheWebsite` runs `pi-web-ctl`, two whole pi-webs and a small program in the place
+of the website (`controlWebsite`), which is this contract as code.

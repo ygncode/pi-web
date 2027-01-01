@@ -37,6 +37,10 @@ var (
 // only while remote.json still is of that one. The address is empty while this
 // computer is not connected. A request is never sent twice.
 func askWebsite(ctx context.Context, configPath, enrollment, method, path string, send any) (address string, status int, body []byte, err error) {
+	return askWebsiteFor(ctx, configPath, enrollment, method, path, send, websiteTimeout, maxWebsiteAnswer)
+}
+
+func askWebsiteFor(ctx context.Context, configPath, enrollment, method, path string, send any, timeout time.Duration, maxAnswer int64) (address string, status int, body []byte, err error) {
 	config, err := LoadConfig(configPath)
 	if errors.Is(err, os.ErrNotExist) {
 		return "", 0, nil, nil
@@ -52,7 +56,7 @@ func askWebsite(ctx context.Context, configPath, enrollment, method, path string
 		return "", 0, nil, err
 	}
 	address = website.String()
-	ctx, cancel := context.WithTimeout(ctx, websiteTimeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	var content io.Reader
 	if send != nil {
@@ -77,8 +81,8 @@ func askWebsite(ctx context.Context, configPath, enrollment, method, path string
 		return address, 0, nil, errNoAnswer
 	}
 	defer res.Body.Close()
-	body, err = io.ReadAll(io.LimitReader(res.Body, maxWebsiteAnswer+1))
-	if err != nil || len(body) > maxWebsiteAnswer {
+	body, err = io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
+	if err != nil || int64(len(body)) > maxAnswer {
 		return address, res.StatusCode, nil, errUnreadable
 	}
 	return address, res.StatusCode, body, nil
@@ -129,15 +133,17 @@ func websiteRefusal(status int, address string) error {
 	return errors.New("the website could not answer; try again later")
 }
 
-func printable(name string) string {
+func printable(name string) string { return printableUpTo(name, maxMachineName) }
+
+func printableUpTo(name string, limit int) string {
 	name = strings.Map(func(r rune) rune {
 		if unicode.IsPrint(r) {
 			return r
 		}
 		return -1
 	}, name)
-	if runes := []rune(name); len(runes) > maxMachineName {
-		name = string(runes[:maxMachineName])
+	if runes := []rune(name); len(runes) > limit {
+		name = string(runes[:limit])
 	}
 	return name
 }

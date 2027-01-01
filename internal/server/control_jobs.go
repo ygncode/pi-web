@@ -471,6 +471,7 @@ func (s *Server) answerControlJob(w http.ResponseWriter, r *http.Request) {
 		s.noteControl(job.Caller, control.Declined, job.SessionID)
 	}
 	s.controlJobsChanged()
+	s.tellController(job)
 	writeJSON(w, 0, answerTo(job))
 }
 
@@ -516,6 +517,7 @@ func (s *Server) stopControl(sessionID string) {
 	}
 	for _, job := range stopped {
 		s.noteControl(job.Caller, control.Declined, sessionID)
+		s.tellController(job)
 	}
 	if len(stopped) > 0 {
 		s.notifyQueueChanged(sessionID)
@@ -583,7 +585,12 @@ func (s *Server) runControlJob(job control.Job, isYes bool) control.Job {
 	start, err := s.chatSender.StartRun(id, resolved.Path, workers.NewRun{
 		ModelProvider: job.Provider, ModelID: job.Model, ThinkingLevel: job.Thinking,
 		Request: chat.Request{Message: message},
-		Failed:  func(err error) { _ = s.control.Fail(job.ID, "pi could not start: "+workers.ForBrowser(err)) },
+		Failed: func(err error) {
+			_ = s.control.Fail(job.ID, "pi could not start: "+workers.ForBrowser(err))
+			failed := job
+			failed.State = control.Failed
+			s.tellController(failed)
+		},
 	})
 	if err != nil {
 		return fail(err, "pi could not start")

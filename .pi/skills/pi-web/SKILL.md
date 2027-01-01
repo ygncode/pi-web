@@ -38,8 +38,8 @@ pi-web-ctl session list --machine all          # every machine; also `project li
 pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 ```
 
-- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. They are only listed: `--machine` works only with the names in the first list. If `website.error` is set, tell the user what it says.
-- `NAME` is a name or id from the first list of `machine list`. Without `--machine`, a command stays on this computer.
+- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. `--machine` works with the names in the first list, and with a name in `website` only once the user allowed it, see [Computers reached through the website](#computers-reached-through-the-website). If `website.error` is set, tell the user what it says.
+- `NAME` is a name or id from the first list of `machine list`; one in both lists is reached the direct way. Without `--machine`, a command stays on this computer.
 - For "how busy are my machines?" use `machine usage all`. Memory and disk are in GiB; the disk is the one that holds pi's folder and sessions. A value that is missing could not be read: say so, never report it as 0. `errors` names the machines that did not answer, and `note` one whose pi-web is too old to tell everything: tell the user about both.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
@@ -57,6 +57,23 @@ A machine can run pi-web **headless** (`pi-web --headless`, or `PI_WEB_HEADLESS=
 
 Add or remove a machine only when the user asked for it: adding one lets this pi-web run commands there. The token is that machine's `PI_WEB_TOKEN`. Have the user put it in a file; never ask for it in the chat, read it or print it. `machine add` saves the machine even when the check fails, so report the `status` it prints.
 
+### Computers reached through the website
+
+A computer of the same piremotecontrol account can be asked for work with `--machine NAME` too, when its user switched that on there (`pi-web remote control on`) and allowed this computer on the website (Settings → Machines). Off otherwise, and not offered by the website yet: the error says what is missing. Pass it on; never switch it on or answer a request yourself.
+
+```bash
+pi-web-ctl session new --machine NAME --project /home/me/app --message TEXT [--wait]
+pi-web-ctl session send SESSION --machine NAME --message TEXT [--wait]
+pi-web-ctl session read|status|cancel SESSION --machine NAME
+pi-web-ctl session list|project list|models list --machine NAME;  pi-web-ctl machine usage NAME
+```
+
+- **The user has to say yes to each job** there or on the website, unless he chose otherwise. `state: waiting` means that nothing runs yet. Say so, and do not ask again: 5 may wait.
+- `--wait` waits for the yes and for the reply (`--timeout`, default 600 seconds). Use it instead of asking for the status again and again: every question counts against the user's live time.
+- Only sessions that this computer started can be read, written to or stopped. Others are listed without what is in them, and without a name when nobody gave them one. Nothing else is possible there.
+- "Not known whether the request arrived": do not repeat it. Tell the user to look there.
+- A session that another computer started here cannot use a third one.
+
 ## Pi Remote Control (the website)
 
 A pi-web can also be used from the piremotecontrol website, through one connection it opens itself (no Tailscale, no open port). It is set up on this computer with a one-time code from the website (Settings → Machines → Add machine):
@@ -64,6 +81,7 @@ A pi-web can also be used from the piremotecontrol website, through one connecti
 ```bash
 pi-web remote status                    # which website may use this computer
 pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
+pi-web remote control on|off            # let other computers of the account ask for work here; off unless turned on
 pi-web remote terminal on|off           # let the website open a terminal here; on unless turned off
 pi-web remote disconnect                # forget the website here
 ```
@@ -94,7 +112,7 @@ pi-web-ctl session delete SESSION --yes        # permanent
 pi-web-ctl session download SESSION --output FILE.jsonl
 ```
 
-- `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
+- `session new --wait` and `session send --wait` block until the run ends. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
 - `session new --message` starts the session working at once and returns; follow it with `session status` or `session read`.
 - `session send --wait` blocks until the run ends and prints its `status` (`done`, `failed` with `error`, or `stopped`) and reply (`--timeout` seconds, default 600). Without `--wait` it returns as soon as the prompt is accepted.
 - A prompt sent to another session starts with none of this conversation. Write it to stand alone. For long prompts use `--message-file FILE` (`-` reads stdin).
