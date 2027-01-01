@@ -442,6 +442,8 @@ export default {
   'projectFiles.noWrap': 'Không ngắt dòng',
   'projectFiles.softWrap': 'Ngắt dòng mềm',
   'projectFiles.diffError': 'Không thể hiển thị các thay đổi.',
+  'projectFiles.editorLoadError':
+    'Không thể tải trình chỉnh sửa. Hãy kiểm tra kết nối rồi nhấn Chỉnh sửa lần nữa, hoặc tải lại trang nếu pi-web vừa được cập nhật.',
   'projectFiles.keyHint':
     '{save} để lưu. {tab} để thụt lề; để chuyển tiếp bằng {tab}, hãy nhấn {esc} trước, hoặc {focus} để chuyển đổi.',
   'projectFiles.escapeArmed': 'Nhấn {tab} để rời khỏi văn bản, hoặc nhấn {esc} lần nữa để đóng.',

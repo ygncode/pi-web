@@ -443,6 +443,8 @@ export default {
   'projectFiles.noWrap': 'Tanpa bungkus',
   'projectFiles.softWrap': 'Bungkus lunak',
   'projectFiles.diffError': 'Perubahan tidak dapat ditampilkan.',
+  'projectFiles.editorLoadError':
+    'Editor tidak dapat dimuat. Periksa koneksi dan tekan Edit lagi, atau muat ulang halaman jika pi-web telah diperbarui.',
   'projectFiles.keyHint':
     '{save} menyimpan. {tab} membuat indentasi; untuk berpindah dengan {tab}, tekan {esc} terlebih dahulu, atau {focus} untuk beralih.',
   'projectFiles.escapeArmed': 'Tekan {tab} untuk keluar dari teks, atau {esc} lagi untuk menutup.',

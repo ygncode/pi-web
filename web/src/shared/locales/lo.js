@@ -435,6 +435,8 @@ export default {
   'projectFiles.noWrap': 'ບໍ່ຕັດແຖວ',
   'projectFiles.softWrap': 'ຕັດແຖວອັດຕະໂນມັດ',
   'projectFiles.diffError': 'ບໍ່ສາມາດສະແດງການປ່ຽນແປງໄດ້.',
+  'projectFiles.editorLoadError':
+    'ບໍ່ສາມາດໂຫຼດຕົວແກ້ໄຂໄດ້. ກວດສອບການເຊື່ອມຕໍ່ ແລ້ວກົດ ແກ້ໄຂ ອີກຄັ້ງ, ຫຼື ໂຫຼດໜ້າຄືນໃໝ່ ຖ້າ pi-web ຖືກອັບເດດແລ້ວ.',
   'projectFiles.keyHint':
     '{save} ເພື່ອບັນທຶກ. {tab} ເພື່ອຍໍ່ໜ້າ; ເພື່ອໄປຕໍ່ດ້ວຍ {tab}, ໃຫ້ກົດ {esc} ກ່ອນ, ຫຼື {focus} ເພື່ອສະຫຼັບ.',
   'projectFiles.escapeArmed': 'ກົດ {tab} ເພື່ອອອກຈາກຂໍ້ຄວາມ, ຫຼື ກົດ {esc} ອີກຄັ້ງເພື່ອປິດ.',

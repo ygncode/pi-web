@@ -429,6 +429,8 @@ export default {
   'projectFiles.noWrap': '不换行',
   'projectFiles.softWrap': '软换行',
   'projectFiles.diffError': '无法显示更改。',
+  'projectFiles.editorLoadError':
+    '无法加载编辑器。请检查网络连接后再次点击“编辑”；如果 pi-web 已更新，请重新加载页面。',
   'projectFiles.keyHint':
     '按 {save} 保存。按 {tab} 缩进；若要用 {tab} 移到下一项，请先按 {esc}，或按 {focus} 切换。',
   'projectFiles.escapeArmed': '按 {tab} 离开文本，或再次按 {esc} 关闭。',

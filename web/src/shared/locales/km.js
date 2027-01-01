@@ -439,6 +439,8 @@ export default {
   'projectFiles.noWrap': 'មិនរុំបន្ទាត់',
   'projectFiles.softWrap': 'រុំបន្ទាត់ទន់',
   'projectFiles.diffError': 'មិនអាចបង្ហាញការផ្លាស់ប្ដូរបានទេ។',
+  'projectFiles.editorLoadError':
+    'មិនអាចផ្ទុកកម្មវិធីកែសម្រួលបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយចុច កែសម្រួលម្ដងទៀត ឬផ្ទុកទំព័រឡើងវិញ ប្រសិនបើ pi-web ត្រូវបានធ្វើបច្ចុប្បន្នភាព។',
   'projectFiles.keyHint':
     '{save} ដើម្បីរក្សាទុក។ {tab} ដើម្បីចូលបន្ទាត់។ ដើម្បីបន្តទៅមុខដោយប្រើ {tab} សូមចុច {esc} ជាមុនសិន ឬចុច {focus} ដើម្បីប្ដូរ។',
   'projectFiles.escapeArmed': 'ចុច {tab} ដើម្បីចាកចេញពីអត្ថបទ ឬចុច {esc} ម្ដងទៀតដើម្បីបិទ។',

@@ -447,6 +447,8 @@ export default {
   'projectFiles.noWrap': 'Walang wrap',
   'projectFiles.softWrap': 'Soft wrap',
   'projectFiles.diffError': 'Hindi maipakita ang mga pagbabago.',
+  'projectFiles.editorLoadError':
+    'Hindi ma-load ang editor. Suriin ang koneksyon at pindutin muli ang I-edit, o i-reload ang page kung na-update ang pi-web.',
   'projectFiles.keyHint':
     'Nagse-save ang {save}. Nag-i-indent ang {tab}; para lumipat gamit ang {tab}, pindutin muna ang {esc}, o ang {focus} para magpalit.',
   'projectFiles.escapeArmed':

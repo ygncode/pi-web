@@ -445,6 +445,8 @@ export default {
   'projectFiles.noWrap': 'Tiada balut',
   'projectFiles.softWrap': 'Balut lembut',
   'projectFiles.diffError': 'Perubahan tidak dapat ditunjukkan.',
+  'projectFiles.editorLoadError':
+    'Editor tidak dapat dimuatkan. Semak sambungan dan tekan Sunting sekali lagi, atau muat semula halaman jika pi-web telah dikemas kini.',
   'projectFiles.keyHint':
     '{save} menyimpan. {tab} menginden; untuk beralih dengan {tab}, tekan {esc} dahulu, atau {focus} untuk bertukar.',
   'projectFiles.escapeArmed':

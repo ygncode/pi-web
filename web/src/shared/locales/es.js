@@ -446,6 +446,8 @@ export default {
   'projectFiles.noWrap': 'Sin ajuste',
   'projectFiles.softWrap': 'Ajuste suave',
   'projectFiles.diffError': 'No se pudieron mostrar los cambios.',
+  'projectFiles.editorLoadError':
+    'No se pudo cargar el editor. Comprueba la conexión y pulsa Editar de nuevo, o recarga la página si pi-web se actualizó.',
   'projectFiles.keyHint':
     '{save} guarda. {tab} sangra; para avanzar con {tab}, pulsa primero {esc}, o {focus} para cambiar.',
   'projectFiles.escapeArmed': 'Pulsa {tab} para salir del texto, o {esc} otra vez para cerrar.',

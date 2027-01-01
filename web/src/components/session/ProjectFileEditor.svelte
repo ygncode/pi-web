@@ -11,7 +11,7 @@
   import { storeFileDraft } from '../../session/project-file-draft.js';
   import { isMarkdown } from '../../session/files/code-prefs.svelte.js';
 
-  let { path, url, initial, draft, draftKey, onSaved, onClose } = $props();
+  let { path, url, initial, draft, draftKey, sessionId, machineId, onSaved, onClose } = $props();
   let open = $state(true);
   let disk = $state.raw(untrack(() => initial));
   let revision = $state(untrack(() => draft?.revision ?? initial?.revision));
@@ -67,11 +67,22 @@
     persistDraft();
   }
 
+  let pendingSince = 0;
   function changed() {
-    // Short files at once; a long one when typing pauses.
+    // Short files at once; a long one when typing pauses, and at least once a second
+    // while it goes on, so that the stored draft is never far behind.
     if (code.view.state.doc.length < 100_000) return takeText();
+    if (!syncTimer) pendingSince = Date.now();
+    else if (Date.now() - pendingSince >= 1000) return takeText();
     clearTimeout(syncTimer);
     syncTimer = setTimeout(takeText, 250);
+  }
+
+  // The sheet can close without a button of ours (the back gesture): the last text
+  // is stored before Files reads the draft back.
+  function closed() {
+    if (syncTimer) takeText();
+    onClose();
   }
 
   function cancelRecheck() {
@@ -234,7 +245,7 @@
   closeOnEscape={false}
   locked={saving || (dirty && !draftStored)}
   closeOnBackdrop={false}
-  {onClose}
+  onClose={closed}
 >
   <header class="file-editor-header">
     <h2 class="file-editor-path" title={path}>
@@ -302,7 +313,10 @@
         />
       </div>
       {#if tab === 'preview'}
-        <div class="file-frame-pane"><FileMarkdown {text} /></div>
+        <div class="file-frame-pane">
+          <!-- A link here stays on the page: the draft is open. -->
+          <FileMarkdown {text} {path} {sessionId} {machineId} onOpenFile={() => {}} />
+        </div>
       {:else if tab === 'changes'}
         <div class="file-frame-pane">
           <FileDiff before={diskText.replaceAll('\r\n', '\n')} after={text} {path} />

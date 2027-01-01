@@ -244,3 +244,122 @@ test("shows a markdown file as it reads, and keeps the wrap choice", async ({ pa
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+/** A session whose folder has `files`, opened on its Files tab. */
+async function openFolder(page: Page, sessionsDir: string, info: TestInfo, files: Record<string, string>) {
+  const cwd = mkdtempSync(join(tmpdir(), "pi-web-file-editor-"));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(cwd, name), text);
+  const name = uniqueSessionName(info, "project-file-more");
+  writeSession(sessionsDir, name, buildSession({ cwd }).entries);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(name)}`);
+  await openFiles(page);
+  return { cwd, pane: page.getByRole("tabpanel", { name: "Files", exact: true }) };
+}
+
+const LONG = Array.from({ length: 3000 }, (_, i) => `line ${i} of a file that is long enough`).join("\n") + "\n";
+
+test("keeps every key typed in a long file, also when it closes at once", async ({ page, sessionsDir }, info) => {
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, { "long.txt": LONG });
+  try {
+    expect(LONG.length).toBeGreaterThan(100_000);
+    await pane.getByRole("button", { name: "long.txt", exact: true }).click();
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "long.txt" });
+    const field = editor.getByRole("textbox", { name: "File contents" });
+    await expect.poll(() => textOf(field)).toBe(LONG);
+    await field.click();
+    await field.press("ControlOrMeta+Home");
+    const stored = () =>
+      page.evaluate(() => {
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const key = sessionStorage.key(i)!;
+          if (key.includes(":files:draft:")) return JSON.parse(sessionStorage.getItem(key)!).text as string;
+        }
+        return "";
+      });
+    // Nonstop typing, a key each 100 ms: the draft follows within about a second.
+    for (let i = 0; i < 16; i++) {
+      await page.keyboard.type("k");
+      await page.waitForTimeout(100);
+    }
+    expect((await stored()).startsWith("kkkkkk")).toBe(true);
+    // Closed right after a key, before the pause that would store it.
+    await page.keyboard.type("LAST");
+    if (info.project.name.startsWith("Mobile") || info.project.name === "iPad") await page.goBack();
+    else await page.keyboard.press("Escape").then(() => page.keyboard.press("Escape"));
+    await expect(editor).toBeHidden();
+    await pane.getByRole("button", { name: "Resume edit" }).click();
+    await expect.poll(() => textOf(field)).toBe(`kkkkkkkkkkkkkkkkLAST${LONG}`);
+    await page.keyboard.type("!");
+    await expect.poll(stored).toBe(`kkkkkkkkkkkkkkkkLAST${LONG}`.replace(/^/, "!"));
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("Select all and copy in the view give the whole file", async ({ page, sessionsDir, browserName }, info) => {
+  test.skip(info.project.name.startsWith("Mobile") || info.project.name === "iPad", "keys of a hardware keyboard");
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, { "long.txt": LONG });
+  try {
+    await pane.getByRole("button", { name: "long.txt", exact: true }).click();
+    const view = pane.getByRole("textbox", { name: "Read-only file contents" });
+    await expect(view).toContainText("line 0 of");
+    await page.evaluate(() => {
+      (window as any).__copied = null;
+      // After the editor's own handler: what ends up on the clipboard.
+      window.addEventListener("copy", (event) => {
+        (window as any).__copied = event.clipboardData?.getData("text/plain") ?? null;
+      });
+    });
+    await view.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("ControlOrMeta+c");
+    await expect.poll(() => page.evaluate(() => (window as any).__copied?.length ?? 0)).toBe(LONG.length);
+    void browserName;
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("says when the editor cannot load, and Edit tries again", async ({ page, sessionsDir }, info) => {
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, { "notes.txt": "hello\n" });
+  try {
+    const refuse = (route: import("@playwright/test").Route) => route.abort("internetdisconnected");
+    await page.route(/\/static\/assets\/(code-view|ProjectFileEditor)-[^/]+\.js/, refuse);
+    await pane.getByRole("button", { name: "notes.txt", exact: true }).click();
+    await expect(pane.getByText("hello")).toBeVisible();
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(pane.getByRole("alert")).toContainText("The editor could not be loaded");
+    await page.unroute(/\/static\/assets\/(code-view|ProjectFileEditor)-[^/]+\.js/, refuse);
+    await pane.getByRole("button", { name: "Edit", exact: true }).click();
+    const field = page.getByRole("dialog", { name: "notes.txt" }).getByRole("textbox", { name: "File contents" });
+    await expect.poll(() => textOf(field)).toBe("hello\n");
+    await expect(pane.getByRole("alert")).toHaveCount(0);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("markdown preview shows its pictures and opens linked files in Files", async ({ page, sessionsDir }, info) => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const { cwd, pane } = await openFolder(page, sessionsDir, info, {
+    "README.md": "# Top\n\n![the logo](logo.png)\n\nSee [the other page](other.md).\n",
+    "other.md": "# Other page\n",
+  });
+  writeFileSync(join(cwd, "logo.png"), png);
+  try {
+    await pane.getByRole("button", { name: "README.md", exact: true }).click();
+    await expect(pane.getByRole("heading", { name: "Top" })).toBeVisible();
+    await expect(pane.getByRole("img", { name: "the logo" })).toBeVisible();
+    const before = page.url();
+    await pane.getByRole("link", { name: "the other page" }).click();
+    await expect(pane.getByRole("heading", { name: "Other page" })).toBeVisible();
+    expect(page.url()).toBe(before);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});

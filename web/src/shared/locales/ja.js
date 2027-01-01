@@ -445,6 +445,8 @@ export default {
   'projectFiles.noWrap': '折り返しなし',
   'projectFiles.softWrap': 'ソフト折り返し',
   'projectFiles.diffError': '変更を表示できませんでした。',
+  'projectFiles.editorLoadError':
+    'エディターを読み込めませんでした。接続を確認してからもう一度「編集」を押すか、pi-web が更新された場合はページを再読み込みしてください。',
   'projectFiles.keyHint':
     '{save} で保存します。{tab} でインデントします。{tab} で次へ移動するには、先に {esc} を押すか、{focus} で切り替えてください。',
   'projectFiles.escapeArmed':

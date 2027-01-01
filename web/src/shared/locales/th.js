@@ -436,6 +436,8 @@ export default {
   'projectFiles.noWrap': 'ไม่ตัดบรรทัด',
   'projectFiles.softWrap': 'ตัดบรรทัดอัตโนมัติ',
   'projectFiles.diffError': 'ไม่สามารถแสดงการเปลี่ยนแปลงได้',
+  'projectFiles.editorLoadError':
+    'ไม่สามารถโหลดตัวแก้ไขได้ ตรวจสอบการเชื่อมต่อแล้วกด แก้ไข อีกครั้ง หรือโหลดหน้าใหม่หาก pi-web ได้รับการอัปเดต',
   'projectFiles.keyHint':
     '{save} เพื่อบันทึก {tab} เพื่อเยื้อง หากต้องการไปต่อด้วย {tab} ให้กด {esc} ก่อน หรือกด {focus} เพื่อสลับ',
   'projectFiles.escapeArmed': 'กด {tab} เพื่อออกจากข้อความ หรือกด {esc} อีกครั้งเพื่อปิด',

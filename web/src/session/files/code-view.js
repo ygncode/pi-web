@@ -137,6 +137,9 @@ export function createCodeView(parent, options) {
       }),
     );
   } else {
+    // Moving and selecting with the keys, Select all included: copying then gives
+    // the whole file, not only the lines that are drawn.
+    extensions.push(drawSelection(), keymap.of(defaultKeymap));
     extensions.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
     // Read-only content can still get the focus, for scrolling and selecting with keys.
     extensions.push(EditorView.contentAttributes.of({ tabindex: '0' }));
@@ -187,8 +190,20 @@ export function createCodeView(parent, options) {
   };
 }
 
+// A parser reads a changed line again from its start, so each key in a very long line
+// (minified code, one-line JSON) would cost a full parse. Such files show plain, as on GitHub.
+const MAX_COLOURED_LINE = 10_000;
+
+function hasVeryLongLine(doc) {
+  if (doc.length <= MAX_COLOURED_LINE) return false;
+  for (let iter = doc.iterLines(); !iter.next().done; )
+    if (iter.value.length > MAX_COLOURED_LINE) return true;
+  return false;
+}
+
 /** Colours for the file's language, when CodeMirror knows it; loaded on its own. */
 export function loadLanguage(view, language, path) {
+  if (hasVeryLongLine(view.state.doc)) return;
   LanguageDescription.matchFilename(languages, path.split('/').at(-1) ?? '')
     ?.load()
     .then(

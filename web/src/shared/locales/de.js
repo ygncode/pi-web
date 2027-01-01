@@ -449,6 +449,8 @@ export default {
   'projectFiles.noWrap': 'Kein Umbruch',
   'projectFiles.softWrap': 'Weicher Umbruch',
   'projectFiles.diffError': 'Die Änderungen konnten nicht angezeigt werden.',
+  'projectFiles.editorLoadError':
+    'Der Editor konnte nicht geladen werden. Prüfe die Verbindung und drücke erneut auf „Bearbeiten“, oder lade die Seite neu, falls pi-web aktualisiert wurde.',
   'projectFiles.keyHint':
     '{save} speichert. {tab} rückt ein; um mit {tab} weiterzuspringen, drücke zuerst {esc}, oder {focus} zum Wechseln.',
   'projectFiles.escapeArmed':

@@ -450,6 +450,8 @@ export default {
   'projectFiles.noWrap': 'Pas de retour à la ligne',
   'projectFiles.softWrap': 'Retour à la ligne automatique',
   'projectFiles.diffError': 'Impossible d’afficher les modifications.',
+  'projectFiles.editorLoadError':
+    'Impossible de charger l’éditeur. Vérifiez la connexion et appuyez à nouveau sur Modifier, ou rechargez la page si pi-web a été mis à jour.',
   'projectFiles.keyHint':
     '{save} enregistre. {tab} indente ; pour passer à la suite avec {tab}, appuyez d’abord sur {esc}, ou sur {focus} pour changer de zone.',
   'projectFiles.escapeArmed':

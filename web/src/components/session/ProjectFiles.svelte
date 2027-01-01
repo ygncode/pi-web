@@ -58,7 +58,9 @@
   let actionNotice = $state.raw(null);
   let viewTab = $state('code');
   // Loaded when first opened: most visits only read files.
-  const loadEditor = () => import('./ProjectFileEditor.svelte');
+  let ProjectFileEditor = $state.raw(null);
+  let editorFailed = $state(false);
+  let editorLoading = $state(false);
   // On the website, said once in each browser before anything can be changed there.
   let told = $state(!isServiceMode() || loadJSON(TOLD_KEY, false) === true);
   const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
@@ -174,6 +176,7 @@
       preview = null;
       previewFailed = false;
       viewTab = isMarkdown(entry.path) ? 'preview' : 'code';
+      editorFailed = false;
       selected = entry;
       // Fetched while the file is read, so that it shows with its lines at once.
       loadCodeView().catch(() => {});
@@ -181,10 +184,36 @@
     focusHeading();
   }
 
-  function openEditor() {
+  function openLinked({ path, isDir }) {
+    if (isDir) {
+      selected = null;
+      query = '';
+      mode = 'all';
+      folder = path;
+      focusHeading();
+    } else openEntry({ path });
+  }
+
+  async function openEditor() {
+    if (editorLoading) return;
     if (draft && preview?.kind === 'text' && draft.text === (preview.content ?? '')) {
       storeFileDraft(draftKey, null);
       draft = null;
+    }
+    editorFailed = false;
+    if (!ProjectFileEditor) {
+      // Both parts, so that a page left open through an update says so here, and
+      // the next Edit tries again.
+      editorLoading = true;
+      try {
+        const [editor] = await Promise.all([import('./ProjectFileEditor.svelte'), loadCodeView()]);
+        ProjectFileEditor = editor.default;
+      } catch {
+        editorFailed = true;
+        return;
+      } finally {
+        editorLoading = false;
+      }
     }
     editing = true;
   }
@@ -301,12 +330,16 @@
         >
       {/if}
     </div>
+    {#if editorFailed}
+      <p class="project-files-status" role="alert">{t('projectFiles.editorLoadError')}</p>
+    {/if}
     {#snippet editAction()}
       {#if told && (preview?.revision || (draft && (preview || previewFailed || selected.kind === 'deleted')))}
         <button
           type="button"
           class="file-button file-frame-edit"
           bind:this={editButton}
+          aria-busy={editorLoading}
           onclick={openEditor}
           >{@html icon(Pencil, { size: 14 })}<span
             >{t(draft ? 'projectFiles.resumeEdit' : 'projectFiles.edit')}</span
@@ -325,7 +358,13 @@
         </FileFrameBar>
         <div class="file-frame-body">
           {#if viewTab === 'preview'}
-            <FileMarkdown text={preview.content} />
+            <FileMarkdown
+              text={preview.content}
+              path={selected.path}
+              {sessionId}
+              {machineId}
+              onOpenFile={openLinked}
+            />
           {:else}
             {#key selected.path}
               <FileCode
@@ -468,18 +507,16 @@
   {/if}
 </div>
 
-{#if selected && editing}
-  {#await loadEditor() then { default: ProjectFileEditor }}
-    <ProjectFileEditor
-      path={selected.path}
-      url={projectFilesUrl({ id: sessionId, file: selected.path })}
-      initial={preview}
-      {draft}
-      {draftKey}
-      onSaved={showSaved}
-      onClose={closeEditor}
-    />
-  {/await}
+{#if selected && editing && ProjectFileEditor}
+  <ProjectFileEditor
+    path={selected.path}
+    url={projectFilesUrl({ id: sessionId, file: selected.path })}
+    initial={preview}
+    {draft}
+    {draftKey}
+    onSaved={showSaved}
+    onClose={closeEditor}
+  />
 {/if}
 
 {#if managing}

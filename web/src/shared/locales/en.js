@@ -439,6 +439,8 @@ export default {
   'projectFiles.noWrap': 'No wrap',
   'projectFiles.softWrap': 'Soft wrap',
   'projectFiles.diffError': 'The changes could not be shown.',
+  'projectFiles.editorLoadError':
+    'The editor could not be loaded. Check the connection and press Edit again, or reload the page if pi-web was updated.',
   'projectFiles.keyHint':
     '{save} saves. {tab} indents; to move on with {tab}, press {esc} first, or {focus} to switch.',
   'projectFiles.escapeArmed': 'Press {tab} to leave the text, or {esc} again to close.',

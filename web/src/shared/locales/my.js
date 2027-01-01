@@ -449,6 +449,8 @@ export default {
   'projectFiles.noWrap': 'မခေါက်ပါ',
   'projectFiles.softWrap': 'အလိုအလျောက် ခေါက်ရန်',
   'projectFiles.diffError': 'ပြောင်းလဲမှုများကို ပြ၍မရပါ။',
+  'projectFiles.editorLoadError':
+    'တည်းဖြတ်ကိရိယာကို ဖွင့်၍မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး တည်းဖြတ်ရန် ကို ထပ်နှိပ်ပါ၊ သို့မဟုတ် pi-web ကို အပ်ဒိတ်လုပ်ထားပါက စာမျက်နှာကို ပြန်ဖွင့်ပါ။',
   'projectFiles.keyHint':
     '{save} ဖြင့် သိမ်းသည်။ {tab} ဖြင့် အင်ဒင့်ပြုလုပ်သည်။ {tab} ဖြင့် ရှေ့ဆက်သွားရန် {esc} ကို အရင်နှိပ်ပါ၊ သို့မဟုတ် ပြောင်းရန် {focus} ကို နှိပ်ပါ။',
   'projectFiles.escapeArmed':
