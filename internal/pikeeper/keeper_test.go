@@ -617,6 +617,35 @@ func TestAPiThatEndsWhileItIsTaken(t *testing.T) {
 	}
 }
 
+// pi has ended, and the pi-web that takes it needs long for its lines.
+func TestTheKeeperServesUntilTheLastLinesAreTaken(t *testing.T) {
+	p := newPlace(t, func(k *Keeper) { k.empty = 100 * time.Millisecond; k.hasJobs = func() bool { return false } })
+	// More than fits into the connection.
+	process := p.start(`i=0; while [ $i -lt 40 ]; do i=$((i+1)); head -c 100000 /dev/zero | tr "\\0" x; echo; done; echo last words`)
+	waitFor(t, "the end of pi", func() bool { return len(p.keeper.list()) == 0 })
+	select {
+	case <-p.served:
+		t.Fatal("the keeper has gone with lines that nobody has yet")
+	case <-time.After(1500 * time.Millisecond):
+	}
+	last := ""
+	for {
+		line, exit, err := process.Next()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if exit != nil {
+			break
+		}
+		last = line.Text
+	}
+	if last != "last words" {
+		t.Errorf("the last line has %d bytes", len(last))
+	}
+	process.Leave()
+	<-p.served // now it goes
+}
+
 func TestFewerLinesThanPromisedAreLost(t *testing.T) {
 	socket := filepath.Join(t.TempDir(), "k")
 	listener, err := net.Listen("unix", socket)
