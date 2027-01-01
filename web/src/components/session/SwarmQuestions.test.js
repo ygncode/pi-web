@@ -252,6 +252,7 @@ describe('SwarmQuestions', () => {
       swarm = [lead, { ...away, state: 'running', pause: 'done' }];
       show();
       expect(await screen.findByText('Pausing')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2000); // the looks that follow the first answer
       swarm = [lead, { ...away, state: 'idle', pause: 'done' }];
       await vi.advanceTimersByTimeAsync(16_000);
       expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
