@@ -92,6 +92,21 @@ describe('RunningOn', () => {
     expect(text()).toContain('CPU 1% MEM 2%');
   });
 
+  it('stops by itself on the website, where every reading costs live time', async () => {
+    document.head.innerHTML = '<meta name="pi-web-service" content="1">';
+    try {
+      render(RunningOn, { machineId: 'pirc' });
+      await toggle();
+      await vi.advanceTimersByTimeAsync(4900);
+      expect(asked()).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(asked()).toHaveLength(12);
+      expect(text()).toContain('No numbers right now');
+    } finally {
+      document.head.innerHTML = '';
+    }
+  });
+
   it('says what is wrong with a machine that cannot answer', async () => {
     machines = [{ ...pirc, status: 'offline' }];
     setMachines(machines);

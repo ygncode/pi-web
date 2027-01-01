@@ -19,7 +19,7 @@
   let buttonEl = $state(null);
   let popoverEl = $state(null);
   const withoutUsage = new SvelteSet();
-  let readings = new Map();
+  let readings = $state.raw(new Map());
 
   const name = $derived(viewedMachineName(machineId));
   // The name stands in another place in each language.
