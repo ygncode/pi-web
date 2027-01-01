@@ -181,7 +181,6 @@ func TestTheUserNeedNotWait(t *testing.T) {
 	}
 }
 
-// Two that ask at once must not both take the last place.
 // Two fields changed one after the other, before the page has the first answer.
 func TestOneLimitChangesNoOther(t *testing.T) {
 	_, srv := startPiWeb(t, "", nil)
@@ -198,6 +197,7 @@ func TestOneLimitChangesNoOther(t *testing.T) {
 	}
 }
 
+// Two that ask at once must not both take the last place.
 func TestALetInSessionCountsBeforeItRuns(t *testing.T) {
 	s, url, _ := startRoomServer(t)
 	if err := s.saveSwarmLimits(swarmLimits{Running: 1}); err != nil {
