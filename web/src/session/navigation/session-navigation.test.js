@@ -57,3 +57,15 @@ describe('session navigator (nav + scroll)', () => {
     expect(target.scrollIntoView).not.toHaveBeenCalled();
   });
 });
+
+describe('what lies over the chat', () => {
+  it('is told only when an entry is to be seen', () => {
+    const onShowEntry = vi.fn();
+    const { navigateTo } = createSessionNavigator({ onShowEntry, setTimeoutImpl: () => {} });
+    navigateTo('a', 'bottom');
+    navigateTo('a', 'none');
+    expect(onShowEntry).not.toHaveBeenCalled();
+    navigateTo('a', 'target', 'b');
+    expect(onShowEntry).toHaveBeenCalledOnce();
+  });
+});

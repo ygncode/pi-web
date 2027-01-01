@@ -178,6 +178,17 @@ func TestAMessageWithoutACopyIsNotSentAgain(t *testing.T) {
 	}
 }
 
+// endOfStop is told by a Stop what it has taken back, after everything else.
+type endOfStop struct {
+	keptMessages
+	reached chan struct{}
+}
+
+func (k *endOfStop) Keep(requests []chat.Request) {
+	k.keptMessages.Keep(requests)
+	close(k.reached)
+}
+
 func TestAStopCutInTheMiddleLosesNoMessage(t *testing.T) {
 	queued := `< {"type":"response","id":"req-AAAA-4-copy-2","command":"prompt","success":true,"data":{"disposition":"queued"}}`
 	stop := []string{
@@ -190,12 +201,25 @@ func TestAStopCutInTheMiddleLosesNoMessage(t *testing.T) {
 		`< {"type":"agent_settled"}`,
 	}
 	for cut := 11; cut <= len(stop); cut++ {
-		outcomes := map[int64][]workers.CopyOutcome{}
-		w := newRebuildWorker(outcomes)
-		rebuildAll(w, lines(stop[:cut]...), map[int64]string{2: "second"}, &keptMessages{})
-		if want := map[int64][]workers.CopyOutcome{2: {workers.CopyLost}}; !maps.EqualFunc(outcomes, want, func(a, b []workers.CopyOutcome) bool { return reflect.DeepEqual(a, b) }) {
-			t.Fatalf("cut after %d lines: copies = %v, want %v", cut, outcomes, want)
-		}
+		// The bubble ends only when all goroutines have.
+		synctest.Test(t, func(t *testing.T) {
+			outcomes := map[int64][]workers.CopyOutcome{}
+			w := newRebuildWorker(outcomes)
+			w.stdin = fakePiStdin{Writer: callbackWriter(func(b []byte) (int, error) {
+				var cmd struct{ ID, Type string }
+				_ = json.Unmarshal(b, &cmd)
+				go w.handleRPCLine(`{"type":"response","id":"` + cmd.ID + `","command":"` + cmd.Type + `","success":true}`)
+				return len(b), nil
+			})}
+			keeper := &endOfStop{reached: make(chan struct{})}
+			rebuildAll(w, lines(stop[:cut]...), map[int64]string{2: "second"}, keeper)
+			if !strings.Contains(strings.Join(stop[:cut], ""), `"type":"abort"`) {
+				<-keeper.reached // it goes on with the abort that is missing
+			}
+			if want := map[int64][]workers.CopyOutcome{2: {workers.CopyLost}}; !maps.EqualFunc(outcomes, want, func(a, b []workers.CopyOutcome) bool { return reflect.DeepEqual(a, b) }) {
+				t.Fatalf("cut after %d lines: copies = %v, want %v", cut, outcomes, want)
+			}
+		})
 	}
 }
 
