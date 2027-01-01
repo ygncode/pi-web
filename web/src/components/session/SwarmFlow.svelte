@@ -60,12 +60,10 @@
   // What the cards for the user took stays free after he answered, as long as the picture
   // is open: nothing below them moves up under his next click.
   let cardsHeight = $state(0);
-  let keptHeight = $state(0);
-  $effect(() => {
-    keptHeight = Math.max(
-      cardsHeight,
-      untrack(() => keptHeight),
-    );
+  let tallest = 0;
+  const keptHeight = $derived.by(() => {
+    if (cardsHeight > tallest) tallest = cardsHeight;
+    return tallest;
   });
 
   const sessions = $derived(machineSessions(machineId));
