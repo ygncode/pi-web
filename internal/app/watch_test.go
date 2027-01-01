@@ -667,6 +667,26 @@ func TestACompleteUpdateIsFinishedByTheNewVersion(t *testing.T) {
 		t.Fatal("the old version was deleted before the new one serves")
 	}
 
+	isFinal := func() bool {
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		defer cancel()
+		waitUntilFinal(ctx, "v1.2.3")
+		return ctx.Err() == nil
+	}
+	if isFinal() {
+		t.Error("final before it serves")
+	}
+	kept := filepath.Join(box.recoveries(t)[0], keptName)
+	if err := os.WriteFile(kept, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !isFinal() {
+		t.Error("waits for files that somebody has to look at")
+	}
+	if err := os.Remove(kept); err != nil {
+		t.Fatal(err)
+	}
+
 	// A version that the watcher may still take back starts no pi.
 	held, released := false, false
 	hold := func() func() { held = true; return func() { released = true } }
@@ -682,6 +702,7 @@ func TestACompleteUpdateIsFinishedByTheNewVersion(t *testing.T) {
 	if final(isReady); !isReady || !released {
 		t.Errorf("ready %v, released %v", isReady, released)
 	}
+	waitUntilFinal(t.Context(), "v1.2.3")
 	held = false
 	holdUntilFinal("v1.2.3", hold)(true)
 	if held {

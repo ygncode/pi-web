@@ -213,7 +213,7 @@ func startUpdateHub(t *testing.T, deps Deps) *updateHub {
 	}
 	t.Cleanup(s.Shutdown)
 	s.machineUpdate.returnLimit, s.machineUpdate.returnPoll = 30*time.Second, 5*time.Millisecond
-	s.ResumeMachineUpdate(nil)
+	s.ResumeMachineUpdate(nil, nil)
 	mux := http.NewServeMux()
 	s.Register(mux)
 	return &updateHub{s, mux, deps}
@@ -493,7 +493,7 @@ func TestAWatchedUpdateNamesWhatWasInstalled(t *testing.T) {
 
 func TestAProblemWithTheFilesOfAnUpdateIsShown(t *testing.T) {
 	hub := newUpdateHub(t, nil, nil)
-	hub.ResumeMachineUpdate(errors.New("program and package do not belong together"))
+	hub.ResumeMachineUpdate(errors.New("program and package do not belong together"), nil)
 	if got := hub.machineUpdate.snapshot().Machines[0]; got.Result != resultInterrupted || !strings.Contains(got.Error, "belong together") {
 		t.Errorf("%+v", got)
 	}
@@ -550,6 +550,56 @@ func TestAnUpdateThatWentBackSaysSo(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := come(oldRelease); got.Result != resultRolledBack || got.Version != oldRelease {
+		t.Errorf("%+v", got)
+	}
+}
+
+// The watcher may still take the new version back.
+func TestAnUpdateIsFinishedOnceTheNewVersionIsFinal(t *testing.T) {
+	record := `{"startedAt":"2027-01-01T00:00:00Z","automatic":true,"machines":[{"id":"","state":"restarting","from":"` + oldRelease + `","to":"` + newRelease + `"}]}`
+	start := func(t *testing.T, version string, wait func(context.Context), problem error) *Server {
+		hub := newUpdateHub(t, func(d *Deps) { d.Updater = updater.New(version, noPackage) }, nil)
+		if err := os.WriteFile(hub.machineUpdate.path, []byte(record), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		hub.ResumeMachineUpdate(problem, wait)
+		return hub.Server
+	}
+	final := make(chan struct{})
+	wait := func(ctx context.Context) {
+		select {
+		case <-final:
+		case <-ctx.Done():
+		}
+	}
+
+	s := start(t, newRelease, wait, nil)
+	if got := s.machineUpdate.snapshot().Machines[0]; !s.machineUpdate.busy() || got.State != updateRestarting || got.Result != "" {
+		t.Errorf("told too early: %+v", got)
+	}
+	if last := s.autoUpdates.read().Last; last != nil {
+		t.Errorf("the notice came too early: %+v", last)
+	}
+	s.Shutdown() // as the watcher does
+	if data, _ := os.ReadFile(s.machineUpdate.path); string(data) != record {
+		t.Errorf("the version before finds %s", data)
+	}
+
+	if s = start(t, oldRelease, wait, nil); s.machineUpdate.active() {
+		t.Error("the version before waits")
+	}
+	if s = start(t, newRelease, wait, errors.New("files")); s.machineUpdate.snapshot().Machines[0].Result != resultInterrupted {
+		t.Error("a problem has to wait")
+	}
+
+	s = start(t, newRelease, wait, nil)
+	close(final)
+	for deadline := time.Now().Add(10 * time.Second); s.autoUpdates.read().Last == nil; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("not finished: %+v", s.machineUpdate.snapshot())
+		}
+	}
+	if got := s.machineUpdate.snapshot(); got.FinishedAt.IsZero() || got.Machines[0].Result != resultUpdated || got.Machines[0].Version != newRelease {
 		t.Errorf("%+v", got)
 	}
 }

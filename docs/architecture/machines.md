@@ -168,7 +168,9 @@ For each machine, with this pi-web always last:
 
 **The hub's own restart** ends the job. The run is therefore saved after every step, in
 `~/.pi/agent/pi-web/machine-update.json` and without tokens. The next process compares
-its version with the one expected and completes the record. The page polls until then
+its version with the one expected and completes the record. The new version does so only
+once it is final (`waitUntilFinal`): until the watcher has taken it, the run is still
+`restarting`, and no other update or restart from a page begins. The page polls until then
 and reloads itself.
 
 **Without a service** nothing starts pi-web again after `/api/restart`: the process
