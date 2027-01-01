@@ -37,3 +37,13 @@ test("the jobs that publish run no code of our dependencies", () => {
 test("only the release and its notes can write to the repository", () => {
   assert.deepEqual(Object.keys(jobs).filter((name) => permissions(jobs[name], "    ")?.contents === "write"), ["release", "missing"]);
 });
+
+test("nothing is public before the tests, the builds and the check of the full CI run", () => {
+  const needs = (name) => (jobs[name].match(/^    needs: (.*)$/m)?.[1] ?? "").match(/[\w-]+/g) ?? [];
+  const before = (name) => needs(name).flatMap((each) => [each, ...before(each)]);
+  for (const name of ["release", "npm", "npm-remote"]) {
+    assert.doesNotMatch(jobs[name], /^    if:/m, `${name} is skipped when a job before it fails`);
+    for (const each of ["test", "build", "package", "tested"]) assert.ok(before(name).includes(each), `${name} waits for ${each}`);
+  }
+  assert.match(jobs.test, /half: \[check-web, check-rest\]/);
+});
