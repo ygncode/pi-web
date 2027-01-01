@@ -37,8 +37,12 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
       window.dispatchEvent(new Event('pi:start-failed'));
     }
   };
+  const start = () => {
+    if (opensStartSession()) openStartSession().finally(mountOnPage);
+    else mountOnPage();
+  };
+  // Before the session is chosen: what becomes of that choice, the app has to hear.
   const fonts = themeFontsLoaded();
-  const startSession = opensStartSession() ? openStartSession() : null;
-  if (fonts || startSession) Promise.allSettled([fonts, startSession]).then(mountOnPage);
-  else mountOnPage();
+  if (fonts) fonts.then(start);
+  else start();
 }
