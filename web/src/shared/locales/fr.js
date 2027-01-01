@@ -22,6 +22,7 @@ export default {
   'start.failed': "pi-web n'a pas pu démarrer",
   'start.slow': "Cela prend plus de temps que d'habitude",
   'start.hint': 'Vérifiez la connexion, puis réessayez.',
+  'start.loading': 'Le chargement est toujours en cours. Veuillez patienter.',
   'start.retry': 'Réessayer',
 
   // ── Sessions index ──
@@ -257,6 +258,20 @@ export default {
   'swarm.rulesWords':
     "pi-web remplit {names}. Un essaim conserve les règles avec lesquelles il a commencé. Les limites s'appliquent quoi que dise le texte.",
   'swarm.rulesOriginal': "Revenir à l'original",
+  'swarm.flowTooOld':
+    "Le pi-web de cet ordinateur est trop ancien pour l'image. Mettez-le à jour pour voir où en sont les sessions.",
+  'swarm.flow': "L'essaim en image",
+  'swarm.showFlow': "Afficher l'essaim en image",
+  'swarm.you': 'Vous',
+  'swarm.stateNeeds': 'Vous attend',
+  'swarm.stateWorking': 'En cours',
+  'swarm.stateWaits': 'Attend ses sessions',
+  'swarm.stateHeld': 'Attend une place',
+  'swarm.stateFailed': 'Échec',
+  'swarm.stateStopped': 'Arrêtée',
+  'swarm.stateDone': 'Terminée',
+  'swarm.done': '{count} terminées',
+  'swarm.sessionsOf': '{count} sessions sur {max}',
   'swarm.pause': "Mettre l'essaim en pause",
   'swarm.resume': "Reprendre l'essaim",
   'swarm.paused': 'En pause',
@@ -273,6 +288,13 @@ export default {
   'swarm.pausedQuestions': "Questions pour vous : {count}. Répondez-y après avoir repris l'essaim.",
   'swarm.pauseTooOld':
     "Le pi-web de cet ordinateur est trop ancien pour cela. Rien n'a été mis en pause ni arrêté.",
+  'swarm.pausedHere': 'En pause sur cet ordinateur',
+  'swarm.pausedAway':
+    "Les sessions sur d'autres machines continuent jusqu'à ce que vous les arrêtiez.",
+  'swarm.pausedUnknown':
+    'Celles-ci ne répondent pas et sont peut-être encore en train de travailler : {names}.',
+  'swarm.stateIdle': 'Ne travaille pas',
+  'swarm.stateOffline': 'La machine ne répond pas',
   'swarm.pausedJobs': "Programmes encore en cours d'exécution en arrière-plan : {count}.",
   'swarm.held': 'Attend de la place sur cet ordinateur',
   'swarm.heldTitle': 'En attente de place sur cet ordinateur',
@@ -1501,6 +1523,14 @@ export default {
   'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
   'workspace.autoUpdateOff':
     'La désactivation des mises à jour automatiques de {name} a été demandée',
+  'workspace.controlAllowed': '{name} : peut désormais demander du travail',
+  'workspace.controlEnded': '{name} : ne peut plus demander de travail',
+  'workspace.controlWithoutAsking': '{name} : peut désormais travailler sans vous demander',
+  'workspace.controlAsks': '{name} : vous demandera de nouveau avant chaque tâche',
+  'workspace.controlAsked': '{name} : a demandé du travail',
+  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlRead': '{name} : a consulté des sessions, des dossiers ou des modèles',
+  'workspace.controlRefused': '{name} a demandé quelque chose qu’elle n’a pas le droit de faire',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 
@@ -1720,6 +1750,39 @@ export default {
   'control.more': '{count} autres en attente après celle-ci',
   'control.started': "pi s'en occupe",
   'control.failed': 'Le démarrage a échoué : {error}',
+  'control.switches': 'Ordinateurs autorisés à demander du travail à {machine}',
+  'control.switchesHint':
+    "pi sur un ordinateur que vous autorisez voit les noms des sessions, des dossiers et des modèles sur {machine}, et peut demander d'y démarrer un travail.",
+  'control.tooOld': "pi-web sur {machine} est trop ancien pour cela. Mettez-le d'abord à jour.",
+  'control.offThere':
+    "Rien ne fonctionne encore : c'est désactivé sur {machine}. Pour l'activer, exécutez là-bas :",
+  'control.lookAgain': 'Vérifier à nouveau',
+  'control.needsTwoStep':
+    "Pour autoriser un ordinateur, activez d'abord la connexion en deux étapes.",
+  'control.notLoaded':
+    'Impossible de charger la liste des ordinateurs autorisés à demander du travail.',
+  'control.allowLabel': '{computer} peut demander du travail à {machine}',
+  'control.allowTitle': 'Laisser {computer} demander du travail à {machine} ?',
+  'control.allowMessage':
+    "Votre accord vous est demandé avant chaque travail. Après votre accord, pi travaille sur {machine} avec les droits de votre utilisateur et peut exécuter des commandes. Ce n'est pas un bac à sable.",
+  'control.chainOn':
+    '{machine} peut demander du travail à {others}, donc {computer} peut aussi les joindre.',
+  'control.chainBefore':
+    '{others} peuvent demander du travail à {computer}, donc ils peuvent aussi joindre {machine}.',
+  'control.codeHint':
+    "Saisissez un nouveau code de votre application d'authentification. Un code de récupération fonctionne aussi et est alors épuisé.",
+  'control.allow': 'Autoriser',
+  'control.askEachTime': 'Me demander avant chaque travail',
+  'control.askEachTimeLabel': 'Me demander avant chaque travail de {computer}',
+  'control.worksWithoutAsking': '{computer} peut travailler sur {machine} sans vous demander.',
+  'control.withoutTitle': 'Laisser {computer} travailler sur {machine} sans vous demander ?',
+  'control.withoutMessage':
+    'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',
+  'control.withoutConfirm': 'Ne pas me demander',
+  'control.stopTitle': 'Arrêter aussi le travail démarré par {computer} ? En cours : {count}',
+  'control.stopOnlyHere':
+    "Cela n'arrête que le travail sur {machine}. Le travail qui a été démarré depuis cet ordinateur sur d'autres ordinateurs continue.",
+  'control.stop': "L'arrêter",
   'service.changesTitle': "pi a modifié l'apparence de ce site web",
   'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
   'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',

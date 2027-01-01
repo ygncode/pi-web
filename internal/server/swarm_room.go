@@ -60,20 +60,22 @@ type noRoom struct {
 	Limit  float64 `json:"limit"`
 }
 
-// forAgent is for the session that asked for the new one.
+// forAgent is for the session that asked for the new one: the whole sentence, as
+// pausedForAgent is, so that nobody else has to know what a held message waits for.
 func (n *noRoom) forAgent() string {
 	if n == nil {
 		return ""
 	}
+	why := fmt.Sprintf("the load of this computer is %.2f for each core, and %g is the limit", n.Have, n.Limit)
 	switch n.Reason {
 	case "running":
-		return fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
+		why = fmt.Sprintf("%.0f sessions of swarms run on this computer, and %.0f may", n.Have, n.Limit)
 	case "memory":
-		return fmt.Sprintf("%.2f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
+		why = fmt.Sprintf("%.2f GB of memory are free on this computer, and %g are needed", n.Have, n.Limit)
 	case "disk":
-		return fmt.Sprintf("%.2f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
+		why = fmt.Sprintf("%.2f GB of the disk are free on this computer, and %g are needed", n.Have, n.Limit)
 	}
-	return fmt.Sprintf("the load of this computer is %.2f for each core, and %g is the limit", n.Have, n.Limit)
+	return why + "; it starts by itself when there is room"
 }
 
 // roomReading has nil for what the system does not say. That holds nobody up.
@@ -149,53 +151,51 @@ func (s *Server) takeRoomLocked(sessionID string) {
 
 // waitForRoom is asked before a message goes to sessionID. isWaiting: the message belongs
 // into the chat queue, which stays closed until there is room. Only the first message that
-// a session writes to one below a lead waits. What the user writes starts it.
-func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, isWaiting bool) {
+// a session writes to one below a lead waits. opens: it is the user's, so the caller calls
+// letIn once it is in the queue; he can still stop it before.
+func (s *Server) waitForRoom(r *http.Request, sessionID string) (why *noRoom, isWaiting, opens bool) {
 	if s.swarms == nil || s.chatQueue == nil || s.cache == nil {
-		return nil, false
+		return nil, false, false
 	}
 	isWaiting, err := s.swarms.IsWaiting(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "does %s wait: %v\n", sessionID, err)
-		return nil, false
+		return nil, false, false
 	}
 	if !isWaiting && !s.isNewInSwarm(sessionID) {
-		return nil, false
+		return nil, false, false
 	}
 	isByUser := s.isByUser(r) // before the lock: it can take seconds
 	s.room.mu.Lock()
 	defer s.room.mu.Unlock()
 	if isWaiting, err = s.swarms.IsWaiting(sessionID); err != nil {
-		return nil, false
+		return nil, false, false
 	}
 	if _, isStarting := s.room.starting[sessionID]; isStarting && !isWaiting {
-		return nil, false
+		return nil, false, false
 	}
 	if isByUser {
-		if isWaiting {
-			s.stopWaitingLocked(sessionID)
-		}
-		// Behind what waited, in the queue that is open now.
-		return nil, isWaiting
+		// Behind what waited.
+		return nil, isWaiting, isWaiting
 	}
 	why = s.lookForRoomLocked(r.Context())
 	if isWaiting {
-		return why, true
+		return why, true, false
 	}
 	if why == nil {
 		s.takeRoomLocked(sessionID)
-		return nil, false
+		return nil, false, false
 	}
 	if err := s.swarms.Wait(sessionID); err != nil {
 		fmt.Fprintf(os.Stderr, "%s cannot wait for room: %v\n", sessionID, err)
-		return nil, false
+		return nil, false, false
 	}
 	s.noteSessionChanged(sessionID)
-	return why, true
+	return why, true, false
 }
 
 // queueUntilRoom answers the request. held is for the agent, "" when it starts now.
-func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionID, sendID string, message chat.Request, held string) {
+func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionID, sendID string, message chat.Request, held string, opens bool) {
 	text := message.Message
 	var err error
 	if s.stoppedSends.unlessStopped(sendID, func() {
@@ -212,6 +212,9 @@ func (s *Server) queueUntilRoom(w http.ResponseWriter, r *http.Request, sessionI
 	if err != nil {
 		s.writeQueueAddError(w, err)
 		return
+	}
+	if opens {
+		s.letIn(sessionID)
 	}
 	s.releaseReports(r, sessionID, text)
 	s.notifyQueueChanged(sessionID)
@@ -247,6 +250,12 @@ func (s *Server) isNewInSwarm(sessionID string) bool {
 	said, err := s.cache.TitleInputs(resolved.Path)
 	// Not isResponding: the file of a new session was just written, which counts as running.
 	return err == nil && said.UserMsgCount == 0 && !s.piWebRunsSession(sessionID)
+}
+
+func (s *Server) letIn(sessionID string) {
+	s.room.mu.Lock()
+	defer s.room.mu.Unlock()
+	s.stopWaitingLocked(sessionID)
 }
 
 func (s *Server) stopWaitingLocked(sessionID string) {

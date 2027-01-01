@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { applySettingsBoot, SETTINGS_BOOT_ID } from './settings-boot.js';
-import { CUSTOM_LANGUAGES_KEY, LOCALE_KEY, availableLocales, resetI18n, t } from './i18n.js';
+import {
+  CUSTOM_LANGUAGES_KEY,
+  LOCALE_KEY,
+  availableLocales,
+  loadActiveLocale,
+  resetI18n,
+  t,
+} from './i18n.js';
 
 function bootDocument(text) {
   const doc = document.implementation.createHTMLDocument('boot');
@@ -33,7 +40,7 @@ describe('applySettingsBoot', () => {
     expect(localStorage.getItem(LOCALE_KEY)).toBeNull();
   });
 
-  it('applies the saved locale before the first translation', () => {
+  it('applies the saved locale before the first translation', async () => {
     expect(t('settings.title')).toBe('Settings');
     applySettingsBoot({
       documentImpl: bootDocument(
@@ -41,6 +48,7 @@ describe('applySettingsBoot', () => {
       ),
     });
     expect(localStorage.getItem(LOCALE_KEY)).toBe('es');
+    await loadActiveLocale();
     expect(t('settings.title')).toBe('Ajustes');
   });
 

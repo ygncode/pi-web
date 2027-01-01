@@ -2,7 +2,14 @@
   // On the piremotecontrol website: what pi on a connected computer changed in how the
   // website looks, with Undo. It stays until it is closed, also after a reload.
   import { onMount } from 'svelte';
-  import { availableLocales, DEFAULT_LOCALE, LOCALE_KEY, t, tIn } from '../../shared/i18n.js';
+  import {
+    availableLocales,
+    DEFAULT_LOCALE,
+    loadLocale,
+    LOCALE_KEY,
+    t,
+    tIn,
+  } from '../../shared/i18n.js';
   import { ACCOUNT_CHANGED } from '../../shared/line-events.js';
   import { settingLabel, valueLabel } from './display-change-labels.js';
 
@@ -32,7 +39,9 @@
       const res = await fetchImpl('/api/display-changes');
       if (!res.ok) return;
       const answer = await res.json();
-      if (own !== loads || !Array.isArray(answer.changes)) return;
+      if (!Array.isArray(answer.changes)) return;
+      await loadLocale(answer.changes.find(({ key }) => key === LOCALE_KEY)?.before);
+      if (own !== loads) return;
       changes = answer.changes;
       total = answer.total ?? changes.length;
     } catch {

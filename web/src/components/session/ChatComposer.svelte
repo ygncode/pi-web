@@ -23,6 +23,7 @@
   import { pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { isFlowOpen } from '../../session/swarm-flow.svelte.js';
   import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -66,8 +67,9 @@
       !sessionModel.mergedEntries.some((entry) => entry.message?.role === 'user'),
   );
   const rulesHref = pageUrl('/settings?section=swarm', machineId);
+  // Those on other machines are not in the list, but make it a lead.
   const hasStartedOthers = $derived(
-    machineSessions(machineId).index.startedFrom(sessionId).length > 0,
+    !!row?.lead || machineSessions(machineId).index.startedFrom(sessionId).length > 0,
   );
 
   // Reactive toolbar state owned here so the live runtime can mutate it while
@@ -189,7 +191,7 @@
     disabled={!chatAvailable}
   />
   {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
-  {#if hasStartedOthers || row?.paused}
+  {#if (hasStartedOthers || row?.paused) && !isFlowOpen(machineId, sessionId)}
     {#await import('./SwarmQuestions.svelte') then { default: SwarmQuestions }}
       <SwarmQuestions {sessionId} {machineId} />
     {/await}

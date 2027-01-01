@@ -18,6 +18,8 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
+
+	"pi-web/internal/sessions"
 )
 
 // swarmSender has one pi, which runs session.
@@ -39,6 +41,9 @@ func TestHelperRequest(t *testing.T) {
 	}
 	req, _ := http.NewRequest(http.MethodPost, address, strings.NewReader(os.Getenv("SWARM_TEST_BODY")))
 	req.Header.Set("Content-Type", "application/json")
+	if token := os.Getenv("SWARM_TEST_TOKEN"); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	if origin := os.Getenv("SWARM_TEST_ORIGIN"); origin != "" {
 		req.Header.Set("Origin", origin)
 	}
@@ -144,7 +149,7 @@ func TestNewForkAndCloneAreLimited(t *testing.T) {
 	s, url := startSwarmServer(t, os.Getpid())
 	writeTreeSessionFile(t, s.sessionsDir, "p", "source.jsonl")
 	for range swarms.MaxSessions - 1 {
-		node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+		node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 		if err != nil || node == "" {
 			t.Fatal(err)
 		}
@@ -223,7 +228,7 @@ func TestNoSessionCallsThroughAProxyOrTheWebsite(t *testing.T) {
 func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
 	s, url := startSwarmServer(t, os.Getpid())
 	path := writeSessionFile(t, s.sessionsDir, "p", "child.jsonl")
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err == nil {
 		err = s.swarms.Fill(node, "child.jsonl")
 	}
@@ -270,7 +275,7 @@ func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 			s, url := startSwarmServer(t, os.Getpid())
 			for _, pair := range [][2]string{{"lead.jsonl", "mid.jsonl"}, {"mid.jsonl", "leaf.jsonl"}} {
 				writeSessionFile(t, s.sessionsDir, "p", pair[1])
-				node, err := s.swarms.Reserve(pair[0], func(string) bool { return true })
+				node, err := s.swarms.Reserve(pair[0], func(string, string) bool { return true })
 				if err == nil {
 					err = s.swarms.Fill(node, pair[1])
 				}
@@ -353,7 +358,7 @@ func TestTheCallerIsFoundByAddressAndPort(t *testing.T) {
 func TestHangingUpIsNoWayAroundTheLimit(t *testing.T) {
 	s, url := startSwarmServer(t, os.Getpid())
 	for range swarms.MaxSessions - 1 {
-		if _, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true }); err != nil {
+		if _, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true }); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -374,5 +379,22 @@ func TestHangingUpIsNoWayAroundTheLimit(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(s.sessionsDir, "*", "*.jsonl"))
 	if len(files) != 1 {
 		t.Fatalf("%d sessions, want only the lead", len(files))
+	}
+}
+
+func TestHowItEnded(t *testing.T) {
+	for _, tc := range []struct {
+		end  sessions.End
+		want string
+	}{
+		{sessions.End{StopReason: "stop"}, ""},
+		{sessions.End{StopReason: "error"}, "failed"},
+		{sessions.End{StopReason: "aborted"}, "stopped"},
+		{sessions.End{StopReason: "toolUse", IsCutOff: true}, "cut_off"},
+		{sessions.End{StopReason: "toolUse", IsCutOff: true, Question: &sessions.Question{}}, ""},
+	} {
+		if got := howItEnded(tc.end); got != tc.want {
+			t.Errorf("%+v: %q, want %q", tc.end, got, tc.want)
+		}
 	}
 }

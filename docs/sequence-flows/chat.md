@@ -274,8 +274,8 @@ from the queue. If the answer gets lost, the queue panel shows them with the tag
 
 A page can end between saving the text and deleting the copy. So the draft on the device
 also names the copies whose text it holds, saved in the same step (`stopped-copies.js`).
-Lists of the queue leave out a named copy and delete it again; its name goes once the
-copy is gone. A copy is not named when the text or one of its images could not be saved:
+Lists of the queue leave out a named copy and delete it again; its name goes 30 seconds
+after the copy is gone, because another tab can still hold an older answer of the server. A copy is not named when the text or one of its images could not be saved:
 twice is better than lost. In the btw window a Web Lock lets one tab after the other take
 stopped messages.
 

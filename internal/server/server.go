@@ -139,6 +139,10 @@ type Server struct {
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
+	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
+	awayEnds              sync.Map // awayKey → awayEnd
+	allowancesMu          sync.Mutex
+	allowances            map[string]machineAllowance // by machine id, see mayTell
 	swarmTold             swarmTold
 	room                  swarmRoom
 	machines              *machines.Registry
@@ -159,7 +163,7 @@ type Server struct {
 	autoUpdates           autoUpdates
 	scratchpadWritersMu   sync.Mutex
 	scratchpadWriters     map[string]scratchpadWriter // by project path
-	mcpConfigMu           sync.Mutex // serializes read-modify-write of <agentDir>/mcp.json
+	mcpConfigMu           sync.Mutex                  // serializes read-modify-write of <agentDir>/mcp.json
 	disableBackgroundJobs bool
 	jobsStarted           bool // guarded by taskMu
 	headless              bool
@@ -365,13 +369,11 @@ func (s *Server) StartBackgroundJobs() {
 	// Autonomous queue drainer: drains chat_queue items into the worker even
 	// when nobody has the session open in a browser. Stop in Shutdown.
 	s.queueDrainer.start()
-	if s.push != nil {
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			s.followMachineRuns(s.taskCtx)
-		}()
-	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		s.followMachineRuns(s.taskCtx)
+	}()
 }
 
 // initDB opens the SQLite database and creates the schema. Any failure is
@@ -443,8 +445,10 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"control_sessions table", control.SessionsTableDDL},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
+		{"swarm_away table", swarms.AwayTableDDL},
 		{"swarm_options table", swarms.OptionsTableDDL},
 		{"swarm_rules table", swarms.RulesTableDDL},
+		{"swarm_rules_due table", swarms.RulesDueTableDDL},
 		{"swarm_reported table", swarms.ReportedTableDDL},
 		{"swarm_holds table", swarms.HoldsTableDDL},
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},

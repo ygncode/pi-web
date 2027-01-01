@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web មិនអាចចាប់ផ្ដើមបានទេ',
   'start.slow': 'វាចំណាយពេលយូរជាងធម្មតា',
   'start.hint': 'ពិនិត្យមើលការតភ្ជាប់ រួចព្យាយាមម្ដងទៀត។',
+  'start.loading': 'វានៅតែកំពុងផ្ទុក។ សូមរង់ចាំ។',
   'start.retry': 'ព្យាយាមម្ដងទៀត',
 
   // ── Sessions index ──
@@ -251,6 +252,20 @@ export default {
   'swarm.rulesWords':
     'pi-web បំពេញ {names} ដោយស្វ័យប្រវត្តិ។ ក្រុមមួយរក្សាច្បាប់ដែលវាមានតាំងពីពេលចាប់ផ្តើម។ ដែនកំណត់នៅតែមានសុពលភាព ទោះបីជាអត្ថបទសរសេរយ៉ាងណាក៏ដោយ។',
   'swarm.rulesOriginal': 'ត្រឡប់ទៅច្បាប់ដើម',
+  'swarm.flowTooOld':
+    'pi-web នៅលើកុំព្យូទ័រនេះចាស់ពេកសម្រាប់បង្ហាញរូបភាព។ សូមធ្វើបច្ចុប្បន្នភាពវា ដើម្បីមើលស្ថានភាពរបស់សម័យនានា។',
+  'swarm.flow': 'ក្រុមជារូបភាព',
+  'swarm.showFlow': 'បង្ហាញក្រុមជារូបភាព',
+  'swarm.you': 'អ្នក',
+  'swarm.stateNeeds': 'កំពុងរង់ចាំអ្នក',
+  'swarm.stateWorking': 'កំពុងធ្វើការ',
+  'swarm.stateWaits': 'កំពុងរង់ចាំសម័យរបស់វា',
+  'swarm.stateHeld': 'កំពុងរង់ចាំកន្លែងទំនេរ',
+  'swarm.stateFailed': 'បានបរាជ័យ',
+  'swarm.stateStopped': 'បានបញ្ឈប់',
+  'swarm.stateDone': 'រួចរាល់',
+  'swarm.done': 'រួចរាល់ {count}',
+  'swarm.sessionsOf': '{count} នៃ {max} សម័យ',
   'swarm.pause': 'ផ្អាកក្រុម',
   'swarm.resume': 'បន្តក្រុម',
   'swarm.paused': 'បានផ្អាក',
@@ -268,6 +283,11 @@ export default {
     'សំណួរសម្រាប់អ្នក៖ {count}។ សូមឆ្លើយសំណួរទាំងនោះ បន្ទាប់ពីអ្នកបន្តក្រុម។',
   'swarm.pauseTooOld':
     'pi-web នៅលើកុំព្យូទ័រនោះចាស់ពេកសម្រាប់ការនេះ។ គ្មានអ្វីត្រូវបានផ្អាក ឬបញ្ឈប់ទេ។',
+  'swarm.pausedHere': 'បានផ្អាកនៅលើកុំព្យូទ័រនេះ',
+  'swarm.pausedAway': 'សម័យនៅលើម៉ាស៊ីនផ្សេងទៀតនៅតែបន្តដំណើរការ រហូតដល់អ្នកបញ្ឈប់ពួកវា។',
+  'swarm.pausedUnknown': 'សម័យទាំងនេះមិនឆ្លើយតបទេ ហើយអាចនៅតែកំពុងធ្វើការ៖ {names}។',
+  'swarm.stateIdle': 'មិនកំពុងធ្វើការ',
+  'swarm.stateOffline': 'ម៉ាស៊ីនមិនឆ្លើយតប',
   'swarm.pausedJobs': 'កម្មវិធីដែលនៅតែដំណើរការនៅផ្ទៃខាងក្រោយ៖ {count}។',
   'swarm.held': 'រង់ចាំកន្លែងទំនេរលើកុំព្យូទ័រនេះ',
   'swarm.heldTitle': 'កំពុងរង់ចាំកន្លែងទំនេរលើកុំព្យូទ័រនេះ',
@@ -1454,6 +1474,14 @@ export default {
   'workspace.updateAsked': 'បានស្នើសុំការធ្វើបច្ចុប្បន្នភាព {name}',
   'workspace.autoUpdateOn': 'បានស្នើសុំឱ្យបើកការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
   'workspace.autoUpdateOff': 'បានស្នើសុំឱ្យបិទការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
+  'workspace.controlAllowed': '{name}៖ ឥឡូវនេះអាចស្នើសុំការងារបាន',
+  'workspace.controlEnded': '{name}៖ លែងអាចស្នើសុំការងារបានទៀតហើយ',
+  'workspace.controlWithoutAsking': '{name}៖ ឥឡូវនេះអាចធ្វើការដោយមិនបាច់សួរអ្នកបាន',
+  'workspace.controlAsks': '{name}៖ សួរអ្នកម្តងទៀតមុនការងារនីមួយៗ',
+  'workspace.controlAsked': '{name}៖ បានស្នើសុំការងារ',
+  'workspace.controlStopped': '{name}៖ បានបញ្ឈប់ការងារដែលវាបានចាប់ផ្តើម',
+  'workspace.controlRead': '{name}៖ បានមើលសម័យ ថតឯកសារ ឬម៉ូដែល',
+  'workspace.controlRefused': '{name} បានស្នើសុំអ្វីមួយដែលវាមិនត្រូវបានអនុញ្ញាតឱ្យធ្វើ',
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 
@@ -1670,6 +1698,37 @@ export default {
   'control.more': 'មាន {count} ទៀតកំពុងរង់ចាំបន្ទាប់ពីនេះ',
   'control.started': 'pi កំពុងធ្វើការលើវា',
   'control.failed': 'មិនបានចាប់ផ្តើមទេ៖ {error}',
+  'control.switches': 'កុំព្យូទ័រដែលអាចស្នើសុំការងារពី {machine}',
+  'control.switchesHint':
+    'pi លើកុំព្យូទ័រដែលអ្នកអនុញ្ញាតអាចមើលឃើញឈ្មោះសេសិន ថត និងម៉ូដែលលើ {machine} ហើយអាចស្នើសុំចាប់ផ្តើមការងារនៅទីនោះបាន។',
+  'control.tooOld': 'pi-web លើ {machine} ចាស់ពេកសម្រាប់មុខងារនេះ។ សូមអាប់ដេតវាជាមុនសិន។',
+  'control.offThere':
+    'មិនទាន់ដំណើរការទេ៖ មុខងារនេះត្រូវបានបិទលើ {machine}។ ដើម្បីបើកវា សូមដំណើរការពាក្យបញ្ជានេះនៅទីនោះ៖',
+  'control.lookAgain': 'មើលម្តងទៀត',
+  'control.needsTwoStep': 'ដើម្បីអនុញ្ញាតកុំព្យូទ័រមួយ សូមបើកការចូលពីរជំហានជាមុនសិន។',
+  'control.notLoaded': 'មិនអាចផ្ទុកបញ្ជីកុំព្យូទ័រដែលអាចស្នើសុំការងារបានទេ។',
+  'control.allowLabel': '{computer} អាចស្នើសុំការងារពី {machine}',
+  'control.allowTitle': 'អនុញ្ញាតឱ្យ {computer} ស្នើសុំការងារពី {machine} ឬទេ?',
+  'control.allowMessage':
+    'អ្នកនឹងត្រូវបានសួរមុនការងារនីមួយៗ។ បន្ទាប់ពីអ្នកយល់ព្រម pi ធ្វើការលើ {machine} ដោយប្រើសិទ្ធិរបស់អ្នកប្រើរបស់អ្នក ហើយអាចដំណើរការពាក្យបញ្ជាបាន។ នេះមិនមែនជា sandbox ទេ។',
+  'control.chainOn':
+    '{machine} អាចស្នើសុំការងារពី {others} ដូច្នេះ {computer} ក៏អាចទៅដល់ពួកវាបានដែរ។',
+  'control.chainBefore':
+    '{others} អាចស្នើសុំការងារពី {computer} ដូច្នេះពួកវាក៏អាចទៅដល់ {machine} បានដែរ។',
+  'control.codeHint':
+    'សូមវាយកូដថ្មីពីកម្មវិធីផ្ទៀងផ្ទាត់របស់អ្នក។ កូដស្តារឡើងវិញក៏ប្រើបានដែរ ហើយនឹងត្រូវបានប្រើអស់។',
+  'control.allow': 'អនុញ្ញាត',
+  'control.askEachTime': 'សួរខ្ញុំមុនការងារនីមួយៗ',
+  'control.askEachTimeLabel': 'សួរខ្ញុំមុនការងារនីមួយៗពី {computer}',
+  'control.worksWithoutAsking': '{computer} អាចធ្វើការលើ {machine} បានដោយមិនចាំបាច់សួរអ្នក។',
+  'control.withoutTitle': 'អនុញ្ញាតឱ្យ {computer} ធ្វើការលើ {machine} ដោយមិនសួរអ្នកឬទេ?',
+  'control.withoutMessage':
+    'អ្នកដែលគ្រប់គ្រង pi លើកុំព្យូទ័រនោះអាចដំណើរការពាក្យបញ្ជាលើ {machine} បានគ្រប់ពេល។ មានតែកំណត់ត្រាប៉ុណ្ណោះដែលបង្ហាញវាជាក្រោយ។',
+  'control.withoutConfirm': 'កុំសួរខ្ញុំ',
+  'control.stopTitle': 'បញ្ឈប់ការងារដែល {computer} បានចាប់ផ្តើមផងដែរឬទេ? កំពុងដំណើរការ៖ {count}',
+  'control.stopOnlyHere':
+    'វាបញ្ឈប់តែការងារលើ {machine} ប៉ុណ្ណោះ។ ការងារដែលបានចាប់ផ្តើមពីទីនោះលើកុំព្យូទ័រផ្សេងទៀតនៅតែបន្ត។',
+  'control.stop': 'បញ្ឈប់វា',
   'service.changesTitle': 'pi បានប្តូររូបរាងគេហទំព័រនេះ',
   'service.changeSetting': 'pi នៅលើ {machines} បានប្តូរ “{setting}” ពី {before} ទៅ {value}។',
   'service.changeThemeAdded': 'pi នៅលើ {machines} បានបន្ថែមរចនាប័ទ្ម “{theme}”។',

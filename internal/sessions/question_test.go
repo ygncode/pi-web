@@ -111,3 +111,17 @@ func TestHowTheLastAnswerEnded(t *testing.T) {
 		}
 	}
 }
+
+func TestTheStepASessionIsAt(t *testing.T) {
+	for want, content := range map[string]string{
+		"":                 `[{"type":"text","text":"Done."}]`,
+		"bash npm test":    `[{"type":"text","text":"Now"},{"type":"toolCall","name":"bash","arguments":{"timeout":5,"command":"npm\n test"}}]`,
+		"edit src/a.js":    `[{"type":"toolCall","name":"bash","arguments":{"command":"ls"}},{"type":"toolCall","name":"edit","arguments":{"path":"src/a.js"}}]`,
+		"my_tool":          `[{"type":"toolCall","name":"my_tool","arguments":{"command":7}}]`,
+		"no_arguments_yet": `[{"type":"toolCall","name":"no_arguments_yet"}]`,
+	} {
+		if got := stepIn([]byte(content)); got != want {
+			t.Errorf("%q, want %q", got, want)
+		}
+	}
+}

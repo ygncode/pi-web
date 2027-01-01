@@ -24,7 +24,7 @@
   });
 </script>
 
-<div class="session-header-bar">
+<div class="session-header-bar" class:cannot-show={!!children}>
   <SessionHeaderLeft />
   <span class="session-header-title">{title}</span>
   <SessionHeaderRight disabled {machineId} />

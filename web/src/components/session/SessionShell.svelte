@@ -1,4 +1,5 @@
 <script>
+  import { closeFlow, isFlowOpen } from '../../session/swarm-flow.svelte.js';
   import ChatComposer from './ChatComposer.svelte';
   import LiveCommandList from './LiveCommands.svelte';
   import LiveReload from './LiveReload.svelte';
@@ -30,7 +31,7 @@
   import { machinesStore } from '../../shared/machines-store.svelte.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
-  import { onDestroy, onMount, untrack } from 'svelte';
+  import { flushSync, onDestroy, onMount, untrack } from 'svelte';
   import { LiveCommands } from '../../session/live/live-commands.svelte.js';
   import { ActivityView } from '../../session/activity/activity-view.svelte.js';
   import { loadToggleState, toggleSessionKey } from '../../session/ui/toggle-state.js';
@@ -75,6 +76,7 @@
 
   const machineId = viewMachine();
   const runtime = getSessionRuntime();
+  const showsFlow = $derived(isFlowOpen(machineId, sessionId));
   terminalPanel.hasFolder = untrack(() => Boolean(cwd));
 
   // Before the children mount: a link to an entry may open its step at once.
@@ -104,6 +106,9 @@
       : null,
   );
 
+  // At once: what comes next scrolls or writes in it.
+  const showChat = () => flushSync(() => closeFlow(machineId, sessionId));
+
   const annotationConfig = $derived({
     api: annotationApi,
     scopes: [...annotationScopes, activity.panelElement],
@@ -119,10 +124,13 @@
       sessionRuntime.rightSidebar?.open();
       sessionRuntime.rightSidebar?.activateTab('notes');
     },
+    onShow: showChat,
     onSend: () => {
+      showChat();
       if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.rightSidebar?.collapse();
     },
     onAddToChat: (attachment) => {
+      showChat();
       window.dispatchEvent(new CustomEvent('pi-chat-attach-text', { detail: attachment }));
       if (sessionRuntime.layout?.isMobileLayout?.()) sessionRuntime.rightSidebar?.collapse();
     },
@@ -177,6 +185,7 @@
     previewPanel.sheetOpen = false;
     const composer = document.getElementById('pi-chat-message');
     if (!composer) return;
+    showChat();
     composer.value = composer.value.trim() ? `${composer.value.trimEnd()}\n${text}` : text;
     composer.dispatchEvent(new Event('input', { bubbles: true }));
     composer.focus();
@@ -267,8 +276,8 @@
 <!-- Rendered inside <SessionLayout>'s #app, after the persistent sidebar: the
      content column and right sidebar are flex children; everything else here is
      fixed-position chrome or a modal. -->
-<div id="content-container" class="content-container">
-  <main id="content" aria-labelledby="session-header-title">
+<div id="content-container" class="content-container" class:shows-swarm={showsFlow}>
+  <main id="content" aria-labelledby="session-header-title" inert={showsFlow}>
     <div id="header-container"><SessionInfoHeader model={sessionModel} /></div>
     <LoadEarlier model={sessionModel} {sessionId} navigateTo={runtime.navigateTo} />
     <div id="messages">
@@ -292,6 +301,11 @@
     {offline}
     {onRetry}
   />
+  {#if showsFlow}
+    {#await import('./SwarmFlow.svelte') then { default: SwarmFlow }}
+      <SwarmFlow {sessionId} {machineId} />
+    {/await}
+  {/if}
   {#if terminalAvailable(machineId)}<TerminalPanel {sessionId} {cwd} {machineId} />{/if}
 </div>
 <RightSidebar

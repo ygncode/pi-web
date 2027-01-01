@@ -1196,6 +1196,10 @@ def cmd_session_read(client, args):
     sys.stdout.write("\n\n".join(lines) + "\n" if lines else "(no messages)\n")
 
 
+# Longer than pi-web waits for another machine: who gives up first and tries again makes a second one.
+NEW_SESSION_TIMEOUT = 75
+
+
 def cmd_session_new(client, args):
     path = _abs_project(client, args.project, home_ok=True)
     body = {"path": path}
@@ -1203,7 +1207,7 @@ def cmd_session_new(client, args):
         body["swarm"] = True
     if args.like:
         body["sourceSessionId"] = resolve_session(client, args.like)
-    created = client.request("POST", "/api/new-session", body)
+    created = client.request("POST", "/api/new-session", body, timeout=NEW_SESSION_TIMEOUT)
     sid = created["id"]
     out = {"ok": True, "id": sid, "project": path, "url": session_url(client, sid)}
     if created.get("swarmRules"):
@@ -1228,7 +1232,7 @@ def cmd_session_new(client, args):
         sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
         out["sent"] = True
         if sent.get("held"):
-            out["held"] = _held(sent)
+            out["held"] = sent["held"]  # the whole sentence; --wait does not wait for it
         elif wait:
             try:
                 out.update(_outcome(wait_for_reply(client, sid, before_total, args.timeout)))
@@ -1447,12 +1451,6 @@ def cmd_session_rename(client, args):
     emit(client.request("POST", _query("/api/rename-session", id=sid), {"name": args.name}))
 
 
-def _held(sent):
-    """Why a session has not begun. --wait does not wait for it: nobody knows when there is
-    room, and what is written to its file until then is no reply."""
-    return sent["held"] + "; it starts by itself when there is room"
-
-
 def _outcome(entries):
     """How the run that wrote these entries ended, and its reply."""
     outcome = {"status": "done", "reply": last_assistant_text(entries)}
@@ -1463,6 +1461,17 @@ def _outcome(entries):
         if last.get("errorMessage"):
             outcome["error"] = last["errorMessage"]
     return outcome
+
+
+def _has_answer(client, sid):
+    """It is printed here, so a session that this one started need not report it too."""
+    here = copy.copy(client)
+    here.machine = None
+    where = {"machine": client.machine["id"]} if client.machine else {}
+    try:
+        here.request("POST", _query("/api/swarm", id=sid, **where), {"hasAnswer": True})
+    except CtlError:
+        pass  # In no swarm, or an older pi-web.
 
 
 def cmd_session_send(client, args):
@@ -1478,9 +1487,8 @@ def cmd_session_send(client, args):
     before_total = _session_total(client, sid) if args.wait else 0
     sent = client.request("POST", _query("/api/chat", id=sid), data=data, content_type=content_type, timeout=60)
     sent.update(id=sid, url=session_url(client, sid))
-    if sent.get("held"):
-        sent["held"] = _held(sent)
-    elif args.wait:
+    # Held: nobody knows for how long, and what is written to its file until then is no reply.
+    if args.wait and not sent.get("held"):
         try:
             entries = wait_for_reply(client, sid, before_total, args.timeout)
         except CtlError as err:
@@ -1489,11 +1497,8 @@ def cmd_session_send(client, args):
             # A lost connection must not look like a message that was never sent.
             raise CtlError(f"the message was sent, so do not send it again, but there is no reply yet: {err}") from err
         sent.update(_outcome(entries))
-        if sent["status"] == "done" and client.machine is None and client.env.get("PI_SESSION_FILE"):
-            try:  # It is printed here, so a session that this one started need not report it too.
-                client.request("POST", _query("/api/swarm", id=sid), {"hasAnswer": True})
-            except CtlError:
-                pass  # In no swarm, or an older pi-web.
+        if sent["status"] == "done" and client.env.get("PI_SESSION_FILE"):
+            _has_answer(client, sid)
     emit(sent)
 
 
@@ -1531,14 +1536,14 @@ def cmd_session_commands(client, args):
 
 def cmd_session_fork(client, args):
     sid = resolve_session(client, args.target)
-    forked = client.request("POST", _query("/api/fork-session", id=sid), {"entryId": args.entry})
+    forked = client.request("POST", _query("/api/fork-session", id=sid), {"entryId": args.entry}, timeout=NEW_SESSION_TIMEOUT)
     forked["url"] = session_url(client, forked.get("id"))
     emit(forked)
 
 
 def cmd_session_clone(client, args):
     sid = resolve_session(client, args.target)
-    cloned = client.request("POST", _query("/api/clone-session", id=sid), {"leafId": args.leaf or ""})
+    cloned = client.request("POST", _query("/api/clone-session", id=sid), {"leafId": args.leaf or ""}, timeout=NEW_SESSION_TIMEOUT)
     cloned["url"] = session_url(client, cloned.get("id"))
     emit(cloned)
 

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/workers"
 )
 
@@ -105,7 +106,6 @@ func TestWhyThereIsNoRoom(t *testing.T) {
 
 func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	s, url, _ := startRoomServer(t)
-	s.queueDrainer = newQueueDrainer(s) // its loop does not run: the test looks
 	child := newBelowLead(t, url)
 	setRoom(s, 1, 50, 0)
 	// Its file was just written, as always when the message follows at once.
@@ -123,7 +123,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		return len(list.Items)
 	}
 	status, answer := askFromProgram(t, url+"/api/chat/queue?id="+child, `{"message":"Build it"}`, "")
-	if status != http.StatusCreated || answer["held"] != "1.00 GB of memory are free on this computer, and 2 are needed" {
+	if status != http.StatusCreated || answer["held"] != "1.00 GB of memory are free on this computer, and 2 are needed; it starts by itself when there is room" {
 		t.Fatalf("%d %v", status, answer)
 	}
 	var swarm struct {
@@ -138,7 +138,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 		t.Fatalf("%+v %v", row, err)
 	}
 	s.startWaiting(t.Context())
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	if queued() != 1 {
 		t.Fatal("it started without room")
 	}
@@ -154,7 +154,7 @@ func TestTheFirstMessageWaitsForRoom(t *testing.T) {
 	if waits, err := s.swarms.IsWaiting(child); waits || err != nil {
 		t.Fatal("it still waits", err)
 	}
-	s.queueDrainer.drainSession(child)
+	newQueueDrainer(s).drainSession(child)
 	eventually(t, "the message to go out", func() bool { return queued() == 0 })
 }
 
@@ -205,7 +205,7 @@ func TestALetInSessionCountsBeforeItRuns(t *testing.T) {
 	}
 	first, second := newBelowLead(t, url), newBelowLead(t, url)
 	ask := func(id string) bool {
-		_, isWaiting := s.waitForRoom(requestOf(t, s), id)
+		_, isWaiting, _ := s.waitForRoom(requestOf(t, s), id)
 		return isWaiting
 	}
 	if ask(first) || !ask(second) {
@@ -403,5 +403,25 @@ func TestLookingForRoomHoldsUpNoStop(t *testing.T) {
 	}
 	if waits, _ := s.swarms.IsWaiting(child); waits {
 		t.Fatal("it waits for nothing")
+	}
+}
+
+// He takes his message back while pi-web looks for room: the session goes on waiting.
+func TestAMessageThatIsStoppedOpensNothing(t *testing.T) {
+	s, url, child := waitingChild(t)
+	byUser := httptest.NewRequest(http.MethodPost, url+"/api/chat?id="+child, nil)
+	byUser.RemoteAddr = "192.0.2.1:1" // no program of this computer
+	_, isHeld, opens := s.waitForRoom(byUser, child)
+	if !isHeld || !opens {
+		t.Fatal(isHeld, opens)
+	}
+	s.stoppedSends.add([]string{"x"})
+	s.queueUntilRoom(httptest.NewRecorder(), byUser, child, "x", chat.Request{Message: "Start"}, "", opens)
+	if waits, _ := s.swarms.IsWaiting(child); !waits {
+		t.Fatal("the message before it goes out")
+	}
+	s.queueUntilRoom(httptest.NewRecorder(), byUser, child, "y", chat.Request{Message: "Start"}, "", opens)
+	if waits, _ := s.swarms.IsWaiting(child); waits {
+		t.Fatal("what he wrote did not open it")
 	}
 }

@@ -82,7 +82,10 @@ func withoutRules(text string) string {
 	return text
 }
 
-// SenderMark is the same line for a message that pi-web writes for a session.
+var notInUUID = regexp.MustCompile(`[^\w-]+`)
+
+// SenderMark is the same line for a message that pi-web writes for a session. Another
+// machine can have chosen the uuid.
 func SenderMark(name, uuid string) string {
 	name = strings.TrimSpace(strings.Map(func(r rune) rune {
 		if strings.ContainsRune(`"[]`, r) {
@@ -93,7 +96,10 @@ func SenderMark(name, uuid string) string {
 	if name != "" {
 		name = `"` + name + `" `
 	}
-	return "[Sent by the session " + name + "(" + uuid + ")]"
+	if uuid = notInUUID.ReplaceAllString(uuid, ""); uuid == "" {
+		uuid = "unknown"
+	}
+	return "[Sent by the session " + name + "(" + uuid[:min(len(uuid), 64)] + ")]"
 }
 
 // SenderOf is the UUID of the session that a message names as its sender, or "". It is

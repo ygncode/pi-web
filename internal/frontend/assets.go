@@ -100,7 +100,7 @@ func loadFrontendScripts(distFS fs.FS, entryNames ...string) ([]Script, error) {
 
 func gzipJS(js string) []byte {
 	var buf bytes.Buffer
-	w, err := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
+	w, err := gzip.NewWriterLevel(&buf, gzip.DefaultCompression)
 	if err != nil {
 		return []byte(js)
 	}

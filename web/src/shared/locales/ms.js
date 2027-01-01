@@ -22,6 +22,7 @@ export default {
   'start.failed': 'pi-web tidak dapat dimulakan',
   'start.slow': 'Ini mengambil masa lebih lama daripada biasa',
   'start.hint': 'Semak sambungan, kemudian cuba lagi.',
+  'start.loading': 'Masih dimuatkan. Sila tunggu.',
   'start.retry': 'Cuba lagi',
 
   // ── Sessions index ──
@@ -253,6 +254,20 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
   'swarm.rulesOriginal': 'Kembali kepada yang asal',
+  'swarm.flowTooOld':
+    'pi-web pada komputer ini terlalu lama untuk gambar ini. Kemas kini pi-web untuk melihat keadaan sesi-sesi.',
+  'swarm.flow': 'Swarm sebagai gambar',
+  'swarm.showFlow': 'Tunjukkan swarm sebagai gambar',
+  'swarm.you': 'Anda',
+  'swarm.stateNeeds': 'Menunggu anda',
+  'swarm.stateWorking': 'Sedang bekerja',
+  'swarm.stateWaits': 'Menunggu sesi-sesinya',
+  'swarm.stateHeld': 'Menunggu ruang',
+  'swarm.stateFailed': 'Gagal',
+  'swarm.stateStopped': 'Dihentikan',
+  'swarm.stateDone': 'Selesai',
+  'swarm.done': '{count} selesai',
+  'swarm.sessionsOf': '{count} daripada {max} sesi',
   'swarm.pause': 'Jeda swarm',
   'swarm.resume': 'Sambung semula swarm',
   'swarm.paused': 'Dijeda',
@@ -271,6 +286,11 @@ export default {
     'Soalan untuk anda: {count}. Jawab soalan itu selepas anda menyambung semula swarm.',
   'swarm.pauseTooOld':
     'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
+  'swarm.pausedHere': 'Dijeda pada komputer ini',
+  'swarm.pausedAway': 'Sesi pada mesin lain akan terus berjalan sehingga anda menghentikannya.',
+  'swarm.pausedUnknown': 'Sesi ini tidak menjawab dan mungkin masih bekerja: {names}.',
+  'swarm.stateIdle': 'Tidak bekerja',
+  'swarm.stateOffline': 'Mesin tidak menjawab',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
@@ -1476,6 +1496,14 @@ export default {
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
   'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
   'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
+  'workspace.controlAllowed': '{name}: kini boleh meminta kerja',
+  'workspace.controlEnded': '{name}: tidak lagi boleh meminta kerja',
+  'workspace.controlWithoutAsking': '{name}: kini boleh bekerja tanpa bertanya kepada anda',
+  'workspace.controlAsks': '{name}: bertanya kepada anda semula sebelum setiap kerja',
+  'workspace.controlAsked': '{name}: telah meminta kerja',
+  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlRead': '{name}: melihat sesi, folder atau model',
+  'workspace.controlRefused': '{name} meminta sesuatu yang tidak dibenarkan baginya',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 
@@ -1696,6 +1724,39 @@ export default {
   'control.more': '{count} lagi menunggu selepas ini',
   'control.started': 'pi sedang mengusahakannya',
   'control.failed': 'Ia tidak dimulakan: {error}',
+  'control.switches': 'Komputer yang boleh meminta {machine} untuk melakukan kerja',
+  'control.switchesHint':
+    'pi pada komputer yang anda benarkan dapat melihat nama sesi, folder dan model pada {machine}, dan boleh meminta untuk memulakan kerja di sana.',
+  'control.tooOld': 'pi-web pada {machine} terlalu lama untuk ini. Kemas kininya dahulu.',
+  'control.offThere':
+    'Belum ada yang berfungsi: ini dimatikan pada {machine}. Untuk menghidupkannya, jalankan di sana:',
+  'control.lookAgain': 'Semak semula',
+  'control.needsTwoStep': 'Untuk membenarkan komputer, hidupkan log masuk dua langkah dahulu.',
+  'control.notLoaded': 'Komputer yang boleh meminta kerja tidak dapat dimuatkan.',
+  'control.allowLabel': '{computer} boleh meminta {machine} untuk melakukan kerja',
+  'control.allowTitle': 'Benarkan {computer} meminta {machine} untuk melakukan kerja?',
+  'control.allowMessage':
+    'Anda akan ditanya sebelum setiap kerja. Selepas anda bersetuju, pi bekerja pada {machine} dengan hak pengguna anda dan boleh menjalankan arahan. Ini bukan sandbox.',
+  'control.chainOn':
+    '{machine} boleh meminta {others} untuk melakukan kerja, jadi {computer} juga boleh mencapai mereka.',
+  'control.chainBefore':
+    '{others} boleh meminta {computer} untuk melakukan kerja, jadi mereka juga boleh mencapai {machine}.',
+  'control.codeHint':
+    'Taip kod baharu daripada aplikasi pengesah anda. Kod pemulihan juga boleh digunakan dan akan dihabiskan selepas itu.',
+  'control.allow': 'Benarkan',
+  'control.askEachTime': 'Tanya saya sebelum setiap kerja',
+  'control.askEachTimeLabel': 'Tanya saya sebelum setiap kerja daripada {computer}',
+  'control.worksWithoutAsking':
+    '{computer} boleh bekerja pada {machine} tanpa bertanya kepada anda.',
+  'control.withoutTitle': 'Benarkan {computer} bekerja pada {machine} tanpa bertanya kepada anda?',
+  'control.withoutMessage':
+    'Sesiapa yang mengawal pi pada komputer itu kemudian boleh menjalankan arahan pada {machine} pada bila-bila masa. Hanya rekod yang menunjukkannya selepas itu.',
+  'control.withoutConfirm': 'Jangan tanya saya',
+  'control.stopTitle':
+    'Hentikan juga kerja yang dimulakan oleh {computer}? Sedang berjalan: {count}',
+  'control.stopOnlyHere':
+    'Ini hanya menghentikan kerja pada {machine}. Kerja yang dimulakan dari sana pada komputer lain diteruskan.',
+  'control.stop': 'Hentikan',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',

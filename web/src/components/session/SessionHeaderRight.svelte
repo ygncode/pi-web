@@ -2,11 +2,13 @@
   // The right part of a session's header. SessionPlaceholder shows it too, with
   // the buttons that need the session `disabled`, so that nothing in the header
   // moves or vanishes while a session loads.
-  import { icon, Plus, SquarePen, MoreHorizontal, Terminal } from '../../shared/icons.js';
+  import { icon, Network, Plus, SquarePen, MoreHorizontal, Terminal } from '../../shared/icons.js';
   import { shortcutLabel } from '../../shared/keybindings.js';
   import { t } from '../../shared/i18n.js';
 
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { isFlowOpen, toggleFlow } from '../../session/swarm-flow.svelte.js';
   import {
     terminalAvailable,
     terminalPanel,
@@ -14,7 +16,12 @@
   } from '../../session/terminal/terminal-panel.svelte.js';
 
   // SessionPlaceholder names its machine: it belongs to no view of one yet.
-  let { disabled = false, machineId = viewMachine() } = $props();
+  let { disabled = false, machineId = viewMachine(), sessionId = '' } = $props();
+
+  const index = $derived(machineSessions(machineId).index);
+  const leadsSwarm = $derived(
+    !!sessionId && (!!index.session(sessionId)?.lead || index.startedFrom(sessionId).length > 0),
+  );
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
@@ -29,6 +36,17 @@
     >{@html icon(Plus, { size: 14 })}<span class="session-header-new-label">{t('session.new')}</span
     ></button
   >
+  {#if leadsSwarm}
+    <button
+      {disabled}
+      id="toggle-swarm-flow-btn"
+      class="session-header-actions"
+      title={t('swarm.showFlow')}
+      aria-label={t('swarm.showFlow')}
+      aria-pressed={isFlowOpen(machineId, sessionId)}
+      onclick={() => toggleFlow(machineId, sessionId)}>{@html icon(Network, { size: 16 })}</button
+    >
+  {/if}
   {#if terminalAvailable(machineId)}
     <button
       {disabled}

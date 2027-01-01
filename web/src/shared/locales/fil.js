@@ -22,6 +22,7 @@ export default {
   'start.failed': 'Hindi nasimulan ang pi-web',
   'start.slow': 'Mas matagal ito kaysa karaniwan',
   'start.hint': 'Suriin ang koneksyon, pagkatapos ay subukan muli.',
+  'start.loading': 'Naglo-load pa ito. Mangyaring maghintay.',
   'start.retry': 'Subukan muli',
 
   // ── Sessions index ──
@@ -258,6 +259,20 @@ export default {
   'swarm.rulesWords':
     'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
   'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.flowTooOld':
+    'Masyadong luma ang pi-web sa computer na ito para sa larawan. I-update ito para makita ang kalagayan ng mga session.',
+  'swarm.flow': 'Ang swarm bilang larawan',
+  'swarm.showFlow': 'Ipakita ang swarm bilang larawan',
+  'swarm.you': 'Ikaw',
+  'swarm.stateNeeds': 'Naghihintay sa iyo',
+  'swarm.stateWorking': 'Gumagawa',
+  'swarm.stateWaits': 'Naghihintay sa mga session nito',
+  'swarm.stateHeld': 'Naghihintay ng puwang',
+  'swarm.stateFailed': 'Nabigo',
+  'swarm.stateStopped': 'Inihinto',
+  'swarm.stateDone': 'Tapos na',
+  'swarm.done': '{count} tapos na',
+  'swarm.sessionsOf': '{count} ng {max} session',
   'swarm.pause': 'I-pause ang swarm',
   'swarm.resume': 'Ipagpatuloy ang swarm',
   'swarm.paused': 'Naka-pause',
@@ -277,6 +292,12 @@ export default {
     'Mga tanong para sa iyo: {count}. Sagutin ang mga ito pagkatapos mong ipagpatuloy ang swarm.',
   'swarm.pauseTooOld':
     'Masyadong luma ang pi-web sa computer na iyon para dito. Walang na-pause o inihinto.',
+  'swarm.pausedHere': 'Naka-pause sa computer na ito',
+  'swarm.pausedAway':
+    'Magpapatuloy ang mga session sa ibang mga machine hanggang sa ihinto mo ang mga ito.',
+  'swarm.pausedUnknown': 'Hindi sumasagot ang mga ito, at maaaring gumagana pa rin: {names}.',
+  'swarm.stateIdle': 'Hindi gumagana',
+  'swarm.stateOffline': 'Hindi sumasagot ang machine',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
@@ -1498,6 +1519,15 @@ export default {
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
+  'workspace.controlAllowed': '{name}: maaari na ngayong humiling ng trabaho',
+  'workspace.controlEnded': '{name}: hindi na maaaring humiling ng trabaho',
+  'workspace.controlWithoutAsking':
+    '{name}: maaari na ngayong magtrabaho nang hindi nagtatanong sa iyo',
+  'workspace.controlAsks': '{name}: magtatanong muli sa iyo bago ang bawat trabaho',
+  'workspace.controlAsked': '{name}: humiling ng trabaho',
+  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 
@@ -1718,6 +1748,38 @@ export default {
   'control.more': '{count} pa ang naghihintay pagkatapos nito',
   'control.started': 'Ginagawa na ito ng pi',
   'control.failed': 'Hindi ito nasimulan: {error}',
+  'control.switches': 'Mga computer na puwedeng humiling ng trabaho sa {machine}',
+  'control.switchesHint':
+    'Ang pi sa isang computer na pinapayagan mo ay nakikita ang mga pangalan ng mga session, folder at modelo sa {machine}, at puwedeng humiling na magsimula ng trabaho doon.',
+  'control.tooOld': 'Masyadong luma ang pi-web sa {machine} para dito. I-update muna ito.',
+  'control.offThere':
+    'Wala pang gumagana: naka-off ito sa {machine}. Para i-on ito, patakbuhin doon ang:',
+  'control.lookAgain': 'Tingnan muli',
+  'control.needsTwoStep': 'Para payagan ang isang computer, i-on muna ang two-step na pag-sign in.',
+  'control.notLoaded': 'Hindi ma-load kung aling mga computer ang puwedeng humiling ng trabaho.',
+  'control.allowLabel': 'Puwedeng humiling ng trabaho ang {computer} sa {machine}',
+  'control.allowTitle': 'Payagan ang {computer} na humiling ng trabaho sa {machine}?',
+  'control.allowMessage':
+    'Tatanungin ka bago ang bawat trabaho. Pagkatapos ng iyong pagsang-ayon, gagana ang pi sa {machine} gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Hindi ito sandbox.',
+  'control.chainOn':
+    'Puwedeng humiling ng trabaho ang {machine} sa {others}, kaya maaabot din sila ng {computer}.',
+  'control.chainBefore':
+    'Puwedeng humiling ng trabaho ang {others} sa {computer}, kaya maaabot din nila ang {machine}.',
+  'control.codeHint':
+    'Mag-type ng bagong code mula sa iyong authenticator app. Puwede rin ang recovery code, at magagamit na ito.',
+  'control.allow': 'Payagan',
+  'control.askEachTime': 'Tanungin ako bago ang bawat trabaho',
+  'control.askEachTimeLabel': 'Tanungin ako bago ang bawat trabaho mula sa {computer}',
+  'control.worksWithoutAsking':
+    'Puwedeng magtrabaho ang {computer} sa {machine} nang hindi humihingi ng pahintulot sa iyo.',
+  'control.withoutTitle': 'Hayaang gumawa ang {computer} sa {machine} nang hindi ka tinatanong?',
+  'control.withoutMessage':
+    'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',
+  'control.withoutConfirm': 'Huwag akong tanungin',
+  'control.stopTitle': 'Ihinto rin ang trabahong sinimulan ng {computer}? Tumatakbo: {count}',
+  'control.stopOnlyHere':
+    'Ang trabaho lang sa {machine} ang ihihinto nito. Magpapatuloy ang trabahong sinimulan mula roon sa ibang mga computer.',
+  'control.stop': 'Ihinto ito',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',

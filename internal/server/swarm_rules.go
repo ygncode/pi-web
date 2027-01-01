@@ -3,7 +3,9 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -25,7 +27,8 @@ const originalLeadRules = `You lead a swarm. You may start other sessions for pa
 - Start a session with: pi-web-ctl swarm add --name "SHORT NAME" --message "TASK". A new session knows nothing of this chat: say in TASK what is wanted, which files or branch it may touch, and how to tell that it is done.
 - Two sessions never edit the same files or the same branch. Give each its own branch or worktree.
 - Do not ask sessions to report, and do not wait in a loop: end your turn. pi-web sends you the last answer of each session when its run ends. Do not answer a report only to say thanks. After {max_report_runs} runs started by reports, they wait for the user: that is no fault, do not work around it.
-- This swarm may have {max_sessions} sessions, you included. "held" means that the computer is full and the session starts by itself later. "refused" is final. Do not retry either, and do not start it another way. If the work does not fit, tell the user.
+- A session on another machine (pi-web-ctl --machine NAME session new) belongs to the swarm too and reports the same way. When that machine is off, its report comes once it is back.
+- This swarm may have {max_sessions} sessions, you included. "held" means that the message waits, and the answer says for what. It goes out by itself then. "refused" is final. Do not retry either, and do not start it another way. If the work does not fit, tell the user.
 - Use the question tool, with a reason and your recommendation, before anything that is merged, published, deleted, costs money or cannot be undone, and when two sessions disagree.
 - At the end, write one short report: what is done, what failed, what is left for the user.`
 
@@ -89,6 +92,20 @@ func (s *Server) rulesFor(sessionID string) string {
 	return strings.NewReplacer(
 		"{max_sessions}", strconv.Itoa(swarm.MaxSessions), "{max_report_runs}", strconv.Itoa(swarms.MaxReportRuns), "{swarm}", nameOf(swarm.Nodes[0].SessionID), "{parent}", nameOf(parent),
 	).Replace(strings.TrimSpace(text))
+}
+
+// rulesDue are the rules for a lead that has not had them: its swarm began with the
+// session that it has just started.
+func (s *Server) rulesDue(caller string) string {
+	isDue, err := s.swarms.TakeRulesDue(caller)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "rules for %s: %v\n", caller, err)
+	}
+	if !isDue {
+		return ""
+	}
+	s.noteSessionChanged(caller) // it leads a swarm now
+	return s.rulesFor(caller)
 }
 
 // withSwarmRules puts the rules before the first message of a session in a swarm. One

@@ -21,6 +21,25 @@ below stops accidents and reading everything at once. It is not a sandbox.
 The switch and the list are looked at when a request arrives and again right before it runs.
 When one of them changes, what is open is cut: within 2 seconds for the switch, at once for the list.
 
+## The switches
+
+`MachineControl.svelte`, in the options of a computer in Settings → Machines of the website. It knows only the
+shape of two requests, and shows nothing where the website answers 404 or `available: false`:
+
+| | |
+|---|---|
+| `GET /api/machines/control` | `{available, secondFactor, pairs: [{from, to, withoutAsking}]}` |
+| `POST /api/machines/control {from, to, allowed, withoutAsking, code}` | To allow, or to end the questions, `code` is a new one from the phone each time. To take away, or to be asked again, none is needed |
+
+`GET /api/machines` has `control` (the number of `hello`, 0 without one) and `controlOn` for each computer. Before a
+computer is allowed, the page names those that are reached through it, and those that reach it. After one is
+taken away it offers to stop what still runs for it, also what its sessions started (`running` in `GET /api/control`).
+That covers only sessions on the target. What they started on yet another machine ([swarms](swarms.md)) goes on. The dialog says so, but does not
+name it, though the target knows it (`swarm_away`). When only such work still runs, no dialog comes.
+
+The website's push is `{type: "control", title, body, url: "/m/<target>/"}`. A click opens that address and never an
+open page, which can be one of another machine.
+
 ## Asking
 
 `pi-web-ctl --machine NAME` looks among the added machines first. Only when none has the name does it ask

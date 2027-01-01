@@ -5,6 +5,7 @@ import { SHORTCUTS_KEY, applyShortcutSetting } from './shared/keybindings.js';
 import { themeFontsLoaded } from './shared/fonts.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
 import { watchInstallOffer } from './shared/install-app.svelte.js';
+import { loadActiveLocale } from './shared/i18n.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
 import { readStoredSettings } from './shared/settings-store.js';
 import { createLineEventSource, isServiceMode } from './shared/line-events.js';
@@ -27,7 +28,7 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   applySettingsBoot();
   // Until the server has answered, the keys this browser knows from last time.
   applyShortcutSetting(readStoredSettings()[SHORTCUTS_KEY]);
-  saveNotificationTexts();
+  const language = loadActiveLocale().then(saveNotificationTexts);
   watchInstallOffer();
   const mountOnPage = () => {
     try {
@@ -42,7 +43,5 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
     else mountOnPage();
   };
   // Before the session is chosen: what becomes of that choice, the app has to hear.
-  const fonts = themeFontsLoaded();
-  if (fonts) fonts.then(start);
-  else start();
+  Promise.all([language, themeFontsLoaded()]).then(start);
 }

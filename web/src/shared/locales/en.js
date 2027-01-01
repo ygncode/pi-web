@@ -23,6 +23,7 @@ export default {
   'start.failed': 'pi-web could not start',
   'start.slow': 'This takes longer than usual',
   'start.hint': 'Check the connection, then try again.',
+  'start.loading': 'It is still loading. Please wait.',
   'start.retry': 'Try again',
 
   // ── Sessions index ──
@@ -254,6 +255,20 @@ export default {
   'swarm.rulesWords':
     'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
   'swarm.rulesOriginal': 'Back to the original',
+  'swarm.flowTooOld':
+    'The pi-web on this computer is too old for the picture. Update it to see how the sessions stand.',
+  'swarm.flow': 'The swarm as a picture',
+  'swarm.showFlow': 'Show the swarm as a picture',
+  'swarm.you': 'You',
+  'swarm.stateNeeds': 'Waiting for you',
+  'swarm.stateWorking': 'Working',
+  'swarm.stateWaits': 'Waiting for its sessions',
+  'swarm.stateHeld': 'Waiting for room',
+  'swarm.stateFailed': 'Failed',
+  'swarm.stateStopped': 'Stopped',
+  'swarm.stateDone': 'Done',
+  'swarm.done': '{count} done',
+  'swarm.sessionsOf': '{count} of {max} sessions',
   'swarm.pause': 'Pause swarm',
   'swarm.resume': 'Resume swarm',
   'swarm.paused': 'Paused',
@@ -270,6 +285,11 @@ export default {
   'swarm.pausedQuestions': 'Questions for you: {count}. Answer them after you resume the swarm.',
   'swarm.pauseTooOld':
     'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
+  'swarm.pausedHere': 'Paused on this computer',
+  'swarm.pausedAway': 'Sessions on other machines go on until you stop them.',
+  'swarm.pausedUnknown': 'These do not answer, and may still work: {names}.',
+  'swarm.stateIdle': 'Not working',
+  'swarm.stateOffline': 'Machine does not answer',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',
@@ -1446,6 +1466,14 @@ export default {
   'workspace.updateAsked': 'An update of {name} was asked for',
   'workspace.autoUpdateOn': 'Switching on automatic updates of {name} was asked for',
   'workspace.autoUpdateOff': 'Switching off automatic updates of {name} was asked for',
+  'workspace.controlAllowed': '{name}: may now ask for work',
+  'workspace.controlEnded': '{name}: may not ask for work any more',
+  'workspace.controlWithoutAsking': '{name}: may now work without asking you',
+  'workspace.controlAsks': '{name}: asks you again before each piece of work',
+  'workspace.controlAsked': '{name}: asked for work',
+  'workspace.controlStopped': '{name}: stopped work that it had started',
+  'workspace.controlRead': '{name}: looked at sessions, folders or models',
+  'workspace.controlRefused': '{name} asked for something that it may not do',
   'workspace.lineReplaced':
     '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
 
@@ -1654,6 +1682,35 @@ export default {
   'control.more': '{count} more wait after this one',
   'control.started': 'pi works on it',
   'control.failed': 'It was not started: {error}',
+  'control.switches': 'Computers that may ask {machine} for work',
+  'control.switchesHint':
+    'pi on a computer that you allow sees the names of sessions, folders and models on {machine}, and can ask to start work there.',
+  'control.tooOld': 'pi-web on {machine} is too old for this. Update it first.',
+  'control.offThere':
+    'Nothing works yet: this is switched off on {machine}. To switch it on, run there:',
+  'control.lookAgain': 'Look again',
+  'control.needsTwoStep': 'To allow a computer, turn on two-step sign-in first.',
+  'control.notLoaded': 'Which computers may ask for work could not be loaded.',
+  'control.allowLabel': '{computer} may ask {machine} for work',
+  'control.allowTitle': 'Let {computer} ask {machine} for work?',
+  'control.allowMessage':
+    'You are asked before each piece of work. After your yes, pi works on {machine} with the rights of your user and can run commands. This is not a sandbox.',
+  'control.chainOn': '{machine} may ask {others} for work, so {computer} can reach them too.',
+  'control.chainBefore': '{others} may ask {computer} for work, so they can reach {machine} too.',
+  'control.codeHint':
+    'Type a new code from your authenticator app. A recovery code works too and is then used up.',
+  'control.allow': 'Allow',
+  'control.askEachTime': 'Ask me before each piece of work',
+  'control.askEachTimeLabel': 'Ask me before each piece of work from {computer}',
+  'control.worksWithoutAsking': '{computer} may work on {machine} without asking you.',
+  'control.withoutTitle': 'Let {computer} work on {machine} without asking you?',
+  'control.withoutMessage':
+    'Whoever controls pi on that computer can then run commands on {machine} at any time. Only the record shows it afterwards.',
+  'control.withoutConfirm': 'Do not ask me',
+  'control.stopTitle': 'Also stop the work that {computer} started? Running: {count}',
+  'control.stopOnlyHere':
+    'This stops only the work on {machine}. Work that was started from there on other computers goes on.',
+  'control.stop': 'Stop it',
   'service.changesTitle': 'pi changed how this website looks',
   'service.changeSetting': 'pi on {machines} changed “{setting}” from {before} to {value}.',
   'service.changeThemeAdded': 'pi on {machines} added the theme “{theme}”.',

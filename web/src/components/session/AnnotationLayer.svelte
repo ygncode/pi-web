@@ -47,6 +47,8 @@
     onSelectArtifact = null,
     onCreate = null,
     onSend = null,
+    // Before the text of a note is scrolled to: something may lie over the chat.
+    onShow = null,
     onAddToChat = null,
     resolveArtifact = null,
     selectionDelayMs = 250,
@@ -357,6 +359,7 @@
         : null;
     const anchor = lineEl || entryEl;
     if (!anchor) return;
+    onShow?.();
     anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });
     anchor.classList.add('annotation-flash');
     window.setTimeout(() => anchor.classList.remove('annotation-flash'), FLASH_DURATION_MS);
