@@ -404,7 +404,7 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
-		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control",
+		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control", "/api/control/jobs",
 		"/api/push/vapid", "/api/push/subscribe", "/api/push/unsubscribe",
 	} {
 		hubOwned[path] = true

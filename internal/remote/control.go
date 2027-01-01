@@ -2,6 +2,7 @@ package remote
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -39,25 +40,40 @@ const (
 type ControlCaller struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+	// WithoutAsking: the user wants no question for each job of this computer.
+	WithoutAsking bool `json:"withoutAsking,omitempty"`
+	// Grant is another one each time the user allows the computer, or switches this on
+	// here. What he agreed to before does not count for a new one.
+	Grant string `json:"grant,omitempty"`
 }
 
 // Scope is ID together with the connection of this computer, see Config.Enrollment.
 func (c ControlCaller) Scope(enrollment string) string { return enrollment + " " + c.ID }
 
 // controlOnPath is a file that exists while the user lets other computers use this one.
-// It names the connection it is for: after connecting anew it is off again.
+// It names the connection it is for: after connecting anew it is off again. Its second
+// line is new each time.
 func controlOnPath(configPath string) string {
 	return filepath.Join(filepath.Dir(configPath), "remote-control-on")
 }
 
 // ControlAllowed is false unless the user switched it on for the present connection.
 func ControlAllowed(configPath string) bool {
+	_, on := controlSwitch(configPath)
+	return on
+}
+
+func controlSwitch(configPath string) (revision string, on bool) {
 	config, err := LoadConfig(configPath)
 	if err != nil {
-		return false
+		return "", false
 	}
 	allowed, err := os.ReadFile(controlOnPath(configPath))
-	return err == nil && strings.TrimSpace(string(allowed)) == config.Enrollment()
+	if err != nil {
+		return "", false
+	}
+	enrollment, revision, _ := strings.Cut(strings.TrimSpace(string(allowed)), "\n")
+	return revision, enrollment == config.Enrollment() && revision != ""
 }
 
 func forbidControl(configPath string) error {
@@ -93,7 +109,7 @@ func allowControl(ctx context.Context, configPath string) error {
 	case !answer.Available:
 		return errNoControlYet
 	}
-	return replacePrivateFile(controlOnPath(configPath), []byte(config.Enrollment()+"\n"))
+	return replacePrivateFile(controlOnPath(configPath), []byte(config.Enrollment()+"\n"+rand.Text()+"\n"))
 }
 
 // setCallers takes the website's list of who may use this computer, and ends what the
@@ -103,6 +119,9 @@ func (l *line) setCallers(callers []ControlCaller) {
 	for _, caller := range callers {
 		if machineIDPattern.MatchString(caller.ID) {
 			caller.Name = printable(caller.Name)
+			if len(caller.Grant) > maxOwner {
+				continue
+			}
 			allowed[caller.ID] = caller
 		}
 	}
@@ -110,6 +129,29 @@ func (l *line) setCallers(callers []ControlCaller) {
 	l.callers = allowed
 	l.mu.Unlock()
 	l.endControl(func(caller ControlCaller) bool { _, ok := allowed[caller.ID]; return !ok }, codeControlRefused)
+	l.tellCallers()
+}
+
+// tellCallers tells the machine who may ask now.
+func (l *line) tellCallers() {
+	l.controlMu.Lock()
+	defer l.controlMu.Unlock()
+	if l.controlEnded {
+		return
+	}
+	revision, on := l.controlSwitch()
+	l.mu.Lock()
+	isKnown, list := l.callers != nil, []ControlCaller{}
+	if on {
+		for _, caller := range l.callers {
+			caller.Grant += "/" + revision
+			list = append(list, caller)
+		}
+	}
+	l.mu.Unlock()
+	if isKnown || !on {
+		l.machine.SetControlCallers(l.enrollment, list)
+	}
 }
 
 func (l *line) endControl(ends func(ControlCaller) bool, code string) {
@@ -132,7 +174,7 @@ func (l *line) queueState(piReady, terminalOn, controlOn bool) {
 }
 
 // followControl tells the website when the user switches it here.
-func (l *line) followControl(told bool) {
+func (l *line) followControl(revision string, on bool) {
 	ticker := time.NewTicker(configCheck)
 	defer ticker.Stop()
 	for {
@@ -141,12 +183,13 @@ func (l *line) followControl(told bool) {
 			return
 		case <-ticker.C:
 		}
-		on := l.controlAllowed()
-		if !on {
+		nowRevision, now := l.controlSwitch()
+		if !now || nowRevision != revision {
 			l.endControl(func(ControlCaller) bool { return true }, codeControlOff)
 		}
-		if on != told {
-			told = on
+		if now != on || nowRevision != revision {
+			revision, on = nowRevision, now
+			l.tellCallers()
 			l.queueState(l.machine.MachineInfo(l.ctx).PiReady, l.terminal && l.machine.TerminalsOn(), on)
 		}
 	}
@@ -154,7 +197,8 @@ func (l *line) followControl(told bool) {
 
 // mayControl is asked when a request arrives and again right before it runs.
 func (l *line) mayControl(id string) (caller ControlCaller, refused string) {
-	if !l.controlAllowed() {
+	revision, on := l.controlSwitch()
+	if !on {
 		return caller, codeControlOff
 	}
 	l.mu.Lock()
@@ -163,6 +207,7 @@ func (l *line) mayControl(id string) (caller ControlCaller, refused string) {
 	if !ok {
 		return caller, codeControlRefused
 	}
+	caller.Grant += "/" + revision
 	return caller, ""
 }
 

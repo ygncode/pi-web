@@ -634,6 +634,8 @@ func (m *untouchedMachine) ServeControl(http.ResponseWriter, *http.Request, stri
 	m.t.Error("served another computer")
 }
 
+func (m *untouchedMachine) SetControlCallers(string, []ControlCaller) {}
+
 func (m *untouchedMachine) Handler() http.Handler {
 	m.t.Error("asked for the handler")
 	return http.NotFoundHandler()
