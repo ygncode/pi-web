@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -122,7 +123,7 @@ func TestWorkOfAnotherComputerStartsAfterTheYes(t *testing.T) {
 	box.sender.mu.Lock()
 	message, provider, model, level := box.sender.chat.Message, box.sender.setModelProvider, box.sender.setModelID, box.sender.setThinkingLevel
 	box.sender.mu.Unlock()
-	if message != "[Sent from the computer \"win\", by the session \"Lead x\"]\n\n/compact run the tests" || provider != "p" || model != "m/1" || level != "high" {
+	if !regexp.MustCompile(`^\[Sent from the computer "win", by the session "Lead x" \([A-Z2-7]{10}\)\]\n\n/compact run the tests$`).MatchString(message) || provider != "p" || model != "m/1" || level != "high" {
 		t.Fatalf("%q %s %s %s", message, provider, model, level)
 	}
 	// Sent again after a lost answer. The status also keeps the website from telling twice.
@@ -141,7 +142,7 @@ func TestWorkOfAnotherComputerStartsAfterTheYes(t *testing.T) {
 		t.Fatalf("message: %d %v", code, got)
 	}
 	queued, err := box.s.chatQueue.List(id)
-	if err != nil || len(queued.Items) != 1 || !strings.HasPrefix(queued.Items[0].Message, `[Sent from the computer "win"]`) {
+	if err != nil || len(queued.Items) != 1 || !strings.HasPrefix(queued.Items[0].Message, `[Sent from the computer "win" (`) {
 		t.Fatalf("%+v %v", queued, err)
 	}
 	if code, _ := box.asks(box.win, "POST", "/stop?id="+id, nil); code != http.StatusOK || box.sender.abortCalls != 1 {

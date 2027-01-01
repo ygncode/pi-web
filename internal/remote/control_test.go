@@ -350,3 +350,79 @@ func TestEachSwitchOnAndEachPermissionIsANewGrant(t *testing.T) {
 		t.Fatalf("%q %q %q", first, second, third)
 	}
 }
+
+func TestNewsGoesOnlyToThoseWhoMayAsk(t *testing.T) {
+	machine := newFakeMachine(http.NotFoundHandler())
+	w := newWebsite(t)
+	startClientWith(t, w, machine, true)
+	end, _ := w.acceptHello()
+	end.send(frame{T: "ready", V: ProtocolVersion, Callers: callers(ControlCaller{ID: winID, Name: "win"})})
+	machine.news <- ControlNews{Computer: macID, SessionID: "s", State: "finished"}
+	machine.news <- ControlNews{Computer: winID, Number: "1", SessionID: "s", State: "started"}
+	if f := end.read(); f.T != "control-news" || f.To != winID || f.Number != "1" || f.Session != "s" || f.State != "started" {
+		t.Fatalf("%+v", f)
+	}
+	end.send(frame{T: "control-news", From: "mini\x1b", Number: "2", State: "refused"})
+	waitFor(t, "the news", func() bool {
+		machine.mu.Lock()
+		defer machine.mu.Unlock()
+		// nil first: the line is up.
+		return len(machine.heard) == 2 && machine.heard[0] == nil && machine.heard[1].Computer == "mini" && machine.heard[1].Number == "2"
+	})
+}
+
+func TestAskingAnotherComputer(t *testing.T) {
+	for name, tc := range map[string]struct {
+		status int
+		body   string
+		want   ControlAnswer
+		says   string
+	}{
+		"its answer":           {202, `{"state":"waiting"}`, ControlAnswer{Status: 202, Body: []byte(`{"state":"waiting"}`)}, ""},
+		"its refusal":          {403, `{"error":"may not"}`, ControlAnswer{Status: 403}, "may not"},
+		"the website's":        {403, `{"error":"words of the website","code":"control_off"}`, ControlAnswer{Status: 403}, "remote control on"},
+		"an unknown code":      {418, `{"error":"words of the website","code":"new"}`, ControlAnswer{Status: 418}, "could not answer"},
+		"its own fault":        {500, `{"error":"nothing was started"}`, ControlAnswer{Status: 500}, `{"error":"nothing was started"}`},
+		"a brake in between":   {429, `error code: 1015`, ControlAnswer{Status: 429}, codeControlWebsite},
+		"JSON of a stranger":   {403, `{"error":"words of the website"}`, ControlAnswer{Status: 403}, codeControlWebsite},
+		"a 200 of a stranger":  {200, `{"state":"started"}`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"an older website":     {404, `not found`, ControlAnswer{Status: 404}, "does not offer"},
+		"a page":               {200, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy in between":   {502, `<html>`, ControlAnswer{Status: 502}, CodeControlUnconfirmed},
+		"a proxy that gave up": {524, ``, ControlAnswer{Status: 524}, CodeControlUnconfirmed},
+		"a fault there":        {500, `{"error":"internal error"}`, ControlAnswer{Status: 500}, CodeControlUnconfirmed},
+		"offline, said so":     {502, `{"error":"x","code":"machine_offline"}`, ControlAnswer{Status: 502}, "not connected"},
+		"a key that ended":     {401, `{"error":"unauthorized"}`, ControlAnswer{Status: 401}, "does not accept"},
+		"not known if it came": {504, `{"code":"machine_unconfirmed"}`, ControlAnswer{Status: 504}, "not known"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path, _ := connectedTo(t, func(w http.ResponseWriter, r *http.Request) {
+				body, _ := io.ReadAll(r.Body)
+				if r.Method != http.MethodPost || r.URL.String() != "/line/control" || string(body) != `{"to":"mini","method":"POST","path":"/start","body":{"a":1}}` {
+					t.Errorf("%s %s %s", r.Method, r.URL, body)
+				}
+				if strings.HasPrefix(name, "its ") {
+					w.Header().Set(controlAnswerHeader, "1")
+				}
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			})
+			got, err := Control(t.Context(), path, "mini", "POST", "/start", []byte(`{"a":1}`))
+			if err != nil || got.Status != tc.want.Status || tc.want.Body != nil && string(got.Body) != string(tc.want.Body) ||
+				!strings.Contains(string(got.Body), tc.says) || strings.Contains(string(got.Body), "words of the website") {
+				t.Fatalf("%d %s %v", got.Status, got.Body, err)
+			}
+		})
+	}
+	if _, err := Control(t.Context(), ConfigPath(t.TempDir()), "mini", "GET", "/sessions", nil); err == nil {
+		t.Fatal("asked without a connection")
+	}
+}
+
+func TestALostAnswerIsNotAFailure(t *testing.T) {
+	path, _ := connectedTo(t, func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) })
+	got, err := Control(t.Context(), path, "mini", "POST", "/start", []byte(`{}`))
+	if err != nil || !strings.Contains(string(got.Body), CodeControlUnconfirmed) {
+		t.Fatalf("%d %s %v", got.Status, got.Body, err)
+	}
+}

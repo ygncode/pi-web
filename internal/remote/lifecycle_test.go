@@ -635,6 +635,10 @@ func (m *untouchedMachine) ServeControl(http.ResponseWriter, *http.Request, stri
 }
 
 func (m *untouchedMachine) SetControlCallers(string, []ControlCaller) {}
+func (m *untouchedMachine) HearControlNews(*ControlNews)              {}
+func (m *untouchedMachine) FollowControlNews(context.Context, string, func(ControlNews)) {
+	m.t.Error("followed news for other computers")
+}
 
 func (m *untouchedMachine) Handler() http.Handler {
 	m.t.Error("asked for the handler")

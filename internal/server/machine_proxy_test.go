@@ -404,7 +404,7 @@ func TestEveryRouteIsForwardedOrRefused(t *testing.T) {
 	for _, path := range []string{
 		"/", "/session", "/settings", "/artifact-preview", "/page/", "/api/page-preview", "/custom-themes.css", "/themes/", "/api/workspace", "/api/themes", "/api/previews", "/preview-frame", "/api/sounds", "/sounds/",
 		"/m/", "/api/machines", "/api/machines/test", "/api/machines/events",
-		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
+		"/api/machines/versions", "/api/machines/update", "/api/ui", "/api/ui/machines", "/api/ui/control", "/api/ui/control/wait", "/api/ui/settings", "/api/ui/themes", "/api/this-pi-web", "/api/terminals", "/api/terminals/socket",
 		"/metrics", "/api/metrics", "/api/debug/pprof/",
 		"/api/debug/pprof/cmdline", "/api/debug/pprof/profile", "/api/debug/pprof/symbol", "/api/debug/pprof/trace",
 		"/api/version", "/api/check-update", "/api/update", "/api/restart", "/api/self-update", "/api/auto-update", "/api/control", "/api/control/jobs",
