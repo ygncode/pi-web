@@ -316,7 +316,8 @@ func (r *rebuild) giveUp(lines []recordedLine) rebuilt {
 	w.mu.Lock()
 	w.status = workers.WorkerStatus{State: workers.WorkerStateRunning}
 	w.runSource = ""
-	w.runActive = false // until pi says so, see idleUnlessResponding
+	w.runActive = false   // until pi says so, see idleUnlessResponding
+	w.toolsRunning = true // nobody knows, so a pause waits for the end of a step
 	w.steering, w.steersSent, w.queued, w.unanswered, w.givenUp = nil, nil, nil, nil, nil
 	w.copies, w.writtenCopies, w.startedCopy = nil, nil, 0
 	w.bash, w.compaction, w.manualCompaction = nil, nil, nil

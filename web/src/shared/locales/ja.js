@@ -200,6 +200,8 @@ export default {
   'session.new': '新規',
   'session.thinking': '思考',
   'session.newSession': '新しいセッションを開始',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': '新しいセッション',
   'session.toggleScratchpad': 'スクラッチパッドを切り替え',
   'session.actions': 'セッションの操作',
   'session.activityView': 'アクティビティ',
@@ -254,6 +256,25 @@ export default {
   'swarm.rulesWords':
     '{names} は pi-web が自動的に埋めます。スウォームには開始時のルールが最後まで適用されます。テキストの内容にかかわらず、上限は常に有効です。',
   'swarm.rulesOriginal': '元の内容に戻す',
+  'swarm.pause': 'スウォームを一時停止',
+  'swarm.resume': 'スウォームを再開',
+  'swarm.paused': '一時停止中',
+  'swarm.stopAll': 'すべてのセッションを停止…',
+  'swarm.stop': 'すべて停止',
+  'swarm.stopNow': '今すぐ停止',
+  'swarm.stopTitle': '「{name}」のすべてのセッションを停止しますか？',
+  'swarm.stopMessage':
+    '作業中のセッションは、コマンドの実行途中でもただちに停止し、スウォームを再開するまで何も開始されません。削除されるものはありません。「スウォームを一時停止」を使うと、各ステップの終了を待ってから停止します。',
+  'swarm.pausing': '一時停止しています',
+  'swarm.pausingWhy':
+    'これらのセッションは現在のステップを最後まで実行します。それ以外は何も開始されません。',
+  'swarm.pausedSafe': '一時停止しました。このまま離れても問題ありません。',
+  'swarm.pausedWhy':
+    'スウォームを再開するまで、あなたのメッセージも含め、すべてのメッセージは待機します。',
+  'swarm.pausedQuestions': 'あなたへの質問: {count} 件。スウォームを再開してから回答してください。',
+  'swarm.pauseTooOld':
+    'そのコンピューターの pi-web は古いため、この操作に対応していません。一時停止も停止も行われていません。',
+  'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',
   'swarm.noRoomRunning': 'スウォームのセッションが {have} 件作業中です。上限は {limit} 件です。',
@@ -1661,6 +1682,28 @@ export default {
   'service.displayAllowedHint': 'テーマ、言語、フォント、チャットの表示内容。',
   'service.displayAdd':
     'そのマシンの pi に、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）の変更を許可すること。これは、以前に削除したものも含め、追加するすべてのコンピューターでオンになります。追加後に設定でオフにできます。',
+  'control.startTitle': '{computer} が {machine} での作業の開始を求めています',
+  'control.startTitleHere': '{computer} がこのコンピューターでの作業の開始を求めています',
+  'control.messageTitle': '{computer} が {machine} での作業の続行を求めています',
+  'control.messageTitleHere': '{computer} がこのコンピューターでの作業の続行を求めています',
+  'control.fromSession': 'リクエスト元のセッション',
+  'control.session': 'セッション',
+  'control.folder': 'フォルダー',
+  'control.newFolder': 'このフォルダーはまだ存在しません。新しく作成されます。',
+  'control.model': 'モデル',
+  'control.thinking': '思考レベル',
+  'control.text': 'pi に伝える内容',
+  'control.lines': '{count} 行',
+  'control.rights':
+    'pi はお使いのユーザーの権限で動作し、コマンドを実行できます。「はい」を選ぶと、このセッションへの以降のメッセージも 24 時間許可されます。',
+  'control.readAll': '「はい」を選ぶには、テキストの末尾までスクロールしてください。',
+  'control.yes': 'はい、開始します',
+  'control.yesMessage': 'はい、送信します',
+  'control.no': 'いいえ',
+  'control.later': '後で',
+  'control.more': 'この後にあと {count} 件が待機しています',
+  'control.started': 'pi が作業中です',
+  'control.failed': '開始できませんでした: {error}',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':
     '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',

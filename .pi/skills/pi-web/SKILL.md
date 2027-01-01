@@ -38,8 +38,8 @@ pi-web-ctl session list --machine all          # every machine; also `project li
 pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 ```
 
-- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. They are only listed: `--machine` works only with the names in the first list. If `website.error` is set, tell the user what it says.
-- `NAME` is a name or id from the first list of `machine list`. Without `--machine`, a command stays on this computer.
+- On a computer connected to the piremotecontrol website, `machine list` also prints `website`: the `machines` of the user's account there, each with `name`, `state` (`ready`, `pi_not_ready`, `offline`, `unknown`) and `this`. Answer "which machines do I have?" with both lists; a computer can be in both. `--machine` works with the names in the first list, and with a name in `website` only once the user allowed it, see [Computers reached through the website](#computers-reached-through-the-website). If `website.error` is set, tell the user what it says.
+- `NAME` is a name or id from the first list of `machine list`; one in both lists is reached the direct way. Without `--machine`, a command stays on this computer.
 - For "how busy are my machines?" use `machine usage all`. Memory and disk are in GiB; the disk is the one that holds pi's folder and sessions. A value that is missing could not be read: say so, never report it as 0. `errors` names the machines that did not answer, and `note` one whose pi-web is too old to tell everything: tell the user about both.
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
@@ -57,6 +57,23 @@ A machine can run pi-web **headless** (`pi-web --headless`, or `PI_WEB_HEADLESS=
 
 Add or remove a machine only when the user asked for it: adding one lets this pi-web run commands there. The token is that machine's `PI_WEB_TOKEN`. Have the user put it in a file; never ask for it in the chat, read it or print it. `machine add` saves the machine even when the check fails, so report the `status` it prints.
 
+### Computers reached through the website
+
+A computer of the same piremotecontrol account can be asked for work with `--machine NAME` too, when its user switched that on there (`pi-web remote control on`) and allowed this computer on the website (Settings → Machines). Off otherwise, and not offered by the website yet: the error says what is missing. Pass it on; never switch it on or answer a request yourself.
+
+```bash
+pi-web-ctl session new --machine NAME --project /home/me/app --message TEXT [--wait]
+pi-web-ctl session send SESSION --machine NAME --message TEXT [--wait]
+pi-web-ctl session read|status|cancel SESSION --machine NAME
+pi-web-ctl session list|project list|models list --machine NAME;  pi-web-ctl machine usage NAME
+```
+
+- **The user has to say yes to each job** there or on the website, unless he chose otherwise. `state: waiting` means that nothing runs yet. Say so, and do not ask again: 5 may wait.
+- `--wait` waits for the yes and for the reply (`--timeout`, default 600 seconds). Use it instead of asking for the status again and again: every question counts against the user's live time.
+- Only sessions that this computer started can be read, written to or stopped. Others are listed without what is in them, and without a name when nobody gave them one. Nothing else is possible there.
+- "Not known whether the request arrived": do not repeat it. Tell the user to look there.
+- A session that another computer started here cannot use a third one.
+
 ## Pi Remote Control (the website)
 
 A pi-web can also be used from the piremotecontrol website, through one connection it opens itself (no Tailscale, no open port). It is set up on this computer with a one-time code from the website (Settings → Machines → Add machine):
@@ -64,6 +81,7 @@ A pi-web can also be used from the piremotecontrol website, through one connecti
 ```bash
 pi-web remote status                    # which website may use this computer
 pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
+pi-web remote control on|off            # let other computers of the account ask for work here; off unless turned on
 pi-web remote terminal on|off           # let the website open a terminal here; on unless turned off
 pi-web remote disconnect                # forget the website here
 ```
@@ -94,7 +112,7 @@ pi-web-ctl session delete SESSION --yes        # permanent
 pi-web-ctl session download SESSION --output FILE.jsonl
 ```
 
-- `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
+- `session new --wait` and `session send --wait` block until the run ends, but not when the answer has `held`: the session then starts by itself once the computer has room. Do not send it again. `--project` defaults to the current directory. `session new` creates the directory if it does not exist.
 - `session new --message` starts the session working at once and returns; follow it with `session status` or `session read`.
 - `session send --wait` blocks until the run ends and prints its `status` (`done`, `failed` with `error`, or `stopped`) and reply (`--timeout` seconds, default 600). Without `--wait` it returns as soon as the prompt is accepted.
 - A prompt sent to another session starts with none of this conversation. Write it to stand alone. For long prompts use `--message-file FILE` (`-` reads stdin).
@@ -113,6 +131,7 @@ A session that you start with `session new` belongs to yours: the user sees it b
 ```bash
 pi-web-ctl swarm status [SESSION]        # every session of the swarm, its state, and how many it may have
 pi-web-ctl swarm add --name NAME --message TEXT   # session new, but fails when it cannot go below your session
+pi-web-ctl swarm pause|stop [SESSION]     # only when the user asked for it; `stop` also cuts commands off
 pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm, on by default
 ```
 
@@ -120,6 +139,7 @@ pi-web-ctl swarm reports [on|off] [--session SESSION]   # reports in that swarm,
 - When a session that you started ends its run, pi-web sends you its last answer as a message, also when the run failed or was stopped. So do not ask it to report and do not wait in a loop: end your turn. Each report makes you run once. After 30 such runs since the user last wrote in the swarm, reports wait for him: do not work around that. Turn reports off for a swarm only when the user asked for it; then read the sessions yourself. Not reported: a run whose reply you got with `session send --wait`, one in which that session wrote to you itself within its last two minutes, and one that the user started. If you were started by a session yourself: put everything it needs into your last answer, and do not send it as well. What it asks with the question tool goes to the user.
 - Do not answer a report only to say thanks: that starts another run there.
 - With the first session that you start, the answer has `swarmRules`: follow them from then on. The user can change that text in Settings → Swarm.
+- A paused swarm: nothing starts in it, and messages to its sessions wait (`held`). Only the user can resume it, on a page. Do not work around it: no new sessions, no work of theirs in yours.
 - `held` in the answer: this computer is full. The session is there and starts by itself when there is room. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
 - `refused:` is final. Do not try again and do not start the session another way: do the work yourself, archive sessions that are done if the user agreed to that, or tell the user.
 - A fork or a clone that you make counts too. What the user starts on a page does not.

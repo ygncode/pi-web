@@ -1,6 +1,9 @@
 // The line pi-web-ctl puts before a message that one session sends to another, and
 // after a skill (sender_mark in pi_web.py), so that it does not look like the user's own.
 const LINE = String.raw`\[Sent by the session (?:"([^"\n]*)" )?\(([\w-]+)\)\]`;
+// pi-web puts this one before a message of another computer (controlMark in control_jobs.go).
+const COMPUTER =
+  /^\[Sent from the computer "([^"\n]*)"(?:, by the session "([^"\n]*)")?(?: \([A-Z0-9]+\))?\]\s*/;
 const BEFORE = new RegExp(`^${LINE}\\s*`);
 const AFTER = new RegExp(`\\n\\n${LINE}\\s*$`);
 const AFTER_SKILL = new RegExp(` ${LINE}\\s*$`);
@@ -28,6 +31,14 @@ export function splitRules(message) {
 // { sender, text }: sender is the name of the session, or its id without one,
 // and '' for the user's own message.
 export function splitSender(message) {
+  const fromComputer = COMPUTER.exec(message);
+  if (fromComputer) {
+    const [line, computer, session] = fromComputer;
+    return {
+      sender: session ? `${session} (${computer})` : computer,
+      text: message.slice(line.length),
+    };
+  }
   const match =
     BEFORE.exec(message) ||
     AFTER.exec(message) ||

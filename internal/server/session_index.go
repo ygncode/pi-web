@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"pi-web/internal/sessions"
+	"pi-web/internal/swarms"
 )
 
 // sessionIndexInterval is the shortest gap between two activity updates for
@@ -58,6 +59,8 @@ type sessionIndexRow struct {
 	Lead bool `json:"lead,omitempty"`
 	// Held: its first message waits for room on this computer.
 	Held bool `json:"held,omitempty"`
+	// Paused: it is in a swarm that the user paused.
+	Paused bool `json:"paused,omitempty"`
 }
 
 type sessionIndexProject struct {
@@ -247,6 +250,9 @@ func (s *Server) readSessionIndexRow(id string) (*sessionIndexRow, error) {
 		if row.Held, err = s.swarms.IsWaiting(id); err != nil {
 			return nil, err
 		}
+		if row.Paused, err = s.swarms.IsPaused(id); err != nil {
+			return nil, err
+		}
 	}
 	return row, nil
 }
@@ -303,8 +309,13 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 
 	var startedBy map[string]string
 	var leads, held map[string]bool
+	var paused map[string]swarms.Pause
 	if s.swarms != nil {
 		if startedBy, err = s.swarms.StartedBy(); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if paused, err = s.swarms.PausedSessions(); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -326,6 +337,7 @@ func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {
 	for _, sum := range visible {
 		row := newSessionIndexRow(sum)
 		row.StartedBy, row.Lead, row.Held = startedBy[sum.ID], leads[sum.ID], held[sum.ID]
+		_, row.Paused = paused[sum.ID]
 		for row.StartedBy != "" && !isListed[row.StartedBy] {
 			row.StartedBy = startedBy[row.StartedBy]
 		}

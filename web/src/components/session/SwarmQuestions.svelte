@@ -36,8 +36,16 @@
   const below = $derived(sessions.index.startedFrom(sessionId));
   // A question is there once its run has ended, and gone once the next one starts.
   const runState = $derived(
-    below.map((id) => `${id}${sessions.running.has(id)}${sessions.index.session(id)?.held}`).join(),
+    // During a pause also those beside and above this one.
+    [sessionId, ...below, ...(swarm.paused ? swarm.sessions.map(({ id }) => id) : [])]
+      .map((id) => {
+        const { held, paused } = sessions.index.session(id) || {};
+        return [id, sessions.running.has(id), held, paused];
+      })
+      .join(),
   );
+  const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
+  const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
   const held = $derived(
     (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
   );
@@ -178,6 +186,22 @@
     return t(texts[reason], { have: rounded.find((one) => one !== limit) ?? have, limit });
   }
 
+  const resume = () => tell(swarmUrl, { resume: true }, 'resume');
+
+  async function stopNow(id) {
+    sending = id;
+    try {
+      await postJSON(apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machineId), {});
+    } catch (err) {
+      showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
+        id: 'swarm-answer',
+        duration: 4000,
+      });
+    } finally {
+      sending = '';
+    }
+  }
+
   const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
   const startAnyway = (id) =>
     tell(apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machineId), { startAnyway: true }, id);
@@ -214,7 +238,42 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->
 
 <div class="swarm-cards">
-  {#if held.length > 0}
+  {#if swarm.paused}
+    {@const title = t(working.length > 0 ? 'swarm.pausing' : 'swarm.pausedSafe')}
+    <section class="swarm-questions" aria-label={title}>
+      <div class="swarm-question swarm-question--quiet">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text" role="status">{title}</p>
+          <p class="swarm-question-reason">
+            {t(working.length > 0 ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
+            {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
+            {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
+                count: swarm.backgroundJobs,
+              })}{/if}
+          </p>
+        </div>
+        {#if working.length > 0}
+          <ul class="swarm-held">
+            {#each working as session (session.id)}
+              <li>
+                <span class="swarm-question-short">{session.name}</span>
+                <button
+                  type="button"
+                  class="swarm-question-option"
+                  disabled={!!sending}
+                  onclick={() => stopNow(session.id)}>{t('swarm.stopNow')}</button
+                >
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
+          >{t('swarm.resume')}</button
+        >
+      </div>
+    </section>
+  {/if}
+  {#if held.length > 0 && !swarm.paused}
     <section class="swarm-questions" aria-label={t('swarm.heldTitle')}>
       <div class="swarm-question swarm-question--quiet">
         <div class="swarm-question-part">
@@ -242,7 +301,7 @@
       </div>
     </section>
   {/if}
-  {#if swarm.waitingReports > 0}
+  {#if swarm.waitingReports > 0 && !swarm.paused}
     <section class="swarm-questions" aria-label={t('swarm.reportsWait')}>
       <div class="swarm-question">
         <div class="swarm-question-part">
@@ -257,7 +316,7 @@
       </div>
     </section>
   {/if}
-  {#if asked.length > 0}
+  {#if asked.length > 0 && !swarm.paused}
     <section class="swarm-questions" aria-label={t('swarm.questions')}>
       {#each asked as session, position (keyOf(session))}
         {@const { question } = session}

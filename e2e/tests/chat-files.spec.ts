@@ -195,8 +195,15 @@ test("a page pi made runs with the files beside it, in an origin of its own", as
     website.close();
   }
 
+  // The text of the chat does not move: a click on it right after would be lost.
+  const chatWidth = () => page.locator("#content").evaluate((content) => content.getBoundingClientRect().width);
+  const widthBefore = await chatWidth();
   await page.locator('[data-action="toggle-preview"]').click();
   await expect(page.locator(".artifact-source")).toContainText("<h1>Report</h1>");
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))),
+  );
+  expect(await chatWidth()).toBe(widthBefore);
 
   if (await isMobileLayout(page)) await page.locator("#close-right-sidebar").click();
   await page.getByRole("link", { name: "the notes" }).click();

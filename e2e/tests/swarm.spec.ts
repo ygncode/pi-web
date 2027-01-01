@@ -1,6 +1,7 @@
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { releaseRun } from "../lib/chat";
 import { launchServer, stopServerAndWait, type StartedServer } from "../lib/server";
 import {
   collapseScratchpad,
@@ -47,10 +48,11 @@ async function startFrom(server: StartedServer, parent: string, name: string, cw
 }
 
 /** A program that one session's pi runs writes to another session, as pi-web-ctl does. */
-async function startFromPi(server: StartedServer, from: string, to: string, round: number) {
+async function startFromPi(server: StartedServer, from: string, to: string, text: number | string) {
+  const message = typeof text === "number" ? `Round ${text}` : text;
   const body = JSON.stringify({
-    id: `round-${round}`,
-    command: `curl -s -F 'message=Round ${round}' '${server.baseURL}/api/chat?id=${to}'`,
+    id: `write-${text}`,
+    command: `curl -s -F 'message=${message}' '${server.baseURL}/api/chat?id=${to}'`,
   });
   // 409 while the command of the round before is not over yet.
   await expect
@@ -336,4 +338,51 @@ test("a session waits for room, and starts when there is some", async ({
   await expect.poll(() => said(notes), { timeout: 15_000 }).toContain("Round 2");
   await expect(page.getByRole("button", { name: "Start anyway" })).toHaveCount(0);
   await expect(page.locator(".swarm-cards")).toBeHidden(); // no gap above the message box
+});
+
+test("a pause waits for the end of the step, and the work goes on afterwards", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const filter = await startFrom(ownServer, lead, "Length filter", cwd);
+  const entries = async () =>
+    (await (await fetch(`${ownServer.baseURL}/api/session?id=${encodeURIComponent(filter)}`)).json())
+      .entries;
+  const results = async () =>
+    (await entries()).filter(({ message }) => message?.role === "toolResult").length;
+  await startFromPi(ownServer, lead, filter, "Build it [[tools:3:held]]");
+  await expect.poll(async () => JSON.stringify(await entries())).toContain("npm run step-1");
+
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  const isMobile = await isMobileLayout(page);
+  if (isMobile) await page.locator("#tree-toggle").click();
+  await page.getByRole("tab", { name: "Projects" }).click();
+  const row = page.locator(".sidebar-project-sessions .sidebar-row-with-menu").filter({ hasText: "Release 2.0" });
+  await row.hover();
+  await row.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Pause swarm" }).click();
+  if (isMobile) await page.getByRole("button", { name: "Close sidebar" }).click();
+
+  // The command runs on.
+  await expect(page.getByText("Pausing", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop now" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-pausing.png") });
+  expect(await results()).toBe(0);
+  releaseRun(filter);
+  await expect(page.getByText("Paused. Safe to leave.")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-paused.png") });
+  // Its result is there, and the next of the three steps did not begin.
+  expect(await results()).toBe(1);
+  const all = JSON.stringify(await entries());
+  expect(all).toContain("Output of step 1");
+  expect(all).not.toContain("src/part-2.js");
+
+  await page.getByRole("button", { name: "Resume swarm" }).click();
+  await expect.poll(async () => JSON.stringify(await entries())).toContain("has resumed it now");
+  await expect(page.getByText("Paused. Safe to leave.")).toBeHidden();
 });

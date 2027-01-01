@@ -136,6 +136,8 @@ type Server struct {
 	control               *control.Store
 	controlCallers        controlCallers
 	controlMessages       sync.Mutex // a message of another computer, or the user's Stop
+	controlOut            controlNewsOut
+	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
 	swarmTold             swarmTold
 	room                  swarmRoom
@@ -255,6 +257,8 @@ func New(deps Deps) (*Server, error) {
 		swarms:                swarms.NewStore(db, now),
 		control:               control.NewStore(db, now),
 		insights:              insights.NewStore(db),
+		controlOut:            controlNewsOut{added: make(chan struct{})},
+		controlIn:             newControlNewsIn(),
 		machines:              machines.NewRegistry(filepath.Join(agentdir.WebDir(agentDir), "machines.json")),
 		tailscaleDNS:          deps.TailscaleDNS,
 		updater:               deps.Updater,
@@ -446,6 +450,8 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_held_reports table", swarms.HeldReportsTableDDL},
 		{"swarm_report_runs table", swarms.ReportRunsTableDDL},
 		{"swarm_waiting table", swarms.WaitingTableDDL},
+		{"swarm_paused table", swarms.PausedTableDDL},
+		{"swarm_interrupted table", swarms.InterruptedTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -586,6 +592,8 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/machine-info", s.auth.Wrap(s.handleMachineInfo))
 	mux.HandleFunc("/api/ui", s.auth.Wrap(s.handleChosenUI))
 	mux.HandleFunc("/api/ui/machines", s.auth.Wrap(s.handleWebsiteMachines))
+	mux.HandleFunc("/api/ui/control", s.auth.Wrap(s.handleControlOthers))
+	mux.HandleFunc("/api/ui/control/wait", s.auth.Wrap(s.handleWaitForControl))
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))

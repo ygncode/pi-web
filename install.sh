@@ -367,7 +367,8 @@ add_package() {
   if [[ "$("$BINARY" -package-protocol 2>/dev/null </dev/null)" != 1 ]]; then return 0; fi
   local other status=0
   if ! other="$(other_pi_web)"; then
-    warn "pi did not say which packages it has, so pi-web's package was not added. To add it: pi install npm:@ygncode/pi-web@beta"
+    warn "pi did not say which packages it has, so pi-web's package was not added. Once pi works, look at: pi list"
+    warn "Only if that shows no pi-web: pi install npm:@ygncode/pi-web@beta"
     return 0
   fi
   if [[ -n "$other" ]]; then

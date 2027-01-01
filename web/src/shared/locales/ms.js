@@ -198,6 +198,8 @@ export default {
   'session.new': 'Baharu',
   'session.thinking': 'Berfikir',
   'session.newSession': 'Mulakan sesi baharu',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Sesi baharu',
   'session.toggleScratchpad': 'Togol papan conteng',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktiviti',
@@ -251,6 +253,25 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Swarm mengekalkan peraturan yang digunakan semasa ia bermula. Had tetap berkuat kuasa walau apa pun yang tertulis dalam teks.',
   'swarm.rulesOriginal': 'Kembali kepada yang asal',
+  'swarm.pause': 'Jeda swarm',
+  'swarm.resume': 'Sambung semula swarm',
+  'swarm.paused': 'Dijeda',
+  'swarm.stopAll': 'Hentikan semua sesi…',
+  'swarm.stop': 'Hentikan semua',
+  'swarm.stopNow': 'Hentikan sekarang',
+  'swarm.stopTitle': 'Hentikan semua sesi “{name}”?',
+  'swarm.stopMessage':
+    'Sesi yang sedang bekerja berhenti serta-merta, walaupun di tengah-tengah perintah, dan tiada apa-apa bermula sehingga anda menyambung semula swarm. Tiada apa-apa dipadamkan. Sebaliknya, “Jeda swarm” menunggu setiap langkah selesai.',
+  'swarm.pausing': 'Sedang menjeda',
+  'swarm.pausingWhy':
+    'Sesi ini menyelesaikan langkah semasa masing-masing. Tiada apa-apa lagi yang bermula.',
+  'swarm.pausedSafe': 'Dijeda. Selamat untuk ditinggalkan.',
+  'swarm.pausedWhy': 'Mesej menunggu sehingga anda menyambung semula swarm, termasuk mesej anda.',
+  'swarm.pausedQuestions':
+    'Soalan untuk anda: {count}. Jawab soalan itu selepas anda menyambung semula swarm.',
+  'swarm.pauseTooOld':
+    'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
+  'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',
   'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan hadnya ialah {limit}.',
@@ -1653,6 +1674,28 @@ export default {
   'service.displayAllowedHint': 'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang.',
   'service.displayAdd':
     'Benarkan pi di sana mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam Tetapan selepas itu.',
+  'control.startTitle': '{computer} meminta untuk memulakan kerja pada {machine}',
+  'control.startTitleHere': '{computer} meminta untuk memulakan kerja pada komputer ini',
+  'control.messageTitle': '{computer} meminta untuk meneruskan kerjanya pada {machine}',
+  'control.messageTitleHere': '{computer} meminta untuk meneruskan kerjanya pada komputer ini',
+  'control.fromSession': 'Diminta oleh sesi',
+  'control.session': 'Sesi',
+  'control.folder': 'Folder',
+  'control.newFolder': 'Folder ini belum wujud. Ia akan dicipta.',
+  'control.model': 'Model',
+  'control.thinking': 'Tahap pemikiran',
+  'control.text': 'Apa yang akan dimaklumkan kepada pi',
+  'control.lines': '{count} baris',
+  'control.rights':
+    'pi kemudian bekerja dengan hak pengguna anda dan boleh menjalankan arahan. Persetujuan anda juga meliputi mesej seterusnya kepada sesi ini selama 24 jam.',
+  'control.readAll': 'Tatal ke penghujung teks untuk bersetuju.',
+  'control.yes': 'Ya, mulakan',
+  'control.yesMessage': 'Ya, hantar',
+  'control.no': 'Tidak',
+  'control.later': 'Nanti',
+  'control.more': '{count} lagi menunggu selepas ini',
+  'control.started': 'pi sedang mengusahakannya',
+  'control.failed': 'Ia tidak dimulakan: {error}',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',

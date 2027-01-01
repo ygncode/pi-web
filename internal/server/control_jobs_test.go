@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -122,11 +123,11 @@ func TestWorkOfAnotherComputerStartsAfterTheYes(t *testing.T) {
 	box.sender.mu.Lock()
 	message, provider, model, level := box.sender.chat.Message, box.sender.setModelProvider, box.sender.setModelID, box.sender.setThinkingLevel
 	box.sender.mu.Unlock()
-	if message != "[Sent from the computer \"win\", by the session \"Lead x\"]\n\n/compact run the tests" || provider != "p" || model != "m/1" || level != "high" {
+	if !regexp.MustCompile(`^\[Sent from the computer "win", by the session "Lead x" \([A-Z2-7]{10}\)\]\n\n/compact run the tests$`).MatchString(message) || provider != "p" || model != "m/1" || level != "high" {
 		t.Fatalf("%q %s %s %s", message, provider, model, level)
 	}
-	// Sent again after a lost answer.
-	if _, again := box.asks(box.win, "POST", "/start", box.start("1")); again["sessionId"] != id || len(box.waiting()) != 0 {
+	// Sent again after a lost answer. The status also keeps the website from telling twice.
+	if code, again := box.asks(box.win, "POST", "/start", box.start("1")); code != http.StatusOK || again["sessionId"] != id || len(box.waiting()) != 0 {
 		t.Fatalf("%v", again)
 	}
 	resolved, err := box.s.resolveSummary(id)
@@ -137,11 +138,11 @@ func TestWorkOfAnotherComputerStartsAfterTheYes(t *testing.T) {
 	if code, got := box.asks(box.win, "GET", "/session?id="+id, nil); code != http.StatusOK || got["id"] != id {
 		t.Fatalf("read: %d %v", code, got)
 	}
-	if code, got := box.asks(box.win, "POST", "/message", map[string]string{"number": "2", "id": id, "message": "go on"}); code != http.StatusAccepted || got["state"] != "started" {
+	if code, got := box.asks(box.win, "POST", "/message", map[string]string{"number": "2", "id": id, "message": "go on"}); code != http.StatusOK || got["state"] != "started" {
 		t.Fatalf("message: %d %v", code, got)
 	}
 	queued, err := box.s.chatQueue.List(id)
-	if err != nil || len(queued.Items) != 1 || !strings.HasPrefix(queued.Items[0].Message, `[Sent from the computer "win"]`) {
+	if err != nil || len(queued.Items) != 1 || !strings.HasPrefix(queued.Items[0].Message, `[Sent from the computer "win" (`) {
 		t.Fatalf("%+v %v", queued, err)
 	}
 	if code, _ := box.asks(box.win, "POST", "/stop?id="+id, nil); code != http.StatusOK || box.sender.abortCalls != 1 {
@@ -282,7 +283,7 @@ func TestAnotherComputerReachesOnlyItsOwnSessions(t *testing.T) {
 	writeSessionFile(t, box.s.sessionsDir, "p", "private.jsonl")
 	mac := remote.ControlCaller{ID: "macmacmacmacmac0", Name: "mac", WithoutAsking: true}
 	code, answer := box.asks(mac, "POST", "/start", box.start("1"))
-	if code != http.StatusAccepted || answer["state"] != "started" {
+	if code != http.StatusOK || answer["state"] != "started" {
 		t.Fatalf("without asking: %d %v", code, answer)
 	}
 	box.sent()
@@ -491,5 +492,47 @@ func TestTheTextIsInNoTableAfterTheAnswer(t *testing.T) {
 	}
 	if err != nil || kinds[control.Asked] != 2 || kinds[control.Declined] != 1 || kinds[control.Began] != 1 {
 		t.Fatalf("%v %v", kinds, err)
+	}
+}
+
+func TestPagesHearHowManyWait(t *testing.T) {
+	box := newControlBox(t)
+	client := box.s.addClient(globalSessID)
+	defer box.s.removeClient(client)
+	heard := func(want string) {
+		t.Helper()
+		for {
+			select {
+			case msg := <-client.ch:
+				if !strings.Contains(msg, "control-jobs") {
+					continue
+				}
+				if !strings.Contains(msg, want) || strings.Contains(msg, "win") {
+					t.Fatalf("%s, want %s", msg, want)
+				}
+				return
+			case <-time.After(5 * time.Second):
+				t.Fatalf("not told %s", want)
+			}
+		}
+	}
+	box.asks(box.win, "POST", "/start", box.start("1"))
+	heard(`"count":1`)
+	w := httptest.NewRecorder()
+	box.s.writeControlJobs(w)
+	if !strings.Contains(w.Body.String(), `"count":1`) {
+		t.Errorf("a new page: %s", w.Body)
+	}
+	box.answer("false")
+	heard(`"count":0`)
+	box.asks(box.win, "POST", "/start", box.start("2"))
+	heard(`"count":1`)
+	box.s.SetControlCallers(box.line, []remote.ControlCaller{})
+	heard(`"count":0`)
+	box.command("control", "off")
+	w = httptest.NewRecorder()
+	box.s.writeControlJobs(w)
+	if w.Body.Len() != 0 {
+		t.Errorf("switched off: %s", w.Body)
 	}
 }

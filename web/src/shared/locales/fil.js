@@ -202,6 +202,8 @@ export default {
   'session.new': 'Bago',
   'session.thinking': 'Nag-iisip',
   'session.newSession': 'Magsimula ng bagong session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Bagong session',
   'session.toggleScratchpad': 'I-toggle ang scratchpad',
   'session.actions': 'Mga aksyon sa session',
   'session.activityView': 'Aktibidad',
@@ -256,6 +258,26 @@ export default {
   'swarm.rulesWords':
     'Pinupunan ng pi-web ang {names}. Pinananatili ng swarm ang mga patakarang pinagsimulan nito. Nananatiling may bisa ang mga limitasyon anuman ang sabihin ng teksto.',
   'swarm.rulesOriginal': 'Bumalik sa orihinal',
+  'swarm.pause': 'I-pause ang swarm',
+  'swarm.resume': 'Ipagpatuloy ang swarm',
+  'swarm.paused': 'Naka-pause',
+  'swarm.stopAll': 'Ihinto ang lahat ng session…',
+  'swarm.stop': 'Ihinto lahat',
+  'swarm.stopNow': 'Ihinto ngayon',
+  'swarm.stopTitle': 'Ihinto ang lahat ng session ng “{name}”?',
+  'swarm.stopMessage':
+    "Hihinto agad ang mga gumagana ngayon, kahit nasa gitna ng isang command, at walang magsisimula hangga't hindi mo ipinagpapatuloy ang swarm. Walang mabubura. Ang “I-pause ang swarm” naman ay naghihintay na matapos ang bawat hakbang.",
+  'swarm.pausing': 'Nagpo-pause',
+  'swarm.pausingWhy':
+    'Tinatapos ng mga ito ang kasalukuyan nilang hakbang. Wala nang ibang magsisimula.',
+  'swarm.pausedSafe': 'Naka-pause. Ligtas nang umalis.',
+  'swarm.pausedWhy':
+    "Maghihintay ang mga mensahe hangga't hindi mo ipinagpapatuloy ang swarm, pati ang sa iyo.",
+  'swarm.pausedQuestions':
+    'Mga tanong para sa iyo: {count}. Sagutin ang mga ito pagkatapos mong ipagpatuloy ang swarm.',
+  'swarm.pauseTooOld':
+    'Masyadong luma ang pi-web sa computer na iyon para dito. Walang na-pause o inihinto.',
+  'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
   'swarm.noRoomRunning':
@@ -1673,6 +1695,29 @@ export default {
   'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
     'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
+  'control.startTitle': 'Humihiling ang {computer} na magsimula ng trabaho sa {machine}',
+  'control.startTitleHere': 'Humihiling ang {computer} na magsimula ng trabaho sa computer na ito',
+  'control.messageTitle': 'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa {machine}',
+  'control.messageTitleHere':
+    'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa computer na ito',
+  'control.fromSession': 'Hiniling ng session',
+  'control.session': 'Sesyon',
+  'control.folder': 'Folder',
+  'control.newFolder': 'Wala pa ang folder na ito. Gagawin ito.',
+  'control.model': 'Modelo',
+  'control.thinking': 'Antas ng pag-iisip',
+  'control.text': 'Ang sasabihin kay pi',
+  'control.lines': '{count} linya',
+  'control.rights':
+    'Gagana na ang pi gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Sasaklawin din ng iyong pagsang-ayon ang iba pang mensahe sa session na ito sa loob ng 24 na oras.',
+  'control.readAll': 'I-scroll hanggang dulo ng teksto para makapagsabi ng oo.',
+  'control.yes': 'Oo, simulan ito',
+  'control.yesMessage': 'Oo, ipadala ito',
+  'control.no': 'Hindi',
+  'control.later': 'Mamaya',
+  'control.more': '{count} pa ang naghihintay pagkatapos nito',
+  'control.started': 'Ginagawa na ito ng pi',
+  'control.failed': 'Hindi ito nasimulan: {error}',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
