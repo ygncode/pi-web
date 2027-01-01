@@ -7415,7 +7415,8 @@
       font: 11px/16px var(--font-code);
     }
     @media (pointer: coarse) {
-      .file-frame-hint { display: none; }
+      /* Touch has its buttons; a hardware keyboard (an iPad case) still gets the Esc step. */
+      .file-frame-hint:not(.is-armed) { display: none; }
       button.file-button { min-height: 44px; }
       button.file-button.file-button-icon { min-width: 44px; }
       .file-segmented button { min-height: 38px; }
@@ -7433,7 +7434,7 @@
         gap: 4px;
         padding: 4px 8px;
       }
-      .file-frame-hint { display: none; }
+      .file-frame-hint:not(.is-armed) { display: none; }
       .file-frame-bar { padding: 2px 6px; }
     }
 

@@ -309,7 +309,7 @@
         </div>
       {/if}
     </div>
-    <p class="file-frame-hint" class:is-armed={escapeArmed}>
+    <p class="file-frame-hint" class:is-armed={escapeArmed} aria-live="polite">
       {#each t(escapeArmed ? 'projectFiles.escapeArmed' : 'projectFiles.keyHint').split(/(\{\w+\})/) as part, index (index)}
         {#if keys[part]}{#each keys[part] as key, at (at)}{#if at}+{/if}<kbd>{key}</kbd
             >{/each}{:else}{part}{/if}

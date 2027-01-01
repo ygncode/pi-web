@@ -199,6 +199,8 @@ test("Tab indents, Esc then Tab leaves the text, and Esc twice closes with the d
   page,
   sessionsDir,
 }, info) => {
+  // Phones have no hardware keyboard to test; an iPad can have one (a keyboard case),
+  // and there the Esc step must be said although the key hint is hidden on touch.
   test.skip(info.project.name.startsWith("Mobile"), "keys of a hardware keyboard");
   await withEditor(page, sessionsDir, info, async ({ pane, editor, field }) => {
     await field.click();
