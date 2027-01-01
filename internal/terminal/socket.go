@@ -1,8 +1,10 @@
 package terminal
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -43,7 +45,8 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	socket, err := websocket.Accept(w, r, nil)
+	taken := &takenConn{ResponseWriter: w}
+	socket, err := websocket.Accept(taken, r, nil)
 	if err != nil {
 		return nil // Accept has answered.
 	}
@@ -69,8 +72,27 @@ func (m *Manager) ServeSocket(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 	}()
-	t.serve(ctx, query, socketConn{socket}, func() { _ = socket.Close(websocket.StatusNormalClosure, "") })
+	t.serve(ctx, query, socketConn{socket}, func() {
+		_ = taken.conn.SetDeadline(time.Now().Add(closeLimit))
+		_ = socket.Close(websocket.StatusNormalClosure, "")
+	})
 	return nil
+}
+
+// closeLimit is for a page that does not finish the close. The library has a limit too, but
+// not for one that stops in the middle of a message. Tests shorten it.
+var closeLimit = 5 * time.Second
+
+// takenConn remembers the connection that the WebSocket library takes over.
+type takenConn struct {
+	http.ResponseWriter
+	conn net.Conn
+}
+
+func (c *takenConn) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	conn, buffered, err := http.NewResponseController(c.ResponseWriter).Hijack()
+	c.conn = conn
+	return conn, buffered, err
 }
 
 // Serve shows a terminal to owner over conn until the terminal or ctx ends. The
