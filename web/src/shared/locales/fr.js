@@ -196,6 +196,8 @@ export default {
   'swarm.answerFailed': "Votre réponse n'a pas été envoyée : {error}",
   'swarm.title': 'Essaim',
   'swarm.new': 'Nouvel essaim',
+  'swarm.tooOld':
+    'Le pi-web de cet ordinateur est trop ancien pour les essaims. Ceci est une session ordinaire.',
   'swarm.newHint':
     "Cette session dirige un essaim : elle peut démarrer d'autres sessions pour des parties du travail. Les règles correspondantes accompagnent votre premier message.",
   'swarm.readRules': 'Les lire ou les modifier',

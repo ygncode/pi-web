@@ -194,6 +194,7 @@ export default {
   'swarm.answerFailed': 'Jawapan anda tidak dihantar: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm baharu',
+  'swarm.tooOld': 'pi-web pada komputer itu terlalu lama untuk swarm. Ini ialah sesi biasa.',
   'swarm.newHint':
     'Sesi ini mengetuai swarm: ia boleh memulakan sesi lain untuk sebahagian daripada kerja. Peraturan untuk itu dihantar bersama mesej pertama anda.',
   'swarm.readRules': 'Baca atau ubah peraturan',

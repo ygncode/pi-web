@@ -195,6 +195,8 @@ export default {
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
   'swarm.title': 'Schwarm',
   'swarm.new': 'Neuer Schwarm',
+  'swarm.tooOld':
+    'Das pi-web auf diesem Computer ist zu alt für Schwärme. Dies ist eine gewöhnliche Sitzung.',
   'swarm.newHint':
     'Diese Sitzung leitet einen Schwarm: Sie kann andere Sitzungen für Teile der Arbeit starten. Die Regeln dafür werden mit deiner ersten Nachricht gesendet.',
   'swarm.readRules': 'Lesen oder ändern',

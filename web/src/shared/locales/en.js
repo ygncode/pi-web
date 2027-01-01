@@ -196,6 +196,7 @@ export default {
   'swarm.answerFailed': 'Your answer was not sent: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'New swarm',
+  'swarm.tooOld': 'The pi-web on that computer is too old for swarms. This is an ordinary session.',
   'swarm.newHint':
     'This session leads a swarm: it can start other sessions for parts of the work. Rules for that go with your first message.',
   'swarm.readRules': 'Read or change them',

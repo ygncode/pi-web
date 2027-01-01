@@ -1,6 +1,11 @@
+<script module>
+  // Texts that were not saved when the section was left, by machine.
+  const unsaved = {};
+</script>
+
 <script>
   // The texts that sessions of a swarm get, see internal/server/swarm_rules.go.
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { getJSON, postJSON } from '../../shared/api.js';
   import { t } from '../../shared/i18n.js';
   import { apiUrl } from '../../shared/machine.js';
@@ -27,7 +32,7 @@
 
   function show(rules) {
     saved = rules;
-    text = { lead: rules.lead, node: rules.node };
+    text = { lead: rules.lead, node: rules.node, ...unsaved[machineId] };
     limits = { ...rules.limits };
   }
 
@@ -40,10 +45,14 @@
     }
   }
 
-  const save = (key) =>
-    send({ [key]: text[key] }, (rules) => {
-      text[key] = rules[key];
+  const isChanged = (key) => !!saved && text[key] !== saved[key];
+
+  function save(key) {
+    const sent = text[key];
+    send({ [key]: sent }, (rules) => {
+      if (text[key] === sent) text[key] = rules[key]; // else he has typed on
     });
+  }
 
   function saveLimit(event, key) {
     const { valueAsNumber, validity } = event.currentTarget;
@@ -73,7 +82,18 @@
   }
 
   onMount(load);
+  onDestroy(() => {
+    const left = fields.filter(({ key }) => isChanged(key)).map(({ key }) => [key, text[key]]);
+    if (left.length > 0) unsaved[machineId] = Object.fromEntries(left);
+    else if (saved) delete unsaved[machineId];
+  });
+
+  function onBeforeUnload(event) {
+    if (fields.some(({ key }) => isChanged(key))) event.preventDefault();
+  }
 </script>
+
+<svelte:window onbeforeunload={onBeforeUnload} />
 
 <section class="settings-section">
   <div class="settings-section-title">{t('swarm.title')}</div>
@@ -85,7 +105,7 @@
         <p>{t('swarm.limitsHint')}</p>
       </div>
       {#each limitFields as { key, label, step } (key)}
-        <label class="settings-row">
+        <label class="settings-row swarm-limit-row">
           <span class="settings-row-label"><span class="name">{t(label)}</span></span>
           <input
             type="number"

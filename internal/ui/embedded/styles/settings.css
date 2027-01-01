@@ -1486,4 +1486,11 @@ body.pi-session-page .terminal-new {
   border-radius: 8px;
   font: inherit;
   text-align: right;
+  appearance: textfield;
+}
+.swarm-limit::-webkit-inner-spin-button { display: none; }
+.settings-row.swarm-limit-row { flex-direction: row; align-items: center; }
+/* iOS zooms into a smaller field. */
+@media (pointer: coarse) {
+  .swarm-rules-field textarea, .swarm-limit { font-size: 16px; }
 }

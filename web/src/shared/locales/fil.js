@@ -196,6 +196,8 @@ export default {
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'Bagong swarm',
+  'swarm.tooOld':
+    'Masyadong luma ang pi-web sa computer na iyon para sa mga swarm. Karaniwang session ito.',
   'swarm.newHint':
     'Nangunguna ang session na ito sa isang swarm: maaari itong magsimula ng ibang mga session para sa mga bahagi ng gawain. Kasama ng una mong mensahe ang mga patakaran para rito.',
   'swarm.readRules': 'Basahin o baguhin ang mga ito',

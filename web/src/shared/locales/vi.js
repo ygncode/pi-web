@@ -194,6 +194,7 @@ export default {
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm mới',
+  'swarm.tooOld': 'pi-web trên máy tính đó quá cũ để dùng swarm. Đây là một phiên thông thường.',
   'swarm.newHint':
     'Phiên này chủ trì một swarm: nó có thể khởi chạy các phiên khác cho từng phần công việc. Quy tắc cho việc đó được gửi kèm tin nhắn đầu tiên của bạn.',
   'swarm.readRules': 'Đọc hoặc thay đổi quy tắc',
