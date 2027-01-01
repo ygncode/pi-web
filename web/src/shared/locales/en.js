@@ -156,6 +156,8 @@ export default {
   'session.new': 'New',
   'session.thinking': 'Thinking',
   'session.newSession': 'Start a new session',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'New session',
   'session.toggleScratchpad': 'Toggle scratchpad',
   'session.actions': 'Session actions',
   'session.activityView': 'Activity',
@@ -209,6 +211,23 @@ export default {
   'swarm.rulesWords':
     'pi-web fills in {names}. A swarm keeps the rules it began with. The limits hold whatever the text says.',
   'swarm.rulesOriginal': 'Back to the original',
+  'swarm.pause': 'Pause swarm',
+  'swarm.resume': 'Resume swarm',
+  'swarm.paused': 'Paused',
+  'swarm.stopAll': 'Stop all sessions…',
+  'swarm.stop': 'Stop all',
+  'swarm.stopNow': 'Stop now',
+  'swarm.stopTitle': 'Stop all sessions of “{name}”?',
+  'swarm.stopMessage':
+    'Those at work stop at once, also in the middle of a command, and nothing starts until you resume the swarm. Nothing is deleted. “Pause swarm” waits for the end of each step instead.',
+  'swarm.pausing': 'Pausing',
+  'swarm.pausingWhy': 'These finish the step they are at. Nothing else starts.',
+  'swarm.pausedSafe': 'Paused. Safe to leave.',
+  'swarm.pausedWhy': 'Messages wait until you resume the swarm, also yours.',
+  'swarm.pausedQuestions': 'Questions for you: {count}. Answer them after you resume the swarm.',
+  'swarm.pauseTooOld':
+    'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
+  'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',
   'swarm.noRoomRunning': '{have} sessions of swarms are at work, and {limit} may be.',

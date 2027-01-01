@@ -1206,6 +1206,7 @@ describe('App', () => {
       restoreScroll();
       delete document.startViewTransition;
       delete window.matchMedia;
+      delete document.documentElement.dataset.piNav;
     });
 
     it('animates a pathname change with startViewTransition when available', async () => {
@@ -1216,6 +1217,43 @@ describe('App', () => {
       expect(document.documentElement.dataset.piNav).toBe('route');
       await vi.waitFor(() => expect(document.querySelector('.settings-page')).toBeTruthy());
       await vi.waitFor(() => expect(document.documentElement.dataset.piNav).toBeUndefined());
+    });
+
+    it('shows the new page without the animation when the browser draws no frame', () => {
+      vi.useFakeTimers();
+      try {
+        const skipTransition = vi.fn();
+        document.startViewTransition = vi.fn((update) => {
+          skipTransition.mockImplementation(update);
+          return { finished: new Promise(() => {}), skipTransition };
+        });
+        mountAtPath('/');
+        window.history.pushState({}, '', '/settings');
+        vi.advanceTimersByTime(299);
+        expect(skipTransition).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1);
+        flushSync();
+        expect(document.querySelector('.settings-page')).toBeTruthy();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('does not cut short an animation that has started', async () => {
+      vi.useFakeTimers();
+      try {
+        const skipTransition = vi.fn();
+        document.startViewTransition = vi.fn((update) => {
+          Promise.resolve().then(update);
+          return { finished: new Promise(() => {}), skipTransition };
+        });
+        mountAtPath('/');
+        window.history.pushState({}, '', '/settings');
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(skipTransition).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('switches session→session in place, without a view transition', async () => {

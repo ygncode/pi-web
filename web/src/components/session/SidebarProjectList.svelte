@@ -9,8 +9,11 @@
     FolderOpen,
     Hourglass,
     Network,
+    Pause,
     Pencil,
+    Play,
     Plus,
+    Square,
     Trash2,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
@@ -26,6 +29,7 @@
   import {
     askAboutReports,
     askAndRenameSession,
+    changeSwarm,
     runArchiveAction,
   } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
@@ -194,6 +198,19 @@
               label: t('swarm.reports'),
               icon: Network,
               onSelect: () => askAboutReports(session, { machineId }),
+            },
+            {
+              key: 'pause',
+              label: t(session.paused ? 'swarm.resume' : 'swarm.pause'),
+              icon: session.paused ? Play : Pause,
+              onSelect: () =>
+                changeSwarm(session.paused ? 'resume' : 'pause', session, { machineId }),
+            },
+            {
+              key: 'stop',
+              label: t('swarm.stopAll'),
+              icon: Square,
+              onSelect: () => changeSwarm('stop', session, { machineId }),
             },
           ]
         : []),
@@ -386,13 +403,13 @@
                     >
                   {/if}
                   <span class="sidebar-project-session-title">{session.name}</span>
-                  {#if session.held}
-                    <span
-                      class="sidebar-swarm-lead"
-                      role="img"
-                      aria-label={t('swarm.held')}
-                      title={t('swarm.held')}
-                      >{@html icon(Hourglass, { size: 13, strokeWidth: 1.8 })}</span
+                  {#if session.held || (session.paused && row.isLead)}
+                    {@const state = t(session.paused ? 'swarm.paused' : 'swarm.held')}
+                    <span class="sidebar-swarm-lead" role="img" aria-label={state} title={state}
+                      >{@html icon(session.paused ? Pause : Hourglass, {
+                        size: 13,
+                        strokeWidth: 1.8,
+                      })}</span
                     >
                   {/if}
                   {#if activeSession}

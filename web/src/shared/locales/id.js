@@ -155,6 +155,8 @@ export default {
   'session.new': 'Baru',
   'session.thinking': 'Berpikir',
   'session.newSession': 'Mulai sesi baru',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Sesi baru',
   'session.toggleScratchpad': 'Alihkan papan coret',
   'session.actions': 'Tindakan sesi',
   'session.activityView': 'Aktivitas',
@@ -208,6 +210,24 @@ export default {
   'swarm.rulesWords':
     'pi-web mengisi {names}. Sebuah swarm tetap memakai aturan yang berlaku saat dimulai. Batasannya tetap berlaku apa pun isi teksnya.',
   'swarm.rulesOriginal': 'Kembali ke aslinya',
+  'swarm.pause': 'Jeda swarm',
+  'swarm.resume': 'Lanjutkan swarm',
+  'swarm.paused': 'Dijeda',
+  'swarm.stopAll': 'Hentikan semua sesi…',
+  'swarm.stop': 'Hentikan semua',
+  'swarm.stopNow': 'Hentikan sekarang',
+  'swarm.stopTitle': 'Hentikan semua sesi dari “{name}”?',
+  'swarm.stopMessage':
+    'Sesi yang sedang bekerja langsung berhenti, juga di tengah perintah, dan tidak ada yang dimulai sampai Anda melanjutkan swarm. Tidak ada yang dihapus. Sebaliknya, “Jeda swarm” menunggu hingga setiap langkah selesai.',
+  'swarm.pausing': 'Sedang dijeda',
+  'swarm.pausingWhy':
+    'Sesi-sesi ini menyelesaikan langkah yang sedang dikerjakan. Tidak ada hal lain yang dimulai.',
+  'swarm.pausedSafe': 'Dijeda. Aman untuk ditinggalkan.',
+  'swarm.pausedWhy': 'Pesan menunggu sampai Anda melanjutkan swarm, termasuk pesan Anda.',
+  'swarm.pausedQuestions': 'Pertanyaan untuk Anda: {count}. Jawab setelah Anda melanjutkan swarm.',
+  'swarm.pauseTooOld':
+    'pi-web di komputer itu terlalu lama untuk ini. Tidak ada yang dijeda atau dihentikan.',
+  'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang di komputer ini',
   'swarm.heldTitle': 'Menunggu ruang di komputer ini',
   'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan batasnya {limit}.',

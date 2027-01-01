@@ -717,11 +717,7 @@
         title={t('sidebar.howArtifactsWork')}
         aria-label={t('sidebar.howArtifactsWork')}>{@html icon(CircleHelp, { size: 15 })}</button
       >
-      <ArtifactPanel
-        {sessionId}
-        cwd={projectPath}
-        onWantsRoom={(wants) => (artifactWantsRoom = wants)}
-      />
+      <ArtifactPanel {sessionId} cwd={projectPath} onWantsRoom={() => (artifactWantsRoom = true)} />
     </div>
     <div
       id="right-pane-notes"
