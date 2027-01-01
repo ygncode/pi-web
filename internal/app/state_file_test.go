@@ -70,4 +70,12 @@ func TestStateFileLockBlocksSecondAcquire(t *testing.T) {
 	if err := lockStateFile(f2); err == nil {
 		t.Fatal("second lock should fail while the first is held")
 	}
+
+	// Others read the port and version while pi-web runs.
+	if _, err := f1.WriteAt([]byte("{}"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if content, err := os.ReadFile(path); err != nil || string(content) != "{}" {
+		t.Fatalf("reading the locked file: %q, %v", content, err)
+	}
 }

@@ -132,6 +132,42 @@ describe('createFollowScrollController', () => {
     },
   );
 
+  // The heights of a run on an iPad: the line "Working…" goes away, then the message box
+  // gets smaller, and the reply lands before the browser reports that it moved the page.
+  it.each([
+    ['moved to the new end', 0, true],
+    ['scrolled farther up', 40, false],
+  ])(
+    'the end after the page took something away is the one that counts: %s',
+    (_, extra, follows) => {
+      const { documentImpl, fire, controller } = setup();
+      const content = documentImpl.getElementById('content');
+      let height = 4413;
+      let viewport = 294;
+      Object.defineProperties(content, {
+        scrollHeight: { get: () => height },
+        clientHeight: { get: () => viewport },
+      });
+      content.scrollTo = vi.fn(({ top }) => (content.scrollTop = Math.min(top, height - viewport)));
+      content.scrollTop = height - viewport;
+      fire('scroll');
+      controller.extendPreviewFollow();
+      controller.withoutOwnMove(() => {
+        height = 3874;
+        content.scrollTop = height - viewport;
+      });
+
+      viewport = 386;
+      content.scrollTop = height - viewport - extra;
+      height = 4825;
+      controller.withoutOwnMove(() => {});
+      fire('scroll');
+
+      expect(controller.shouldFollow()).toBe(follows);
+      expect(content.scrollTo).toHaveBeenCalledTimes(follows ? 1 : 0);
+    },
+  );
+
   it('clicking the follow button re-follows and removes the button', () => {
     const { documentImpl, windowImpl, fire, controller } = setup();
     fire('scroll');

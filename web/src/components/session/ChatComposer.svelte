@@ -46,6 +46,8 @@
     chatDisabledReason = '',
     cwd = '',
     modelLabel = '',
+    // The change to it can be older than the entries a long session opens with.
+    thinkingLevel = '',
     // The machine went away while this chat was open.
     offline = false,
     onRetry = () => {},
@@ -71,6 +73,10 @@
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
   const toolbar = new ChatToolbarState();
+  untrack(() => {
+    toolbar.setKnownThinkingLevel(thinkingLevel);
+    toolbar.setThinkingLabel(thinkingLevel);
+  });
   $effect.pre(() => {
     toolbar.isOffline = offline;
     // The notice must not cover the end of the chat.

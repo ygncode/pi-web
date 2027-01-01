@@ -1,7 +1,15 @@
 <script>
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { getJSON } from '../../shared/api.js';
-  import { icon, ChevronLeft, Folder, FileText, Pencil, RefreshCw } from '../../shared/icons.js';
+  import {
+    icon,
+    ChevronLeft,
+    Folder,
+    FileText,
+    MessageSquare,
+    Pencil,
+    RefreshCw,
+  } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { isServiceMode } from '../../shared/line-events.js';
   import { apiUrl } from '../../shared/machine.js';
@@ -18,11 +26,13 @@
   import FileCode from './FileCode.svelte';
   import FileFrameBar from './FileFrameBar.svelte';
   import FileMarkdown from './FileMarkdown.svelte';
+  import FileTree from './FileTree.svelte';
   import {
     MAX_PREVIEWED_BYTES,
     isMarkdown,
     loadCodeView,
   } from '../../session/files/code-prefs.svelte.js';
+  import { createFolderTree, parentFolder } from '../../session/files/folder-tree.svelte.js';
 
   let { sessionId, active = false } = $props();
   const machineId = viewMachine();
@@ -41,6 +51,7 @@
   };
 
   let mode = $state('all');
+  // The folder opened last: Manage is for this one.
   let folder = $state('');
   let query = $state('');
   let showIgnored = $state(false);
@@ -68,11 +79,10 @@
   let editorLoading = $state(false);
   // On the website, said once in each browser before anything can be changed there.
   let told = $state(!isServiceMode() || loadJSON(TOLD_KEY, false) === true);
+  const isTree = $derived(mode === 'all' && !query.trim());
   const draftKey = $derived(selected && fileDraftKey(machineId, sessionId, selected.path));
   const actionPath = $derived(
-    selected?.kind === 'deleted'
-      ? null
-      : (selected?.path ?? (mode === 'all' && !query.trim() ? folder || '.' : null)),
+    selected?.kind === 'deleted' ? null : (selected?.path ?? (isTree ? folder || '.' : null)),
   );
   const actionUrl = $derived(
     apiUrl(`/api/project-file-actions?${new URLSearchParams({ id: sessionId })}`, machineId),
@@ -88,19 +98,44 @@
     });
   }
 
+  const tree = createFolderTree((path, signal) =>
+    read(
+      { id: sessionId, ...(path && { dir: path }), ...(showIgnored && { ignored: '1' }) },
+      signal,
+    ),
+  );
+  const shownList = $derived(isTree ? tree.root : listing);
+  // A file changed again after it was staged is in both. An older machine does not tell them apart.
+  const listGroups = $derived.by(() => {
+    const files = shownList?.files ?? [];
+    if (!files.some((entry) => entry.staged || entry.unstaged)) return [{ id: 'all', files }];
+    return ['staged', 'unstaged']
+      .map((id) => ({ id, files: files.filter((entry) => entry[id]) }))
+      .filter((group) => group.files.length);
+  });
+  const isFolderMissing = $derived(
+    isTree && tree.isCurrent && folder && !tree.rows.some(({ entry }) => entry?.path === folder),
+  );
+  const listFailed = $derived(isTree ? Boolean(tree.root?.failed) : listingFailed);
+
   $effect(() => {
-    if (!active || !sessionId) return;
+    if (!active || !sessionId || !isTree) return;
+    reload;
+    showIgnored;
+    untrack(tree.refresh);
+    return tree.stop;
+  });
+
+  $effect(() => {
+    if (!active || !sessionId || isTree) return;
     reload;
     const params = { id: sessionId };
     let delay = 0;
     if (mode === 'changes') {
       params.changes = '1';
     } else {
-      const term = query.trim();
-      if (term) {
-        params.q = term;
-        delay = 180;
-      } else if (folder) params.dir = folder;
+      params.q = query.trim();
+      delay = 180;
       if (showIgnored) params.ignored = '1';
     }
     const controller = new AbortController();
@@ -179,33 +214,38 @@
     heading?.focus();
   }
 
+  async function openFolder(path) {
+    selected = null;
+    query = '';
+    mode = 'all';
+    folder = path;
+    tree.reveal(path);
+    reload++;
+    await focusHeading();
+    tree.wantsFocus = true;
+  }
+
+  function toggleFolder({ path }) {
+    actionNotice = null;
+    folder = tree.toggle(path) ? path : parentFolder(path);
+  }
+
   function openEntry(entry) {
     actionNotice = null;
     if (entry.isDir) {
-      query = '';
-      folder = entry.path;
-    } else {
-      preview = null;
-      previewFailed = false;
-      // Preview for markdown, once its size is known (see below).
-      viewTab = 'code';
-      previewPicked = false;
-      editorFailed = false;
-      selected = entry;
-      // Fetched while the file is read, so that it shows with its lines at once.
-      loadCodeView().catch(() => {});
+      openFolder(entry.path);
+      return;
     }
+    preview = null;
+    previewFailed = false;
+    // Preview for markdown, once its size is known (see below).
+    viewTab = 'code';
+    previewPicked = false;
+    editorFailed = false;
+    selected = entry;
+    // Fetched while the file is read, so that it shows with its lines at once.
+    loadCodeView().catch(() => {});
     focusHeading();
-  }
-
-  function openLinked({ path, isDir }) {
-    if (isDir) {
-      selected = null;
-      query = '';
-      mode = 'all';
-      folder = path;
-      focusHeading();
-    } else openEntry({ path });
   }
 
   async function openEditor() {
@@ -256,7 +296,10 @@
   function appliedAction(action, entry) {
     if (action === 'delete') {
       if (selected) selected = null;
-      else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
+      else {
+        tree.close(folder);
+        folder = parentFolder(folder);
+      }
     } else {
       openEntry(entry);
     }
@@ -266,16 +309,8 @@
 
   // Shows what is there now instead of guessing what became of it.
   function unconfirmedAction(action) {
-    const isCreating = action.startsWith('create-');
     actionNotice = { key: 'projectFiles.actionUnconfirmed', path: '', isUnconfirmed: true };
-    if (!isCreating) {
-      if (selected) folder = selected.path.slice(0, Math.max(0, selected.path.lastIndexOf('/')));
-      else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
-    }
-    selected = null;
-    query = '';
-    mode = 'all';
-    reload++;
+    openFolder(action.startsWith('create-') ? folder : parentFolder(selected?.path ?? folder));
   }
 
   function confirmTold() {
@@ -283,11 +318,12 @@
     told = true;
   }
 
-  function goBack() {
+  async function goBack() {
     actionNotice = null;
-    if (selected) selected = null;
-    else folder = folder.slice(0, Math.max(0, folder.lastIndexOf('/')));
-    focusHeading();
+    const { path } = selected;
+    selected = null;
+    await focusHeading();
+    if (isTree && tree.focused === path) tree.wantsFocus = true;
   }
 </script>
 
@@ -317,7 +353,7 @@
   {#if actionNotice}
     <p class="project-files-status" role="status">
       {t(actionNotice.key, { path: actionNotice.path })}
-      {#if actionNotice.isUnconfirmed && listing && !selected}
+      {#if actionNotice.isUnconfirmed && !selected && (isTree ? tree.isCurrent && !listFailed : listing)}
         {t('projectFiles.actionUnconfirmedList')}
       {/if}
     </p>
@@ -377,7 +413,7 @@
               path={selected.path}
               {sessionId}
               {machineId}
-              onOpenFile={openLinked}
+              onOpenFile={openEntry}
             />
           {:else}
             {#key selected.path}
@@ -443,14 +479,6 @@
       </div>
     {/if}
     <div class="project-files-bar">
-      {#if mode === 'all' && folder && !query.trim()}
-        <button
-          type="button"
-          class="project-files-action"
-          aria-label={t('common.back')}
-          onclick={goBack}>{@html icon(ChevronLeft)}</button
-        >
-      {/if}
       <h3 tabindex="-1" bind:this={heading}>
         {mode === 'changes'
           ? t('projectFiles.changedFiles')
@@ -466,7 +494,7 @@
       {/if}
     </div>
     <div class="project-files-entries">
-      {#if mode === 'all' && !query.trim() && !folder && draftPaths.length}
+      {#if isTree && draftPaths.length}
         <div class="project-files-bar"><h3>{t('projectFiles.drafts')}</h3></div>
         <ul>
           {#each draftPaths as path (path)}
@@ -481,13 +509,13 @@
         </ul>
         <div class="project-files-bar"><h3>{t('projectFiles.all')}</h3></div>
       {/if}
-      {#if listingFailed}
+      {#if listFailed}
         <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
-      {:else if !listing}
+      {:else if !shownList}
         <p class="project-files-status" role="status">{t('projectFiles.loading')}</p>
-      {:else if mode === 'changes' && !listing.isRepo}
+      {:else if mode === 'changes' && !shownList.isRepo}
         <p class="project-files-status">{t('diff.notRepo')}</p>
-      {:else if !listing.files.length}
+      {:else if !shownList.files.length}
         <p class="project-files-status">
           {t(
             mode === 'changes'
@@ -497,26 +525,48 @@
                 : 'projectFiles.emptyFolder',
           )}
         </p>
+      {:else if isTree}
+        {#if isFolderMissing}
+          <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
+        {/if}
+        <FileTree {tree} onOpen={openEntry} onToggle={toggleFolder} />
       {:else}
-        <ul>
-          {#each listing.files as entry (entry.path)}
-            <li>
-              <button type="button" class="project-files-entry" onclick={() => openEntry(entry)}>
-                {@html icon(entry.isDir ? Folder : FileText, { size: 15 })}
-                <span class="project-files-path"
-                  >{mode === 'all' && !query.trim()
-                    ? entry.path.split('/').at(-1)
-                    : entry.path}</span
-                >
-                {#if changeLabels[entry.kind]}<span class="project-files-kind"
-                    >{t(changeLabels[entry.kind])}</span
-                  >{/if}
-              </button>
-            </li>
-          {/each}
-        </ul>
+        {#if shownList.files.some((entry) => entry.editedHere)}
+          <p class="project-files-legend">
+            {@html icon(MessageSquare, { size: 13 })}{t('projectFiles.editedHere')}
+          </p>
+        {/if}
+        {#each listGroups as group (group.id)}
+          {#if group.id !== 'all'}
+            <h4 class="project-files-group" id="project-files-{group.id}">
+              {t(`projectFiles.${group.id}`)} <span>{group.files.length}</span>
+            </h4>
+          {/if}
+          <ul aria-labelledby={group.id === 'all' ? undefined : `project-files-${group.id}`}>
+            {#each group.files as entry (entry.path)}
+              {@const kind = changeLabels[entry[group.id] ?? entry.kind]}
+              <li>
+                <button type="button" class="project-files-entry" onclick={() => openEntry(entry)}>
+                  {@html icon(entry.isDir ? Folder : FileText, { size: 15 })}
+                  <span class="project-files-path"
+                    >{entry.path}{#if entry.editedHere}<span
+                        class="project-files-edited"
+                        title={t('projectFiles.editedHere')}
+                        >{@html icon(MessageSquare, { size: 13 })}<span class="sr-only"
+                          >{t('projectFiles.editedHere')}</span
+                        ></span
+                      >{/if}</span
+                  >
+                  {#if kind}<span class="project-files-kind">{t(kind)}</span>{/if}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
-      {#if listing?.truncated}<p class="project-files-status">{t('projectFiles.limited')}</p>{/if}
+      {#if !isTree && listing?.truncated}<p class="project-files-status">
+          {t('projectFiles.limited')}
+        </p>{/if}
     </div>
   {/if}
 </div>
