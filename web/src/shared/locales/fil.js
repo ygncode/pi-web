@@ -1562,6 +1562,28 @@ export default {
   'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
     'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
+  'control.startTitle': 'Humihiling ang {computer} na magsimula ng trabaho sa {machine}',
+  'control.startTitleHere': 'Humihiling ang {computer} na magsimula ng trabaho sa computer na ito',
+  'control.messageTitle': 'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa {machine}',
+  'control.messageTitleHere':
+    'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa computer na ito',
+  'control.fromSession': 'Hiniling ng session',
+  'control.session': 'Sesyon',
+  'control.folder': 'Folder',
+  'control.newFolder': 'Wala pa ang folder na ito. Gagawin ito.',
+  'control.model': 'Modelo',
+  'control.thinking': 'Antas ng pag-iisip',
+  'control.text': 'Ang sasabihin kay pi',
+  'control.rights':
+    'Gagana na ang pi gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Sasaklawin din ng iyong pagsang-ayon ang iba pang mensahe sa session na ito sa loob ng 24 na oras.',
+  'control.readAll': 'I-scroll hanggang dulo ng teksto para makapagsabi ng oo.',
+  'control.yes': 'Oo, simulan ito',
+  'control.yesMessage': 'Oo, ipadala ito',
+  'control.no': 'Hindi',
+  'control.later': 'Mamaya',
+  'control.more': '{count} pa ang naghihintay pagkatapos nito',
+  'control.started': 'Ginagawa na ito ng pi',
+  'control.failed': 'Hindi ito nasimulan: {error}',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',
