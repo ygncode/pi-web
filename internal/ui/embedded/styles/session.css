@@ -6117,8 +6117,9 @@
     }
 
     /* A low window, or messages in the queue, leave less room than that: the box gives
-       way, or its buttons were below the edge. With a keyboard see "On-screen keyboard". */
-    html:not(.pi-keyboard-open) .pi-chat-composer:has(> .pi-chat-shell.expanded) {
+       way, or its buttons were below the edge. With a keyboard see "On-screen keyboard".
+       No :has() here: with it, each word of an answer restyled the whole page. */
+    html:not(.pi-keyboard-open) .pi-chat-composer.has-expanded-box {
       flex-shrink: 1;
       min-height: 0;
       display: flex;
