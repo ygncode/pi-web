@@ -21,6 +21,16 @@ export function createFolderTree(read) {
   const reading = new SvelteMap();
   let refreshes = 0;
 
+  const has = (files, path) => files.some((entry) => entry.path === path);
+
+  // Opened from a link or a search, but ignored by Git or past the end of a long listing.
+  const leftOut = (folder, files) =>
+    [...open]
+      .filter(
+        (path) => parentFolder(path) === folder && listings.get(path)?.files && !has(files, path),
+      )
+      .map((path) => ({ path, isDir: true }));
+
   const rows = $derived.by(() => {
     const found = [];
     const addFolder = (folder, level) => {
@@ -28,8 +38,9 @@ export function createFolderTree(read) {
       const addNote = (note) => found.push({ key: `${note}:${folder}`, note, level });
       if (!listing) return addNote('loading');
       if (listing.failed) return addNote('failed');
-      if (!listing.files.length) addNote('empty');
-      listing.files.forEach((entry, index) => {
+      const entries = [...listing.files, ...leftOut(folder, listing.files)];
+      if (!entries.length) addNote('empty');
+      entries.forEach((entry, index) => {
         const isOpen = entry.isDir && open.has(entry.path);
         found.push({
           key: `/${entry.path}`,
@@ -38,7 +49,7 @@ export function createFolderTree(read) {
           level,
           isOpen,
           position: index + 1,
-          siblings: listing.truncated ? -1 : listing.files.length,
+          siblings: listing.truncated ? -1 : entries.length,
         });
         if (isOpen) addFolder(entry.path, level + 1);
       });
@@ -70,6 +81,12 @@ export function createFolderTree(read) {
       while (queue.length && refresh === refreshes) await readFolder(queue.shift());
     };
     await Promise.all(Array.from({ length: MAX_READS }, readNext));
+    if (refresh !== refreshes) return;
+    for (const path of [...open]) {
+      const around = listings.get(parentFolder(path))?.files;
+      const isGone = around && listings.get(path)?.failed && !has(around, path);
+      if (isGone) close(path);
+    }
   }
 
   function shownFolders(below = '') {
@@ -78,6 +95,11 @@ export function createFolderTree(read) {
         (!below || path === below || path.startsWith(`${below}/`)) &&
         foldersTo(path).every((folder) => open.has(folder)),
     );
+  }
+
+  function close(path) {
+    listings.delete(path);
+    return open.delete(path);
   }
 
   function stop() {
@@ -110,7 +132,11 @@ export function createFolderTree(read) {
     get wantsFocus() {
       return wantsFocus;
     },
+    set wantsFocus(wanted) {
+      wantsFocus = wanted;
+    },
     stop,
+    close,
     /** Reads the folders on screen again. What is there stays until the answer comes. */
     async refresh() {
       stop();
@@ -132,11 +158,7 @@ export function createFolderTree(read) {
     reveal(path) {
       for (const folder of foldersTo(path)) open.add(folder);
       focused = path;
-      wantsFocus = true;
       isCurrent = false;
-    },
-    focusAgain() {
-      wantsFocus = true;
     },
   };
 }

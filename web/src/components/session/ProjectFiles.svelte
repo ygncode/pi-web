@@ -108,6 +108,9 @@
       .map((id) => ({ id, files: files.filter((entry) => entry[id]) }))
       .filter((group) => group.files.length);
   });
+  const isFolderMissing = $derived(
+    isTree && tree.isCurrent && folder && !tree.rows.some(({ entry }) => entry?.path === folder),
+  );
   const listFailed = $derived(isTree ? Boolean(tree.root?.failed) : listingFailed);
 
   $effect(() => {
@@ -199,13 +202,15 @@
     heading?.focus();
   }
 
-  function openFolder(path) {
+  async function openFolder(path) {
     selected = null;
     query = '';
     mode = 'all';
     folder = path;
     tree.reveal(path);
     reload++;
+    await focusHeading();
+    tree.wantsFocus = true;
   }
 
   function toggleFolder({ path }) {
@@ -277,7 +282,10 @@
   function appliedAction(action, entry) {
     if (action === 'delete') {
       if (selected) selected = null;
-      else toggleFolder({ path: folder });
+      else {
+        tree.close(folder);
+        folder = parentFolder(folder);
+      }
     } else {
       openEntry(entry);
     }
@@ -287,15 +295,8 @@
 
   // Shows what is there now instead of guessing what became of it.
   function unconfirmedAction(action) {
-    const isCreating = action.startsWith('create-');
     actionNotice = { key: 'projectFiles.actionUnconfirmed', path: '', isUnconfirmed: true };
-    if (!isCreating) {
-      folder = parentFolder(selected?.path ?? folder);
-    }
-    selected = null;
-    query = '';
-    mode = 'all';
-    reload++;
+    openFolder(action.startsWith('create-') ? folder : parentFolder(selected?.path ?? folder));
   }
 
   function confirmTold() {
@@ -308,7 +309,7 @@
     const { path } = selected;
     selected = null;
     await focusHeading();
-    if (isTree && tree.focused === path) tree.focusAgain();
+    if (isTree && tree.focused === path) tree.wantsFocus = true;
   }
 </script>
 
@@ -511,6 +512,9 @@
           )}
         </p>
       {:else if isTree}
+        {#if isFolderMissing}
+          <p class="project-files-status" role="status">{t('projectFiles.listError')}</p>
+        {/if}
         <FileTree {tree} onOpen={openEntry} onToggle={toggleFolder} />
       {:else}
         {#if shownList.files.some((entry) => entry.editedHere)}

@@ -22,7 +22,9 @@
   $effect(() => {
     if (!tree.wantsFocus) return;
     const row = tree.rows[focusable];
-    if (row?.entry?.path === tree.focused) list.children[focusable].focus();
+    // The user went somewhere else before the answer came.
+    if (!document.activeElement?.matches('body, .project-files h3')) tree.wantsFocus = false;
+    else if (row?.entry?.path === tree.focused) list.children[focusable].focus();
     else if (tree.isCurrent) tree.focused = '';
   });
 
