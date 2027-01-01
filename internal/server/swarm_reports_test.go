@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
@@ -314,6 +315,26 @@ func TestReportsEndUntilTheUserWrites(t *testing.T) {
 	case again := <-pushes:
 		t.Fatalf("told twice: %v", again)
 	default:
+	}
+}
+
+func TestTwoThatEndTogetherAtTheLimitTellHimOnce(t *testing.T) {
+	s := startReports(t, finished)
+	push, pushes := readablePushes(t)
+	s.push = push
+	for range swarms.MaxReportRuns {
+		s.queueReport("", "lead.jsonl", "x")
+	}
+	if !s.queueReport("", "lead.jsonl", "a") || !s.queueReport("", "lead.jsonl", "b") { // both, before either tells
+		t.Fatal("not withheld")
+	}
+	s.tellReportsWait(childOfLead)
+	s.tellReportsWait(childOfLead)
+	expectPush(t, pushes, map[string]string{"type": "swarm", "sessionId": "lead.jsonl", "about": childOfLead, "title": "hello", "body": "hello needs you"})
+	select {
+	case again := <-pushes:
+		t.Fatalf("told twice: %v", again)
+	case <-time.After(200 * time.Millisecond):
 	}
 }
 

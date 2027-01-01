@@ -9,7 +9,8 @@ import (
 // it again. Two sessions could wake each other for ever otherwise.
 const MaxReportRuns = 30
 
-// ReportRunsTableDDL counts them. No row is 0.
+// ReportRunsTableDDL counts them. No row is 0. One more than MaxReportRuns: the user was
+// told that reports wait.
 const ReportRunsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_report_runs (
 	swarm_id TEXT PRIMARY KEY,
 	runs     INTEGER NOT NULL
@@ -49,8 +50,20 @@ func (s *Store) TakeReportRun(swarmID string) (ok bool, err error) {
 
 // GiveBackReportRun is for a report that started none.
 func (s *Store) GiveBackReportRun(swarmID string) error {
-	_, err := s.db.Exec(`UPDATE swarm_report_runs SET runs = runs - 1 WHERE swarm_id = ? AND runs > 0`, swarmID)
+	_, err := s.db.Exec(`UPDATE swarm_report_runs SET runs = MIN(runs, ?) - 1 WHERE swarm_id = ? AND runs > 0`, MaxReportRuns, swarmID)
 	return err
+}
+
+// NoteReportsWait is for a report that was withheld. isFirst is true once until the user
+// lets them go on, also when several sessions end at the same time.
+func (s *Store) NoteReportsWait(swarmID string) (isFirst bool, err error) {
+	result, err := s.db.Exec(`INSERT INTO swarm_report_runs (swarm_id, runs) VALUES (?1, ?2 + 1)
+		ON CONFLICT(swarm_id) DO UPDATE SET runs = excluded.runs WHERE runs <= ?2`, swarmID, MaxReportRuns)
+	if err != nil {
+		return false, err
+	}
+	changed, err := result.RowsAffected()
+	return changed > 0, err
 }
 
 func (s *Store) ReportRuns(swarmID string) (runs int, err error) {
