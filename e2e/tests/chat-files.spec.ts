@@ -89,6 +89,48 @@ test("pictures and videos from anywhere show in the chat, and can be paged throu
   }
 });
 
+test.describe("with answers held back", () => {
+  // In Safari the service worker would fetch them past the test.
+  test.use({ serviceWorkers: "block" });
+
+  test("pictures keep their place before they arrive, and the chat stays at its end", async ({ page, sessionsDir }, info) => {
+    for (const name of ["one.png", "two.png", "three.png"]) copyFileSync(join(media, "picture.png"), join(folder, name));
+    // The server cannot tell the size of this one.
+    copyFileSync(join(media, "picture.webp"), join(folder, "four.webp"));
+    const name = uniqueSessionName(info, "chat-place");
+    writeIdleSession(
+      sessionsDir,
+      name,
+      sessionThatSays(`![one](${folder}/one.png)\n\n![four](${folder}/four.webp)\n\nAlso ${folder}/two.png and ${folder}/three.png.`),
+    );
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/shown-file?**", async (route) => {
+      await released;
+      await route.continue();
+    });
+    await collapseScratchpad(page);
+    await page.goto(`/session?id=${encodeURIComponent(name)}`);
+
+    const pictures = page.locator("#messages .zoomable");
+    const heights = () => pictures.evaluateAll((all) => all.map((img) => Math.round(img.getBoundingClientRect().height)));
+    const fromEnd = () =>
+      page.locator("#content").evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+    await expect(pictures).toHaveCount(4);
+    const before = await heights();
+    expect(Math.min(...before)).toBeGreaterThan(100);
+    await expect.poll(fromEnd).toBeLessThan(3);
+
+    release();
+    await expect
+      .poll(() => pictures.evaluateAll((all) => all.map((img) => (img as HTMLImageElement).naturalWidth)))
+      .toEqual([320, 480, 320, 320]);
+    await expect.poll(async () => (await heights())[1]).toBeGreaterThan(before[1]);
+    expect((await heights()).filter((_, index) => index !== 1)).toEqual(before.filter((_, index) => index !== 1));
+    await expect.poll(fromEnd).toBeLessThan(3);
+  });
+});
+
 test("a page pi made runs with the files beside it, in an origin of its own", async ({ page, sessionsDir }, info) => {
   mkdirSync(join(folder, "assets"));
   copyFileSync(join(media, "picture.png"), join(folder, "assets", "p.png"));

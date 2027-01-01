@@ -4,6 +4,7 @@
   import { t } from '../../shared/i18n.js';
   import { fileText, fileUrl } from '../../session/files/file-info.js';
   import { baseName } from '../../session/files/file-names.js';
+  import { keepAtBottom } from '../../session/files/keep-at-bottom.js';
   import { nearScreen } from '../../session/files/near-screen.js';
 
   let { info, label = '', sessionId, machineId, gallery = undefined, onFail = () => {} } = $props();
@@ -12,6 +13,18 @@
   const name = $derived(baseName(info.fullPath));
   let isNear = $state(false);
   let drawing = $state('');
+
+  // Its place is kept from the start: a picture that grows when it arrives moves the chat
+  // away from its end. The server cannot tell the size of every kind.
+  const UNKNOWN_SIZE = { width: 320, height: 180 };
+  let loadedSize = $state.raw(null);
+  const size = $derived(loadedSize || (info.width && info.height ? info : UNKNOWN_SIZE));
+
+  function noteSize(width, height) {
+    if (!width || !height || (width === size.width && height === size.height)) return;
+    keepAtBottom();
+    loadedSize = { width, height };
+  }
 
   $effect(() => {
     if (info.kind !== 'svg' || !isNear) return undefined;
@@ -38,6 +51,10 @@
       aria-label={label || name}
       title={name}
       src={isNear ? `${fileUrl(file)}#t=0.001` : undefined}
+      style:--width={size.width}
+      style:--height={size.height}
+      onloadedmetadata={({ currentTarget }) =>
+        noteSize(currentTarget.videoWidth, currentTarget.videoHeight)}
       onerror={onFail}
     ></video>
   </span>
@@ -62,8 +79,10 @@
     ><img
       class="zoomable"
       src={info.kind === 'svg' ? drawing || undefined : fileUrl(file)}
-      width={info.width}
-      height={info.height}
+      style:--width={size.width}
+      style:--height={size.height}
+      onload={({ currentTarget }) =>
+        noteSize(currentTarget.naturalWidth, currentTarget.naturalHeight)}
       loading="lazy"
       decoding="async"
       alt={label || name}
