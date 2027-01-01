@@ -50,7 +50,8 @@ The numbers are in Settings → Swarm. What the system does not tell holds nobod
 - **Room again:** the queue drainer looks every 5 seconds and at the end of runs, and lets one in at a time, the oldest first. One that was let in counts as running for 30 seconds, until its pi does.
 - **Longer than 10 minutes:** the user is told "NAME needs you", once.
 - **The user** need not wait: what he writes to such a session opens it, and his message follows the one that waited. Only he can use "Start anyway", by the process that asks.
-- Only the first message is checked. Later ones, reports and sessions in no swarm are not.
+- Only the first message is checked. Later ones, reports and sessions in no swarm are not, nor is a fork or a clone: it has a message of the user from the start.
+- When the message that waits is deleted or taken back, the session waits no more, and its next message is checked anew.
 
 ## Rules
 
