@@ -114,6 +114,10 @@ test.describe("on one computer", () => {
     await page.locator("#new-session-header-btn").click();
     await expect(page).not.toHaveURL(new RegExp(FIRST));
     await expect(page.locator("#pi-chat-message")).toBeFocused();
+    // Not the name of its file, which is all the server knows.
+    await expect(page.locator("#session-header-title")).toHaveText("New session");
+    await expect(page).toHaveTitle(/New session/);
+    await expect(page.locator("#sidebar .sidebar-session-title").first()).toHaveText("New session");
 
     await page.goBack();
     await expectOpened(page, "First session", target);

@@ -154,6 +154,8 @@ export default {
   'session.new': 'ใหม่',
   'session.thinking': 'กำลังคิด',
   'session.newSession': 'เริ่มเซสชันใหม่',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'เซสชันใหม่',
   'session.toggleScratchpad': 'สลับสมุดทด',
   'session.actions': 'การดำเนินการเซสชัน',
   'session.activityView': 'กิจกรรม',

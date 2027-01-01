@@ -154,6 +154,8 @@ export default {
   'session.new': 'Mới',
   'session.thinking': 'Suy nghĩ',
   'session.newSession': 'Bắt đầu phiên mới',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'Phiên mới',
   'session.toggleScratchpad': 'Bật/tắt giấy nháp',
   'session.actions': 'Hành động phiên',
   'session.activityView': 'Hoạt động',

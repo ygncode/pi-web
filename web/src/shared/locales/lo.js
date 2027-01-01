@@ -154,6 +154,8 @@ export default {
   'session.new': 'ໃໝ່',
   'session.thinking': 'ກຳລັງຄິດ',
   'session.newSession': 'ເລີ່ມເຊດຊັນໃໝ່',
+  // The name of a session without a message, which has no other yet.
+  'session.unnamed': 'ເຊດຊັນໃໝ່',
   'session.toggleScratchpad': 'ສະຫຼັບກະດານຮ່າງ',
   'session.actions': 'ການກະທຳເຊດຊັນ',
   'session.activityView': 'ກິດຈະກຳ',

@@ -265,12 +265,14 @@
     if (preview || id !== pickedId) view = preview ? 'preview' : 'source';
     pickedId = id;
     lastSelectedId = id;
-    if (preview && selected?.kind === 'preview') onWantsRoom(true);
+    if (preview && selected?.kind === 'preview') onWantsRoom();
   }
 
   function toggleView() {
     view = previewing ? 'source' : 'preview';
-    onWantsRoom(view === 'preview');
+    // The source keeps the room: giving it back moves the chat's text, also while the
+    // user presses something in it, and that click is lost.
+    if (view === 'preview') onWantsRoom();
   }
 
   /** Shows the first of `paths` that is there. */
