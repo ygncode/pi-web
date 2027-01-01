@@ -4,11 +4,14 @@
 
 The line is in TYPE_LINE. QUESTION and END are regular expressions. An answer is followed
 by Enter, unless it ends with "!". Prints what the window showed. Exit status 1 when END
-did not come, or the window was closed. On Windows it needs pywinpty.
+did not come within TYPE_LIMIT seconds (900), or the window was closed. On Windows it needs pywinpty.
 """
 import os
+import queue
 import re
+import signal
 import sys
+import threading
 import time
 
 split = sys.argv.index("--")
@@ -17,7 +20,7 @@ shell = sys.argv[split + 1 :]
 line = os.environ.pop("TYPE_LINE")
 answers = [pair.split("=", 1) for pair in pairs]
 ESCAPES = re.compile(r"\x1b(\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)|[()][0-9A-B]|[=>78])")
-LIMIT = 900
+LIMIT = float(os.environ.pop("TYPE_LIMIT", 900))
 
 if os.name == "nt":
     from winpty import PtyProcess
@@ -43,6 +46,21 @@ else:
     def write(text):
         os.write(terminal, text.encode())
 
+output = queue.Queue()
+
+
+def read_all():
+    # In a thread: a read has no limit of its own, and waits for ever at a question that
+    # nobody answers.
+    while True:
+        try:
+            output.put(read())
+        except EOFError:
+            output.put(None)
+            return
+
+
+threading.Thread(target=read_all, daemon=True).start()
 shown = ""
 deadline = time.time() + LIMIT
 
@@ -57,9 +75,12 @@ def read_until(pattern, since):
     global shown
     while time.time() < deadline:
         try:
-            shown += read()
-        except EOFError:
+            new = output.get(timeout=max(0.1, deadline - time.time()))
+        except queue.Empty:
+            break
+        if new is None:
             return None
+        shown += new
         text = plain()[since:]
         found = []
         for question, answer in [(pattern, None), *answers]:
@@ -69,6 +90,7 @@ def read_until(pattern, since):
         if found:
             first, answer = min(found, key=lambda item: item[0])
             return since + first, answer
+    print(f"!! nothing more came within {LIMIT:.0f} seconds; the window showed:")
     return None
 
 
@@ -91,5 +113,10 @@ if done:
     write("echo still-$(echo here)\r")
     done = bool(read_until("still-here", position))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-print(plain())
-sys.exit(0 if done else 1)
+print(plain(), flush=True)
+if os.name == "nt":
+    window.close(force=True)
+else:
+    os.kill(pid, signal.SIGHUP)
+    os.close(terminal)
+os._exit(0 if done else 1)
