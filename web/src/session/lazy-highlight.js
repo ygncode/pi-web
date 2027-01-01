@@ -2,22 +2,29 @@
 // with `data-highlight-pending` (so the initial paint isn't blocked on
 // highlight.js). Called after the message pane renders + re-renders. Live-only.
 
-export function applyLazyHighlighting(documentImpl) {
-  if (!documentImpl.querySelector('code[data-highlight-pending]')) return;
-  import('highlight.js').then(({ default: hljs }) => {
-    documentImpl.querySelectorAll('code[data-highlight-pending]').forEach((el) => {
-      const lang = el.dataset.lang;
-      const text = el.textContent;
+import { loadHighlighter } from './highlighter.js';
+
+export async function applyLazyHighlighting(documentImpl) {
+  const pending = () => [...documentImpl.querySelectorAll('code[data-highlight-pending]')];
+  const colorBlocks = (blocks, { color }) => {
+    for (const block of blocks) {
       try {
-        el.innerHTML =
-          lang && hljs.getLanguage(lang)
-            ? hljs.highlight(text, { language: lang }).value
-            : hljs.highlightAuto(text).value;
+        block.innerHTML = color(block.textContent, block.dataset.lang);
       } catch {
         /* keep plain text */
       }
-      el.removeAttribute('data-highlight-pending');
-      el.removeAttribute('data-lang');
-    });
-  });
+      block.removeAttribute('data-highlight-pending');
+      block.removeAttribute('data-lang');
+    }
+  };
+  if (!pending().length) return;
+  try {
+    const highlighter = await loadHighlighter();
+    const isReady = ({ dataset: { lang } }) => !lang || highlighter.knows(lang);
+    colorBlocks(pending().filter(isReady), highlighter);
+    const others = pending().map(({ dataset }) => dataset.lang);
+    if (others.length) colorBlocks(pending(), await loadHighlighter(others));
+  } catch {
+    // The file did not arrive: the code stays plain until the next change of the page.
+  }
 }
