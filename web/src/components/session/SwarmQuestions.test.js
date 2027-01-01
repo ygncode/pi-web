@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import SwarmQuestions from './SwarmQuestions.svelte';
+import {
+  machineSessions,
+  resetMachineSessionsForTests,
+} from '../../index/machine-sessions.svelte.js';
+
+const ask = (id, name, parts) => ({ id, name, question: { id: `q-${id}`, parts } });
+const merge = {
+  question: 'Merge the login PR?',
+  reason: 'All tests pass.',
+  recommended: 'Merge',
+  options: [{ label: 'Merge' }, { label: 'Wait' }],
+};
+const notes = { question: 'Publish the notes?', options: [{ label: 'Yes' }, { label: 'No' }] };
+
+let swarm;
+let sent;
+let chatAnswer;
+
+beforeEach(async () => {
+  sent = [];
+  chatAnswer = () => Response.json({ ok: true }, { status: 202 });
+  vi.stubGlobal('fetch', async (url, options = {}) => {
+    if (url.startsWith('/api/session-index')) {
+      const row = (id, startedBy) => ({ id, name: id, project: '/p', startedBy });
+      return Response.json({
+        epoch: 'e',
+        seq: 0,
+        projects: [],
+        sessions: [row('lead'), row('login', 'lead'), row('docs', 'login'), row('other')],
+      });
+    }
+    if (url.startsWith('/api/swarm?id=lead')) return Response.json({ sessions: swarm });
+    sent.push([url, options.body.get('message')]);
+    return chatAnswer();
+  });
+  await machineSessions('').index.load();
+});
+
+afterEach(() => {
+  resetMachineSessionsForTests();
+  vi.unstubAllGlobals();
+});
+
+const show = () => render(SwarmQuestions, { props: { sessionId: 'lead', machineId: '' } });
+
+describe('SwarmQuestions', () => {
+  it('sends the tapped answer to the session that asked, and the next question opens', async () => {
+    swarm = [{ id: 'lead' }, ask('login', 'Login review', [merge]), ask('docs', 'Notes', [notes])];
+    show();
+    const recommended = await screen.findByRole('button', { name: /Merge\s*pi recommends/ });
+    expect(screen.getByText('All tests pass.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Yes' })).not.toBeInTheDocument();
+    await userEvent.click(recommended);
+    await waitFor(() =>
+      expect(sent).toEqual([['/api/chat?id=login', '"Merge the login PR?" = "Merge"']]),
+    );
+    expect(await screen.findByRole('button', { name: 'Yes' })).toBeInTheDocument();
+    expect(screen.queryByText('Merge the login PR?')).not.toBeInTheDocument();
+  });
+
+  it('sends own words with Enter', async () => {
+    swarm = [ask('login', 'Login review', [merge])];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Answer in your own words' }));
+    const input = screen.getByRole('textbox', { name: 'Your answer' });
+    expect(input).toHaveFocus();
+    await userEvent.type(input, '/compact after lunch{Enter}');
+    await waitFor(() => expect(sent).toHaveLength(1));
+    // Never the start of the message, where it would be a command.
+    expect(sent[0][1]).toBe('"Merge the login PR?" = "/compact after lunch"');
+  });
+
+  it('sends several parts together once each has an answer', async () => {
+    swarm = [ask('login', 'Login review', [merge, { ...notes, multiSelect: true }])];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: /^Merge/ }));
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'No' }));
+    await userEvent.click(send);
+    await waitFor(() =>
+      expect(sent[0]?.[1]).toBe(
+        '"Merge the login PR?" = "Merge"\n"Publish the notes?" = "Yes, No"',
+      ),
+    );
+  });
+
+  it('does not answer a question twice, and keeps one whose answer was refused', async () => {
+    swarm = [ask('login', 'Login review', [merge])];
+    show();
+    const wait = await screen.findByRole('button', { name: 'Wait' });
+    chatAnswer = () => Response.json({ error: 'no folder' }, { status: 409 });
+    await userEvent.click(wait);
+    expect(await screen.findByText('Your answer was not sent: no folder')).toBeInTheDocument();
+    expect(wait).toBeEnabled();
+
+    swarm = [];
+    await userEvent.click(wait);
+    expect(await screen.findByText('This question was answered already')).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(wait).not.toBeInTheDocument();
+  });
+
+  it('looks again when a run below it ends, and shows only what is below it', async () => {
+    swarm = [];
+    show();
+    machineSessions('').running.set('docs', '/p');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    swarm = [ask('docs', 'Notes', [notes]), ask('other', 'Other', [merge])];
+    machineSessions('').running.delete('docs');
+    expect(await screen.findByText('Publish the notes?')).toBeInTheDocument();
+    expect(screen.queryByText('Merge the login PR?')).not.toBeInTheDocument();
+  });
+});

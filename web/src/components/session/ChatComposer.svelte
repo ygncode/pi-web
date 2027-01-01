@@ -19,6 +19,7 @@
   import { createChatApi } from '../../session/chat/chat-api.js';
   import { icon, MessageSquare, Terminal } from '../../shared/icons.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
+  import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import MachineUnavailable from '../machines/MachineUnavailable.svelte';
   import GitFooter from './GitFooter.svelte';
   import ChatExpandButton from './chat/ChatExpandButton.svelte';
@@ -50,6 +51,9 @@
   const machineId = viewMachine();
   const machineName = $derived(viewedMachineName(machineId));
   const chatApi = createChatApi({ machineId });
+  const hasStartedOthers = $derived(
+    machineSessions(machineId).index.startedFrom(sessionId).length > 0,
+  );
 
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.
@@ -166,6 +170,11 @@
     disabled={!chatAvailable}
   />
   {#if offline}<MachineUnavailable code="machine_offline" compact {onRetry} />{/if}
+  {#if hasStartedOthers}
+    {#await import('./SwarmQuestions.svelte') then { default: SwarmQuestions }}
+      <SwarmQuestions {sessionId} {machineId} />
+    {/await}
+  {/if}
   <QueuePanel store={queueStore} />
   <ExtensionStatusBar store={extensionStatusStore} />
   {#if toolbar.startError}

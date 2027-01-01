@@ -1,3 +1,5 @@
+import { appendFileSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { launchServer, stopServerAndWait, type StartedServer } from "../lib/server";
 import {
@@ -99,4 +101,56 @@ test("what a session starts is below it, also after a restart", async ({
   // The one that was stopped can count as not seen yet.
   await page.getByRole("button", { name: /^\d done$/ }).click();
   await expect.poll(async () => sorted(await rows(page))).toEqual(sorted(tree));
+});
+
+test("a question of a session below is answered in the chat of the lead", async ({
+  page,
+  ownServer,
+}, testInfo) => {
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });
+  const login = await startFrom(ownServer, lead, "Login review", cwd);
+  const notes = await startFrom(ownServer, lead, "Release notes", cwd);
+  const fileOf = (id: string) => {
+    const folder = readdirSync(ownServer.sessionsDir).find((name) =>
+      readdirSync(join(ownServer.sessionsDir, name)).includes(id),
+    );
+    return join(ownServer.sessionsDir, folder!, id);
+  };
+  const entries = (id: string) =>
+    readFileSync(fileOf(id), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  const ask = (id: string, question: unknown) => {
+    const message = {
+      role: "assistant",
+      content: [{ type: "toolCall", id: "c1", name: "pi_web_ask_user_question", arguments: { questions: [question] } }],
+    };
+    const entry = { type: "message", id: `q-${id}`, parentId: entries(id).at(-1).id, timestamp: new Date().toISOString(), message };
+    appendFileSync(fileOf(id), `${JSON.stringify(entry)}\n`);
+  };
+
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${lead}`);
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  ask(login, {
+    question: "Merge the login PR?",
+    reason: "All 212 tests pass. Two files changed since you last looked.",
+    recommended: "Merge",
+    options: [{ label: "Merge" }, { label: "Wait" }],
+  });
+  ask(notes, { question: "Publish the notes today?", options: [{ label: "Today" }, { label: "Tomorrow" }] });
+  const cards = page.locator(".swarm-question");
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: /Merge the login PR|Publish the notes/ }).first().click();
+  if (await page.getByRole("button", { name: "Today" }).isVisible()) {
+    await page.getByRole("button", { name: /Merge the login PR/ }).click();
+  }
+  await page.screenshot({ path: testInfo.outputPath("swarm-questions.png") });
+  await page.getByRole("button", { name: /^Merge/ }).click();
+  await expect(cards).toHaveCount(1);
+  await expect
+    .poll(() => JSON.stringify(entries(login).filter((entry) => entry.message?.role === "user")))
+    .toContain('Merge the login PR?');
+  await expect(page).toHaveURL(new RegExp(`id=${lead}`));
+  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
 });

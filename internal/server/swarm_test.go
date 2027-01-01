@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
@@ -215,5 +216,44 @@ func TestNoSessionCallsThroughAProxyOrTheWebsite(t *testing.T) {
 	askFromProgram(t, "http://"+listener.Addr().String()+"/", "", "")
 	if seen["direct"] != "lead.jsonl" || seen["website"] != "" || seen["proxy"] != "" {
 		t.Fatalf("%v", seen)
+	}
+}
+
+func TestTheSwarmTellsWhatItsSessionsAsked(t *testing.T) {
+	s, url := startSwarmServer(t, os.Getpid())
+	path := writeSessionFile(t, s.sessionsDir, "p", "child.jsonl")
+	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	if err == nil {
+		err = s.swarms.Fill(node, "child.jsonl")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	question := func() *sessions.Question {
+		var swarm struct{ Sessions []swarmSession }
+		eventually(t, "the session to be idle", func() bool { return !s.computeRunningStatus("child.jsonl") })
+		getSwarmJSON(t, url+"/api/swarm?id=lead.jsonl", &swarm)
+		return swarm.Sessions[1].Question
+	}
+	add := func(line string) {
+		file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		if _, err := file.WriteString(line + "\n"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := question(); got != nil {
+		t.Fatalf("%+v", got)
+	}
+	add(`{"type":"message","id":"q","parentId":"aaaaaaaa","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"}]}]}}]}}`)
+	if got := question(); got == nil || got.Parts[0].Question != "Merge?" {
+		t.Fatalf("%+v", got)
+	}
+	add(`{"type":"message","id":"u","parentId":"q","message":{"role":"user","content":"Yes"}}`)
+	if got := question(); got != nil {
+		t.Fatalf("still %+v", got)
 	}
 }
