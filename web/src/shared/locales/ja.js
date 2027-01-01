@@ -244,6 +244,10 @@ export default {
   'swarm.pausedQuestions': 'あなたへの質問: {count} 件。スウォームを再開してから回答してください。',
   'swarm.pauseTooOld':
     'そのコンピューターの pi-web は古いため、この操作に対応していません。一時停止も停止も行われていません。',
+  'swarm.pausedHere': 'このコンピューターでは一時停止中',
+  'swarm.pausedAway': '他のマシンのセッションは、停止するまで動作し続けます。',
+  'swarm.stateIdle': '停止中',
+  'swarm.stateOffline': 'マシンが応答しません',
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',

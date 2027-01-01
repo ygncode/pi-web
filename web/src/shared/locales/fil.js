@@ -245,6 +245,11 @@ export default {
     'Mga tanong para sa iyo: {count}. Sagutin ang mga ito pagkatapos mong ipagpatuloy ang swarm.',
   'swarm.pauseTooOld':
     'Masyadong luma ang pi-web sa computer na iyon para dito. Walang na-pause o inihinto.',
+  'swarm.pausedHere': 'Naka-pause sa computer na ito',
+  'swarm.pausedAway':
+    'Magpapatuloy ang mga session sa ibang mga machine hanggang sa ihinto mo ang mga ito.',
+  'swarm.stateIdle': 'Hindi gumagana',
+  'swarm.stateOffline': 'Hindi sumasagot ang machine',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',

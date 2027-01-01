@@ -4,6 +4,7 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import {
     icon,
+    Circle,
     CircleAlert,
     CircleCheck,
     CircleX,
@@ -13,6 +14,7 @@
     Play,
     Square,
     UserRound,
+    WifiOff,
   } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
   import { getJSON } from '../../shared/api.js';
@@ -22,7 +24,7 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { changeSwarm } from '../../session/sidebar-actions.svelte.js';
   import { toggleFlow } from '../../session/swarm-flow.svelte.js';
-  import { splitDone, swarmTree } from '../../session/swarm-tree.js';
+  import { keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
   import { viewedMachineName } from '../machines/machine-entries.js';
   import SwarmQuestions from './SwarmQuestions.svelte';
   import SystemUsage from './SystemUsage.svelte';
@@ -42,6 +44,8 @@
     failed: { icon: CircleX, label: 'swarm.stateFailed' },
     stopped: { icon: Square, label: 'swarm.stateStopped' },
     done: { icon: CircleCheck, label: 'swarm.stateDone' },
+    idle: { icon: Circle, label: 'swarm.stateIdle' },
+    offline: { icon: WifiOff, label: 'swarm.stateOffline' },
   };
 
   let swarm = $state.raw(null);
@@ -72,6 +76,22 @@
     tree.nodes.some(({ state }) => ['working', 'held', 'waits'].includes(state)),
   );
   const leadRow = $derived({ id: sessionId, name: tree.lead?.session.name || '' });
+
+  // The machines of another computer cannot be reached through it: its card leads nowhere.
+  function hrefOf(session) {
+    if (session.machine && machineId) return undefined;
+    const path = `/session?id=${encodeURIComponent(session.id)}`;
+    return pageUrl(path, session.machine || machineId);
+  }
+
+  // Nothing tells when a session on another machine starts or ends. Not on the website,
+  // where looking again and again costs live time.
+  const AWAY_MS = 15_000;
+  $effect(() => {
+    if (isServiceMode() || !swarm?.sessions?.some(({ machine }) => machine)) return;
+    const look = setInterval(() => !document.hidden && load(), AWAY_MS);
+    return () => clearInterval(look);
+  });
 
   async function load() {
     clearTimeout(timer);
@@ -128,20 +148,22 @@
 {/snippet}
 
 {#snippet card({ session, state }, isLead = false)}
-  {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+  {@const href = hrefOf(session)}
   <a
     class="swarm-node swarm-node--{state}"
     class:swarm-node--lead={isLead}
     {href}
     onclick={(event) => {
-      if (!isLead) return handleNavClick(event, href);
+      if (!isLead) return href && handleNavClick(event, href);
       event.preventDefault();
       toggleFlow(machineId, sessionId); // its chat is behind this
     }}
   >
     <span class="swarm-node-name">{@render mark(state)}<span>{session.name}</span></span>
     <span class="swarm-node-about"
-      >{[t(STATES[state].label), session.model].filter(Boolean).join(' · ')}</span
+      >{[t(STATES[state].label), session.machineName, session.model]
+        .filter(Boolean)
+        .join(' · ')}</span
     >
     {#if session.now}<span class="swarm-node-now" title={session.now}>{session.now}</span>{/if}
   </a>
@@ -151,7 +173,7 @@
   {@const { shown, done } = splitDone(started)}
   {#if started.length > 0}
     <ul class="swarm-stack">
-      {#each shown as node (node.session.id)}
+      {#each shown as node (keyOfNode(node))}
         <li class:swarm-asks={node.asks}>{@render card(node)}{@render stack(node.started)}</li>
       {/each}
       {#if done.length > 0}<li>{@render doneList(done)}</li>{/if}
@@ -160,7 +182,7 @@
 {/snippet}
 
 {#snippet doneLink({ session })}
-  {@const href = pageUrl(`/session?id=${encodeURIComponent(session.id)}`, machineId)}
+  {@const href = hrefOf(session)}
   <a {href} onclick={(event) => handleNavClick(event, href)}>{session.name}</a>
 {/snippet}
 
@@ -175,7 +197,7 @@
     <details class="swarm-done" open={done.length < 4}>
       <summary>{@render mark('done')}{t('swarm.done', { count: done.length })}</summary>
       <ul>
-        {#each done as node (node.session.id)}
+        {#each done as node (keyOfNode(node))}
           <li>{@render doneLink(node)}</li>
         {/each}
       </ul>
@@ -239,7 +261,7 @@
         </div>
         {#if tree.lead.started.length > 0}
           <ul class="swarm-columns">
-            {#each shown as node (node.session.id)}
+            {#each shown as node (keyOfNode(node))}
               <li class:swarm-asks={node.asks}>
                 {@render card(node)}{@render stack(node.started)}
               </li>

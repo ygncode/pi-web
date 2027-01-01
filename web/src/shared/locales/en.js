@@ -241,6 +241,10 @@ export default {
   'swarm.pausedQuestions': 'Questions for you: {count}. Answer them after you resume the swarm.',
   'swarm.pauseTooOld':
     'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
+  'swarm.pausedHere': 'Paused on this computer',
+  'swarm.pausedAway': 'Sessions on other machines go on until you stop them.',
+  'swarm.stateIdle': 'Not working',
+  'swarm.stateOffline': 'Machine does not answer',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',

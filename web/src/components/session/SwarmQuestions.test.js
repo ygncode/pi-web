@@ -194,6 +194,20 @@ describe('SwarmQuestions', () => {
     expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
   });
 
+  it('does not call a pause safe while another machine works', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'running' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/other machines go on until you stop them/)).toBeInTheDocument();
+    expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
+    expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
   it('says why a session waits, and starts it anyway', async () => {
     swarm = [
       { id: 'login', name: 'Login review', state: 'held' },

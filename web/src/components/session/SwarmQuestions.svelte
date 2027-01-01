@@ -46,6 +46,8 @@
   );
   const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
   const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
+  // A pause does not reach them.
+  const workingAway = $derived(working.filter(({ machine }) => machine));
   const held = $derived(
     (swarm.sessions || []).filter(({ id, state }) => state === 'held' && below.includes(id)),
   );
@@ -188,10 +190,13 @@
 
   const resume = () => tell(swarmUrl, { resume: true }, 'resume');
 
-  async function stopNow(id) {
+  async function stopNow({ id, machine }) {
     sending = id;
     try {
-      await postJSON(apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machineId), {});
+      await postJSON(
+        apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
+        {},
+      );
     } catch (err) {
       showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
         id: 'swarm-answer',
@@ -239,13 +244,21 @@
 
 <div class="swarm-cards">
   {#if swarm.paused}
-    {@const title = t(working.length > 0 ? 'swarm.pausing' : 'swarm.pausedSafe')}
+    {@const isPausing = working.length > workingAway.length}
+    {@const title = t(
+      isPausing
+        ? 'swarm.pausing'
+        : workingAway.length > 0
+          ? 'swarm.pausedHere'
+          : 'swarm.pausedSafe',
+    )}
     <section class="swarm-questions" aria-label={title}>
       <div class="swarm-question swarm-question--quiet">
         <div class="swarm-question-part">
           <p class="swarm-question-text" role="status">{title}</p>
           <p class="swarm-question-reason">
-            {t(working.length > 0 ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
+            {t(isPausing ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
+            {#if workingAway.length > 0}{t('swarm.pausedAway')}{/if}
             {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
                 count: swarm.backgroundJobs,
@@ -254,14 +267,16 @@
         </div>
         {#if working.length > 0}
           <ul class="swarm-held">
-            {#each working as session (session.id)}
+            {#each working as session (`${session.machine}/${session.id}`)}
               <li>
-                <span class="swarm-question-short">{session.name}</span>
+                <span class="swarm-question-short"
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}</span
+                >
                 <button
                   type="button"
                   class="swarm-question-option"
-                  disabled={!!sending}
-                  onclick={() => stopNow(session.id)}>{t('swarm.stopNow')}</button
+                  disabled={!!sending || (!!session.machine && !!machineId)}
+                  onclick={() => stopNow(session)}>{t('swarm.stopNow')}</button
                 >
               </li>
             {/each}

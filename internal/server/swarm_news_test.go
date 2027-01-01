@@ -63,7 +63,7 @@ func TestSessionsOfASwarmAreSilent(t *testing.T) {
 	for _, id := range []string{"lead.jsonl", "a.jsonl", "alone.jsonl"} {
 		writeSessionFile(t, s.sessionsDir, "p", id)
 	}
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err == nil {
 		err = s.swarms.Fill(node, "a.jsonl")
 	}
@@ -188,7 +188,7 @@ func TestAShellCommandOrACompactionIsNoWorkOfASwarm(t *testing.T) {
 			for _, id := range []string{"lead.jsonl", "b.jsonl"} {
 				writeSessionFile(t, s.sessionsDir, "p", id)
 			}
-			node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+			node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 			if err == nil {
 				err = s.swarms.Fill(node, "b.jsonl")
 			}
@@ -208,7 +208,7 @@ func TestASwarmIsNotDoneWhenOneWasCutOff(t *testing.T) {
 	for _, id := range []string{"lead.jsonl", "b.jsonl"} {
 		writeSessionFile(t, s.sessionsDir, "p", id) // ends with the message of the user
 	}
-	node, err := s.swarms.Reserve("lead.jsonl", func(string) bool { return true })
+	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
 	if err == nil {
 		err = s.swarms.Fill(node, "b.jsonl")
 	}

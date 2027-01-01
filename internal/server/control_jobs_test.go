@@ -156,7 +156,7 @@ func TestAStopOfAnotherComputerIsNotTheUsers(t *testing.T) {
 	_, answer := box.asks(box.win, "POST", "/start", box.start("1"))
 	box.sent()
 	id := answer["sessionId"].(string)
-	node, err := box.s.swarms.Reserve(id, func(string) bool { return true })
+	node, err := box.s.swarms.Reserve(id, func(string, string) bool { return true })
 	if err != nil {
 		t.Fatal(err)
 	}

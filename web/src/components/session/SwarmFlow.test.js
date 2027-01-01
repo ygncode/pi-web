@@ -116,4 +116,12 @@ describe('SwarmFlow', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByText('Old')).not.toBeInTheDocument();
   });
+
+  it('leads to a session on another machine there', async () => {
+    const away = { machine: 'pirc', machineName: 'pirc', state: 'running' };
+    swarm.sessions.push({ id: 'd', name: 'Arm build', startedBy: 'lead', ...away });
+    show();
+    const card = await screen.findByRole('link', { name: /Arm build.*Working · pirc/ });
+    expect(card).toHaveAttribute('href', '/m/pirc/session?id=d');
+  });
 });

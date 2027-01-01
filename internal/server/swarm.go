@@ -127,14 +127,13 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		return "", "", false
 	}
 	if caller != "" {
-		var err error
-		if before, err := s.swarms.Of(caller); err == nil {
-			isNewSwarm = before.ID == ""
+		before, err := s.swarms.Of(caller)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return "", "", false
 		}
-		nodeID, err = s.swarms.Reserve(caller, func(id string) bool {
-			_, err := s.resolveSummary(id)
-			return err == nil
-		})
+		isNewSwarm = before.ID == ""
+		nodeID, err = s.swarms.Reserve(caller, s.takesPlace(r.Context(), before.ID))
 		if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 			writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 			return "", "", false
@@ -197,7 +196,10 @@ type swarmSession struct {
 	Name      string `json:"name,omitempty"`
 	Project   string `json:"project,omitempty"`
 	StartedBy string `json:"startedBy,omitempty"`
-	Level     int    `json:"level"`
+	// Machine is "" for this computer. Of a session elsewhere only the state is known.
+	Machine     string `json:"machine,omitempty"`
+	MachineName string `json:"machineName,omitempty"`
+	Level       int    `json:"level"`
 	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
@@ -370,6 +372,14 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		nodes = append(nodes, session)
+	}
+	for _, session := range s.awaySessions(r.Context(), swarm.ID) {
+		if session.State != "archived" {
+			taken++
+		}
+		if session.ID != "" {
+			nodes = append(nodes, session)
+		}
 	}
 	waitingReports, err := s.swarms.Withheld(swarm.ID)
 	if err != nil {
