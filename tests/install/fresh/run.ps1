@@ -31,9 +31,14 @@ Check 'the installer ends, with the window open' ($LASTEXITCODE -eq 0)
 $env:Path = @([Environment]::GetEnvironmentVariable('Path', 'User'), [Environment]::GetEnvironmentVariable('Path', 'Machine')) -join ';'
 $agent = "$HOME\.pi\agent"
 Check 'pi runs' ([bool](& "$agent\bin\pi.cmd" --version))
-Check 'there is a bash' ((Test-Path 'C:\Program Files\Git\bin\bash.exe') -or (Test-Path "$agent\win-git-bash\bin\bash.exe"))
+# The ARM runner has no winget, and the bash.exe of WSL keeps pi's installer from bringing one.
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { Write-Host 'FACT: no bash was installed; the installer said so' }
+else { Check 'there is a bash' ((Test-Path 'C:\Program Files\Git\bin\bash.exe') -or (Test-Path "$agent\win-git-bash\bin\bash.exe")) }
+$bytes = [IO.File]::ReadAllBytes("$agent\bin\pi-web.exe")
+$machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3c) + 4)
+Check 'the program is for this processor' ($machine -eq $(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 0xAA64 } else { 0x8664 }))
 Check 'pi-web answers' (Test-Answers)
-Check 'pi has the package' ("$(Get-Content "$agent\settings.json")" -match 'npm:@ygncode/pi-web@beta')
+Check 'pi has the package' ("$(Get-Content "$agent\settings.json" -ErrorAction SilentlyContinue)" -match 'npm:@ygncode/pi-web@beta')
 Check 'pi-web-ctl is there' (Test-Path "$agent\bin\pi-web-ctl.cmd")
 $entry = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').'pi-web'
 Get-Process pi-web | Stop-Process -Force

@@ -55,7 +55,7 @@ def read_all():
     while True:
         try:
             output.put(read())
-        except EOFError:
+        except (EOFError, OSError):
             output.put(None)
             return
 

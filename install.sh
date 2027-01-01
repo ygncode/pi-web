@@ -73,6 +73,14 @@ package_tag() {
   fi
 }
 
+# GitHub answers only 60 questions an hour for each network address, which an office or a
+# VPN shares. npm has the same version, and its package the checksums.
+NPM_REGISTRY="https://registry.npmjs.org/@ygncode/pi-web"
+
+fetch_url() {
+  if command -v curl &>/dev/null; then curl -fsSL "$1" 2>/dev/null; else wget -qO- "$1" 2>/dev/null; fi
+}
+
 # ── Check latest release tag ────────────────────────────────────────
 latest_tag() {
   local latest_url="https://api.github.com/repos/${REPO}/releases/latest"
@@ -94,6 +102,10 @@ latest_tag() {
   else
     err "Neither curl nor wget found."
     exit 1
+  fi
+
+  if [[ -z "$tag" ]]; then
+    tag="$(fetch_url "${NPM_REGISTRY}/beta" | sed -n 's/^{[^{]*"version":"\([0-9][^"]*\)".*/v\1/p' || true)"
   fi
 
   if [[ -z "$tag" ]]; then
@@ -196,9 +208,14 @@ expected_checksum() {
   else
     release="$(wget -qO- "$url" || true)"
   fi
-  tr '{,' '\n\n' <<< "$release" | awk -v asset="$asset" -F'"' '
+  local sum
+  sum="$(tr '{,' '\n\n' <<< "$release" | awk -v asset="$asset" -F'"' '
     $2 == "name" { found = ($4 == asset) }
-    $2 == "digest" && found && !done { sub(/^sha256:/, "", $4); print $4; done = 1 }'
+    $2 == "digest" && found && !done { sub(/^sha256:/, "", $4); print $4; done = 1 }')"
+  if [[ -z "$sum" ]]; then
+    sum="$(fetch_url "${NPM_REGISTRY}/-/pi-web-${tag#v}.tgz" | tar -xzOf - package/checksums.txt 2>/dev/null | awk -v asset="$asset" '$2 == asset { print $1; exit }' || true)"
+  fi
+  printf '%s\n' "$sum"
 }
 
 check_download() {

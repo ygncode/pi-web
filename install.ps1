@@ -18,6 +18,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Repo = 'ygncode/pi-web'
+$NpmRegistry = 'https://registry.npmjs.org/@ygncode/pi-web'
 if ($env:PI_WEB_INSTALL_DIR) {
   $InstallDir = $env:PI_WEB_INSTALL_DIR
 } else {
@@ -126,14 +127,15 @@ function Add-PiPackage {
   if (-not $pi -or $InstallDir -ne (Join-Path $HOME '.pi\agent\bin')) { return }
   Info "Adding pi-web's package to pi. This can take some minutes."
   $ErrorActionPreference = 'Continue'
-  & $pi install npm:@ygncode/pi-web@beta
+  # In a folder that is no project: in one, pi asks first whether to trust it.
+  Push-Location -LiteralPath $InstallDir
+  try { & $pi install npm:@ygncode/pi-web@beta } finally { Pop-Location }
   if ($LASTEXITCODE -ne 0) { Warn 'pi-web works without it. To try again: pi install npm:@ygncode/pi-web@beta' }
 }
 
 function Get-Arch {
-  $arch = "$env:PROCESSOR_ARCHITECTURE"
-  # An x64 PowerShell on ARM64 reports AMD64; prefer the OS architecture.
-  try { $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch {}
+  # Of the computer. An x64 PowerShell on ARM64 gets AMD64 or X64 from everything else.
+  $arch = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE
   switch -Regex ($arch) {
     '^(ARM64|Arm64)$' { return 'arm64' }
     '^(AMD64|X64|x64)$' { return 'amd64' }
@@ -157,8 +159,13 @@ function Get-LatestTag {
   } catch {}
   # /latest ignores prereleases. Fall back to the newest release of any type
   # (GitHub orders by creation date; install.sh sorts by semver instead).
-  $rels = @(Invoke-RestMethod "https://api.github.com/repos/${Repo}/releases?per_page=1")
-  if ($rels.Count -gt 0 -and $rels[0].tag_name) { return $rels[0].tag_name }
+  try {
+    $rels = @(Invoke-RestMethod "https://api.github.com/repos/${Repo}/releases?per_page=1")
+    if ($rels.Count -gt 0 -and $rels[0].tag_name) { return $rels[0].tag_name }
+  } catch {}
+  # GitHub answers only 60 questions an hour for each network address, which an office or
+  # a VPN shares. npm has the same version, and its package the checksums.
+  try { return 'v' + (Invoke-RestMethod "$NpmRegistry/beta").version } catch {}
   throw "Could not determine latest release tag from $Repo."
 }
 
@@ -203,10 +210,24 @@ function Get-ExpectedChecksum($asset, $tag) {
   Info 'Asking GitHub for the checksum.'
   try {
     $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/tags/$tag"
-  } catch { return $null }
-  foreach ($a in $rel.assets) {
-    if ($a.name -eq $asset) { return "$($a.digest)" -replace '^sha256:', '' }
-  }
+    foreach ($a in $rel.assets) {
+      if ($a.name -eq $asset -and $a.digest) { return "$($a.digest)" -replace '^sha256:', '' }
+    }
+  } catch {}
+  return Get-NpmChecksum $asset $tag
+}
+
+# See Get-LatestTag.
+function Get-NpmChecksum($asset, $tag) {
+  $file = Join-Path ([IO.Path]::GetTempPath()) ('pi-web-' + [IO.Path]::GetRandomFileName())
+  $ErrorActionPreference = 'Continue'
+  try {
+    Invoke-WebRequest -Uri "$NpmRegistry/-/pi-web-$($tag.TrimStart('v')).tgz" -OutFile $file -UseBasicParsing -ErrorAction Stop
+    foreach ($line in & "$env:SystemRoot\System32\tar.exe" -xzOf $file package/checksums.txt 2>$null) {
+      $sum, $name = $line -split '\s+', 2
+      if ($name -eq $asset) { return $sum }
+    }
+  } catch {} finally { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
   return $null
 }
 
