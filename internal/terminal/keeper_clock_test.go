@@ -162,7 +162,7 @@ func TestNothingGoesInOrOutAfterTheEnd(t *testing.T) {
 	keeper, clock := startKeeperAt(t)
 	sh := startForWebsite(t, keeper, "x", KeptLeft{LineLeft: time.Minute, SignInLeft: time.Hour})
 	dir := t.TempDir()
-	if _, err := sh.Write([]byte("while :; do echo out; sleep 0.02; done & cd " + dir + "\r")); err != nil {
+	if _, err := sh.Write([]byte("while echo out; do sleep 0.02; done & cd " + dir + "; echo $! > loop\r")); err != nil {
 		t.Fatal(err)
 	}
 	buf := make([]byte, 4096)
@@ -190,6 +190,12 @@ func TestNothingGoesInOrOutAfterTheEnd(t *testing.T) {
 	if _, err := os.Stat(dir + "/typed"); err == nil {
 		t.Error("typed after the end")
 	}
+	// A job in the background is not ended with the shell. This one ends by itself.
+	loop, err := strconv.Atoi(strings.TrimSpace(readFile(t, dir+"/loop")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "end of the loop", gone(loop))
 }
 
 // The shell writes nothing here, so only the input can notice the clock.

@@ -74,6 +74,15 @@ it('follows the setting without a reload', async () => {
   expect(shown()).toBeNull();
 });
 
+it('is not there on the website, and asks nothing', async () => {
+  document.head.innerHTML = '<meta name="pi-web-service" content="1">';
+  render(SystemUsage);
+  await wait(20_000);
+  document.head.innerHTML = '';
+  expect(shown()).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 it('asks nothing while the tab is hidden, or after leaving', async () => {
   render(SystemUsage);
   await wait(0);

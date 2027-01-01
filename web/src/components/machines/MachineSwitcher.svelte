@@ -37,6 +37,7 @@
   let buttonEl = $state(null);
   let menuEl = $state(null);
   const machinesWithoutUsage = new SvelteSet();
+  let usageReadings = new Map();
 
   const entries = $derived(machineEntries());
   const hub = $derived(entries[0]);
@@ -47,6 +48,7 @@
 
   async function openMenu() {
     machinesWithoutUsage.clear();
+    usageReadings = new Map();
     refreshMachines();
     // So that the sidebar is not empty when one of them is chosen.
     for (const entry of entries) loadMachineList(entry);
@@ -160,6 +162,7 @@
             machine={entry}
             descriptionId={`menu-usage-${entry.id}`}
             unanswered={machinesWithoutUsage}
+            readings={usageReadings}
           />
           <span class="machine-menu-status">{machineStatusLabel(entry.status)}</span>
         </span>

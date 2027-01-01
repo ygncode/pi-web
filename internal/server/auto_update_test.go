@@ -176,16 +176,12 @@ func (b *autoUpdateBox) isRestarting() bool {
 	return b.restarting
 }
 
-func TestAutoUpdateIsOffUntilSomebodySwitchesItOn(t *testing.T) {
+func TestAutoUpdateOfASwitchThatIsOn(t *testing.T) {
 	box := newAutoUpdateBox(t)
-	if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.From != "02:00" || status.Until != "05:00" || status.ReleaseHours != 12 || status.IdleMinutes != 30 {
+	box.switchOn(t)
+	if _, status := box.request(t, false, http.MethodGet, ""); status.ByDefault || status.Tell || status.From != "02:00" || status.Until != "05:00" || status.ReleaseHours != 12 || status.IdleMinutes != 30 {
 		t.Errorf("%+v", status)
 	}
-	box.look(t)
-	if got := box.asked(); len(got) != 0 {
-		t.Fatalf("installed %v", got)
-	}
-	box.switchOn(t)
 	box.look(t)
 	eventually(t, "the restart", box.isRestarting)
 	if got := box.asked(); len(got) != 1 || got[0] != newRelease {
@@ -193,6 +189,156 @@ func TestAutoUpdateIsOffUntilSomebodySwitchesItOn(t *testing.T) {
 	}
 	if !box.before.Equal(quietNight.Add(-12 * time.Hour)) {
 		t.Errorf("what it needs may be from %v", box.before)
+	}
+}
+
+func (b *autoUpdateBox) tellsDefault(t *testing.T) bool {
+	t.Helper()
+	_, answer := callHub(t, b.mux, http.MethodGet, "/api/version", "")
+	return answer["autoUpdateDefault"] != nil
+}
+
+// On by default, but nobody's pi-web changes by itself before he was told.
+func TestAutoUpdateByDefaultTellsFirst(t *testing.T) {
+	for _, fromWebsite := range []bool{false, true} {
+		box := newAutoUpdateBox(t)
+		if _, status := box.request(t, fromWebsite, http.MethodGet, ""); !status.On || !status.ByDefault || !status.Tell || !box.tellsDefault(t) {
+			t.Fatalf("%+v", status)
+		}
+		// Nobody opens it, for ten nights.
+		for day := range 10 {
+			box.set(func() { box.at = quietNight.AddDate(0, 0, day) })
+			box.look(t)
+		}
+		if got := box.asked(); len(got) != 0 {
+			t.Fatalf("installed %v before anybody was told", got)
+		}
+		told := quietNight.AddDate(0, 0, 9)
+		box.request(t, fromWebsite, http.MethodPost, `{"told":"shown"}`)
+		box.awaitToldAt(t)
+		if _, status := box.request(t, false, http.MethodGet, ""); (status.ToldBy == changedByWebsite) != fromWebsite || !status.ToldAt.Equal(told) {
+			t.Errorf("who told it: %+v", status)
+		}
+		for _, after := range []time.Duration{time.Minute, 23*time.Hour + 59*time.Minute} {
+			box.set(func() { box.at = told.Add(after) })
+			box.request(t, fromWebsite, http.MethodPost, `{"told":"shown"}`) // again: the first counts
+			if box.look(t); len(box.asked()) != 0 {
+				t.Fatalf("installed %v after it was told", after)
+			}
+		}
+		if !box.tellsDefault(t) {
+			t.Error("the notice is gone although nobody closed it")
+		}
+		box.request(t, fromWebsite, http.MethodPost, `{"told":"closed"}`)
+		if _, status := box.request(t, fromWebsite, http.MethodGet, ""); !status.On || !status.ByDefault || status.Tell || box.tellsDefault(t) {
+			t.Errorf("after closing: %+v", status)
+		}
+		box.set(func() { box.at = told.Add(24 * time.Hour) })
+		box.look(t)
+		eventually(t, "the restart", box.isRestarting)
+	}
+}
+
+func (b *autoUpdateBox) awaitToldAt(t *testing.T) {
+	t.Helper()
+	eventually(t, "the time by npm's clock", func() bool { return !b.autoUpdates.read().ToldAt.IsZero() })
+}
+
+// The clock of a computer without a battery is wrong until the network puts it right.
+func TestAutoUpdateCountsFromTheNoticeByNpmsClock(t *testing.T) {
+	for name, wrong := range map[string]time.Duration{"a year behind": -365 * 24 * time.Hour, "two days behind": -48 * time.Hour, "ahead": 48 * time.Hour} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			box.set(func() { box.at, box.npmClock = quietNight.Add(wrong), -wrong })
+			box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+			box.awaitToldAt(t)
+			box.set(func() { box.at, box.npmClock = quietNight.Add(time.Hour), 0 })
+			if box.look(t); len(box.asked()) != 0 {
+				t.Fatal("it began an hour after it was told")
+			}
+			box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+			if box.look(t); len(box.asked()) != 1 {
+				t.Error("it did not begin after a day")
+			}
+		})
+	}
+}
+
+func TestAutoUpdateToldWithoutANetworkCountsFromTheNextAnswer(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.set(func() { box.offline = true })
+	box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+	box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+	box.look(t)
+	if file := box.autoUpdates.read(); !file.ToldAt.IsZero() {
+		t.Fatalf("%+v", file)
+	}
+	box.set(func() { box.offline, box.at = false, quietNight.Add(48*time.Hour) })
+	if box.look(t); len(box.asked()) != 0 {
+		t.Fatal("it began with the first answer")
+	}
+	box.set(func() { box.at = quietNight.Add(72 * time.Hour) })
+	if box.look(t); len(box.asked()) != 1 {
+		t.Error("it did not begin a day after the first answer")
+	}
+}
+
+func TestAutoUpdateThatWasSwitchedOffStaysOff(t *testing.T) {
+	day := `,"changedAt":"2027-01-01T00:00:00Z","changedBy":"here"`
+	for name, content := range map[string]string{
+		"here, now":                    "",
+		"in beta.63":                   `{"on":false` + day + `,"tried":{"version":"","night":"","tries":0,"nights":0}}`,
+		"in beta.63, while it was off": `{"on":false}`,
+		"in beta.63, after an update":  `{"on":false` + day + `,"last":{"at":"2027-01-01T00:00:00Z","result":"updated","to":"0.0.1-beta.44","read":true}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := newAutoUpdateBox(t)
+			if content == "" {
+				box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+				box.request(t, false, http.MethodPost, `{"on":false}`)
+			} else if err := os.WriteFile(box.autoUpdates.path, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			// A page that is still open, and the next version.
+			box.request(t, true, http.MethodPost, `{"told":"closed"}`)
+			box.Shutdown()
+			next := startUpdateHub(t, box.deps)
+			box.updateHub = next
+			box.set(func() { box.at = quietNight.AddDate(0, 0, 3) })
+			box.look(t)
+			if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.ByDefault || status.Tell || box.tellsDefault(t) || len(box.asked()) != 0 {
+				t.Errorf("%+v, installs %v", status, box.asked())
+			}
+		})
+	}
+}
+
+// beta.63 reads "on" alone, also after going back to it.
+func TestAutoUpdateByDefaultIsOffForBeta63(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+	data, err := os.ReadFile(box.autoUpdates.path)
+	var old struct{ On bool }
+	if err != nil || json.Unmarshal(data, &old) != nil || old.On {
+		t.Errorf("%s, %v", data, err)
+	}
+}
+
+// Where it cannot work, the default says and does nothing.
+func TestAutoUpdateByDefaultOnlyWhereItWorks(t *testing.T) {
+	for _, problem := range []string{"platform", "no_service", "pinned"} {
+		box := newAutoUpdateBox(t)
+		box.set(func() { box.problem = problem })
+		if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.ByDefault || status.Tell || status.Problem != problem || box.tellsDefault(t) {
+			t.Errorf("%+v", status)
+		}
+		if _, status := box.request(t, false, http.MethodPost, `{"on":false}`); status.On {
+			t.Errorf("%+v", status)
+		}
+		box.set(func() { box.problem = "" })
+		if _, status := box.request(t, false, http.MethodGet, ""); status.On {
+			t.Errorf("%s: off is forgotten once it works: %+v", problem, status)
+		}
 	}
 }
 
@@ -206,6 +352,13 @@ func TestAutoUpdateFileThatIsDamagedMeansOff(t *testing.T) {
 		if got := box.asked(); len(got) != 0 {
 			t.Errorf("%q: installed %v", content, got)
 		}
+		if _, status := box.request(t, false, http.MethodGet, ""); status.On || box.tellsDefault(t) {
+			t.Errorf("%q: %+v", content, status)
+		}
+	}
+	box := newAutoUpdateBox(t)
+	if err := os.Symlink("nowhere", box.autoUpdates.path); err == nil && box.autoUpdates.read().ByDefault {
+		t.Error("a link to nothing means on")
 	}
 }
 
@@ -596,7 +749,8 @@ func TestAutoUpdateCannotBeSwitchedOnWhereItDoesNothing(t *testing.T) {
 
 func TestAutoUpdateTakesNothingElse(t *testing.T) {
 	box := newAutoUpdateBox(t)
-	for _, body := range []string{``, `{}`, `null`, `{"on":null}`, `{"on":"true"}`, `{"on":true,"version":"1"}`, `{"on":true,"read":"2020-01-01T00:00:00Z"}`, `{"on":true}{}`} {
+	for _, body := range []string{``, `{}`, `null`, `{"on":null}`, `{"on":"true"}`, `{"on":true,"version":"1"}`, `{"on":true,"read":"2020-01-01T00:00:00Z"}`, `{"on":true}{}`,
+		`{"told":"yes"}`, `{"told":true}`, `{"told":"shown","on":true}`} {
 		if code, _ := callHub(t, box.mux, http.MethodPost, "/api/auto-update", body); code != http.StatusBadRequest {
 			t.Errorf("%s: %d", body, code)
 		}
@@ -609,7 +763,7 @@ func TestAutoUpdateTakesNothingElse(t *testing.T) {
 	if box.mux.ServeHTTP(w, r); w.Code == http.StatusOK {
 		t.Error("without the token")
 	}
-	if box.autoUpdates.read().On {
-		t.Error("it is on")
+	if file := box.autoUpdates.read(); file.On || file.ToldBy != "" {
+		t.Errorf("%+v", file)
 	}
 }

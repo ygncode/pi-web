@@ -1,6 +1,6 @@
-import { routeLocale } from "../lib/locale";
+import { testWithLocale as test } from "../lib/locale";
 import { openSidebar } from "../lib/machines";
-import { expect, openFixtureSession, test } from "../lib/test";
+import { expect, openFixtureSession } from "../lib/test";
 
 const LOCALES = ["en", "de", "es", "fil", "fr", "id", "ja", "km", "lo", "ms", "my", "th", "vi", "zh"];
 /** Their three names need more room than the default width has. */
@@ -9,13 +9,13 @@ const LONG_NAMES = ["fil", "ja", "my"];
 // The service worker would answer before page.route() sees the request.
 test.use({ serviceWorkers: "block" });
 
-test("the sidebar tabs fit at narrow and default widths in every language", async ({ page }) => {
+test("the sidebar tabs fit at narrow and default widths in every language", async ({ page, routeLocale }) => {
   test.skip((page.viewportSize()?.width ?? 0) <= 900, "there the sidebar covers the page");
   // It loads the page once for each language.
   test.slow();
   for (const locale of LOCALES) {
     await page.unrouteAll({ behavior: "wait" });
-    await routeLocale(page, locale);
+    await routeLocale(locale);
     await openFixtureSession(page, "demo");
     await expect(page.locator("html")).toHaveAttribute("lang", new RegExp(`^${locale}`));
     for (const index of [0, 1, 2]) {

@@ -1,13 +1,23 @@
 import type { Page } from "@playwright/test";
+import { test } from "./test";
 
 export const LOCALE_KEY = "pi-web:v1:locale";
+
+/** `test` with routeLocale(code) for its page. */
+export const testWithLocale = test.extend<{ routeLocale: (code: string) => Promise<void> }>({
+  routeLocale: async ({ page }, use) => {
+    await use((code) => routeLocale(page, code));
+    // The page may still be asking for the settings, and the answer ends with the test.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  },
+});
 
 /**
  * Render this page in `code` without touching the shared server's settings.
  * The server's boot tag (and the later /api/settings hydration) win over
  * localStorage, so both are rewritten in flight for this page only.
  */
-export async function routeLocale(page: Page, code: string): Promise<void> {
+async function routeLocale(page: Page, code: string): Promise<void> {
   await page.route(
     (url) => url.pathname === "/api/settings",
     async (route) => {

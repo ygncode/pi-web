@@ -1,8 +1,10 @@
 <script>
   // CPU and memory in use on the machine this session runs on, beside the btw button.
+  // Not on the website: a session stays open for hours, and each reading costs live time.
   import { onMount } from 'svelte';
   import { icon, Laptop } from '../../shared/icons.js';
   import { t } from '../../shared/i18n.js';
+  import { isServiceMode } from '../../shared/line-events.js';
   import { percent, pollSystemUsage } from '../../shared/system-usage.js';
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { viewedMachineName } from '../machines/machine-entries.js';
@@ -11,7 +13,9 @@
   let usage = $state(null);
   const label = $derived(t('usage.title', { name: viewedMachineName(machineId) }));
 
-  onMount(() => pollSystemUsage(machineId, (latest) => (usage = latest)));
+  onMount(() => {
+    if (!isServiceMode()) return pollSystemUsage(machineId, (latest) => (usage = latest));
+  });
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG -->

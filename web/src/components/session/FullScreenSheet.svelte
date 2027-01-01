@@ -4,8 +4,8 @@
   // live/full-screen-sheet.js (showSheet) — same markup/classes/behavior:
   // scroll-lock (ref-counted), focus trap, Escape/backdrop close, and a
   // synthetic history entry on mobile so the back gesture closes the sheet.
-  // The mobile header is a plain title and a close-X in every sheet; showBack
-  // and showClose only choose what the desktop dialog shows.
+  // The mobile header is a plain title and a close-X in every sheet; the desktop
+  // dialog has it too without showBack.
   //
   // Driven by a single bindable `open`; internal triggers (Escape, backdrop,
   // back/close buttons, mobile popstate) set `open = false` and an $effect runs
@@ -260,11 +260,11 @@
       aria-label={title}
       tabindex="-1"
     >
-      {#if !mobile || !showHeader}<h2 class="sr-only">{title}</h2>{/if}
+      {#if (!mobile && showBack) || !showHeader}<h2 class="sr-only">{title}</h2>{/if}
       {#if showHeader}<div class="pi-sheet-header">
-          {#if mobile}
+          {#if mobile || !showBack}
             <h2 class="pi-sheet-title">{title}</h2>
-          {:else if showBack}
+          {:else}
             <button
               class="pi-sheet-back"
               aria-label={t('common.closeNamed', { name: title })}
@@ -273,8 +273,6 @@
             >
               <span aria-hidden="true">←</span><span>{title}</span>
             </button>
-          {:else}
-            <div></div>
           {/if}
           {#if headerExtra}
             <div class="pi-sheet-header-extra">{@render headerExtra()}</div>

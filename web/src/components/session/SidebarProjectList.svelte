@@ -49,7 +49,8 @@
   // Leads whose idle sessions are shown too.
   const unfoldedLeads = new SvelteSet();
 
-  const sessionPageSize = 5;
+  // One more than fits in .sidebar-project-sessions--scrollable, or it could not scroll.
+  const sessionPageSize = 6;
   const activeSessionCat = getSpinnerConfig(null);
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   // The project last open here stays first when the user moves to another machine.
