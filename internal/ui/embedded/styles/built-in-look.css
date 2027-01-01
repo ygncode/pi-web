@@ -65,6 +65,9 @@
     & .markdown-content a { color: var(--c-accent); }
     & :focus-visible { outline-color: var(--c-accent); }
 
+    /* The folder and the key hint in the message box: quiet already, so not see-through too. */
+    & :is(.pi-chat-cwd, .pi-chat-focus-shortcut) { opacity: 1; }
+
     /* Your message: a soft tinted box, no bar. */
     & .user-message { border-left: 0; border-radius: 8px; }
 
@@ -265,6 +268,15 @@
     & #sidebar .sidebar-project-session--active { color: var(--side-main); }
     & #sidebar .sidebar-search-shell { background: transparent; }
     & #sidebar .sidebar-session-row:hover { background: var(--c-block); }
+    /* The open one has a tint, on which the quieter text of a panel not in use is too pale. */
+    & #sidebar :is(.sidebar-session-row--active, .sidebar-project-session--active, .tree-node.active) {
+        --text: var(--c-body);
+        --text-soft: var(--c-body);
+        --muted: var(--c-quiet);
+        --dimGray: var(--c-quiet);
+        --side-main: var(--c-primary);
+        --side-quiet: var(--c-quiet);
+    }
     & #sidebar .sidebar-session-row--active,
     & #sidebar .sidebar-session-row--active:hover {
         background: color-mix(in srgb, var(--c-accent) 9%, var(--c-side));

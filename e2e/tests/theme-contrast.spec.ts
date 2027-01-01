@@ -68,10 +68,15 @@ for (const { side, tab, bar } of [
 }
 
 test("side panels that are not in use are readable in every theme", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("pi-web:v1:left-sidebar-tab", "sessions"));
   await openFixtureSession(page, "demo");
   await page.mouse.move(700, 400);
+  const openSession = ".sidebar-session-row--active";
   for (const [panel, selector] of [
     ["#sidebar", "#tree-status"],
+    [openSession, `${openSession} .sidebar-session-title`],
+    [openSession, `${openSession} .sidebar-session-meta`],
+    [openSession, `${openSession} .sidebar-session-model`],
     ["#right-sidebar", ".scratchpad-textarea"],
     ["#right-sidebar", ".scratchpad-status"],
   ]) {
@@ -81,7 +86,23 @@ test("side panels that are not in use are readable in every theme", async ({ pag
       { selector, property: "color" },
       { selector: panel, property: "backgroundColor" },
     );
+    // The seasonal themes paint the open session with a gradient, which has no one color.
+    const solid = measured.filter(({ theme }) => panel !== openSession || !SEASONAL.includes(theme));
+    expect(solid.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
+  }
+});
+
+test("the small texts in the message box are readable in every theme", async ({ page }) => {
+  await openFixtureSession(page, "demo");
+  for (const selector of [".pi-chat-cwd", ".pi-chat-focus-shortcut"]) {
+    await expect(page.locator(selector)).toBeAttached();
+    const measured = await contrastPerTheme(
+      page,
+      { selector, property: "color" },
+      { selector: ".pi-chat-shell", property: "backgroundColor" },
+    );
     expect(measured.filter(({ contrast }) => contrast < 4.5), selector).toEqual([]);
+    await expect(page.locator(selector)).toHaveCSS("opacity", "1");
   }
 });
 
