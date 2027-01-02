@@ -55,8 +55,14 @@ func TestAnotherComputerIsNeverTheUser(t *testing.T) {
 	if auth.FromRemoteLine(r.Context()) {
 		t.Error("it counts as the website")
 	}
+	if err := s.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
 	r.RemoteAddr = "127.0.0.1:5000"
 	r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
+	if !s.fromLocalCLI(r.WithContext(t.Context())) {
+		t.Fatal("the same request without the mark has to count, or this proves nothing")
+	}
 	if s.fromLocalCLI(r) {
 		t.Error("it counts as pi-web-ctl here")
 	}
