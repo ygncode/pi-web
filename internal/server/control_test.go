@@ -9,6 +9,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -227,7 +228,7 @@ func TestAComputerThatLeadsASessionHereIsToldToLookOnce(t *testing.T) {
 	s, mux := startUsed(t)
 	// Two sessions that it started, and no message to either.
 	for _, number := range []string{"AAAAAAAAAAAAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBBBBBBBBBBBB"} {
-		if w := askAsWin(s, mux, http.MethodPost, "/api/new-session", `{"path":"`+t.TempDir()+`","guest":{"rules":"","number":"`+number+`"}}`); w.Code != http.StatusOK {
+		if w := askAsWin(s, mux, http.MethodPost, "/api/new-session", `{"path":`+strconv.Quote(t.TempDir())+`,"guest":{"rules":"","number":"`+number+`"}}`); w.Code != http.StatusOK {
 			t.Fatalf("%d %s", w.Code, w.Body)
 		}
 	}
@@ -331,7 +332,7 @@ func TestAResumeByAnotherComputerNeedsItsWordAndItsSwarm(t *testing.T) {
 	}
 	// The same number of the same computer is the same session, that of another one is not.
 	start := func(from auth.OtherComputer) string {
-		w := send(from, "/api/new-session", `{"path":"`+t.TempDir()+`","guest":{"rules":"","number":"AAAAAAAAAAAAAAAAAAAAAAAAAA"}}`)
+		w := send(from, "/api/new-session", `{"path":`+strconv.Quote(t.TempDir())+`,"guest":{"rules":"","number":"AAAAAAAAAAAAAAAAAAAAAAAAAA"}}`)
 		var made struct{ ID string }
 		if err := json.Unmarshal(w.Body.Bytes(), &made); err != nil || w.Code != http.StatusOK || made.ID == "" {
 			t.Fatalf("%d %s", w.Code, w.Body)
