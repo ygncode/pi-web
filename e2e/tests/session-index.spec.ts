@@ -108,6 +108,31 @@ async function followOutsideSession(
   expect(listFetches).toEqual([]);
 }
 
+test("Cmd+K finds a session of another project, and says which", async ({ page, sessionsDir }, testInfo) => {
+  const word = `needle${Date.now()}`;
+  const [here, there] = [realWorkingDir(), realWorkingDir()];
+  const write = (cwd: string, name: string) =>
+    writeSession(sessionsDir, uniqueSessionName(testInfo, "palette"), namedEntries(cwd, name));
+  const openId = write(here, `${word} here`);
+  const otherId = write(there, `${word} there`);
+  await collapseScratchpad(page);
+  await page.goto(`/session?id=${encodeURIComponent(openId)}`);
+  await expect(page.locator("#messages")).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __piOpenSessionPalette: () => void }).__piOpenSessionPalette(),
+  );
+  const results = page.locator(".palette-results .palette-result");
+  await expect(results).toHaveCount(1); // the open project
+
+  await page.locator("#session-palette-search").fill(word);
+  await expect(results).toHaveCount(2);
+  const other = results.filter({ hasText: `${word} there` });
+  await expect(other.locator(".palette-result-meta")).toContainText(basename(there));
+  await expect(results.filter({ hasText: `${word} here` })).not.toContainText(basename(here));
+  await other.click();
+  await expect(page).toHaveURL(new RegExp(encodeURIComponent(otherId)));
+});
+
 test("a project first used outside the browser appears in the Projects tab", async ({
   page,
   sessionsDir,

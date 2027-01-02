@@ -55,24 +55,35 @@ For a session on [another machine](machines.md), files show in the chat only if 
 
 ## Look through the files of a project
 
-The **Files** tab on the right shows the files in the folder of the session, on the machine of the session. You can read files and edit existing text files there.
+The **Files** tab on the right shows the files in the folder of the session, on the machine of the session. You can read, edit, create, rename and delete files there.
 
-- **All files** opens folder by folder. The search looks at names and paths, not into the files.
+- **All files** is a tree: a click opens or closes a folder in its place. The arrow keys work too: right opens a folder, left closes it. The search looks at names and paths, not into the files.
+- A text file shows with line numbers and colors. Markdown opens as **Preview**; **Code** shows its text.
 - Files that git ignores are hidden. Turn on **Show ignored files** to see them.
-- **Changes** lists what is not committed yet in this folder. **Review diff** opens the [diff](review-changes.md), which covers the whole repository.
+- **Changes** lists what is not committed yet in this folder, with **Staged** and **Not staged** apart. A file you changed again after staging it is in both. **Review diff** opens the [diff](review-changes.md), which covers the whole repository.
+- Under **Changes**, **Edited in this session** marks the files that pi changed with its tools for writing and editing. Files changed by a command have no mark.
 - Only text up to 1 MB is shown. Links to other files or folders cannot be opened.
 - Files that usually hold secrets, such as `.env` or `id_rsa`, are listed but not shown. This goes by the name: a password in an ordinary file is shown. The [diff](review-changes.md) does not hide such files: it shows a new `.env` that git does not ignore.
 - The files in which pi and pi-web keep their own sign-in data are not shown here or in the diff. [What that means](security.md#what-pi-web-does-to-protect-you)
 
-The list does not follow changes by itself. Use the refresh button. For a session on [another machine](machines.md), that machine needs beta.51 or newer to show files, and beta.53 or newer to edit them.
+The list does not follow changes by itself. Use the refresh button. For a session on [another machine](machines.md), that machine needs beta.51 or newer to show files, and beta.53 or newer to edit them. The tree, the new editor, the two lists under **Changes** and the mark came with beta.65.
 
 ### Edit a text file
 
-Open the file and choose **Edit**. **Save** writes your changes to disk. Editing is on by default. To turn it off on a machine, open its settings and turn off **Allow editing in Files** under **Other machine options**.
+Open the file and choose **Edit**. **Save**, or `⌘S` / `Ctrl+S`, writes your changes to disk. **Changes** shows first what you changed, and for Markdown, **Preview** shows the result. Editing is on by default. To turn it off on a machine, open its settings and turn off **Allow editing in Files** under **Other machine options**.
 
 - You can edit existing text files up to 1 MiB inside the session folder. Files that may hold secrets, Git metadata, and links are not editable.
 - Unsaved drafts stay in the same browser tab across reloads. Find them under **Unsaved drafts**, even if a file was removed. You can copy your text if the file can no longer be saved here.
 - If someone changed the file on disk, pi-web keeps your draft. Choose **View disk version** to see what changed. **Overwrite disk version** replaces that version with your draft.
+- `Tab` indents. To leave the text with the keyboard, press `Esc` and then `Tab`. `Esc` twice closes the editor and keeps your draft. **Cancel** throws it away, and asks first.
+- Above the text you choose spaces or tabs, and whether long lines wrap. The browser remembers both.
+
+### Create, rename and delete
+
+**Manage**, beside the name of the folder or file, has **New file**, **New folder**, **Rename** and **Delete**. In the list, it is for the folder you opened last.
+
+- Deleting is permanent and asks first. Only empty folders can be deleted.
+- The machine needs beta.56 or newer. **Allow editing in Files** turns this off too.
 
 ## Write things down
 

@@ -29,6 +29,9 @@ import { answerRename } from "../lib/rename";
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 test.use(lowDensityInWebKit);
 
 // "All machines", on by default once a machine is added: one page lists the

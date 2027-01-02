@@ -550,8 +550,10 @@ GitHub's computers in January 2027 with `open-focus.spec.ts`, Desktop Safari: 25
 always with two page processes instead of one. Without the service worker it was 0 of 1,350, and
 with 1.5 seconds before each step back or forward 0 of 900. A bare page with a small service
 worker did not do it in 7,200 runs, so what of pi-web has a part in it is not known, and neither
-is whether Safari on a Mac or iPhone does it. A spec that goes back or forward and does not need
-the service worker blocks it: `test.use({ serviceWorkers: "block" })`.
+is whether Safari on a Mac or iPhone does it. `swarm-machines.spec.ts` stood still in
+the same way: 1 of 100 runs on a developer's computer, 0 of 100 without the service worker.
+
+So every spec that goes back or forward blocks it: `test.use({ serviceWorkers: "block" })`.
 
 ## Adding a test
 
