@@ -786,4 +786,7 @@ func TestAHubSwitchesAutoUpdateButNeverSaysThatItWasRead(t *testing.T) {
 			t.Errorf("%s: %d, want %d", body, got, want)
 		}
 	}
+	if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.ChangedBy != changedByHub {
+		t.Errorf("%+v", status)
+	}
 }
