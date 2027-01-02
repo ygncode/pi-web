@@ -16,10 +16,10 @@ afterEach(() => {
 
 // As an element above the composer gets it.
 const shownHeight = () => {
-  const button = document.createElement('button');
-  button.className = 'follow-button';
-  document.body.append(button);
-  return getComputedStyle(button).getPropertyValue('--pi-chat-composer-height').trim();
+  const popup = document.createElement('div');
+  popup.className = 'pi-chat-slash-popup';
+  document.body.append(popup);
+  return getComputedStyle(popup).getPropertyValue('--pi-chat-composer-height').trim();
 };
 
 describe('setupComposerHeightVar', () => {

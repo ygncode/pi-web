@@ -260,6 +260,18 @@ export function createFollowScrollController({
   };
   on(windowImpl, 'pointerdown', onPointerDown, { passive: true });
 
+  // When nothing is left to scroll, no scroll event tells it. Only then: a hidden chat, or a
+  // message box that gets smaller, can also bring the end near, and the reader stays away.
+  if (contentEl && windowImpl.ResizeObserver) {
+    const observer = new windowImpl.ResizeObserver(() => {
+      const { clientHeight, scrollHeight } = contentEl;
+      if (followBtn && clientHeight > 0 && scrollHeight - clientHeight < 80) onScroll();
+    });
+    observer.observe(contentEl);
+    for (const part of contentEl.children) observer.observe(part);
+    cleanups.push(() => observer.disconnect());
+  }
+
   scrollToBottom(false, scrollImpls);
 
   return {
