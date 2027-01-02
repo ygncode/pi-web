@@ -244,6 +244,8 @@ export default {
   'swarm.answerSent': 'ສົ່ງຫາ {name} ແລ້ວ',
   'swarm.alreadyAnswered': 'ຄຳຖາມນີ້ຖືກຕອບໄປແລ້ວ',
   'swarm.answerFailed': 'ບໍ່ໄດ້ສົ່ງຄຳຕອບຂອງທ່ານ: {error}',
+  'swarm.answerUnknown':
+    'ບໍ່ຮູ້ວ່າຄຳຕອບຂອງທ່ານໄປຮອດ {name} ຫຼືບໍ່. ກວດເບິ່ງເຊສຊັນນັ້ນກ່ອນທີ່ທ່ານຈະສົ່ງອີກຄັ້ງ.',
   'swarm.title': 'ກຸ່ມ swarm',
   'swarm.new': 'swarm ໃໝ່',
   'swarm.tooOld': 'pi-web ໃນຄອມພິວເຕີນັ້ນເກົ່າເກີນໄປສຳລັບ swarm. ນີ້ແມ່ນເຊສຊັນທຳມະດາ.',
@@ -300,6 +302,8 @@ export default {
     'ເຊສຊັນເຫຼົ່ານີ້ຍັງຢຸດຊົ່ວຄາວຢູ່: {names}. ເພື່ອໃຫ້ພວກມັນເຮັດວຽກຕໍ່, ໃຫ້ເປີດເຊສຊັນນີ້ໃນ pi-web ຢູ່ຄອມພິວເຕີຂອງມັນເອງ ຫຼື ຢູ່ເວັບໄຊ ແລ້ວກົດປຸ່ມຢູ່ບ່ອນນັ້ນ.',
   'swarm.stateIdle': 'ບໍ່ໄດ້ເຮັດວຽກຢູ່',
   'swarm.stateOffline': 'ເຄື່ອງບໍ່ຕອບສະໜອງ',
+  'swarm.stateSwitchedOff': 'ຄອມພິວເຕີຖືກປິດບໍ່ໃຫ້ຄອມພິວເຕີອື່ນໃຊ້',
+  'swarm.stateTooOld': 'pi-web ຢູ່ທີ່ນັ້ນເກົ່າເກີນໄປ',
   'swarm.pausedJobs': 'ໂປຣແກຣມທີ່ຍັງເຮັດວຽກຢູ່ໃນພື້ນຫຼັງ: {count}.',
   'swarm.held': 'ລໍຖ້າບ່ອນວ່າງໃນຄອມພິວເຕີນີ້',
   'swarm.heldTitle': 'ກຳລັງລໍຖ້າບ່ອນວ່າງໃນຄອມພິວເຕີນີ້',

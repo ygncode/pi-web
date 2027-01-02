@@ -246,6 +246,8 @@ export default {
   'swarm.answerSent': 'Sent to {name}',
   'swarm.alreadyAnswered': 'This question was answered already',
   'swarm.answerFailed': 'Your answer was not sent: {error}',
+  'swarm.answerUnknown':
+    'It is not known whether your answer reached {name}. Look at that session before you send it again.',
   'swarm.title': 'Swarm',
   'swarm.new': 'New swarm',
   'swarm.tooOld': 'The pi-web on that computer is too old for swarms. This is an ordinary session.',
@@ -302,6 +304,8 @@ export default {
     'These are still paused: {names}. To resume them, open this session in the pi-web on its own computer, or on the website, and press the button there.',
   'swarm.stateIdle': 'Not working',
   'swarm.stateOffline': 'Machine does not answer',
+  'swarm.stateSwitchedOff': 'Computer is switched off for others',
+  'swarm.stateTooOld': 'The pi-web there is too old',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',

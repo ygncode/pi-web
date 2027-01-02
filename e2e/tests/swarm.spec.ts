@@ -476,7 +476,8 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await page.goBack();
   await expect(picture).toBeVisible();
   await expect(picture.getByRole("button", { name: "Start anyway" })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => (window as any).leadTops.length)).toBe(60);
+  // Safari draws few frames a second on a busy computer.
+  await expect.poll(() => page.evaluate(() => (window as any).leadTops.length), { timeout: 30_000 }).toBe(60);
   expect(new Set(await page.evaluate(() => (window as any).leadTops)).size).toBe(1);
   await picture.getByRole("link", { name: /Release 2.0/ }).click();
   await expect(picture).toBeHidden();

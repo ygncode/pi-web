@@ -244,6 +244,8 @@ export default {
   'swarm.answerSent': 'Đã gửi tới {name}',
   'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.answerUnknown':
+    'Không rõ câu trả lời của bạn đã đến được {name} hay chưa. Hãy xem phiên đó trước khi gửi lại.',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm mới',
   'swarm.tooOld': 'pi-web trên máy tính đó quá cũ để dùng swarm. Đây là một phiên thông thường.',
@@ -300,6 +302,8 @@ export default {
     'Các phiên này vẫn đang tạm dừng: {names}. Để tiếp tục chúng, hãy mở phiên này trong pi-web trên chính máy tính của nó, hoặc trên trang web, rồi nhấn nút ở đó.',
   'swarm.stateIdle': 'Không làm việc',
   'swarm.stateOffline': 'Máy không phản hồi',
+  'swarm.stateSwitchedOff': 'Máy tính đã bị tắt đối với các máy khác',
+  'swarm.stateTooOld': 'pi-web ở đó quá cũ',
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',
   'swarm.held': 'Đang chờ máy tính này có chỗ trống',
   'swarm.heldTitle': 'Đang chờ chỗ trống trên máy tính này',

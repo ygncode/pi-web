@@ -249,6 +249,8 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.answerUnknown':
+    'No se sabe si tu respuesta llegó a {name}. Revisa esa sesión antes de volver a enviarla.',
   'swarm.title': 'Enjambre',
   'swarm.new': 'Nuevo enjambre',
   'swarm.tooOld':
@@ -307,6 +309,8 @@ export default {
     'Estas siguen en pausa: {names}. Para reanudarlas, abre esta sesión en el pi-web de su propio equipo, o en el sitio web, y pulsa allí el botón.',
   'swarm.stateIdle': 'Sin trabajar',
   'swarm.stateOffline': 'La máquina no responde',
+  'swarm.stateSwitchedOff': 'El equipo está desactivado para otros',
+  'swarm.stateTooOld': 'El pi-web de ese equipo es demasiado antiguo',
   'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',
   'swarm.held': 'Espera a que haya capacidad en este equipo',
   'swarm.heldTitle': 'En espera de capacidad en este equipo',

@@ -5,11 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -223,6 +221,8 @@ func (s *Server) watchThroughWebsite(ctx context.Context, key string, signs <-ch
 			} else {
 				err = errors.Join(err, s.lookAtEnded(ctx, computer, ended))
 			}
+		} else {
+			_ = s.seeThroughWebsite(ctx, computer, err) // what was seen before is not true any more
 		}
 		// Refused: it stays so until somebody changes something there.
 		if err != nil && !errors.Is(err, machines.ErrUnauthorized) && failed < websiteRetries {
@@ -238,7 +238,7 @@ func (s *Server) watchThroughWebsite(ctx context.Context, key string, signs <-ch
 func (s *Server) lookThroughWebsite(ctx context.Context, computer machines.Remote, seen map[string]string) error {
 	heard := &heardAnswers{send: computer.Send}
 	computer.Send = heard.ask
-	if err := s.seeThroughWebsite(ctx, computer); err != nil {
+	if err := s.seeThroughWebsite(ctx, computer, nil); err != nil {
 		return err
 	}
 	computer.Send = heard.repeat
@@ -304,30 +304,6 @@ func (heard *heardAnswers) repeat(ctx context.Context, method, path string, head
 		return heard.send(ctx, method, path, header, body)
 	}
 	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(bytes.NewReader(content))}, nil
-}
-
-// tellPagesToLook is for the pages of the sessions whose swarm has one on that computer.
-func (s *Server) tellPagesToLook(key string) {
-	all, err := s.swarms.AllAway()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "sessions on other machines: %v\n", err)
-	}
-	told := map[string]bool{}
-	for _, away := range all {
-		if away.Machine != key {
-			continue
-		}
-		swarm, err := s.swarms.Of(away.StartedBy)
-		if err != nil || swarm.ID == "" || told[swarm.ID] {
-			continue
-		}
-		told[swarm.ID] = true
-		for _, node := range swarm.Nodes {
-			if node.SessionID != "" {
-				s.broadcast(node.SessionID, "event: swarm-look\ndata: {}")
-			}
-		}
-	}
 }
 
 // ── What is known ──────────────────────────────────────────────────────────
@@ -469,8 +445,18 @@ func (seen *websiteSeen) note(key string, now time.Time, isOff bool, all []swarm
 	seen.last[key] = look
 }
 
+// whyOffline is a code for the page, "" when the computer just does not answer.
+func whyOffline(err error) string {
+	var problem remote.ControlProblem
+	if errors.As(err, &problem) && (problem.Code == "control_off" || problem.Code == "control_too_old") {
+		return problem.Code
+	}
+	return ""
+}
+
 // seeThroughWebsite asks how all sessions of swarms on a computer stand, and keeps it.
-func (s *Server) seeThroughWebsite(ctx context.Context, computer machines.Remote) error {
+// failed: it did not answer just now, so it is not asked again.
+func (s *Server) seeThroughWebsite(ctx context.Context, computer machines.Remote, failed error) error {
 	key := computer.Machine.ID
 	known, err := s.swarms.AllAway()
 	if err != nil {
@@ -485,7 +471,15 @@ func (s *Server) seeThroughWebsite(ctx context.Context, computer machines.Remote
 		}
 	}
 	changes := s.websiteSeen.countChanges()
-	if err = s.askMachine(ctx, computer, all, places, true); ctx.Err() == nil {
+	if err = failed; err == nil {
+		err = s.askMachine(ctx, computer, all, places, true)
+	}
+	if err != nil {
+		for i := range all {
+			all[i].Why = whyOffline(err)
+		}
+	}
+	if ctx.Err() == nil {
 		s.websiteSeen.note(key, s.now(), err != nil, all, changes)
 	}
 	return err
@@ -512,7 +506,7 @@ func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remot
 	if s.websiteSeen.fill(key, s.now(), anyAge, answer, places) {
 		return
 	}
-	_ = s.seeThroughWebsite(ctx, computer)
+	_ = s.seeThroughWebsite(ctx, computer, nil)
 	s.websiteSeen.fill(key, s.now(), anyAge, answer, places)
 }
 

@@ -195,6 +195,8 @@ type swarmSession struct {
 	Pause string `json:"pause,omitempty"`
 	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
+	// Why is the code of the reason when a computer of the website refuses: see whyOffline.
+	Why string `json:"why,omitempty"`
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
 	Model    string             `json:"model,omitempty"`
@@ -286,11 +288,15 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			// StartAnyway: this session need not wait for room.
 			StartAnyway bool `json:"startAnyway"`
 			// Pause stops each run at the end of its step, Stop now.
-			Pause  bool `json:"pause"`
-			Stop   bool `json:"stop"`
-			Resume bool `json:"resume"`
+			Pause  bool       `json:"pause"`
+			Stop   bool       `json:"stop"`
+			Resume bool       `json:"resume"`
+			Away   *awayPress `json:"away"`
 		}
 		if !decodeJSONBody(w, r, &body) {
+			return
+		}
+		if body.Away != nil && !s.pressAway(w, r, swarm, *body.Away) {
 			return
 		}
 		if body.HasAnswer {

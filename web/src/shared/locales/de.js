@@ -248,6 +248,8 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.answerUnknown':
+    'Es ist nicht bekannt, ob deine Antwort bei {name} angekommen ist. Sieh dir diese Sitzung an, bevor du sie erneut sendest.',
   'swarm.title': 'Schwarm',
   'swarm.new': 'Neuer Schwarm',
   'swarm.tooOld':
@@ -306,6 +308,8 @@ export default {
     'Diese sind noch pausiert: {names}. Um sie fortzusetzen, öffne diese Sitzung im pi-web auf ihrem eigenen Computer oder auf der Website und drücke dort auf die Schaltfläche.',
   'swarm.stateIdle': 'Arbeitet nicht',
   'swarm.stateOffline': 'Maschine antwortet nicht',
+  'swarm.stateSwitchedOff': 'Computer ist für andere ausgeschaltet',
+  'swarm.stateTooOld': 'Das pi-web dort ist zu alt',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',
   'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
   'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',

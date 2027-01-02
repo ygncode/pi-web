@@ -244,6 +244,8 @@ export default {
   'swarm.answerSent': 'ส่งถึง {name} แล้ว',
   'swarm.alreadyAnswered': 'คำถามนี้ได้รับคำตอบไปแล้ว',
   'swarm.answerFailed': 'ส่งคำตอบของคุณไม่สำเร็จ: {error}',
+  'swarm.answerUnknown':
+    'ไม่ทราบว่าคำตอบของคุณส่งถึง {name} หรือไม่ โปรดดูเซสชันนั้นก่อนส่งอีกครั้ง',
   'swarm.title': 'Swarm',
   'swarm.new': 'swarm ใหม่',
   'swarm.tooOld':
@@ -301,6 +303,8 @@ export default {
     'เซสชันเหล่านี้ยังหยุดชั่วคราวอยู่: {names} หากต้องการให้ทำงานต่อ ให้เปิดเซสชันนี้ใน pi-web บนคอมพิวเตอร์ของเซสชันนั้นเอง หรือบนเว็บไซต์ แล้วกดปุ่มที่นั่น',
   'swarm.stateIdle': 'ไม่ได้ทำงานอยู่',
   'swarm.stateOffline': 'เครื่องไม่ตอบสนอง',
+  'swarm.stateSwitchedOff': 'คอมพิวเตอร์ถูกปิดไม่ให้เครื่องอื่นใช้งาน',
+  'swarm.stateTooOld': 'pi-web บนเครื่องนั้นเก่าเกินไป',
   'swarm.pausedJobs': 'โปรแกรมที่ยังทำงานอยู่ในเบื้องหลัง: {count}',
   'swarm.held': 'กำลังรอให้คอมพิวเตอร์เครื่องนี้มีทรัพยากรว่าง',
   'swarm.heldTitle': 'กำลังรอให้คอมพิวเตอร์เครื่องนี้มีทรัพยากรว่าง',

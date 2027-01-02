@@ -335,8 +335,8 @@ export function wireSessionEvents({
       windowImpl.dispatchEvent(new CustomEventImpl('pi-swarm-news'));
     }
   });
-  // 'swarm-look' is fired after a look at a session of this swarm on a computer that is
-  // reached through the website. Nobody is told, so no sound.
+  // 'swarm-look' is fired when something about a session of this swarm on another computer
+  // has become known. Nobody is told, so no sound.
   eventSource.addEventListener('swarm-look', () => {
     if (windowImpl && CustomEventImpl && isActive()) {
       windowImpl.dispatchEvent(new CustomEventImpl('pi-swarm-look'));

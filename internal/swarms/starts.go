@@ -73,6 +73,12 @@ func (s *Store) DropStart(computer, number string) error {
 	return err
 }
 
+// CloseOpenStarts is for the start of pi-web: what was being created then will not be.
+func (s *Store) CloseOpenStarts() error {
+	_, err := s.db.Exec(`UPDATE swarm_starts SET is_closed = 1 WHERE session_id = ''`)
+	return err
+}
+
 func (s *Store) NoteUnsureStart(id string) error {
 	_, err := s.db.Exec(`INSERT INTO swarm_unsure_starts (id) VALUES (?) ON CONFLICT DO NOTHING`, id)
 	return err
