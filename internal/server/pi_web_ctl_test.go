@@ -493,6 +493,18 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 		}
 	})
 
+	t.Run("asks the server there, and never restarts one that stays off", func(t *testing.T) {
+		if got := ctl.json("machine", "list", "--machine", "pirc"); got["of"] != "pirc" {
+			t.Errorf("machine list = %#v", got)
+		}
+		if got := ctl.json("server", "metrics", "--machine", "pirc"); got["process"] == nil {
+			t.Errorf("server metrics = %#v", got)
+		}
+		ctl.json("server", "sounds", "--machine", "pirc")
+		fails(t, "--yes", "server", "restart", "--machine", "pirc")
+		fails(t, "not restarted", "server", "restart", "--yes", "--machine", "pirc")
+	})
+
 	t.Run("adds, renames and removes a machine, and lists past an offline one", func(t *testing.T) {
 		gone, goneSrv := startPiWeb(t, "gone-secret", nil)
 		tokenFile := filepath.Join(t.TempDir(), "token")

@@ -45,7 +45,7 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one, so do not ask it to. pi-web brings you the end of each run of a session that you started there, see [Swarms](#swarms). Others you read from here with `session status` or `session read`, or use `session send --wait`.
 - `theme` and `settings` with `--machine` change the pages of the pi-web **on that machine**, not those the user is looking at: the answer has `machine`. To change what he sees, leave `--machine` out. Only `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw` also count when a machine is used from here. A headless machine has no themes and no settings for pages.
-- `server` (except updates, see [Updating pi-web](#updating-pi-web)) is about this pi-web and refuses `--machine`.
+- `machine list --machine NAME` shows which machines that one uses. They cannot be reached or changed from here.
 
 ```bash
 pi-web-ctl machine test NAME
@@ -275,8 +275,8 @@ pi-web-ctl annotation list|add|delete SESSION ...   # highlights and comments on
 pi-web-ctl review list|add|delete SESSION ...       # comments on the session's git diff
 pi-web-ctl btw get|new [--parent SESSION]           # side chats
 pi-web-ctl models list
-pi-web-ctl server status|version|metrics|sounds|check-update
-pi-web-ctl server restart --yes
+pi-web-ctl server status|version|metrics|sounds|check-update [--machine NAME]
+pi-web-ctl server restart --yes [--machine NAME [--stop-sessions IDS] [--end-terminals IDS]]
 pi-web-ctl api METHOD /path?query [--json BODY]     # any endpoint without a command
 ```
 
@@ -287,14 +287,15 @@ pi-web-ctl server check-update --machine all     # versions, updates, running se
 pi-web-ctl server update --machine NAME --yes    # one machine; `this` is this computer
 pi-web-ctl server update --machine all --yes     # the others first, this one last; stops at a failure
 pi-web-ctl server update-status                  # how the last update went, or how far it is
-pi-web-ctl server auto-update [on|off]           # whether this computer updates pi-web itself at night
+pi-web-ctl server auto-update [on|off] [--machine NAME]   # whether pi-web updates itself at night
 ```
 
 - Updating restarts pi-web on that machine, stops its running sessions and ends its open browser terminals (`openTerminals`; left out when the pi-web there does not report them). Programs that pi started in the background may end too: `backgroundJobs` is the number of those that are to wake pi, left out when none is known, and there can be others. Check first, tell the user which machines, sessions and how many terminals are affected and pass on every `note`, then ask.
 - With sessions running or terminals open it refuses and lists their ids. After the user agreed to stop them, add `--stop-sessions ID,ID` and `--end-terminals ID,ID` with exactly the ids they agreed to. Never add an id that turned up later without asking again.
 - It waits until each machine is back and reports the new version, which takes minutes. Run it with a timeout of at least 10 minutes. Report every machine's `result` and `note`, and what is in `skipped`.
 - Updating this computer can end your own session, if pi-web runs it. Tell the user before, and that Settings → Machines or `server update-status` shows the results.
-- `server auto-update` is on unless the user switched it off (`byDefault`: nobody chose). pi-web then restarts by itself between 02:00 and 05:00 of the computer's time, once nothing has run for 30 minutes, and never before its page has told the user (`tell`: not closed yet). Switch it on or off only when the user asked for exactly that. Somebody who switched it off stays off. It is only for this computer: for another one, run it there. `problem` is why it does nothing here (`no_service`: started by hand, `platform`: Windows, `pinned`: pi's settings name a version), `last` how the last automatic update went.
+- `server auto-update` is on unless the user switched it off (`byDefault`: nobody chose). pi-web then restarts by itself between 02:00 and 05:00 of the computer's time, once nothing has run for 30 minutes, and never before its page has told the user (`tell`: not closed yet). Switch it on or off only when the user asked for exactly that. Somebody who switched it off stays off. Each machine has its own. `problem` is why it does nothing here (`no_service`: started by hand, `platform`: Windows, `pinned`: pi's settings name a version), `last` how the last automatic update went.
+- `server restart --machine NAME` refuses when no service would start pi-web there again, and names the sessions and terminals that it ends, as an update does. Tell the user and pass their ids only after he agreed.
 - `server update --yes` without `--machine` only installs the update on this computer; it needs `server restart --yes` afterwards.
 
 ## Rules
