@@ -1514,7 +1514,7 @@ export default {
   'workspace.controlStopped': '{name}: stopped something',
   'workspace.controlChanged': '{name}: changed something',
   'workspace.controlRestarted': '{name}: restarted pi-web',
-  'workspace.controlRefused': '{name}: refused, it is switched off',
+  'workspace.controlRefused': '{name}: refused, because use by other computers is off',
   'workspace.lineReplaced':
     '{name} connected again while its earlier connection was still open. That is normal after the network was lost. If it happens again and again, its key may be in use on another computer: remove {name} and add it again.',
 

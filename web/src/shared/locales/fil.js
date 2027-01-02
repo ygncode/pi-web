@@ -1561,13 +1561,14 @@ export default {
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
   'workspace.controlOn': '{name}: maaari na itong gamitin muli ng iyong iba pang computer',
   'workspace.controlOff': '{name}: hindi na ito maaaring gamitin ng iyong iba pang computer',
-  'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlRead': '{name}: may tiningnan doon',
   'workspace.controlStarted': '{name}: nagsimula ng session',
   'workspace.controlMessage': '{name}: nagpadala ng mensahe',
-  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlStopped': '{name}: may itinigil',
   'workspace.controlChanged': '{name}: may binago',
   'workspace.controlRestarted': '{name}: nag-restart ng pi-web',
-  'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
+  'workspace.controlRefused':
+    '{name}: tinanggihan, dahil naka-off ang paggamit ng iba pang computer',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
 

@@ -1563,13 +1563,14 @@ export default {
   'workspace.autoUpdateOff': 'Das Ausschalten automatischer Updates von {name} wurde angefordert',
   'workspace.controlOn': '{name}: deine anderen Computer dürfen es wieder verwenden',
   'workspace.controlOff': '{name}: deine anderen Computer dürfen es nicht mehr verwenden',
-  'workspace.controlRead': '{name}: hat Sitzungen, Ordner oder Modelle angesehen',
+  'workspace.controlRead': '{name}: hat dort etwas angesehen',
   'workspace.controlStarted': '{name}: hat eine Sitzung gestartet',
   'workspace.controlMessage': '{name}: hat eine Nachricht gesendet',
-  'workspace.controlStopped': '{name}: hat Arbeit gestoppt, die es gestartet hatte',
+  'workspace.controlStopped': '{name}: hat etwas gestoppt',
   'workspace.controlChanged': '{name}: hat etwas geändert',
   'workspace.controlRestarted': '{name}: hat pi-web neu gestartet',
-  'workspace.controlRefused': '{name} hat etwas angefordert, das es nicht tun darf',
+  'workspace.controlRefused':
+    '{name}: abgelehnt, weil die Verwendung durch andere Computer ausgeschaltet ist',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
 

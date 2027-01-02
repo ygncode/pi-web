@@ -373,6 +373,18 @@ func TestARunOfAnotherComputerEndsAlsoAfterAMessageOfTheUser(t *testing.T) {
 	}
 }
 
+func TestAWaitingReloadOfAnotherComputerIsMarkedToo(t *testing.T) {
+	l := startLeft(t)
+	session := l.asWin("/api/new-session", `{"path":`+strconv.Quote(t.TempDir())+`}`)["id"].(string)
+	l.asWin("/api/chat/queue?id="+session, `{"message":"/reload"}`)
+	l.rest(session)
+	l.noteUserMessage(session, sourceThisPage) // the session is the user's
+	l.drain(session)
+	if by, err := l.leftBy(control.LeftSession, session); by != l.win.ID || err != nil || l.queued(session) != 0 {
+		t.Errorf("of %q, %v, %d wait", by, err, l.queued(session))
+	}
+}
+
 func TestNothingIsSentThatCannotBeNoted(t *testing.T) {
 	l := startLeft(t)
 	session, _ := l.setUp()

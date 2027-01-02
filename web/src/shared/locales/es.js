@@ -1545,13 +1545,14 @@ export default {
   'workspace.autoUpdateOff': 'Se solicitó desactivar las actualizaciones automáticas de {name}',
   'workspace.controlOn': '{name}: tus otros ordenadores pueden volver a usarlo',
   'workspace.controlOff': '{name}: tus otros ordenadores ya no pueden usarlo',
-  'workspace.controlRead': '{name}: consultó sesiones, carpetas o modelos',
+  'workspace.controlRead': '{name}: miró algo allí',
   'workspace.controlStarted': '{name}: inició una sesión',
   'workspace.controlMessage': '{name}: envió un mensaje',
-  'workspace.controlStopped': '{name}: detuvo el trabajo que había iniciado',
+  'workspace.controlStopped': '{name}: detuvo algo',
   'workspace.controlChanged': '{name}: cambió algo',
   'workspace.controlRestarted': '{name}: reinició pi-web',
-  'workspace.controlRefused': '{name} solicitó algo que no tiene permitido hacer',
+  'workspace.controlRefused':
+    '{name}: rechazado, porque el uso por otros ordenadores está desactivado',
   'workspace.lineReplaced':
     '{name} se ha vuelto a conectar mientras su conexión anterior seguía abierta. Es normal después de perder la red. Si ocurre una y otra vez, puede que su clave se esté usando en otro ordenador: elimina {name} y vuelve a añadirla.',
 

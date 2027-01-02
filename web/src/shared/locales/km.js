@@ -1516,13 +1516,14 @@ export default {
   'workspace.autoUpdateOff': 'បានស្នើសុំឱ្យបិទការធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរបស់ {name}',
   'workspace.controlOn': '{name}៖ កុំព្យូទ័រផ្សេងទៀតរបស់អ្នកអាចប្រើវាម្តងទៀតបាន',
   'workspace.controlOff': '{name}៖ កុំព្យូទ័រផ្សេងទៀតរបស់អ្នកមិនអាចប្រើវាទៀតទេ',
-  'workspace.controlRead': '{name}៖ បានមើលសម័យ ថតឯកសារ ឬម៉ូដែល',
+  'workspace.controlRead': '{name}៖ បានមើលអ្វីមួយនៅទីនោះ',
   'workspace.controlStarted': '{name}៖ បានចាប់ផ្តើមសម័យមួយ',
   'workspace.controlMessage': '{name}៖ បានផ្ញើសារមួយ',
-  'workspace.controlStopped': '{name}៖ បានបញ្ឈប់ការងារដែលវាបានចាប់ផ្តើម',
+  'workspace.controlStopped': '{name}៖ បានបញ្ឈប់អ្វីមួយ',
   'workspace.controlChanged': '{name}៖ បានផ្លាស់ប្តូរអ្វីមួយ',
   'workspace.controlRestarted': '{name}៖ បានចាប់ផ្តើម pi-web ឡើងវិញ',
-  'workspace.controlRefused': '{name} បានស្នើសុំអ្វីមួយដែលវាមិនត្រូវបានអនុញ្ញាតឱ្យធ្វើ',
+  'workspace.controlRefused':
+    '{name}៖ បានបដិសេធ ព្រោះការប្រើប្រាស់ដោយកុំព្យូទ័រផ្សេងទៀតត្រូវបានបិទ',
   'workspace.lineReplaced':
     '{name} បានភ្ជាប់ម្តងទៀត ខណៈពេលដែលការតភ្ជាប់មុនរបស់វានៅបើកនៅឡើយ។ នេះជារឿងធម្មតាបន្ទាប់ពីដាច់បណ្តាញ។ ប្រសិនបើវាកើតឡើងម្តងហើយម្តងទៀត សោរបស់វាអាចកំពុងត្រូវបានប្រើនៅលើកុំព្យូទ័រផ្សេង៖ សូមដក {name} ចេញ រួចបន្ថែមវាម្តងទៀត។',
 

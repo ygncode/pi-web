@@ -1536,13 +1536,13 @@ export default {
   'workspace.autoUpdateOff': 'Penonaktifan pembaruan otomatis {name} diminta',
   'workspace.controlOn': '{name}: komputer Anda yang lain boleh menggunakannya lagi',
   'workspace.controlOff': '{name}: komputer Anda yang lain tidak boleh lagi menggunakannya',
-  'workspace.controlRead': '{name}: melihat sesi, folder, atau model',
+  'workspace.controlRead': '{name}: melihat sesuatu di sana',
   'workspace.controlStarted': '{name}: memulai sesi',
   'workspace.controlMessage': '{name}: mengirim pesan',
-  'workspace.controlStopped': '{name}: menghentikan pekerjaan yang telah dimulainya',
+  'workspace.controlStopped': '{name}: menghentikan sesuatu',
   'workspace.controlChanged': '{name}: mengubah sesuatu',
   'workspace.controlRestarted': '{name}: memulai ulang pi-web',
-  'workspace.controlRefused': '{name} meminta sesuatu yang tidak boleh dilakukannya',
+  'workspace.controlRefused': '{name}: ditolak, karena penggunaan oleh komputer lain dinonaktifkan',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
 

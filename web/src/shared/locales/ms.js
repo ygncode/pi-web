@@ -1538,13 +1538,13 @@ export default {
   'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
   'workspace.controlOn': '{name}: komputer anda yang lain boleh menggunakannya semula',
   'workspace.controlOff': '{name}: komputer anda yang lain tidak boleh lagi menggunakannya',
-  'workspace.controlRead': '{name}: melihat sesi, folder atau model',
+  'workspace.controlRead': '{name}: melihat sesuatu di sana',
   'workspace.controlStarted': '{name}: memulakan sesi',
   'workspace.controlMessage': '{name}: menghantar mesej',
-  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlStopped': '{name}: menghentikan sesuatu',
   'workspace.controlChanged': '{name}: mengubah sesuatu',
   'workspace.controlRestarted': '{name}: memulakan semula pi-web',
-  'workspace.controlRefused': '{name} meminta sesuatu yang tidak dibenarkan baginya',
+  'workspace.controlRefused': '{name}: ditolak, kerana penggunaan oleh komputer lain dimatikan',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
 

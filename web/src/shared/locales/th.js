@@ -1503,13 +1503,13 @@ export default {
   'workspace.autoUpdateOff': 'มีการขอปิดการอัปเดตอัตโนมัติของ {name}',
   'workspace.controlOn': '{name}: คอมพิวเตอร์เครื่องอื่นของคุณใช้งานได้อีกครั้ง',
   'workspace.controlOff': '{name}: คอมพิวเตอร์เครื่องอื่นของคุณใช้งานไม่ได้อีกต่อไป',
-  'workspace.controlRead': '{name}: ดูเซสชัน โฟลเดอร์ หรือโมเดล',
+  'workspace.controlRead': '{name}: ดูบางอย่างที่นั่น',
   'workspace.controlStarted': '{name}: เริ่มเซสชัน',
   'workspace.controlMessage': '{name}: ส่งข้อความ',
-  'workspace.controlStopped': '{name}: หยุดงานที่เริ่มไปแล้ว',
+  'workspace.controlStopped': '{name}: หยุดบางอย่าง',
   'workspace.controlChanged': '{name}: เปลี่ยนแปลงบางอย่าง',
   'workspace.controlRestarted': '{name}: รีสตาร์ท pi-web',
-  'workspace.controlRefused': '{name} ขอสิ่งที่ไม่ได้รับอนุญาตให้ทำ',
+  'workspace.controlRefused': '{name}: ปฏิเสธ เพราะการใช้งานโดยคอมพิวเตอร์เครื่องอื่นปิดอยู่',
   'workspace.lineReplaced':
     '{name} เชื่อมต่ออีกครั้งขณะที่การเชื่อมต่อก่อนหน้ายังเปิดอยู่ ซึ่งเป็นเรื่องปกติหลังจากเครือข่ายหลุด หากเกิดขึ้นซ้ำๆ คีย์ของเครื่องนี้อาจถูกใช้อยู่บนคอมพิวเตอร์เครื่องอื่น: ให้นำ {name} ออกแล้วเพิ่มใหม่อีกครั้ง',
 
