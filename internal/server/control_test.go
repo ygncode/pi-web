@@ -11,8 +11,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/control"
 	"pi-web/internal/machines"
 	"pi-web/internal/remote"
 )
@@ -182,29 +184,65 @@ func TestNothingIsDoneThatCannotBeLogged(t *testing.T) {
 	}
 }
 
+// followNews collects what goes out on a line of this enrollment.
+func followNews(t *testing.T, s *Server, enrollment string) (got chan remote.ControlNews, stop func()) {
+	t.Helper()
+	got = make(chan remote.ControlNews, 200)
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() {
+		s.FollowControlNews(ctx, enrollment, func(news remote.ControlNews) { got <- news })
+		close(done)
+	}()
+	return got, func() { cancel(); <-done }
+}
+
 func TestOnlyComputersThatWroteToASessionHearOfItsEnd(t *testing.T) {
 	s, _ := startUsed(t)
 	const session = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
 	writeSessionFile(t, s.sessionsDir, "p", session)
 	mac := remote.ControlCaller{ID: "macmacmacmacmac0", Name: "mac"}
-	s.NoteControl(httptest.NewRequest(http.MethodPost, "/api/chat?id="+session, nil), "website:test", winCaller)
+	chat := func() *http.Request { return httptest.NewRequest(http.MethodPost, "/api/chat?id="+session, nil) }
+	s.NoteControl(chat(), "website:test", winCaller)
 	s.NoteControl(httptest.NewRequest(http.MethodGet, "/api/session?id="+session, nil), "website:test", mac)
-	s.NoteControl(httptest.NewRequest(http.MethodPost, "/api/chat?id="+session, nil), "website:old", mac)
-	s.tellControlUsers(session)
-	got := make(chan remote.ControlNews, 5)
-	ctx, cancel := context.WithCancel(t.Context())
-	done := make(chan struct{})
-	go func() {
-		s.FollowControlNews(ctx, "website:test", func(news remote.ControlNews) { got <- news })
-		close(done)
-	}()
-	if news := <-got; news.Computer != winCaller.ID || news.SessionID != session || news.State != "finished" {
-		t.Errorf("%+v", news)
+	s.NoteControl(chat(), "website:old", mac)
+	look := remote.ControlNews{Computer: winCaller.ID, State: remote.ControlLook}
+	for range 2 { // each time there is a line, or it is switched on again
+		got, stop := followNews(t, s, "website:test")
+		if news := <-got; news != look {
+			t.Errorf("first: %+v", news)
+		}
+		s.tellControlUsers(session)
+		if news := <-got; news != (remote.ControlNews{Computer: winCaller.ID, SessionID: session, State: "finished"}) {
+			t.Errorf("%+v", news)
+		}
+		stop()
+		if len(got) != 0 {
+			t.Errorf("another one heard: %+v", <-got)
+		}
 	}
-	cancel()
-	<-done
+}
+
+func TestNewsThatDoNotFitBecomeOneLook(t *testing.T) {
+	s, _ := startUsed(t)
+	now := time.Now()
+	s.now = func() time.Time { return now }
+	got, stop := followNews(t, s, "website:test")
+	for range controlNewsAtOnce + 20 {
+		s.queueControlNews(control.Caller{ID: winCaller.Scope("website:test")}, remote.ControlNews{SessionID: "a.jsonl", State: "finished"})
+	}
+	for range controlNewsAtOnce {
+		if news := <-got; news.State != "finished" {
+			t.Fatalf("%+v", news)
+		}
+	}
+	stop()
 	if len(got) != 0 {
-		t.Errorf("another one heard: %+v", <-got)
+		t.Fatalf("more than the website passes on: %+v", <-got)
+	}
+	out := &s.controlOut
+	if out.takePlace(now) || !out.takePlace(now.Add(controlNewsEvery)) || out.takePlace(now.Add(controlNewsEvery)) {
+		t.Error("not one place a minute")
 	}
 }
 

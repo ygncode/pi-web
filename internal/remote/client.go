@@ -362,7 +362,6 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 
 	go line.pingLoop()
 	line.workers.Go(func() { line.followControl(controlOn) })
-	line.workers.Go(line.followControlNews)
 	c.machine.HearControlNews(nil)
 	if ready.Push {
 		line.workers.Go(line.followRunEnds)

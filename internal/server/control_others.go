@@ -29,12 +29,37 @@ const (
 	controlNewsMaxAge = 10 * time.Minute
 )
 
-// controlNewsOut waits for the line. In memory: after a restart the one who asked looks
-// by himself once his time is up.
+// The website passes on 60 news at once and then one a minute, and drops the rest without
+// a word. So this computer sends fewer, and one ControlLook for what did not fit.
+const (
+	controlNewsAtOnce = 50
+	controlNewsEvery  = time.Minute
+	// controlUserAge is for how long a computer that wrote to a session here is told that
+	// it may have missed something.
+	controlUserAge = 30 * 24 * time.Hour
+)
+
+// controlNewsOut waits for the line. In memory: what a restart loses is covered by the
+// ControlLook for each computer once there is a line again.
 type controlNewsOut struct {
 	mu      sync.Mutex
 	waiting []outgoingControlNews
 	added   chan struct{} // closed by the next one
+	sent    float64       // of controlNewsAtOnce, less one with each controlNewsEvery
+	sentAt  time.Time
+}
+
+// takePlace reports whether one more may be sent now.
+func (out *controlNewsOut) takePlace(now time.Time) bool {
+	out.mu.Lock()
+	defer out.mu.Unlock()
+	out.sent = max(0, out.sent-float64(now.Sub(out.sentAt))/float64(controlNewsEvery))
+	out.sentAt = now
+	if out.sent > controlNewsAtOnce-1 {
+		return false
+	}
+	out.sent++
+	return true
 }
 
 type outgoingControlNews struct {
@@ -68,23 +93,50 @@ func (s *Server) queueControlNews(caller control.Caller, news remote.ControlNews
 	out.added = make(chan struct{})
 }
 
-// FollowControlNews hands over what waits for computers of this connection.
+// FollowControlNews hands over what waits for computers of this connection. It begins with
+// a ControlLook for each that wrote to a session here: nobody knows what it has missed.
 func (s *Server) FollowControlNews(ctx context.Context, enrollment string, onNews func(remote.ControlNews)) {
 	out := &s.controlOut
+	scope := remote.ControlCaller{}.Scope(enrollment)
+	owed := map[string]bool{} // computers that get a ControlLook
+	users, err := s.control.RecentUsers(s.now().Add(-controlUserAge))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	}
+	for _, user := range users {
+		if id, ok := strings.CutPrefix(user, scope); ok {
+			owed[id] = true
+		}
+	}
 	for {
 		out.mu.Lock()
 		waiting, added := out.waiting, out.added
 		out.waiting = nil
 		out.mu.Unlock()
 		for _, each := range waiting {
-			id, ok := strings.CutPrefix(each.caller.ID, remote.ControlCaller{}.Scope(enrollment))
-			if ok && s.now().Sub(each.at) <= controlNewsMaxAge {
-				each.news.Computer = id
-				onNews(each.news)
+			id, ok := strings.CutPrefix(each.caller.ID, scope)
+			if !ok || owed[id] {
+				continue
 			}
+			if s.now().Sub(each.at) > controlNewsMaxAge || !out.takePlace(s.now()) {
+				owed[id] = true
+				continue
+			}
+			each.news.Computer = id
+			onNews(each.news)
+		}
+		var later <-chan time.Time
+		for id := range owed {
+			if !out.takePlace(s.now()) {
+				later = time.After(controlNewsEvery)
+				break
+			}
+			delete(owed, id)
+			onNews(remote.ControlNews{Computer: id, State: remote.ControlLook})
 		}
 		select {
 		case <-added:
+		case <-later:
 		case <-ctx.Done():
 			return
 		}
@@ -156,6 +208,9 @@ func (in *controlNewsIn) next(after, computer, number, sessionID string) (view c
 		}
 		if each.news == nil {
 			return controlNewsView{After: position(each.seq), State: "look"}, nil
+		}
+		if each.news.State == remote.ControlLook && each.news.Computer == computer {
+			return controlNewsView{After: position(each.seq), State: remote.ControlLook}, nil
 		}
 		isIts := number != "" && each.news.Number == number || sessionID != "" && each.news.SessionID == sessionID
 		if isIts && each.news.Computer == computer {

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"strings"
 
 	"pi-web/internal/control"
 	"pi-web/internal/machines"
@@ -82,20 +81,4 @@ func (s *Server) handleControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 0, map[string]any{"on": remote.ControlAllowed(remote.ConfigPath(s.agentDir)), "log": log})
-}
-
-// controlUserIDs are the website's ids of the computers of this connection that wrote to
-// the session.
-func (s *Server) controlUserIDs(enrollment, sessionID string) []string {
-	users, err := s.control.Users(sessionID)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "control: %v\n", err)
-	}
-	var ids []string
-	for _, user := range users {
-		if id, ok := strings.CutPrefix(user, remote.ControlCaller{}.Scope(enrollment)); ok {
-			ids = append(ids, id)
-		}
-	}
-	return ids
 }
