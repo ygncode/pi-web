@@ -44,8 +44,10 @@ schedules and files, all with the rights of your user. This is not a sandbox: wh
 can use your account there can do the same.
 Files in the folder of a session can be edited, created, renamed and deleted there. To
 turn that off for its Files tab: "Allow editing in Files" in the settings of the pi-web here.
-This computer can then see the names of the other computers in that account, and
-whether they are online. After you confirmed a notice there, pi here can also change how
+The other computers in that account can do the same here, and pi here can do it on them,
+without asking you: read sessions, start work, run commands, and change files and
+settings. To turn that off for this computer: pi-web remote control off
+After you confirmed a notice there, pi here can also change how
 the website looks: theme, language, fonts and what the chat shows. You can turn that off
 there for each computer, in Settings → Machines.
 The website can also start an update of pi-web here. This computer then gets the newest

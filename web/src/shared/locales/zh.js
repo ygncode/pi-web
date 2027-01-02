@@ -1613,7 +1613,8 @@ export default {
     '允许该机器上的 pi 更改本网站的外观：主题、语言、字体以及聊天中显示的内容。此功能对您添加的每台电脑都会开启，包括您之前移除过的电脑。之后您可以在“设置”中将其关闭。',
   'control.allowed': '你的其他计算机可以使用 {name}',
   'control.allowedShort': '你的其他计算机可以使用这台',
-  'control.allowedHint': '那里的 pi 可以读取会话、开始工作、运行命令,并更改此处的文件和设置。',
+  'control.allowedHint':
+    '它们上的 pi 可以读取会话、开始工作、运行命令,并更改 {name} 上的文件和设置。',
   'control.offThere': '已在该计算机上关闭。要允许使用,请在那里运行:',
   'control.tooOld': '那里的 pi-web 版本过旧,无法支持此功能。',
   'service.changesTitle': 'pi 更改了本网站的外观',

@@ -1751,7 +1751,7 @@ export default {
   'control.allowed': 'Maaaring gamitin ng iyong iba pang computer ang {name}',
   'control.allowedShort': 'Maaaring gamitin ng iyong iba pang computer ang isang ito',
   'control.allowedHint':
-    'Ang pi doon ay maaaring magbasa ng mga session, magsimula ng trabaho, magpatakbo ng mga command, at magbago ng mga file at setting dito.',
+    'Ang pi sa mga ito ay maaaring magbasa ng mga session, magsimula ng trabaho, magpatakbo ng mga command, at magbago ng mga file at setting sa {name}.',
   'control.offThere': 'Naka-off sa mismong computer. Para payagan ito, patakbuhin doon ang:',
   'control.tooOld': 'Masyadong luma ang pi-web doon para rito.',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',

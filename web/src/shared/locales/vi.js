@@ -1711,7 +1711,7 @@ export default {
   'control.allowed': 'Các máy tính khác của bạn có thể dùng {name}',
   'control.allowedShort': 'Các máy tính khác của bạn có thể dùng máy này',
   'control.allowedHint':
-    'pi ở đó có thể đọc các phiên, bắt đầu công việc, chạy lệnh, và thay đổi tệp cũng như cài đặt tại đây.',
+    'pi trên các máy đó có thể đọc phiên, bắt đầu công việc, chạy lệnh, và thay đổi tệp cũng như cài đặt trên {name}.',
   'control.offThere': 'Đã tắt trên chính máy tính đó. Để cho phép, hãy chạy lệnh sau tại đó:',
   'control.tooOld': 'pi-web ở đó quá cũ để dùng tính năng này.',
   'service.changesTitle': 'pi đã thay đổi giao diện của trang web này',

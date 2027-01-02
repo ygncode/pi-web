@@ -1755,7 +1755,7 @@ export default {
   'control.allowed': 'Vos autres ordinateurs peuvent utiliser {name}',
   'control.allowedShort': 'Vos autres ordinateurs peuvent utiliser celui-ci',
   'control.allowedHint':
-    'pi, là-bas, peut lire des sessions, démarrer des travaux, exécuter des commandes, et modifier des fichiers et des paramètres ici.',
+    'pi sur ces ordinateurs peut lire les sessions, lancer des tâches, exécuter des commandes, et modifier les fichiers et les paramètres sur {name}.',
   'control.offThere': 'Désactivé sur l’ordinateur lui-même. Pour l’autoriser, exécutez là-bas :',
   'control.tooOld': 'pi-web, là-bas, est trop ancien pour cette fonction.',
   'service.changesTitle': "pi a modifié l'apparence de ce site web",

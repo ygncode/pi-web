@@ -27,11 +27,11 @@ Raise `formatVersion` when what is stored changes or is counted differently. Eve
 | Path | Who | Answer |
 |---|---|---|
 | `/api/insights` | Only pages of this pi-web | Everything, also the names of projects and sessions |
-| `/api/insights/totals` | Also a hub and the piremotecontrol website, as one of `forwardedPaths` | Numbers, and the names of providers and models. No folder, no name or id of a session |
+| `/api/insights/totals` | Also a hub, the piremotecontrol website and the other computers of the account, as one of `forwardedPaths` | Numbers, and the names of providers and models. No folder, no name or id of a session |
 
 - **The browser adds up** (`addComputers` in `web/src/index/insights.js`). Each machine is asked once per period while the page is open. There is no timer, and nothing is asked again when the user goes back to a period or to this computer alone; opening the page again shows the last answers and asks once more. So each opening is one request per machine on the website's line, and one more per other period that is looked at.
 - **Who is missing is named, with the reason:** offline, its token rejected, no answer in 90 seconds, or a pi-web that is too old. An old one refuses the path, as a 403 or 404. "Try again" asks only those. A machine is either in the totals or named as missing: one that is off now does not count, also when it has answered before. An answer that does not have the expected shape (`isAnswer`) counts as none, because another computer can run any version. A machine that still counts is named too, and the others are shown already.
-- **Another computer of the account cannot ask** ([machine control](machine-control.md)): it has its own short list, and this is not in it.
+- **Another computer of the account can ask** for the totals too ([machine control](machine-control.md)), because the path is in `forwardedPaths`. Each request is in the log here.
 - The page has no machine in its address: `/insights` is the same from everywhere. It starts with all machines when the lists show [all machines](machines.md#all-machines). The other choice has the name of the computer whose pi-web serves the page, because one can come from the page of another machine. The website has no sessions of its own and always shows all.
 - "All time" has longer bars on a computer that was used for longer. That answer therefore also has the longer units in `coarser`: sessions of days cannot be added up to weeks, because one can count on several days.
 - A session that exists on two computers, for example in a synchronized folder, counts on both.

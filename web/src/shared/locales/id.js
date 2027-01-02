@@ -1726,7 +1726,7 @@ export default {
   'control.allowed': 'Komputer Anda yang lain boleh menggunakan {name}',
   'control.allowedShort': 'Komputer Anda yang lain boleh menggunakan komputer ini',
   'control.allowedHint':
-    'pi di sana dapat membaca sesi, memulai pekerjaan, menjalankan perintah, serta mengubah berkas dan pengaturan di sini.',
+    'pi di komputer tersebut dapat membaca sesi, memulai pekerjaan, menjalankan perintah, serta mengubah file dan pengaturan di {name}.',
   'control.offThere':
     'Dinonaktifkan di komputer itu sendiri. Untuk mengizinkannya, jalankan di sana:',
   'control.tooOld': 'pi-web di sana terlalu lama untuk ini.',

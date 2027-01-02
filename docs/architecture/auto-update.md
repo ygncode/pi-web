@@ -75,7 +75,7 @@ The file is locked only within one process. Two pi-webs on the same agent folder
 
 `problem` is one of `watchedUpdateProblem` (`platform` on Windows, `no_service` when it was started by hand, `pinned`, `npm_command`, `installed_elsewhere`, …), or `dev_build`. It is asked again before every update.
 
-**A hub can read and switch it** (`hubOnlyPaths` in `internal/machines/proxy.go`), but cannot say that the notice was read or shown: the first update waits for a page of this pi-web. Versions up to beta.64 do not refuse that from a hub. The page here says that a change came from another computer's pi-web.
+**A hub can read and switch it** (`hubOnlyPaths` in `internal/machines/proxy.go`), but cannot say that the notice was read or shown: the first update waits for a page of this pi-web. Versions up to beta.65 do not refuse that from a hub. The page here says that a change came from another computer's pi-web.
 
 **The website can**, through its line. The computer says `autoUpdate: 1` in `hello`, beside `update: 1`; an older website ignores that. The answer over the line has no output of npm. **The computer cannot tell who clicked on the website:** a taken-over one could switch it on. That gives it less than `/api/self-update`, which starts an update at once. It could also switch it off, or close a notice, or say that one was shown. The page here shows the last change, when it was and that it came from the website. **Disconnecting changes nothing:** a switch that the website turned on stays on until somebody turns it off here.
 

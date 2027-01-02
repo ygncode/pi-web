@@ -1733,7 +1733,7 @@ export default {
   'control.allowed': 'Tus otros ordenadores pueden usar {name}',
   'control.allowedShort': 'Tus otros ordenadores pueden usar este',
   'control.allowedHint':
-    'pi allí puede leer sesiones, iniciar trabajo, ejecutar comandos y cambiar archivos y ajustes aquí.',
+    'pi en ellos puede leer sesiones, iniciar trabajo, ejecutar comandos y cambiar archivos y ajustes en {name}.',
   'control.offThere': 'Desactivado en el propio ordenador. Para permitirlo, ejecuta allí:',
   'control.tooOld': 'pi-web allí es demasiado antiguo para esto.',
   'service.changesTitle': 'pi ha cambiado el aspecto de este sitio web',

@@ -304,7 +304,7 @@
         <div>
           <span class="name">{t('control.allowedShort')}</span>
           <span class="hint" id={`control-hint-${machine.id}`}
-            >{t('control.allowedHint')}
+            >{t('control.allowedHint', { name: machine.name })}
             {#if machine.controlOn === false}
               {t('control.offThere')}
               <code>{PI_WEB} <span>remote control on</span></code>

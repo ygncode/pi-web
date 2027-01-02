@@ -1687,7 +1687,7 @@ export default {
   'control.allowed': 'Your other computers may use {name}',
   'control.allowedShort': 'Your other computers may use this one',
   'control.allowedHint':
-    'pi there can read sessions, start work, run commands, and change files and settings here.',
+    'pi on them can read sessions, start work, run commands, and change files and settings on {name}.',
   'control.offThere': 'Switched off on the computer itself. To allow it, run there:',
   'control.tooOld': 'pi-web there is too old for this.',
   'service.changesTitle': 'pi changed how this website looks',

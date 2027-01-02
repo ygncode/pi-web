@@ -1752,7 +1752,7 @@ export default {
   'control.allowed': 'Deine anderen Computer dürfen {name} verwenden',
   'control.allowedShort': 'Deine anderen Computer dürfen diesen verwenden',
   'control.allowedHint':
-    'pi dort kann hier Sitzungen lesen, Arbeit starten, Befehle ausführen sowie Dateien und Einstellungen ändern.',
+    'pi auf diesen Computern kann Sitzungen lesen, Arbeit starten, Befehle ausführen sowie Dateien und Einstellungen auf {name} ändern.',
   'control.offThere':
     'Auf dem Computer selbst ausgeschaltet. Um es zu erlauben, führe dort Folgendes aus:',
   'control.tooOld': 'pi-web dort ist dafür zu alt.',
