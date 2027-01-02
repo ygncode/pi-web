@@ -142,7 +142,7 @@ func TestAPauseIsRepeatedUntilItArrives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := hub.swarms.OrderAway(swarm.ID, "pause", false); err != nil {
+	if err := hub.swarms.OrderAway(swarm.ID, "pause", false, false); err != nil {
 		t.Fatal(err)
 	}
 	if err := hub.deliverOrders(t.Context(), off); err == nil {
@@ -302,7 +302,7 @@ func TestASessionThatIsCreatedDuringThePauseIsPaused(t *testing.T) {
 		if r.URL.Path == "/api/new-session" { // the user pauses meanwhile
 			swarm, err := hub.swarms.Of("lead.jsonl")
 			if err == nil {
-				err = errors.Join(hub.pauseSwarm(swarm, false), hub.orderAway(r.Context(), swarm, "pause", false))
+				err = errors.Join(hub.pauseSwarm(swarm, false), hub.orderAway(r.Context(), swarm, "pause", false, false))
 			}
 			if err != nil {
 				t.Error(err)
@@ -352,7 +352,7 @@ func TestAnEndOfItsOwnIsToldAfterAPause(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, what := range []string{"resume", "pause"} {
-		if err := hub.swarms.OrderAway(swarm.ID, what, false); err != nil {
+		if err := hub.swarms.OrderAway(swarm.ID, what, false, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -375,7 +375,7 @@ func TestAPauseWhoseAnswerWasLost(t *testing.T) {
 	hub, url, remote, there, id := startAwayPause(t)
 	swarm, err := hub.swarms.Of("lead.jsonl")
 	if err == nil {
-		err = hub.swarms.OrderAway(swarm.ID, "pause", false)
+		err = hub.swarms.OrderAway(swarm.ID, "pause", false, false)
 	}
 	if err != nil {
 		t.Fatal(err)
@@ -856,5 +856,44 @@ func TestOnlyTheComputerThatLeadsGivesOrders(t *testing.T) {
 		if got, err := s.isLedFrom(tc.computer, tc.session); err != nil || got != tc.want {
 			t.Errorf("%q orders %s: %v %v", tc.computer, tc.session, got, err)
 		}
+	}
+}
+
+// Only a press on a page is one. It belongs to that order, also with a new number.
+func TestAnOrderKeepsWhetherTheUserPressed(t *testing.T) {
+	hub, url, _, _, id := startAwayPause(t)
+	isPressed := func() bool {
+		orders, err := hub.swarms.Orders()
+		if err != nil || len(orders) != 1 || orders[0].SessionID != id {
+			t.Fatal(orders, err)
+		}
+		return orders[0].IsPressed
+	}
+	order(t, hub, url, "pause")
+	if isPressed() {
+		t.Fatal("a pause needs none")
+	}
+	order(t, hub, url, "resume")
+	if !isPressed() {
+		t.Fatal("his press is not kept")
+	}
+	orders, _ := hub.swarms.Orders()
+	if _, isNewest, err := hub.swarms.Renumber(orders[0], orders[0].Number+5); err != nil || !isNewest || !isPressed() {
+		t.Fatal("lost with the new number", err)
+	}
+	order(t, hub, url, "pause")
+	if isPressed() {
+		t.Fatal("it counts for a later order")
+	}
+	// A program that no session started, and that no page sent.
+	req, _ := http.NewRequest(http.MethodPost, url+"/api/swarm?id=lead.jsonl", strings.NewReader(`{"resume":true}`))
+	req.Header.Set("Authorization", "Bearer "+hubToken)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Forwarded-For", "192.0.2.1")
+	if res, text := do(t, req); res.StatusCode != http.StatusOK {
+		t.Fatal(res.StatusCode, text)
+	}
+	if isPressed() {
+		t.Fatal("no page sent it")
 	}
 }

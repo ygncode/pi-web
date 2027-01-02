@@ -131,7 +131,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	request.Body, request.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
 	request.Header.Del("Accept-Encoding") // the answer is read here
 	answer := heldResponse{header: http.Header{}}
-	proxy(&answer, request)
+	passOn(proxy, &answer, request)
 
 	var created map[string]any
 	_ = json.Unmarshal(answer.body.Bytes(), &created)
@@ -193,6 +193,17 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	}
 	w.WriteHeader(answer.status)
 	_, _ = w.Write(answer.body.Bytes())
+}
+
+// passOn goes on when the answer breaks off: the proxy gives up the whole request then, and
+// nobody would ask what became of it.
+func passOn(proxy http.HandlerFunc, answer *heldResponse, request *http.Request) {
+	defer func() {
+		if reason := recover(); reason != nil && reason != http.ErrAbortHandler {
+			panic(reason)
+		}
+	}()
+	proxy(answer, request)
 }
 
 // noteCopyAway: the last answer in a fork or a clone is a copy, not a run that has ended.

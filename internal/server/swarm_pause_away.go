@@ -22,8 +22,8 @@ import (
 
 // orderAway gives the order and waits for the machines that answer. The others get it
 // when they are back, see watchAway.
-func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string, isOnlyNew bool) error {
-	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew); err != nil {
+func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string, isOnlyNew, isPressed bool) error {
+	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew, isPressed); err != nil {
 		return err
 	}
 	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
@@ -138,7 +138,7 @@ func (s *Server) orderToPaused(ctx context.Context, caller string) {
 		}
 		var swarm swarms.Swarm
 		if swarm, err = s.swarms.Of(caller); err == nil {
-			err = s.orderAway(ctx, swarm, what, true)
+			err = s.orderAway(ctx, swarm, what, true, false)
 		}
 	}
 	if err != nil {

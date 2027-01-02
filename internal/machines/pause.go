@@ -24,7 +24,7 @@ type Followed struct {
 func (r Remote) Order(ctx context.Context, sessionID, what string, number int64) (Followed, error) {
 	var answer Followed
 	query := url.Values{"id": {sessionID}, "do": {what}, "number": {strconv.FormatInt(number, 10)}}
-	if err := r.call(ctx, sessionsTimeout, http.MethodPost, PausePath+"?"+query.Encode(), &answer); err != nil {
+	if err := r.ask(ctx, http.MethodPost, PausePath+"?"+query.Encode(), &answer); err != nil {
 		return Followed{}, err
 	}
 	if !answer.OK {
@@ -44,7 +44,7 @@ type EndByPause struct {
 
 func (r Remote) EndByPause(ctx context.Context, sessionID string) (EndByPause, error) {
 	var answer EndByPause
-	if err := r.call(ctx, sessionsTimeout, http.MethodGet, PausePath+"?id="+url.QueryEscape(sessionID), &answer); err != nil {
+	if err := r.ask(ctx, http.MethodGet, PausePath+"?id="+url.QueryEscape(sessionID), &answer); err != nil {
 		return EndByPause{}, err
 	}
 	if !answer.OK {

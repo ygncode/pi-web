@@ -187,3 +187,60 @@ func TestOnlyAHubAsksForAStart(t *testing.T) {
 		t.Fatal(status)
 	}
 }
+
+// The machine has made the session, and its answer breaks off or cannot be read.
+func TestAnAnswerToAStartThatBreaksOffLosesNoSession(t *testing.T) {
+	for name, spoil := range map[string]func(w http.ResponseWriter, whole []byte){
+		"breaks off": func(w http.ResponseWriter, whole []byte) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Length", fmt.Sprint(len(whole)))
+			_, _ = w.Write(whole[:len(whole)/2])
+			_ = http.NewResponseController(w).Flush()
+			panic(http.ErrAbortHandler)
+		},
+		"half of it, as if it were whole": func(w http.ResponseWriter, whole []byte) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write(whole[:len(whole)/2])
+		},
+	} {
+		for _, broken := range []string{"/api/new-session", machines.StartPath} {
+			t.Run(name+" "+broken, func(t *testing.T) {
+				t.Setenv("SWARM_TEST_TOKEN", hubToken)
+				remote, remoteSrv := startPiWeb(t, remoteToken, nil)
+				var isSpoilt atomic.Bool // only the first answer of each path
+				line := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					rec := httptest.NewRecorder()
+					remoteSrv.Config.Handler.ServeHTTP(rec, r)
+					isStart := r.URL.Path == "/api/new-session"
+					if isStart && broken != r.URL.Path {
+						panic(http.ErrAbortHandler)
+					}
+					if r.URL.Path == broken && !isSpoilt.Swap(true) {
+						spoil(w, rec.Body.Bytes())
+						return
+					}
+					for key, values := range rec.Header() {
+						w.Header()[key] = values
+					}
+					w.WriteHeader(rec.Code)
+					_, _ = w.Write(rec.Body.Bytes())
+				}))
+				t.Cleanup(line.Close)
+				hub, srv := startHub(t, line.URL, func(deps *Deps) {
+					deps.ChatSender = &swarmSender{session: "lead.jsonl", pid: os.Getpid()}
+				})
+				makeOld(t, hub, "lead.jsonl", writeSessionFile(t, hub.sessionsDir, "p", "lead.jsonl"))
+				answerText := ""
+				func() {
+					defer func() { _ = recover() }()
+					_, answer := askFromProgram(t, srv.URL+"/m/pirc/api/new-session", fmt.Sprintf(`{"path":%q}`, t.TempDir()), "")
+					answerText = fmt.Sprint(answer)
+				}()
+				all, count := swarmOfLead(t, srv.URL)
+				if len(all) != 2 || count != 2 || all[1].ID == "" || sessionsOn(t, remote) != 1 || !strings.Contains(answerText, all[1].ID) {
+					t.Fatalf("answer %s, %d places, %d sessions there, %+v", answerText, count, sessionsOn(t, remote), all)
+				}
+			})
+		}
+	}
+}

@@ -298,6 +298,7 @@ func (s *Store) Forget(sessionID string) error {
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
 		{`DELETE FROM swarm_away_orders WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away_orders.swarm_id)`, []any{swarmID}},
+		{`DELETE FROM swarm_pressed_orders WHERE NOT EXISTS (SELECT 1 FROM swarm_away_orders o WHERE o.machine = swarm_pressed_orders.machine AND o.session_id = swarm_pressed_orders.session_id)`, nil},
 		{`DELETE FROM swarm_away WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules_due WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules_due.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},

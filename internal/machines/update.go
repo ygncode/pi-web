@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -84,7 +85,15 @@ func (p Process) ReplacedBy(later Process) bool {
 
 // Remote sends a machine the few requests an update needs. The proxy refuses to look
 // for and to install one on purpose, so only the hub's own update can do that.
-type Remote struct{ Machine Machine }
+type Remote struct {
+	Machine Machine
+	// Send is another way to the machine than its URL, nil for none.
+	Send Sender
+}
+
+// Sender sends a request once. Its error is one of this package when it knows more than
+// that there was no answer.
+type Sender func(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error)
 
 // Version is what the machine knows without asking the release registry.
 func (r Remote) Version(ctx context.Context) (Release, error) {
@@ -167,29 +176,33 @@ func (r Remote) Restart(ctx context.Context) error {
 	return r.call(ctx, restartTimeout, http.MethodPost, "/api/restart", &struct{}{})
 }
 
+// errUnreadable is an answer that is no JSON, as of something that is no pi-web.
+var errUnreadable = fmt.Errorf("the answer cannot be read: %w", ErrUnsupported)
+
+// ask is call for what a machine may have done already: an answer that cannot be read is
+// one that got lost, and does not say that its pi-web is too old.
+func (r Remote) ask(ctx context.Context, method, path string, answer any) error {
+	err := r.call(ctx, sessionsTimeout, method, path, answer)
+	if errors.Is(err, errUnreadable) {
+		return ErrOffline
+	}
+	return err
+}
+
 // call follows the proxy's rules: a re-checked URL, only the machine's own
 // token, no redirects, and never a second attempt.
 func (r Remote) call(ctx context.Context, timeout time.Duration, method, path string, answer any) error {
-	target, err := url.Parse(r.Machine.URL)
-	if err != nil || !eligibleProxyTarget(target) {
-		return ErrOffline
-	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	path, query, _ := strings.Cut(path, "?")
-	endpoint := url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query}
-	req, err := http.NewRequestWithContext(ctx, method, endpoint.String(), nil)
-	if err != nil {
-		return ErrOffline
+	send := r.Send
+	if send == nil {
+		send = r.sendToURL
 	}
-	req.Header.Set("Authorization", "Bearer "+r.Machine.Token)
-	req.Header.Set("Accept", "application/json")
-	if path == StartPath || path == PausePath {
-		req.Header.Set(HubHeader, "1") // it matters there which computer asks
-	}
-	// Unlike a client, a round trip never follows a redirect.
-	res, err := machineRoundTripper{}.RoundTrip(req)
+	res, err := send(ctx, method, path, http.Header{"Accept": {"application/json"}}, nil)
 	if err != nil {
+		if errors.Is(err, ErrUnsupported) || errors.Is(err, ErrUnauthorized) {
+			return err
+		}
 		return ErrOffline
 	}
 	defer res.Body.Close()
@@ -201,7 +214,7 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 	switch res.StatusCode {
 	case http.StatusOK:
 		if json.Unmarshal(body, answer) != nil {
-			return ErrUnsupported
+			return errUnreadable
 		}
 		return nil
 	case http.StatusUnauthorized, http.StatusForbidden:
@@ -221,4 +234,24 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 	}
 	// Tailscale Serve answers 502, without JSON, while pi-web is stopped.
 	return ErrOffline
+}
+
+func (r Remote) sendToURL(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error) {
+	target, err := url.Parse(r.Machine.URL)
+	if err != nil || !eligibleProxyTarget(target) {
+		return nil, ErrOffline
+	}
+	path, query, _ := strings.Cut(path, "?")
+	endpoint := url.URL{Scheme: target.Scheme, Host: target.Host, Path: path, RawQuery: query}
+	req, err := http.NewRequestWithContext(ctx, method, endpoint.String(), body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = header.Clone()
+	req.Header.Set("Authorization", "Bearer "+r.Machine.Token)
+	if path == StartPath || path == PausePath {
+		req.Header.Set(HubHeader, "1") // it matters there which computer asks
+	}
+	// Unlike a client, a round trip never follows a redirect.
+	return machineRoundTripper{}.RoundTrip(req)
 }

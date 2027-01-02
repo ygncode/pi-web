@@ -29,6 +29,15 @@ const OrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_orders (
 	PRIMARY KEY (machine, session_id)
 )`
 
+// PressedOrdersTableDDL has the orders to resume that the user gave by a press on a page.
+// number is that of the order, so the mark does not count for a later one.
+const PressedOrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_pressed_orders (
+	machine    TEXT NOT NULL,
+	session_id TEXT NOT NULL,
+	number     INTEGER NOT NULL,
+	PRIMARY KEY (machine, session_id)
+)`
+
 // OrderNumbersTableDDL has the last number that was given to an order, see nextNumber.
 const OrderNumbersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_order_numbers (number INTEGER PRIMARY KEY)`
 
@@ -72,6 +81,8 @@ type Order struct {
 	Machine, SessionID, What, State string
 	Number                          int64
 	Made, Seen                      int64
+	// IsPressed: a resume that the user gave by a press on a page.
+	IsPressed bool
 }
 
 // OrderHere is the newest order of a session of this computer, number 0 without one.
@@ -186,8 +197,8 @@ func (s *Store) TakeInterrupted(sessionID string) (bool, error) {
 
 // OrderAway gives an order to every session of the swarm on another machine, also one that
 // has had it: the user can have resumed it there since. isOnlyNew: only to those without
-// any. A stop that has not arrived is not weakened to a pause.
-func (s *Store) OrderAway(swarmID, what string, isOnlyNew bool) error {
+// any. A stop that has not arrived is not weakened to a pause. isPressed: see Order.
+func (s *Store) OrderAway(swarmID, what string, isOnlyNew, isPressed bool) error {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -203,6 +214,13 @@ func (s *Store) OrderAway(swarmID, what string, isOnlyNew bool) error {
 			what = CASE WHEN what = 'stop' AND state = 'open' AND excluded.what = 'pause' THEN what ELSE excluded.what END
 		WHERE NOT ?4`, what, number, swarmID, isOnlyNew); err != nil {
 		return err
+	}
+	if isPressed && what == OrderResume {
+		if _, err := tx.Exec(`INSERT INTO swarm_pressed_orders (machine, session_id, number)
+			SELECT machine, session_id, number FROM swarm_away_orders WHERE swarm_id = ? AND number = ?
+			ON CONFLICT(machine, session_id) DO UPDATE SET number = excluded.number`, swarmID, number); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -238,6 +256,10 @@ func (s *Store) Renumber(order Order, above int64) (renumbered Order, isNewest b
 	if err != nil {
 		return order, false, err
 	}
+	if _, err := tx.Exec(`UPDATE swarm_pressed_orders SET number = ? WHERE machine = ? AND session_id = ? AND number = ?`,
+		number, order.Machine, order.SessionID, order.Number); err != nil {
+		return order, false, err
+	}
 	count, err := result.RowsAffected()
 	if err != nil {
 		return order, false, err
@@ -247,7 +269,9 @@ func (s *Store) Renumber(order Order, above int64) (renumbered Order, isNewest b
 }
 
 func (s *Store) Orders() ([]Order, error) {
-	rows, err := s.db.Query(`SELECT machine, session_id, what, number, state, made, seen FROM swarm_away_orders ORDER BY machine, session_id`)
+	rows, err := s.db.Query(`SELECT o.machine, o.session_id, o.what, o.number, o.state, o.made, o.seen, p.number IS NOT NULL FROM swarm_away_orders o
+		LEFT JOIN swarm_pressed_orders p ON p.machine = o.machine AND p.session_id = o.session_id AND p.number = o.number
+		ORDER BY o.machine, o.session_id`)
 	if err != nil {
 		return nil, err
 	}
@@ -255,7 +279,7 @@ func (s *Store) Orders() ([]Order, error) {
 	var orders []Order
 	for rows.Next() {
 		var order Order
-		if err := rows.Scan(&order.Machine, &order.SessionID, &order.What, &order.Number, &order.State, &order.Made, &order.Seen); err != nil {
+		if err := rows.Scan(&order.Machine, &order.SessionID, &order.What, &order.Number, &order.State, &order.Made, &order.Seen, &order.IsPressed); err != nil {
 			return nil, err
 		}
 		orders = append(orders, order)

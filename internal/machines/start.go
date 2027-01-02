@@ -19,7 +19,7 @@ func (r Remote) WhatBecameOf(ctx context.Context, number string) (sessionID stri
 		ID     string `json:"id"`
 		IsOpen bool   `json:"isOpen"`
 	}
-	if err := r.call(ctx, sessionsTimeout, http.MethodPost, StartPath+"?number="+url.QueryEscape(number), &answer); err != nil {
+	if err := r.ask(ctx, http.MethodPost, StartPath+"?number="+url.QueryEscape(number), &answer); err != nil {
 		return "", false, err
 	}
 	if !answer.OK {
