@@ -506,12 +506,21 @@
           )}
           <div class="swarm-question">
             <div class="swarm-question-head">
-              <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-                >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
-                  ArrowUpRight,
-                  { size: 12 },
-                )}</a
-              >
+              {#if isOnWebsite(session)}
+                <span class="swarm-question-from"
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}</span
+                >
+              {:else}
+                <a
+                  class="swarm-question-from"
+                  {href}
+                  onclick={(event) => handleNavClick(event, href)}
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
+                    ArrowUpRight,
+                    { size: 12 },
+                  )}</a
+                >
+              {/if}
               {#if session.state === 'offline'}
                 <span class="swarm-question-from">{t('swarm.stateOffline')}</span>
               {/if}

@@ -307,6 +307,8 @@ describe('SwarmQuestions', () => {
     const question = ask('arm', 'Arm build', [merge]);
     swarm = [{ id: 'lead' }, { ...question, ...away, state: 'idle' }];
     show();
+    // This pi-web has no page of that computer.
+    expect(await screen.findByText('Arm build · mini')).not.toHaveAttribute('href');
     await userEvent.click(await screen.findByRole('button', { name: /^Merge/ }));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0].away).toMatchObject({ machine, id: 'arm', do: 'answer', question: 'q-arm' });
