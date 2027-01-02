@@ -1,13 +1,13 @@
 name: Try Go tests on macOS
 on:
   push:
-    branches: [try/beta66-mac-go]
+    branches: [try/beta66-mac-go-intel]
 permissions:
   contents: read
 jobs:
   go:
-    name: Go tests (macOS)
-    runs-on: macos-latest
+    name: Go tests (macOS Intel)
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
