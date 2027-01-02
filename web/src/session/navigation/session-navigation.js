@@ -5,8 +5,6 @@
 // recompute the path) and scrolls to the requested entry once Svelte has
 // flushed. Copy/fork/label buttons are handled by a single delegated click
 // listener in session-content-runtime.js.
-import { showInMiddle } from './show-in-middle.js';
-
 export function createSessionNavigator({
   documentImpl = document,
   renderTree = () => {},
@@ -43,7 +41,7 @@ export function createSessionNavigator({
           documentImpl.getElementById(`entry-${scrollTargetId}`) ||
           findHiddenEntry(scrollTargetId, { openSteps });
         if (targetEl) {
-          showInMiddle(targetEl);
+          targetEl.scrollIntoView?.({ block: 'center' });
           if (scrollToEntryId) {
             targetEl.classList.add('highlight');
             setTimeoutImpl(() => targetEl.classList.remove('highlight'), 2000);

@@ -13,6 +13,7 @@
   import { viewMachine } from '../../shared/view-machine.svelte.js';
   import { baseName, candidates, fileKind, fileOfAddress } from '../../session/files/file-names.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
+  import { skipOffscreen } from '../../session/skip-offscreen.js';
   import { chatFiles, keepUnchangedGroups, placeGroups } from '../../session/files/chat-files.js';
 
   // With an enabled `activity`, thoughts and tool calls show as one line per run.
@@ -85,6 +86,7 @@
   id="messages-list"
   class="messages-list"
   bind:this={containerEl}
+  use:skipOffscreen={rows}
   onclick={onLinkClick}
   role="presentation"
 >

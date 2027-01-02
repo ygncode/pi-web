@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { sendMessage } from "../lib/machines";
+import { removeServer, sendMessage, startQuietServer } from "../lib/machines";
+import type { StartedServer } from "../lib/server";
 import {
   appendEntry,
   assistantTextEntry,
@@ -10,17 +11,28 @@ import {
 } from "../lib/sessions";
 import { collapseScratchpad, expect, openSessionOutline, test } from "../lib/test";
 
-// Messages off screen are not laid out (content-visibility in session.css), so their
-// heights are guessed until they are shown. Everything that goes to a place in the chat
-// has to end there all the same.
+// In a long chat the browser skips the messages off screen (skip-offscreen.js). Whatever
+// goes to a place in the chat has to end there all the same.
 
-const COUNT = 90; // fewer than the e2e server cuts (lib/server.ts), so all are on the page
+const COUNT = 360; // more than MANY_ROWS there
 
-// Short and long ones in turns: no guess is right for both.
+// Short and long ones in turns: with a wrong height every place would be off.
 const textOf = (i: number) =>
   i % 3 ? `Message ${i}.` : `Message ${i}.\n\n${Array.from({ length: 12 }, (_, line) => `Line ${line} of ${i}. ${"word ".repeat(20)}`).join("\n\n")}`;
 
-async function openLongChat(page: Page, sessionsDir: string, name: string, query = (_: string[]) => "") {
+let server: StartedServer;
+
+test.beforeEach(async ({ page }, testInfo) => {
+  // The shared server would send only the end of such a session.
+  server = await startQuietServer(`agent-long-chat-${testInfo.project.name.replaceAll(" ", "-")}-${testInfo.workerIndex}`, {
+    env: { PI_WEB_LARGE_SESSION_THRESHOLD: "5000" },
+  });
+  await collapseScratchpad(page);
+});
+
+test.afterEach(() => removeServer(server));
+
+async function openLongChat(page: Page, name: string, query = (_: string[]) => "") {
   const { entries, lastId } = buildSession({ cwd: realWorkingDir() });
   const ids: string[] = [];
   let parentId = lastId;
@@ -30,12 +42,15 @@ async function openLongChat(page: Page, sessionsDir: string, name: string, query
     ids.push(id);
     parentId = id;
   }
-  const id = writeIdleSession(sessionsDir, name, entries);
-  await collapseScratchpad(page);
-  await page.goto(`/session?id=${encodeURIComponent(id)}${query(ids)}`);
+  const id = writeIdleSession(server.sessionsDir, name, entries);
+  await page.goto(`${server.baseURL}/session?id=${encodeURIComponent(id)}${query(ids)}`);
   await expect(page.locator("#messages")).toContainText(`Message ${COUNT - 1}.`);
+  await expectSkipped(page, ids[10]);
   return { id, ids };
 }
+
+const expectSkipped = (page: Page, entryId: string) =>
+  expect(page.locator(`#entry-${entryId}`)).toHaveCSS("content-visibility", "auto");
 
 /** How far the middle of a message is from that of the chat, once the page stands still. */
 async function distanceFromMiddle(page: Page, entryId: string) {
@@ -59,17 +74,22 @@ async function distanceFromMiddle(page: Page, entryId: string) {
 const fromEnd = (page: Page) =>
   page.locator("#content").evaluate((chat) => Math.round(chat.scrollHeight - chat.scrollTop - chat.clientHeight));
 
-test("messages off screen are skipped, and the chat opens at its very end", async ({ page, sessionsDir }, testInfo) => {
-  const { ids } = await openLongChat(page, sessionsDir, uniqueSessionName(testInfo, "long-open"));
+test("messages off screen are skipped, and the chat opens at its very end", async ({ page }, testInfo) => {
+  const { ids } = await openLongChat(page, uniqueSessionName(testInfo, "long-open"));
   await expect(page.locator(`#entry-${ids[COUNT - 1]}`)).toBeInViewport();
   await expect.poll(() => fromEnd(page)).toBeLessThan(3);
-  await expect(page.locator(`#entry-${ids[10]}`)).toHaveCSS("content-visibility", "auto");
+
+  // With other widths the heights are others, and the places stay right.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width - 60, height: size.height });
+  await page.waitForTimeout(300);
+  await expectSkipped(page, ids[10]);
+  await expect.poll(() => fromEnd(page)).toBeLessThan(3);
 });
 
-test("a link and the outline lead to the middle of the screen", async ({ page, sessionsDir }, testInfo) => {
+test("a link and the outline lead to the middle of the screen", async ({ page }, testInfo) => {
   const { ids } = await openLongChat(
     page,
-    sessionsDir,
     uniqueSessionName(testInfo, "long-link"),
     (all) => `&leafId=${all[COUNT - 1]}&targetId=${all[40]}`,
   );
@@ -77,7 +97,7 @@ test("a link and the outline lead to the middle of the screen", async ({ page, s
   expect(await distanceFromMiddle(page, ids[40])).toBeLessThan(20);
 
   await openSessionOutline(page);
-  for (const target of [22, 70, 31]) {
+  for (const target of [22, 290, 131]) {
     await page.locator("#tree-search").evaluate((field: HTMLInputElement, value) => {
       field.value = value;
       field.dispatchEvent(new Event("input", { bubbles: true }));
@@ -88,8 +108,8 @@ test("a link and the outline lead to the middle of the screen", async ({ page, s
   }
 });
 
-test("the browser's search finds a message that was never on screen", async ({ page, browserName, sessionsDir }, testInfo) => {
-  const { ids } = await openLongChat(page, sessionsDir, uniqueSessionName(testInfo, "long-find"));
+test("the browser's search finds a message that was never on screen", async ({ page, browserName }, testInfo) => {
+  const { ids } = await openLongChat(page, uniqueSessionName(testInfo, "long-find"));
   const found = await page.evaluate(() => {
     getSelection()!.removeAllRanges();
     // Backwards from the end.
@@ -101,9 +121,9 @@ test("the browser's search finds a message that was never on screen", async ({ p
   await expect(page.locator(`#entry-${ids[12]}`)).toBeInViewport();
 });
 
-test("scrolling up through messages that were never shown does not jump", async ({ page, isMobile, sessionsDir }, testInfo) => {
+test("scrolling up through messages that were never shown does not jump", async ({ page, isMobile }, testInfo) => {
   test.skip(isMobile, "the wheel is for a mouse");
-  const { ids } = await openLongChat(page, sessionsDir, uniqueSessionName(testInfo, "long-scroll"));
+  const { ids } = await openLongChat(page, uniqueSessionName(testInfo, "long-scroll"));
   await expect.poll(() => fromEnd(page)).toBeLessThan(3);
   await page.locator("#content").hover();
   let jumps = 0;
@@ -125,9 +145,9 @@ test("scrolling up through messages that were never shown does not jump", async 
   await expect(page.locator(`#entry-${ids[COUNT - 1]}`)).not.toBeInViewport();
 });
 
-test("the place is kept when another session was shown", async ({ page, sessionsDir }, testInfo) => {
-  const other = await openLongChat(page, sessionsDir, uniqueSessionName(testInfo, "long-other"));
-  const { id, ids } = await openLongChat(page, sessionsDir, uniqueSessionName(testInfo, "long-place"));
+test("the place is kept when another session was shown", async ({ page }, testInfo) => {
+  const other = await openLongChat(page, uniqueSessionName(testInfo, "long-other"));
+  const { id, ids } = await openLongChat(page, uniqueSessionName(testInfo, "long-place"));
   const message = page.locator(`#entry-${ids[33]}`);
   await message.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await expect(message).toBeInViewport();
@@ -139,14 +159,15 @@ test("the place is kept when another session was shown", async ({ page, sessions
   await open(other.id);
   await expect(page.locator(`#entry-${other.ids[COUNT - 1]}`)).toBeInViewport();
   await open(id);
+  await expectSkipped(page, ids[10]);
   await expect(message).toBeInViewport();
   await distanceFromMiddle(page, ids[33]);
   expect(Math.abs((await top()) - before)).toBeLessThan(20);
 });
 
-test("an answer is followed to its end, and leaves whoever reads above alone", async ({ page, sessionsDir }, testInfo) => {
+test("an answer is followed to its end, and leaves whoever reads above alone", async ({ page }, testInfo) => {
   const name = uniqueSessionName(testInfo, "long-follow");
-  const { ids } = await openLongChat(page, sessionsDir, name);
+  const { ids } = await openLongChat(page, name);
   await sendMessage(page, "[[stream:40:30]] write something long");
   await expect(page.locator("#messages")).toContainText("word40", { timeout: 20_000 });
   await expect.poll(() => fromEnd(page)).toBeLessThan(30);
@@ -160,7 +181,7 @@ test("an answer is followed to its end, and leaves whoever reads above alone", a
   const before = await top();
   const newest = await page.locator('#messages [id^="entry-"]').last().evaluate((element) => element.id.slice(6));
   const answer = assistantTextEntry(newest, textOf(300));
-  appendEntry(sessionsDir, name, answer.entry);
+  appendEntry(server.sessionsDir, name, answer.entry);
   await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
   // Longer than a smooth scroll to the bottom takes.
   await page.waitForTimeout(700);
