@@ -238,8 +238,39 @@ describe('SwarmQuestions', () => {
     ];
     show();
     expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
-    expect(screen.getByText(/other machines go on until you stop them/)).toBeInTheDocument();
+    expect(screen.getByText(/did not reach all sessions on other machines/)).toBeInTheDocument();
     expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
+    expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('sees that a session elsewhere has come to rest after the pause', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      paused = true;
+      const lead = { id: 'lead', name: 'Lead', state: 'idle' };
+      const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+      swarm = [lead, { ...away, state: 'running', pause: 'done' }];
+      show();
+      expect(await screen.findByText('Pausing')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2000); // the looks that follow the first answer
+      swarm = [lead, { ...away, state: 'idle', pause: 'done' }];
+      await vi.advanceTimersByTimeAsync(16_000);
+      expect(await screen.findByText('Paused. Safe to leave.')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits for another machine that the pause has reached', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'running', pause: 'done' },
+    ];
+    show();
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+    expect(screen.queryByText(/did not reach/)).not.toBeInTheDocument();
     expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
   });
 
@@ -249,6 +280,19 @@ describe('SwarmQuestions', () => {
     swarm = [
       { id: 'lead', name: 'Lead', state: 'idle' },
       { ...away, state: 'offline' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
+  });
+
+  it('does not call a pause safe while a machine has not confirmed it', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    // The machine cannot read the folder of the session, so its list leaves it out.
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'archived', pause: 'open' },
     ];
     show();
     expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();

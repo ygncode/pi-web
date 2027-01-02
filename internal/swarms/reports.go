@@ -141,6 +141,13 @@ func (s *Store) StartReportRunsAgain(swarmID string) (reports []Report, err erro
 	return reports, tx.Commit()
 }
 
+// IsNewEnd is NoteEnd without the note.
+func (s *Store) IsNewEnd(sessionID, entryID string) (bool, error) {
+	var count int
+	err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_reported WHERE session_id = ? AND entry_id = ?`, sessionID, entryID).Scan(&count)
+	return count == 0, err
+}
+
 // NoteEnd says whether this end of a run is a new one.
 func (s *Store) NoteEnd(sessionID, entryID string) (isNew bool, err error) {
 	result, err := s.db.Exec(`INSERT INTO swarm_reported (session_id, entry_id) VALUES (?, ?)

@@ -1,4 +1,5 @@
 import { test, expect, collapseScratchpad } from "../lib/test";
+import { releaseRun } from "../lib/chat";
 import { lowDensityInWebKit } from "../lib/density";
 import {
   addRemote,
@@ -18,7 +19,7 @@ test.describe.configure({ timeout: 90_000 });
 
 let machines: TwoMachines;
 test.beforeEach(async ({}, testInfo) => {
-  machines = await startTwoMachines(`swarm-${testInfo.project.name.replace(/\W/g, "")}`);
+  machines = await startTwoMachines(`swarm-${testInfo.project.name.replace(/\W/g, "")}-${testInfo.repeatEachIndex}`);
   await addRemote(machines);
 });
 test.afterEach(() => removeTwoMachines(machines));
@@ -71,6 +72,23 @@ test("a session that the lead started on another machine is in its picture", asy
   const report = page.locator("#messages .user-message", { hasText: "this session has finished its run" });
   await expect(report).toHaveCount(1, { timeout: 30_000 });
   await expect(page.locator("#messages").getByText("Arm build on pirc").first()).toBeVisible();
+
+  // A pause reaches it there, at the end of its step, and a resume lets it go on.
+  await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
+  await say("Work [[tools:3:held]]");
+  await expect(picture.getByRole("link", { name: /Arm build.*Working/ })).toBeVisible({ timeout: 30_000 });
+  await picture.getByRole("button", { name: "Pause swarm" }).click();
+  await expect(picture.getByText("Pausing", { exact: true })).toBeVisible();
+  await releaseRun(id);
+  await expect(picture.getByText("Paused. Safe to leave.")).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: testInfo.outputPath("swarm-machines-paused.png") });
+  const queued = async () => {
+    const answer = await api(remote, REMOTE_TOKEN, `/api/swarm?id=${id}`);
+    return answer.ok && (await answer.json()).paused;
+  };
+  expect(await queued()).toBe(true);
+  await picture.getByRole("button", { name: "Resume swarm" }).first().click();
+  await expect.poll(queued).toBe(false);
 
   await stopServerAndWait(remote);
   await page.reload();
