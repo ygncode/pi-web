@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -366,4 +367,16 @@ func TestAProblemIsAnErrorThatMachinesKnows(t *testing.T) {
 			t.Errorf("%s: %v, want %v", code, err, want)
 		}
 	}
+}
+
+func TestTheWebsitesListAndRefusalsReachPiWeb(t *testing.T) {
+	end, _, _, machine := used(t, false)
+	end.send(frame{T: "control-callers", IDs: []string{winID}})
+	end.send(control(1, winID, "GET", "/api/sessions"))
+	end.refused(t, 1, codeControlOff)
+	waitFor(t, "the list and the refusal", func() bool {
+		machine.mu.Lock()
+		defer machine.mu.Unlock()
+		return slices.Equal(machine.callers, []string{winID}) && slices.Equal(machine.refused, []string{winID})
+	})
 }

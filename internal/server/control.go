@@ -11,8 +11,8 @@ import (
 	"pi-web/internal/swarms"
 )
 
-// maxControlLog is how many lines of the log the user sees.
-const maxControlLog = 200
+// maxControlLog is how many lines of each computer and kind the user sees.
+const maxControlLog = 50
 
 // controlKinds are the requests that the log names by what they do. Others are "looked"
 // when they only read, and else "changed".
@@ -21,6 +21,9 @@ var controlKinds = map[string]control.Kind{
 	"/api/fork-session":  control.Began,
 	"/api/clone-session": control.Began,
 	"/api/btw/new":       control.Began,
+	"/api/schedule/run":  control.Began,
+	"/api/schedule":      control.Scheduled,
+	"/api/schedules":     control.Scheduled,
 	"/api/chat":          control.Messaged,
 	"/api/chat/queue":    control.Messaged,
 	"/api/compact":       control.Messaged,
@@ -58,7 +61,17 @@ func (s *Server) NoteControl(r *http.Request, enrollment string, caller remote.C
 			sessionID = resolved.Session.ID
 		}
 	}
-	err := s.control.Note(from, kind, sessionID)
+	about := sessionID
+	switch kind {
+	case control.Began:
+		about = "" // noteMade writes which one
+	case control.Scheduled:
+		about = ""
+		if schedule, err := s.schedules.Get(r.URL.Query().Get("id")); err == nil {
+			about = schedule.ID
+		}
+	}
+	err := s.control.Note(from, kind, about)
 	if err == nil && kind == control.Messaged && sessionID != "" {
 		err = s.control.Uses(from, sessionID)
 	}
@@ -66,6 +79,13 @@ func (s *Server) NoteControl(r *http.Request, enrollment string, caller remote.C
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
 	return err == nil
+}
+
+// NoteControlRefused writes to the log that a request was refused before it got here.
+func (s *Server) NoteControlRefused(enrollment string, caller remote.ControlCaller) {
+	if err := s.control.Note(control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}, control.Refused, ""); err != nil {
+		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	}
 }
 
 // handleControl tells the user whether other computers may use this one, and what they did.

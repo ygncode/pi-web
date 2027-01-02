@@ -54,7 +54,7 @@ func TestAnotherComputerIsNeverTheUser(t *testing.T) {
 	if caller, err := s.callingSession(r); caller != "" || err != nil {
 		t.Errorf("callingSession: %q %v", caller, err)
 	}
-	if s.messageSource(r) != sourceOtherComputer || isPerson(sourceOtherComputer) || s.isByUser(r) {
+	if s.messageSource(r) != sourceOtherComputer+" "+winCaller.Scope("website:test") || isPerson(s.messageSource(r)) || s.isByUser(r) {
 		t.Errorf("source %q, by the user: %v", s.messageSource(r), s.isByUser(r))
 	}
 	if auth.FromRemoteLine(r.Context()) {
@@ -80,7 +80,7 @@ func TestAnotherComputerIsNeverTheUser(t *testing.T) {
 		t.Error("it counts as a press on a page")
 	}
 	r.Header.Set(machines.HubHeader, "1")
-	if s.messageSource(r) != sourceOtherComputer || s.isByUser(r) {
+	if isPerson(s.messageSource(r)) || s.isByUser(r) {
 		t.Errorf("with claims: %q", s.messageSource(r))
 	}
 }

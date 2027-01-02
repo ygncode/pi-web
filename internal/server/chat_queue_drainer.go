@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
+	"pi-web/internal/control"
 	"pi-web/internal/workers"
 )
 
@@ -205,6 +207,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		return
 	}
 	if !ok {
+		return
+	}
+	if callerID, ok := strings.CutPrefix(item.Source, sourceOtherComputer+" "); ok && !d.server.mayRunLeft(callerID) ||
+		!isPerson(item.Source) && !d.server.mayRunLeft(d.server.leftBy(control.LeftSession, sessionID)) {
+		d.restore(item, errors.New("the computer that wrote it may not use this one")) // endLeft deletes what is its own
 		return
 	}
 	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}

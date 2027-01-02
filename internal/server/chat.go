@@ -69,6 +69,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	chatReq.Message = sessions.WithoutRuleLines(chatReq.Message)
 	chatReq.Source = s.messageSource(r)
+	s.noteWrites(r, resolved.Session.ID)
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return

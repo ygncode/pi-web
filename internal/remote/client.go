@@ -42,6 +42,10 @@ type Machine interface {
 	// NoteControl writes to the log that another computer of the account sends r. False:
 	// it could not be written, so r is not carried out. enrollment is that of the line.
 	NoteControl(r *http.Request, enrollment string, caller ControlCaller) bool
+	// NoteControlRefused writes to the log that a request of that computer was refused.
+	NoteControlRefused(enrollment string, caller ControlCaller)
+	// SetControlCallers gets the website's list of the computers that may use this one.
+	SetControlCallers(enrollment string, ids []string)
 	// FollowControlNews passes on what computers that asked here have to hear, until ctx
 	// ends. Computer is the website's id of each.
 	FollowControlNews(ctx context.Context, enrollment string, onNews func(ControlNews))
@@ -747,6 +751,8 @@ func (l *line) handle(f frame) error {
 		return l.startRequest(f)
 	case "control":
 		return l.startControl(f)
+	case "control-callers":
+		l.machine.SetControlCallers(l.enrollment, f.IDs)
 	case "control-news":
 		// It comes from another computer: too long is dropped, and no reason to close the line.
 		if !machineIDPattern.MatchString(f.From) || len(f.Number) > maxOwner || len(f.Session) > 200 || len(f.State) > 20 {

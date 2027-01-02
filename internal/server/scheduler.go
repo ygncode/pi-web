@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/control"
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
@@ -82,6 +83,9 @@ func (s *Server) evaluateSchedules(state map[string]scheduleState) {
 		}
 		sc := sc
 		s.startTask(func(ctx context.Context) {
+			if !s.mayRunLeft(s.leftBy(control.LeftSchedule, sc.ID)) {
+				return // endLeft switches it off
+			}
 			if _, err := s.fireSchedule(ctx, sc); err != nil && !errors.Is(err, context.Canceled) {
 				fmt.Fprintf(os.Stderr, "scheduler: fire %q: %v\n", sc.Name, err)
 			}
@@ -187,6 +191,11 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		return "", nil, fmt.Errorf("resolve session: %w", err)
 	}
 	sessionID = resolved.Session.ID
+	if callerID := s.leftBy(control.LeftSchedule, sc.ID); callerID != "" {
+		if err := s.control.Leave(control.Left{Kind: control.LeftSession, ID: sessionID, CallerID: callerID}); err != nil {
+			return "", nil, err
+		}
+	}
 	if err := s.schedules.AttachSession(runID, sessionID, filename); err != nil {
 		fmt.Fprintf(os.Stderr, "scheduler: attach session: %v\n", err)
 	}

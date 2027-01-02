@@ -214,3 +214,61 @@ func (s *Store) OtherOwners() (map[string][]string, error) {
 	}
 	return sessions, rows.Err()
 }
+
+// WaitingSources are the sources of all items that no pi has yet.
+func (s *Store) WaitingSources() ([]string, error) {
+	rows, err := s.db.Query(`SELECT DISTINCT o.source FROM chat_queue_source o
+		JOIN chat_queue_items q ON q.session_id = o.session_id AND q.position = o.position WHERE` + notSent)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var sources []string
+	for rows.Next() {
+		var source string
+		if err := rows.Scan(&source); err != nil {
+			return nil, err
+		}
+		sources = append(sources, source)
+	}
+	return sources, rows.Err()
+}
+
+// RemoveFrom deletes the items of a source that no pi has yet, and returns their sessions.
+func (s *Store) RemoveFrom(source string) (sessionIDs []string, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT q.session_id, q.position FROM chat_queue_source o
+		JOIN chat_queue_items q ON q.session_id = o.session_id AND q.position = o.position
+		WHERE o.source = ? AND`+notSent, source)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	type place struct {
+		sessionID string
+		position  int64
+	}
+	var places []place
+	for rows.Next() {
+		var at place
+		if err := rows.Scan(&at.sessionID, &at.position); err != nil {
+			return nil, err
+		}
+		places = append(places, at)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	for _, at := range places {
+		if err := deleteItem(tx, at.sessionID, at.position); err != nil {
+			return nil, err
+		}
+		sessionIDs = append(sessionIDs, at.sessionID)
+	}
+	return sessionIDs, tx.Commit()
+}

@@ -341,14 +341,10 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 	// one for Files keeps the website from changing files, so it cannot be the
 	// website's to turn on.
 	_, isOther := auth.FromOtherComputer(r.Context())
-	if _, ok := body.Settings[settingTerminalEnabled]; ok && isOther {
-		writeJSONError(w, http.StatusForbidden, "this setting can be changed only on that computer")
-		return
-	}
-	if auth.FromRemoteLine(r.Context()) {
+	if isOther || auth.FromRemoteLine(r.Context()) {
 		for _, key := range []string{settingTerminalEnabled, settingProjectFilesEdit} {
 			if _, ok := body.Settings[key]; ok {
-				writeJSONError(w, http.StatusForbidden, "this setting can be changed only on this computer")
+				writeJSONError(w, http.StatusForbidden, "this setting can be changed only on that computer itself")
 				return
 			}
 		}

@@ -187,6 +187,7 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.stoppedSends.noteArrived(body.ID)
+	s.noteWrites(r, resolved.Session.ID)
 	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
 		err = s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
 	})

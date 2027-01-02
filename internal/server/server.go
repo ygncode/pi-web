@@ -136,12 +136,13 @@ type Server struct {
 	control               *control.Store
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
+	controlCallers        controlCallers
 	sessionEnds           sessionEnds
-	awayOff               sync.Map   // machine id → when it did not answer, see awaySessions
-	awayEnds              sync.Map   // awayKey → awayEnd
-	awaySigns             sync.Map   // machine id → chan struct{}, see lookAtMachine
-	websiteNames          sync.Map   // id of a computer at the website → its name
-	websiteAsks           sync.Map   // key of such a computer → chan struct{}, see askThroughWebsite
+	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
+	awayEnds              sync.Map // awayKey → awayEnd
+	awaySigns             sync.Map // machine id → chan struct{}, see lookAtMachine
+	websiteNames          sync.Map // id of a computer at the website → its name
+	websiteAsks           sync.Map // key of such a computer → chan struct{}, see askThroughWebsite
 	websiteSeen           websiteSeen
 	orderLocks            sync.Map   // machine id → *sync.Mutex, see orderLock
 	ordersHereMu          sync.Mutex // one order at a time, see followOrder
@@ -364,7 +365,11 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.NoteAllRunsOver(); err != nil {
 		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
 	}
-	s.wg.Add(3)
+	s.wg.Add(4)
+	go func() {
+		defer s.wg.Done()
+		s.followControlLeft(s.stopCh)
+	}()
 	go func() {
 		defer s.wg.Done()
 		s.followAutoUpdates(s.stopCh)
@@ -457,6 +462,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"control_log table", control.LogTableDDL},
 		{"insights_sessions table", insights.TableDDL},
 		{"control_users table", control.UsersTableDDL},
+		{"control_left table", control.LeftTableDDL},
 		// From the form that asked for each piece of work, which nobody could switch on.
 		{"old control tables", "DROP TABLE IF EXISTS control_jobs; DROP TABLE IF EXISTS control_sessions"},
 		{"swarms table", swarms.SwarmsTableDDL},

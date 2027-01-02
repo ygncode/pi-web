@@ -169,6 +169,11 @@ func (l *line) startControl(f frame) error {
 	l.mu.Unlock()
 	if refused != "" {
 		l.failStream(s, refused)
+		if refused != codeControlBusy && machineIDPattern.MatchString(f.From) {
+			l.workers.Go(func() {
+				l.machine.NoteControlRefused(l.enrollment, ControlCaller{ID: f.From, Name: printable(f.FromName)})
+			})
+		}
 		return nil
 	}
 	header := http.Header{}

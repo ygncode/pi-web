@@ -54,6 +54,7 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 	}
 	defer s.stoppedSends.noteArrived(body.ID)
 	sessionID := resolved.Session.ID
+	s.noteWrites(r, sessionID)
 	// A terminal pi moves the end of the conversation while it runs, so pi-web's
 	// entry would branch the session. A command cannot wait in the queue.
 	if s.runsOutsidePiWeb(sessionID) {

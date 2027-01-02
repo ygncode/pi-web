@@ -288,7 +288,8 @@ To turn it off: %s
 `
 
 const controlTurnedOff = `The other computers of your account can do nothing here, also when you connect again. What
-is open ends within a few seconds. Work that they started goes on; stop it in pi-web.
+is open ends within a few seconds, and so does what they started: answers of pi, commands,
+waiting messages and schedules.
 `
 
 // controlCommand switches it, also before the first connection.

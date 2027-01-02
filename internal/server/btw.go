@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 
+	"pi-web/internal/control"
 	"pi-web/internal/fileinuse"
 	"pi-web/internal/sessions"
 )
@@ -247,6 +248,10 @@ func (s *Server) handleNewBtw(w http.ResponseWriter, r *http.Request) {
 	id, err := sessions.CreateSessionFile(s.sessionsDir, path)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if err := s.noteMade(r, control.LeftSession, id); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "it could not be noted who started the session: "+err.Error())
 		return
 	}
 	s.setBtwSessionID(body.Parent, id)

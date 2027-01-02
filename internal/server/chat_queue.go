@@ -110,6 +110,9 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
+	if !isPerson(s.messageSource(r)) {
+		s.noteWrites(r, sessionID)
+	}
 	// Before it is added, or the queue drainer could send it first.
 	held, opens := pausedForAgent, false
 	if !s.isPaused(sessionID) {
