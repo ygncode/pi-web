@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"pi-web/internal/fileinuse"
 	"pi-web/internal/machines"
 )
 
@@ -77,7 +78,7 @@ func controlSwitch(configPath string) (revision string, on bool) {
 }
 
 func forbidControl(configPath string) error {
-	if err := onceNotInUse(func() error { return os.Remove(controlOnPath(configPath)) }); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := fileinuse.Retry(func() error { return os.Remove(controlOnPath(configPath)) }); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil

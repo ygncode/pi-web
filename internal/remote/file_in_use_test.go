@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -41,5 +42,18 @@ func TestTheSwitchesCanBeChangedWhileTheyAreRead(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestAConnectionMadeMeanwhileIsNotRemoved(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "remote.json")
+	if err := SaveConfig(path, testConfig("https://example.com")); err != nil {
+		t.Fatal(err)
+	}
+	if err := removeConfigIf(path, func() bool { return false }); !errors.Is(err, errConfigChanged) {
+		t.Fatalf("error = %v", err)
+	}
+	if _, err := LoadConfig(path); err != nil {
+		t.Fatalf("the new connection is gone: %v", err)
 	}
 }

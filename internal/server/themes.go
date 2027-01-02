@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"pi-web/internal/agentdir"
+	"pi-web/internal/fileinuse"
 	"pi-web/internal/ui"
 )
 
@@ -170,7 +171,7 @@ func (s *Server) handleUpdateThemes(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusNotFound, "theme not found")
 			return
 		}
-		if err := os.Remove(path); err != nil {
+		if err := fileinuse.Retry(func() error { return os.Remove(path) }); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "failed to remove theme: "+err.Error())
 			return
 		}
@@ -219,5 +220,5 @@ func writeFileAtomic(path string, data []byte) error {
 	if err := os.Chmod(tmp.Name(), 0644); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), path)
+	return fileinuse.Retry(func() error { return os.Rename(tmp.Name(), path) })
 }

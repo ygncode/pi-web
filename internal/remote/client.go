@@ -194,11 +194,12 @@ func (c *Client) Run(ctx context.Context) {
 			wait = versionWait
 		case closeDisconnected:
 			// Only the key that opened this line: a newer one may be there by now.
-			if configStamp(c.configPath) != stamp {
+			err := removeConfigIf(c.configPath, func() bool { return configStamp(c.configPath) == stamp })
+			if errors.Is(err, errConfigChanged) {
 				continue
 			}
 			c.logf("the owner disconnected this machine on the website; remote.json is removed")
-			if err := RemoveConfig(c.configPath); err != nil {
+			if err != nil {
 				c.logf("removing remote.json: %v", err)
 				wait = unknownKeyWait
 			}
