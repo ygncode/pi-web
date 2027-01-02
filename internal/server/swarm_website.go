@@ -243,6 +243,22 @@ type websiteSeen struct {
 	last map[string]websiteLook
 	// drops makes a look that began before the last news not count.
 	drops int
+	// forPage is when a page last caused a look. Each look makes the pages read again, so
+	// without a limit that would go on for ever.
+	forPage map[string]time.Time
+}
+
+func (seen *websiteSeen) mayLookForPage(key string, now time.Time) bool {
+	seen.mu.Lock()
+	defer seen.mu.Unlock()
+	if last, ok := seen.forPage[key]; ok && now.Sub(last) < websiteSeenAge {
+		return false
+	}
+	if seen.forPage == nil {
+		seen.forPage = map[string]time.Time{}
+	}
+	seen.forPage[key] = now
+	return true
 }
 
 type websiteLook struct {
@@ -310,8 +326,11 @@ func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remot
 		return
 	}
 	for _, i := range places {
-		if answer[i].Pause == "open" {
-			s.lookAtMachine(key) // it gets its orders, too
+		// It gets its orders, and is asked what became of a start.
+		if answer[i].Pause == swarms.OrderOpen || answer[i].ID == "" {
+			if s.websiteSeen.mayLookForPage(key, s.now()) {
+				s.lookAtMachine(key)
+			}
 			break
 		}
 	}

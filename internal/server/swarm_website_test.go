@@ -143,3 +143,31 @@ func TestNoStartWhileTheComputerIsSwitchedOff(t *testing.T) {
 		t.Fatalf("a refused start takes a place: %d %+v", count, all)
 	}
 }
+
+// A page reads the swarm again after each look, and must not cause the next look by that.
+func TestAnOpenPageDoesNotAskForEver(t *testing.T) {
+	site, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())
+	if remote.Command([]string{"control", "off"}, remote.AgentDirs{Default: mini.agentDir}, nil, os.Stderr, os.Stderr) != 0 {
+		t.Fatal("could not switch it off")
+	}
+	swarm, err := win.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := win.orderAway(t.Context(), swarm, swarms.OrderPause, false, false); err != nil {
+		t.Fatal(err)
+	}
+	read := func(times int) {
+		for range times {
+			swarmOfLead(t, url)
+			time.Sleep(50 * time.Millisecond)
+		}
+	}
+	read(20)
+	asked := site.countAsked()
+	read(20)
+	if more := site.countAsked() - asked; more > 0 {
+		t.Fatalf("%d more requests to a computer that is switched off", more)
+	}
+}
