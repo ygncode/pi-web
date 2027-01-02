@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
@@ -141,10 +142,10 @@ func TestAPauseIsRepeatedUntilItArrives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := hub.swarms.OrderAway(swarm.ID, "pause", false); err != nil {
+	if err := hub.swarms.OrderAway(swarm.ID, "pause", false, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := hub.deliverOrders(t.Context(), off); err == nil {
+	if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: off}); err == nil {
 		t.Fatal("no error")
 	}
 	if all, _ := swarmOfLead(t, url); all[1].Pause != "open" {
@@ -301,7 +302,7 @@ func TestASessionThatIsCreatedDuringThePauseIsPaused(t *testing.T) {
 		if r.URL.Path == "/api/new-session" { // the user pauses meanwhile
 			swarm, err := hub.swarms.Of("lead.jsonl")
 			if err == nil {
-				err = errors.Join(hub.pauseSwarm(swarm, false), hub.orderAway(r.Context(), swarm, "pause", false))
+				err = errors.Join(hub.pauseSwarm(swarm, false), hub.orderAway(r.Context(), swarm, "pause", false, false))
 			}
 			if err != nil {
 				t.Error(err)
@@ -351,7 +352,7 @@ func TestAnEndOfItsOwnIsToldAfterAPause(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, what := range []string{"resume", "pause"} {
-		if err := hub.swarms.OrderAway(swarm.ID, what, false); err != nil {
+		if err := hub.swarms.OrderAway(swarm.ID, what, false, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -374,7 +375,7 @@ func TestAPauseWhoseAnswerWasLost(t *testing.T) {
 	hub, url, remote, there, id := startAwayPause(t)
 	swarm, err := hub.swarms.Of("lead.jsonl")
 	if err == nil {
-		err = hub.swarms.OrderAway(swarm.ID, "pause", false)
+		err = hub.swarms.OrderAway(swarm.ID, "pause", false, false)
 	}
 	if err != nil {
 		t.Fatal(err)
@@ -474,7 +475,7 @@ func TestAnOlderPiWebThatCannotStopItIsNotAskedForEver(t *testing.T) {
 		askFromProgram(t, url+"/m/pirc/api/new-session", `{"path":"/tmp"}`, "")
 		order(t, hub, url, "stop")
 		machine, _ := hub.machines.Lookup("pirc")
-		if err := hub.deliverOrders(t.Context(), machine); err != nil || len(asked) != 1 {
+		if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: machine}); err != nil || len(asked) != 1 {
 			t.Fatal(status, err, len(asked))
 		}
 		if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "too_old" || orders[0].Made != 0 {
@@ -569,8 +570,16 @@ func TestWhoCanGiveAnOrder(t *testing.T) {
 	path := writeSessionFile(t, s.sessionsDir, "p", "other.jsonl")
 	makeOld(t, s, "other.jsonl", path)
 	ask := url + machines.PausePath + "?do=pause&number="
-	if status, _ := askFromProgram(t, ask+"5&id=other.jsonl", `{}`, ""); status != http.StatusForbidden || s.isPaused("other.jsonl") {
-		t.Fatal("a session gives orders", status)
+	if status, answer := askFromProgram(t, ask+"5&id=other.jsonl", `{}`, ""); status != http.StatusForbidden || answer["code"] != orderBySession || s.isPaused("other.jsonl") {
+		t.Fatal("a session gives orders", status, answer)
+	}
+	if err := s.swarms.NoteGuestComputer("other.jsonl", "site mini"); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	s.handlePauseSession(rec, httptest.NewRequest(http.MethodPost, machines.PausePath+"?do=pause&number=5&id=other.jsonl", nil))
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), orderNotLedFromThere) || s.isPaused("other.jsonl") {
+		t.Fatal("another computer gives orders", rec.Code, rec.Body)
 	}
 	rows := func() (count int) {
 		if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM swarm_session_orders) + (SELECT COUNT(*) FROM swarm_paused_here)`).Scan(&count); err != nil {
@@ -672,7 +681,7 @@ func TestAResumeWaitsForASessionThatCannotBeReadNow(t *testing.T) {
 	}
 	show()
 	machine, _ := hub.machines.Lookup("pirc")
-	if err := hub.deliverOrders(t.Context(), machine); err != nil {
+	if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: machine}); err != nil {
 		t.Fatal(err)
 	}
 	if got := queueOf(t, remote, id); !isResumed(got) || remote.isPaused(id) {
@@ -703,14 +712,14 @@ func TestAfterARestartTheNextPauseIsCounted(t *testing.T) {
 	if err := errors.Join(remote.swarms.BeginOrderHere(id, 5), remote.swarms.NoteEndMade(id), remote.swarms.NoteEndMade(id)); err != nil {
 		t.Fatal(err)
 	}
-	before, isEnding, err := remote.swarms.EndHere(id)
+	before, _, isEnding, err := remote.swarms.EndHere(id)
 	if err != nil || before != 6 || !isEnding {
 		t.Fatal(before, isEnding, err)
 	}
 	if err := errors.Join(remote.swarms.NoteAllRunsOver(), remote.swarms.NoteEndMade(id)); err != nil {
 		t.Fatal(err)
 	}
-	if after, _, err := remote.swarms.EndHere(id); err != nil || after <= before {
+	if after, _, _, err := remote.swarms.EndHere(id); err != nil || after <= before {
 		t.Fatal(before, after, err)
 	}
 }
@@ -788,4 +797,111 @@ func TestAnEndByPauseThatIsSeenLate(t *testing.T) {
 			t.Fatal("the lead is told of the pause", got)
 		}
 	})
+}
+
+// This computer has read that a run is at work there, and the end of the one before. Then
+// the pause ends the run, before this computer asks for the count.
+func TestAnEndOfItsOwnDoesNotUseUpTheOneOfThePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"More"}`)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e4", "e3", stoppedThere)
+	remote.reportToParent(id)
+	away := swarms.Away{Machine: "pirc", SessionID: id, StartedBy: "lead.jsonl", Level: 1}
+	before := sessions.End{ID: "e2", StopReason: "stop", Text: "Built."}
+	if err := hub.endedAway(t.Context(), pirc(t, hub), away, before, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal("the end of the pause is told too", got)
+	}
+}
+
+// The pause has ended one run, and is ending the next one when this computer looks.
+func TestTwoEndsByOnePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	remote.reportToParent(id)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"The job is done"}`)
+	there.set(map[string]workers.WorkerStatus{id: responding})
+	remote.keepPaused()
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the first end is told", got)
+	}
+	restThere(there, id)
+	saysThere(t, remote, id, "e4", "e3", stoppedThere)
+	remote.reportToParent(id)
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the second end is told", got)
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e5", "e4", stoppedThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal("his own stop is hidden", got)
+	}
+}
+
+func TestOnlyTheComputerThatLeadsGivesOrders(t *testing.T) {
+	s, _ := startPiWeb(t, "", nil)
+	for session, computer := range map[string]string{"hubs.jsonl": sourceHub, "mini.jsonl": "site mini", "pirc.jsonl": "site pirc"} {
+		if err := s.swarms.NoteGuestComputer(session, computer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		computer, session string
+		want              bool
+	}{
+		{"", "before.jsonl", true}, {sourceHub, "before.jsonl", true}, {"", "hubs.jsonl", true}, {sourceHub, "hubs.jsonl", true},
+		{"site mini", "mini.jsonl", true},
+		{"site mini", "pirc.jsonl", false}, {"site mini", "hubs.jsonl", false}, {"site mini", "before.jsonl", false},
+		{sourceHub, "mini.jsonl", false}, {"", "mini.jsonl", false},
+	} {
+		if got, err := s.isLedFrom(tc.computer, tc.session); err != nil || got != tc.want {
+			t.Errorf("%q orders %s: %v %v", tc.computer, tc.session, got, err)
+		}
+	}
+}
+
+// Only a press on a page is one. It belongs to that order, also with a new number.
+func TestAnOrderKeepsWhetherTheUserPressed(t *testing.T) {
+	hub, url, _, _, id := startAwayPause(t)
+	isPressed := func() bool {
+		orders, err := hub.swarms.Orders()
+		if err != nil || len(orders) != 1 || orders[0].SessionID != id {
+			t.Fatal(orders, err)
+		}
+		return orders[0].IsPressed
+	}
+	order(t, hub, url, "pause")
+	if isPressed() {
+		t.Fatal("a pause needs none")
+	}
+	order(t, hub, url, "resume")
+	if !isPressed() {
+		t.Fatal("his press is not kept")
+	}
+	orders, _ := hub.swarms.Orders()
+	if _, isNewest, err := hub.swarms.Renumber(orders[0], orders[0].Number+5); err != nil || !isNewest || !isPressed() {
+		t.Fatal("lost with the new number", err)
+	}
+	order(t, hub, url, "pause")
+	if isPressed() {
+		t.Fatal("it counts for a later order")
+	}
+	// A program that no session started, and that no page sent.
+	req, _ := http.NewRequest(http.MethodPost, url+"/api/swarm?id=lead.jsonl", strings.NewReader(`{"resume":true}`))
+	req.Header.Set("Authorization", "Bearer "+hubToken)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Forwarded-For", "192.0.2.1")
+	if res, text := do(t, req); res.StatusCode != http.StatusOK {
+		t.Fatal(res.StatusCode, text)
+	}
+	if isPressed() {
+		t.Fatal("no page sent it")
+	}
 }

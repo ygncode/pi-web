@@ -40,7 +40,7 @@ func TestRemoteAnswers(t *testing.T) {
 				io.WriteString(w, tc.body)
 			}))
 			defer remote.Close()
-			err := Remote{Machine{URL: remote.URL, Token: fixtureToken}}.Install(t.Context())
+			err := Remote{Machine: Machine{URL: remote.URL, Token: fixtureToken}}.Install(t.Context())
 			if !errors.Is(err, tc.want) || (tc.want == nil && err != nil) {
 				t.Errorf("err = %v, want %v", err, tc.want)
 			}
@@ -64,7 +64,7 @@ func TestRemoteInstallIsNotRepeatedWhenTheConnectionDrops(t *testing.T) {
 		conn.Close()
 	}))
 	defer remote.Close()
-	if err := (Remote{Machine{URL: remote.URL}}).Install(t.Context()); !errors.Is(err, ErrOffline) {
+	if err := (Remote{Machine: Machine{URL: remote.URL}}).Install(t.Context()); !errors.Is(err, ErrOffline) {
 		t.Errorf("err = %v", err)
 	}
 	if requests.Load() != 1 {
@@ -76,7 +76,7 @@ func TestRemoteRefusesAnIneligibleURL(t *testing.T) {
 	t.Setenv(AllowLoopbackEnv, "")
 	remote := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("the token left the hub") }))
 	defer remote.Close()
-	if err := (Remote{Machine{URL: remote.URL, Token: fixtureToken}}).Restart(t.Context()); !errors.Is(err, ErrOffline) {
+	if err := (Remote{Machine: Machine{URL: remote.URL, Token: fixtureToken}}).Restart(t.Context()); !errors.Is(err, ErrOffline) {
 		t.Errorf("err = %v", err)
 	}
 }
@@ -115,7 +115,7 @@ func TestRemoteRefusesOddAnswers(t *testing.T) {
 		`{"process":{"pid":1},"workers":[],"terminals":["<b>1</b>"]}`,
 	} {
 		remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, body) }))
-		machine := Remote{Machine{URL: remote.URL, Token: fixtureToken}}
+		machine := Remote{Machine: Machine{URL: remote.URL, Token: fixtureToken}}
 		var err error
 		if strings.Contains(body, "process") {
 			_, err = machine.Process(t.Context())

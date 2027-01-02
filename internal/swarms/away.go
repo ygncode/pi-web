@@ -69,7 +69,10 @@ func (s *Store) away(where string, args ...any) ([]Away, error) {
 
 func (s *Store) insertAway(tx *sql.Tx, swarmID, parentID string, level int, machine string) (string, error) {
 	id := rand.Text()
-	if _, err := tx.Exec(`DELETE FROM swarm_away WHERE session_id = '' AND created_at <= ?`, s.now().Add(-UnknownTime).Unix()); err != nil {
+	// One that can still be asked for is kept longer, but takes up no place, see Away.
+	if _, err := tx.Exec(`DELETE FROM swarm_away WHERE session_id = '' AND created_at <= ?
+		AND (created_at <= ? OR id NOT IN (SELECT id FROM swarm_unsure_starts))`,
+		s.now().Add(-UnknownTime).Unix(), s.now().Add(-startsKept).Unix()); err != nil {
 		return "", err
 	}
 	_, err := tx.Exec(`INSERT INTO swarm_away (id, swarm_id, parent_id, level, machine, session_id, created_at) VALUES (?, ?, ?, ?, ?, '', ?)`,
