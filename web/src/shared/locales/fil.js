@@ -1822,7 +1822,7 @@ export default {
   'service.changeOn': 'naka-on',
   'service.changeOff': 'naka-off',
   'service.changeUndo': 'I-undo',
-  'service.changeKeep': 'Panatilihin ito at tapusin ang I-undo',
+  'service.changeKeep': 'Panatilihin',
   'service.changeNoUndo': 'Hindi na ito maa-undo ngayon.',
   'service.changeFailed': 'Hindi iyon gumana. Tingnan ang listahan at subukan ulit.',
   'service.changesShowAll': 'Ipakita lahat ({count})',

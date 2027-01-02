@@ -1805,7 +1805,7 @@ export default {
   'service.changeOn': 'オン',
   'service.changeOff': 'オフ',
   'service.changeUndo': '元に戻す',
-  'service.changeKeep': '変更を維持し、元に戻せる状態を終了',
+  'service.changeKeep': 'そのままにする',
   'service.changeNoUndo': 'この変更はもう元に戻せません。',
   'service.changeFailed': 'うまくいきませんでした。一覧を確認して、もう一度お試しください。',
   'service.changesShowAll': 'すべて表示 ({count})',

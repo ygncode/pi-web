@@ -1824,7 +1824,7 @@ export default {
   'service.changeOn': 'activé',
   'service.changeOff': 'désactivé',
   'service.changeUndo': 'Annuler',
-  'service.changeKeep': 'Conserver et ne plus pouvoir annuler',
+  'service.changeKeep': 'Conserver',
   'service.changeNoUndo': 'Ceci ne peut plus être annulé.',
   'service.changeFailed': "Cela n'a pas fonctionné. Consultez la liste et réessayez.",
   'service.changesShowAll': 'Tout afficher ({count})',

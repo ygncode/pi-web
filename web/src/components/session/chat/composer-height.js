@@ -1,7 +1,7 @@
 // What stands above the composer. On <html> the browser would restyle the whole chat with
 // each new line, which takes over 100 ms in a long one.
 const USERS =
-  '.pi-session-page .toast-notice--action, #hamburger, .terminal-new, .pi-chat-model-popup, .pi-chat-slash-popup';
+  '.pi-session-page .toast-notice--action, #hamburger, .terminal-new, .display-changes, .pi-chat-model-popup, .pi-chat-slash-popup';
 
 // It stays when a session closes, so that nothing jumps before the next one is there.
 function sharedRule(documentImpl) {

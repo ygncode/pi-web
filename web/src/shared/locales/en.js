@@ -1751,7 +1751,7 @@ export default {
   'service.changeOn': 'on',
   'service.changeOff': 'off',
   'service.changeUndo': 'Undo',
-  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeKeep': 'Keep',
   'service.changeNoUndo': 'This cannot be undone now.',
   'service.changeFailed': 'That did not work. Look at the list and try again.',
   'service.changesShowAll': 'Show all ({count})',
