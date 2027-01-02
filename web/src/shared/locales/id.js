@@ -1756,7 +1756,7 @@ export default {
   'service.changeOn': 'aktif',
   'service.changeOff': 'nonaktif',
   'service.changeUndo': 'Urungkan',
-  'service.changeKeep': 'Pertahankan dan akhiri Urungkan',
+  'service.changeKeep': 'Pertahankan',
   'service.changeNoUndo': 'Ini tidak dapat diurungkan sekarang.',
   'service.changeFailed': 'Itu tidak berhasil. Lihat daftarnya dan coba lagi.',
   'service.changesShowAll': 'Tampilkan semua ({count})',

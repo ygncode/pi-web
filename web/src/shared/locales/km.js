@@ -1732,7 +1732,7 @@ export default {
   'service.changeOn': 'បើក',
   'service.changeOff': 'បិទ',
   'service.changeUndo': 'មិនធ្វើវិញ',
-  'service.changeKeep': 'រក្សាទុកវា ហើយបញ្ចប់ “មិនធ្វើវិញ”',
+  'service.changeKeep': 'រក្សាទុក',
   'service.changeNoUndo': 'ឥឡូវនេះ ការផ្លាស់ប្តូរនេះមិនអាចត្រឡប់វិញបានទេ។',
   'service.changeFailed': 'ការនោះមិនបានសម្រេចទេ។ សូមមើលបញ្ជី ហើយព្យាយាមម្តងទៀត។',
   'service.changesShowAll': 'បង្ហាញទាំងអស់ ({count})',

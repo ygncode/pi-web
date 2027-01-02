@@ -1642,7 +1642,7 @@ export default {
   'service.changeOn': '开启',
   'service.changeOff': '关闭',
   'service.changeUndo': '撤销',
-  'service.changeKeep': '保留更改并不再提供撤销',
+  'service.changeKeep': '保留',
   'service.changeNoUndo': '现在无法撤销此更改。',
   'service.changeFailed': '操作未成功。请查看列表，然后重试。',
   'service.changesShowAll': '显示全部（{count}）',

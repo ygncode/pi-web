@@ -1741,7 +1741,7 @@ export default {
   'service.changeOn': 'bật',
   'service.changeOff': 'tắt',
   'service.changeUndo': 'Hoàn tác',
-  'service.changeKeep': 'Giữ lại và không thể hoàn tác nữa',
+  'service.changeKeep': 'Giữ lại',
   'service.changeNoUndo': 'Hiện không thể hoàn tác thay đổi này.',
   'service.changeFailed': 'Thao tác không thành công. Hãy xem danh sách và thử lại.',
   'service.changesShowAll': 'Hiển thị tất cả ({count})',

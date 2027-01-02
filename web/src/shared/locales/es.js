@@ -1762,7 +1762,7 @@ export default {
   'service.changeOn': 'activado',
   'service.changeOff': 'desactivado',
   'service.changeUndo': 'Deshacer',
-  'service.changeKeep': 'Conservar y dejar de ofrecer Deshacer',
+  'service.changeKeep': 'Conservar',
   'service.changeNoUndo': 'Esto ya no se puede deshacer.',
   'service.changeFailed': 'No ha funcionado. Revisa la lista e inténtalo de nuevo.',
   'service.changesShowAll': 'Mostrar todo ({count})',

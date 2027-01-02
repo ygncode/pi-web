@@ -1783,7 +1783,7 @@ export default {
   'service.changeOn': 'an',
   'service.changeOff': 'aus',
   'service.changeUndo': 'Rückgängig',
-  'service.changeKeep': 'Behalten und „Rückgängig“ beenden',
+  'service.changeKeep': 'Behalten',
   'service.changeNoUndo': 'Dies kann jetzt nicht rückgängig gemacht werden.',
   'service.changeFailed':
     'Das hat nicht funktioniert. Sieh dir die Liste an und versuche es erneut.',

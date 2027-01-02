@@ -1760,7 +1760,7 @@ export default {
   'service.changeOn': 'dihidupkan',
   'service.changeOff': 'dimatikan',
   'service.changeUndo': 'Buat asal',
-  'service.changeKeep': 'Kekalkan dan tamatkan Buat asal',
+  'service.changeKeep': 'Kekalkan',
   'service.changeNoUndo': 'Ini tidak boleh dibuat asal sekarang.',
   'service.changeFailed': 'Itu tidak berjaya. Lihat senarai dan cuba lagi.',
   'service.changesShowAll': 'Tunjukkan semua ({count})',
