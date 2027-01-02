@@ -124,8 +124,11 @@ func TestASessionThatAProgramOfPiStartsIsBelowItsSession(t *testing.T) {
 		t.Fatalf("%+v", swarm)
 	}
 
-	// Its file was just written, which counts as running for a moment.
-	eventually(t, "the session to be idle", func() bool { return !s.computeRunningStatus(id) })
+	resolved, err := s.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeOld(t, s, id, resolved.Path) // it is not at work
 	res, err := http.Post(url+"/api/archive", "application/json", strings.NewReader(fmt.Sprintf(`{"action":"delete","id":%q}`, id)))
 	if err != nil {
 		t.Fatal(err)
