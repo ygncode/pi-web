@@ -62,7 +62,8 @@
 
   const allHeld = $derived(
     (swarm.sessions || []).filter(
-      (session) => session.state === 'held' && (session.id === sessionId || isBelow(session)),
+      (session) =>
+        session.state === 'held' && (session.id === sessionId || isBelow(session, swarm.sessions)),
     ),
   );
   // A card here is about a session elsewhere: it waits for room there, or the pause is not
@@ -93,10 +94,18 @@
 
   // Another computer may run another version, or not be trusted.
   // The machines of another computer cannot be reached through it.
-  const isBelow = ({ id, machine, startedBy }) =>
-    machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
-  const isUsable = ({ question, ...session }) =>
-    isBelow(session) &&
+  const isBelow = ({ id, machine, startedBy }, all) => {
+    if (!machine) return below.includes(id);
+    // One on another machine can have started it: go up to a session here.
+    for (let level = 0; level < 3; level += 1) {
+      const up = all.find((other) => other.id === startedBy && other.machine === machine);
+      if (!up) break;
+      startedBy = up.startedBy;
+    }
+    return !machineId && [sessionId, ...below].includes(startedBy);
+  };
+  const isUsable = ({ question, ...session }, all) =>
+    isBelow(session, all) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -122,7 +131,7 @@
           now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
       );
     const usable = [
-      ...all.filter(isUsable),
+      ...all.filter((session) => isUsable(session, all)),
       ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
     ];
     if (askedAt < shownAt) return usable;

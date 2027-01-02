@@ -30,6 +30,22 @@ type Away struct {
 	Machine, SessionID, Name string
 	StartedBy                string
 	Level                    int
+	// Below is how many sessions it had started there itself at the last look.
+	Below int
+}
+
+// AwayBelowTableDDL keeps Away.Below for when the machine is off.
+const AwayBelowTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_below (
+	machine    TEXT NOT NULL,
+	session_id TEXT NOT NULL,
+	count      INTEGER NOT NULL,
+	PRIMARY KEY (machine, session_id)
+)`
+
+func (s *Store) NoteBelow(machine, sessionID string, count int) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_away_below (machine, session_id, count) VALUES (?, ?, ?)
+		ON CONFLICT(machine, session_id) DO UPDATE SET count = excluded.count`, machine, sessionID, count)
+	return err
 }
 
 func (s *Store) Away(swarmID string) ([]Away, error) {
@@ -49,8 +65,9 @@ func (s *Store) AwayStartedBy(machine, sessionID string) (string, error) {
 }
 
 func (s *Store) away(where string, args ...any) ([]Away, error) {
-	rows, err := s.db.Query(`SELECT a.machine, a.session_id, a.name, COALESCE(p.session_id, ''), a.level
+	rows, err := s.db.Query(`SELECT a.machine, a.session_id, a.name, COALESCE(p.session_id, ''), a.level, COALESCE(b.count, 0)
 		FROM swarm_away a LEFT JOIN swarm_nodes p ON p.id = a.parent_id
+		LEFT JOIN swarm_away_below b ON b.machine = a.machine AND b.session_id = a.session_id
 		WHERE `+where+` ORDER BY a.created_at, a.id`, args...)
 	if err != nil {
 		return nil, err
@@ -59,7 +76,7 @@ func (s *Store) away(where string, args ...any) ([]Away, error) {
 	var all []Away
 	for rows.Next() {
 		var away Away
-		if err := rows.Scan(&away.Machine, &away.SessionID, &away.Name, &away.StartedBy, &away.Level); err != nil {
+		if err := rows.Scan(&away.Machine, &away.SessionID, &away.Name, &away.StartedBy, &away.Level, &away.Below); err != nil {
 			return nil, err
 		}
 		all = append(all, away)

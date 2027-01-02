@@ -301,6 +301,17 @@ describe('SwarmQuestions', () => {
     expect(sent).toEqual([['/m/pirc/api/swarm?id=arm', { startAnyway: true }]]);
   });
 
+  it('shows the question of one that a session elsewhere has started there', async () => {
+    const pirc = { machine: 'pirc', machineName: 'Pi RC', state: 'idle' };
+    swarm = [
+      { id: 'lead' },
+      { id: 'arm', name: 'Arm build', startedBy: 'lead', ...pirc },
+      { ...ask('helper', 'Helper', [merge]), startedBy: 'arm', ...pirc },
+    ];
+    show();
+    expect(await screen.findByText('Merge the login PR?')).toBeInTheDocument();
+  });
+
   it('sees that a session elsewhere has come to rest after the pause', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

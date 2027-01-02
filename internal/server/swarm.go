@@ -207,6 +207,7 @@ type swarmSession struct {
 	LastActivity string `json:"lastActivity,omitempty"`
 
 	isResponding bool // only of one on another machine
+	below        int  // what it had started there when its machine last answered
 }
 
 func howItEnded(end sessions.End) string {
@@ -391,6 +392,9 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 	for _, session := range s.awaySessions(r.Context(), swarm.ID, true) {
 		if session.State != "archived" {
 			taken++
+		}
+		if session.State == "offline" {
+			taken += session.below
 		}
 		if session.ID != "" {
 			nodes = append(nodes, session)

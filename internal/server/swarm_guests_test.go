@@ -223,3 +223,74 @@ func TestTheLowestLevelStartsNoSwarmOnAnotherMachine(t *testing.T) {
 		t.Fatal("a refused start leaves a swarm")
 	}
 }
+
+// startsThere has a session on pirc start another one there.
+func startsThere(t *testing.T, remote *Server, parent, id string) error {
+	t.Helper()
+	place, err := remote.swarms.Reserve(parent, func(string, string) bool { return true })
+	if err != nil {
+		return err
+	}
+	makeOld(t, remote, id, writeSessionFile(t, remote.sessionsDir, "p", id))
+	if err := remote.swarms.Fill(place, id); err != nil {
+		t.Fatal(err)
+	}
+	remote.noteSessionChanged(id)
+	return nil
+}
+
+func TestWhatASessionElsewhereStartsIsInTheSwarm(t *testing.T) {
+	hub, url, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	all, count := swarmOfLead(t, url)
+	if count != 3 || len(all) != 3 {
+		t.Fatalf("%d %+v", count, all)
+	}
+	if got := all[2]; got.ID != "helper.jsonl" || got.Machine != "pirc" || got.StartedBy != id || got.Level != 2 || got.State == "offline" {
+		t.Fatalf("%+v", got)
+	}
+	// A machine that is off keeps those places too.
+	machine, _ := hub.machines.Lookup("pirc")
+	hub.awayOff.Store(machine.ID, hub.now())
+	if _, count := swarmOfLead(t, url); count != 3 {
+		t.Fatalf("%d while it is off", count)
+	}
+}
+
+func TestTheLimitCountsWhatASessionElsewhereStarts(t *testing.T) {
+	hub, url, remote, id := startGuest(t)
+	all := func(string, string) bool { return true }
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	for range 17 { // with the lead, the one there and its own: 20
+		if _, err := hub.swarms.Reserve("lead.jsonl", all); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := fmt.Sprintf(`{"path":%q}`, t.TempDir())
+	if status, answer := askFromProgram(t, url+"/api/new-session", body, ""); status != http.StatusConflict || answer["reason"] != "swarm_limit" {
+		t.Fatalf("%d %v", status, answer)
+	}
+}
+
+// It gets as many places as its swarm had left.
+func TestASessionElsewhereStartsNoMoreThanWasLeft(t *testing.T) {
+	hub, url, remote, _ := startGuest(t)
+	all := func(string, string) bool { return true }
+	for range 16 {
+		if _, err := hub.swarms.Reserve("lead.jsonl", all); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id := startedThere(t, url, remote) // the 19th
+	if err := startsThere(t, remote, id, "one.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	var refused swarms.Refusal
+	if err := startsThere(t, remote, id, "two.jsonl"); !errors.As(err, &refused) {
+		t.Fatal("more than 20", err)
+	}
+}

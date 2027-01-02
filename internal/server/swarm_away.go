@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -45,6 +46,8 @@ type guest struct {
 	Number string `json:"number,omitempty"`
 	// Levels is how many may be below it. An older pi-web does not say.
 	Levels *int `json:"levels,omitempty"`
+	// Places is how many sessions its swarm has left.
+	Places int `json:"places,omitempty"`
 }
 
 // welcomeGuest is the other side: the session waits for room and gets the rules like one
@@ -67,7 +70,7 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 		fmt.Fprintf(os.Stderr, "computer of the swarm of %s: %v\n", sessionID, err)
 	}
 	if from.Levels != nil {
-		if err := s.swarms.NoteGuestLevels(sessionID, *from.Levels); err != nil {
+		if err := s.swarms.NoteGuestLevels(sessionID, *from.Levels, from.Places); err != nil {
 			fmt.Fprintf(os.Stderr, "levels below %s: %v\n", sessionID, err)
 		}
 	}
@@ -126,7 +129,8 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	maps.DeleteFunc(fields, func(name string, _ json.RawMessage) bool {
 		return strings.EqualFold(name, "swarm") || strings.EqualFold(name, "newSwarm") || strings.EqualFold(name, "guest")
 	})
-	place, err := s.swarms.ReserveAway(caller, target.key, s.takesPlace(r.Context(), caller))
+	takesPlace := s.takesPlace(r.Context(), caller)
+	place, err := s.swarms.ReserveAway(caller, target.key, takesPlace)
 	if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 		return
@@ -139,8 +143,16 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	// Now there is a swarm. An older pi-web leaves this out of account.
 	levels, err := s.swarms.LevelsBelow(caller)
 	levels--
+	places := 0
 	if err == nil {
-		fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place, Levels: &levels})
+		var swarm swarms.Swarm
+		if swarm, err = s.swarms.Of(caller); err == nil {
+			places, err = s.swarms.Taken(swarm, takesPlace)
+			places = max(0, swarm.MaxSessions-places)
+		}
+	}
+	if err == nil {
+		fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place, Levels: &levels, Places: places})
 	}
 	if err == nil {
 		body, err = json.Marshal(fields)
@@ -288,8 +300,11 @@ func (s *Server) takesPlace(ctx context.Context, caller string) func(machineID, 
 	isGone := map[[2]string]bool{}
 	swarm, err := s.swarms.Of(caller)
 	if err == nil && swarm.ID != "" {
-		// Asking takes seconds, so only when the swarm could be full.
-		if all, err := s.swarms.Away(swarm.ID); err == nil && len(swarm.Nodes)+len(all) >= swarm.MaxSessions {
+		// Asking takes seconds, so only when the swarm could be full. One that is not at the
+		// lowest level can have started others there.
+		all, err := s.swarms.Away(swarm.ID)
+		mayHaveMore := slices.ContainsFunc(all, func(away swarms.Away) bool { return away.SessionID != "" && away.Level < swarms.MaxLevel })
+		if err == nil && (mayHaveMore || len(swarm.Nodes)+len(all) >= swarm.MaxSessions) {
 			for _, session := range s.awaySessions(ctx, swarm.ID, false) {
 				isGone[[2]string{session.Machine, session.ID}] = session.State == "archived"
 			}
@@ -324,11 +339,13 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		answer[i] = swarmSession{
 			ID: away.SessionID, Name: away.Name, StartedBy: away.StartedBy, Level: away.Level,
 			Machine: away.Machine, MachineName: away.Machine, State: "offline",
-			Pause: pauses[awayKey(away.Machine, away.SessionID)],
+			Pause: pauses[awayKey(away.Machine, away.SessionID)], below: away.Below,
 		}
 		ofMachine[away.Machine] = append(ofMachine[away.Machine], i)
 	}
 	var asking sync.WaitGroup
+	var mu sync.Mutex
+	var started []swarmSession
 	for id, places := range ofMachine {
 		if s.machines == nil || !s.auth.Enabled() {
 			break // not removed: nobody can be asked
@@ -343,28 +360,40 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
 			continue
 		}
-		asking.Go(func() { s.askMachine(ctx, remote, answer, places, withRuns) })
+		asking.Go(func() {
+			more := s.askMachine(ctx, remote, answer, places, withRuns)
+			mu.Lock()
+			defer mu.Unlock()
+			started = append(started, more...)
+		})
 	}
 	asking.Wait()
-	return answer
+	return append(answer, started...)
 }
 
-func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int, withRuns bool) {
+func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int, withRuns bool) (started []swarmSession) {
 	listed, err := remote.Sessions(ctx)
 	if err != nil {
 		if ctx.Err() == nil {
 			s.awayOff.Store(remote.Machine.ID, s.now())
 		}
-		return
+		return nil
 	}
 	s.awayOff.Delete(remote.Machine.ID)
 	byID := make(map[string]machines.Session, len(listed))
 	for _, session := range listed {
 		byID[session.ID] = session
 	}
-	var asking sync.WaitGroup
+	started = s.startedThere(listed, answer, places)
+	asked := make([]*swarmSession, 0, len(places)+len(started))
 	for _, i := range places {
-		session := &answer[i]
+		asked = append(asked, &answer[i])
+	}
+	for i := range started {
+		asked = append(asked, &started[i])
+	}
+	var asking sync.WaitGroup
+	for _, session := range asked {
 		if session.ID == "" {
 			continue // nobody knows whether it was created
 		}
@@ -417,4 +446,48 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 		})
 	}
 	asking.Wait()
+	return started
+}
+
+// startedThere are the sessions that those of this swarm have started there themselves. The
+// machine is not trusted: no more of them than a swarm can have.
+func (s *Server) startedThere(listed []machines.Session, answer []swarmSession, places []int) (started []swarmSession) {
+	type above struct {
+		session swarmSession
+		top     string // the one that this computer has started
+	}
+	var parents []above
+	isIn := map[string]bool{}
+	for _, i := range places {
+		if answer[i].ID != "" {
+			parents = append(parents, above{answer[i], answer[i].ID})
+			isIn[answer[i].ID] = true
+		}
+	}
+	below := map[string]int{}
+	for n := 0; n < len(parents); n++ {
+		parent := parents[n]
+		for _, row := range listed {
+			if row.StartedBy != parent.session.ID || isIn[row.ID] || !validMachineSessionID(row.ID) || len(started) >= swarms.MaxSessions {
+				continue
+			}
+			isIn[row.ID] = true
+			below[parent.top]++
+			session := swarmSession{
+				ID: row.ID, StartedBy: parent.session.ID, Level: parent.session.Level + 1, State: "offline",
+				// An order to the one above it is for it too.
+				Machine: parent.session.Machine, MachineName: parent.session.MachineName, Pause: parent.session.Pause,
+			}
+			started = append(started, session)
+			parents = append(parents, above{session, parent.top})
+		}
+	}
+	for _, i := range places {
+		if count := below[answer[i].ID]; answer[i].ID != "" && count != answer[i].below {
+			if err := s.swarms.NoteBelow(answer[i].Machine, answer[i].ID, count); err != nil {
+				fmt.Fprintf(os.Stderr, "sessions that %s has started: %v\n", answer[i].ID, err)
+			}
+		}
+	}
+	return started
 }

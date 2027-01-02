@@ -65,15 +65,17 @@ func (s *Store) GuestComputers() ([]string, error) {
 }
 
 // GuestLevelsTableDDL has how many levels may be below a session whose lead is on another
-// computer, and below those that it has started here.
+// computer, and below those that it has started here. places is how many its swarm had left
+// when it was started: it may start no more than that.
 const GuestLevelsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_guest_levels (
 	session_id TEXT PRIMARY KEY,
-	levels     INTEGER NOT NULL
+	levels     INTEGER NOT NULL,
+	places     INTEGER NOT NULL
 )`
 
-func (s *Store) NoteGuestLevels(sessionID string, levels int) error {
-	_, err := s.db.Exec(`INSERT INTO swarm_guest_levels (session_id, levels) VALUES (?, ?) ON CONFLICT DO NOTHING`,
-		sessionID, min(max(levels, 0), MaxLevel))
+func (s *Store) NoteGuestLevels(sessionID string, levels, places int) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_guest_levels (session_id, levels, places) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`,
+		sessionID, min(max(levels, 0), MaxLevel), min(max(places, 0), MaxSessions-1))
 	return err
 }
 

@@ -107,6 +107,23 @@ func (s *Store) ReserveAway(caller, machine string, exists func(machine, session
 	})
 }
 
+// Taken is how many places of a swarm are taken, on all computers.
+func (s *Store) Taken(swarm Swarm, exists func(machine, sessionID string) bool) (taken int, err error) {
+	for i, node := range swarm.Nodes {
+		if node.SessionID == "" || i == 0 && node.Level == 0 || exists("", node.SessionID) {
+			taken++
+		}
+	}
+	elsewhere, err := s.Away(swarm.ID)
+	for _, away := range elsewhere {
+		if exists(away.Machine, away.SessionID) {
+			taken++
+		}
+		taken += away.Below
+	}
+	return taken, err
+}
+
 func (s *Store) reserve(caller string, exists func(machine, sessionID string) bool, insert func(tx *sql.Tx, swarmID, parentID string, level int) (string, error)) (id string, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -114,20 +131,9 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 	if err != nil {
 		return "", err
 	}
-	taken := 0
-	for _, node := range swarm.Nodes {
-		if node.SessionID == "" || node.SessionID == caller || exists("", node.SessionID) {
-			taken++
-		}
-	}
-	elsewhere, err := s.Away(swarm.ID)
+	taken, err := s.Taken(swarm, exists)
 	if err != nil {
 		return "", err
-	}
-	for _, away := range elsewhere {
-		if exists(away.Machine, away.SessionID) {
-			taken++
-		}
 	}
 	if swarm.ID != "" && taken >= swarm.MaxSessions {
 		return "", Refusal(fmt.Sprintf("refused: this swarm has %d sessions, which is its limit. "+
@@ -168,7 +174,8 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 
 func (s *Store) begin(tx *sql.Tx, lead string, rules Rules) (swarmID string, err error) {
 	swarmID = rand.Text()
-	if _, err := tx.Exec(`INSERT INTO swarms (id, max_sessions, created_at) VALUES (?, ?, ?)`, swarmID, MaxSessions, s.now().UTC()); err != nil {
+	if _, err := tx.Exec(`INSERT INTO swarms (id, max_sessions, created_at)
+		VALUES (?1, COALESCE((SELECT places + 1 FROM swarm_guest_levels WHERE session_id = ?4), ?2), ?3)`, swarmID, MaxSessions, s.now().UTC(), lead); err != nil {
 		return "", fmt.Errorf("add swarm: %w", err)
 	}
 	if _, err := tx.Exec(`INSERT INTO swarm_rules (swarm_id, lead_rules, node_rules) VALUES (?, ?, ?)`, swarmID, rules.Lead, rules.Node); err != nil {
@@ -249,8 +256,8 @@ func (s *Store) Fill(nodeID, sessionID string) error {
 	if _, err := s.db.Exec(`UPDATE swarm_nodes SET session_id = ? WHERE id = ?`, sessionID, nodeID); err != nil {
 		return err
 	}
-	_, err := s.db.Exec(`INSERT INTO swarm_guest_levels (session_id, levels)
-		SELECT ?, MAX(g.levels - 1, 0) FROM swarm_nodes n JOIN swarm_nodes p ON p.id = n.parent_id
+	_, err := s.db.Exec(`INSERT INTO swarm_guest_levels (session_id, levels, places)
+		SELECT ?, MAX(g.levels - 1, 0), g.places FROM swarm_nodes n JOIN swarm_nodes p ON p.id = n.parent_id
 		JOIN swarm_guest_levels g ON g.session_id = p.session_id WHERE n.id = ? ON CONFLICT DO NOTHING`, sessionID, nodeID)
 	return err
 }
