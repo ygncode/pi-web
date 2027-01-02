@@ -25,6 +25,8 @@ type Preview struct {
 	Size     int64  `json:"size"`
 	Content  string `json:"content,omitempty"`
 	Revision string `json:"revision,omitempty"`
+	// NotEditable says why there is no Revision, when only the line endings are in the way.
+	NotEditable string `json:"notEditable,omitempty"`
 }
 
 // ProjectPath accepts only slash-separated paths that need no normalization.
@@ -129,8 +131,8 @@ func PreviewFile(cwd, rel string) (Preview, error) {
 	}
 	defer dir.Close()
 	read, err := readProjectFile(dir, cwd, rel)
-	if read.Revision != "" && !editableLocation(cwd, rel, root) {
-		read.Revision = ""
+	if (read.Revision != "" || read.NotEditable != "") && !editableLocation(cwd, rel, root) {
+		read.Revision, read.NotEditable = "", ""
 	}
 	return read.Preview, err
 }
@@ -194,11 +196,16 @@ func readProjectFile(dir *os.Root, cwd, rel string) (projectFileRead, error) {
 	default:
 		read.Kind = "text"
 		read.Content = string(data)
-		if editableText(read.Content) && editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
+		if editablePath(rel) && after.Mode().Perm()&0200 != 0 &&
 			after.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) == 0 {
-			if identity, ok := inspectEditFile(file, after); ok {
+			identity, ok := inspectEditFile(file, after)
+			switch {
+			case ok && editableText(read.Content):
 				read.identity = identity
 				read.Revision = fileRevision(data, after)
+			case ok:
+				// It is text, see above, so only the line endings are left as the reason.
+				read.NotEditable = "line_endings"
 			}
 		}
 	}

@@ -90,6 +90,25 @@ describe('RightSidebar visibility controls', () => {
     expect(document.body.classList.contains('right-sidebar-collapsed')).toBe(false);
   });
 
+  it('tells the button in the header whether the sidebar is shown', async () => {
+    document.body.classList.add('right-sidebar-collapsed');
+    const button = document.createElement('button');
+    button.id = 'toggle-right-sidebar-btn';
+    document.body.append(button);
+    render(RightSidebar);
+    await tick();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    button.click();
+    await tick();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+
+    document.getElementById('close-right-sidebar').click();
+    await tick();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.remove();
+  });
+
   it('close button hides the sidebar and exits expand mode', async () => {
     document.body.classList.add('right-sidebar-expanded');
     render(RightSidebar);

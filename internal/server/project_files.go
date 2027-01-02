@@ -38,7 +38,7 @@ func (s *Server) handleProjectFiles(w http.ResponseWriter, r *http.Request) {
 		var preview files.Preview
 		preview, err = files.PreviewFile(cwd, params.Get("file"))
 		if !s.mayChangeProjectFiles(r) {
-			preview.Revision = ""
+			preview.Revision, preview.NotEditable = "", ""
 		}
 		// The website's page asks for this: a pi-web before it sends a revision there
 		// too, but cannot save.

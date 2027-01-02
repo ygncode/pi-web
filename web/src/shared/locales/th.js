@@ -190,6 +190,10 @@ export default {
   'schedules.weekday5': 'วันศุกร์',
   'schedules.weekday6': 'วันเสาร์',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web ได้รับการอัปเดตแล้ว โหลดหน้าใหม่เพื่อใช้เวอร์ชันใหม่',
+  'app.reload': 'โหลดใหม่',
+
   // ── Command palette ──
   'palette.listSessions': 'แสดงรายการเซสชัน',
   'palette.closeSearch': 'ปิดการค้นหา',
@@ -427,6 +431,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'กำลังโหลด diff…',
   'diff.timeout': 'Diff หมดเวลา — โปรดลองอีกครั้ง',
+  'diff.notLoaded':
+    'โหลดมุมมอง diff ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วเปิดอีกครั้ง หรือโหลดหน้าใหม่หาก pi-web ได้รับการอัปเดตแล้ว',
   'diff.empty': 'ไม่มีการเปลี่ยนแปลงที่ยังไม่ได้ commit',
   'diff.notRepo': 'ไม่ใช่ git repository',
   'diff.changes': 'การเปลี่ยนแปลง',
@@ -593,6 +599,8 @@ export default {
   'projectFiles.large': 'ไม่สามารถแสดงตัวอย่างไฟล์ที่มีขนาดเกิน 1 MiB ได้',
   'projectFiles.binary': 'แสดงได้เฉพาะไฟล์ข้อความเท่านั้นที่นี่',
   'projectFiles.sensitive': 'ไฟล์นี้อาจมีข้อมูลรับรอง จึงไม่แสดงเนื้อหา',
+  'projectFiles.mixedLineEndings':
+    'ไม่สามารถแก้ไขไฟล์นี้ที่นี่ได้ ไฟล์นี้มีอักขระขึ้นบรรทัดใหม่แบบผสมหรือผิดปกติ และการบันทึกจะทำให้อักขระเหล่านั้นเปลี่ยนไป',
   'projectFiles.modified': 'แก้ไขแล้ว',
   'projectFiles.conflict': 'ข้อขัดแย้ง',
   'projectFiles.staged': 'สเตจแล้ว',

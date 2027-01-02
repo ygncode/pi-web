@@ -46,6 +46,21 @@ func TestPreviewFile(t *testing.T) {
 	}
 }
 
+func TestPreviewSaysThatLineEndingsPreventEditing(t *testing.T) {
+	for content, want := range map[string]string{
+		"a\nb\n": "", "a\r\nb\r\n": "", "a\r\nb\n": "line_endings", "a\rb\r": "line_endings",
+	} {
+		root := seedTree(t, "notes.txt")
+		if err := os.WriteFile(filepath.Join(root, "notes.txt"), []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+		preview, err := PreviewFile(root, "notes.txt")
+		if err != nil || preview.NotEditable != want || (preview.Revision == "") != (want != "") {
+			t.Errorf("%q: notEditable %q, revision %q, error %v; want %q", content, preview.NotEditable, preview.Revision, err, want)
+		}
+	}
+}
+
 func TestPreviewFileRejectsSymlinks(t *testing.T) {
 	root := seedTree(t, "src/text.txt")
 	outside := seedTree(t, "secret.txt")

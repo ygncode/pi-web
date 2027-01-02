@@ -192,6 +192,10 @@ export default {
   'schedules.weekday5': 'Jumat',
   'schedules.weekday6': 'Sabtu',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web telah diperbarui. Muat ulang untuk mendapatkan versi baru.',
+  'app.reload': 'Muat ulang',
+
   // ── Command palette ──
   'palette.listSessions': 'Daftar sesi',
   'palette.closeSearch': 'Tutup pencarian',
@@ -428,6 +432,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Memuat diff…',
   'diff.timeout': 'Diff melebihi batas waktu — coba lagi.',
+  'diff.notLoaded':
+    'Tampilan diff tidak dapat dimuat. Periksa koneksi lalu buka lagi, atau muat ulang halaman jika pi-web telah diperbarui.',
   'diff.empty': 'Tidak ada perubahan yang belum di-commit',
   'diff.notRepo': 'Bukan repositori git',
   'diff.changes': 'Perubahan',
@@ -600,6 +606,8 @@ export default {
   'projectFiles.large': 'File yang lebih besar dari 1 MiB tidak dapat dipratinjau.',
   'projectFiles.binary': 'Hanya file teks yang dapat ditampilkan di sini.',
   'projectFiles.sensitive': 'File ini mungkin berisi kredensial, jadi isinya tidak ditampilkan.',
+  'projectFiles.mixedLineEndings':
+    'File ini tidak dapat diedit di sini. Akhir barisnya campuran atau tidak lazim, dan menyimpannya akan mengubah akhir baris tersebut.',
   'projectFiles.modified': 'Diubah',
   'projectFiles.conflict': 'Konflik',
   'projectFiles.staged': 'Di-stage',
