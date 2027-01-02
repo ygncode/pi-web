@@ -133,6 +133,14 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 		return "", Refusal(fmt.Sprintf("refused: this swarm has %d sessions, which is its limit. "+
 			"Do not start it another way. Archive sessions that are done, or tell the user", taken))
 	}
+	levels, err := s.LevelsBelow(caller)
+	if err != nil {
+		return "", err
+	}
+	if levels <= 0 {
+		return "", Refusal(fmt.Sprintf("refused: this session is %d levels below the lead of its swarm and cannot start others. "+
+			"Do the work here, or say in your report what is left", MaxLevel))
+	}
 	rules := s.newRules() // before the transaction: there is one connection
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -151,10 +159,6 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 	var level int
 	if err := tx.QueryRow(`SELECT id, level FROM swarm_nodes WHERE session_id = ?`, caller).Scan(&parentID, &level); err != nil {
 		return "", fmt.Errorf("find the session that asks: %w", err)
-	}
-	if level >= MaxLevel {
-		return "", Refusal(fmt.Sprintf("refused: this session is %d levels below the lead of its swarm and cannot start others. "+
-			"Do the work here, or say in your report what is left", level))
 	}
 	if id, err = insert(tx, swarm.ID, parentID, level+1); err != nil {
 		return "", err
@@ -242,7 +246,12 @@ func (s *Store) insert(tx *sql.Tx, swarmID, parentID string, level int, sessionI
 
 // Fill says which session was created for a reserved place.
 func (s *Store) Fill(nodeID, sessionID string) error {
-	_, err := s.db.Exec(`UPDATE swarm_nodes SET session_id = ? WHERE id = ?`, sessionID, nodeID)
+	if _, err := s.db.Exec(`UPDATE swarm_nodes SET session_id = ? WHERE id = ?`, sessionID, nodeID); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`INSERT INTO swarm_guest_levels (session_id, levels)
+		SELECT ?, MAX(g.levels - 1, 0) FROM swarm_nodes n JOIN swarm_nodes p ON p.id = n.parent_id
+		JOIN swarm_guest_levels g ON g.session_id = p.session_id WHERE n.id = ? ON CONFLICT DO NOTHING`, sessionID, nodeID)
 	return err
 }
 
@@ -269,6 +278,7 @@ func (s *Store) Forget(sessionID string) error {
 		`DELETE FROM swarm_paused_here WHERE session_id = ?`,
 		`DELETE FROM swarm_guests WHERE session_id = ?`,
 		`DELETE FROM swarm_guest_computers WHERE session_id = ?`,
+		`DELETE FROM swarm_guest_levels WHERE session_id = ?`,
 		`DELETE FROM swarm_ends_over WHERE session_id = ?`,
 		`DELETE FROM swarm_waiting WHERE session_id = ?`,
 		`DELETE FROM swarm_session_orders WHERE session_id = ?`,

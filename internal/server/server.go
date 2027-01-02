@@ -476,6 +476,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_paused_here table", swarms.PausedHereTableDDL},
 		{"swarm_guests table", swarms.GuestsTableDDL},
 		{"swarm_guest_computers table", swarms.GuestComputersTableDDL},
+		{"swarm_guest_levels table", swarms.GuestLevelsTableDDL},
 		{"swarm_ends_over table", swarms.EndsOverTableDDL},
 		{"swarm_starts table", swarms.StartsTableDDL},
 		{"swarm_unsure_starts table", swarms.UnsureStartsTableDDL},

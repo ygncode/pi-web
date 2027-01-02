@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -180,5 +181,45 @@ func TestAGuestThatStartsOthersGetsTheRulesOfALead(t *testing.T) {
 	}
 	if rules := remote.rulesFor(id); !strings.Contains(rules, "You lead a swarm") {
 		t.Fatalf("%.60q", rules)
+	}
+}
+
+// The levels count from the lead on the other computer.
+func TestTheLevelsGoOnOnAnotherMachine(t *testing.T) {
+	_, _, remote, id := startGuest(t) // one below its lead
+	all := func(string, string) bool { return true }
+	place, err := remote.swarms.Reserve(id, all)
+	if err != nil {
+		t.Fatal("it may start one more level", err)
+	}
+	if err := remote.swarms.Fill(place, "below.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	var refused swarms.Refusal
+	if _, err := remote.swarms.Reserve("below.jsonl", all); !errors.As(err, &refused) {
+		t.Fatal("three levels below the lead", err)
+	}
+	if _, err := remote.swarms.ReserveAway("below.jsonl", "other", all); !errors.As(err, &refused) {
+		t.Fatal("three levels below the lead, elsewhere", err)
+	}
+}
+
+func TestTheLowestLevelStartsNoSwarmOnAnotherMachine(t *testing.T) {
+	hub, url, remote, _ := startGuest(t)
+	place, err := hub.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.swarms.Fill(place, "mid.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	hub.chatSender.(*swarmSender).session = "mid.jsonl" // it asks now
+	id := startedThere(t, url, remote)
+	var refused swarms.Refusal
+	if _, err := remote.swarms.Reserve(id, func(string, string) bool { return true }); !errors.As(err, &refused) {
+		t.Fatal("it began a swarm of its own", err)
+	}
+	if remote.isInSwarm(id) {
+		t.Fatal("a refused start leaves a swarm")
 	}
 }

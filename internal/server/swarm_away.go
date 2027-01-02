@@ -43,6 +43,8 @@ type guest struct {
 	Rules string `json:"rules"`
 	// Number is that of the start, see swarm_starts.go.
 	Number string `json:"number,omitempty"`
+	// Levels is how many may be below it. An older pi-web does not say.
+	Levels *int `json:"levels,omitempty"`
 }
 
 // welcomeGuest is the other side: the session waits for room and gets the rules like one
@@ -63,6 +65,11 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 	}
 	if err := s.swarms.NoteGuestComputer(sessionID, computer); err != nil {
 		fmt.Fprintf(os.Stderr, "computer of the swarm of %s: %v\n", sessionID, err)
+	}
+	if from.Levels != nil {
+		if err := s.swarms.NoteGuestLevels(sessionID, *from.Levels); err != nil {
+			fmt.Fprintf(os.Stderr, "levels below %s: %v\n", sessionID, err)
+		}
 	}
 	rules := []rune(from.Rules)
 	if err := s.swarms.AddGuest(sessionID, string(rules[:min(len(rules), 2*maxSwarmRules)])); err != nil {
@@ -130,7 +137,12 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	}
 
 	// Now there is a swarm. An older pi-web leaves this out of account.
-	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place}); err == nil {
+	levels, err := s.swarms.LevelsBelow(caller)
+	levels--
+	if err == nil {
+		fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place, Levels: &levels})
+	}
+	if err == nil {
 		body, err = json.Marshal(fields)
 	}
 	if err != nil {
