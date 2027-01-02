@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 
+	"pi-web/internal/fileinuse"
 	"pi-web/internal/sessions"
 )
 
@@ -197,7 +198,7 @@ func (s *Server) reapOrphanedBtw(all []sessions.SessionSummary) {
 	rows.Close()
 	for _, o := range orphans {
 		if resolved, err := s.resolveSummary(o.btwID); err == nil {
-			_ = os.Remove(resolved.Path)
+			_ = fileinuse.Retry(func() error { return os.Remove(resolved.Path) })
 		}
 		s.deleteBtwRow(o.btwID)
 	}
