@@ -58,6 +58,7 @@ type piRPCWorker struct {
 	copies               []int64 // of messages pi was given, see reportCopies
 	startedCopy          int64   // of the message that started the run, until pi writes it
 	writtenCopies        []int64 // see noteUserMessage
+	usedCopies           []int64 // by an extension, see noteHandledLocked
 	copySink             func(workers.CopyOutcome, []int64)
 	idPrefix             string // no other worker has it, also not after a restart of pi-web
 	seq                  atomic.Uint64
@@ -899,6 +900,8 @@ func (w *piRPCWorker) handleRPCLine(line string) {
 			w.noteQueuedLocked(res.ID)
 		case "started":
 			w.noteStartedLocked(res.ID)
+		case "handled":
+			w.noteHandledLocked(res.ID)
 		}
 		w.mu.Unlock()
 		if ch != nil {

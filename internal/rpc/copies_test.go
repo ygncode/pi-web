@@ -1,7 +1,9 @@
 package rpc
 
 import (
+	"maps"
 	"reflect"
+	"slices"
 	"testing"
 
 	"pi-web/internal/chat"
@@ -48,5 +50,23 @@ func TestCopiesAreReportedOnceTheirMessageIsWritten(t *testing.T) {
 	w.reportAllCopies(workers.CopyLost)
 	if want := []report{{workers.CopyLost, []int64{3}}}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("when pi ends: %v, want %v", got, want)
+	}
+}
+
+// The end of pi can be read before Prompt has looked at the answer.
+func TestAMessageAnExtensionUsedIsNotLostWhenPiEndsRightAfter(t *testing.T) {
+	outcomes := map[int64][]workers.CopyOutcome{}
+	w := newRebuildWorker(outcomes)
+	for id, copyID := range map[string]int64{"used": 1, "open": 2} {
+		sent := &sentPrompt{id: id, request: chat.Request{Message: id, CopyID: copyID}, answered: make(chan struct{}), givenUp: make(chan struct{})}
+		w.mu.Lock()
+		w.noteSentLocked(sent, false)
+		w.mu.Unlock()
+	}
+	w.handleRPCLine(`{"id":"used","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}`)
+	w.reportAllCopies(workers.CopyLost)
+	want := map[int64][]workers.CopyOutcome{1: {workers.CopyUsed}, 2: {workers.CopyLost}}
+	if !maps.EqualFunc(outcomes, want, slices.Equal) {
+		t.Fatalf("outcomes %v, want %v", outcomes, want)
 	}
 }

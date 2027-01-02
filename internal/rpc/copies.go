@@ -12,6 +12,7 @@ func (w *piRPCWorker) reportCopy(outcome workers.CopyOutcome, id int64) {
 	at := slices.Index(w.copies, id)
 	if at >= 0 {
 		w.copies = slices.Delete(slices.Clone(w.copies), at, at+1)
+		w.usedCopies = slices.DeleteFunc(w.usedCopies, func(used int64) bool { return used == id })
 	}
 	w.mu.Unlock()
 	if at >= 0 && w.copySink != nil {
@@ -21,11 +22,34 @@ func (w *piRPCWorker) reportCopy(outcome workers.CopyOutcome, id int64) {
 
 func (w *piRPCWorker) reportAllCopies(outcome workers.CopyOutcome) {
 	w.mu.Lock()
-	ids := w.copies
-	w.copies = nil
+	var used, others []int64
+	for _, id := range w.copies {
+		if slices.Contains(w.usedCopies, id) {
+			used = append(used, id)
+		} else {
+			others = append(others, id)
+		}
+	}
+	w.copies, w.usedCopies = nil, nil
 	w.mu.Unlock()
-	if len(ids) > 0 && w.copySink != nil {
-		w.copySink(outcome, ids)
+	if w.copySink == nil {
+		return
+	}
+	if len(used) > 0 {
+		w.copySink(workers.CopyUsed, used)
+	}
+	if len(others) > 0 {
+		w.copySink(outcome, others)
+	}
+}
+
+// noteHandledLocked is for a pi that ends right after its answer: its end can be read before
+// finishPrompt reports the copy, which must not count as lost then.
+func (w *piRPCWorker) noteHandledLocked(id string) {
+	for _, sent := range w.unanswered {
+		if sent.id == id && sent.request.CopyID != 0 {
+			w.usedCopies = append(w.usedCopies, sent.request.CopyID)
+		}
 	}
 }
 
