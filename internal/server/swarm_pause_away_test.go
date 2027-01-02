@@ -570,8 +570,16 @@ func TestWhoCanGiveAnOrder(t *testing.T) {
 	path := writeSessionFile(t, s.sessionsDir, "p", "other.jsonl")
 	makeOld(t, s, "other.jsonl", path)
 	ask := url + machines.PausePath + "?do=pause&number="
-	if status, _ := askFromProgram(t, ask+"5&id=other.jsonl", `{}`, ""); status != http.StatusForbidden || s.isPaused("other.jsonl") {
-		t.Fatal("a session gives orders", status)
+	if status, answer := askFromProgram(t, ask+"5&id=other.jsonl", `{}`, ""); status != http.StatusForbidden || answer["code"] != orderBySession || s.isPaused("other.jsonl") {
+		t.Fatal("a session gives orders", status, answer)
+	}
+	if err := s.swarms.NoteGuestComputer("other.jsonl", "site mini"); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	s.handlePauseSession(rec, httptest.NewRequest(http.MethodPost, machines.PausePath+"?do=pause&number=5&id=other.jsonl", nil))
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), orderNotLedFromThere) || s.isPaused("other.jsonl") {
+		t.Fatal("another computer gives orders", rec.Code, rec.Body)
 	}
 	rows := func() (count int) {
 		if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM swarm_session_orders) + (SELECT COUNT(*) FROM swarm_paused_here)`).Scan(&count); err != nil {

@@ -174,6 +174,13 @@ func wasStopped(end sessions.End) bool {
 	return end.Question == nil && (end.IsCutOff || end.StopReason == "aborted")
 }
 
+// Why an order is refused, for the computer that gave it.
+const (
+	orderBySession       = "order_by_session"
+	orderNotLedFromThere = "order_not_led_from_there"
+	orderNeedsUser       = "order_needs_user"
+)
+
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -197,15 +204,15 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	// Its numbers could put a session out of the user's reach.
 	if caller, err := s.callingSession(r); err != nil || caller != "" {
-		writeJSONError(w, http.StatusForbidden, "only the computer of a swarm's lead can do this")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the computer of a swarm's lead can do this", "code": orderBySession})
 		return
 	}
 	if isLead, err := s.isLedFrom(s.guestComputer(r), id); err != nil || !isLead {
-		writeJSONError(w, http.StatusForbidden, "this session belongs to no swarm of that computer")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this session belongs to no swarm of that computer", "code": orderNotLedFromThere})
 		return
 	}
 	if what == swarms.OrderResume && !s.isByUser(r) {
-		writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can resume a session", "code": orderNeedsUser})
 		return
 	}
 	newest, made, err := s.followOrder(id, what, number)
