@@ -103,17 +103,19 @@ stop_service() {
 # This is the last step: the uninstaller itself can run in one of them. /pi-web uninstall
 # still has to remove the package then, and ends them itself.
 end_terminals() {
-  local second
+  local second all=""
   if [[ -z "${terminals:-}" ]]; then return 0; fi
   if [[ -n "${PI_WEB_TERMINALS_LATER:-}" ]]; then
     echo "terminals to end:${terminals}"
     return 0
   fi
-  pkill -u "$(id -u)" -f -- "$terminals" 2>/dev/null || return 0
+  # macOS leaves out what this script was started from without -a, and it can run in one.
+  if [[ "$(uname -s)" == "Darwin" ]]; then all="-a"; fi
+  pkill $all -u "$(id -u)" -f -- "$terminals" 2>/dev/null || return 0
   info "Ended the open terminals of pi-web."
   # Its programs have 2 seconds to end.
   for second in {1..5}; do
-    pgrep -u "$(id -u)" -f -- "$terminals" >/dev/null 2>&1 || break
+    pgrep $all -u "$(id -u)" -f -- "$terminals" >/dev/null 2>&1 || break
     sleep 1
   done
 }

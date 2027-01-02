@@ -351,6 +351,10 @@ async function startPiWeb(
   await pi.exec("systemctl", ["--user", "start", service]);
 }
 
+// On macOS, pkill leaves out what it was started from without -a: this pi can run in a
+// terminal that is to end.
+const pkillAll = () => (process.platform === "darwin" ? ["-a"] : []);
+
 async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
   if (process.platform === "win32") {
     // No service manager on Windows; the Run-key launcher only starts pi-web,
@@ -365,14 +369,13 @@ async function stopPiWeb(pi: ExtensionAPI): Promise<void> {
       "-lc",
       `launchctl bootout "gui/$(id -u)/${service}" 2>/dev/null || launchctl stop ${service} 2>/dev/null || true`,
     ]);
-    return;
+  } else {
+    await pi.exec("systemctl", ["--user", "stop", service]);
   }
-
-  await pi.exec("systemctl", ["--user", "stop", service]);
   // Open terminals belong to a process of their own, so that they survive a restart.
   // Its command ends with this agent folder: another pi-web here can have one too.
   const folder = agentDir().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  await pi.exec("pkill", ["-u", String(process.getuid?.()), "-f", ` keep [^ ]+\\.sock ${folder}$`]).catch(() => {});
+  await pi.exec("pkill", [...pkillAll(), "-u", String(process.getuid?.()), "-f", ` keep [^ ]+\\.sock ${folder}$`]).catch(() => {});
 }
 
 // pi-web reads ~/.config/pi-web/env itself. On macOS this only removes copies
@@ -596,7 +599,7 @@ async function uninstallPiWeb(
   // Only now: this pi can run in one of them, and ends with it.
   const terminals = /^terminals to end:(.+)$/m.exec(uninstaller.stdout)?.[1];
   if (terminals) {
-    await pi.exec("pkill", ["-u", String(process.getuid?.()), "-f", "--", terminals]).catch(() => {});
+    await pi.exec("pkill", [...pkillAll(), "-u", String(process.getuid?.()), "-f", "--", terminals]).catch(() => {});
   }
   if (removed.code !== 0) left.push(`pi ${removeArgs.join(" ")}`);
   if (left.length > 0) {
@@ -1352,7 +1355,7 @@ function registerPiWeb(pi: ExtensionAPI) {
         if (gap.installed && ctx.hasUI) {
           const confirmed = await ctx.ui.confirm(
             `Update pi-web to ${gap.wanted}?`,
-            "This restarts pi-web. Where a systemd service runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
+            "This restarts pi-web. Where a service of systemd or launchd runs it, running sessions and terminals go on. Elsewhere they stop, and programs that they started in the background may end too.",
           );
           if (!confirmed) return;
         }

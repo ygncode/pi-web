@@ -651,3 +651,23 @@ func TestATerminalOpenedRightBeforeARestartIsNotLost(t *testing.T) {
 		})
 	}
 }
+
+// On macOS nothing is kept in a folder that needs the user's consent.
+func TestAShellThatMayNotBeKeptEndsWithPiWebAndIsNamed(t *testing.T) {
+	keeper, _ := startKeeper(t, nil)
+	refused := t.TempDir()
+	keeper.MayKeep = func(dir string) bool { return dir != refused }
+	m := piWeb(t, keeper)
+	kept := startIn(t, m, "")
+	ends, err := m.start(t.Context(), "", refused, 90, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !kept.isKept() || ends.isKept() {
+		t.Errorf("kept %v, in the other folder %v", kept.isKept(), ends.isKept())
+	}
+	if named := m.EndingWithPiWeb(); len(named) != 1 || named[0] != ends.ID {
+		t.Errorf("a restart would end %v", named)
+	}
+	waitFor(t, "one shell in the keeper", holds(t, keeper, 1))
+}

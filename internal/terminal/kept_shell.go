@@ -18,16 +18,31 @@ const keeperTimeout = 5 * time.Second
 // KeeperClient reaches the keeper from pi-web.
 type KeeperClient struct {
 	Socket string
+	// FindSocket is asked instead where the path may not be known yet.
+	FindSocket func() (string, error)
 	// Launch starts a keeper and returns once it listens.
 	Launch func() error
+	// MayKeep is whether a shell in this folder can go on without pi-web. Nil: always.
+	MayKeep func(dir string) bool
 	// timeout is for tests, keeperTimeout without one.
 	timeout time.Duration
+}
+
+func (c *KeeperClient) dial(limit time.Duration) (net.Conn, error) {
+	socket := c.Socket
+	if c.FindSocket != nil {
+		var err error
+		if socket, err = c.FindSocket(); err != nil {
+			return nil, err
+		}
+	}
+	return net.DialTimeout("unix", socket, limit)
 }
 
 func (c *KeeperClient) ask(request keeperRequest) (net.Conn, keeperAnswer, error) {
 	var answer keeperAnswer
 	timeout := cmp.Or(c.timeout, keeperTimeout)
-	conn, err := net.DialTimeout("unix", c.Socket, timeout)
+	conn, err := c.dial(timeout)
 	if err != nil {
 		return nil, answer, err
 	}

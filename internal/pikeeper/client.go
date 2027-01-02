@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -19,8 +20,12 @@ const leaveLimit = time.Second
 // Client reaches the keeper from pi-web.
 type Client struct {
 	Socket string
+	// FindSocket is asked instead where the path may not be known yet.
+	FindSocket func() (string, error)
 	// Launch starts a keeper and returns once it listens, or ErrNotWanted.
 	Launch func() error
+	// MayKeep is whether a pi that works in this folder can go on without pi-web. Nil: always.
+	MayKeep func(dir string) bool
 	// Stays tells the keeper that a pi-web is there, for as long as this one runs.
 	Stays bool
 
@@ -28,9 +33,20 @@ type Client struct {
 	isStayed bool
 }
 
+func (c *Client) dial(limit time.Duration) (net.Conn, error) {
+	socket := c.Socket
+	if c.FindSocket != nil {
+		var err error
+		if socket, err = c.FindSocket(); err != nil {
+			return nil, err
+		}
+	}
+	return net.DialTimeout("unix", socket, limit)
+}
+
 func (c *Client) ask(asked request, limit time.Duration) (net.Conn, *json.Decoder, answer, error) {
 	var answered answer
-	conn, err := net.DialTimeout("unix", c.Socket, limit)
+	conn, err := c.dial(limit)
 	if err != nil {
 		return nil, nil, answered, err
 	}
@@ -120,6 +136,12 @@ func (c *Client) stay() {
 
 // Start ends an older pi of the same session first.
 func (c *Client) Start(what Start) (*Process, error) {
+	if c.MayKeep != nil && (!c.MayKeep(what.Dir) || !c.MayKeep(filepath.Dir(what.SessionPath))) {
+		if err := c.endSession(what.SessionID); err != nil {
+			return nil, err
+		}
+		return nil, &NotStarted{ErrNotWanted}
+	}
 	asked := request{Op: "start", Start: what}
 	conn, decoder, answered, err := c.ask(asked, 2*endLimit+timeout)
 	if IsNotThere(err) {
@@ -133,6 +155,17 @@ func (c *Client) Start(what Start) (*Process, error) {
 	}
 	c.stay()
 	return &Process{Pi: answered.Pi, client: c, conn: conn, decoder: decoder}, nil
+}
+
+// endSession: two pis must not write to one session.
+func (c *Client) endSession(sessionID string) error {
+	held, err := c.List()
+	for _, pi := range held {
+		if err == nil && pi.SessionID == sessionID {
+			err = c.End(pi.ID)
+		}
+	}
+	return err
 }
 
 // ErrNotWanted: pis end with this pi-web, unless a keeper is there already.
@@ -151,7 +184,7 @@ func (e *NotStarted) Unwrap() error { return e.Err }
 func (c *Client) launch() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if conn, err := net.DialTimeout("unix", c.Socket, timeout); err == nil {
+	if conn, err := c.dial(timeout); err == nil {
 		conn.Close()
 		return nil // another start was faster
 	}
