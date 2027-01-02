@@ -510,9 +510,9 @@ def select_machine(client, args):
         args.func = WEBSITE_COMMANDS[(args.group, args.action)]
         return client
     if not machine["this"]:
-        if args.group in ("server", "machine"):
+        if args.group == "machine" and args.action != "list":
             raise CtlError(
-                f"`{args.group}` commands are about this pi-web and cannot run on {machine['name']}; drop --machine"
+                f"`machine {args.action}` is about the machines of this pi-web and cannot run on {machine['name']}; drop --machine"
             )
         if args.group in ("settings", "theme") and args.ui == "website":
             raise CtlError("--ui website is for the pages of the piremotecontrol website; drop it or --machine")
@@ -1777,7 +1777,8 @@ def cmd_server_get(client, args):
 
 
 def cmd_server_status(client, _args):
-    emit({"running": True, "url": client.base_url, "version": client.request("GET", "/api/version")})
+    url = client.machine["url"] if client.machine else client.base_url
+    emit({"running": True, "url": url, "version": client.request("GET", "/api/version")})
 
 
 # Results after which a machine needs nothing more, or only what `note` says.
@@ -1875,6 +1876,27 @@ def _ids(text):
     return [part for part in (text or "").split(",") if part]
 
 
+def _require_agreement(args, restarted, what):
+    """Each session and terminal that a restart ends has to be named, also one that is new since the user agreed."""
+    # A version that does not report its terminals leaves `openTerminals` out.
+    stops, flags = [], []
+    for key, given, effect, flag in (
+        ("runningSessions", _ids(args.stop_sessions), "stops these running sessions", "--stop-sessions"),
+        ("openTerminals", _ids(args.end_terminals), "ends these open terminals", "--end-terminals"),
+    ):
+        unasked = {v["name"]: [i for i in v.get(key, []) if i not in given] for v in restarted}
+        if any(unasked.values()):
+            stops.append(f"{effect}: " + "; ".join(f"{name}: {', '.join(ids)}" for name, ids in unasked.items() if ids))
+        ids = [i for v in restarted for i in v.get(key, [])]
+        if ids:
+            flags.append(f"{flag} {','.join(ids)}")
+    if stops:
+        raise CtlError(
+            f"{what} restarts pi-web, which {' and '.join(stops)}. "
+            f"Tell the user, and only after they agreed add {' '.join(flags)}"
+        )
+
+
 def _update_machines(client, args):
     versions = _target_versions(client)
     usable = [v for v in versions if v.get("error") not in ("offline", "unauthorized", "unsupported")]
@@ -1889,23 +1911,7 @@ def _update_machines(client, args):
     agreed = _ids(args.stop_sessions)
     agreed_terminals = _ids(args.end_terminals)
     restarted = [v for v in targets if v.get("canRestart") is not False]
-    # A version that does not report its terminals leaves `openTerminals` out.
-    stops, flags = [], []
-    for key, given, what, flag in (
-        ("runningSessions", agreed, "stops these running sessions", "--stop-sessions"),
-        ("openTerminals", agreed_terminals, "ends these open terminals", "--end-terminals"),
-    ):
-        unasked = {v["name"]: [i for i in v.get(key, []) if i not in given] for v in restarted}
-        if any(unasked.values()):
-            stops.append(f"{what}: " + "; ".join(f"{name}: {', '.join(ids)}" for name, ids in unasked.items() if ids))
-        ids = [i for v in restarted for i in v.get(key, [])]
-        if ids:
-            flags.append(f"{flag} {','.join(ids)}")
-    if stops:
-        raise CtlError(
-            f"nothing was updated: updating restarts pi-web, which {' and '.join(stops)}. "
-            f"Tell the user, and only after they agreed add {' '.join(flags)}"
-        )
+    _require_agreement(args, restarted, "nothing was updated: updating")
     if any(v["id"] == "" for v in targets):
         print(
             "This pi-web goes last and restarts. If that ends this command, "
@@ -1971,11 +1977,37 @@ def cmd_server_auto_update(client, args):
 
 
 def cmd_server_restart(client, args):
+    if client.machine:
+        _restart_machine(client, args)
+        return
     _require_yes(args, "restarting pi-web (it stops every pi-web run, including this session's)")
     emit(client.request("POST", "/api/restart", {}))
 
 
+def _restart_machine(client, args):
+    """Nobody can start pi-web there again from here, and what runs there is not seen here."""
+    name = client.machine["name"]
+    _require_yes(args, f"restarting pi-web on {name}")
+    asked = copy.copy(client)
+    asked.machine, asked.update_targets = None, [client.machine]
+    found = next(iter(_target_versions(asked)), {"error": "removed"})
+    # A failed look for a new release does not matter here.
+    if found.get("error") not in (None, "", "check_failed"):
+        raise CtlError(f"not restarted: {name}: {UPDATE_RESULTS.get(found['error'], found['error'])}")
+    if found.get("canRestart") is not True:
+        raise CtlError(f"not restarted: nothing says that a service would start pi-web on {name} again; restart it on that machine")
+    _require_agreement(args, [found], "not restarted: this")
+    answer = client.request("POST", "/api/restart", {})
+    emit({**answer, "machine": name, **({"backgroundJobs": found["backgroundJobs"]} if found.get("backgroundJobs") else {})})
+
+
 def cmd_machine_list(client, _args):
+    if client.machine:
+        # Only to look: `this` is that machine, and --machine here does not reach the others.
+        listed = client.request("GET", "/api/machines")
+        this = {"id": None, "name": listed["self"]["name"], "this": True}
+        emit({"of": client.machine["name"], "machines": [this] + [{**machine, "this": False} for machine in listed["machines"]]})
+        return
     # A headless pi-web refuses to list machines: it uses none.
     machines = [{"id": None, "url": None, "this": True}] if client.headless else client.list_machines()
     info = client.request("GET", "/api/machine-info")
@@ -2558,17 +2590,8 @@ def build_parser():
     ):
         p = command(server, name, func, help_text, target=False)
         p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
-        if name == "update":
-            p.add_argument(
-                "--stop-sessions",
-                metavar="ID,ID",
-                help="With --machine: ids of the running sessions the user agreed to stop",
-            )
-            p.add_argument(
-                "--end-terminals",
-                metavar="ID,ID",
-                help="With --machine: ids of the open terminals the user agreed to end",
-            )
+        p.add_argument("--stop-sessions", metavar="ID,ID", help="With --machine: ids of the running sessions the user agreed to stop")
+        p.add_argument("--end-terminals", metavar="ID,ID", help="With --machine: ids of the open terminals the user agreed to end")
     p = command(
         server, "auto-update", cmd_server_auto_update,
         "Whether pi-web updates itself at night, and how that went last", target=False,
