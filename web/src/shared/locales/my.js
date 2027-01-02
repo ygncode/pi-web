@@ -2009,8 +2009,10 @@ export default {
   'autoUpdate.toldOnWebsite': '{when} တွင် ဝဘ်ဆိုက်ပေါ်၌ သင့်အား အသိပေးခဲ့သည်။',
   'autoUpdate.onFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ဖွင့်ခဲ့သည်။',
   'autoUpdate.onFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ဖွင့်ခဲ့သည်။',
+  'autoUpdate.onFromHub': '{when} တွင် အခြားကွန်ပျူတာ၏ pi-web မှ ဖွင့်ခဲ့သည်။',
   'autoUpdate.offFromHere': '{when} တွင် ဤကွန်ပျူတာ၌ ပိတ်ခဲ့သည်။',
   'autoUpdate.offFromWebsite': '{when} တွင် ဝဘ်ဆိုက်မှ ပိတ်ခဲ့သည်။',
+  'autoUpdate.offFromHub': '{when} တွင် အခြားကွန်ပျူတာ၏ pi-web မှ ပိတ်ခဲ့သည်။',
   'autoUpdate.saveFailed': 'မပြောင်းလဲပါ- {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web သည် ညဘက်တွင် ၎င်းကိုယ်တိုင် အပ်ဒိတ်လုပ်သည်',

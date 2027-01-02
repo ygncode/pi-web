@@ -1949,8 +1949,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'អ្នកត្រូវបានជូនដំណឹងនៅលើគេហទំព័រនៅ {when}។',
   'autoUpdate.onFromHere': 'បានបើកនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.onFromWebsite': 'បានបើកពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.onFromHub': 'បានបើកពី pi-web នៃកុំព្យូទ័រផ្សេងទៀតនៅ {when}។',
   'autoUpdate.offFromHere': 'បានបិទនៅលើកុំព្យូទ័រនេះនៅ {when}។',
   'autoUpdate.offFromWebsite': 'បានបិទពីគេហទំព័រនៅ {when}។',
+  'autoUpdate.offFromHub': 'បានបិទពី pi-web នៃកុំព្យូទ័រផ្សេងទៀតនៅ {when}។',
   'autoUpdate.saveFailed': 'មិនបានផ្លាស់ប្តូរទេ៖ {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web ធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯងនៅពេលយប់',

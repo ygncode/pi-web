@@ -88,6 +88,13 @@ describe('the switch for automatic updates', () => {
     expect(q('[data-auto-update-changed]').textContent).toContain('off from the website');
   });
 
+  it.each([true, false])('says that a hub switched it, on: %s', async (on) => {
+    await showSwitch({ ...off, on, changedAt: at, changedBy: 'hub' });
+    expect(q('[data-auto-update-changed]').textContent).toContain(
+      `Switched ${on ? 'on' : 'off'} from the pi-web of another computer`,
+    );
+  });
+
   it('says from where it was switched on, and how the last update went', async () => {
     const last = { at, to: '0.0.1-beta.63', from: 'v0.0.1-beta.62', result: 'install_failed' };
     await showSwitch({
