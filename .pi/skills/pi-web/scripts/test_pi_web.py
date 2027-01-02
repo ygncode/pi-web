@@ -1717,5 +1717,24 @@ class TestMain(unittest.TestCase):
         self.assertEqual(code, 1)
 
 
+class TestSkillFiles(unittest.TestCase):
+    def test_every_topic_file_is_named_in_the_skill_and_every_link_works(self):
+        folder = Path(__file__).resolve().parents[1]
+        topics = sorted((folder / "references").glob("*.md"))
+        skill = (folder / "SKILL.md").read_text()
+        for topic in topics:
+            self.assertIn(f"(references/{topic.name}", skill)
+        for file in [folder / "SKILL.md", *topics]:
+            for link in re.findall(r"\]\(([^)]+)\)", file.read_text()):
+                if link == "url":
+                    continue
+                with self.subTest(file=file.name, link=link):
+                    path, _, anchor = link.partition("#")
+                    target = (file.parent / path).resolve() if path else file
+                    headings = re.findall(r"(?m)^#+ (.*)$", target.read_text())
+                    if anchor:
+                        self.assertIn(anchor, [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings])
+
+
 if __name__ == "__main__":
     unittest.main()

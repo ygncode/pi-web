@@ -5,6 +5,10 @@ write `pi-web.sqlite` or session files itself. Its CLI (`pi-web-ctl`, source
 `.pi/skills/pi-web/scripts/pi_web.py`) discovers the running server and calls
 the existing HTTP APIs, so anything a browser can do, a session can do.
 
+pi reads all of `SKILL.md` whenever it uses the skill, so that file has what most tasks need and
+**every rule that prevents harm**. Topics that few tasks need are in `references/`, one link away: nothing makes
+pi read a second file. A new topic file also goes into `tests/release/build-remote-package.test.mjs`.
+
 `pi install` copies `.pi/skills/pi-web/scripts/pi_web.py` to `~/.pi/agent/bin/pi-web-ctl`
 so the agent can invoke it from any project directory.
 
