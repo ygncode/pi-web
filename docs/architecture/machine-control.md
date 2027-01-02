@@ -76,7 +76,7 @@ The website's own refusals have a `code`; the texts for them are `controlProblem
 
 - **Nothing is sent twice.** When the answer to a change gets lost (`machine_unconfirmed`), `pi-web-ctl` says that it is not known whether it was done.
 - **`--wait` asks nobody in a loop.** It waits here (`/api/ui/control/wait`) for `control-news`, and looks at the other computer only when there is some, when the own line was away, and once at the end of its time. News waits 10 minutes for a line.
-- **News that got lost becomes one `look`.** A computer sends it to each one that wrote to a session here in the last 30 days, when its line comes up and when it is switched on again, and instead of news that were too old or too many (50 at once, then one a minute: the website drops more without a word). The website sends one itself when its own switch is turned on again. So nobody needs a timer.
+- **News that got lost becomes one `look`.** A computer sends it to each one that wrote to a session here in the last 30 days or leads the swarm of one, when its line comes up and when it is switched on again, and instead of news that were too old or too many (50 at once, then one a minute: the website drops more without a word). The website sends one itself when its own switch is turned on again. So nobody needs a timer.
 - **No restart there while this pi-web updates its machines.**
 
 ## The log

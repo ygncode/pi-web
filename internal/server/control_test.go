@@ -223,6 +223,29 @@ func TestOnlyComputersThatWroteToASessionHearOfItsEnd(t *testing.T) {
 	}
 }
 
+func TestAComputerThatLeadsASessionHereIsToldToLookOnce(t *testing.T) {
+	s, mux := startUsed(t)
+	// Two sessions that it started, and no message to either.
+	for _, number := range []string{"AAAAAAAAAAAAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBBBBBBBBBBBB"} {
+		if w := askAsWin(s, mux, http.MethodPost, "/api/new-session", `{"path":"`+t.TempDir()+`","guest":{"rules":"","number":"`+number+`"}}`); w.Code != http.StatusOK {
+			t.Fatalf("%d %s", w.Code, w.Body)
+		}
+	}
+	got, stop := followNews(t, s, "website:test")
+	if news := <-got; news != (remote.ControlNews{Computer: winCaller.ID, State: remote.ControlLook}) {
+		t.Errorf("%+v", news)
+	}
+	stop()
+	if len(got) != 0 {
+		t.Errorf("more than one: %+v", <-got)
+	}
+	got, stop = followNews(t, s, "website:other")
+	stop()
+	if len(got) != 0 {
+		t.Errorf("on another connection: %+v", <-got)
+	}
+}
+
 func TestNewsThatDoNotFitBecomeOneLook(t *testing.T) {
 	s, _ := startUsed(t)
 	now := time.Now()
