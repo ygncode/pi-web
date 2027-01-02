@@ -189,6 +189,7 @@ across devices. See `internal/server/projects.go`.
   filter on. It then also sets `project_filter_shows_new`, and projects that come
   later are shown. Turning the filter on, or Deselect all, in Manage Projects
   clears that.
+- Removing a hidden project that has sessions keeps its row, so that it stays hidden.
 - Hiding deletes and stops nothing, also when sessions run there, so it does not
   ask; the toast says so and has Undo. The open session's project stays, with a
   mark and **Show** in its menu, until the user opens another project. The list of
