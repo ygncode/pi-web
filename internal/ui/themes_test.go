@@ -237,7 +237,7 @@ func BenchmarkThemeBackground(b *testing.B) {
 }
 
 func TestSkillListsTheThemeTokens(t *testing.T) {
-	skill, err := os.ReadFile(filepath.Join("..", "..", ".pi", "skills", "pi-web", "SKILL.md"))
+	skill, err := os.ReadFile(filepath.Join("..", "..", ".pi", "skills", "pi-web", "references", "themes.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestSkillListsTheThemeTokens(t *testing.T) {
 		listed = append(listed, match[1])
 	}
 	if !slices.Equal(listed, ThemeTokens) {
-		t.Errorf("SKILL.md lists %v, ThemeTokens has %v", listed, ThemeTokens)
+		t.Errorf("themes.md lists %v, ThemeTokens has %v", listed, ThemeTokens)
 	}
 }
 

@@ -65,13 +65,6 @@ func open(id uint32, terminalID string) frame {
 	return frame{T: "open", ID: id, Path: terminalSocketPath + "?viewer=v&cols=80&rows=24&id=" + terminalID, Who: browser, Until: inAnHour()}
 }
 
-func (e *lineEnd) keys(id uint32, text string) {
-	e.t.Helper()
-	if err := e.conn.Write(e.ctx, websocket.MessageBinary, bodyFrame(id, []byte(text))); err != nil {
-		e.t.Fatal(err)
-	}
-}
-
 func (e *lineEnd) confirm(id uint32, n int) {
 	text, _ := json.Marshal(map[string]any{"type": "ack", "bytes": n})
 	e.send(frame{T: "msg", ID: id, Text: string(text)})
@@ -98,28 +91,6 @@ func (e *lineEnd) waitOutput(id uint32, want string) {
 		}
 	}
 	e.t.Fatalf("no %q in %q", want, output.String())
-}
-
-func (e *lineEnd) waitFrame(match func(frame) bool) frame {
-	e.t.Helper()
-	deadline := time.Now().Add(10 * time.Second)
-	for time.Now().Before(deadline) {
-		typ, data, err := e.readMessage(time.Until(deadline))
-		if err != nil {
-			break
-		}
-		if typ != websocket.MessageText {
-			continue
-		}
-		frames, _ := parseFrames(data)
-		for _, f := range frames {
-			if match(f) {
-				return f
-			}
-		}
-	}
-	e.t.Fatal("the frame did not come")
-	return frame{}
 }
 
 func TestATerminalWorksOverTheLine(t *testing.T) {

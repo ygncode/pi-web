@@ -25,7 +25,7 @@ export function setupThinkingLevelSelector({
   documentImpl = document,
   windowImpl = window,
   sessionId,
-  entries = [],
+  getEntries = () => [],
   getCurrentModel = () => null,
   getKnownThinkingLevel = () => '',
   setKnownThinkingLevel = () => {},
@@ -167,7 +167,7 @@ export function setupThinkingLevelSelector({
   }
 
   function detect() {
-    const detectedThinkingLevel = detectCurrentThinkingLevel(entries);
+    const detectedThinkingLevel = detectCurrentThinkingLevel(getEntries());
     if (!detectedThinkingLevel) return;
     confirmedThinkingLevel = detectedThinkingLevel;
     setKnownThinkingLevel(detectedThinkingLevel);

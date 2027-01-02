@@ -77,7 +77,7 @@ func allowTerminal(configPath string, allowed bool) error {
 	path := terminalOffPath(configPath)
 	if allowed {
 		revision := terminalRevisionPath(configPath)
-		if err := os.Rename(path, revision); err != nil && !errors.Is(err, os.ErrNotExist) {
+		if err := onceNotInUse(func() error { return os.Rename(path, revision) }); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
 		if !TerminalAllowed(configPath) {
@@ -149,12 +149,12 @@ func replacePrivateFile(path string, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), path)
+	return onceNotInUse(func() error { return os.Rename(tmp.Name(), path) })
 }
 
 // RemoveConfig deletes remote.json. A missing file is not an error.
 func RemoveConfig(path string) error {
-	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := onceNotInUse(func() error { return os.Remove(path) }); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil

@@ -63,7 +63,7 @@ func allowControl(configPath string, allowed bool) error {
 	if !allowed {
 		return replacePrivateFile(path, []byte("No other computer may use this one. To allow it: pi-web remote control on\n"))
 	}
-	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := onceNotInUse(func() error { return os.Remove(path) }); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil

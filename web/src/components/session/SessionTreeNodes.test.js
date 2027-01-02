@@ -120,6 +120,17 @@ describe('a long outline', () => {
     expect(shownIds(container)).toContain('m3');
   });
 
+  it('keeps the focus when the row that has it is scrolled away', async () => {
+    const { container } = render(SessionTreeNodes, { props: { model: longModel() } });
+    const list = container.querySelector('#tree-container');
+    await scrollToRow(container, 500);
+    container.querySelector('[data-id="m500"]').focus();
+    await scrollToRow(container, 505);
+    expect(document.activeElement.dataset.id).toBe('m500');
+    await scrollToRow(container, 100);
+    expect(document.activeElement).toBe(list);
+  });
+
   it('has rows when a search leaves fewer than were scrolled past', async () => {
     const model = longModel();
     const { container } = render(SessionTreeNodes, { props: { model } });
@@ -161,14 +172,17 @@ describe('SessionTreeNodes', () => {
   it('reactively grows the sidebar when entries are appended (live reload)', async () => {
     const { container, model } = mount();
     expect(container.querySelector('[data-id="leaf2"]')).not.toBeInTheDocument();
-    // mimic live reconcile's in-place splice on the reactive entries array
-    model.entries.push({
-      id: 'leaf2',
-      parentId: 'leaf',
-      timestamp: '2026-01-01T00:04:00Z',
-      type: 'message',
-      message: { role: 'assistant', content: 'appended' },
-    });
+    // as a live update does
+    model.entries = [
+      ...model.entries,
+      {
+        id: 'leaf2',
+        parentId: 'leaf',
+        timestamp: '2026-01-01T00:04:00Z',
+        type: 'message',
+        message: { role: 'assistant', content: 'appended' },
+      },
+    ];
     await Promise.resolve();
     expect(container.querySelector('[data-id="leaf2"]')).toBeInTheDocument();
   });

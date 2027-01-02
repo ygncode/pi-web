@@ -300,7 +300,7 @@ describe('updateContextUsage', () => {
     renderDom();
     const controller = createContextUsageController({
       documentImpl: document,
-      entries: [
+      getEntries: () => [
         { type: 'message', message: { role: 'assistant', usage: { input: 1000, output: 500 } } },
       ],
       getKnownModelLabel: () => 'DEEPSEEK-V4-PRO @ DEEPSEEK',
@@ -332,7 +332,7 @@ describe('updateContextUsage', () => {
     ];
     const controller = createContextUsageController({
       documentImpl: document,
-      entries,
+      getEntries: () => entries,
       getKnownModelLabel: () => 'gpt-4o @ openai',
     });
 
@@ -365,7 +365,7 @@ describe('updateContextUsage', () => {
     let label = 'claude-sonnet-4 @ anthropic';
     const controller = createContextUsageController({
       documentImpl: document,
-      entries,
+      getEntries: () => entries,
       getKnownModelLabel: () => label,
     });
 
@@ -383,7 +383,7 @@ describe('updateContextUsage', () => {
     let resolveModels;
     const controller = createContextUsageController({
       documentImpl: document,
-      entries: [
+      getEntries: () => [
         { type: 'message', message: { role: 'assistant', usage: { totalTokens: 100000 } } },
       ],
       getKnownModelLabel: () => 'DEEPSEEK-V4-PRO @ DEEPSEEK',
@@ -413,7 +413,9 @@ describe('updateContextUsage', () => {
     renderDom();
     createContextUsageController({
       documentImpl: document,
-      entries: [{ type: 'message', message: { role: 'assistant', usage: { totalTokens: 64000 } } }],
+      getEntries: () => [
+        { type: 'message', message: { role: 'assistant', usage: { totalTokens: 64000 } } },
+      ],
       getKnownModelLabel: () => 'gpt-4o @ openai',
       chatApi: { listModels: () => Promise.reject(new Error('offline')) },
     });

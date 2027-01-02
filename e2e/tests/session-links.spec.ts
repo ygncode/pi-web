@@ -18,6 +18,9 @@ import { stopServerAndWait } from "../lib/server";
 import { assistantTextEntry, buildSession, realWorkingDir } from "../lib/sessions";
 import { test, expect, collapseScratchpad } from "../lib/test";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 test.use(lowDensityInWebKit);
 
 // Agents write links with the address pi-web has on their own computer. The page

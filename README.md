@@ -68,8 +68,6 @@ Open `http://127.0.0.1:31415`, or type `/web` in pi. It works on macOS, Linux an
 
 ## Screenshots
 
-Some pictures are from an earlier version and still show **Schedules** at the top of the page. It is in the session menu (**⋯**) now.
-
 | All machines in one sidebar | Files pi made |
 |---|---|
 | ![The projects of two machines in one sidebar](user-docs/assets/media/machines-dark.webp) | ![The preview of an HTML page that pi made](user-docs/assets/media/artifacts-light.webp) |

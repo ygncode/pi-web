@@ -14,6 +14,9 @@ import {
 import { stopServerAndWait } from "../lib/server";
 import { buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 test.use(lowDensityInWebKit);
 test.describe.configure({ timeout: 90_000 });
 

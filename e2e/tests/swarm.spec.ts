@@ -1,4 +1,4 @@
-import { appendFileSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { releaseRun } from "../lib/chat";
@@ -12,6 +12,9 @@ import {
   testWithOwnServer as test,
 } from "../lib/test";
 import { buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
+
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
 
 async function post(server: StartedServer, path: string, body: unknown) {
   const answer = await fetch(`${server.baseURL}${path}`, {
@@ -105,6 +108,11 @@ function askIn(server: StartedServer, id: string, question: unknown) {
   appendFileSync(fileOf(server, id), `${JSON.stringify(entry)}\n`);
 }
 
+const isRunning = async (server: StartedServer, id: string) => {
+  const answer = await fetch(`${server.baseURL}/api/worker-status?id=${encodeURIComponent(id)}`);
+  return (await answer.json()).state === "running";
+};
+
 /** The rows of the Projects tab as [name, level]. */
 const rows = (page: Page) =>
   page.locator(".sidebar-project-sessions .sidebar-row-with-menu").evaluateAll((all) =>
@@ -177,18 +185,32 @@ test("a question of a session below is answered in the chat of the lead", async 
   const login = await startFrom(ownServer, lead, "Login review", cwd);
   const notes = await startFrom(ownServer, lead, "Release notes", cwd);
   const entries = (id: string) => entriesOf(ownServer, id);
-  const ask = (id: string, question: unknown) => askIn(ownServer, id, question);
+  // As a pi does it: the question comes at the end of a run, and the page looks when one ends.
+  const ask = async (id: string, question: unknown) => {
+    const statusDir = join(ownServer.agentDir, "session-status");
+    mkdirSync(statusDir, { recursive: true });
+    writeFileSync(
+      join(statusDir, id),
+      JSON.stringify({ sessionId: id, state: "running", updatedAt: new Date().toISOString() }),
+    );
+    await expect.poll(() => isRunning(ownServer, id)).toBe(true);
+    askIn(ownServer, id, question);
+    rmSync(join(statusDir, id));
+    await expect.poll(() => isRunning(ownServer, id)).toBe(false);
+  };
 
   await collapseScratchpad(page);
+  const firstLook = page.waitForResponse((response) => response.url().includes("/api/swarm?"));
   await page.goto(`/session?id=${lead}`);
   await expect(page.locator("#pi-chat-composer")).toBeVisible();
-  ask(login, {
+  await firstLook;
+  await ask(login, {
     question: "Merge the login PR?",
     reason: "All 212 tests pass. Two files changed since you last looked.",
     recommended: "Merge",
     options: [{ label: "Merge" }, { label: "Wait" }],
   });
-  ask(notes, { question: "Publish the notes today?", options: [{ label: "Today" }, { label: "Tomorrow" }] });
+  await ask(notes, { question: "Publish the notes today?", options: [{ label: "Today" }, { label: "Tomorrow" }] });
   const cards = page.locator(".swarm-question");
   await expect(cards).toHaveCount(2);
   await page.getByRole("button", { name: /Merge the login PR|Publish the notes/ }).first().click();

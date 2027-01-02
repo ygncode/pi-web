@@ -12,6 +12,9 @@ import {
 } from "../lib/test";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 /** A repo with changes in four files; the session works in its src folder. */
 function repoWithChanges(): string {
   const dir = mkdtempSync(join(tmpdir(), "pi-web-e2e-files-"));
@@ -581,6 +584,30 @@ test("the last fold is still there after scrolling", async ({ page, sessionsDir 
   await expect(fold("17 unchanged lines")).toHaveCount(0);
   await scrollThrough(page, 1);
   await expect(code(page).getByText("line 60", { exact: true }).first()).toBeInViewport();
+});
+
+test("a fold takes a press that begins while the view still scrolls", async ({ page, sessionsDir }, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 130 }, (_, i) => `line ${i + 1}`);
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[64] = "changed";
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  await page.reload();
+  await row(page, "src/long.js").click();
+  const fold = code(page).getByRole("button", { name: "61 unchanged lines" });
+  await expect(fold).toBeInViewport();
+  const box = (await fold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // The browser tells of the last bit of a scroll after the press.
+  await page.locator(".diff-codeview").evaluate(async (el) => {
+    el.dispatchEvent(new Event("scroll"));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.mouse.up();
+  await expect(fold).toHaveCount(0);
 });
 
 test("a comment is still there after scrolling", async ({ page, sessionsDir }, testInfo) => {

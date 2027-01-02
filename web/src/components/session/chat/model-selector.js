@@ -38,7 +38,7 @@ export function renderModelList(
 export function setupModelSelector({
   documentImpl = document,
   sessionId,
-  entries = [],
+  getEntries = () => [],
   chatApi,
   escapeHtml = String,
   setModelLabel = () => {},
@@ -200,7 +200,7 @@ export function setupModelSelector({
           }
         });
         setWorkerModelUpdate(updateToggleFromStatus);
-        const detected = detectCurrentModel(entries);
+        const detected = detectCurrentModel(getEntries());
         if (detected.modelId) {
           const model = findModel(allModels, detected.provider, detected.modelId);
           if (model) {

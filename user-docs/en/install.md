@@ -18,7 +18,6 @@ Then open `http://127.0.0.1:31415`. If pi is new on this computer, it needs a mo
 
 - If a new Linux has no `curl`, install that first, for example with `sudo apt install curl`.
 - On Windows it also offers Git for Windows, which pi needs for shell commands.
-- **On Windows, with beta.64,** the installer can end with "is installed, but it does not answer yet" although pi-web runs. Open the address above to see. The next release corrects this.
 - We tried this on fresh test computers with Linux, macOS (Apple silicon), Windows Server 2025 and Windows 11 on ARM. We have not tried Windows 10, or Windows without administrator rights.
 
 ### With pi
@@ -139,7 +138,7 @@ pi-web looks for a new version every six hours. When there is one, **Version** i
 
 This works for a pi-web that you installed through pi. If you used the [script without the pi package](#install-without-the-pi-package), run the script again. If you downloaded or built the program yourself, do that again.
 
-An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md), except [on Linux, where they go on](#on-linux-sessions-go-on-while-pi-web-restarts). The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
+An update restarts pi-web. That stops the runs pi-web started and ends the open [terminals](browser-terminal.md), except [on Linux](#on-linux-sessions-go-on-while-pi-web-restarts) and [on a Mac](#on-a-mac-they-go-on-too), where they can go on. The sessions themselves are kept. Programs that pi started in the background can end too. The window says how many runs and terminals there are before you press the button, and how many background jobs it knows of. If a new run or terminal starts meanwhile, pi-web does not restart and asks again.
 
 If you started pi-web by hand on macOS or Linux, it can stay off after the update until you start it again. The window warns you.
 
@@ -154,7 +153,16 @@ From beta.64 on, running answers, tool calls and `!` commands go on while pi-web
 - `/pi-web stop` and uninstalling end everything. It also ends if pi-web stays away for 10 minutes, and when the computer restarts.
 - Before you install an older version by hand, type `/pi-web stop`. Otherwise two pi can work on one session.
 
-On macOS, on Windows and with a pi-web you started by hand, everything ends with pi-web.
+On Windows and with a pi-web you started by hand, everything ends with pi-web.
+
+### On a Mac, they go on too
+
+From beta.65 on, running sessions and open terminals also go on while pi-web restarts, updates or crashes on a Mac. The points above about the 10 minutes, `/pi-web stop`, uninstalling and older versions are the same there.
+
+- **The update to beta.65 itself still ends them once.** The window names them first.
+- **Not in some folders:** in Desktop, Documents, Downloads, iCloud Drive, the folders of other clouds and on other disks, they end with pi-web as before. macOS protects these folders, and your permission for pi-web may not count for what goes on without it. The window before an update names what will end.
+- If a session in another folder opens something in such a folder after a restart, macOS can refuse it or ask you.
+- We have not tried a Mac that sleeps meanwhile, or one that really asks for that permission.
 
 ### Update automatically
 
