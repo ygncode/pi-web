@@ -90,6 +90,7 @@
   import { createStatusEvents } from '../../shared/status-events.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { matchesSessionQuery } from '../../index/session-index.svelte.js';
+  import { sessionModelLabel } from '../../index/sessions.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { addMachineSheet, refreshMachines } from '../../shared/machines-store.svelte.js';
@@ -138,9 +139,15 @@
   const machinesWithoutUsage = new SvelteSet();
   let usageReadings = new Map();
 
-  // With every machine shown, only the empty query stays in the open project.
-  const searchesAll = $derived(showsAllMachines() && (!cwd || query.trim() !== ''));
-  const searchedMachines = $derived(searchesAll ? otherMachines.machines : []);
+  // Only the empty query stays in the open project.
+  const searchesAll = $derived(!cwd || query.trim() !== '');
+  const searchedMachines = $derived(
+    searchesAll && showsAllMachines() ? otherMachines.machines : [],
+  );
+  function metaWithProject(session) {
+    const project = session.project !== cwd && session.project.split(/[\\/]/).findLast(Boolean);
+    return [project, sessionModelLabel(session)].filter(Boolean).join(' · ') || session.project;
+  }
   const visibleSessions = $derived.by(() => {
     if (!open) return [];
     const rowsOf = (sessions, machineId, runningIds, machineLabel = '') =>
@@ -148,6 +155,7 @@
         .filter((session) => matchesSessionQuery(session, query))
         .map((session) => ({
           ...session,
+          meta: metaWithProject(session),
           key: `session:${machineId}:${session.id}`,
           machineId,
           machineLabel,

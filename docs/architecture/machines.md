@@ -424,7 +424,7 @@ machines, no lists are loaded from other machines.
 | Projects tab and archive | One collapsible group per machine. The one the tab was opened on comes first, and the order stays when the user moves |
 | Sessions tab | The project picker lists every machine's projects |
 | Manage Projects | A chooser picks the machine that is shown and changed |
-| ⌘K | A typed query searches every machine; an empty one stays in the open project |
+| ⌘K | A typed query searches every machine; with the view off, or without machines, every project of this one. An empty query stays in the open project |
 
 Actions on a row go to that row's machine, and a delete confirmation names it.
 An offline machine keeps its
