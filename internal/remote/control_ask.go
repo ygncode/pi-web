@@ -159,8 +159,9 @@ func Control(ctx context.Context, configPath string, ask ControlRequest) (*http.
 		return nil, ControlProblem{status, problem.Code, text}
 	}
 	switch {
-	case !isRead && (status < 400 || status >= 500):
-		// Whoever answered, such as a proxy, does not say whether it was done.
+	case !isRead && (status < 400 || status >= 499):
+		// Whoever answered, such as a proxy, does not say whether it was done. 499 is the
+		// website's for a request that broke off on the way.
 		return nil, unconfirmed
 	case status == http.StatusNotFound:
 		return nil, ControlProblem{status, codeControlWebsite, controlProblems["control_unavailable"]}

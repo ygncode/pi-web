@@ -339,6 +339,35 @@ func TestOnlyPiWebCtlHereAsksOtherComputers(t *testing.T) {
 	}
 }
 
+// Half an answer must not look like a whole one.
+func TestAnAnswerThatBreaksOffIsNotPassedOnAsWhole(t *testing.T) {
+	s, srv := startPiWeb(t, remoteToken, nil)
+	if err := s.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
+	connectToWebsite(t, s, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("X-Pi-Control-Answer", "1")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+		_ = http.NewResponseController(w).Flush()
+		panic(http.ErrAbortHandler)
+	})
+	r, err := http.NewRequest(http.MethodPost, srv.URL+"/api/ui/control", strings.NewReader(`{"to":"mini","method":"POST","path":"/api/new-session"}`+"\n{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Header.Set("X-Pi-Token", remoteToken)
+	r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
+	res, err := http.DefaultClient.Do(r)
+	if err != nil {
+		return // it broke before the headers, which is as good
+	}
+	defer res.Body.Close()
+	if body, err := io.ReadAll(res.Body); err == nil {
+		t.Fatalf("%d %s, and no error", res.StatusCode, body)
+	}
+}
+
 func TestNewsIsNotMissed(t *testing.T) {
 	in := newControlNewsIn()
 	s := &Server{controlIn: in}

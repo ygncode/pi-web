@@ -229,7 +229,9 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	defer res.Body.Close()
 	w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
 	w.WriteHeader(res.StatusCode)
-	_, _ = io.Copy(w, res.Body)
+	if _, err := io.Copy(w, res.Body); err != nil {
+		panic(http.ErrAbortHandler) // or half an answer would look like a whole one
+	}
 }
 
 // handleWaitForControl answers when there is news of a request or session. It asks

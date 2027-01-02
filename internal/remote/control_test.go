@@ -285,6 +285,7 @@ func TestUsingAnotherComputer(t *testing.T) {
 		"a brake in between":   {429, `error code: 1015`, 502, codeControlWebsite},
 		"a 200 of a stranger":  {200, `{"ok":true}`, 504, CodeControlUnconfirmed},
 		"a proxy in between":   {502, `<html>`, 504, CodeControlUnconfirmed},
+		"an upload that broke": {499, ``, 504, CodeControlUnconfirmed},
 		"an older website":     {404, `not found`, 404, codeControlWebsite},
 		"a key that ended":     {401, `{"error":"unauthorized"}`, 401, codeControlWebsite},
 		"offline, said so":     {502, `{"error":"x","code":"machine_offline"}`, 502, "machine_offline"},
