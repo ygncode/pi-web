@@ -336,11 +336,15 @@ type autoUpdateDefault struct {
 	Until string `json:"until"`
 }
 
+// tellsDefault is whether the notice about the default is still to be shown. What became of
+// the first update takes its place for good: "the first update comes" is over then.
+func (f autoUpdateFile) tellsDefault() bool { return f.ByDefault && !f.ToldRead && f.Last == nil }
+
 // untoldAutoUpdate is that notice until somebody has closed it or chosen, or nil. Where
 // updates do not work there is nothing to tell.
 func (s *Server) untoldAutoUpdate() *autoUpdateDefault {
 	file := s.autoUpdates.read()
-	if !file.ByDefault || file.ToldRead || s.autoUpdateProblem() != "" {
+	if !file.tellsDefault() || s.autoUpdateProblem() != "" {
 		return nil
 	}
 	return &autoUpdateDefault{From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil)}
@@ -480,7 +484,7 @@ func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code in
 	// Where it cannot work, it is not on by itself either.
 	byDefault := file.ByDefault && problem == ""
 	status := autoUpdateStatus{
-		On: file.On || byDefault, ByDefault: byDefault, Tell: byDefault && !file.ToldRead,
+		On: file.On || byDefault, ByDefault: byDefault, Tell: byDefault && file.tellsDefault(),
 		ChangedAt: file.ChangedAt, ChangedBy: file.ChangedBy, Problem: problem,
 		From: clockTime(autoUpdateFrom), Until: clockTime(autoUpdateUntil),
 		ReleaseHours: int(autoUpdateReleaseAge.Hours()), IdleMinutes: int(autoUpdateIdle.Minutes()), Last: file.Last,

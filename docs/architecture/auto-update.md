@@ -14,7 +14,7 @@
 
 **beta.63 was off by default.** It wrote the file only after a choice, also when somebody pressed "off" while it was off. So a computer that ran it without a choice has no file. The other way round, beta.63 reads `byDefault` as off and keeps it off; going back never switches it on.
 
-**Told** means that the notice (`AutoUpdateDefaultNotice.svelte`) was really on a screen: the page says so (`POST {told: "shown"}`) only once the title and the "Switch off" button are on top at their place (`elementFromPoint`) in a tab that is in front. So not from a tab behind, scrolled away, under a window of the page, or while another notice has its place. Whether somebody read it, nobody can know. The notice names the hours and the restart, and comes back until it is closed.
+**Told** means that the notice (`AutoUpdateDefaultNotice.svelte`) was really on a screen: the page says so (`POST {told: "shown"}`) only once the title and the "Switch off" button are on top at their place (`elementFromPoint`) in a tab that is in front. So not from a tab behind, scrolled away, under a window of the page, or while another notice has its place. Whether somebody read it, nobody can know. The notice names the hours and the restart, and comes back until it is closed, or until an automatic update has a result: [the notice about that](#what-is-kept) takes its place for good.
 
 **The first update comes at least 24 hours later** (`autoUpdateToldBefore`), **by npm's clock:** npm is asked once when the notice was shown, else in the next night, and its time then is `toldAt`. A wrong clock here, also one that is put right meanwhile, does not shorten them.
 

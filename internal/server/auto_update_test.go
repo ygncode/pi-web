@@ -698,6 +698,35 @@ func TestAutoUpdateIsToldAfterTheRestart(t *testing.T) {
 	}
 }
 
+// Nobody has closed the notice about the default by then.
+func TestAutoUpdateResultReplacesTheNoticeAboutTheDefault(t *testing.T) {
+	for _, fromWebsite := range []bool{false, true} {
+		for want, runs := range map[string]string{resultUpdated: newRelease, resultOldVersion: oldRelease} {
+			box := newAutoUpdateBox(t)
+			box.request(t, fromWebsite, http.MethodPost, `{"told":"shown"}`)
+			box.awaitToldAt(t)
+			box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+			if !box.tellsDefault(t) {
+				t.Fatal("the notice is gone before the update")
+			}
+			box.look(t)
+			eventually(t, "the restart", box.isRestarting)
+			box.Shutdown()
+			deps := box.deps
+			deps.Updater = newUpdaterOf(runs)
+			next := &autoUpdateBox{updateHub: startUpdateHub(t, deps)}
+			notice := next.notice(t)
+			if _, status := next.request(t, fromWebsite, http.MethodGet, ""); notice["result"] != want || next.tellsDefault(t) || status.Tell || !status.Unread || !status.On || !status.ByDefault {
+				t.Fatalf("%v, %+v", notice, status)
+			}
+			next.request(t, fromWebsite, http.MethodPost, `{"read":"`+notice["at"].(string)+`"}`)
+			if _, status := next.request(t, fromWebsite, http.MethodGet, ""); next.notice(t) != nil || next.tellsDefault(t) || status.Tell || status.Unread || !status.On {
+				t.Errorf("after closing the result: %+v", status)
+			}
+		}
+	}
+}
+
 func TestAutoUpdateFailureIsOverOnceTheVersionRuns(t *testing.T) {
 	box := newAutoUpdateBox(t)
 	failed := autoUpdateResult{At: quietNight, To: newRelease, Result: resultInstallFailed}
