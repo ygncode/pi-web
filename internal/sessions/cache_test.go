@@ -1,8 +1,11 @@
 package sessions
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -214,4 +217,35 @@ func TestConversationIsFreedWhenNobodyUsesIt(t *testing.T) {
 			t.Fatal("still in memory after it was read again")
 		}
 	})
+}
+
+func TestSessionsAreReadOnceForEveryoneWhoAsksAtOnce(t *testing.T) {
+	const files, callers = 200, 8
+	dir := t.TempDir()
+	folder := filepath.Join(dir, "--work--")
+	if err := os.Mkdir(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	line := `{"type":"message","id":"m1","message":{"role":"user","content":"hello"}}` + "\n"
+	for i := range files {
+		if err := os.WriteFile(filepath.Join(folder, fmt.Sprintf("%d.jsonl", i)), []byte(strings.Repeat(line, 50)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cache := NewCache()
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for range callers {
+		wg.Go(func() {
+			<-start
+			if list, err := cache.LoadAll(dir); err != nil || len(list) != files {
+				t.Errorf("got %d sessions, %v; want %d", len(list), err, files)
+			}
+		})
+	}
+	close(start)
+	wg.Wait()
+	if cache.parses != files {
+		t.Errorf("read %d files, want each of the %d once", cache.parses, files)
+	}
 }

@@ -342,6 +342,11 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
+	if s.cache != nil {
+		// Reading all session files takes a while, and the first page waits for it. A stop
+		// does not wait for this: it only fills the memory.
+		go func() { _, _ = s.loadSummaries() }()
+	}
 	// The requests that reserved them ended with the pi-web before.
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
