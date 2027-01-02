@@ -84,3 +84,32 @@ test("hides a project from its menu, undoes it, and finds it again in Manage Pro
   await expect(page).toHaveURL(new RegExp(encodeURIComponent(otherId)));
   await expect(list.locator(".sidebar-project-title", { hasText: basename(open) })).toHaveCount(0);
 });
+
+test("after Hide with the keyboard, Undo has the focus", async ({
+  page,
+  sessionsDir,
+}, testInfo) => {
+  const add = (cwd: string, name: string) =>
+    writeIdleSession(sessionsDir, uniqueSessionName(testInfo, name), buildSession({ cwd }).entries);
+  const other = realWorkingDir();
+  const openId = add(realWorkingDir(), "open");
+  add(other, "other");
+  await collapseScratchpad(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("pi-web:v1:left-sidebar-tab", "projects");
+  });
+  await page.goto(`/session?id=${encodeURIComponent(openId)}`);
+  await expect(page.locator("#messages")).toBeVisible();
+  test.skip(await isMobileLayout(page), "keyboard; the same component in the mobile drawer");
+
+  const row = page.locator(".sidebar-project-row", { hasText: basename(other) });
+  await row.locator(".row-menu-button").focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Hide", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(row).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Projects" })).toBeFocused();
+});
