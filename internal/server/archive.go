@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"pi-web/internal/fileinuse"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 )
@@ -132,7 +133,7 @@ func (s *Server) handleUpdateArchive(w http.ResponseWriter, r *http.Request) {
 		id := filepath.Base(path)
 		s.closeSessionWorker(id)
 		if toDir == "" {
-			err = os.Remove(path)
+			err = fileinuse.Retry(func() error { return os.Remove(path) })
 		} else {
 			err = moveSessionFile(path, filepath.Join(toDir, filepath.Base(filepath.Dir(path)), id))
 		}
@@ -243,7 +244,7 @@ func moveSessionFile(src, dst string) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}
-	return os.Rename(src, dst)
+	return fileinuse.Retry(func() error { return os.Rename(src, dst) })
 }
 
 // closeSessionWorker stops an idle chat worker for a session whose file is
