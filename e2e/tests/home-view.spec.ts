@@ -4,6 +4,9 @@ import { join } from "node:path";
 import { test, expect } from "../lib/test";
 import { startServer, stopServer, type StartedServer } from "../lib/server";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 // "/" opens the most recently active session on a device that has not used one yet
 // (see reopen.spec.ts for one that has); with no session at all it shows the
 // first-session onboarding. Both run against private pi-web instances: one

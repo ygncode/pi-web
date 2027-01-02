@@ -952,3 +952,42 @@ func TestVersionLeavesOutAnUnknownServiceState(t *testing.T) {
 		t.Errorf("got %s", w.Body)
 	}
 }
+
+func TestARestartThroughAHubNeedsAService(t *testing.T) {
+	yes, no := func() (bool, error) { return true, nil }, func() (bool, error) { return false, nil }
+	unknown := func() (bool, error) { return true, errors.New("the service manager did not answer") }
+	for name, tc := range map[string]struct {
+		canRestart func() (bool, error)
+		throughHub bool
+		want       int
+	}{
+		"a hub, and a service":            {yes, true, http.StatusOK},
+		"a hub, and no service":           {no, true, http.StatusConflict},
+		"a hub, and no answer":            {unknown, true, http.StatusConflict},
+		"a hub, and nothing that can ask": {nil, true, http.StatusConflict},
+		"here, and no service":            {no, false, http.StatusOK},
+	} {
+		t.Run(name, func(t *testing.T) {
+			restarted := make(chan struct{})
+			box := newUpdateHub(t, func(d *Deps) {
+				d.CanRestart = tc.canRestart
+				d.RunRestart = func() error { close(restarted); return nil }
+			}, nil)
+			r := httptest.NewRequest(http.MethodPost, "/api/restart", nil)
+			r.Header.Set("Authorization", "Bearer "+hubToken)
+			if tc.throughHub {
+				r.Header.Set(machines.HubHeader, "1")
+			}
+			w := httptest.NewRecorder()
+			box.mux.ServeHTTP(w, r)
+			if w.Code != tc.want {
+				t.Fatalf("%d %s, want %d", w.Code, w.Body, tc.want)
+			}
+			if tc.want == http.StatusOK {
+				<-restarted
+			} else if box.machineUpdate.busy() {
+				t.Error("it still counts as restarting")
+			}
+		})
+	}
+}

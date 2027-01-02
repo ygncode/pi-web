@@ -510,17 +510,29 @@ def select_machine(client, args):
         args.func = WEBSITE_COMMANDS[(args.group, args.action)]
         return client
     if not machine["this"]:
-        if args.group in ("theme", "server", "machine"):
+        if args.group == "machine" and args.action != "list":
             raise CtlError(
-                f"`{args.group}` commands are about this pi-web and cannot run on {machine['name']}; drop --machine"
+                f"`machine {args.action}` is about the machines of this pi-web and cannot run on {machine['name']}; drop --machine"
             )
-        if args.group == "settings" and args.key and resolve_setting_key(args.key) not in MACHINE_SETTING_KEYS:
-            own = ", ".join(sorted(alias for alias, key in SETTING_ALIASES.items() if key in MACHINE_SETTING_KEYS))
-            raise CtlError(
-                f"{args.key} belongs to this pi-web, not to {machine['name']}; drop --machine. "
-                f"Settings of another machine: {own}"
-            )
+        if args.group in ("settings", "theme") and args.ui == "website":
+            raise CtlError("--ui website is for the pages of the piremotecontrol website; drop it or --machine")
+        there = client.on_machine(machine)
+        is_about_pages = args.group == "theme" or (
+            args.group == "settings" and args.key and resolve_setting_key(args.key) not in MACHINE_SETTING_KEYS
+        )
+        if is_about_pages and not has_pages(there):
+            raise CtlError(f"{machine['name']} runs pi-web headless: it has no pages, so no themes and no settings for them")
+        return there
     return client.on_machine(machine)
+
+
+def has_pages(client):
+    return not client.request("GET", "/api/machine-info").get("headless")
+
+
+def emit_of_pages(client, payload):
+    """Of another machine, the answer says whose pages it is about: not those the user looks at."""
+    emit({**payload, "machine": client.machine["name"]} if client.machine else payload)
 
 
 def find_website_machine(client, name):
@@ -856,13 +868,13 @@ def cmd_settings_get(client, args):
     settings = data.get("settings") or {}
     if args.key:
         key = resolve_setting_key(args.key)
-        emit({"key": key, "value": settings.get(key, "")})
+        emit_of_pages(client, {"key": key, "value": settings.get(key, "")})
         return
     aliases = SETTING_ALIASES
-    if client.machine:
+    if client.machine and not has_pages(client):
         settings = {key: value for key, value in settings.items() if key in MACHINE_SETTING_KEYS}
         aliases = {alias: key for alias, key in aliases.items() if key in MACHINE_SETTING_KEYS}
-    emit({"settings": settings, "aliases": aliases})
+    emit_of_pages(client, {"settings": settings, "aliases": aliases})
 
 
 def cmd_settings_set(client, args):
@@ -872,7 +884,7 @@ def cmd_settings_set(client, args):
         answer = website_request(client, args, "POST", "/api/ui/settings", {"key": key, "value": value})
         emit({**answer, "ui": "website", "key": key, "value": value})
         return
-    emit(client.request("POST", "/api/settings", {"settings": {key: value}}))
+    emit_of_pages(client, client.request("POST", "/api/settings", {"settings": {key: value}}))
 
 
 # How long `session send --wait` tolerates an idle session that wrote nothing
@@ -1765,7 +1777,8 @@ def cmd_server_get(client, args):
 
 
 def cmd_server_status(client, _args):
-    emit({"running": True, "url": client.base_url, "version": client.request("GET", "/api/version")})
+    url = client.machine["url"] if client.machine else client.base_url
+    emit({"running": True, "url": url, "version": client.request("GET", "/api/version")})
 
 
 # Results after which a machine needs nothing more, or only what `note` says.
@@ -1863,6 +1876,27 @@ def _ids(text):
     return [part for part in (text or "").split(",") if part]
 
 
+def _require_agreement(args, restarted, what):
+    """Each session and terminal that a restart ends has to be named, also one that is new since the user agreed."""
+    # A version that does not report its terminals leaves `openTerminals` out.
+    stops, flags = [], []
+    for key, given, effect, flag in (
+        ("runningSessions", _ids(args.stop_sessions), "stops these running sessions", "--stop-sessions"),
+        ("openTerminals", _ids(args.end_terminals), "ends these open terminals", "--end-terminals"),
+    ):
+        unasked = {v["name"]: [i for i in v.get(key, []) if i not in given] for v in restarted}
+        if any(unasked.values()):
+            stops.append(f"{effect}: " + "; ".join(f"{name}: {', '.join(ids)}" for name, ids in unasked.items() if ids))
+        ids = [i for v in restarted for i in v.get(key, [])]
+        if ids:
+            flags.append(f"{flag} {','.join(ids)}")
+    if stops:
+        raise CtlError(
+            f"{what} restarts pi-web, which {' and '.join(stops)}. "
+            f"Tell the user, and only after they agreed add {' '.join(flags)}"
+        )
+
+
 def _update_machines(client, args):
     versions = _target_versions(client)
     usable = [v for v in versions if v.get("error") not in ("offline", "unauthorized", "unsupported")]
@@ -1877,23 +1911,7 @@ def _update_machines(client, args):
     agreed = _ids(args.stop_sessions)
     agreed_terminals = _ids(args.end_terminals)
     restarted = [v for v in targets if v.get("canRestart") is not False]
-    # A version that does not report its terminals leaves `openTerminals` out.
-    stops, flags = [], []
-    for key, given, what, flag in (
-        ("runningSessions", agreed, "stops these running sessions", "--stop-sessions"),
-        ("openTerminals", agreed_terminals, "ends these open terminals", "--end-terminals"),
-    ):
-        unasked = {v["name"]: [i for i in v.get(key, []) if i not in given] for v in restarted}
-        if any(unasked.values()):
-            stops.append(f"{what}: " + "; ".join(f"{name}: {', '.join(ids)}" for name, ids in unasked.items() if ids))
-        ids = [i for v in restarted for i in v.get(key, [])]
-        if ids:
-            flags.append(f"{flag} {','.join(ids)}")
-    if stops:
-        raise CtlError(
-            f"nothing was updated: updating restarts pi-web, which {' and '.join(stops)}. "
-            f"Tell the user, and only after they agreed add {' '.join(flags)}"
-        )
+    _require_agreement(args, restarted, "nothing was updated: updating")
     if any(v["id"] == "" for v in targets):
         print(
             "This pi-web goes last and restarts. If that ends this command, "
@@ -1959,11 +1977,37 @@ def cmd_server_auto_update(client, args):
 
 
 def cmd_server_restart(client, args):
+    if client.machine:
+        _restart_machine(client, args)
+        return
     _require_yes(args, "restarting pi-web (it stops every pi-web run, including this session's)")
     emit(client.request("POST", "/api/restart", {}))
 
 
+def _restart_machine(client, args):
+    """Nobody can start pi-web there again from here, and what runs there is not seen here."""
+    name = client.machine["name"]
+    _require_yes(args, f"restarting pi-web on {name}")
+    asked = copy.copy(client)
+    asked.machine, asked.update_targets = None, [client.machine]
+    found = next(iter(_target_versions(asked)), {"error": "removed"})
+    # A failed look for a new release does not matter here.
+    if found.get("error") not in (None, "", "check_failed"):
+        raise CtlError(f"not restarted: {name}: {UPDATE_RESULTS.get(found['error'], found['error'])}")
+    if found.get("canRestart") is not True:
+        raise CtlError(f"not restarted: nothing says that a service would start pi-web on {name} again; restart it on that machine")
+    _require_agreement(args, [found], "not restarted: this")
+    answer = client.request("POST", "/api/restart", {})
+    emit({**answer, "machine": name, **({"backgroundJobs": found["backgroundJobs"]} if found.get("backgroundJobs") else {})})
+
+
 def cmd_machine_list(client, _args):
+    if client.machine:
+        # Only to look: `this` is that machine, and --machine here does not reach the others.
+        listed = client.request("GET", "/api/machines")
+        this = {"id": None, "name": listed["self"]["name"], "this": True}
+        emit({"of": client.machine["name"], "machines": [this] + [{**machine, "this": False} for machine in listed["machines"]]})
+        return
     # A headless pi-web refuses to list machines: it uses none.
     machines = [{"id": None, "url": None, "this": True}] if client.headless else client.list_machines()
     info = client.request("GET", "/api/machine-info")
@@ -2162,7 +2206,7 @@ def cmd_theme_list(client, args):
             out["note"] = "the user has chosen a theme of their own, whose name is not told to computers"
         emit(out)
         return
-    emit(client.request("GET", "/api/themes"))
+    emit_of_pages(client, client.request("GET", "/api/themes"))
 
 
 def cmd_theme_get(client, args):
@@ -2173,7 +2217,7 @@ def cmd_theme_get(client, args):
                 emit({"ui": "website", "name": args.name, "css": f'[data-theme="{args.name}"] {{\n{lines}}}\n'})
                 return
         raise CtlError(f"pi made no theme {args.name!r} on the website; the user's own can be seen only in the browser")
-    emit(client.request("GET", _query("/api/themes", name=args.name)))
+    emit_of_pages(client, client.request("GET", _query("/api/themes", name=args.name)))
 
 
 def _save_theme(client, args, create):
@@ -2192,7 +2236,7 @@ def _save_theme(client, args, create):
     result = client.request("POST", "/api/themes", body)
     if args.use:
         result["active"] = _use_theme(client, args.name)
-    emit(result)
+    emit_of_pages(client, result)
 
 
 def cmd_theme_add(client, args):
@@ -2208,7 +2252,7 @@ def cmd_theme_remove(client, args):
     if chosen_ui(client, args) == "website":
         emit({**_change_website_theme(client, args, {"action": "remove", "name": args.name}), "ui": "website"})
         return
-    emit(client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
+    emit_of_pages(client, client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
 
 
 def cmd_theme_use(client, args):
@@ -2216,7 +2260,7 @@ def cmd_theme_use(client, args):
         website_request(client, args, "POST", "/api/ui/settings", {"key": "pi-web-theme", "value": args.name})
         emit({"ok": True, "ui": "website", "active": args.name})
         return
-    emit({"ok": True, "active": _use_theme(client, args.name)})
+    emit_of_pages(client, {"ok": True, "active": _use_theme(client, args.name)})
 
 
 def cmd_api(client, args):
@@ -2546,17 +2590,8 @@ def build_parser():
     ):
         p = command(server, name, func, help_text, target=False)
         p.add_argument("--yes", action="store_true", help="Required: the user confirmed")
-        if name == "update":
-            p.add_argument(
-                "--stop-sessions",
-                metavar="ID,ID",
-                help="With --machine: ids of the running sessions the user agreed to stop",
-            )
-            p.add_argument(
-                "--end-terminals",
-                metavar="ID,ID",
-                help="With --machine: ids of the open terminals the user agreed to end",
-            )
+        p.add_argument("--stop-sessions", metavar="ID,ID", help="With --machine: ids of the running sessions the user agreed to stop")
+        p.add_argument("--end-terminals", metavar="ID,ID", help="With --machine: ids of the open terminals the user agreed to end")
     p = command(
         server, "auto-update", cmd_server_auto_update,
         "Whether pi-web updates itself at night, and how that went last", target=False,

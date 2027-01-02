@@ -2020,8 +2020,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'Ipinaalam ito sa iyo sa website noong {when}.',
   'autoUpdate.onFromHere': 'In-on sa computer na ito noong {when}.',
   'autoUpdate.onFromWebsite': 'In-on mula sa website noong {when}.',
+  'autoUpdate.onFromHub': 'In-on mula sa pi-web ng ibang computer noong {when}.',
   'autoUpdate.offFromHere': 'In-off sa computer na ito noong {when}.',
   'autoUpdate.offFromWebsite': 'In-off mula sa website noong {when}.',
+  'autoUpdate.offFromHub': 'In-off mula sa pi-web ng ibang computer noong {when}.',
   'autoUpdate.saveFailed': 'Hindi nabago: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'Kusang nag-a-update ang pi-web sa gabi',

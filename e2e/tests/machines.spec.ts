@@ -39,6 +39,9 @@ import {
 import { launchServer, stopServerAndWait } from "../lib/server";
 import { realWorkingDir } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 test.use(lowDensityInWebKit);
 
 // Two real pi-web servers: the browser only ever talks to the hub, which
@@ -510,18 +513,21 @@ test.describe("two machines", () => {
 
   test("the hub refuses paths that must stay on each machine", async () => {
     await addRemote(machines);
-    for (const path of [
-      "/api/machines",
-      "/api/update",
-      "/api/restart",
-      "/api/push/vapid",
-      "/api/debug/pprof/",
-      `/m/${REMOTE_ID}/api/sessions`,
-      "/api%2Fsessions",
+    for (const [method, path] of [
+      ["POST", "/api/machines"],
+      ["DELETE", "/api/machines?id=x"],
+      ["POST", "/api/machines/test"],
+      ["POST", "/api/machines/update"],
+      ["POST", "/api/update"],
+      ["GET", "/api/restart"],
+      ["GET", "/api/push/vapid"],
+      ["GET", "/api/debug/pprof/"],
+      ["GET", `/m/${REMOTE_ID}/api/sessions`],
+      ["GET", "/api%2Fsessions"],
     ]) {
-      const response = await api(machines.hub, HUB_TOKEN, `/m/${REMOTE_ID}${path}`);
-      expect(response.status, path).toBe(403);
-      expect((await response.json()).code, path).toBe("machine_path_forbidden");
+      const response = await api(machines.hub, HUB_TOKEN, `/m/${REMOTE_ID}${path}`, { method });
+      expect(response.status, `${method} ${path}`).toBe(403);
+      expect((await response.json()).code, `${method} ${path}`).toBe("machine_path_forbidden");
     }
     const signedOut = await api(machines.hub, "", `/m/${REMOTE_ID}/api/sessions`);
     expect(signedOut.status).toBe(401);

@@ -83,8 +83,8 @@ func (p Process) ReplacedBy(later Process) bool {
 	return later.PID != p.PID || later.Uptime < p.Uptime
 }
 
-// Remote sends a machine the few requests an update needs. The proxy refuses
-// them on purpose, so only the hub's own update can make them.
+// Remote sends a machine the few requests an update needs. The proxy refuses to look
+// for and to install one on purpose, so only the hub's own update can do that.
 type Remote struct {
 	Machine Machine
 	// Send is another way to the machine than its URL, nil for none.

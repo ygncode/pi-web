@@ -469,8 +469,40 @@ func TestPiWebCtlOnAnotherMachine(t *testing.T) {
 		if here, there := hub.getSetting(settingAutoTitleModel, ""), remote.getSetting(settingAutoTitleModel, ""); here != "" || there != "a/b" {
 			t.Fatalf("auto-title-model here %q, there %q", here, there)
 		}
-		fails(t, "drop --machine", "settings", "set", "theme", "nord", "--machine", "pirc")
-		fails(t, "cannot be sent to another machine", "api", "POST", "/api/restart", "--machine", "pirc")
+		fails(t, "cannot be sent to another machine", "api", "POST", "/api/update", "--machine", "pirc")
+	})
+
+	t.Run("changes the themes and the settings of its pages there only", func(t *testing.T) {
+		css := `[data-theme="dusk"] { --body-bg: #101010; }`
+		if got := ctl.json("theme", "add", "dusk", "--css", css, "--use", "--machine", "pirc"); got["active"] != "dusk" || got["machine"] != "pirc" {
+			t.Fatalf("theme add = %#v", got)
+		}
+		if got := ctl.json("theme", "get", "dusk", "--machine", "pirc"); got["css"] != css {
+			t.Errorf("theme get = %#v", got)
+		}
+		if here, there := hub.getSetting("pi-web-theme", ""), remote.getSetting("pi-web-theme", ""); here == "dusk" || there != "dusk" {
+			t.Errorf("theme here %q, there %q", here, there)
+		}
+		if _, err := os.Stat(hub.userThemePath("dusk")); err == nil {
+			t.Error("the theme was saved on the hub too")
+		}
+		fails(t, "confirm with the user", "theme", "remove", "dusk", "--machine", "pirc")
+		ctl.json("theme", "remove", "dusk", "--yes", "--machine", "pirc")
+		if _, err := os.Stat(remote.userThemePath("dusk")); err == nil {
+			t.Error("the theme is still there")
+		}
+	})
+
+	t.Run("asks the server there, and never restarts one that stays off", func(t *testing.T) {
+		if got := ctl.json("machine", "list", "--machine", "pirc"); got["of"] != "pirc" {
+			t.Errorf("machine list = %#v", got)
+		}
+		if got := ctl.json("server", "metrics", "--machine", "pirc"); got["process"] == nil {
+			t.Errorf("server metrics = %#v", got)
+		}
+		ctl.json("server", "sounds", "--machine", "pirc")
+		fails(t, "--yes", "server", "restart", "--machine", "pirc")
+		fails(t, "not restarted", "server", "restart", "--yes", "--machine", "pirc")
 	})
 
 	t.Run("adds, renames and removes a machine, and lists past an offline one", func(t *testing.T) {

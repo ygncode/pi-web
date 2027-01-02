@@ -58,7 +58,7 @@ export function checkedAutoUpdate(answer, machineId = '') {
     toldAt: dateOf(answer.toldAt),
     toldBy: answer.toldBy === 'website' ? 'website' : 'here',
     changedAt: dateOf(answer.changedAt),
-    changedBy: answer.changedBy === 'website' ? 'website' : 'here',
+    changedBy: ['website', 'hub'].includes(answer.changedBy) ? answer.changedBy : 'here',
     problem: answer.problem ? textLike(answer.problem, CODE) || 'unknown' : '',
     from: textLike(answer.from, CLOCK),
     until: textLike(answer.until, CLOCK),

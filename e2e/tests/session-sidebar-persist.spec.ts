@@ -13,6 +13,9 @@ import {
   writeSession,
 } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 // The left sidebar lives in the persistent session-route layout: switching
 // sessions rebuilds only the per-session content, never the sidebar.
 
