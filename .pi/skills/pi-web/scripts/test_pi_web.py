@@ -1118,14 +1118,13 @@ class TestMachines(MachinesTestCase):
 
     def test_hub_commands_refuse_another_machine(self):
         for argv in (
-            ["theme", "list"],
             ["server", "restart", "--yes"],
             ["machine", "list"],
-            ["settings", "set", "theme", "nord"],
-            ["settings", "get", "language"],
+            ["theme", "list", "--ui", "website"],
+            ["settings", "set", "theme", "nord", "--ui", "website"],
         ):
             with self.subTest(argv=argv):
-                self.assertIn("drop --machine", self.refused(*argv, "--machine", "pirc"))
+                self.assertRegex(self.refused(*argv, "--machine", "pirc"), "drop (it or )?--machine")
         self.ok("settings", "set", "theme", "nord", "--machine", "this")
 
     def test_machine_settings(self):
@@ -1135,9 +1134,31 @@ class TestMachines(MachinesTestCase):
         self.routes[("GET", "/m/pirc/api/settings")] = {
             "settings": {"pi-web-theme": "nord", "pi-web:v1:auto-title:mode": "once"}
         }
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": False}
+        got = self.ok("settings", "get", "--machine", "pirc")
+        self.assertEqual((got["settings"]["pi-web-theme"], got["machine"]), ("nord", "Pi RC"))
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": True}
         got = self.ok("settings", "get", "--machine", "pirc")
         self.assertEqual(got["settings"], {"pi-web:v1:auto-title:mode": "once"})
         self.assertNotIn("theme", got["aliases"])
+
+    def test_the_pages_of_a_machine(self):
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": False}
+        self.routes[("GET", "/m/pirc/api/themes")] = {"builtin": ["nord"], "themes": []}
+        for argv in (["settings", "set", "theme", "nord"], ["theme", "use", "nord"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.ok(*argv, "--machine", "pirc")["machine"], "Pi RC")
+                self.assertEqual(json.loads(self.calls[-1][2]), {"settings": {"pi-web-theme": "nord"}})
+                self.assertEqual([p for p in self.paths()[1:] if not p.startswith("/m/pirc/")], [])
+
+    def test_a_headless_machine_has_no_themes(self):
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": True}
+        for argv in (["theme", "list"], ["settings", "set", "theme", "nord"], ["settings", "get", "language"]):
+            with self.subTest(argv=argv):
+                code, out, err = self.main(*argv, "--machine", "pirc")
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("headless", err)
+                self.assertEqual(self.paths(), ["/api/machines", "/m/pirc/api/machine-info"])
 
     def test_machine_setting_keys_match_the_frontend(self):
         store = Path(__file__).resolve().parents[4] / "web" / "src" / "shared" / "settings-store.js"
