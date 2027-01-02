@@ -50,6 +50,14 @@
     return () => observer.disconnect();
   });
 
+  // A row that leaves the page would take the focus along to nowhere. The list keeps it.
+  $effect.pre(() => {
+    const ids = new Set(rows.map(({ node }) => node.entry.id));
+    const focused = document.activeElement;
+    if (!containerEl?.contains(focused) || focused === containerEl) return;
+    if (!ids.has(focused.dataset.id)) containerEl.focus({ preventScroll: true });
+  });
+
   const displayHtml = (flatNode) =>
     getTreeNodeDisplayHtml(flatNode.node.entry, flatNode.node.label, {
       extractContent,
@@ -84,7 +92,13 @@
   });
 </script>
 
-<div class="tree-container" id="tree-container" bind:this={containerEl} onscroll={look}>
+<div
+  class="tree-container"
+  id="tree-container"
+  tabindex="-1"
+  bind:this={containerEl}
+  onscroll={look}
+>
   <div
     class="tree-rows"
     style:height="calc(var(--tree-row) * {count})"
