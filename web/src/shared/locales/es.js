@@ -195,6 +195,10 @@ export default {
   'schedules.weekday5': 'Viernes',
   'schedules.weekday6': 'Sábado',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web se ha actualizado. Recarga para obtener la nueva versión.',
+  'app.reload': 'Recargar',
+
   // ── Command palette ──
   'palette.listSessions': 'Listar sesiones',
   'palette.closeSearch': 'Cerrar búsqueda',
@@ -423,6 +427,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Cargando diff…',
   'diff.timeout': 'Se agotó el tiempo del diff: inténtalo de nuevo.',
+  'diff.notLoaded':
+    'No se pudo cargar la vista de diff. Comprueba la conexión y ábrela de nuevo, o recarga la página si pi-web se ha actualizado.',
   'diff.empty': 'No hay cambios sin confirmar',
   'diff.notRepo': 'No es un repositorio git',
   'diff.changes': 'Cambios',
@@ -597,6 +603,8 @@ export default {
   'projectFiles.binary': 'Aquí solo se pueden mostrar archivos de texto.',
   'projectFiles.sensitive':
     'Este archivo puede contener credenciales, por lo que no se muestra su contenido.',
+  'projectFiles.mixedLineEndings':
+    'Este archivo no se puede editar aquí. Tiene finales de línea mixtos o poco habituales, y al guardarlo se cambiarían.',
   'projectFiles.modified': 'Modificado',
   'projectFiles.conflict': 'Conflicto',
   'projectFiles.staged': 'Preparado',
@@ -1792,7 +1800,7 @@ export default {
   'service.changeOn': 'activado',
   'service.changeOff': 'desactivado',
   'service.changeUndo': 'Deshacer',
-  'service.changeKeep': 'Conservar y dejar de ofrecer Deshacer',
+  'service.changeKeep': 'Conservar',
   'service.changeNoUndo': 'Esto ya no se puede deshacer.',
   'service.changeFailed': 'No ha funcionado. Revisa la lista e inténtalo de nuevo.',
   'service.changesShowAll': 'Mostrar todo ({count})',

@@ -3184,10 +3184,6 @@
       cursor: pointer;
     }
 
-    .session-header-tree-toggle[aria-pressed="false"] {
-      color: var(--text);
-    }
-
     .session-header-back span {
       color: var(--muted);
       font-size: 14px;
@@ -3237,12 +3233,32 @@
       transition: color 0.12s, background 0.12s, border-color 0.12s;
     }
 
-    .session-header-actions:hover,
-    .session-header-actions:active,
-    .session-header-actions[aria-expanded="true"] {
+    .session-header-actions:active {
       color: var(--text);
       background: var(--pi-menu-bg);
       border-color: var(--pi-menu-border);
+    }
+    /* A touch screen keeps the hover after a tap: a button just turned off would look on. */
+    @media (hover: hover) {
+      .session-header-actions:hover {
+        color: var(--text);
+        background: var(--pi-menu-bg);
+        border-color: var(--pi-menu-border);
+      }
+    }
+    /* What the button opens is shown. The clip keeps two of them beside each other apart. */
+    .session-header-actions:is([aria-pressed="true"], [aria-expanded="true"]):not(.session-header-tree-toggle) {
+      color: var(--text);
+      background: color-mix(in srgb, var(--text) 14%, transparent);
+      background-clip: padding-box;
+    }
+    /* On a phone the sidebar covers the header while it is open. */
+    @media (min-width: 901px) {
+      .session-header-tree-toggle[aria-pressed="true"] {
+        color: var(--text);
+        background: color-mix(in srgb, var(--text) 14%, transparent);
+        background-clip: padding-box;
+      }
     }
 
     .session-header-new,

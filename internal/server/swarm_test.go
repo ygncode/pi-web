@@ -124,8 +124,11 @@ func TestASessionThatAProgramOfPiStartsIsBelowItsSession(t *testing.T) {
 		t.Fatalf("%+v", swarm)
 	}
 
-	// Its file was just written, which counts as running for a moment.
-	eventually(t, "the session to be idle", func() bool { return !s.computeRunningStatus(id) })
+	resolved, err := s.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeOld(t, s, id, resolved.Path) // it is not at work
 	res, err := http.Post(url+"/api/archive", "application/json", strings.NewReader(fmt.Sprintf(`{"action":"delete","id":%q}`, id)))
 	if err != nil {
 		t.Fatal(err)
@@ -278,7 +281,7 @@ func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			s, url := startSwarmServer(t, os.Getpid())
 			for _, pair := range [][2]string{{"lead.jsonl", "mid.jsonl"}, {"mid.jsonl", "leaf.jsonl"}} {
-				writeSessionFile(t, s.sessionsDir, "p", pair[1])
+				makeOld(t, s, pair[1], writeSessionFile(t, s.sessionsDir, "p", pair[1])) // it is not at work
 				node, err := s.swarms.Reserve(pair[0], func(string, string) bool { return true })
 				if err == nil {
 					err = s.swarms.Fill(node, pair[1])
@@ -287,7 +290,6 @@ func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			eventually(t, "mid to be idle", func() bool { return !s.computeRunningStatus("mid.jsonl") })
 			page := s.addClient(globalSessID)
 			t.Cleanup(func() { s.removeClient(page) })
 			change := func(action string) {

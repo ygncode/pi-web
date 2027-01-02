@@ -54,7 +54,7 @@ it('undoes a change and tells the page to look again', async () => {
   window.removeEventListener(ACCOUNT_CHANGED, told);
 });
 
-it('says that closing ends Undo, and offers none where there is none', async () => {
+it('offers Undo and Keep, and only Close where there is none', async () => {
   const removed = { id: 'b', machines: ['mac'], theme: 'sea', what: 'removed', canUndo: false };
   const site = website([theme, removed]);
   render(DisplayChanges, { fetchImpl: site.fetchImpl });
@@ -62,7 +62,7 @@ it('says that closing ends Undo, and offers none where there is none', async () 
   const [first, second] = notice().querySelectorAll('li');
   expect([...first.querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual([
     'Undo',
-    'Keep it and end Undo',
+    'Keep',
   ]);
   expect([...second.querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual([
     'Close',

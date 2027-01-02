@@ -194,6 +194,10 @@ export default {
   'schedules.weekday5': 'Freitag',
   'schedules.weekday6': 'Samstag',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web wurde aktualisiert. Lade die Seite neu, um die neue Version zu erhalten.',
+  'app.reload': 'Neu laden',
+
   // ── Command palette ──
   'palette.listSessions': 'Sitzungen auflisten',
   'palette.closeSearch': 'Suche schließen',
@@ -424,6 +428,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Diff wird geladen…',
   'diff.timeout': 'Zeitüberschreitung beim Diff – bitte erneut versuchen.',
+  'diff.notLoaded':
+    'Die Diff-Ansicht konnte nicht geladen werden. Prüfe die Verbindung und öffne sie erneut, oder lade die Seite neu, falls pi-web aktualisiert wurde.',
   'diff.empty': 'Keine nicht committeten Änderungen',
   'diff.notRepo': 'Kein Git-Repository',
   'diff.changes': 'Änderungen',
@@ -601,6 +607,8 @@ export default {
   'projectFiles.binary': 'Hier können nur Textdateien angezeigt werden.',
   'projectFiles.sensitive':
     'Diese Datei enthält möglicherweise Zugangsdaten, daher wird ihr Inhalt nicht angezeigt.',
+  'projectFiles.mixedLineEndings':
+    'Diese Datei kann hier nicht bearbeitet werden. Sie hat gemischte oder ungewöhnliche Zeilenenden, und beim Speichern würden diese geändert.',
   'projectFiles.modified': 'Geändert',
   'projectFiles.conflict': 'Konflikt',
   'projectFiles.staged': 'Gestaged',
@@ -1813,7 +1821,7 @@ export default {
   'service.changeOn': 'an',
   'service.changeOff': 'aus',
   'service.changeUndo': 'Rückgängig',
-  'service.changeKeep': 'Behalten und „Rückgängig“ beenden',
+  'service.changeKeep': 'Behalten',
   'service.changeNoUndo': 'Dies kann jetzt nicht rückgängig gemacht werden.',
   'service.changeFailed':
     'Das hat nicht funktioniert. Sieh dir die Liste an und versuche es erneut.',

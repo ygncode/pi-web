@@ -189,6 +189,10 @@ export default {
   'schedules.weekday5': 'សុក្រ',
   'schedules.weekday6': 'សៅរ៍',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web ត្រូវបានធ្វើបច្ចុប្បន្នភាព។ សូមផ្ទុកឡើងវិញ ដើម្បីទទួលបានកំណែថ្មី។',
+  'app.reload': 'ផ្ទុកឡើងវិញ',
+
   // ── Command palette ──
   'palette.listSessions': 'រាយបញ្ជីវគ្គ',
   'palette.closeSearch': 'បិទការស្វែងរក',
@@ -416,6 +420,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'កំពុងផ្ទុក diff…',
   'diff.timeout': 'Diff អស់ពេល — សូមព្យាយាមម្ដងទៀត។',
+  'diff.notLoaded':
+    'មិនអាចផ្ទុកទិដ្ឋភាព diff បានទេ។ សូមពិនិត្យការតភ្ជាប់ រួចបើកវាម្ដងទៀត ឬផ្ទុកទំព័រឡើងវិញ ប្រសិនបើ pi-web ត្រូវបានធ្វើបច្ចុប្បន្នភាព។',
   'diff.empty': 'គ្មានការផ្លាស់ប្ដូរដែលមិនទាន់ commit',
   'diff.notRepo': 'មិនមែនជា git repository ទេ',
   'diff.changes': 'ការផ្លាស់ប្ដូរ',
@@ -585,6 +591,8 @@ export default {
   'projectFiles.binary': 'អាចបង្ហាញតែឯកសារអត្ថបទប៉ុណ្ណោះនៅទីនេះ។',
   'projectFiles.sensitive':
     'ឯកសារនេះអាចមានព័ត៌មានសម្ងាត់សម្រាប់ចូលប្រើ ដូច្នេះខ្លឹមសាររបស់វាមិនត្រូវបានបង្ហាញទេ។',
+  'projectFiles.mixedLineEndings':
+    'មិនអាចកែសម្រួលឯកសារនេះនៅទីនេះបានទេ។ វាមានសញ្ញាចុះបន្ទាត់ចម្រុះ ឬមិនធម្មតា ហើយការរក្សាទុកនឹងផ្លាស់ប្ដូរសញ្ញាទាំងនោះ។',
   'projectFiles.modified': 'បានកែប្រែ',
   'projectFiles.conflict': 'ជម្លោះ',
   'projectFiles.staged': 'បាន stage',
@@ -1761,7 +1769,7 @@ export default {
   'service.changeOn': 'បើក',
   'service.changeOff': 'បិទ',
   'service.changeUndo': 'មិនធ្វើវិញ',
-  'service.changeKeep': 'រក្សាទុកវា ហើយបញ្ចប់ “មិនធ្វើវិញ”',
+  'service.changeKeep': 'រក្សាទុក',
   'service.changeNoUndo': 'ឥឡូវនេះ ការផ្លាស់ប្តូរនេះមិនអាចត្រឡប់វិញបានទេ។',
   'service.changeFailed': 'ការនោះមិនបានសម្រេចទេ។ សូមមើលបញ្ជី ហើយព្យាយាមម្តងទៀត។',
   'service.changesShowAll': 'បង្ហាញទាំងអស់ ({count})',

@@ -397,6 +397,9 @@
         >
       {/if}
     {/snippet}
+    {#if preview?.notEditable === 'line_endings'}
+      <p class="project-files-status">{t('projectFiles.mixedLineEndings')}</p>
+    {/if}
     {#if preview?.kind === 'text' && preview.content}
       <div class="file-frame project-files-frame">
         <FileFrameBar

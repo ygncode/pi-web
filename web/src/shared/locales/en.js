@@ -192,6 +192,10 @@ export default {
   'schedules.weekday5': 'Friday',
   'schedules.weekday6': 'Saturday',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web was updated. Reload to get the new version.',
+  'app.reload': 'Reload',
+
   // ── Command palette ──
   'palette.listSessions': 'List sessions',
   'palette.closeSearch': 'Close search',
@@ -418,6 +422,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Loading diff…',
   'diff.timeout': 'Diff timed out — try again.',
+  'diff.notLoaded':
+    'The diff view could not be loaded. Check the connection and open it again, or reload the page if pi-web was updated.',
   'diff.empty': 'No uncommitted changes',
   'diff.notRepo': 'Not a git repository',
   'diff.changes': 'Changes',
@@ -585,6 +591,8 @@ export default {
   'projectFiles.large': 'Files over 1 MiB cannot be previewed.',
   'projectFiles.binary': 'Only text files can be shown here.',
   'projectFiles.sensitive': 'This file may contain credentials, so its contents are not shown.',
+  'projectFiles.mixedLineEndings':
+    'This file cannot be edited here. It has mixed or unusual line endings, and saving would change them.',
   'projectFiles.modified': 'Modified',
   'projectFiles.conflict': 'Conflict',
   'projectFiles.staged': 'Staged',
@@ -1743,7 +1751,7 @@ export default {
   'service.changeOn': 'on',
   'service.changeOff': 'off',
   'service.changeUndo': 'Undo',
-  'service.changeKeep': 'Keep it and end Undo',
+  'service.changeKeep': 'Keep',
   'service.changeNoUndo': 'This cannot be undone now.',
   'service.changeFailed': 'That did not work. Look at the list and try again.',
   'service.changesShowAll': 'Show all ({count})',

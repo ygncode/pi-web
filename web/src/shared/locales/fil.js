@@ -196,6 +196,10 @@ export default {
   'schedules.weekday5': 'Biyernes',
   'schedules.weekday6': 'Sabado',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'Na-update ang pi-web. I-reload para makuha ang bagong bersyon.',
+  'app.reload': 'I-reload',
+
   // ── Command palette ──
   'palette.listSessions': 'Ilista ang mga session',
   'palette.closeSearch': 'Isara ang paghahanap',
@@ -427,6 +431,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Nilo-load ang diff…',
   'diff.timeout': 'Nag-time out ang diff — subukan ulit.',
+  'diff.notLoaded':
+    'Hindi ma-load ang diff view. Suriin ang koneksyon at buksan itong muli, o i-reload ang page kung na-update ang pi-web.',
   'diff.empty': 'Walang hindi na-commit na mga pagbabago',
   'diff.notRepo': 'Hindi isang git repository',
   'diff.changes': 'Mga pagbabago',
@@ -602,6 +608,8 @@ export default {
   'projectFiles.binary': 'Mga text file lang ang maaaring ipakita rito.',
   'projectFiles.sensitive':
     'Maaaring may mga kredensyal ang file na ito, kaya hindi ipinapakita ang nilalaman nito.',
+  'projectFiles.mixedLineEndings':
+    'Hindi maaaring i-edit ang file na ito rito. Halo-halo o hindi karaniwan ang mga line ending nito, at mababago ang mga ito kapag nag-save.',
   'projectFiles.modified': 'Binago',
   'projectFiles.conflict': 'Salungatan',
   'projectFiles.staged': 'Naka-stage',
@@ -1814,7 +1822,7 @@ export default {
   'service.changeOn': 'naka-on',
   'service.changeOff': 'naka-off',
   'service.changeUndo': 'I-undo',
-  'service.changeKeep': 'Panatilihin ito at tapusin ang I-undo',
+  'service.changeKeep': 'Panatilihin',
   'service.changeNoUndo': 'Hindi na ito maa-undo ngayon.',
   'service.changeFailed': 'Hindi iyon gumana. Tingnan ang listahan at subukan ulit.',
   'service.changesShowAll': 'Ipakita lahat ({count})',
