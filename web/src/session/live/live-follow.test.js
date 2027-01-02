@@ -60,28 +60,51 @@ describe('createFollowScrollController', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('hides the button when the chat gets too short to scroll, which no scroll event tells', () => {
-    const resized = [];
-    const disconnect = vi.fn();
-    const ResizeObserver = class {
-      constructor(callback) {
-        resized.push(callback);
-      }
-      observe() {}
-      disconnect = disconnect;
-    };
-    const { documentImpl, windowImpl, fire, controller } = setup({ ResizeObserver });
-    fire('wheel');
-    resized.forEach((callback) => callback());
-    expect(documentImpl.querySelector('.follow-button')).not.toBeNull();
+  describe('when the chat changes its size without a scroll event', () => {
+    function readAbove(top) {
+      let resized;
+      const disconnect = vi.fn();
+      const ResizeObserver = class {
+        constructor(callback) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect = disconnect;
+      };
+      const page = setup({ ResizeObserver });
+      const content = page.documentImpl.getElementById('content');
+      const resize = (clientHeight, scrollHeight) => {
+        Object.defineProperty(content, 'clientHeight', { value: clientHeight, configurable: true });
+        Object.defineProperty(content, 'scrollHeight', { value: scrollHeight, configurable: true });
+        resized();
+      };
+      content.scrollTop = top;
+      resize(500, 2000);
+      page.fire('wheel');
+      const hasButton = () => page.documentImpl.querySelector('.follow-button') !== null;
+      expect(hasButton()).toBe(true);
+      return { ...page, resize, hasButton, disconnect };
+    }
 
-    windowImpl.innerHeight = 2000;
-    resized.forEach((callback) => callback());
-    expect(documentImpl.querySelector('.follow-button')).toBeNull();
-    expect(controller.isFollowing()).toBe(true);
+    it('hides the button when nothing is left to scroll', () => {
+      const { controller, resize, hasButton, disconnect } = readAbove(0);
+      resize(500, 560);
+      expect(hasButton()).toBe(false);
+      expect(controller.isFollowing()).toBe(true);
+      controller.dispose();
+      expect(disconnect).toHaveBeenCalled();
+    });
 
-    controller.dispose();
-    expect(disconnect).toHaveBeenCalled();
+    it.each([
+      ['the chat is hidden for a moment', 500, 0, 0],
+      ['the message box gets smaller near the end', 1350, 600, 2000],
+    ])('does not follow again: %s', (_, top, clientHeight, scrollHeight) => {
+      const { controller, resize, hasButton } = readAbove(top);
+      resize(clientHeight, scrollHeight);
+      resize(500, 2000);
+      expect(hasButton()).toBe(true);
+      expect(controller.shouldFollow()).toBe(false);
+    });
   });
 
   it('starts following and scrolls to bottom on init', () => {

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { assistantTextEntry, buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
+import { appendEntry, assistantTextEntry, buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
 import {
   collapseScratchpad,
   expect,
@@ -14,6 +14,7 @@ import {
 test.use({ serviceWorkers: "block" });
 
 let id: string;
+let newestId: string;
 
 test.beforeEach(async ({ page, ownServer }) => {
   const post = async (path: string, body: unknown) => {
@@ -29,7 +30,9 @@ test.beforeEach(async ({ page, ownServer }) => {
   const cwd = realWorkingDir();
   const { entries, lastId } = buildSession({ cwd });
   const tall = Array.from({ length: 80 }, (_, i) => `Filler line ${i}.`).join("\n\n");
-  entries.push(assistantTextEntry(lastId, tall).entry);
+  const newest = assistantTextEntry(lastId, tall);
+  newestId = newest.id;
+  entries.push(newest.entry);
   id = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", entries);
   // Its pi starts a session, so that there is a swarm to show.
   const body = JSON.stringify({ path: cwd });
@@ -164,7 +167,61 @@ test("goes when nothing is left to scroll", async ({ page }) => {
   await expect(page.locator(".follow-button")).toHaveCount(0);
 });
 
-test("a notice with a button is above the message box", async ({ page }) => {
+// Neither moves the chat, so the reader has not gone to the end.
+const NOT_TO_THE_END: Record<
+  string,
+  { above: number; change: (page: Page) => Promise<unknown>; endsNear?: boolean }
+> = {
+  "the chat is hidden for a moment": {
+    above: 1000,
+    change: (page) =>
+      page.locator("#content").evaluate(async (el) => {
+        const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const top = el.scrollTop;
+        el.style.display = "none";
+        await frames();
+        el.style.display = "";
+        el.scrollTop = top;
+        await frames();
+      }),
+  },
+  "the message box gets smaller near the end": {
+    above: 150,
+    change: (page) => page.locator("#e2e-room").evaluate((el) => el.remove()),
+    endsNear: true,
+  },
+};
+for (const [name, { above, change, endsNear }] of Object.entries(NOT_TO_THE_END)) {
+  test(`the reader is not pulled down when ${name}`, async ({ page, ownServer }) => {
+    await openScrolledUp(page);
+    await page.locator("#pi-chat-composer").evaluate((el) => {
+      const room = document.createElement("div");
+      room.id = "e2e-room";
+      room.style.height = "100px";
+      el.prepend(room);
+    });
+    const content = page.locator("#content");
+    await content.evaluate((el, above) => (el.scrollTop = el.scrollHeight - el.clientHeight - above), above);
+    await expect(button(page)).toBeVisible();
+    await page.waitForTimeout(300); // the scroll is told
+    const top = () => content.evaluate((el) => Math.round(el.scrollTop));
+    const before = await top();
+    await change(page);
+    await page.waitForTimeout(300);
+    await expect(button(page)).toBeVisible();
+    expect(Math.abs((await top()) - before)).toBeLessThan(3);
+    // A whole message that lands is followed from less than 80 px above the end.
+    if (endsNear) return;
+    const answer = assistantTextEntry(newestId, `Something new. ${"word ".repeat(300)}`);
+    appendEntry(ownServer.sessionsDir, "lead.jsonl", answer.entry);
+    await expect(page.locator(`#entry-${answer.id}`)).toBeAttached();
+    await page.waitForTimeout(700); // longer than a smooth scroll to the end takes
+    expect(Math.abs((await top()) - before)).toBeLessThan(3);
+    await expect(button(page)).toBeVisible();
+  });
+}
+
+test("a notice with a button is above the message box, also with a long draft", async ({ page }) => {
   await openScrolledUp(page);
   await page.evaluate(() => {
     const notice = document.createElement("div");
@@ -172,7 +229,14 @@ test("a notice with a button is above the message box", async ({ page }) => {
     notice.textContent = "Project hidden";
     document.body.append(notice);
   });
-  const notice = (await page.locator(".toast-notice--action").boundingBox())!;
-  const composer = (await page.locator("#pi-chat-composer").boundingBox())!;
-  expect(notice.y + notice.height).toBeLessThanOrEqual(composer.y);
+  const gap = async () => {
+    const notice = (await page.locator(".toast-notice--action").boundingBox())!;
+    return (await page.locator("#pi-chat-composer").boundingBox())!.y - notice.y - notice.height;
+  };
+  await expect.poll(gap).toBeGreaterThan(0);
+  const height = () => page.locator("#pi-chat-composer").evaluate((el) => el.clientHeight);
+  const atRest = await height();
+  await page.locator("#pi-chat-message").fill(Array(30).fill("line").join("\n"));
+  await expect.poll(height).toBeGreaterThan(atRest);
+  await expect.poll(gap).toBeGreaterThan(0);
 });
