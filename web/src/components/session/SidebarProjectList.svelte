@@ -5,6 +5,8 @@
     icon,
     Archive,
     ChevronRight,
+    Eye,
+    EyeOff,
     Folder,
     FolderOpen,
     Hourglass,
@@ -25,12 +27,15 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
+  import { openProjects } from '../../session/session-modals.svelte.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import {
     askAboutReports,
     askAndRenameSession,
     changeSwarm,
+    hideProject,
     runArchiveAction,
+    showProject,
   } from '../../session/sidebar-actions.svelte.js';
   import RowMenu from './RowMenu.svelte';
 
@@ -64,13 +69,15 @@
   const activeSessionCatStyle = `font-family:${activeSessionCat.fontFamily}`;
   // The project last open here stays first when the user moves to another machine.
   // On a first visit the session about to open is the newest one.
+  const lastProject = $derived(machineSessions(machineId).cwd);
   const firstProject = $derived(
     cwd ||
-      machineSessions(machineId).cwd ||
+      ((machineId === pageMachineId() || !index.isHidden(lastProject)) && lastProject) ||
       (!currentSessionId && machineId === pageMachineId() && index.newestSession()?.project) ||
       '',
   );
   const projects = $derived(index.projects(firstProject));
+  const hiddenCount = $derived(index.hiddenCount());
   const liveRunningProjects = $derived.by(() => {
     const paths = new SvelteSet();
     if (!runningSessionIds) return paths;
@@ -159,6 +166,28 @@
         icon: Network,
         onSelect: () => startSessionIn(project, { newSwarm: true }),
       },
+      project.isHidden
+        ? {
+            key: 'show',
+            label: t('sidebar.showProject'),
+            icon: Eye,
+            onSelect: () => showProject(project.path, machineId),
+          }
+        : {
+            key: 'hide',
+            label: t('sidebar.hideProject'),
+            icon: EyeOff,
+            onSelect: () =>
+              hideProject(
+                {
+                  path: project.path,
+                  name,
+                  isRunning: isProjectRunning(project),
+                  isOpen: project.path === cwd,
+                },
+                machineId,
+              ),
+          },
       {
         key: 'archive',
         label: t('sidebar.archiveAction'),
@@ -304,7 +333,7 @@
   {/if}
 {:else if !index.loaded}
   <div class="sidebar-session-state">{t('session.loadingProjects')}</div>
-{:else if projects.length === 0}
+{:else if projects.length === 0 && hiddenCount === 0}
   <div class="sidebar-session-state">{t('index.noProjectsFound')}</div>
 {:else}
   {#each projects as project, projectIndex (project.path)}
@@ -333,6 +362,15 @@
             {@html icon(expanded ? FolderOpen : Folder, { size: 15, strokeWidth: 1.7 })}
           </span>
           <span class="sidebar-project-title">{name}</span>
+          {#if project.isHidden}
+            <span
+              class="sidebar-project-hidden-mark"
+              role="img"
+              aria-label={t('sidebar.hiddenMark')}
+              title={t('sidebar.hiddenMark')}
+              >{@html icon(EyeOff, { size: 13, strokeWidth: 1.8 })}</span
+            >
+          {/if}
           <span class="sidebar-project-session-count">{project.sessionCount}</span>
           {#if isProjectRunning(project)}
             <span
@@ -460,4 +498,20 @@
       {/if}
     </section>
   {/each}
+  {#if hiddenCount > 0}
+    <button
+      type="button"
+      class="sidebar-hidden-projects"
+      aria-haspopup="dialog"
+      title={t('index.manageProjectsTitle')}
+      onclick={() => openProjects(machineId)}
+    >
+      {@html icon(EyeOff, { size: 13, strokeWidth: 1.8 })}
+      <span
+        >{hiddenCount === 1
+          ? t('sidebar.hiddenOne')
+          : t('sidebar.hiddenCount', { count: hiddenCount })}</span
+      >
+    </button>
+  {/if}
 {/if}

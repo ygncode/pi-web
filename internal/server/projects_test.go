@@ -212,6 +212,76 @@ func TestHandleUpdateProject(t *testing.T) {
 	}
 }
 
+func TestHandleUpdateProject_Hide(t *testing.T) {
+	newServer := func(t *testing.T) (*Server, func(path, action string)) {
+		sessionsDir := t.TempDir()
+		for _, name := range []string{"a", "b", "c"} {
+			writeSessionWithCWD(t, filepath.Join(sessionsDir, name+".jsonl"), name, "/repo/"+name)
+		}
+		s := &Server{db: newProjectPrefsDB(t), cache: sessions.NewCache(), sessionsDir: sessionsDir, now: time.Now}
+		return s, func(path, action string) {
+			t.Helper()
+			body, _ := json.Marshal(map[string]string{"path": path, "action": action})
+			w := httptest.NewRecorder()
+			s.handleUpdateProject(w, httptest.NewRequest(http.MethodPost, "/api/projects", strings.NewReader(string(body))))
+			if w.Code != http.StatusOK {
+				t.Fatalf("%s %s: status %d: %s", action, path, w.Code, w.Body)
+			}
+		}
+	}
+	shown := func(t *testing.T, s *Server, projects ...string) string {
+		t.Helper()
+		var summaries []sessions.SessionSummary
+		for _, project := range projects {
+			summaries = append(summaries, sessions.SessionSummary{ID: project, Project: project})
+		}
+		return strings.Join(distinctProjects(s.filterEnabledSummaries(summaries)), " ")
+	}
+
+	t.Run("filter off: only that one goes, and new projects still show", func(t *testing.T) {
+		s, post := newServer(t)
+		post("/repo/a", "enable")
+		post("/repo/b", "disable") // means nothing while the filter is off
+		post("/repo/a", "hide")
+		if got := shown(t, s, "/repo/a", "/repo/b", "/repo/c"); got != "/repo/b /repo/c" {
+			t.Fatalf("shown = %q", got)
+		}
+		if !s.projectEnabled("/repo/later") {
+			t.Fatal("a live update should show a project that is new")
+		}
+		if got := shown(t, s, "/repo/a", "/repo/later"); got != "/repo/later" {
+			t.Fatalf("shown with a new project = %q", got)
+		}
+		post("/repo/a", "enable")
+		if got := shown(t, s, "/repo/a", "/repo/b", "/repo/c"); got != "/repo/a /repo/b /repo/c" {
+			t.Fatalf("shown after undo = %q", got)
+		}
+	})
+
+	t.Run("filter on: the other choices stay, and new projects stay hidden", func(t *testing.T) {
+		s, post := newServer(t)
+		post("/repo/a", "enable")
+		post("/repo/b", "disable")
+		post("/repo/c", "enable")
+		post("", "enable-filter")
+		post("/repo/a", "hide")
+		if got := shown(t, s, "/repo/a", "/repo/b", "/repo/c", "/repo/later"); got != "/repo/c" {
+			t.Fatalf("shown = %q", got)
+		}
+	})
+
+	for _, action := range []string{"enable-filter", "disable-all"} {
+		t.Run(action+" in Manage Projects hides new projects again", func(t *testing.T) {
+			s, post := newServer(t)
+			post("/repo/a", "hide")
+			post("", action)
+			if s.projectEnabled("/repo/later") {
+				t.Fatal("new project is shown")
+			}
+		})
+	}
+}
+
 func TestHandleUpdateProject_BulkToggle(t *testing.T) {
 	s := &Server{db: newProjectPrefsDB(t), cache: sessions.NewCache(), sessionsDir: t.TempDir(), now: time.Now}
 	s.syncProjectPrefs([]string{"/a", "/b", "/c"})

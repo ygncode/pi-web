@@ -144,12 +144,24 @@ export class SessionIndex {
     return byActivity(newest, withoutProject) < 0 ? newest : withoutProject;
   }
 
+  isHidden(path) {
+    return this.#filterEnabled && this.#projects.get(path)?.enabled === false;
+  }
+
+  hiddenCount() {
+    return [...this.#projects.keys()].filter((path) => this.isHidden(path)).length;
+  }
+
   // Projects the Manage Projects filter lets through. `current` is always kept
   // and comes first; then the ones with the most sessions.
   projects(current = '') {
     return [...this.#projects.values()]
-      .filter((project) => !this.#filterEnabled || project.enabled || project.path === current)
-      .map((project) => ({ ...project, sessionCount: this.sessionsIn(project.path).length }))
+      .filter((project) => !this.isHidden(project.path) || project.path === current)
+      .map((project) => ({
+        ...project,
+        sessionCount: this.sessionsIn(project.path).length,
+        isHidden: this.isHidden(project.path),
+      }))
       .sort(
         (a, b) =>
           Number(b.path === current) - Number(a.path === current) ||

@@ -228,7 +228,7 @@ On `New`, the server opens (and migrates) a SQLite database at
 `scratchpads_replaced` (texts that a save without a version replaced),
 `settings` (server-backed user settings key/value), `project_prefs` (which
 projects are enabled), `app_settings` (the project-filter master switch, default
-off), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
+off, and whether new projects show while it is on), `btw_sessions` (the btw scratch-chat registry), `annotations` (per-session
 review notes keyed by session id; see `annotations.go`), `schedules` +
 `schedule_runs` (definitions and firing history; see `internal/schedules`),
 `review_comments` (per-session diff review notes; see `diff.go`),
@@ -407,7 +407,7 @@ See [compaction.md](../sequence-flows/compaction.md).
 | `/m/<id>/…` | any | `handleMachine` | The SPA shell for pages; `/api/…` and `/events` are proxied to that machine |
 | `/api/btw` | GET | `handleGetBtw` | Resolve the btw scratch-chat session for a parent (SQLite) |
 | `/api/btw/new` | POST | `handleNewBtw` | Create a new btw scratch-chat session (SQLite) |
-| `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
+| `/api/projects` | GET/POST | `handleApiProjects` / `handleUpdateProject` | List projects + filter state (`limit`/`offset`, optional `current` priority + `sessionLimit` bundled summaries, active session IDs per project, `filtered=1` to apply the enabled-projects allowlist with the current project always kept); enable/disable/register/remove, `hide` (one project goes, the others stay, see [Project Visibility](system-overview.md#project-visibility)), bulk enable-all/disable-all, enable-filter/disable-filter (SQLite) |
 | `/api/shown-files`, `/api/shown-file`, `/api/page-file` | GET | `handleShownFileInfo`, `handleShownFile`, `handlePageFile` | Files that a session names, anywhere on the computer. See [chat-files.md](../sequence-flows/chat-files.md#server) |
 | `/api/page-preview`, `/page/<key>/…` | POST, GET | `handleOpenPagePreview`, `handlePagePreview` | An HTML file as a page in an origin of its own. `/page/` is without auth: the key is the permission. See [chat-files.md](../sequence-flows/chat-files.md#html-pages) |
 | `/api/archive` | GET/POST | `handleApiArchive` / `handleUpdateArchive` | List archived sessions grouped by project; `{action: archive\|unarchive\|delete, id \| project, archived}` moves session files between `<agentDir>/sessions` and `<agentDir>/archives` (same project-dir layout) or deletes them permanently. Running sessions are refused (409); an existing destination is never overwritten. A project action tries every session and answers `{ok, count, failed: [{id, error}]}`; it is an error only when nothing changed. Delete also drops the session's chat queue, annotations, review comments and btw row; archive keeps them |

@@ -10,6 +10,7 @@ import { apiUrl, pageUrl } from '../shared/machine.js';
 import { pageMachineId } from '../shared/view-machine.svelte.js';
 import { machineSessions } from '../index/machine-sessions.svelte.js';
 import { otherMachines } from '../index/other-machines.svelte.js';
+import { defaultUpdateProject } from '../index/sessions.js';
 import { getJSON, postJSON } from '../shared/api.js';
 import { forgetDrafts } from '../components/session/chat/draft-store.js';
 import { confirmDialog } from '../shared/confirm-dialog.svelte.js';
@@ -146,6 +147,37 @@ export async function runArchiveAction(
     navigate(pageUrl('/', machineId));
   }
   return true;
+}
+
+export async function showProject(path, machineId) {
+  try {
+    await defaultUpdateProject(path, 'enable', machineId);
+  } catch (err) {
+    toast(err?.message || t('sidebar.actionFailed'));
+  }
+  refreshIndex(machineId);
+}
+
+/** Hides a project from the lists, at once and with Undo: nothing in it changes. */
+export async function hideProject({ path, name, isRunning, isOpen }, machineId) {
+  try {
+    await defaultUpdateProject(path, 'hide', machineId);
+  } catch (err) {
+    const isTooOld = err?.message === 'unknown action';
+    showToast(isTooOld ? t('sidebar.hideTooOld') : err?.message || t('sidebar.actionFailed'), {
+      id: 'sidebar-action-toast',
+      duration: 4000,
+    });
+    return;
+  }
+  refreshIndex(machineId);
+  const what = t(isOpen ? 'sidebar.projectHiddenLater' : 'sidebar.projectHidden', { name });
+  const safe = t(isRunning ? 'sidebar.hiddenKeepsRunning' : 'sidebar.hiddenKeepsAll');
+  showToast(`${what} ${safe}`, {
+    id: 'sidebar-action-toast',
+    duration: 8000,
+    action: { label: t('sidebar.undo'), onSelect: () => showProject(path, machineId) },
+  });
 }
 
 /** Turns reports on or off for the swarm that this session leads. */

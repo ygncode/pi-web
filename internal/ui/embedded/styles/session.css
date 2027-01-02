@@ -2059,6 +2059,12 @@
       white-space: nowrap;
     }
 
+    .sidebar-project-hidden-mark {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--text-quiet);
+    }
+
     .sidebar-project-group--current .sidebar-project-title {
       color: var(--text);
       font-weight: 600;
@@ -2187,6 +2193,39 @@
 
     @media (hover: hover) {
       .sidebar-swarm-fold:hover {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+      }
+    }
+
+    .sidebar-hidden-projects {
+      width: 100%;
+      min-height: 32px;
+      margin-top: 2px;
+      padding: 6px 8px 6px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-quiet);
+      background: none;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font: 400 12px/20px var(--font-interface);
+      text-align: left;
+    }
+
+    .sidebar-hidden-projects svg {
+      flex-shrink: 0;
+    }
+
+    .sidebar-hidden-projects:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      .sidebar-hidden-projects:hover {
+        color: var(--text);
         background: color-mix(in srgb, var(--text) 6%, transparent);
       }
     }
@@ -2885,7 +2924,7 @@
         .sidebar-tab.active > svg { display: none; }
       }
       .sidebar-search-shell, .sidebar-header .sidebar-search, .sidebar-project-search { height: 44px; }
-      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .sidebar-swarm-fold, .row-menu-item { min-height: 44px; }
+      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .sidebar-swarm-fold, .sidebar-hidden-projects, .row-menu-item { min-height: 44px; }
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }
@@ -7412,6 +7451,55 @@
     .toast-notice.visible {
       opacity: 1;
       pointer-events: auto;
+    }
+
+    /* One with a button is there to be read and pressed. */
+    .toast-notice--action {
+      top: auto;
+      right: auto;
+      bottom: calc(var(--pi-chat-composer-height, 120px) + var(--pi-terminal-height, 0px) + 16px);
+      left: 50%;
+      z-index: 1300;
+      width: max-content;
+      max-width: min(480px, calc(100vw - 32px));
+      padding: 6px 6px 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--sheet-bg) 94%, var(--text));
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--sheet-line);
+      font: 13px/20px var(--font-interface);
+      transform: translateX(-50%);
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .toast-notice--action.visible {
+      visibility: visible;
+    }
+
+    .toast-notice--action button {
+      min-height: 32px;
+      padding: 4px 12px;
+      flex-shrink: 0;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .toast-notice--action button:hover,
+    .toast-notice--action button:focus-visible {
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+
+    @media (pointer: coarse) {
+      .toast-notice--action button { min-height: 44px; }
     }
 
     /* Update indicator */

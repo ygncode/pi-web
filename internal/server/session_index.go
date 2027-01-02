@@ -270,7 +270,7 @@ func (s *Server) projectEnabled(path string) bool {
 	}
 	var count int
 	_ = s.db.QueryRow("SELECT COUNT(*) FROM project_prefs").Scan(&count)
-	return count == 0
+	return count == 0 || s.appSettingOn(settingShowNewProjects)
 }
 
 func (s *Server) handleApiSessionIndex(w http.ResponseWriter, r *http.Request) {

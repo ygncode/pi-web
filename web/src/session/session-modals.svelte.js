@@ -15,6 +15,8 @@ export const sessionModals = $state({
   label: { open: false, entryId: '', currentLabel: '', onSave: null },
   diff: { open: false, sessionId: '' },
   projects: false,
+  // The machine Manage Projects opens on; null: the one of the page.
+  projectsMachineId: null,
 });
 
 export function openShortcuts() {
@@ -28,7 +30,13 @@ export function openModelUsage() {
 // The header control stays visible above the open sheet, so a second press
 // closes it.
 export function toggleProjects() {
+  sessionModals.projectsMachineId = null;
   sessionModals.projects = !sessionModals.projects;
+}
+
+export function openProjects(machineId) {
+  sessionModals.projectsMachineId = machineId;
+  sessionModals.projects = true;
 }
 
 // Returns false (and does not open) when there are no user messages to fork
@@ -104,4 +112,5 @@ export function resetSessionModals() {
   sessionModals.diff.open = false;
   sessionModals.diff.sessionId = '';
   sessionModals.projects = false;
+  sessionModals.projectsMachineId = null;
 }
