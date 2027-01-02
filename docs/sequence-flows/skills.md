@@ -158,6 +158,7 @@ their version.
 `server update` and `server restart` exit
 with an error unless `--yes` is passed; the skill tells the agent to pass it
 only after the user confirmed.
+This guards against mistakes only: a program can call the API itself.
 
 ## Tests
 

@@ -32,6 +32,16 @@ func (s *Store) NoteInterrupted(sessionID string) error {
 	return err
 }
 
+// PauseOf is the pause of the swarm that a session is in.
+func (s *Store) PauseOf(sessionID string) (now, isPaused bool, err error) {
+	err = s.db.QueryRow(`SELECT p.now FROM swarm_nodes n JOIN swarm_paused p ON p.swarm_id = n.swarm_id
+		WHERE n.session_id = ? AND n.session_id <> ''`, sessionID).Scan(&now)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, false, nil
+	}
+	return now, err == nil, err
+}
+
 // Resume returns the sessions that were interrupted.
 func (s *Store) Resume(swarmID string) (interrupted []string, err error) {
 	tx, err := s.db.Begin()
@@ -64,21 +74,31 @@ func (s *Store) Resume(swarmID string) (interrupted []string, err error) {
 	return interrupted, tx.Commit()
 }
 
-// IsPaused says whether the session is in a paused swarm.
+// IsSwarmPaused is for the whole swarm, not for one of its sessions.
+func (s *Store) IsSwarmPaused(swarmID string) (bool, error) {
+	var count int
+	err := s.db.QueryRow(`SELECT COUNT(*) FROM swarm_paused WHERE swarm_id = ?`, swarmID).Scan(&count)
+	return count > 0, err
+}
+
+// IsPaused says whether the session is in a paused swarm, or was paused by itself for a
+// swarm on another computer.
 func (s *Store) IsPaused(sessionID string) (bool, error) {
 	var one int
 	err := s.db.QueryRow(`SELECT 1 FROM swarm_nodes n JOIN swarm_paused p ON p.swarm_id = n.swarm_id
-		WHERE n.session_id = ? AND n.session_id <> ''`, sessionID).Scan(&one)
+		WHERE n.session_id = ?1 AND n.session_id <> ''
+		UNION SELECT 1 FROM swarm_paused_here WHERE session_id = ?1`, sessionID).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
 	return err == nil, err
 }
 
-// PausedSessions has every session of each paused swarm.
+// PausedSessions are all for which IsPaused is true.
 func (s *Store) PausedSessions() (map[string]Pause, error) {
 	rows, err := s.db.Query(`SELECT n.session_id, p.swarm_id, p.now FROM swarm_nodes n JOIN swarm_paused p ON p.swarm_id = n.swarm_id
-		WHERE n.session_id <> ''`)
+		WHERE n.session_id <> ''
+		UNION ALL SELECT session_id, '', now FROM swarm_paused_here`)
 	if err != nil {
 		return nil, err
 	}
@@ -90,6 +110,7 @@ func (s *Store) PausedSessions() (map[string]Pause, error) {
 		if err := rows.Scan(&id, &pause.SwarmID, &pause.Now); err != nil {
 			return nil, err
 		}
+		pause.Now = pause.Now || paused[id].Now
 		paused[id] = pause
 	}
 	return paused, rows.Err()
