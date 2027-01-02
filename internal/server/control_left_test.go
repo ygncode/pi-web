@@ -11,13 +11,16 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/control"
+	"pi-web/internal/machines"
 	"pi-web/internal/remote"
 	"pi-web/internal/schedules"
+	"pi-web/internal/workers"
 )
 
 // stoppingSender notes which sessions were stopped and whose pi was ended.
@@ -25,6 +28,14 @@ type stoppingSender struct {
 	*fakeSender
 	mu             sync.Mutex
 	aborted, ended []string
+	runsCommand    atomic.Bool // the file watcher reads the status too
+}
+
+func (e *stoppingSender) Status(sessionID string) workers.WorkerStatus {
+	if e.runsCommand.Load() {
+		return workers.WorkerStatus{State: workers.WorkerStateRunning, BashOnly: true}
+	}
+	return e.fakeSender.Status(sessionID)
 }
 
 func (e *stoppingSender) Abort(_ context.Context, sessionID string) error {
@@ -58,12 +69,13 @@ type leftTest struct {
 	sender     *stoppingSender
 	enrollment string
 	win        auth.OtherComputer
-	clock      time.Time
+	ahead      atomic.Int64 // how far the clock was moved; the file watcher reads it too
 }
 
 func startLeft(t *testing.T) *leftTest {
-	l := &leftTest{t: t, sender: &stoppingSender{fakeSender: &fakeSender{commandsReady: true}}, clock: time.Now()}
-	l.Server, _ = startPiWeb(t, remoteToken, l.sender, func(deps *Deps) { deps.Now = func() time.Time { return l.clock } })
+	start := time.Now()
+	l := &leftTest{t: t, sender: &stoppingSender{fakeSender: &fakeSender{commandsReady: true}}}
+	l.Server, _ = startPiWeb(t, remoteToken, l.sender, func(deps *Deps) { deps.Now = func() time.Time { return start.Add(time.Duration(l.ahead.Load())) } })
 	l.mux = http.NewServeMux()
 	l.Register(l.mux)
 	l.connect("k")
@@ -194,7 +206,7 @@ func TestWhatItLeftCannotSwitchItOnAgain(t *testing.T) {
 	if err := os.Remove(off); err != nil {
 		t.Fatal(err)
 	}
-	if l.mayRunLeft(l.win.ID) {
+	if l.mayRunLeft(l.win.ID, nil) {
 		t.Error("its work may start again")
 	}
 	l.end()
@@ -208,7 +220,7 @@ func TestASessionOfAComputerThatIsOffStartsOnlyByTheUser(t *testing.T) {
 	session, _ := l.setUp()
 	l.SetControlCallers(l.enrollment, nil)
 	l.end()
-	l.clock = l.clock.Add(controlLeftGrace)
+	l.ahead.Add(int64(controlLeftGrace))
 	l.end()
 	l.sender.take()
 	l.end()
@@ -225,7 +237,7 @@ func TestASessionOfAComputerThatIsOffStartsOnlyByTheUser(t *testing.T) {
 		t.Error("a report started it")
 	}
 	l.noteUserMessage(session, sourceThisPage)
-	if by := l.leftBy(control.LeftSession, session); by != "" {
+	if by, err := l.leftBy(control.LeftSession, session); by != "" || err != nil {
 		t.Errorf("still of %q", by)
 	}
 }
@@ -243,7 +255,7 @@ func TestAfterAStartWorkOfOthersWaitsForTheList(t *testing.T) {
 	}
 	state := map[string]scheduleState{}
 	l.evaluateSchedules(state)
-	l.clock = l.clock.Add(2 * time.Minute)
+	l.ahead.Add(int64(2 * time.Minute))
 	l.evaluateSchedules(state)
 	newQueueDrainer(l.Server).drainSession(session)
 	l.end()
@@ -316,6 +328,123 @@ func TestAnotherComputerCannotTurnFileEditingOn(t *testing.T) {
 	for _, key := range []string{settingProjectFilesEdit, settingTerminalEnabled} {
 		if w := askAsWin(s, mux, http.MethodPost, "/api/settings", `{"settings":{"`+key+`":"true"}}`); w.Code != http.StatusForbidden {
 			t.Errorf("%s: %d %s", key, w.Code, w.Body)
+		}
+	}
+}
+
+// drain sends what may go, and waits until pi has it.
+func (l *leftTest) drain(session string) {
+	l.t.Helper()
+	if l.queueDrainer == nil {
+		l.queueDrainer = newQueueDrainer(l.Server)
+	}
+	l.queueDrainer.drainSession(session)
+	waitUntil(l.t, "the message at pi", func() bool { return !l.queueDrainer.isDispatching(session) })
+}
+
+// rest makes the file of the session old enough, or it counts as running outside pi-web.
+func (l *leftTest) rest(session string) {
+	l.t.Helper()
+	found, err := l.resolveSummary(session)
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	l.ahead.Add(int64(2 * time.Minute))
+	makeOld(l.t, l.Server, session, found.Path)
+}
+
+func TestARunOfAnotherComputerEndsAlsoAfterAMessageOfTheUser(t *testing.T) {
+	l := startLeft(t)
+	session, _ := l.setUp()
+	l.rest(session)
+	l.noteUserMessage(session, sourceThisPage) // his goes first, and the session is his
+	if by, err := l.leftBy(control.LeftSession, session); by != "" || err != nil {
+		t.Fatalf("still of %q, %v", by, err)
+	}
+	l.drain(session)
+	if n := l.queued(session); n != 0 {
+		t.Fatalf("%d messages wait", n)
+	}
+	l.SetControlCallers(l.enrollment, nil)
+	l.sender.take()
+	l.end()
+	if aborted, ended := l.sender.take(); !slices.Equal(aborted, []string{session}) || !slices.Equal(ended, []string{session}) {
+		t.Errorf("stopped %v, ended %v", aborted, ended)
+	}
+}
+
+func TestNothingIsSentThatCannotBeNoted(t *testing.T) {
+	l := startLeft(t)
+	session, _ := l.setUp()
+	l.rest(session)
+	if _, err := l.db.Exec(`DROP TABLE control_left`); err != nil {
+		t.Fatal(err)
+	}
+	l.drain(session)
+	if n := l.queued(session); n != 1 {
+		t.Errorf("%d messages wait, want 1", n)
+	}
+	// Whose it is cannot be told, so it is not the user's.
+	if l.mayRunLeft(l.leftBy(control.LeftSession, session)) || l.maySend("", session) {
+		t.Error("it may start")
+	}
+	if !l.maySend(sourceThisPage, session) {
+		t.Error("the user's own message may not go")
+	}
+}
+
+func TestAShellCommandOfAnotherComputerStaysItsOwn(t *testing.T) {
+	l := startLeft(t)
+	session, _ := l.setUp()
+	l.sender.runsCommand.Store(true)
+	l.noteUserMessage(session, sourceThisPage)
+	if by, err := l.leftBy(control.LeftSession, session); by != l.win.ID || err != nil {
+		t.Errorf("of %q, %v", by, err)
+	}
+}
+
+func TestAMessageOfTheUserPassesOneThatMayNotGo(t *testing.T) {
+	l := startLeft(t)
+	session, _ := l.setUp()
+	l.rest(session)
+	if _, err := l.chatQueue.Add(session, "by the user", "", nil, sourceThisPage); err != nil {
+		t.Fatal(err)
+	}
+	l.SetControlCallers("", nil) // no list yet, so the first one waits
+	l.drain(session)
+	queue, err := l.chatQueue.List(session)
+	if err != nil || len(queue.Items) != 1 || queue.Items[0].Message == "by the user" {
+		t.Errorf("%+v %v", queue.Items, err)
+	}
+}
+
+func TestStartAnywayIsInTheLogAsResumed(t *testing.T) {
+	for do, want := range map[string]control.Kind{"pause": control.Stopped, "stop": control.Stopped, "resume": control.Resumed, "start": control.Resumed} {
+		s, _ := startUsed(t)
+		s.NoteControl(httptest.NewRequest(http.MethodPost, machines.PausePath+"?number=1&do="+do+"&id=x", nil), "website:test", winCaller)
+		if log, err := s.control.Log(5); err != nil || len(log) != 1 || log[0].Kind != want {
+			t.Errorf("%s: %+v %v", do, log, err)
+		}
+	}
+}
+
+func TestNoRestartElsewhereDuringAnUpdateAlsoWithAQuery(t *testing.T) {
+	s, mux := startUsed(t)
+	if err := s.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
+	s.machineUpdate.mu.Lock()
+	s.machineUpdate.run = &machineUpdate{}
+	s.machineUpdate.mu.Unlock()
+	for _, path := range []string{"/api/restart", "/api/restart?x=1"} {
+		r := httptest.NewRequest(http.MethodPost, "/api/ui/control", strings.NewReader(`{"to":"mini","method":"POST","path":"`+path+`"}`+"\n"))
+		r.RemoteAddr = "127.0.0.1:5000"
+		r.Header.Set("X-Pi-Token", remoteToken)
+		r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "update of your machines") {
+			t.Errorf("%s: %d %s", path, w.Code, w.Body)
 		}
 	}
 }

@@ -27,7 +27,8 @@ any more, or when this one is connected anew. Otherwise it could switch itself o
 | Schedules it made or changed | Switched off. Who saves one on a page makes it the user's own |
 | Sessions it began, wrote to or ran a command in | The run is stopped and its pi ended. Only a message of the user starts it again, which makes it his |
 
-`control_left` has the marks. A session with one passes it on to the sessions, schedules and messages that it makes through `pi-web-ctl`.
+`control_left` has the marks. A session gets its mark in the same step in which pi gets the work (`startFrom`), because the user can take the session over between two messages. What
+cannot be marked is not sent. In the queue a message that may not go holds up none after it. A session with one passes it on to the sessions, schedules and messages that it makes through `pi-web-ctl`.
 It is looked at every half second. After a start of pi-web, work of other computers waits until the website's list is there: a computer can have been
 removed meanwhile. A schedule that was due runs once then. For 10 seconds nothing of that computer starts, also if it was switched on again meanwhile.
 **Not ended:** what a command started outside pi-web, such as a process of its own or a cron job, and changed files.

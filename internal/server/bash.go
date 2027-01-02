@@ -54,7 +54,11 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 	}
 	defer s.stoppedSends.noteArrived(body.ID)
 	sessionID := resolved.Session.ID
-	s.noteWrites(r, sessionID)
+	source, err := s.noteWrites(r, sessionID)
+	if err != nil {
+		writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
 	// A terminal pi moves the end of the conversation while it runs, so pi-web's
 	// entry would branch the session. A command cannot wait in the queue.
 	if s.runsOutsidePiWeb(sessionID) {
@@ -67,10 +71,13 @@ func (s *Server) handleBash(w http.ResponseWriter, r *http.Request) {
 	var started workers.BashCommand
 	var run func(context.Context) workers.BashCommand
 	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
-		started, run, err = s.chatSender.StartBash(sessionID, resolved.Path, workers.BashCommand{
-			ID:                 body.ID,
-			Command:            command,
-			ExcludeFromContext: body.ExcludeFromContext,
+		err = s.startFrom(source, sessionID, func() (err error) {
+			started, run, err = s.chatSender.StartBash(sessionID, resolved.Path, workers.BashCommand{
+				ID:                 body.ID,
+				Command:            command,
+				ExcludeFromContext: body.ExcludeFromContext,
+			})
+			return err
 		})
 	})
 	if isStopped {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"pi-web/internal/chat"
 )
@@ -114,11 +115,41 @@ func (s *Store) markSent(tx *sql.Tx, sessionID string, position, offset int64) e
 	return nil
 }
 
-// SendHead makes the lowest-position queued item a copy, and returns it for sending.
-func (s *Store) SendHead(sessionID string, offset int64) (Item, bool, error) {
-	return s.read(sessionID, headOfQueue, func(tx *sql.Tx, item Item) error {
+// SendHead makes the first queued item that may go a copy, and returns it for sending. One
+// that may not go holds up none after it. may is asked before anything is locked.
+func (s *Store) SendHead(sessionID string, offset int64, may func(source string) bool) (Item, bool, error) {
+	rows, err := s.db.Query(`SELECT q.position, COALESCE(o.source, '') FROM chat_queue_items q
+		LEFT JOIN chat_queue_source o ON o.session_id = q.session_id AND o.position = q.position
+		WHERE q.session_id = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+			WHERE t.session_id = q.session_id AND t.position = q.position) AND`+notSent+`
+		ORDER BY q.position`, sessionID)
+	if err != nil {
+		return Item{}, false, fmt.Errorf("list queue: %w", err)
+	}
+	defer rows.Close()
+	type waiting struct {
+		position int64
+		source   string
+	}
+	var all []waiting
+	for rows.Next() {
+		var each waiting
+		if err := rows.Scan(&each.position, &each.source); err != nil {
+			return Item{}, false, fmt.Errorf("list queue: %w", err)
+		}
+		all = append(all, each)
+	}
+	if err := rows.Err(); err != nil {
+		return Item{}, false, fmt.Errorf("list queue: %w", err)
+	}
+	rows.Close()
+	first := slices.IndexFunc(all, func(each waiting) bool { return may(each.source) })
+	if first < 0 {
+		return Item{}, false, nil
+	}
+	return s.read(sessionID, itemInQueue, func(tx *sql.Tx, item Item) error {
 		return s.markSent(tx, sessionID, item.Position, offset)
-	}, sessionID)
+	}, sessionID, all[first].position)
 }
 
 // Requeue makes a copy an ordinary queued message again, at its old place.

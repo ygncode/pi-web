@@ -137,6 +137,7 @@ type Server struct {
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
 	controlCallers        controlCallers
+	leftMu                sync.Mutex // see startFrom
 	sessionEnds           sessionEnds
 	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
 	awayEnds              sync.Map // awayKey → awayEnd

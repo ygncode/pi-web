@@ -289,12 +289,13 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ask.ByUser = false // only pi-web itself can say so
-	if path, _, _ := strings.Cut(ask.Path, "?"); machines.IsLeadOnly(path) {
+	path, _, _ := strings.Cut(ask.Path, "?")
+	if machines.IsLeadOnly(path) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only pi-web itself can send this", "code": machines.CodePathForbidden})
 		return
 	}
 	// An update of the others that runs here would lose the computer.
-	if ask.Path == "/api/restart" && s.machineUpdate.active() {
+	if path == "/api/restart" && s.machineUpdate.active() {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return
 	}
@@ -302,7 +303,7 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		ask.Body = body
 	}
 	w.Header().Set(controlAfterHeader, s.controlIn.position()) // before it is asked, so that no news is missed
-	if path, _, _ := strings.Cut(ask.Path, "?"); ask.Method == http.MethodPost && createsSession[strings.TrimPrefix(path, "/")] {
+	if ask.Method == http.MethodPost && createsSession[strings.TrimPrefix(path, "/")] {
 		s.createThroughWebsite(w, r, ask, body)
 		return
 	}

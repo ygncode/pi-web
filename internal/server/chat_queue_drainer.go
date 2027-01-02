@@ -5,13 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
 	"pi-web/internal/chat"
 	"pi-web/internal/chatqueue"
-	"pi-web/internal/control"
 	"pi-web/internal/workers"
 )
 
@@ -201,7 +199,9 @@ func (d *queueDrainer) drainSession(sessionID string) {
 		// from the UI.
 		return
 	}
-	item, ok, err := d.server.chatQueue.SendHead(sessionID, fileSize(resolved.Path))
+	item, ok, err := d.server.chatQueue.SendHead(sessionID, fileSize(resolved.Path), func(source string) bool {
+		return d.server.maySend(source, sessionID)
+	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "queue drainer: SendHead %s: %v\n", sessionID, err)
 		return
@@ -209,19 +209,13 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
-	if callerID, ok := strings.CutPrefix(item.Source, sourceOtherComputer+" "); ok && !d.server.mayRunLeft(callerID) ||
-		!isPerson(item.Source) && !d.server.mayRunLeft(d.server.leftBy(control.LeftSession, sessionID)) {
-		// It waits for the website's list, or endLeft deletes what is its own. No page is told.
-		if err := d.server.chatQueue.Requeue(item.SessionID, item.Position); err != nil {
-			fmt.Fprintf(os.Stderr, "queue drainer: put back %s position %d: %v\n", item.SessionID, item.Position, err)
-		}
-		return
-	}
 	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}
 	if instructions, isCompact := chat.CompactCommand(item.Message); isCompact {
 		// A queued "/compact" compacts when its turn comes. Sent as a prompt
 		// it would reach the model as text.
-		if err := d.server.startCompaction(sessionID, resolved.Path, instructions); err != nil {
+		if err := d.server.startFrom(item.Source, sessionID, func() error {
+			return d.server.startCompaction(sessionID, resolved.Path, instructions)
+		}); err != nil {
 			d.restore(item, err)
 		} else {
 			d.forget(item)
@@ -248,7 +242,18 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				err = d.server.chatSender.Reload(ctx, sessionID, resolved.Path)
 			} else {
 				var send func(context.Context, func(error)) error
-				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
+				isNoted := false
+				err = d.server.startFrom(item.Source, sessionID, func() (err error) {
+					isNoted = true
+					send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req)
+					return err
+				})
+				if !isNoted {
+					d.server.rulesDidNotGoOut(sessionID)
+					d.restore(item, err)
+					return
+				}
+				if err == nil {
 					err = send(ctx, func(err error) {
 						d.server.messageDidNotGoOut(sessionID)
 						// Or shutting down. Those are restored below, at their old place.

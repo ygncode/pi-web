@@ -191,7 +191,11 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		return "", nil, fmt.Errorf("resolve session: %w", err)
 	}
 	sessionID = resolved.Session.ID
-	if callerID := s.leftBy(control.LeftSchedule, sc.ID); callerID != "" {
+	callerID, err := s.leftBy(control.LeftSchedule, sc.ID)
+	if err != nil {
+		return "", nil, err
+	}
+	if callerID != "" {
 		if err := s.control.Leave(control.Left{Kind: control.LeftSession, ID: sessionID, CallerID: callerID}); err != nil {
 			return "", nil, err
 		}

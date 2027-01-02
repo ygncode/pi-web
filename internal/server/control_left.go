@@ -73,34 +73,41 @@ func (s *Server) mayUseThis(callerID string) (bool, error) {
 }
 
 // leftFor is the computer for which r does something: the one that sent it, or the one whose
-// session runs the program that sent it. "" for the user.
-func (s *Server) leftFor(r *http.Request) string {
+// session runs the program that sent it. "" for the user. An error: it cannot be told.
+func (s *Server) leftFor(r *http.Request) (string, error) {
 	if computer, ok := auth.FromOtherComputer(r.Context()); ok {
-		return computer.ID
+		return computer.ID, nil
+	}
+	if s.control == nil {
+		return "", nil // a Server of a test, without a database
+	}
+	all, err := s.control.AllLeft()
+	if err != nil {
+		return "", err
+	}
+	// Most have none. Then it does not matter who asks, which takes a while to find out.
+	if !slices.ContainsFunc(all, func(left control.Left) bool { return left.Kind == control.LeftSession }) {
+		return "", nil
 	}
 	caller, err := s.callingSession(r)
 	if err != nil || caller == "" {
-		return ""
+		return "", err
 	}
 	return s.leftBy(control.LeftSession, caller)
 }
 
-func (s *Server) leftBy(kind control.LeftKind, id string) string {
+func (s *Server) leftBy(kind control.LeftKind, id string) (string, error) {
 	if s.control == nil {
-		return "" // a Server of a test, without a database
+		return "", nil // a Server of a test, without a database
 	}
-	callerID, err := s.control.LeftBy(kind, id)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "control: %v\n", err)
-	}
-	return callerID
+	return s.control.LeftBy(kind, id)
 }
 
 // noteLeft is called before the session or schedule can do anything.
 func (s *Server) noteLeft(r *http.Request, kind control.LeftKind, id string) error {
-	callerID := s.leftFor(r)
-	if callerID == "" || s.control == nil {
-		return nil
+	callerID, err := s.leftFor(r)
+	if err != nil || callerID == "" || s.control == nil {
+		return err
 	}
 	return s.control.Leave(control.Left{Kind: kind, ID: id, CallerID: callerID})
 }
@@ -136,21 +143,43 @@ func (s *Server) noteMadeSession(r *http.Request, id string) error {
 	return errors.Join(err, fileinuse.Retry(func() error { return os.Remove(resolved.Path) }))
 }
 
-// noteWrites is for a message or command that r sends to the session.
-func (s *Server) noteWrites(r *http.Request, sessionID string) {
-	if isPerson(s.messageSource(r)) {
+// noteWrites is for a message or command that r sends to the session. source is that of the
+// message: one of a session that another computer left is that computer's too.
+func (s *Server) noteWrites(r *http.Request, sessionID string) (source string, err error) {
+	source = s.messageSource(r)
+	if isPerson(source) {
 		s.takeSessionOver(sessionID)
-		return
+		return source, nil
 	}
-	if err := s.noteLeft(r, control.LeftSession, sessionID); err != nil {
-		fmt.Fprintf(os.Stderr, "control: %v\n", err)
+	callerID, err := s.leftFor(r)
+	if err != nil {
+		return "", fmt.Errorf("not sent: it cannot be told who asks: %w", err)
 	}
+	if callerID != "" {
+		source = sourceOtherComputer + " " + callerID
+	}
+	return source, s.startFrom(source, sessionID, func() error { return nil })
+}
+
+// startFrom gives work with this source to pi. The session gets the mark in the same step:
+// between two messages of another computer the user can have taken it over.
+func (s *Server) startFrom(source, sessionID string, start func() error) error {
+	s.leftMu.Lock()
+	defer s.leftMu.Unlock()
+	if callerID, ok := strings.CutPrefix(source, sourceOtherComputer+" "); ok && s.control != nil {
+		if err := s.control.Leave(control.Left{Kind: control.LeftSession, ID: sessionID, CallerID: callerID}); err != nil {
+			return fmt.Errorf("not sent: it could not be noted for which computer: %w", err)
+		}
+	}
+	return start()
 }
 
 // takeSessionOver: what the user starts in a session is his own, also where another
-// computer worked before. A run that goes on stays what it is.
+// computer worked before. A run or a shell command that goes on stays what it is.
 func (s *Server) takeSessionOver(sessionID string) {
-	if !s.isResponding(sessionID) {
+	s.leftMu.Lock()
+	defer s.leftMu.Unlock()
+	if !s.computeRunningStatus(sessionID) {
 		s.takeOver(control.LeftSession, sessionID)
 	}
 }
@@ -164,17 +193,29 @@ func (s *Server) takeOver(kind control.LeftKind, id string) {
 	}
 }
 
-// mayRunLeft reports whether what the computer left may start now. Not when that cannot
-// be told. "" is the user.
-func (s *Server) mayRunLeft(callerID string) bool {
-	if callerID == "" {
+// mayRunLeft reports whether what the computer left may start now. "" is the user. Not when
+// it cannot be told whose it is, or whether that one may use this computer.
+func (s *Server) mayRunLeft(callerID string, err error) bool {
+	if err == nil && callerID == "" {
 		return true
 	}
-	may, err := s.mayUseThis(callerID)
+	may := false
+	if err == nil {
+		may, err = s.mayUseThis(callerID)
+	}
 	if err != nil && !errors.Is(err, errNoCallersYet) {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
 	return may && err == nil && !s.isEnding(callerID)
+}
+
+// maySend reports whether a waiting message with this source may go to pi. One that is
+// nobody's, such as a report, goes with its session.
+func (s *Server) maySend(source, sessionID string) bool {
+	if callerID, ok := strings.CutPrefix(source, sourceOtherComputer+" "); ok {
+		return s.mayRunLeft(callerID, nil)
+	}
+	return isPerson(source) || s.mayRunLeft(s.leftBy(control.LeftSession, sessionID))
 }
 
 func (s *Server) followControlLeft(stop <-chan struct{}) {

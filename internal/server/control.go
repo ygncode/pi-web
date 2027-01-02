@@ -51,7 +51,7 @@ func controlKind(method, path string) control.Kind {
 func (s *Server) NoteControl(r *http.Request, enrollment string, caller remote.ControlCaller) bool {
 	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}
 	kind := controlKind(r.Method, r.URL.Path)
-	if kind == control.Stopped && r.URL.Query().Get("do") == swarms.OrderResume {
+	if do := r.URL.Query().Get("do"); kind == control.Stopped && (do == swarms.OrderResume || do == orderStart) {
 		kind = control.Resumed
 	}
 	// Only one that is here: any other text could fill the log.

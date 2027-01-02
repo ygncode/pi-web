@@ -110,8 +110,13 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return
 	}
-	if !isPerson(s.messageSource(r)) {
-		s.noteWrites(r, sessionID)
+	source := s.messageSource(r)
+	if !isPerson(source) { // his own takes the session over when it is sent
+		var err error
+		if source, err = s.noteWrites(r, sessionID); err != nil {
+			writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+			return
+		}
 	}
 	// Before it is added, or the queue drainer could send it first.
 	held, opens := pausedForAgent, false
@@ -126,7 +131,7 @@ func (s *Server) handleChatQueuePost(w http.ResponseWriter, r *http.Request) {
 		message = s.withSwarmRules(sessionID, message)
 		s.rulesDidNotGoOut(sessionID) // it can still be deleted here
 	}
-	item, err := s.chatQueue.Add(sessionID, message, displayText, images, s.messageSource(r))
+	item, err := s.chatQueue.Add(sessionID, message, displayText, images, source)
 	switch {
 	case errors.Is(err, chatqueue.ErrQueuedImagesTooLarge):
 		writeJSONError(w, http.StatusRequestEntityTooLarge, err.Error())
