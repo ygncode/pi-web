@@ -354,6 +354,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.swarms.CloseOpenStarts(); err != nil {
+		fmt.Fprintf(os.Stderr, "starts for other computers: %v\n", err)
+	}
 	if err := s.swarms.NoteAllUnsureStarts(); err != nil {
 		fmt.Fprintf(os.Stderr, "starts on other machines: %v\n", err)
 	}

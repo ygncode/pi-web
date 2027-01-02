@@ -905,3 +905,52 @@ func TestAnOrderKeepsWhetherTheUserPressed(t *testing.T) {
 		t.Fatal("no page sent it")
 	}
 }
+
+// Nothing else tells a page that the order has arrived. It read the swarm before.
+func TestThePagesLookAgainOnceAnOrderHasArrived(t *testing.T) {
+	hub, _, _, _, _ := startAwayPause(t)
+	swarm, err := hub.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.swarms.OrderAway(swarm.ID, "pause", false, false); err != nil {
+		t.Fatal(err)
+	}
+	page := hub.addClient("lead.jsonl")
+	defer hub.removeClient(page)
+	looks := func() (count int) {
+		for {
+			select {
+			case msg := <-page.ch:
+				if strings.Contains(msg, "swarm-look") {
+					count++
+					if state := hub.pausesAway(); len(state) != 1 || state[awayKey("pirc", swarmAwayID(t, hub))] != "done" {
+						t.Fatal("told before it was noted", state)
+					}
+				}
+			default:
+				return count
+			}
+		}
+	}
+	off := pirc(t, hub)
+	off.Machine.URL = "http://127.0.0.1:1"
+	if err := hub.deliverOrders(t.Context(), off); err == nil || looks() != 0 {
+		t.Fatal("told of an order that did not arrive", err)
+	}
+	if err := hub.deliverOrders(t.Context(), pirc(t, hub)); err != nil || looks() != 1 {
+		t.Fatal("nobody was told", err)
+	}
+	if err := hub.deliverOrders(t.Context(), pirc(t, hub)); err != nil || looks() != 0 {
+		t.Fatal("told again", err)
+	}
+}
+
+func swarmAwayID(t *testing.T, hub *Server) string {
+	t.Helper()
+	all, err := hub.swarms.AllAway()
+	if err != nil || len(all) != 1 {
+		t.Fatal(all, err)
+	}
+	return all[0].SessionID
+}
