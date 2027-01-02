@@ -133,10 +133,6 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place}); err == nil {
 		body, err = json.Marshal(fields)
 	}
-	isCopy := !strings.HasSuffix(r.URL.Path, "/new-session")
-	if err == nil && isCopy {
-		err = s.swarms.NoteCopy(place)
-	}
 	if err != nil {
 		_ = s.swarms.GiveBackAway(place)
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -176,7 +172,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	}
 	switch {
 	case isMade:
-		if remote, ok := s.awayRemote(target.key); ok && isCopy {
+		if remote, ok := s.awayRemote(target.key); ok && !strings.HasSuffix(r.URL.Path, "/new-session") {
 			if err := s.noteCopyAway(ctx, remote, id); err != nil {
 				fmt.Fprintf(os.Stderr, "the last answer in the copy %s on %s: %v\n", id, target.key, err)
 			}
