@@ -122,8 +122,9 @@ func (w *piRPCWorker) consumeKept() {
 		}
 		break
 	}
-	w.setError(failure)
+	// Before the error: that ends Prompt, which would call its message lost.
 	w.reportAllCopies(outcome)
+	w.setError(failure)
 	w.mu.Lock()
 	w.kept.isOver = true
 	w.mu.Unlock()
