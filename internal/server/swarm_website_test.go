@@ -1,0 +1,140 @@
+package server
+
+import (
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"pi-web/internal/control"
+	"pi-web/internal/remote"
+	"pi-web/internal/swarms"
+)
+
+// startWebsiteSwarm: lead.jsonl on win runs pi-web-ctl, and the website is between win and
+// mini. Nothing else connects them.
+func startWebsiteSwarm(t *testing.T) (site *controlWebsite, win, mini *Server, url string, there *pauseSender, ctl piWebCtl) {
+	t.Helper()
+	site = newControlWebsite(t)
+	there = &pauseSender{}
+	mini, _ = startPiWeb(t, remoteToken, there)
+	win, srv := startPiWeb(t, hubToken, &swarmSender{session: "lead.jsonl", pid: os.Getpid()})
+	if err := win.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
+	writeSessionFile(t, win.sessionsDir, "p", "lead.jsonl")
+	site.connect(mini, controlMiniID)
+	site.connect(win, controlWinID)
+	win.startTask(win.followMachineRuns)
+	return site, win, mini, srv.URL, there, newPiWebCtl(t, win.agentDir, srv.URL, hubToken, t.TempDir(), "")
+}
+
+func (site *controlWebsite) countAsked() int {
+	site.mu.Lock()
+	defer site.mu.Unlock()
+	return len(site.asked)
+}
+
+func TestASwarmThroughTheWebsite(t *testing.T) {
+	site, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir(), "--name", "Build there")["id"].(string)
+	all, count := swarmOfLead(t, url)
+	if count != 2 || all[1].ID != id || all[1].MachineName != "mini" || all[1].StartedBy != "lead.jsonl" || all[1].State == "offline" {
+		t.Fatalf("%d %+v", count, all)
+	}
+	if isLed, err := mini.isLedFrom(mini.websiteKey(controlWinID), id); err != nil || !isLed {
+		t.Fatal("mini does not know who leads it", err)
+	}
+
+	// Its end comes as a report, once.
+	saysThere(t, mini, id, "a1", "", builtThere)
+	mini.queueControlNews(control.Caller{ID: mini.websiteKey(controlWinID)}, remote.ControlNews{SessionID: id, State: "finished"})
+	waitUntil(t, "the report", func() bool { return len(reports(t, win)) == 1 })
+	if report := reports(t, win)[0]; !strings.Contains(report, "Built.") || !strings.Contains(report, "on mini") {
+		t.Fatal(report)
+	}
+	// A page that asks again costs nothing.
+	asked := 0
+	waitUntil(t, "the end of the look after the news", func() bool {
+		asked = site.countAsked()
+		swarmOfLead(t, url)
+		return site.countAsked() == asked
+	})
+	time.Sleep(300 * time.Millisecond)
+	swarmOfLead(t, url)
+	asked = site.countAsked()
+	for range 5 {
+		swarmOfLead(t, url)
+	}
+	if now := site.countAsked(); now != asked {
+		t.Fatalf("%d requests for pages that look again", now-asked)
+	}
+	if now := len(reports(t, win)); now != 1 {
+		t.Fatal(now, "reports")
+	}
+}
+
+func TestPauseAndResumeThroughTheWebsite(t *testing.T) {
+	_, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+	tell := func(body string) {
+		req := browserRequest(t, t.Context(), http.MethodPost, url+"/api/swarm?id=lead.jsonl", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		if res, text := do(t, req); res.StatusCode != http.StatusOK {
+			t.Fatal(res.StatusCode, text)
+		}
+	}
+	tell(`{"pause":true}`)
+	waitUntil(t, "the pause there", func() bool { return mini.isPaused(id) })
+	tell(`{"resume":true}`)
+	waitUntil(t, "the resume there", func() bool { return !mini.isPaused(id) })
+
+	// Without a press on a page mini refuses, and that is final.
+	tell(`{"pause":true}`)
+	waitUntil(t, "the second pause", func() bool { return mini.isPaused(id) })
+	swarm, err := win.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := win.orderAway(t.Context(), swarm, swarms.OrderResume, false, false); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "the refusal", func() bool {
+		order, _, err := win.swarms.OrderOf(win.websiteKey(controlMiniID), id)
+		return err == nil && order.State == swarms.OrderRefused
+	})
+	if !mini.isPaused(id) {
+		t.Fatal("resumed without the user")
+	}
+}
+
+func TestALostStartThroughTheWebsiteIsFound(t *testing.T) {
+	site, _, mini, url, _, ctl := startWebsiteSwarm(t)
+	ctl.json("session", "list", "--machine", "mini")
+	site.mu.Lock()
+	site.lose = true
+	site.mu.Unlock()
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+	if all, count := swarmOfLead(t, url); count != 2 || all[1].ID != id {
+		t.Fatalf("%d %+v", count, all)
+	}
+	if list, err := mini.cache.LoadAll(mini.sessionsDir); err != nil || len(list) != 1 {
+		t.Fatal(len(list), "sessions there", err)
+	}
+}
+
+func TestNoStartWhileTheComputerIsSwitchedOff(t *testing.T) {
+	_, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())
+	if remote.Command([]string{"control", "off"}, remote.AgentDirs{Default: mini.agentDir}, nil, os.Stderr, os.Stderr) != 0 {
+		t.Fatal("could not switch it off")
+	}
+	if out, err := ctl.run("session", "new", "--machine", "mini", "--project", t.TempDir()); err == nil || !strings.Contains(out, "switched this off") {
+		t.Fatal(out)
+	}
+	win.websiteSeen.drop(win.websiteKey(controlMiniID))
+	if all, count := swarmOfLead(t, url); count != 2 || all[1].State != "offline" {
+		t.Fatalf("a refused start takes a place: %d %+v", count, all)
+	}
+}

@@ -75,6 +75,8 @@ const (
 	OrderOpen   = "open"
 	OrderDone   = "done"
 	OrderTooOld = "too_old" // the pi-web there knows no pause
+	// OrderRefused: that computer does not take this order from here, and will not later.
+	OrderRefused = "refused"
 )
 
 type Order struct {

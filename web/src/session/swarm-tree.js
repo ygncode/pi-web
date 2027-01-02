@@ -43,6 +43,9 @@ export function swarmTree({ sessions = [], paused = false }) {
   return { lead: first ? nodeOf(first) : null, nodes };
 }
 
+/** Reached through the website: this pi-web has no pages of that computer. */
+export const isOnWebsite = ({ machine }) => !!machine && machine.includes(' ');
+
 /** The same id on two machines is two sessions. */
 export const keyOfNode = ({ session }) => `${session.machine || ''}/${session.id}`;
 

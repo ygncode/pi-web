@@ -299,6 +299,9 @@ export default {
   'swarm.pausedAway':
     'Die Pause hat nicht alle Sitzungen auf anderen Computern erreicht. Diese laufen weiter, bis du sie stoppst.',
   'swarm.pausedUnknown': 'Diese antworten nicht und arbeiten möglicherweise noch: {names}.',
+  'swarm.notResumed': 'Nicht alle Sitzungen wurden fortgesetzt',
+  'swarm.orderRefused':
+    'Diese nehmen keine Anweisungen mehr von diesem Computer an: {names}. Öffne sie, um sie dort anzuhalten oder fortzusetzen.',
   'swarm.stateIdle': 'Arbeitet nicht',
   'swarm.stateOffline': 'Maschine antwortet nicht',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',

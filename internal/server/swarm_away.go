@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/remote"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
@@ -73,6 +74,9 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 // awayRemote is how this computer reaches another one of a swarm. ok is false when the user
 // has removed it.
 func (s *Server) awayRemote(key string) (remote machines.Remote, ok bool) {
+	if _, _, ok := websiteComputer(key); ok {
+		return s.websiteRemote(key)
+	}
 	// Like the proxy, never use a stored token once the hub has none.
 	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
 		return remote, false
@@ -238,7 +242,7 @@ func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) 
 // there can answer 5xx too, after the machine got the request.
 func isRefusal(status int, answer map[string]any) bool {
 	message, _ := answer["error"].(string)
-	return status >= 400 && status < 500 || status >= 500 && message != "" && answer["code"] != machines.CodeOffline
+	return status >= 400 && status < 500 || status >= 500 && message != "" && answer["code"] != machines.CodeOffline && answer["code"] != remote.CodeControlUnconfirmed
 }
 
 // heldResponse keeps a small answer.
@@ -317,8 +321,9 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 	}
 	var asking sync.WaitGroup
 	for id, places := range ofMachine {
-		if s.machines == nil || !s.auth.Enabled() {
-			break // not removed: nobody can be asked
+		_, _, isWebsite := websiteComputer(id)
+		if !isWebsite && (s.machines == nil || !s.auth.Enabled()) {
+			continue // not removed: nobody can be asked
 		}
 		remote, ok := s.awayRemote(id)
 		for _, i := range places {
@@ -326,6 +331,10 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 				answer[i].MachineName, answer[i].State = id, "archived" // the user removed the machine
 				answer[i].Pause = ""                                    // nobody will answer to it
 			}
+		}
+		if ok && isWebsite {
+			asking.Go(func() { s.askWebsiteComputer(ctx, remote, answer, places) })
+			continue
 		}
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
 			continue

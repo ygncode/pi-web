@@ -11,6 +11,7 @@
   import { postJSON } from '../../shared/api.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
+  import { isOnWebsite } from '../../session/swarm-tree.js';
 
   // known: { answer, askedAt }, the newest answer of /api/swarm that the page around this
   // has. Then both always show the same, and nothing below the cards moves.
@@ -58,6 +59,10 @@
       ({ state, pause }) => state === 'offline' || (pause === 'open' && state !== 'running'),
     ),
   );
+  // That computer does not take orders from here any more.
+  const refusedAway = $derived(
+    (swarm.sessions || []).filter(({ machine, pause }) => machine && pause === 'refused'),
+  );
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);
 
   const allHeld = $derived(
@@ -97,6 +102,7 @@
     machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
   const isUsable = ({ question, ...session }) =>
     isBelow(session) &&
+    !isOnWebsite(session) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -163,8 +169,9 @@
   // The server can know of something only after the end of the run was seen here.
   onMount(() => {
     const onNews = () => loadSoon(0);
-    window.addEventListener('pi-swarm-news', onNews);
-    return () => window.removeEventListener('pi-swarm-news', onNews);
+    const events = ['pi-swarm-news', 'pi-swarm-look'];
+    events.forEach((name) => window.addEventListener(name, onNews));
+    return () => events.forEach((name) => window.removeEventListener(name, onNews));
   });
   onDestroy(() => {
     clearTimeout(timer);
@@ -339,6 +346,11 @@
                   .map(({ name, machineName }) => `${name} (${machineName})`)
                   .join(', '),
               })}{/if}
+            {#if refusedAway.length > 0}{t('swarm.orderRefused', {
+                names: refusedAway
+                  .map(({ name, machineName }) => `${name} (${machineName})`)
+                  .join(', '),
+              })}{/if}
             {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
                 count: swarm.backgroundJobs,
@@ -355,7 +367,7 @@
                 <button
                   type="button"
                   class="swarm-question-option"
-                  disabled={!!sending || (!!session.machine && !!machineId)}
+                  disabled={!!sending || isOnWebsite(session) || (!!session.machine && !!machineId)}
                   onclick={() => stopNow(session)}>{t('swarm.stopNow')}</button
                 >
               </li>
@@ -365,6 +377,22 @@
         <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
           >{t('swarm.resume')}</button
         >
+      </div>
+    </section>
+  {/if}
+  {#if !swarm.paused && refusedAway.length > 0}
+    <section class="swarm-questions" aria-label={t('swarm.notResumed')}>
+      <div class="swarm-question swarm-question--quiet">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text">{t('swarm.notResumed')}</p>
+          <p class="swarm-question-reason">
+            {t('swarm.orderRefused', {
+              names: refusedAway
+                .map(({ name, machineName }) => `${name} (${machineName})`)
+                .join(', '),
+            })}
+          </p>
+        </div>
       </div>
     </section>
   {/if}
@@ -392,7 +420,7 @@
               <button
                 type="button"
                 class="swarm-question-option"
-                disabled={!!sending}
+                disabled={!!sending || isOnWebsite(session)}
                 onclick={() => startAnyway(session)}>{t('swarm.startAnyway')}</button
               >
             </li>

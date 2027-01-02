@@ -293,6 +293,9 @@ export default {
   'swarm.pausedAway':
     'Lệnh tạm dừng chưa đến được tất cả các phiên trên những máy khác. Các phiên đó vẫn tiếp tục chạy cho đến khi bạn dừng chúng.',
   'swarm.pausedUnknown': 'Các phiên sau không phản hồi và có thể vẫn đang làm việc: {names}.',
+  'swarm.notResumed': 'Không phải tất cả các phiên đều được tiếp tục',
+  'swarm.orderRefused':
+    'Các phiên này không còn nhận lệnh từ máy tính này nữa: {names}. Hãy mở chúng để tạm dừng hoặc tiếp tục tại đó.',
   'swarm.stateIdle': 'Không làm việc',
   'swarm.stateOffline': 'Máy không phản hồi',
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',

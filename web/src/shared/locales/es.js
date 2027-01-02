@@ -300,6 +300,9 @@ export default {
   'swarm.pausedAway':
     'La pausa no llegó a todas las sesiones de otros equipos. Esas continúan hasta que las detengas.',
   'swarm.pausedUnknown': 'Estas no responden y puede que sigan trabajando: {names}.',
+  'swarm.notResumed': 'No se reanudaron todas las sesiones',
+  'swarm.orderRefused':
+    'Estas ya no aceptan órdenes de este equipo: {names}. Ábrelas para pausarlas o reanudarlas allí.',
   'swarm.stateIdle': 'Sin trabajar',
   'swarm.stateOffline': 'La máquina no responde',
   'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',

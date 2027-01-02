@@ -303,6 +303,9 @@ export default {
   'swarm.pausedAway':
     'Hindi umabot ang pag-pause sa lahat ng session sa ibang mga computer. Magpapatuloy ang mga iyon hanggang sa ihinto mo ang mga ito.',
   'swarm.pausedUnknown': 'Hindi sumasagot ang mga ito, at maaaring gumagana pa rin: {names}.',
+  'swarm.notResumed': 'Hindi lahat ng session ay naipagpatuloy',
+  'swarm.orderRefused':
+    'Hindi na tumatanggap ng utos mula sa computer na ito ang mga ito: {names}. Buksan ang mga ito para i-pause o ipagpatuloy ang mga ito roon.',
   'swarm.stateIdle': 'Hindi gumagana',
   'swarm.stateOffline': 'Hindi sumasagot ang machine',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',

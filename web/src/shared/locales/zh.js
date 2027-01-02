@@ -287,6 +287,9 @@ export default {
   'swarm.pausedHere': '已在这台计算机上暂停',
   'swarm.pausedAway': '暂停未能传达到其他计算机上的所有会话。那些会话会继续运行,直到你将其停止。',
   'swarm.pausedUnknown': '以下会话没有响应,可能仍在工作:{names}。',
+  'swarm.notResumed': '并非所有会话都已恢复运行',
+  'swarm.orderRefused':
+    '以下会话不再接受来自这台计算机的指令:{names}。请打开它们,在那里暂停或恢复运行。',
   'swarm.stateIdle': '未在工作',
   'swarm.stateOffline': '机器无响应',
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',

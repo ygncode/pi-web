@@ -55,6 +55,7 @@ type lineFrame struct {
 	Code      string            `json:"code,omitempty"`
 	Number    string            `json:"number,omitempty"`
 	Session   string            `json:"session,omitempty"`
+	ByUser    bool              `json:"byUser,omitempty"`
 	State     string            `json:"state,omitempty"`
 	Control   int               `json:"control,omitempty"`
 	ControlOn *bool             `json:"controlOn,omitempty"`
@@ -147,6 +148,7 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 	var ask struct {
 		To, Method, Path string
 		Headers          map[string]string
+		ByUser           bool
 	}
 	content, _ := io.ReadAll(r.Body)
 	head, body, _ := bytes.Cut(content, []byte("\n"))
@@ -161,7 +163,7 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 	lose := site.lose
 	site.lose = false
 	site.mu.Unlock()
-	site.send(controlMiniID, lineFrame{T: "control", ID: id, From: from, FromName: "win", Method: ask.Method, Path: ask.Path, Headers: ask.Headers, Body: hasBody})
+	site.send(controlMiniID, lineFrame{T: "control", ID: id, From: from, FromName: "win", Method: ask.Method, Path: ask.Path, Headers: ask.Headers, Body: hasBody, ByUser: ask.ByUser})
 	if hasBody {
 		site.mu.Lock()
 		conn := site.lines[controlMiniID]

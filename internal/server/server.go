@@ -140,6 +140,9 @@ type Server struct {
 	awayOff               sync.Map   // machine id → when it did not answer, see awaySessions
 	awayEnds              sync.Map   // awayKey → awayEnd
 	awaySigns             sync.Map   // machine id → chan struct{}, see lookAtMachine
+	websiteNames          sync.Map   // id of a computer at the website → its name
+	websiteAsks           sync.Map   // key of such a computer → chan struct{}, see askThroughWebsite
+	websiteSeen           websiteSeen
 	orderLocks            sync.Map   // machine id → *sync.Mutex, see orderLock
 	ordersHereMu          sync.Mutex // one order at a time, see followOrder
 	allowancesMu          sync.Mutex

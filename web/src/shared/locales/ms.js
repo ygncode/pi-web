@@ -296,6 +296,9 @@ export default {
   'swarm.pausedAway':
     'Jeda tidak sampai kepada semua sesi pada mesin lain. Sesi tersebut akan terus berjalan sehingga anda menghentikannya.',
   'swarm.pausedUnknown': 'Sesi ini tidak menjawab dan mungkin masih bekerja: {names}.',
+  'swarm.notResumed': 'Tidak semua sesi disambung semula',
+  'swarm.orderRefused':
+    'Sesi berikut tidak lagi menerima arahan daripada komputer ini: {names}. Buka sesi tersebut untuk menjeda atau menyambung semula di sana.',
   'swarm.stateIdle': 'Tidak bekerja',
   'swarm.stateOffline': 'Mesin tidak menjawab',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
