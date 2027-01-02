@@ -32,8 +32,11 @@ type ControlNews struct {
 	Computer  string // an id. At the one who asked: where it happened. At the target: who asked
 	Number    string
 	SessionID string
-	State     string // started, refused, failed, or finished for a run of its session
+	State     string // finished for a run of its session, or ControlLook without any
 }
+
+// ControlLook is news without a session: something may have been missed on that computer.
+const ControlLook = "look"
 
 // OtherComputer is another computer of the account. ID is the website's.
 type OtherComputer struct {

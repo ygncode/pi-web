@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"os"
@@ -88,7 +89,19 @@ func (l *line) queueState(piReady, terminalOn, controlOn bool) {
 }
 
 // followControl ends what is open when the user switches it off here, and tells the website.
+// While it is on, it also passes on the news. Each time that begins, the machine tells
+// those who may have missed something.
 func (l *line) followControl(on bool) {
+	stopNews := func() {}
+	defer func() { stopNews() }()
+	startNews := func() {
+		ctx, cancel := context.WithCancel(l.ctx)
+		stopNews = cancel
+		l.workers.Go(func() { l.followControlNews(ctx) })
+	}
+	if on {
+		startNews()
+	}
 	ticker := time.NewTicker(configCheck)
 	defer ticker.Stop()
 	for {
@@ -104,12 +117,16 @@ func (l *line) followControl(on bool) {
 		if now != on {
 			on = now
 			l.queueState(l.machine.MachineInfo(l.ctx).PiReady, l.terminal && l.machine.TerminalsOn(), on)
+			stopNews()
+			if on { // after the state, or the website would still refuse who looks
+				startNews()
+			}
 		}
 	}
 }
 
-func (l *line) followControlNews() {
-	l.machine.FollowControlNews(l.ctx, l.enrollment, func(news ControlNews) {
+func (l *line) followControlNews(ctx context.Context) {
+	l.machine.FollowControlNews(ctx, l.enrollment, func(news ControlNews) {
 		if l.controlAllowed() {
 			l.queue(frame{T: "control-news", To: news.Computer, Number: news.Number, Session: news.SessionID, State: news.State})
 		}

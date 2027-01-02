@@ -29,6 +29,7 @@ const LogTableDDL = `CREATE TABLE IF NOT EXISTS control_log (
 const UsersTableDDL = `CREATE TABLE IF NOT EXISTS control_users (
 	session_id TEXT NOT NULL,
 	caller     TEXT NOT NULL,
+	last_at    INTEGER NOT NULL,
 	PRIMARY KEY (session_id, caller)
 )`
 
@@ -108,13 +109,23 @@ func (s *Store) Log(limit int) ([]Entry, error) {
 
 // Uses notes that caller writes to the session.
 func (s *Store) Uses(caller Caller, sessionID string) error {
-	_, err := s.db.Exec(`INSERT INTO control_users (session_id, caller) VALUES (?, ?) ON CONFLICT DO NOTHING`, sessionID, caller.ID)
+	_, err := s.db.Exec(`INSERT INTO control_users (session_id, caller, last_at) VALUES (?, ?, ?)
+		ON CONFLICT (session_id, caller) DO UPDATE SET last_at = excluded.last_at`, sessionID, caller.ID, s.now().UnixMilli())
 	return err
 }
 
 // Users are the ids of the computers that wrote to the session.
 func (s *Store) Users(sessionID string) ([]string, error) {
-	rows, err := s.db.Query(`SELECT caller FROM control_users WHERE session_id = ?`, sessionID)
+	return s.callers(`SELECT caller FROM control_users WHERE session_id = ?`, sessionID)
+}
+
+// RecentUsers are the ids of the computers that wrote to any session since then.
+func (s *Store) RecentUsers(since time.Time) ([]string, error) {
+	return s.callers(`SELECT DISTINCT caller FROM control_users WHERE last_at >= ?`, since.UnixMilli())
+}
+
+func (s *Store) callers(query string, arg any) ([]string, error) {
+	rows, err := s.db.Query(query, arg)
 	if err != nil {
 		return nil, err
 	}

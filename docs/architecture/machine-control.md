@@ -48,7 +48,7 @@ the website.** A request never has that mark and the one of the website.
 | `hello` with `control: 2` and `controlOn` | Computer | The form it knows, and the switch here |
 | `state` with `controlOn` | Computer | After a change |
 | `{t:"control", id, from, fromName, byUser, method, path, headers, body}` | Website | A request of the computer `from`. `byUser` is that computer's word, counts only for `/api/pause-session`, and is in the log as `resumed`. Missing means no. Answered with `res`, `end` or `fail` like a `req`, with the same flow control |
-| `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to |
+| `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to (`finished`), or `look` without a session: it may have missed something |
 | `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is the id of the one where it happened |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has `control_off`,
@@ -76,6 +76,7 @@ The website's own refusals have a `code`; the texts for them are `controlProblem
 
 - **Nothing is sent twice.** When the answer to a change gets lost (`machine_unconfirmed`), `pi-web-ctl` says that it is not known whether it was done.
 - **`--wait` asks nobody in a loop.** It waits here (`/api/ui/control/wait`) for `control-news`, and looks at the other computer only when there is some, when the own line was away, and once at the end of its time. News waits 10 minutes for a line.
+- **News that got lost becomes one `look`.** A computer sends it to each one that wrote to a session here in the last 30 days, when its line comes up and when it is switched on again, and instead of news that were too old or too many (50 at once, then one a minute: the website drops more without a word). The website sends one itself when its own switch is turned on again. So nobody needs a timer.
 - **No restart there while this pi-web updates its machines.**
 
 ## The log

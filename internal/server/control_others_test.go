@@ -386,6 +386,11 @@ func TestNewsIsNotMissed(t *testing.T) {
 	if view.State != "" || added == nil {
 		t.Fatalf("%+v", view)
 	}
+	s.HearControlNews(&remote.ControlNews{Computer: "other", State: remote.ControlLook})
+	s.HearControlNews(&remote.ControlNews{Computer: "mini", State: remote.ControlLook})
+	if view, _ = in.next(view.After, "mini", "1", "s"); view.State != "look" {
+		t.Fatalf("after a look: %+v", view)
+	}
 	s.HearControlNews(nil)
 	if next, _ := in.next(view.After, "mini", "1", "s"); next.State != "look" {
 		t.Fatalf("after a lost line: %+v", next)

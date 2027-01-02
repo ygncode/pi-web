@@ -78,6 +78,12 @@ func TestTheComputersOfASession(t *testing.T) {
 	if users, err := store.Users("a.jsonl"); err != nil || len(users) != 2 {
 		t.Errorf("%v %v", users, err)
 	}
+	if users, err := store.RecentUsers(now.Add(-time.Hour)); err != nil || len(users) != 2 {
+		t.Errorf("%v %v", users, err)
+	}
+	if users, err := store.RecentUsers(now.Add(time.Hour)); err != nil || len(users) != 0 {
+		t.Errorf("%v %v", users, err)
+	}
 	if users, err := store.Users("b.jsonl"); err != nil || len(users) != 0 {
 		t.Errorf("%v %v", users, err)
 	}
