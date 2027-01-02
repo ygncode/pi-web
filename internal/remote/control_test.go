@@ -303,7 +303,7 @@ func TestUsingAnotherComputer(t *testing.T) {
 				w.WriteHeader(tc.status)
 				_, _ = w.Write([]byte(tc.body))
 			})
-			res, err := Control(t.Context(), path, ControlRequest{"mini", "POST", "/api/chat", map[string]string{"Content-Type": "x"}, strings.NewReader("raw\nbody")})
+			res, err := Control(t.Context(), path, ControlRequest{Computer: "mini", Method: "POST", Path: "/api/chat", Headers: map[string]string{"Content-Type": "x"}, Body: strings.NewReader("raw\nbody")})
 			if tc.code == "" {
 				if err != nil {
 					t.Fatal(err)

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"sync"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
@@ -204,7 +205,9 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusForbidden, "this session belongs to no swarm of that computer")
 		return
 	}
-	if what == swarms.OrderResume && !s.isByUser(r) {
+	// Another computer of the account can only give its word. It could run commands here anyway.
+	other, _ := auth.FromOtherComputer(r.Context())
+	if what == swarms.OrderResume && !other.ByUser && !s.isByUser(r) {
 		writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
 		return
 	}

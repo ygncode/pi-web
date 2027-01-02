@@ -42,6 +42,7 @@ const (
 	Stopped   Kind = "stopped" // a run or a command
 	Deleted   Kind = "deleted"
 	Archived  Kind = "archived"  // sessions were archived, brought back or deleted: only the body says which
+	Resumed   Kind = "resumed"   // a paused session: that computer says that its user did it
 	Restarted Kind = "restarted" // pi-web
 	Changed   Kind = "changed"   // anything else
 )

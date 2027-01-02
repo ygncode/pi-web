@@ -78,7 +78,7 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 	target := &url.URL{Path: path, RawQuery: query}
 	ctx := s.ctx
 	if s.caller != nil {
-		ctx = auth.WithOtherComputer(ctx, auth.OtherComputer{ID: s.caller.Scope(s.line.enrollment), Name: s.caller.Name})
+		ctx = auth.WithOtherComputer(ctx, auth.OtherComputer{ID: s.caller.Scope(s.line.enrollment), Name: s.caller.Name, ByUser: s.caller.ByUser})
 	} else {
 		ctx = auth.WithRemoteLine(ctx, s.line.enrollment)
 		if s.line.passesFiles {

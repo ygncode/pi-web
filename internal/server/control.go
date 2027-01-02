@@ -7,7 +7,9 @@ import (
 	"strings"
 
 	"pi-web/internal/control"
+	"pi-web/internal/machines"
 	"pi-web/internal/remote"
+	"pi-web/internal/swarms"
 )
 
 // maxControlLog is how many lines of the log the user sees.
@@ -25,6 +27,7 @@ var controlKinds = map[string]control.Kind{
 	"/api/compact":       control.Messaged,
 	"/api/chat/cancel":   control.Stopped,
 	"/api/bash/stop":     control.Stopped,
+	machines.PausePath:   control.Stopped,
 	"/api/restart":       control.Restarted,
 	"/api/archive":       control.Archived,
 }
@@ -46,6 +49,9 @@ func controlKind(method, path string) control.Kind {
 func (s *Server) NoteControl(r *http.Request, enrollment string, caller remote.ControlCaller) bool {
 	from := control.Caller{ID: caller.Scope(enrollment), Name: caller.Name}
 	kind := controlKind(r.Method, r.URL.Path)
+	if kind == control.Stopped && r.URL.Query().Get("do") == swarms.OrderResume {
+		kind = control.Resumed
+	}
 	// Only one that is here: any other text could fill the log.
 	sessionID := ""
 	if id := r.URL.Query().Get("id"); id != "" {

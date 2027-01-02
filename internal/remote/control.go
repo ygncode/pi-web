@@ -36,6 +36,9 @@ const (
 type ControlCaller struct {
 	ID   string
 	Name string
+	// ByUser: that computer says that its user pressed this on a page. Only for an order
+	// to a swarm.
+	ByUser bool
 }
 
 // Scope is ID together with the connection of this computer, see Config.Enrollment.
@@ -126,7 +129,7 @@ func (l *line) startControl(f frame) error {
 	switch {
 	case !l.controlAllowed():
 		refused = codeControlOff
-	case !machineIDPattern.MatchString(f.From), path == "/events", !machines.HubMaySend(path, method):
+	case !machineIDPattern.MatchString(f.From), !machines.OtherComputerMaySend(path, method):
 		refused = machines.CodePathForbidden
 	}
 	l.mu.Lock()
@@ -143,7 +146,7 @@ func (l *line) startControl(f frame) error {
 		refused = codeControlBusy
 	}
 	if refused == "" {
-		s.caller = &ControlCaller{ID: f.From, Name: printable(f.FromName)}
+		s.caller = &ControlCaller{ID: f.From, Name: printable(f.FromName), ByUser: f.ByUser && path == machines.PausePath}
 	}
 	l.mu.Unlock()
 	if refused != "" {

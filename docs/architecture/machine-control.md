@@ -21,7 +21,9 @@ looked at when a request arrives and again right before it runs. **Work that was
 ## What another computer reaches
 
 **The two lists in `internal/machines/proxy.go` are the border**, `forwardedPaths` and `hubOnlyPaths`, each with its methods, as for
-[a hub](machines.md#backend), without `/events` (`HubMaySend`). Not what the skill does: `pi-web-ctl api` calls any address in them.
+[a hub](machines.md#backend), without `/events` (`OtherComputerMaySend`). Not what the skill does: `pi-web-ctl api` calls any address in them.
+A third list, `leadOnlyPaths`, is for the pi-web of a swarm's lead itself: `/api/pause-session` and `/api/swarm-start`. The hub's proxy does not pass
+them on, and `/api/ui/control` refuses them, or a program of a session could resume what the user paused.
 The switch itself, `remote connect`, keys, tokens, this computer's machines, terminals and updates are in neither.
 
 The requests run through the ordinary handlers with a mark of their own, `auth.WithOtherComputer`: **neither the user nor
@@ -35,6 +37,7 @@ the website.** A request never has that mark and the one of the website.
 | `/api/settings` | Refuses the terminal setting: off ends terminals that are open |
 | `/api/auto-update` | `on` works and is noted as `hub`. `read` and `told` are refused |
 | `/api/restart` | 409 unless a service is known to start pi-web again |
+| `/api/pause-session` | Only for a session of a swarm that is led from that computer (`isLedFrom`). A resume also needs its word that its user pressed it, `byUser` |
 
 **A new check of `FromRemoteLine` or `HubHeader` has to decide for this mark too.**
 
@@ -44,7 +47,7 @@ the website.** A request never has that mark and the one of the website.
 |---|---|---|
 | `hello` with `control: 2` and `controlOn` | Computer | The form it knows, and the switch here |
 | `state` with `controlOn` | Computer | After a change |
-| `{t:"control", id, from, fromName, method, path, headers, body}` | Website | A request of the computer `from`. Answered with `res`, `end` or `fail` like a `req`, with the same flow control |
+| `{t:"control", id, from, fromName, byUser, method, path, headers, body}` | Website | A request of the computer `from`. `byUser` is that computer's word, counts only for `/api/pause-session`, and is in the log as `resumed`. Missing means no. Answered with `res`, `end` or `fail` like a `req`, with the same flow control |
 | `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to |
 | `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is a name |
 

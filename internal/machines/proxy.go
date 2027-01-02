@@ -360,8 +360,22 @@ func ForwardedPath(path, method string) bool {
 	return forwardedPaths[path] && methodForwarded(path, method)
 }
 
-// HubMaySend reports whether a hub may send method on path to a machine. Another computer
-// of the piremotecontrol account may send the same, except /events.
+// leadOnlyPaths are for the pi-web of a swarm's lead itself. Through the proxy a program
+// of a session could resume what the user paused.
+var leadOnlyPaths = map[string][]string{
+	PausePath: {http.MethodGet, http.MethodPost},
+	StartPath: {http.MethodPost},
+}
+
+// IsLeadOnly reports whether only pi-web itself may send path, never a program for it.
+func IsLeadOnly(path string) bool { return leadOnlyPaths[path] != nil }
+
+// OtherComputerMaySend is for another computer of the piremotecontrol account.
+func OtherComputerMaySend(path, method string) bool {
+	return path != "/events" && (HubMaySend(path, method) || slices.Contains(leadOnlyPaths[path], method))
+}
+
+// HubMaySend reports whether a hub may send method on path to a machine.
 func HubMaySend(path, method string) bool {
 	return ForwardedPath(path, method) || slices.Contains(hubOnlyPaths[path], method)
 }

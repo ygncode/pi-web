@@ -56,7 +56,11 @@ func FromRemoteLine(ctx context.Context) bool {
 
 // OtherComputer is another computer of the piremotecontrol account that sent a request.
 // ID is bound to this computer's connection: compare it whole.
-type OtherComputer struct{ ID, Name string }
+type OtherComputer struct {
+	ID, Name string
+	// ByUser is that computer's word that its user pressed this on a page.
+	ByUser bool
+}
 
 type otherComputerKey struct{}
 

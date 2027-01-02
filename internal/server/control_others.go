@@ -16,6 +16,7 @@ import (
 
 	"pi-web/internal/chat"
 	"pi-web/internal/control"
+	"pi-web/internal/machines"
 	"pi-web/internal/remote"
 )
 
@@ -205,6 +206,11 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	var ask remote.ControlRequest
 	if err != nil || json.Unmarshal(head, &ask) != nil || ask.Computer == "" {
 		writeJSONError(w, http.StatusBadRequest, "a line with to, method and path is required")
+		return
+	}
+	ask.ByUser = false // only pi-web itself can say so
+	if path, _, _ := strings.Cut(ask.Path, "?"); machines.IsLeadOnly(path) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only pi-web itself can send this", "code": machines.CodePathForbidden})
 		return
 	}
 	// An update of the others that runs here would lose the computer.

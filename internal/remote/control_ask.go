@@ -95,6 +95,8 @@ type ControlRequest struct {
 	Path     string            `json:"path"`
 	Headers  map[string]string `json:"headers,omitempty"`
 	Body     io.Reader         `json:"-"`
+	// ByUser: the user pressed this on a page of this pi-web. Never from a program's words.
+	ByUser bool `json:"byUser,omitempty"`
 }
 
 // ControlProblem is why there is no answer of the other computer.

@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -230,8 +232,8 @@ func TestTheListsAreTheBorderForAnotherComputer(t *testing.T) {
 		for _, match := range registration.FindAllStringSubmatch(string(source), -1) {
 			routes++
 			for _, method := range []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"} {
-				may := machines.HubMaySend(match[1], method)
-				inList := machines.ForwardedPath(match[1], method) || slices.Contains(strings.Fields(hubOnly[match[1]]), method)
+				may := machines.OtherComputerMaySend(match[1], method)
+				inList := match[1] != "/events" && machines.ForwardedPath(match[1], method) || slices.Contains(strings.Fields(hubOnly[match[1]]), method)
 				if may != inList {
 					t.Errorf("%s %s: may be sent %v, in a list %v", method, match[1], may, inList)
 				}
@@ -243,9 +245,96 @@ func TestTheListsAreTheBorderForAnotherComputer(t *testing.T) {
 	}
 	for _, path := range []string{"/api/control", "/api/ui/control", "/api/ui/machines", "/api/machines/test", "/api/update", "/api/self-update", "/api/terminals", "/m/", "/api/push/vapid"} {
 		for _, method := range []string{"GET", "POST", "DELETE"} {
-			if machines.HubMaySend(path, method) {
+			if machines.OtherComputerMaySend(path, method) {
 				t.Errorf("%s %s may be sent", method, path)
 			}
 		}
+	}
+}
+
+func TestAResumeByAnotherComputerNeedsItsWordAndItsSwarm(t *testing.T) {
+	s, mux := startUsed(t)
+	win, mac := auth.OtherComputer{ID: winCaller.Scope("website:test")}, auth.OtherComputer{ID: "website:test macmacmacmacmac0"}
+	send := func(from auth.OtherComputer, path, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+		r.RemoteAddr = "remote"
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r.WithContext(auth.WithOtherComputer(r.Context(), from)))
+		return w
+	}
+	// The same number of the same computer is the same session, that of another one is not.
+	start := func(from auth.OtherComputer) string {
+		w := send(from, "/api/new-session", `{"path":"`+t.TempDir()+`","guest":{"rules":"","number":"AAAAAAAAAAAAAAAAAAAAAAAAAA"}}`)
+		var made struct{ ID string }
+		if err := json.Unmarshal(w.Body.Bytes(), &made); err != nil || w.Code != http.StatusOK || made.ID == "" {
+			t.Fatalf("%d %s", w.Code, w.Body)
+		}
+		return made.ID
+	}
+	session := start(win)
+	if again, other := start(win), start(mac); again != session || other == session {
+		t.Errorf("sessions %s, %s, %s", session, again, other)
+	}
+	order := func(from auth.OtherComputer, byUser bool, do string) int {
+		from.ByUser = byUser
+		return send(from, machines.PausePath+"?number=1&do="+do+"&id="+session, "").Code
+	}
+	for name, tc := range map[string]struct {
+		from   auth.OtherComputer
+		byUser bool
+		do     string
+		want   int
+	}{
+		"without its word":   {win, false, "resume", http.StatusForbidden},
+		"of another swarm":   {mac, true, "resume", http.StatusForbidden},
+		"a pause of another": {mac, false, "pause", http.StatusForbidden},
+		"with its word":      {win, true, "resume", http.StatusOK},
+	} {
+		if got := order(tc.from, tc.byUser, tc.do); got != tc.want {
+			t.Errorf("%s: %d, want %d", name, got, tc.want)
+		}
+	}
+	// The word counts for nothing else.
+	r := httptest.NewRequest(http.MethodPost, "/api/chat", nil)
+	win.ByUser = true
+	if s.isByUser(r.WithContext(auth.WithOtherComputer(r.Context(), win))) {
+		t.Error("it counts as the user")
+	}
+	// Nor can the proxy send it, where nobody says that a session asked.
+	if machines.HubMaySend(machines.PausePath, http.MethodPost) || machines.HubMaySend(machines.StartPath, http.MethodPost) {
+		t.Error("a hub's proxy passes it on")
+	}
+}
+
+func TestAProgramHereCannotSayThatTheUserPressedIt(t *testing.T) {
+	s, _ := startPiWeb(t, remoteToken, nil)
+	if err := s.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	connectToWebsite(t, s, func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got = string(body)
+		w.Header().Set("X-Pi-Control-Answer", "1")
+		_, _ = w.Write([]byte("{}"))
+	})
+	mux := http.NewServeMux()
+	s.Register(mux)
+	ask := func(path string) int {
+		r := httptest.NewRequest(http.MethodPost, "/api/ui/control", strings.NewReader(`{"to":"mini","method":"POST","path":"`+path+`","byUser":true}`+"\n"))
+		r.RemoteAddr = "127.0.0.1:5000"
+		r.Header.Set("X-Pi-Token", remoteToken)
+		r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		return w.Code
+	}
+	for _, path := range []string{machines.PausePath + "?do=resume", machines.StartPath + "?number=1"} {
+		if code := ask(path); code != http.StatusForbidden || got != "" {
+			t.Errorf("%s: %d %s", path, code, got)
+		}
+	}
+	if code := ask("/api/chat"); code != http.StatusOK || strings.Contains(got, "byUser") {
+		t.Errorf("%d %s", code, got)
 	}
 }

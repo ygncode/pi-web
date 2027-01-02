@@ -73,10 +73,12 @@ type frame struct {
 	From string `json:"from,omitempty"`
 	// FromName, in control: the name of that computer, as the website has it.
 	FromName string `json:"fromName,omitempty"`
-	To       string `json:"to,omitempty"`
-	Number   string `json:"number,omitempty"`
-	Session  string `json:"session,omitempty"`
-	State    string `json:"state,omitempty"`
+	// ByUser, in control: see ControlCaller.
+	ByUser  bool   `json:"byUser,omitempty"`
+	To      string `json:"to,omitempty"`
+	Number  string `json:"number,omitempty"`
+	Session string `json:"session,omitempty"`
+	State   string `json:"state,omitempty"`
 
 	// streams
 	ID      uint32            `json:"id,omitempty"`
