@@ -32,6 +32,19 @@ func (s *Server) guestComputer(r *http.Request) string {
 	return sourceHub
 }
 
+// isLedFrom is asked before a session here follows an order of another computer: only the
+// one that leads its swarm gives one. A hub of beta.65 does not say that it is one, and a
+// session that it has started has no computer noted. Both count as a hub. A computer that
+// comes through the website needs the note.
+func (s *Server) isLedFrom(computer, sessionID string) (bool, error) {
+	noted, err := s.swarms.GuestComputer(sessionID)
+	if err != nil {
+		return false, err
+	}
+	isHub := func(name string) bool { return name == "" || name == sourceHub }
+	return noted == computer || isHub(noted) && isHub(computer), nil
+}
+
 // beginStart is asked before a session is made. isAnswered: it was made already, or must
 // not be made any more. end is called in any case after it.
 func (s *Server) beginStart(w http.ResponseWriter, r *http.Request, from *guest) (end func(), isAnswered bool) {

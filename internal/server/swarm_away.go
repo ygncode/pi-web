@@ -61,6 +61,9 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 			fmt.Fprintf(os.Stderr, "start of %s: %v\n", sessionID, err)
 		}
 	}
+	if err := s.swarms.NoteGuestComputer(sessionID, computer); err != nil {
+		fmt.Fprintf(os.Stderr, "computer of the swarm of %s: %v\n", sessionID, err)
+	}
 	rules := []rune(from.Rules)
 	if err := s.swarms.AddGuest(sessionID, string(rules[:min(len(rules), 2*maxSwarmRules)])); err != nil {
 		fmt.Fprintf(os.Stderr, "%s gets no rules and no check for room: %v\n", sessionID, err)

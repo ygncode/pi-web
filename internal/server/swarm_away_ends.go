@@ -308,15 +308,24 @@ func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away 
 	if err != nil || !hasOrder {
 		return false, err
 	}
-	made, isEnding, err := remote.MadeEnd(ctx, away.SessionID)
+	last, err := remote.EndByPause(ctx, away.SessionID)
 	if errors.Is(err, machines.ErrUnsupported) {
 		// An older pi-web: what the last order did there.
-		made, isEnding, err = order.Made, order.What != swarms.OrderResume, nil
+		last, err = machines.EndByPause{Made: order.Made, IsEnding: order.What != swarms.OrderResume}, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), !isOver && (isEnding || !wasStopped(end)))
+	made := last.Made
+	if !isOver { // the end that was seen is that of the run before
+		if !wasStopped(end) {
+			return false, nil
+		}
+		if last.IsEnding {
+			made = last.Over
+		}
+	}
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end))
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

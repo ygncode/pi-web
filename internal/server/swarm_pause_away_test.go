@@ -704,14 +704,14 @@ func TestAfterARestartTheNextPauseIsCounted(t *testing.T) {
 	if err := errors.Join(remote.swarms.BeginOrderHere(id, 5), remote.swarms.NoteEndMade(id), remote.swarms.NoteEndMade(id)); err != nil {
 		t.Fatal(err)
 	}
-	before, isEnding, err := remote.swarms.EndHere(id)
+	before, _, isEnding, err := remote.swarms.EndHere(id)
 	if err != nil || before != 6 || !isEnding {
 		t.Fatal(before, isEnding, err)
 	}
 	if err := errors.Join(remote.swarms.NoteAllRunsOver(), remote.swarms.NoteEndMade(id)); err != nil {
 		t.Fatal(err)
 	}
-	if after, _, err := remote.swarms.EndHere(id); err != nil || after <= before {
+	if after, _, _, err := remote.swarms.EndHere(id); err != nil || after <= before {
 		t.Fatal(before, after, err)
 	}
 }
@@ -808,5 +808,53 @@ func TestAnEndOfItsOwnDoesNotUseUpTheOneOfThePause(t *testing.T) {
 	}
 	if got := reportsOf(t, hub); got != 1 {
 		t.Fatal("the end of the pause is told too", got)
+	}
+}
+
+// The pause has ended one run, and is ending the next one when this computer looks.
+func TestTwoEndsByOnePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	remote.reportToParent(id)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"The job is done"}`)
+	there.set(map[string]workers.WorkerStatus{id: responding})
+	remote.keepPaused()
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the first end is told", got)
+	}
+	restThere(there, id)
+	saysThere(t, remote, id, "e4", "e3", stoppedThere)
+	remote.reportToParent(id)
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the second end is told", got)
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e5", "e4", stoppedThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal("his own stop is hidden", got)
+	}
+}
+
+func TestOnlyTheComputerThatLeadsGivesOrders(t *testing.T) {
+	s, _ := startPiWeb(t, "", nil)
+	for session, computer := range map[string]string{"hubs.jsonl": sourceHub, "mini.jsonl": "site mini", "pirc.jsonl": "site pirc"} {
+		if err := s.swarms.NoteGuestComputer(session, computer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		computer, session string
+		want              bool
+	}{
+		{"", "before.jsonl", true}, {sourceHub, "before.jsonl", true}, {"", "hubs.jsonl", true}, {sourceHub, "hubs.jsonl", true},
+		{"site mini", "mini.jsonl", true},
+		{"site mini", "pirc.jsonl", false}, {"site mini", "hubs.jsonl", false}, {"site mini", "before.jsonl", false},
+		{sourceHub, "mini.jsonl", false}, {"", "mini.jsonl", false},
+	} {
+		if got, err := s.isLedFrom(tc.computer, tc.session); err != nil || got != tc.want {
+			t.Errorf("%q orders %s: %v %v", tc.computer, tc.session, got, err)
+		}
 	}
 }

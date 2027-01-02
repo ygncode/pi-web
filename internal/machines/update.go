@@ -184,8 +184,8 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 	}
 	req.Header.Set("Authorization", "Bearer "+r.Machine.Token)
 	req.Header.Set("Accept", "application/json")
-	if path == StartPath {
-		req.Header.Set(HubHeader, "1") // the numbers of starts are kept for each computer
+	if path == StartPath || path == PausePath {
+		req.Header.Set(HubHeader, "1") // it matters there which computer asks
 	}
 	// Unlike a client, a round trip never follows a redirect.
 	res, err := machineRoundTripper{}.RoundTrip(req)

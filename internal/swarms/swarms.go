@@ -268,6 +268,8 @@ func (s *Store) Forget(sessionID string) error {
 	for _, statement := range []string{
 		`DELETE FROM swarm_paused_here WHERE session_id = ?`,
 		`DELETE FROM swarm_guests WHERE session_id = ?`,
+		`DELETE FROM swarm_guest_computers WHERE session_id = ?`,
+		`DELETE FROM swarm_ends_over WHERE session_id = ?`,
 		`DELETE FROM swarm_waiting WHERE session_id = ?`,
 		`DELETE FROM swarm_session_orders WHERE session_id = ?`,
 	} {
