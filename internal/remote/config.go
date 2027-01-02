@@ -30,6 +30,8 @@ type Config struct {
 	Key       string `json:"key"`
 	// NextKey waits for the website's word that it counts, see key.go.
 	NextKey string `json:"nextKey,omitempty"`
+	// NextKeyDue is the website's number of the renewal that NextKey is for.
+	NextKeyDue int64 `json:"nextKeyDue,omitempty"`
 	// FirstEnrollment is that of the key this computer was connected with. A renewed key
 	// changes nothing for what is bound to the connection.
 	FirstEnrollment string `json:"enrollment,omitempty"`

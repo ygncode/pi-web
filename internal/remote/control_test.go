@@ -389,14 +389,14 @@ func TestARenewedKeyIsTheSameConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	stamp := configStamp(path)
-	end.send(frame{T: "renew-key"})
+	end.send(frame{T: "renew-key", Due: 7})
 	asked := end.waitFrame(func(f frame) bool { return f.T == "new-key" })
 	waiting, err := LoadConfig(path)
 	if err != nil || waiting.Key != before.Key || waiting.NextKey == "" || asked.Hash != keyHash(waiting.NextKey, waiting.MachineID) {
 		t.Fatalf("%+v %v, hash %q", waiting, err, asked.Hash)
 	}
 	// Asked again, it is the same key, and a word about another one counts for nothing.
-	end.send(frame{T: "renew-key"}, frame{T: "key-renewed", Hash: "other"})
+	end.send(frame{T: "renew-key", Due: 7}, frame{T: "key-renewed", Hash: "other"})
 	if again := end.waitFrame(func(f frame) bool { return f.T == "new-key" }); again.Hash != asked.Hash {
 		t.Errorf("another key: %q", again.Hash)
 	}
@@ -416,6 +416,38 @@ func TestARenewedKeyIsTheSameConnection(t *testing.T) {
 		defer machine.mu.Unlock()
 		return len(machine.callers) == 1
 	})
+}
+
+// The website may still take the key of before, so another one must not replace it.
+func TestALaterLineSendsTheSameNewKey(t *testing.T) {
+	w := newWebsite(t)
+	setTiming(t, &minRetry, 10*time.Millisecond)
+	path := ConfigPath(t.TempDir())
+	if err := SaveConfig(path, testConfig(w.server.URL)); err != nil {
+		t.Fatal(err)
+	}
+	runClient(t, path, newFakeMachine(http.NotFoundHandler()))
+	ask := func(due int64) (hash string, config Config) {
+		t.Helper()
+		end := w.accept()
+		end.send(frame{T: "renew-key", Due: due})
+		got := end.waitFrame(func(f frame) bool { return f.T == "new-key" })
+		config, err := LoadConfig(path)
+		if err != nil || got.Due != due || got.Hash != keyHash(config.NextKey, config.MachineID) {
+			t.Fatalf("%+v, file %+v %v", got, config, err)
+		}
+		_ = end.conn.CloseNow() // the confirmation never comes
+		return got.Hash, config
+	}
+	first, before := ask(7)
+	again, after := ask(7)
+	if again != first || after.Key != before.Key {
+		t.Error("the same renewal got another key")
+	}
+	// After another removal: the computer removed then could have read the waiting key too.
+	if later, _ := ask(8); later == first {
+		t.Error("a later renewal got the key of before")
+	}
 }
 
 func TestTheNextKeyIsTriedWhenTheOldOneOpensNothing(t *testing.T) {

@@ -13,6 +13,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/control"
+	"pi-web/internal/fileinuse"
 	"pi-web/internal/remote"
 )
 
@@ -36,13 +37,15 @@ type controlCallers struct {
 	endedSince map[string]time.Time // by caller, see endLeft
 }
 
-// SetControlCallers gets the list of the line with this enrollment. Without one, from an
-// older website, only the switch and the connection here count.
+// SetControlCallers gets the list of the line with this enrollment. Until it is there, after
+// a start of pi-web, nothing that other computers left here starts, and nothing ends.
 func (s *Server) SetControlCallers(enrollment string, ids []string) {
 	s.controlCallers.mu.Lock()
 	defer s.controlCallers.mu.Unlock()
 	s.controlCallers.enrollment, s.controlCallers.ids = enrollment, ids
 }
+
+var errNoCallersYet = errors.New("the website has not said yet which computers may use this one")
 
 // mayUseThis reports whether the computer may use this one now. An error: it cannot be told.
 func (s *Server) mayUseThis(callerID string) (bool, error) {
@@ -63,7 +66,10 @@ func (s *Server) mayUseThis(callerID string) (bool, error) {
 	}
 	s.controlCallers.mu.Lock()
 	defer s.controlCallers.mu.Unlock()
-	return s.controlCallers.enrollment != config.Enrollment() || slices.Contains(s.controlCallers.ids, id), nil
+	if s.controlCallers.enrollment != config.Enrollment() {
+		return false, errNoCallersYet
+	}
+	return slices.Contains(s.controlCallers.ids, id), nil
 }
 
 // leftFor is the computer for which r does something: the one that sent it, or the one whose
@@ -115,6 +121,21 @@ func (s *Server) noteMade(r *http.Request, kind control.LeftKind, id string) err
 	return s.control.NoteMade(control.Caller{ID: computer.ID, Name: computer.Name}, did, id)
 }
 
+// noteMadeSession is noteMade for a new session, which goes again when that fails: nobody
+// could tell later who started it.
+func (s *Server) noteMadeSession(r *http.Request, id string) error {
+	err := s.noteMade(r, control.LeftSession, id)
+	if err == nil {
+		return nil
+	}
+	err = fmt.Errorf("no session was created: it could not be noted who started it: %w", err)
+	resolved, resolveErr := s.resolveSummary(id)
+	if resolveErr != nil {
+		return errors.Join(err, resolveErr)
+	}
+	return errors.Join(err, fileinuse.Retry(func() error { return os.Remove(resolved.Path) }))
+}
+
 // noteWrites is for a message or command that r sends to the session.
 func (s *Server) noteWrites(r *http.Request, sessionID string) {
 	if isPerson(s.messageSource(r)) {
@@ -150,7 +171,7 @@ func (s *Server) mayRunLeft(callerID string) bool {
 		return true
 	}
 	may, err := s.mayUseThis(callerID)
-	if err != nil {
+	if err != nil && !errors.Is(err, errNoCallersYet) {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
 	return may && err == nil && !s.isEnding(callerID)
@@ -190,6 +211,9 @@ func (s *Server) endLeft() error {
 		}
 		may, err := s.mayUseThis(callerID)
 		isOver[callerID] = !may && err == nil || s.isEnding(callerID)
+		if errors.Is(err, errNoCallersYet) {
+			return nil
+		}
 		return err
 	}
 	var problems []error

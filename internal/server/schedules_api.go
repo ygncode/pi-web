@@ -216,9 +216,11 @@ func (s *Server) handleApiScheduleRun(w http.ResponseWriter, r *http.Request) {
 	sessionID, start, err := s.beginScheduleRun(sc)
 	if err == nil {
 		if noteErr := s.noteMade(r, control.LeftSession, sessionID); noteErr != nil {
-			fmt.Fprintf(os.Stderr, "control: %v\n", noteErr)
-		}
-		if r.URL.Query().Get("background") != "1" {
+			cancelled, cancel := context.WithCancel(context.Background())
+			cancel()
+			_ = start(cancelled)
+			err = fmt.Errorf("not started: it could not be noted who asked for it: %w", noteErr)
+		} else if r.URL.Query().Get("background") != "1" {
 			err = start(context.Background())
 		} else if !s.startTask(func(ctx context.Context) {
 			if err := start(ctx); err != nil && !errors.Is(err, context.Canceled) {

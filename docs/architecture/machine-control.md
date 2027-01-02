@@ -28,7 +28,8 @@ any more, or when this one is connected anew. Otherwise it could switch itself o
 | Sessions it began, wrote to or ran a command in | The run is stopped and its pi ended. Only a message of the user starts it again, which makes it his |
 
 `control_left` has the marks. A session with one passes it on to the sessions, schedules and messages that it makes through `pi-web-ctl`.
-It is looked at every half second. For 10 seconds nothing of that computer starts, also if it was switched on again meanwhile.
+It is looked at every half second. After a start of pi-web, work of other computers waits until the website's list is there: a computer can have been
+removed meanwhile. A schedule that was due runs once then. For 10 seconds nothing of that computer starts, also if it was switched on again meanwhile.
 **Not ended:** what a command started outside pi-web, such as a process of its own or a cron job, and changed files.
 
 ## What another computer reaches
@@ -64,8 +65,8 @@ the website.** A request never has that mark and the one of the website.
 | `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to (`finished`), or `look` without a session: it may have missed something |
 | `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is the id of the one where it happened |
 
-| `{t:"control-callers", ids}` | Website | Who may use this computer, after `ready` and after each change. Without one only the switch here counts |
-| `{t:"renew-key"}`, `{t:"new-key", hash}`, `{t:"key-renewed", hash}` | Website, computer, website | See [Keys](#keys-after-a-removal) |
+| `{t:"control-callers", ids}` | Website | Who may use this computer, after `ready` and after each change |
+| `{t:"renew-key", due}`, `{t:"new-key", hash, due}`, `{t:"key-renewed", hash}` | Website, computer, website | See [Keys](#keys-after-a-removal) |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has `control_off`,
 `machine_path_forbidden` or `control_busy` (8 open from one computer, 32 from all).
@@ -77,7 +78,8 @@ refuses it, and its tables are dropped at the start.
 ## Keys after a removal
 
 A computer that used this one could have read its `remote.json`. When it is removed, the website asks the others for a new key
-(`internal/remote/key.go`). This computer makes it, keeps it as `nextKey` and sends only its hash. It becomes `key` once the website says
+(`internal/remote/key.go`). This computer makes it, writes it to the file as `nextKey` and only then sends its hash. Until the website's word the old one stays. Asked again
+with the same `due`, also on a later line, it sends the same one, because the website may still take it. It becomes `key` once the website says
 so, or once it opened a line after the old one got a 401. `enrollment` keeps the name of the connection, so terminals, swarms and the log
 go on. **Not renewed:** a token for pi-web that the user set himself. A computer that is off gets its new key when it connects.
 

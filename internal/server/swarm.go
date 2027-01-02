@@ -15,7 +15,6 @@ import (
 	"github.com/shirou/gopsutil/v4/process"
 
 	"pi-web/internal/auth"
-	"pi-web/internal/control"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
@@ -148,11 +147,11 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return "", "", false
 	}
-	if err := s.noteMade(r, control.LeftSession, id); err != nil {
+	if err := s.noteMadeSession(r, id); err != nil {
 		if nodeID != "" {
 			_ = s.swarms.GiveBack(nodeID)
 		}
-		writeJSONError(w, http.StatusInternalServerError, "it could not be noted who started the session: "+err.Error())
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return "", "", false
 	}
 	if nodeID != "" {

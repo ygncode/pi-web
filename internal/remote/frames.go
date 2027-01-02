@@ -80,7 +80,9 @@ type frame struct {
 	// after each change.
 	IDs []string `json:"ids,omitempty"`
 	// Hash, in new-key and key-renewed: of the new key, see key.go.
-	Hash    string `json:"hash,omitempty"`
+	Hash string `json:"hash,omitempty"`
+	// Due, in renew-key and new-key: the website's number of this renewal.
+	Due     int64  `json:"due,omitempty"`
 	Number  string `json:"number,omitempty"`
 	Session string `json:"session,omitempty"`
 	State   string `json:"state,omitempty"`

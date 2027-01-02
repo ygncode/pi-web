@@ -67,6 +67,7 @@ func startLeft(t *testing.T) *leftTest {
 	l.mux = http.NewServeMux()
 	l.Register(l.mux)
 	l.connect("k")
+	l.SetControlCallers(l.enrollment, []string{winCaller.ID})
 	return l
 }
 
@@ -132,8 +133,7 @@ func TestWhatAnotherComputerSetUpEndsWithItsAccess(t *testing.T) {
 		change func(*leftTest)
 		ends   bool
 	}{
-		"allowed, no list":       {func(*leftTest) {}, false},
-		"allowed, in the list":   {func(l *leftTest) { l.SetControlCallers(l.enrollment, []string{winCaller.ID}) }, false},
+		"allowed":                {func(*leftTest) {}, false},
 		"list of another line":   {func(l *leftTest) { l.SetControlCallers("website:old", nil) }, false},
 		"removed on the website": {func(l *leftTest) { l.SetControlCallers(l.enrollment, []string{"macmacmacmacmac0"}) }, true},
 		"switched off here": {func(l *leftTest) {
@@ -227,6 +227,58 @@ func TestASessionOfAComputerThatIsOffStartsOnlyByTheUser(t *testing.T) {
 	l.noteUserMessage(session, sourceThisPage)
 	if by := l.leftBy(control.LeftSession, session); by != "" {
 		t.Errorf("still of %q", by)
+	}
+}
+
+func TestAfterAStartWorkOfOthersWaitsForTheList(t *testing.T) {
+	l := startLeft(t)
+	session, schedule := l.setUp()
+	l.SetControlCallers("", nil) // as after a start: no list yet
+	runs := func() int {
+		got, err := l.schedules.ListRuns(schedule, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(got)
+	}
+	state := map[string]scheduleState{}
+	l.evaluateSchedules(state)
+	l.clock = l.clock.Add(2 * time.Minute)
+	l.evaluateSchedules(state)
+	newQueueDrainer(l.Server).drainSession(session)
+	l.end()
+	time.Sleep(50 * time.Millisecond)
+	its, err := l.schedules.Get(schedule)
+	if err != nil || runs() != 0 || l.queued(session) != 1 || !its.Enabled {
+		t.Fatalf("%d runs, %d messages wait, on: %v, %v", runs(), l.queued(session), its.Enabled, err)
+	}
+	// It is not lost.
+	l.SetControlCallers(l.enrollment, []string{winCaller.ID})
+	l.evaluateSchedules(state)
+	waitUntil(t, "the run that was due", func() bool { return runs() == 1 })
+	newQueueDrainer(l.Server).drainSession(session)
+	if l.queued(session) != 0 {
+		t.Error("the message still waits")
+	}
+}
+
+func TestASessionThatCannotBeNotedIsNotKept(t *testing.T) {
+	l := startLeft(t)
+	if _, err := l.db.Exec(`DROP TABLE control_left`); err != nil {
+		t.Fatal(err)
+	}
+	for path, body := range map[string]string{
+		"/api/new-session": `{"path":` + strconv.Quote(t.TempDir()) + `}`,
+		"/api/btw/new":     `{"path":` + strconv.Quote(t.TempDir()) + `,"parent":""}`,
+	} {
+		r := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+		r.RemoteAddr = "remote"
+		w := httptest.NewRecorder()
+		l.mux.ServeHTTP(w, r.WithContext(auth.WithOtherComputer(r.Context(), l.win)))
+		files, err := filepath.Glob(filepath.Join(l.sessionsDir, "*", "*.jsonl"))
+		if w.Code != http.StatusInternalServerError || err != nil || len(files) != 0 {
+			t.Errorf("%s: %d %s, files %v %v", path, w.Code, w.Body, files, err)
+		}
 	}
 }
 

@@ -770,7 +770,7 @@ func (l *line) handle(f frame) error {
 		l.callers = append([]string{}, f.IDs...)
 		l.machine.SetControlCallers(l.enrollment, l.callers)
 	case "renew-key":
-		l.renewKey()
+		l.renewKey(f.Due)
 	case "key-renewed":
 		l.keyRenewed(f.Hash)
 	case "control-news":

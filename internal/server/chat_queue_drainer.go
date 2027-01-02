@@ -211,7 +211,10 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	}
 	if callerID, ok := strings.CutPrefix(item.Source, sourceOtherComputer+" "); ok && !d.server.mayRunLeft(callerID) ||
 		!isPerson(item.Source) && !d.server.mayRunLeft(d.server.leftBy(control.LeftSession, sessionID)) {
-		d.restore(item, errors.New("the computer that wrote it may not use this one")) // endLeft deletes what is its own
+		// It waits for the website's list, or endLeft deletes what is its own. No page is told.
+		if err := d.server.chatQueue.Requeue(item.SessionID, item.Position); err != nil {
+			fmt.Fprintf(os.Stderr, "queue drainer: put back %s position %d: %v\n", item.SessionID, item.Position, err)
+		}
 		return
 	}
 	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}

@@ -81,11 +81,11 @@ func (s *Server) evaluateSchedules(state map[string]scheduleState) {
 		if now.Before(st.next) {
 			continue
 		}
+		if !s.mayRunLeft(s.leftBy(control.LeftSchedule, sc.ID)) {
+			continue // it waits for the website's list, or endLeft switches it off
+		}
 		sc := sc
 		s.startTask(func(ctx context.Context) {
-			if !s.mayRunLeft(s.leftBy(control.LeftSchedule, sc.ID)) {
-				return // endLeft switches it off
-			}
 			if _, err := s.fireSchedule(ctx, sc); err != nil && !errors.Is(err, context.Canceled) {
 				fmt.Fprintf(os.Stderr, "scheduler: fire %q: %v\n", sc.Name, err)
 			}

@@ -17,22 +17,25 @@ func keyHash(key, machineID string) string {
 	return base64.RawURLEncoding.EncodeToString(sum[:])
 }
 
-// renewKey answers the website's renew-key. Asked twice on a line, it is the same key: the
-// website may have taken it already.
-func (l *line) renewKey() {
-	if l.nextKey == "" {
-		next := ""
-		if err := l.changeKeys(func(config *Config) bool {
-			next = "prc_" + config.MachineID + "_" + rand.Text() + rand.Text()
-			config.NextKey = next
-			return true
-		}); err != nil {
-			l.logf("the key could not be renewed: %v", err)
-			return
+// renewKey answers the website's renew-key. Asked again for the same renewal, also on a
+// later line, it is the same key: the website may have taken it, or still take it. It is in
+// the file before it is sent.
+func (l *line) renewKey(due int64) {
+	next := ""
+	if err := l.changeKeys(func(config *Config) bool {
+		if config.NextKey != "" && config.NextKeyDue == due {
+			next = config.NextKey
+			return false
 		}
-		l.nextKey = next
+		next = "prc_" + config.MachineID + "_" + rand.Text() + rand.Text()
+		config.NextKey, config.NextKeyDue = next, due
+		return true
+	}); err != nil {
+		l.logf("the key could not be renewed: %v", err)
+		return
 	}
-	l.queue(frame{T: "new-key", Hash: keyHash(l.nextKey, l.machineID)})
+	l.nextKey = next
+	l.queue(frame{T: "new-key", Hash: keyHash(next, l.machineID), Due: due})
 }
 
 // keyRenewed: the website takes only the new key from now on.
@@ -52,7 +55,7 @@ func (l *line) useKey(key string) error {
 		if config.NextKey != key {
 			return false
 		}
-		config.Key, config.NextKey = key, ""
+		config.Key, config.NextKey, config.NextKeyDue = key, "", 0
 		return true
 	})
 }
