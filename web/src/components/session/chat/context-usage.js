@@ -250,7 +250,7 @@ export function updateContextUsage({
 
 export function createContextUsageController({
   documentImpl = document,
-  entries = [],
+  getEntries = () => [],
   chatApi,
   getKnownModelLabel = () => '',
   positionPopover = () => {},
@@ -265,7 +265,7 @@ export function createContextUsageController({
     if (disposed) return;
     lastShown = updateContextUsage({
       documentImpl,
-      entries,
+      entries: getEntries(),
       knownModelLabel: getKnownModelLabel(),
       contextWindows,
       positionPopover,
