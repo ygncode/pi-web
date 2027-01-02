@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -94,7 +95,7 @@ func (s *Server) queueControlNews(caller control.Caller, news remote.ControlNews
 }
 
 // FollowControlNews hands over what waits for computers of this connection. It begins with
-// a ControlLook for each that wrote to a session here: nobody knows what it has missed.
+// a ControlLook for each that wrote to a session here or leads one: nobody knows what it has missed.
 func (s *Server) FollowControlNews(ctx context.Context, enrollment string, onNews func(remote.ControlNews)) {
 	out := &s.controlOut
 	scope := remote.ControlCaller{}.Scope(enrollment)
@@ -103,7 +104,12 @@ func (s *Server) FollowControlNews(ctx context.Context, enrollment string, onNew
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
-	for _, user := range users {
+	// Also one whose start got no answer, or whose order waits since long ago.
+	leads, err := s.swarms.GuestComputers()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "swarms: %v\n", err)
+	}
+	for _, user := range slices.Concat(users, leads) {
 		if id, ok := strings.CutPrefix(user, scope); ok {
 			owed[id] = true
 		}
