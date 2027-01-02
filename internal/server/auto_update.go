@@ -337,8 +337,12 @@ type autoUpdateDefault struct {
 }
 
 // tellsDefault is whether the notice about the default is still to be shown. What became of
-// the first update takes its place for good: "the first update comes" is over then.
-func (f autoUpdateFile) tellsDefault() bool { return f.ByDefault && !f.ToldRead && f.Last == nil }
+// the first update after it takes its place for good: "the first update comes" is over then.
+// An older result can be there too: uninstall.sh leaves the record that it is taken from.
+func (f autoUpdateFile) tellsDefault() bool {
+	hasUpdatedSince := f.Last != nil && !f.ToldAt.IsZero() && f.Last.At.After(f.ToldAt)
+	return f.ByDefault && !f.ToldRead && !hasUpdatedSince
+}
 
 // untoldAutoUpdate is that notice until somebody has closed it or chosen, or nil. Where
 // updates do not work there is nothing to tell.

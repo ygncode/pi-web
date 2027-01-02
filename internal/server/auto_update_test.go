@@ -727,6 +727,41 @@ func TestAutoUpdateResultReplacesTheNoticeAboutTheDefault(t *testing.T) {
 	}
 }
 
+// uninstall.sh removes auto-update.json but not the record of the update, from which the next
+// pi-web takes the result again. Its owner has not been told then.
+func TestAutoUpdateOldResultDoesNotHideTheNoticeAboutTheDefault(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+	box.awaitToldAt(t)
+	box.set(func() { box.at = quietNight.Add(24 * time.Hour) })
+	box.look(t)
+	eventually(t, "the restart", box.isRestarting)
+	box.Shutdown()
+	if err := os.Remove(box.autoUpdates.path); err != nil {
+		t.Fatal(err)
+	}
+	deps := box.deps
+	deps.Updater = newUpdaterOf(newRelease)
+	box.updateHub = startUpdateHub(t, deps)
+	box.set(func() { box.at = quietNight.Add(48 * time.Hour) })
+	tells := func(when string) {
+		t.Helper()
+		_, status := box.request(t, false, http.MethodGet, "")
+		if file := box.autoUpdates.read(); file.Last == nil || !status.Tell || !box.tellsDefault(t) {
+			t.Errorf("%s: %+v, %+v", when, file, status)
+		}
+	}
+	tells("before it was shown")
+	box.request(t, false, http.MethodPost, `{"told":"shown"}`)
+	tells("shown, not closed")
+	box.awaitToldAt(t)
+	tells("shown, not closed, and npm has answered")
+	box.request(t, false, http.MethodPost, `{"told":"closed"}`)
+	if box.tellsDefault(t) {
+		t.Error("closed, and still shown")
+	}
+}
+
 func TestAutoUpdateFailureIsOverOnceTheVersionRuns(t *testing.T) {
 	box := newAutoUpdateBox(t)
 	failed := autoUpdateResult{At: quietNight, To: newRelease, Result: resultInstallFailed}
