@@ -50,7 +50,7 @@ func (s *Server) followMachineRuns(ctx context.Context) {
 					signs := make(chan struct{}, 1)
 					s.awaySigns.Store(machine.ID, signs)
 					look := func() { s.lookAtMachine(machine.ID) }
-					followers.Go(func() { s.watchAway(ctx, machine, signs) })
+					followers.Go(func() { s.watchAway(ctx, machines.Remote{Machine: machine}, signs) })
 					notify := s.machineRunNotifier(ctx, machine.ID)
 					// Also when there is no connection: an old pi-web does not say when runs end.
 					machines.Follow(ctx, machine, runEndsPath, runEndsMaxRetry, func(event machines.Event) {

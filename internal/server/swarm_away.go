@@ -70,12 +70,29 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 	}
 }
 
+// awayRemote is how this computer reaches another one of a swarm. ok is false when the user
+// has removed it.
+func (s *Server) awayRemote(key string) (remote machines.Remote, ok bool) {
+	// Like the proxy, never use a stored token once the hub has none.
+	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
+		return remote, false
+	}
+	machine, ok := s.machines.Lookup(key)
+	return machines.Remote{Machine: machine}, ok
+}
+
+// awayTarget is the computer where a session is to be started. key names it in the swarm.
+type awayTarget struct {
+	key  string
+	send http.HandlerFunc // passes the request on and writes the answer, once
+}
+
 // createAway passes on a request for a new session on another machine. When a session of
 // this computer asks, the new one takes a place in its swarm, which is kept here: the
 // machine only runs it.
-func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID string, proxy http.HandlerFunc) {
+func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayTarget) {
 	if s.swarms == nil {
-		proxy(w, r)
+		target.send(w, r)
 		return
 	}
 	caller, err := s.callingSession(r)
@@ -84,7 +101,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		return
 	}
 	if caller == "" {
-		proxy(w, r)
+		target.send(w, r)
 		return
 	}
 	if s.isPaused(caller) {
@@ -102,7 +119,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	maps.DeleteFunc(fields, func(name string, _ json.RawMessage) bool {
 		return strings.EqualFold(name, "swarm") || strings.EqualFold(name, "newSwarm") || strings.EqualFold(name, "guest")
 	})
-	place, err := s.swarms.ReserveAway(caller, machineID, s.takesPlace(r.Context(), caller))
+	place, err := s.swarms.ReserveAway(caller, target.key, s.takesPlace(r.Context(), caller))
 	if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
 		return
@@ -131,7 +148,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	request.Body, request.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
 	request.Header.Del("Accept-Encoding") // the answer is read here
 	answer := heldResponse{header: http.Header{}}
-	passOn(proxy, &answer, request)
+	passOn(target.send, &answer, request)
 
 	var created map[string]any
 	_ = json.Unmarshal(answer.body.Bytes(), &created)
@@ -141,7 +158,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	if !isMade && !isRefused {
 		askCtx, cancelAsk := context.WithTimeout(context.WithoutCancel(r.Context()), awayAskTimeout)
 		defer cancelAsk()
-		found, err := s.askForStart(askCtx, machineID, place)
+		found, err := s.askForStart(askCtx, target.key, place)
 		if err == nil && found == "" {
 			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the machine did not create the session. You can try again", "code": machines.CodeOffline})
 			return
@@ -156,10 +173,10 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	switch {
 	case isMade:
 		if !strings.HasSuffix(r.URL.Path, "/new-session") {
-			s.noteCopyAway(ctx, machineID, id)
+			s.noteCopyAway(ctx, target.key, id)
 		}
 		if err := s.swarms.FillAway(place, id); err != nil {
-			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
+			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, target.key, err)
 		}
 		s.orderToPaused(ctx, caller)
 		s.machinePushesChanged() // it is followed from now on
@@ -208,11 +225,11 @@ func passOn(proxy http.HandlerFunc, answer *heldResponse, request *http.Request)
 
 // noteCopyAway: the last answer in a fork or a clone is a copy, not a run that has ended.
 func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) {
-	machine, ok := s.machines.Lookup(machineID)
+	remote, ok := s.awayRemote(machineID)
 	if !ok {
 		return
 	}
-	if end, err := readEndAway(ctx, machines.Remote{Machine: machine}, sessionID, true); err == nil {
+	if end, err := readEndAway(ctx, remote, sessionID, true); err == nil {
 		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), shortEntryID(end.ID))
 	}
 }
@@ -300,13 +317,12 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 	}
 	var asking sync.WaitGroup
 	for id, places := range ofMachine {
-		// Like the proxy, never use a stored token once the hub has none.
 		if s.machines == nil || !s.auth.Enabled() {
-			break
+			break // not removed: nobody can be asked
 		}
-		machine, ok := s.machines.Lookup(id)
+		remote, ok := s.awayRemote(id)
 		for _, i := range places {
-			if answer[i].MachineName = machine.Name; !ok {
+			if answer[i].MachineName = remote.Machine.Name; !ok {
 				answer[i].MachineName, answer[i].State = id, "archived" // the user removed the machine
 				answer[i].Pause = ""                                    // nobody will answer to it
 			}
@@ -314,7 +330,7 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
 			continue
 		}
-		asking.Go(func() { s.askMachine(ctx, machines.Remote{Machine: machine}, answer, places, withRuns) })
+		asking.Go(func() { s.askMachine(ctx, remote, answer, places, withRuns) })
 	}
 	asking.Wait()
 	return answer

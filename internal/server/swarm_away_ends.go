@@ -75,7 +75,7 @@ func (s *Server) listedFrom(sessionID string) string {
 
 // watchAway looks at the sessions of swarms on one machine each time something may have
 // happened there, until ctx ends. What the machine sends is only the sign to look.
-func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs <-chan struct{}) {
+func (s *Server) watchAway(ctx context.Context, remote machines.Remote, signs <-chan struct{}) {
 	seen := map[string]string{} // by session, its last activity when it was looked at
 	waits := map[string]time.Time{}
 	var retry <-chan time.Time
@@ -87,10 +87,10 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 			return
 		}
 		retry = nil
-		if err := errors.Join(s.settleStarts(ctx, machine), s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
+		if err := errors.Join(s.settleStarts(ctx, remote), s.deliverOrders(ctx, remote), s.lookAway(ctx, remote, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
-		if s.noteWaitsAway(ctx, machine, waits) {
+		if s.noteWaitsAway(ctx, remote, waits) {
 			retry = time.After(awayLookRetry)
 		}
 	}
@@ -98,12 +98,12 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 
 // noteWaitsAway tells the user once of a session that waits long for room on machine.
 // waits has since when each does, and the zero time once he was told.
-func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, waits map[string]time.Time) (isAnyWaiting bool) {
+func (s *Server) noteWaitsAway(ctx context.Context, remote machines.Remote, waits map[string]time.Time) (isAnyWaiting bool) {
 	all, err := s.swarms.AllAway()
-	if err != nil || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == machine.ID }) {
+	if err != nil || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == remote.Machine.ID }) {
 		return false
 	}
-	rows, err := machines.Remote{Machine: machine}.Sessions(ctx)
+	rows, err := remote.Sessions(ctx)
 	if err != nil {
 		return false
 	}
@@ -112,8 +112,8 @@ func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, wa
 		held[row.ID] = row.Held
 	}
 	for _, away := range all {
-		if away.Machine != machine.ID || !held[away.SessionID] {
-			if away.Machine == machine.ID {
+		if away.Machine != remote.Machine.ID || !held[away.SessionID] {
+			if away.Machine == remote.Machine.ID {
 				delete(waits, away.SessionID)
 			}
 			continue
@@ -129,7 +129,7 @@ func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, wa
 			continue
 		}
 		waits[away.SessionID] = time.Time{}
-		if swarm, err := s.swarms.Of(parent); err == nil && swarm.ID != "" && s.mayTell(machine.ID) {
+		if swarm, err := s.swarms.Of(parent); err == nil && swarm.ID != "" && s.mayTell(remote.Machine.ID) {
 			s.tellNeedsYou(swarm, parent)
 		}
 	}
@@ -138,16 +138,15 @@ func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, wa
 
 // lookAway tells of every run of a swarm that has ended on machine since the last look.
 // Which were told is on disk, so none is missed or told twice after an interruption.
-func (s *Server) lookAway(ctx context.Context, machine machines.Machine, seen map[string]string) error {
+func (s *Server) lookAway(ctx context.Context, remote machines.Remote, seen map[string]string) error {
 	all, err := s.swarms.AllAway()
 	if err != nil {
 		return err
 	}
-	remote := machines.Remote{Machine: machine}
 	var listed map[string]machines.Session
 	var failed error
 	for _, away := range all {
-		if away.Machine != machine.ID {
+		if away.Machine != remote.Machine.ID {
 			continue
 		}
 		if listed == nil {

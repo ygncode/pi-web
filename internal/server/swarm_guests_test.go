@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 )
@@ -138,7 +139,7 @@ func TestHeIsToldOnceOfALongWaitElsewhere(t *testing.T) {
 	machine, _ := hub.machines.Lookup("pirc")
 	waits := map[string]time.Time{}
 	told := func() int {
-		if !hub.noteWaitsAway(t.Context(), machine, waits) {
+		if !hub.noteWaitsAway(t.Context(), machines.Remote{Machine: machine}, waits) {
 			t.Fatal("it does not look again")
 		}
 		ends, _ := hub.runEnds.after(0)
