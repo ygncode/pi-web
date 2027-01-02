@@ -73,7 +73,8 @@
 
   const allHeld = $derived(
     (swarm.sessions || []).filter(
-      (session) => session.state === 'held' && (session.id === sessionId || isBelow(session)),
+      (session) =>
+        session.state === 'held' && (session.id === sessionId || isBelow(session, swarm.sessions)),
     ),
   );
   // A card here is about a session elsewhere: it waits for room there, or the pause is not
@@ -104,10 +105,18 @@
 
   // Another computer may run another version, or not be trusted.
   // The machines of another computer cannot be reached through it.
-  const isBelow = ({ id, machine, startedBy }) =>
-    machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
-  const isUsable = ({ question, ...session }) =>
-    isBelow(session) &&
+  const isBelow = ({ id, machine, startedBy }, all) => {
+    if (!machine) return below.includes(id);
+    // One on another machine can have started it: go up to a session here.
+    for (let level = 0; level < 3; level += 1) {
+      const up = all.find((other) => other.id === startedBy && other.machine === machine);
+      if (!up) break;
+      startedBy = up.startedBy;
+    }
+    return !machineId && [sessionId, ...below].includes(startedBy);
+  };
+  const isUsable = ({ question, ...session }, all) =>
+    isBelow(session, all) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -127,13 +136,15 @@
   function take(answer, askedAt) {
     const all = answer.sessions || [];
     // A machine that does not answer now has not taken its question back.
-    const isOffline = ({ id, machine }) =>
-      all.some(
-        (now) =>
-          now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
-      );
+    const listed = (id, machine) =>
+      all.find((now) => now.id === id && (now.machine || '') === (machine || ''));
+    const isOffline = ({ id, machine, startedBy }) => {
+      // What a session there has started is not listed then, only the one above it.
+      const now = listed(id, machine) || (machine && listed(startedBy, machine));
+      return now?.state === 'offline';
+    };
     const usable = [
-      ...all.filter(isUsable),
+      ...all.filter((session) => isUsable(session, all)),
       ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
     ];
     if (askedAt < shownAt) return usable;
@@ -495,12 +506,21 @@
           )}
           <div class="swarm-question">
             <div class="swarm-question-head">
-              <a class="swarm-question-from" {href} onclick={(event) => handleNavClick(event, href)}
-                >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
-                  ArrowUpRight,
-                  { size: 12 },
-                )}</a
-              >
+              {#if isOnWebsite(session)}
+                <span class="swarm-question-from"
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}</span
+                >
+              {:else}
+                <a
+                  class="swarm-question-from"
+                  {href}
+                  onclick={(event) => handleNavClick(event, href)}
+                  >{[session.name, session.machineName].filter(Boolean).join(' · ')}{@html icon(
+                    ArrowUpRight,
+                    { size: 12 },
+                  )}</a
+                >
+              {/if}
               {#if session.state === 'offline'}
                 <span class="swarm-question-from">{t('swarm.stateOffline')}</span>
               {/if}

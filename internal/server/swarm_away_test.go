@@ -251,7 +251,7 @@ func TestOnlyKnownFieldsPass(t *testing.T) {
 	}
 	got := <-bodies
 	from, _ := got["guest"].(map[string]any)
-	if rules, _ := from["rules"].(string); len(from) != 2 || from["number"] == "" || !strings.Contains(rules, "You are one session of the swarm") {
+	if rules, _ := from["rules"].(string); len(from) != 4 || from["number"] == "" || from["levels"] != 1.0 || from["places"] != 18.0 || !strings.Contains(rules, "You are one session of the swarm") {
 		t.Fatalf("the rules of this pi-web do not reach it: %v", from)
 	}
 	if len(got) != 3 || got["path"] != "/tmp" || got["sourceSessionId"] != "x" {

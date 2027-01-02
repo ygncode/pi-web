@@ -31,6 +31,8 @@ type swarmSender struct {
 }
 
 func (s *swarmSender) Snapshot() []workers.WorkerSnapshot {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return []workers.WorkerSnapshot{{SessionID: s.session, PID: s.pid}}
 }
 
