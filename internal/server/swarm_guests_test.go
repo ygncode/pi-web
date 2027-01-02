@@ -399,3 +399,42 @@ func TestTheLeadsPageReachesWhatASessionElsewhereStarted(t *testing.T) {
 		t.Fatal("it waits on", err)
 	}
 }
+
+// A machine that the user removed takes no places, nor what was started there.
+func TestARemovedMachineGivesAllItsPlacesBack(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	lookAt(t, hub)
+	swarm, err := hub.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	isThere := true
+	taken := func() int {
+		t.Helper()
+		count, err := hub.swarms.Taken(swarm, func(machine, _ string) bool { return machine == "" || isThere })
+		if err != nil {
+			t.Fatal(err)
+		}
+		return count
+	}
+	if got := taken(); got != 3 {
+		t.Fatalf("%d places with the machine", got)
+	}
+	isThere = false
+	if got := taken(); got != 1 {
+		t.Fatalf("%d places without the machine", got)
+	}
+}
+
+// A machine can claim a chain of any length.
+func TestAMachineShowsNoMoreLevelsThanThereAre(t *testing.T) {
+	hub, _ := startHubOf(t, func(http.ResponseWriter, *http.Request) {})
+	listed := []machines.Session{{ID: "a.jsonl"}, {ID: "b.jsonl", StartedBy: "a.jsonl"}, {ID: "c.jsonl", StartedBy: "b.jsonl"}}
+	started := hub.startedThere(listed, []swarmSession{{ID: "a.jsonl", Machine: "pirc", Level: 1}}, []int{0})
+	if len(started) != 1 || started[0].ID != "b.jsonl" || started[0].Level != swarms.MaxLevel {
+		t.Fatalf("%+v", started)
+	}
+}

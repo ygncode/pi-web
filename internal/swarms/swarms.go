@@ -117,9 +117,8 @@ func (s *Store) Taken(swarm Swarm, exists func(machine, sessionID string) bool) 
 	elsewhere, err := s.Away(swarm.ID)
 	for _, away := range elsewhere {
 		if exists(away.Machine, away.SessionID) {
-			taken++
+			taken += 1 + away.Below
 		}
-		taken += away.Below
 	}
 	return taken, err
 }

@@ -469,6 +469,9 @@ func (s *Server) startedThere(listed []machines.Session, answer []swarmSession, 
 	below := map[string]int{}
 	for n := 0; n < len(parents); n++ {
 		parent := parents[n]
+		if parent.session.Level >= swarms.MaxLevel {
+			continue
+		}
 		for _, row := range listed {
 			if row.StartedBy != parent.session.ID || isIn[row.ID] || !validMachineSessionID(row.ID) || below[parent.top] >= swarms.MaxSessions {
 				continue
