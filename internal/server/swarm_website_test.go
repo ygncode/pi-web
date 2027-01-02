@@ -375,3 +375,44 @@ func TestWhatASessionStartsThereThroughTheWebsite(t *testing.T) {
 		return there.sessionID == "helper.jsonl" && strings.Contains(there.chat.Message, "Yes, merge it")
 	})
 }
+
+// Nobody elsewhere wrote to a session that one of another computer's swarm has started.
+func TestTheLeadsComputerHearsOnceOfAnEndThere(t *testing.T) {
+	s, _ := startPiWeb(t, remoteToken, &pauseSender{})
+	lead := control.Caller{ID: remote.ControlCaller{ID: controlWinID}.Scope("website:test"), Name: "win"}
+	if err := s.swarms.NoteGuestComputer("guest.jsonl", lead.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := startsThere(t, s, "guest.jsonl", "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	heard := func(sessionID string) (ids []string) {
+		t.Helper()
+		out := &s.controlOut
+		out.mu.Lock()
+		out.waiting = nil
+		out.mu.Unlock()
+		s.tellControlUsers(sessionID)
+		out.mu.Lock()
+		defer out.mu.Unlock()
+		for _, each := range out.waiting {
+			if each.news.SessionID != sessionID || each.news.State != "finished" {
+				t.Fatalf("%+v", each.news)
+			}
+			ids = append(ids, each.caller.ID)
+		}
+		return ids
+	}
+	if got := heard("helper.jsonl"); !slices.Equal(got, []string{lead.ID}) {
+		t.Fatalf("nobody wrote to it: %q", got)
+	}
+	if err := s.control.Uses(lead, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if got := heard("helper.jsonl"); !slices.Equal(got, []string{lead.ID}) {
+		t.Fatalf("the lead's computer wrote to it, too: %q", got)
+	}
+	if got := heard("stranger.jsonl"); len(got) != 0 {
+		t.Fatalf("a session of no swarm: %q", got)
+	}
+}
