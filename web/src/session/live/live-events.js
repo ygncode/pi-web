@@ -335,6 +335,13 @@ export function wireSessionEvents({
       windowImpl.dispatchEvent(new CustomEventImpl('pi-swarm-news'));
     }
   });
+  // 'swarm-look' is fired when something about a session of this swarm on another computer
+  // has become known. Nobody is told, so no sound.
+  eventSource.addEventListener('swarm-look', () => {
+    if (windowImpl && CustomEventImpl && isActive()) {
+      windowImpl.dispatchEvent(new CustomEventImpl('pi-swarm-look'));
+    }
+  });
   // 'compaction' is fired when a compaction starts or ends, from any tab or
   // by pi itself. The composer refreshes /api/worker-status on it.
   eventSource.addEventListener('compaction', () => {
