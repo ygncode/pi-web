@@ -3,6 +3,7 @@ package sessions
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -37,6 +38,7 @@ type sessionCacheEntry struct {
 }
 
 type Cache struct {
+	reading      sync.Mutex // held while LoadAll reads files; taken before mu
 	mu           sync.Mutex
 	entries      map[string]cacheEntry         // keyed by full file path
 	pathIndex    map[string]string             // filename -> full file path
@@ -140,6 +142,22 @@ func (c *Cache) LoadAll(dir string) ([]SessionSummary, error) {
 		SortSummariesByActivity(cached)
 		return cached, nil
 	}
+
+	// After a start every open page asks at once, and all files are new. One of them
+	// reads the files, the others wait and take what it found.
+	c.reading.Lock()
+	defer c.reading.Unlock()
+	c.mu.Lock()
+	toparse = slices.DeleteFunc(toparse, func(w parseWork) bool {
+		ce, ok := c.entries[w.rec.path]
+		if !ok || !ce.modTime.Equal(w.rec.modTime) || ce.size != w.rec.size || ce.dirName != w.rec.dirName {
+			return false
+		}
+		c.hits++
+		cached = append(cached, ce.summary)
+		return true
+	})
+	c.mu.Unlock()
 
 	// Parse files concurrently.
 	type result struct {

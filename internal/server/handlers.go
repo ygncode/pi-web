@@ -103,6 +103,8 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		EntryID string `json:"entryId"`
+		// Guest: a session of a swarm on another computer starts this one.
+		Guest *guest `json:"guest"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
@@ -124,6 +126,7 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	s.welcomeGuest(r, id, body.Guest)
 	s.copyAutoTitles(resolved.Session.ID, id)
 
 	if s.chatSender != nil {
@@ -144,6 +147,8 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		LeafID string `json:"leafId"`
+		// Guest: a session of a swarm on another computer starts this one.
+		Guest *guest `json:"guest"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
@@ -176,6 +181,7 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	s.welcomeGuest(r, id, body.Guest)
 	s.copyAutoTitles(resolved.Session.ID, id)
 
 	if s.chatSender != nil {
@@ -499,6 +505,8 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 		Swarm bool `json:"swarm"`
 		// NewSwarm: the session is to lead one. From a session it goes below that one.
 		NewSwarm bool `json:"newSwarm"`
+		// Guest: a session of a swarm on another computer starts this one.
+		Guest *guest `json:"guest"`
 	}
 	if !decodeJSONBody(w, r, &body) {
 		return
@@ -515,6 +523,7 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	s.welcomeGuest(r, id, body.Guest)
 	if body.NewSwarm && s.swarms != nil && !s.isInSwarm(id) {
 		if err := s.swarms.Begin(id); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "the session was created, but not its swarm: "+err.Error())

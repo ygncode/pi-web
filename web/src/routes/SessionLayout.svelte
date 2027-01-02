@@ -330,4 +330,8 @@
   {/if}
 </div>
 
-<ProjectsModal open={sessionModals.projects} onClose={() => (sessionModals.projects = false)} />
+<ProjectsModal
+  open={sessionModals.projects}
+  startMachineId={sessionModals.projectsMachineId}
+  onClose={() => (sessionModals.projects = false)}
+/>

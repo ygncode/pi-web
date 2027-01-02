@@ -98,7 +98,8 @@ A session that you start with `session new` belongs to yours: the user sees it b
 ```bash
 pi-web-ctl project list [--filtered]     # path, enabled, session count, running sessions
 pi-web-ctl project add PATH              # show a directory in the sidebar before it has sessions
-pi-web-ctl project enable|disable PATH   # show or hide it in the sidebar
+pi-web-ctl project hide PATH             # take it out of the sidebar; deletes and stops nothing
+pi-web-ctl project enable PATH           # show it again
 pi-web-ctl project remove PATH           # forget it; its sessions stay on disk
 pi-web-ctl project filter on|off         # whether hidden projects are filtered at all
 pi-web-ctl project archive|unarchive PATH

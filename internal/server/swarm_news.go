@@ -63,10 +63,10 @@ type queuedReport struct {
 	position int64
 }
 
-// noteUserMessage is called for each message before it goes to pi. source is empty for
-// one that no person wrote, see messageSource.
+// noteUserMessage is called for each message before it goes to pi. Only one of the
+// user counts, see isPerson.
 func (s *Server) noteUserMessage(sessionID, source string) {
-	if source == "" || s.swarms == nil {
+	if !isPerson(source) || s.swarms == nil {
 		return
 	}
 	if parent, err := s.swarms.Parent(sessionID); err != nil || parent == "" {

@@ -12,6 +12,7 @@ The log often names the cause:
 |---|---|
 | macOS | `/tmp/pi-web.error.log` and `/tmp/pi-web.log` |
 | Linux | `journalctl --user -u pi-web.service -n 50` |
+| Linux, set up with the command of the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) | `journalctl --user -u pi-remote-control.service -n 50` |
 | Windows | None. Start `~/.pi/agent/bin/pi-web.exe` in a terminal to see the messages |
 
 If pi or one of its extensions reports an error, the log says only what failed, not the message itself, because the message can contain a key. You find the message in the session in pi-web, or start pi in a terminal in the folder of the session.
@@ -20,7 +21,7 @@ If pi or one of its extensions reports an error, the log says only what failed, 
 
 - **pi-web is not running:** type `/pi-web start`.
 - **"sessions directory not found":** this is beta.59 or older, and pi has not saved a session on this computer yet. Update pi-web, or start `pi`, send a message, and start pi-web again.
-- **"PI_CODING_AGENT_DIR is …, which is not a folder that pi-web can use":** the folder in this setting does not exist. If the setting is right, start pi once with it, or make the folder. Otherwise correct it in `~/.config/pi-web/env`. Then start pi-web again.
+- **"PI_CODING_AGENT_DIR is …, which is not a folder that pi-web can use":** the folder in this setting does not exist. If the setting is right, start pi once with it, or make the folder. Otherwise correct it in `~/.config/pi-web/env`. Write the full path there, without `~`. Then start pi-web again.
 - **The installer says "is installed, but it does not answer yet":** the program is there, but pi-web did not answer while the installer waited for it. Open the page once more. If it still does not open, look at the log above. On Windows, run the command that the installer shows: you then see the messages in that window.
 - **The installer says "nothing starts it on this computer":** this Linux runs no systemd for your user. Start pi-web with the command that the installer shows. It does not start again at login.
 - **Another program uses port 31415:** [change the port](configuration.md#change-the-port).

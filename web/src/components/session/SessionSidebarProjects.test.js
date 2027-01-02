@@ -8,7 +8,11 @@ import { otherMachines, showAllMachines } from '../../index/other-machines.svelt
 import { SessionIndex } from '../../index/session-index.svelte.js';
 import { confirmRequest, settleConfirm } from '../../shared/confirm-dialog.svelte.js';
 import { prefetchSession, prefetchSessionSoon } from '../../routes/session-prefetch.js';
-import { resetMachineSessionsForTests } from '../../index/machine-sessions.svelte.js';
+import {
+  machineSessions,
+  resetMachineSessionsForTests,
+} from '../../index/machine-sessions.svelte.js';
+import { resetSessionModals, sessionModals } from '../../session/session-modals.svelte.js';
 import { pirc, resetMachines, setMachines } from '../machines/machines.test-helpers.js';
 
 vi.mock('../../routes/session-prefetch.js', () => ({
@@ -264,6 +268,7 @@ describe('SessionSidebarProjects', () => {
     expect(items.map((item) => item.textContent.trim())).toEqual([
       'New',
       'New swarm',
+      'Hide',
       'Archive',
       'Delete…',
     ]);
@@ -272,6 +277,74 @@ describe('SessionSidebarProjects', () => {
     expect(createSession).toHaveBeenCalledWith('/repo/other', '');
     await waitFor(() => expect(window.location.search).toBe('?id=fresh.jsonl'));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('hides a project, says what goes on, and undoes it', async () => {
+    const { index } = await twoProjects();
+    vi.spyOn(machineSessions('').index, 'refresh').mockResolvedValue();
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ ok: true }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    const running = new SvelteMap([['b1', '/repo/b']]);
+    render(SessionSidebarProjects, {
+      props: { cwd: '/repo/a', currentSessionId: 'a1', index, runningSessionIds: running },
+    });
+    const hide = async (menu) => {
+      await userEvent.click(
+        document.querySelectorAll('.sidebar-project-row .row-menu-button')[menu],
+      );
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Hide' }));
+    };
+    const posted = () => JSON.parse(fetchMock.mock.lastCall[1].body);
+    const notice = () => document.querySelector('#sidebar-action-toast.visible');
+
+    await hide(1);
+    expect(posted()).toEqual({ path: '/repo/b', action: 'hide' });
+    await waitFor(() =>
+      expect(notice()).toHaveTextContent('“b” is hidden. What runs in it goes on.'),
+    );
+    await userEvent.click(within(notice()).getByRole('button', { name: 'Undo' }));
+    expect(posted()).toEqual({ path: '/repo/b', action: 'enable' });
+    expect(notice()).toBeNull();
+
+    await hide(0);
+    await waitFor(() =>
+      expect(notice()).toHaveTextContent(
+        '“a” will be hidden when you open another project. Nothing is deleted.',
+      ),
+    );
+
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: 'unknown action' }) });
+    await hide(0);
+    await waitFor(() => expect(notice()).toHaveTextContent('too old to hide a project'));
+    expect(within(notice()).queryByRole('button')).toBeNull();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('marks the open project when it is hidden, and leads to the hidden ones', async () => {
+    const { index } = await loadedIndex({
+      sessions: [row('a1', 'A one', '/repo/a'), row('b1', 'B one', '/repo/b')],
+      projects: [
+        { path: '/repo/a', enabled: false },
+        { path: '/repo/b', enabled: false },
+      ],
+      filterEnabled: true,
+    });
+    const { rerender } = render(SessionSidebarProjects, { props: { cwd: '/repo/a', index } });
+    expect(headings()).toEqual(['a']);
+    expect(screen.getByRole('img', { name: /^Hidden/ })).toBeInTheDocument();
+    await userEvent.click(document.querySelector('.sidebar-project-row .row-menu-button'));
+    expect(screen.getByRole('menuitem', { name: 'Show' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Hide' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '2 hidden projects' }));
+    expect(sessionModals.projects).toBe(true);
+    expect(sessionModals.projectsMachineId).toBe('');
+    resetSessionModals();
+
+    await rerender({ cwd: '', index });
+    expect(headings()).toEqual([]);
+    expect(screen.queryByText('No projects found yet.')).not.toBeInTheDocument();
   });
 
   it('keeps running and done indicators live', async () => {

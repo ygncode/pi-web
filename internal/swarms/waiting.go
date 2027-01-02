@@ -69,9 +69,9 @@ func (s *Store) NoteTold(sessionID string) error {
 	return err
 }
 
-// Started are all sessions that another one started.
+// Started are all sessions that another one started, also one on another computer.
 func (s *Store) Started() (map[string]bool, error) {
-	rows, err := s.db.Query(`SELECT session_id FROM swarm_nodes WHERE level > 0 AND session_id <> ''`)
+	rows, err := s.db.Query(`SELECT session_id FROM swarm_nodes WHERE level > 0 AND session_id <> '' UNION SELECT session_id FROM swarm_guests`)
 	if err != nil {
 		return nil, err
 	}

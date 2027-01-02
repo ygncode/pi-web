@@ -550,3 +550,16 @@ func TestPiWithoutAKeeper(t *testing.T) {
 		t.Error("a second pi beside one that a broken keeper may hold")
 	}
 }
+
+func TestAPiThatMayNotBeKeptIsAChildOfPiWeb(t *testing.T) {
+	h := newPiHouse(t)
+	h.keeper.MayKeep = func(string) bool { return false }
+	worker := h.start()
+	defer worker.Close()
+	if worker.SurvivesRestart() {
+		t.Error("the question before an update would not name it")
+	}
+	if held, err := h.keeper.List(); err != nil || len(held) != 0 {
+		t.Errorf("the keeper has %v, %v", held, err)
+	}
+}

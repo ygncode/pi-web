@@ -44,6 +44,7 @@
   // Opened via the bindable `open` prop; `entries` are passed fresh (the caller
   // fetches them) and `onSelect(entryId)` performs the fork.
   import FullScreenSheet from './FullScreenSheet.svelte';
+  import { t } from '../../shared/i18n.js';
 
   let { open = $bindable(false), entries = [], onSelect = null } = $props();
 
@@ -108,7 +109,7 @@
 
 <FullScreenSheet
   bind:open
-  title="Fork from message"
+  title={t('fork.title')}
   showClose={false}
   backdropClass="fork-sheet-backdrop"
   panelClass="fork-sheet-panel"
@@ -122,23 +123,23 @@
         bind:value={query}
         bind:this={searchEl}
         onkeydown={(e) => navKey(e, false)}
-        placeholder="Search messages..."
+        placeholder={t('fork.search')}
         autocomplete="off"
         spellcheck="false"
-        aria-label="Search messages to fork from"
+        aria-label={t('fork.searchLabel')}
       />
     </div>
     <div class="fork-palette-content">
       <div
         class="fork-message-list"
         role="listbox"
-        aria-label="Messages"
+        aria-label={t('fork.messages')}
         tabindex="-1"
         bind:this={listEl}
         onkeydown={(e) => navKey(e, true)}
       >
         {#if filtered.length === 0}
-          <div class="fork-empty-state">No matching messages</div>
+          <div class="fork-empty-state">{t('fork.none')}</div>
         {:else}
           {#each filtered as msg, i (msg.entryId)}
             <button
@@ -164,10 +165,10 @@
           <div class="fork-preview-title">{truncateText(selected.text, 80)}</div>
           <div class="fork-preview-body">{selected.text}</div>
         {:else}
-          <div class="fork-empty-state">No matching messages</div>
+          <div class="fork-empty-state">{t('fork.none')}</div>
         {/if}
       </aside>
     </div>
-    <div class="fork-palette-footer">↑↓ navigate • enter select • esc close</div>
+    <div class="fork-palette-footer">{t('fork.keys')}</div>
   </div>
 </FullScreenSheet>

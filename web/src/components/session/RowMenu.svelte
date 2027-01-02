@@ -38,7 +38,8 @@
     open = false;
     // A dialog opened by the item gives the focus back to what had it.
     buttonEl?.focus();
-    item.onSelect();
+    // A click without a count comes from the keyboard or a screen reader.
+    item.onSelect({ focusFrom: event.detail === 0 ? buttonEl : null });
   }
 
   $effect(() => {

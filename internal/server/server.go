@@ -345,9 +345,17 @@ func (s *Server) StartBackgroundJobs() {
 		return
 	}
 	s.jobsStarted = true
+	if s.cache != nil {
+		// Reading all session files takes a while, and the first page waits for it. A stop
+		// does not wait for this: it only fills the memory.
+		go func() { _, _ = s.loadSummaries() }()
+	}
 	// The requests that reserved them ended with the pi-web before.
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
+	}
+	if err := s.swarms.NoteAllRunsOver(); err != nil {
+		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
 	}
 	if err := s.control.FailUnfinished(); err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
@@ -460,6 +468,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_paused table", swarms.PausedTableDDL},
 		{"swarm_interrupted table", swarms.InterruptedTableDDL},
 		{"swarm_paused_here table", swarms.PausedHereTableDDL},
+		{"swarm_guests table", swarms.GuestsTableDDL},
 		{"swarm_away_orders table", swarms.OrdersTableDDL},
 		{"swarm_order_numbers table", swarms.OrderNumbersTableDDL},
 		{"swarm_orders_here table", swarms.OrdersHereTableDDL},

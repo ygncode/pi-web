@@ -38,7 +38,7 @@ func TestSessionToggleButtonsReflectPersistedActiveState(t *testing.T) {
 			"btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');",
 		},
 		runnerSrc: {"sessionRuntime.toggleState = toggleController;"},
-		headerSrc: {`data-action="toggle-activity"`, `data-action="toggle-tool-output"`, "show/hide thinking"},
+		headerSrc: {`data-action="toggle-activity"`, `data-action="toggle-tool-output"`, "sessionInfo.keys"},
 	}
 	for src, checks := range srcChecks {
 		for _, check := range checks {
@@ -127,7 +127,7 @@ func TestLiveReloadRendererUsesToggleableThinkingAndToolMarkup(t *testing.T) {
 	entrySrc := readSrc(t, "web/src/components/session/SessionEntry.svelte")
 	outputSrc := readSrc(t, "web/src/components/session/ToolOutput.svelte")
 	srcChecks := map[string][]string{
-		entrySrc:  {`thinking-block`, `Thinking ...`},
+		entrySrc:  {`thinking-block`, `session.thinkingHidden`},
 		outputSrc: {`tool-output expandable`, `output-preview`, `output-full`},
 	}
 	for src, checks := range srcChecks {

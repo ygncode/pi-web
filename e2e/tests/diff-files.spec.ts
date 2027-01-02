@@ -583,6 +583,30 @@ test("the last fold is still there after scrolling", async ({ page, sessionsDir 
   await expect(code(page).getByText("line 60", { exact: true }).first()).toBeInViewport();
 });
 
+test("a fold takes a press that begins while the view still scrolls", async ({ page, sessionsDir }, testInfo) => {
+  const { repo } = await openDiff(page, sessionsDir, testInfo);
+  const text = Array.from({ length: 130 }, (_, i) => `line ${i + 1}`);
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  execFileSync("git", ["add", "."], { cwd: repo });
+  execFileSync("git", ["commit", "-q", "-m", "long"], { cwd: repo });
+  text[64] = "changed";
+  writeFileSync(join(repo, "src/long.js"), text.join("\n") + "\n");
+  await page.reload();
+  await row(page, "src/long.js").click();
+  const fold = code(page).getByRole("button", { name: "61 unchanged lines" });
+  await expect(fold).toBeInViewport();
+  const box = (await fold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // The browser tells of the last bit of a scroll after the press.
+  await page.locator(".diff-codeview").evaluate(async (el) => {
+    el.dispatchEvent(new Event("scroll"));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.mouse.up();
+  await expect(fold).toHaveCount(0);
+});
+
 test("a comment is still there after scrolling", async ({ page, sessionsDir }, testInfo) => {
   const { repo, name } = await openDiff(page, sessionsDir, testInfo);
   const text = Array.from({ length: 130 }, (_, i) => `line ${i + 1}`);

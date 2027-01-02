@@ -1,10 +1,12 @@
 package server
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -38,15 +40,23 @@ const appSettingsSchema = `CREATE TABLE IF NOT EXISTS app_settings (
 
 const settingProjectFilterEnabled = "project_filter_enabled"
 
+// settingShowNewProjects is set when hiding a project turned the filter on: the user
+// wanted that one gone, not every project that comes later.
+const settingShowNewProjects = "project_filter_shows_new"
+
 // projectFilterEnabled reports whether the homepage should be filtered to only
 // enabled projects. Off by default: with the filter off every project (and any
 // new session) shows up normally.
 func (s *Server) projectFilterEnabled() bool {
+	return s.appSettingOn(settingProjectFilterEnabled)
+}
+
+func (s *Server) appSettingOn(key string) bool {
 	if s.db == nil {
 		return false
 	}
 	var v string
-	if err := s.db.QueryRow("SELECT value FROM app_settings WHERE key = ?", settingProjectFilterEnabled).Scan(&v); err != nil {
+	if err := s.db.QueryRow("SELECT value FROM app_settings WHERE key = ?", key).Scan(&v); err != nil {
 		return false
 	}
 	return v == "1"
@@ -56,12 +66,53 @@ func (s *Server) setProjectFilterEnabled(enabled bool) {
 	if s.db == nil {
 		return
 	}
+	_ = setAppSetting(s.db, settingProjectFilterEnabled, enabled)
+}
+
+func setAppSetting(db interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}, key string, on bool) error {
 	v := "0"
-	if enabled {
+	if on {
 		v = "1"
 	}
-	_, _ = s.db.Exec(`INSERT INTO app_settings (key, value) VALUES (?, ?)
-		ON CONFLICT(key) DO UPDATE SET value=excluded.value`, settingProjectFilterEnabled, v)
+	_, err := db.Exec(`INSERT INTO app_settings (key, value) VALUES (?, ?)
+		ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, v)
+	return err
+}
+
+// hideProject hides one project and changes nothing else in the lists. With the filter
+// off they show every project, whatever its row says, so all others are enabled first.
+func (s *Server) hideProject(path string) error {
+	summaries, err := s.loadSummaries()
+	if err != nil {
+		return err
+	}
+	s.syncProjectPrefs(distinctProjects(summaries))
+	filterOn := s.projectFilterEnabled()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	now := s.now()
+	if !filterOn {
+		if _, err := tx.Exec("UPDATE project_prefs SET enabled = 1, updated_at = ? WHERE enabled = 0", now); err != nil {
+			return err
+		}
+		if err := setAppSetting(tx, settingShowNewProjects, true); err != nil {
+			return err
+		}
+		if err := setAppSetting(tx, settingProjectFilterEnabled, true); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
+		VALUES (?, 0, 'discovered', ?)
+		ON CONFLICT(project_path) DO UPDATE SET enabled=0, updated_at=excluded.updated_at`, path, now); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 type projectEntry struct {
@@ -90,7 +141,7 @@ func distinctProjects(summaries []sessions.SessionSummary) []string {
 // syncProjectPrefs records any not-yet-tracked discovered projects. On the very
 // first run (empty table) every discovered project is enabled; afterwards new
 // projects are inserted disabled so they stay hidden until the user enables
-// them. Existing rows are never modified.
+// them, unless settingShowNewProjects is set. Existing rows are never modified.
 func (s *Server) syncProjectPrefs(discovered []string) {
 	if s.db == nil || len(discovered) == 0 {
 		return
@@ -100,7 +151,7 @@ func (s *Server) syncProjectPrefs(discovered []string) {
 		return
 	}
 	defaultEnabled := 0
-	if count == 0 {
+	if count == 0 || s.appSettingOn(settingShowNewProjects) {
 		defaultEnabled = 1
 	}
 	// In one transaction: each commit waits for the disk, and the first look at many
@@ -334,6 +385,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 
 	if body.Action == "enable-filter" || body.Action == "disable-filter" {
 		s.setProjectFilterEnabled(body.Action == "enable-filter")
+		_ = setAppSetting(s.db, settingShowNewProjects, false)
 		s.sendSessionIndexEvent("reset")
 		writeJSON(w, 0, map[string]any{"ok": true, "filterEnabled": s.projectFilterEnabled()})
 		return
@@ -341,6 +393,9 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 
 	if body.Action == "enable-all" || body.Action == "disable-all" {
 		s.setAllProjectsEnabled(body.Action == "enable-all")
+		if body.Action == "disable-all" {
+			_ = setAppSetting(s.db, settingShowNewProjects, false)
+		}
 		s.sendSessionIndexEvent("reset")
 		writeJSON(w, 0, map[string]any{"ok": true})
 		return
@@ -371,12 +426,14 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		_, err = s.db.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
 			VALUES (?, 0, 'discovered', ?)
 			ON CONFLICT(project_path) DO UPDATE SET enabled=0, updated_at=excluded.updated_at`, path, now)
+	case "hide":
+		err = s.hideProject(path)
 	case "register":
 		_, err = s.db.Exec(`INSERT INTO project_prefs (project_path, enabled, source, updated_at)
 			VALUES (?, 1, 'registered', ?)
 			ON CONFLICT(project_path) DO UPDATE SET enabled=1, updated_at=excluded.updated_at`, path, now)
 	case "remove":
-		_, err = s.db.Exec("DELETE FROM project_prefs WHERE project_path = ?", path)
+		err = s.removeProject(path)
 	default:
 		writeJSONError(w, http.StatusBadRequest, "unknown action")
 		return
@@ -387,6 +444,21 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	s.sendSessionIndexEvent("reset")
 	writeJSON(w, 0, map[string]any{"ok": true, "path": path})
+}
+
+// removeProject forgets a project. One that is hidden and has sessions is found again at
+// the next look, and stays hidden only when its row says so.
+func (s *Server) removeProject(path string) error {
+	summaries, err := s.loadSummaries()
+	if err != nil {
+		return err
+	}
+	hasSessions := slices.Contains(distinctProjects(summaries), path)
+	if _, err := s.db.Exec("DELETE FROM project_prefs WHERE project_path = ? AND NOT (? AND enabled = 0)", path, hasSessions); err != nil {
+		return err
+	}
+	_, err = s.db.Exec("UPDATE project_prefs SET source = 'discovered', updated_at = ? WHERE project_path = ?", s.now(), path)
+	return err
 }
 
 // setAllProjectsEnabled flips every known project (discovered ∪ registered) to

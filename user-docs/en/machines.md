@@ -38,7 +38,7 @@ There is now a machine button at the bottom of the sidebar, in all three tabs.
 
 **Ask pi how busy your machines are.** It tells you the CPU, memory and free disk space of this computer and of every machine you added to this pi-web. The disk is the one with pi's folder and your sessions. A machine that does not answer is named. One with an older pi-web shows only the percentages until you update it. Machines that are only on the [piremotecontrol website](remote-access.md#the-piremotecontrol-website) are not included. This needs the [skill](pi-web-ctl.md) that comes with the pi package.
 
-The message box says which machine a session runs on. Its files, git, notes, models and MCP servers are those of that machine.
+The message box says which machine a session runs on. From beta.65 on, click the name there to see the CPU and memory of that machine. Its files, git, notes, models and MCP servers are those of that machine.
 
 You can open sessions of different machines in different tabs. Use the Tailscale address for that: over `http://127.0.0.1`, a browser may stop loading at the third tab.
 
@@ -77,7 +77,7 @@ You cannot change the settings of a machine that is offline.
 
 **Settings → Machines** shows the version of each machine. **Check for updates** looks for a new one, **Update** updates one machine, and **Update all** every machine that needs it. You can close the page meanwhile.
 
-- pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm. On Linux, [sessions and terminals can go on](install.md#on-linux-sessions-go-on-while-pi-web-restarts); those are not counted here.
+- pi-web restarts on each machine. That **stops the runs it started there and ends its open [terminals](browser-terminal.md)**. You see how many before you confirm. [On Linux](install.md#on-linux-sessions-go-on-while-pi-web-restarts), and [on a Mac](install.md#on-a-mac-they-go-on-too) from beta.65 on, sessions and terminals can go on; those are not counted here.
 - Programs that pi started in the background, such as a dev server or a long build, can end too. From beta.60 on, you see how many background jobs are to wake pi when they finish. pi-web knows only those that an extension of pi reports, so other programs can end without being named.
 - If another session or terminal starts in the meantime, pi-web does not restart, so that it is not stopped. Update again later.
 - **Update all** does the machine you are on last. If one update fails, it stops there and shows why.

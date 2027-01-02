@@ -3,6 +3,7 @@
   // or the one picked in the chooser while the "All machines" view is on.
   import { untrack } from 'svelte';
   import { t } from '../../shared/i18n.js';
+  import { hideToast } from '../../shared/toast.js';
   import { pageMachineId } from '../../shared/view-machine.svelte.js';
   import { refreshMachines } from '../../shared/machines-store.svelte.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
@@ -19,7 +20,7 @@
     viewedMachineName,
   } from '../machines/machine-entries.js';
 
-  let { open = false, onClose = () => {} } = $props();
+  let { open = false, startMachineId = null, onClose = () => {} } = $props();
 
   // Null while nothing is picked: the page's own machine, whichever that is.
   let chosenId = $state(null);
@@ -118,6 +119,9 @@
 
   $effect(() => {
     if (!open) return;
+    chosenId = startMachineId;
+    // Its Undo would change this list unseen, and it covers the rows.
+    hideToast('sidebar-action-toast');
     if (untrack(showsAllMachines)) refreshMachines();
     return () => (chosenId = null);
   });

@@ -19,6 +19,7 @@ import (
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 
+	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 )
 
@@ -41,6 +42,9 @@ func TestHelperRequest(t *testing.T) {
 	}
 	req, _ := http.NewRequest(http.MethodPost, address, strings.NewReader(os.Getenv("SWARM_TEST_BODY")))
 	req.Header.Set("Content-Type", "application/json")
+	if os.Getenv("SWARM_TEST_HUB") != "" {
+		req.Header.Set(machines.HubHeader, "1")
+	}
 	if token := os.Getenv("SWARM_TEST_TOKEN"); token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}

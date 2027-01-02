@@ -41,7 +41,7 @@ func (s *Server) chosenUI(r *http.Request) (ui, enrollment string, err error) {
 	switch {
 	case source == sourceThisPage:
 		return uiThis, "", nil
-	case source == sourceHub:
+	case source == sourceHub, source == sourceHubAgent:
 		return "", "", errUIHub
 	case configErr == nil && source == config.Enrollment():
 		return uiWebsite, source, nil

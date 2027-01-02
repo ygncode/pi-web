@@ -886,3 +886,32 @@ func TestAPiWebThatDoesNotReadHoldsPiUp(t *testing.T) {
 		t.Errorf("%d lines, %+v", len(lines), handover)
 	}
 }
+
+// On macOS nothing is kept in a folder that needs the user's consent.
+func TestAPiThatMayNotBeKept(t *testing.T) {
+	p := newPlace(t, nil)
+	before := p.start(echoes)
+	p.expect(before, "ready")
+	for name, refused := range map[string]string{"where pi works": "/protected", "where its session is": p.agentDir} {
+		p.client.MayKeep = func(dir string) bool { return dir != refused }
+		var notStarted *NotStarted
+		_, err := p.client.Start(Start{SessionID: "s", SessionPath: p.session, Command: []string{"/bin/sh", "-c", echoes}, Dir: "/protected", Env: os.Environ()})
+		if name == "where its session is" {
+			_, err = p.client.Start(Start{SessionID: "s", SessionPath: p.session, Command: []string{"/bin/sh", "-c", echoes}, Dir: "/", Env: os.Environ()})
+		}
+		if !errors.As(err, &notStarted) || !errors.Is(err, ErrNotWanted) {
+			t.Errorf("%s: %v", name, err)
+		}
+		// pi-web now starts one of its own.
+		if held, err := p.client.List(); err != nil || len(held) != 0 || !isGone(before.PID) {
+			t.Errorf("%s: an older pi of the session goes on: %v, %v", name, held, err)
+		}
+	}
+
+	p.client.FindSocket = func() (string, error) { return "", errors.New("not known yet") }
+	p.client.MayKeep = func(string) bool { return false }
+	var notStarted *NotStarted
+	if _, err := p.client.Start(Start{SessionID: "s", SessionPath: p.session}); err == nil || errors.As(err, &notStarted) {
+		t.Errorf("a second pi could start while the keeper is not known: %v", err)
+	}
+}

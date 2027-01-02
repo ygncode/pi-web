@@ -782,6 +782,7 @@ class TestProjectAndServerCommands(RoutedClientTestCase):
         cases = [
             (["project", "add", "/w/api"], {"action": "register", "path": "/w/api"}),
             (["project", "disable", "/w/api"], {"action": "disable", "path": "/w/api"}),
+            (["project", "hide", "/w/api"], {"action": "hide", "path": "/w/api"}),
             (["project", "remove", "/w/api"], {"action": "remove", "path": "/w/api"}),
             (["project", "enable-all"], {"action": "enable-all"}),
             (["project", "filter", "off"], {"action": "disable-filter"}),
