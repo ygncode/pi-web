@@ -294,7 +294,7 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	maps.DeleteFunc(ask.Headers, func(name, _ string) bool { return strings.EqualFold(name, "Content-Length") }) // the body can be another one by then
-	w.Header().Set(controlAfterHeader, s.controlIn.position()) // before it is asked, so that no news is missed
+	w.Header().Set(controlAfterHeader, s.controlIn.position())                                                   // before it is asked, so that no news is missed
 	request := r.Clone(r.Context())
 	request.Method, request.Body = ask.Method, io.NopCloser(body)
 	s.passToComputer(ask)(w, request)
