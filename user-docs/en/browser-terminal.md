@@ -46,7 +46,9 @@ From beta.63 on, your shells and the programs in them keep running while pi-web 
 - `/pi-web stop` and uninstalling end all shells. They also end if pi-web stays away for 10 minutes, and when the computer restarts.
 - In beta.63, the [update window](install.md#update) also counts shells that go on. From beta.64 on, it counts only those that will end.
 
-On macOS, on Windows and with a pi-web you started by hand, all shells end with pi-web.
+**On a Mac,** shells go on too from beta.65 on, but not in every folder, such as Desktop or Documents. [What to know](install.md#on-a-mac-they-go-on-too)
+
+On Windows and with a pi-web you started by hand, all shells end with pi-web.
 
 ## Turn it off
 
