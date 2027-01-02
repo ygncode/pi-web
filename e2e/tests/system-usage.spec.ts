@@ -56,6 +56,13 @@ test.describe("CPU and memory in use", () => {
       })
       .toBeGreaterThan(2);
     expect(new Set(asked)).toEqual(new Set(["/m/pirc/api/system-usage"]));
+    // The branch keeps the room for a short name, also on a phone.
+    const branch = page.locator("#pi-git-branch-name");
+    await branch.evaluate((name) => {
+      name.textContent = "fix/login";
+      name.closest<HTMLElement>("#pi-git-branch")!.hidden = false;
+    });
+    expect(await branch.evaluate((name) => name.scrollWidth - name.clientWidth)).toBe(0);
     // Nothing in the bar may overlap or push the page wider.
     const box = (await usage.boundingBox())!;
     const btw = (await page.locator("#pi-btw-button").boundingBox())!;
