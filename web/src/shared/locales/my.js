@@ -1263,6 +1263,7 @@ export default {
   'shortcuts.newSession': 'ဆက်ရှင်အသစ်',
   'shortcuts.toggleTheme': 'အပြင်အဆင် ပြောင်း (အမှောင်/အလင်း)',
   'shortcuts.toggleTerminal': 'Terminal ဖွင့်/ပိတ်ရန်',
+  'shortcuts.toggleSwarmFlow': 'swarm ကို ရုပ်ပုံအဖြစ် ပြရန် သို့မဟုတ် ဝှက်ရန်',
   'shortcuts.toggleHelp': 'ဖြတ်လမ်း အကူအညီ ပြောင်း',
   'shortcuts.focusInput': 'ချတ်ထည့်သွင်းမှု အာရုံစိုက်',
   'shortcuts.cycleThinking': 'တွေးခေါ်မှု မုဒ် ပြောင်း',

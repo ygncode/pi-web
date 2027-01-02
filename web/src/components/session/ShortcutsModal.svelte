@@ -34,6 +34,7 @@
         },
         { action: 'toggle-terminal' },
         { action: 'toggle-scratchpad' },
+        { action: 'toggle-swarm-flow' },
         { action: 'open-projects' },
         { action: 'open-settings' },
         { action: 'open-shortcuts-help' },

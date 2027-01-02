@@ -427,4 +427,4 @@
   </div>
 </div>
 
-<CommandPalette {runningSessionIds} />
+<CommandPalette {runningSessionIds} openSessionId={sessionId} />

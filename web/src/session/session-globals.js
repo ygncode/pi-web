@@ -17,6 +17,7 @@ import { confirmRequest } from '../shared/confirm-dialog.svelte.js';
 import { matchesAction } from '../shared/keybindings.js';
 import { openShortcuts, toggleProjects } from './session-modals.svelte.js';
 import { sessionRuntime } from './session-runtime.js';
+import { toggleFlow } from './swarm-flow.svelte.js';
 import { terminalAvailable, toggleTerminalPanel } from './terminal/terminal-panel.svelte.js';
 import { toggleTheme, syncThemeIcons } from '../shared/theme.js';
 
@@ -141,6 +142,17 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
     if (matchesAction('toggle-terminal', e) && terminalAvailable(machineId)) {
       e.preventDefault();
       toggleTerminalPanel();
+    }
+  });
+
+  // Cmd+Shift+E — the swarm as a picture, in a session that leads one
+  on(target, 'keydown', (e) => {
+    if (
+      matchesAction('toggle-swarm-flow', e) &&
+      machineSessions(machineId).index.leadsSwarm(sessionId)
+    ) {
+      e.preventDefault();
+      if (!e.repeat) toggleFlow(machineId, sessionId);
     }
   });
 

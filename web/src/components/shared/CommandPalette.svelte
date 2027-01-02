@@ -92,6 +92,7 @@
   import { matchesSessionQuery } from '../../index/session-index.svelte.js';
   import { sessionModelLabel } from '../../index/sessions.js';
   import { otherMachines, showsAllMachines } from '../../index/other-machines.svelte.js';
+  import { toggleFlow } from '../../session/swarm-flow.svelte.js';
   import { getSpinnerConfig } from '../../session/live/chat-preview.js';
   import { addMachineSheet, refreshMachines } from '../../shared/machines-store.svelte.js';
   import {
@@ -116,6 +117,7 @@
     onQueryChange = null,
     onNewSession = null,
     runningSessionIds = null,
+    openSessionId = '',
     clearOnClose = false,
     navigate = spaNavigate,
   } = $props();
@@ -251,6 +253,11 @@
     addMachineSheet.open = true;
   }
 
+  function toggleSwarmFlow() {
+    close();
+    toggleFlow(pageMachineId(), openSessionId);
+  }
+
   async function openPalette() {
     if (open) return;
     onOpen?.();
@@ -302,6 +309,11 @@
       e.preventDefault();
       ignoreRepeatsOfHeldKey();
       addMachine();
+      return;
+    }
+    // The page switches the picture itself, see session-globals.js.
+    if (index.leadsSwarm(openSessionId) && matchesAction('toggle-swarm-flow', e)) {
+      close();
       return;
     }
     const active = document.activeElement;
@@ -519,6 +531,20 @@
     <button class="palette-action" type="button" data-new-session-btn onclick={startNewSession}
       >{t('palette.newSession')}</button
     >
+    {#if index.leadsSwarm(openSessionId)}
+      <button
+        class="palette-action"
+        type="button"
+        data-palette-swarm-flow
+        aria-keyshortcuts={ariaShortcut('toggle-swarm-flow')}
+        onclick={toggleSwarmFlow}
+      >
+        <span>{t('shortcuts.toggleSwarmFlow')}</span>
+        <kbd class="shortcuts-kbd palette-key" aria-hidden="true"
+          >{shortcutLabel('toggle-swarm-flow')}</kbd
+        >
+      </button>
+    {/if}
     {#if hasSeveralMachines()}
       <button
         class="palette-action"

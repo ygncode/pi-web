@@ -1223,6 +1223,7 @@ export default {
   'shortcuts.newSession': 'New session',
   'shortcuts.toggleTheme': 'Toggle theme (dark/light)',
   'shortcuts.toggleTerminal': 'Toggle terminal',
+  'shortcuts.toggleSwarmFlow': 'Show or hide the swarm as a picture',
   'shortcuts.toggleHelp': 'Toggle shortcuts help',
   'shortcuts.focusInput': 'Focus chat input',
   'shortcuts.cycleThinking': 'Cycle thinking mode',

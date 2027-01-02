@@ -1234,6 +1234,7 @@ export default {
   'shortcuts.newSession': 'Phiên mới',
   'shortcuts.toggleTheme': 'Đổi chủ đề (tối/sáng)',
   'shortcuts.toggleTerminal': 'Bật/tắt terminal',
+  'shortcuts.toggleSwarmFlow': 'Hiện hoặc ẩn swarm dưới dạng hình ảnh',
   'shortcuts.toggleHelp': 'Bật/tắt trợ giúp phím tắt',
   'shortcuts.focusInput': 'Tập trung vào ô nhập trò chuyện',
   'shortcuts.cycleThinking': 'Chuyển chế độ suy nghĩ',
