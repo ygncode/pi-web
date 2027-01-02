@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
+import { render } from '@testing-library/svelte';
+import CommandPalette from '../components/shared/CommandPalette.svelte';
 import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
 import { setupSessionGlobals } from './session-globals.js';
 import { sessionModals, resetSessionModals } from './session-modals.svelte.js';
 import { closeFlow, isFlowOpen } from './swarm-flow.svelte.js';
 import { sessionRuntime, resetSessionRuntime } from './session-runtime.js';
-import { setSessionPaletteApi } from '../shared/command-palette-runtime.js';
+import { openSessionPalette, setSessionPaletteApi } from '../shared/command-palette-runtime.js';
 
 // Focused coverage for the global keyboard shortcuts + relay buttons, which the
 // e2e suite does not exercise. The other wiring (done-notifier, version, palette,
@@ -221,9 +224,10 @@ describe('setupSessionGlobals across session pages', () => {
 });
 
 describe('setupSessionGlobals — the swarm as a picture', () => {
-  const press = () => {
+  const press = ({ repeat = false } = {}) => {
     const event = new KeyboardEvent('keydown', {
       key: 'E',
+      repeat,
       metaKey: true,
       shiftKey: true,
       cancelable: true,
@@ -271,6 +275,31 @@ describe('setupSessionGlobals — the swarm as a picture', () => {
     expect(isFlowOpen('', id)).toBe(true);
     press();
     expect(isFlowOpen('', id)).toBe(false);
+  });
+
+  it('does not flicker while the keys are held', () => {
+    open('lead.jsonl');
+    press();
+    expect(press({ repeat: true })).toBe(true);
+    expect(isFlowOpen('', 'lead.jsonl')).toBe(true);
+  });
+
+  it('takes the place of the session search when its keys are pressed there', async () => {
+    open('lead.jsonl');
+    const { unmount } = render(CommandPalette, {
+      props: {
+        index: machineSessions('').index,
+        openSessionId: 'lead.jsonl',
+        runningSessionIds: new Set(),
+      },
+    });
+    await openSessionPalette();
+    expect(document.querySelector('#sessionPalette.open')).not.toBeNull();
+    press();
+    await tick();
+    expect(document.querySelector('#sessionPalette.open')).toBeNull();
+    expect(isFlowOpen('', 'lead.jsonl')).toBe(true);
+    unmount();
   });
 
   it('is not there in a session that leads no swarm', () => {

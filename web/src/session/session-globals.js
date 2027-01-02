@@ -152,7 +152,7 @@ export function setupSessionGlobals({ windowImpl, documentImpl, sessionId, machi
       machineSessions(machineId).index.leadsSwarm(sessionId)
     ) {
       e.preventDefault();
-      toggleFlow(machineId, sessionId);
+      if (!e.repeat) toggleFlow(machineId, sessionId);
     }
   });
 

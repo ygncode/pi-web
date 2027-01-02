@@ -311,6 +311,11 @@
       addMachine();
       return;
     }
+    // The page switches the picture itself, see session-globals.js.
+    if (index.leadsSwarm(openSessionId) && matchesAction('toggle-swarm-flow', e)) {
+      close();
+      return;
+    }
     const active = document.activeElement;
     const shouldHandle =
       !active ||
