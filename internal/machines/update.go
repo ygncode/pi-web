@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -175,6 +176,19 @@ func (r Remote) Restart(ctx context.Context) error {
 	return r.call(ctx, restartTimeout, http.MethodPost, "/api/restart", &struct{}{})
 }
 
+// errUnreadable is an answer that is no JSON, as of something that is no pi-web.
+var errUnreadable = fmt.Errorf("the answer cannot be read: %w", ErrUnsupported)
+
+// ask is call for what a machine may have done already: an answer that cannot be read is
+// one that got lost, and does not say that its pi-web is too old.
+func (r Remote) ask(ctx context.Context, method, path string, answer any) error {
+	err := r.call(ctx, sessionsTimeout, method, path, answer)
+	if errors.Is(err, errUnreadable) {
+		return ErrOffline
+	}
+	return err
+}
+
 // call follows the proxy's rules: a re-checked URL, only the machine's own
 // token, no redirects, and never a second attempt.
 func (r Remote) call(ctx context.Context, timeout time.Duration, method, path string, answer any) error {
@@ -200,7 +214,7 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 	switch res.StatusCode {
 	case http.StatusOK:
 		if json.Unmarshal(body, answer) != nil {
-			return ErrUnsupported
+			return errUnreadable
 		}
 		return nil
 	case http.StatusUnauthorized, http.StatusForbidden:

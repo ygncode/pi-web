@@ -40,3 +40,21 @@ func TestARemoteCanBeReachedAnotherWay(t *testing.T) {
 		}
 	}
 }
+
+// Half an answer does not say that the pi-web there is too old.
+func TestAnUnreadableAnswerIsALostOne(t *testing.T) {
+	remote := Remote{Send: func(context.Context, string, string, http.Header, io.Reader) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"ok":tr`))}, nil
+	}}
+	_, _, startErr := remote.WhatBecameOf(t.Context(), "n")
+	_, orderErr := remote.Order(t.Context(), "a.jsonl", "pause", 1)
+	_, endErr := remote.EndByPause(t.Context(), "a.jsonl")
+	for name, err := range map[string]error{"start": startErr, "order": orderErr, "end": endErr} {
+		if !errors.Is(err, ErrOffline) || errors.Is(err, ErrUnsupported) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := remote.Version(t.Context()); !errors.Is(err, ErrUnsupported) {
+		t.Error("an update still says that this is no pi-web it can update:", err)
+	}
+}
