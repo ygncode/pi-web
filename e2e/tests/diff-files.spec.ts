@@ -12,6 +12,9 @@ import {
 } from "../lib/test";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 /** A repo with changes in four files; the session works in its src folder. */
 function repoWithChanges(): string {
   const dir = mkdtempSync(join(tmpdir(), "pi-web-e2e-files-"));

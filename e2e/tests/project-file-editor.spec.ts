@@ -5,6 +5,9 @@ import type { Locator, Page, TestInfo } from "@playwright/test";
 import { collapseScratchpad, expect, test } from "../lib/test";
 import { buildSession, uniqueSessionName, writeSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 const START = "first line\r\nsecond line\r\n";
 
 async function openFiles(page: Page) {
