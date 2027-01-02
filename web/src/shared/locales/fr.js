@@ -195,6 +195,10 @@ export default {
   'schedules.weekday5': 'Vendredi',
   'schedules.weekday6': 'Samedi',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web a été mis à jour. Rechargez la page pour obtenir la nouvelle version.',
+  'app.reload': 'Recharger',
+
   // ── Command palette ──
   'palette.listSessions': 'Lister les sessions',
   'palette.closeSearch': 'Fermer la recherche',
@@ -424,6 +428,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Chargement du diff…',
   'diff.timeout': 'Délai du diff dépassé — veuillez réessayer.',
+  'diff.notLoaded':
+    'Impossible de charger la vue du diff. Vérifiez la connexion et ouvrez-la à nouveau, ou rechargez la page si pi-web a été mis à jour.',
   'diff.empty': 'Aucune modification non validée',
   'diff.notRepo': "Ce n'est pas un dépôt git",
   'diff.changes': 'Modifications',
@@ -599,6 +605,8 @@ export default {
   'projectFiles.binary': 'Seuls les fichiers texte peuvent être affichés ici.',
   'projectFiles.sensitive':
     'Ce fichier peut contenir des identifiants, son contenu n’est donc pas affiché.',
+  'projectFiles.mixedLineEndings':
+    "Ce fichier ne peut pas être modifié ici. Ses fins de ligne sont mixtes ou inhabituelles, et l'enregistrement les modifierait.",
   'projectFiles.modified': 'Modifié',
   'projectFiles.conflict': 'Conflit',
   'projectFiles.staged': 'Indexé',

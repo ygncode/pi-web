@@ -22,6 +22,7 @@
   import { apiUrl, pageUrl } from '../../shared/machine.js';
   import { handleNavClick } from '../../shared/navigation.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
+  import { shownSessionName } from '../../index/sessions.js';
   import { changeSwarm } from '../../session/sidebar-actions.svelte.js';
   import { toggleFlow } from '../../session/swarm-flow.svelte.js';
   import { keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
@@ -86,6 +87,7 @@
   const isAtWork = $derived(
     tree.nodes.some(({ state }) => ['working', 'held', 'waits'].includes(state)),
   );
+  const nameOf = ({ name, id }) => shownSessionName(name, id);
   const leadRow = $derived({ id: sessionId, name: tree.lead?.session.name || '' });
 
   // The machines of another computer cannot be reached through it: its card leads nowhere.
@@ -185,7 +187,7 @@
       toggleFlow(machineId, sessionId); // its chat is behind this
     }}
   >
-    <span class="swarm-node-name">{@render mark(state)}<span>{session.name}</span></span>
+    <span class="swarm-node-name">{@render mark(state)}<span>{nameOf(session)}</span></span>
     <span class="swarm-node-about"
       >{[t(STATES[state].label), session.machineName, session.model]
         .filter(Boolean)
@@ -210,7 +212,7 @@
 {#snippet doneLink({ session })}
   {@const href = hrefOf(session)}
   <a {href} onclick={(event) => handleNavClick(event, href)}
-    >{[session.name, session.machineName].filter(Boolean).join(' · ')}</a
+    >{[nameOf(session), session.machineName].filter(Boolean).join(' · ')}</a
   >
 {/snippet}
 

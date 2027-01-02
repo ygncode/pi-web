@@ -194,6 +194,10 @@ export default {
   'schedules.weekday5': 'သောကြာ',
   'schedules.weekday6': 'စနေ',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web ကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။ ဗားရှင်းအသစ်ကို ရယူရန် ပြန်လည်တင်ပါ။',
+  'app.reload': 'ပြန်လည်တင်ရန်',
+
   // ── Command palette ──
   'palette.listSessions': 'ဆက်ရှင်များ စာရင်းပြ',
   'palette.closeSearch': 'ရှာဖွေမှု ပိတ်',
@@ -427,6 +431,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'diff ကို တင်နေသည်…',
   'diff.timeout': 'Diff အချိန်ကုန်သွားသည် — ထပ်မံကြိုးစားပါ။',
+  'diff.notLoaded':
+    'diff မြင်ကွင်းကို တင်၍ မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံဖွင့်ပါ သို့မဟုတ် pi-web ကို အပ်ဒိတ်လုပ်ထားပါက စာမျက်နှာကို ပြန်လည်တင်ပါ။',
   'diff.empty': 'commit မလုပ်ရသေးသော ပြောင်းလဲမှုများ မရှိပါ',
   'diff.notRepo': 'git repository မဟုတ်ပါ',
   'diff.changes': 'ပြောင်းလဲမှုများ',
@@ -602,6 +608,8 @@ export default {
   'projectFiles.binary': 'ဤနေရာတွင် စာသားဖိုင်များကိုသာ ပြနိုင်သည်။',
   'projectFiles.sensitive':
     'ဤဖိုင်တွင် အထောက်အထား အချက်အလက်များ (credentials) ပါဝင်နိုင်သဖြင့် အကြောင်းအရာကို မပြထားပါ။',
+  'projectFiles.mixedLineEndings':
+    'ဤဖိုင်ကို ဤနေရာတွင် တည်းဖြတ်၍ မရပါ။ ၎င်းတွင် ရောနှောနေသော သို့မဟုတ် ပုံမှန်မဟုတ်သော လိုင်းအဆုံးသတ်များ ပါဝင်နေပြီး သိမ်းဆည်းပါက ၎င်းတို့ ပြောင်းလဲသွားပါမည်။',
   'projectFiles.modified': 'ပြင်ဆင်ထားသည်',
   'projectFiles.conflict': 'ကွဲလွဲမှု',
   'projectFiles.staged': 'Stage လုပ်ထားသည်',

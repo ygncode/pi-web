@@ -109,6 +109,19 @@ it.each([true, false])(
   },
 );
 
+it('says why a file with mixed line endings has no Edit', async () => {
+  vi.stubGlobal('fetch', async (address) => {
+    const url = new URL(address, 'http://localhost');
+    if (url.pathname === '/api/project-file-actions') return reply({ path: '.', isDir: true });
+    if (!url.searchParams.has('file'))
+      return reply({ files: [{ path: 'a.txt', isDir: false }], truncated: false });
+    return reply({ path: 'a.txt', kind: 'text', content: 'hello', notEditable: 'line_endings' });
+  });
+  await openFile();
+  expect(screen.getByText(/mixed or unusual line endings/)).toBeVisible();
+  expect(buttons('Edit')).toHaveLength(0);
+});
+
 it('says once on the website that files can be changed, before it offers that', async () => {
   onTheWebsite();
   machine();

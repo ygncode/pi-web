@@ -188,6 +188,10 @@ export default {
   'schedules.weekday5': '星期五',
   'schedules.weekday6': '星期六',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web 已更新。重新加载以使用新版本。',
+  'app.reload': '重新加载',
+
   // ── Command palette ──
   'palette.listSessions': '列出会话',
   'palette.closeSearch': '关闭搜索',
@@ -407,6 +411,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': '正在加载差异…',
   'diff.timeout': 'Diff 超时 — 请重试。',
+  'diff.notLoaded':
+    '无法加载差异视图。请检查网络连接后重新打开；如果 pi-web 已更新，请重新加载页面。',
   'diff.empty': '没有未提交的更改',
   'diff.notRepo': '不是 git 仓库',
   'diff.changes': '更改',
@@ -571,6 +577,8 @@ export default {
   'projectFiles.large': '无法预览超过 1 MiB 的文件。',
   'projectFiles.binary': '此处只能显示文本文件。',
   'projectFiles.sensitive': '此文件可能包含凭据，因此不显示其内容。',
+  'projectFiles.mixedLineEndings':
+    '无法在此处编辑该文件。文件包含混合或不常见的换行符，保存会更改这些换行符。',
   'projectFiles.modified': '已修改',
   'projectFiles.conflict': '冲突',
   'projectFiles.staged': '已暂存',
