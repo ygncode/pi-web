@@ -150,11 +150,21 @@ test.describe("updating machines", () => {
     expect(pirc.writes).toEqual(["install", "restart"]);
   });
 
-  test("the proxy still refuses to update or restart a machine", async () => {
-    for (const path of ["/api/update", "/api/restart", "/api/check-update"]) {
+  test("the proxy still refuses to update a machine", async () => {
+    for (const path of ["/api/update", "/api/check-update"]) {
       const refused = await api(hub, HUB_TOKEN, `/m/pirc${path}`, { method: "POST" });
-      expect(refused.status).toBe(403);
+      expect(refused.status, path).toBe(403);
+      expect((await refused.json()).code, path).toBe("machine_path_forbidden");
     }
     expect(pirc.writes).toEqual([]);
+  });
+
+  test("the proxy restarts only the machine that is named, and only for a signed-in request", async () => {
+    const restart = (token: string) => api(hub, token, "/m/pirc/api/restart", { method: "POST" });
+    expect((await restart("")).status).toBe(401);
+    expect(pirc.writes).toEqual([]);
+    expect((await restart(HUB_TOKEN)).status).toBe(200);
+    expect(pirc.writes).toEqual(["restart"]);
+    expect(work.writes).toEqual([]);
   });
 });
