@@ -6,7 +6,7 @@ pi-web lists every session that pi has saved on your computer, also those from t
 
 - **Projects** in the sidebar shows each project with its latest sessions.
 - **Sessions** lists one project's sessions by date, with a search field.
-- **`⌘K` or `Ctrl+K`** searches every project, from anywhere on the page. Until you type, it lists the open project. Before beta.65, it searched only the open project if you had no other machines.
+- **`⌘K` or `Ctrl+K`** searches every project that is not [hidden](#choose-which-projects-you-see), from anywhere on the page. Until you type, it lists the open project. Before beta.65, it searched only the open project if you had no other machines.
 
 If the sidebar is narrow, only the open tab shows its name. The others show an icon.
 
@@ -25,7 +25,7 @@ A moving cat beside a session means that pi is working there. When it has finish
 
 To hide one project, choose **Hide** (from beta.65 on) in the menu beside it. Nothing is deleted, and what runs in it goes on. The project you are in stays until you open another one. To see it again, choose **Undo**, or select **1 hidden project** below the list and check it there.
 
-To choose among many, open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the projects you want. New projects then stay hidden until you check them.
+To choose among many, open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the projects you want. If you turn the filter on yourself, new projects stay hidden until you check them. If **Hide** turned it on, new projects still show.
 
 ## Names
 

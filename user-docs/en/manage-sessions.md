@@ -52,7 +52,7 @@ From beta.65 on, a button at the top of the lead shows the swarm in place of the
 
 ## Pause or stop them all
 
-From beta.65 on, the menu beside the lead in the sidebar has:
+From beta.65 on, the menu beside the lead in the **Projects** tab of the sidebar has:
 
 | | What happens |
 |---|---|
@@ -70,7 +70,7 @@ While a swarm is paused, nothing starts in it, and messages wait, also yours. No
 
 Some runs are not reported: one that ends with a question, because you are asked instead, one that you started in that session yourself, and one whose answer the managing session has waited for.
 
-Every report makes the managing session run once, which costs tokens. To turn reports off for one swarm, open the menu beside its lead in the sidebar and choose **Reports to the lead…**.
+Every report makes the managing session run once, which costs tokens. To turn reports off for one swarm, open the menu beside its lead in the **Projects** tab and choose **Reports to the lead…**.
 
 **After 30 runs started by reports, they wait for you.** The chat of the lead then says so. Press **Go on**, or write a message in any session of the swarm.
 
