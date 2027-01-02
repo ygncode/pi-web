@@ -209,10 +209,18 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 func (s *Server) followOrder(sessionID, what string, number int64) (newest, made int64, err error) {
 	s.ordersHereMu.Lock()
 	defer s.ordersHereMu.Unlock()
-	if _, err := s.resolveSummary(sessionID); err != nil { // an archived one can come back
-		if _, err := sessions.ResolveByID(s.archivesDir(), sessionID); err != nil {
+	if _, err := s.resolveSummary(sessionID); err != nil {
+		isThere, thereErr := sessions.Exists(s.sessionsDir, sessionID)
+		isArchived, archiveErr := sessions.Exists(s.archivesDir(), sessionID) // it can come back
+		unread := errors.Join(thereErr, archiveErr)
+		switch {
+		case unread == nil && !isThere && !isArchived && !s.isResponding(sessionID):
 			return number, 0, nil // it was deleted, or never there: nothing of it runs
+		case what == swarms.OrderResume && (unread != nil || isThere):
+			// It would be resumed without being told to go on.
+			return 0, 0, fmt.Errorf("the session cannot be read now: %w", errors.Join(err, unread))
 		}
+		// Else followed: a run is stopped without its file.
 	}
 	// Nothing is above the highest number, so that one is always followed.
 	newest, made, err = s.swarms.OrderHere(sessionID)

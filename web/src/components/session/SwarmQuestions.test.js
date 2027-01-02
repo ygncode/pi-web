@@ -286,6 +286,19 @@ describe('SwarmQuestions', () => {
     expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
   });
 
+  it('does not call a pause safe while a machine has not confirmed it', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    // The machine cannot read the folder of the session, so its list leaves it out.
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'archived', pause: 'open' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
+  });
+
   it('looks again after Stop now on another machine', async () => {
     paused = true;
     const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
