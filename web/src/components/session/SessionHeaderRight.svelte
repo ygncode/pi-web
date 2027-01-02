@@ -58,12 +58,15 @@
       onclick={toggleTerminalPanel}>{@html icon(Terminal, { size: 16 })}</button
     >
   {/if}
+  <!-- RightSidebar keeps its aria-expanded up to date. -->
   <button
     {disabled}
     id="toggle-right-sidebar-btn"
     class="session-header-actions"
     title={`${t('session.toggleScratchpad')} (${shortcutLabel('toggle-scratchpad')})`}
-    aria-label={t('session.toggleScratchpad')}>{@html icon(SquarePen, { size: 14 })}</button
+    aria-label={t('session.toggleScratchpad')}
+    aria-expanded={!document.body.classList.contains('right-sidebar-collapsed')}
+    >{@html icon(SquarePen, { size: 14 })}</button
   >
   <button
     {disabled}
