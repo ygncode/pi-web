@@ -171,3 +171,33 @@ func TestAnOpenPageDoesNotAskForEver(t *testing.T) {
 		t.Fatalf("%d more requests to a computer that is switched off", more)
 	}
 }
+
+// Each request costs the user's live time, and the website has a limit for them.
+func TestTheEndOfOneSessionDoesNotAskAboutTheOthers(t *testing.T) {
+	site, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	var ids []string
+	for range 5 {
+		id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+		ids = append(ids, id)
+	}
+	rest := func() (asked int) {
+		for still := 0; still < 10; {
+			time.Sleep(50 * time.Millisecond)
+			if now := site.countAsked(); now != asked {
+				asked, still = now, 0
+			} else {
+				still++
+			}
+		}
+		return asked
+	}
+	swarmOfLead(t, url)
+	before := rest()
+	saysThere(t, mini, ids[2], "a1", "", builtThere)
+	mini.queueControlNews(control.Caller{ID: mini.websiteKey(controlWinID)}, remote.ControlNews{SessionID: ids[2], State: "finished"})
+	waitUntil(t, "the report", func() bool { return len(reports(t, win)) == 1 })
+	swarmOfLead(t, url)
+	if asked := rest() - before; asked > 4 {
+		t.Fatalf("%d requests for one end", asked)
+	}
+}

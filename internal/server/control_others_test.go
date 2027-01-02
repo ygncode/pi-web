@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"testing"
@@ -452,4 +453,109 @@ func (w *workingSender) sentTo(sessionID string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.told[sessionID]
+}
+
+// TestHelperAskComputer is a program of a session that asks as pi-web-ctl does.
+func TestHelperAskComputer(t *testing.T) {
+	address := os.Getenv("CONTROL_TEST_URL")
+	if address == "" {
+		t.Skip("only as a program of another test")
+	}
+	req, _ := http.NewRequest(http.MethodPost, address+"/api/ui/control", strings.NewReader(os.Getenv("CONTROL_TEST_BODY")))
+	req.Header.Set("X-Pi-Token", hubToken)
+	req.Header.Set("X-Pi-Local-Cli", os.Getenv("CONTROL_TEST_KEY"))
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+	fmt.Printf("ANSWER %d %s\n", res.StatusCode, body)
+}
+
+func TestAStartThroughTheWebsiteTakesAPlaceInTheSwarm(t *testing.T) {
+	const made = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
+	problem := func(status int, code string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, status, map[string]string{"error": "x", "code": code})
+		}
+	}
+	answer := func(status int, body string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("X-Pi-Control-Answer", "1")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
+			_, _ = io.WriteString(w, body)
+		}
+	}
+	for name, tc := range map[string]struct {
+		website http.HandlerFunc
+		places  int
+		id      string
+	}{
+		"made":             {answer(200, `{"ok":true,"id":"`+made+`"}`), 2, made},
+		"refused there":    {answer(400, `{"error":"no such folder"}`), 1, ""},
+		"switched off":     {problem(403, "control_off"), 1, ""},
+		"away, never sent": {problem(502, "machine_offline"), 1, ""},
+		"busy, never sent": {problem(503, "machine_busy"), 1, ""},
+		"not known":        {problem(502, "machine_unconfirmed"), 2, ""},
+		"not known, late":  {problem(504, "machine_unconfirmed"), 2, ""},
+		"a broken line":    {func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }, 2, ""},
+		"half an answer": {func(w http.ResponseWriter, r *http.Request) {
+			answer(200, `{"ok":true`)(w, r)
+			_ = http.NewResponseController(w).Flush()
+			panic(http.ErrAbortHandler)
+		}, 2, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			hub, url := startHubOf(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+			if err := hub.EnableLocalCLI(); err != nil {
+				t.Fatal(err)
+			}
+			starts, guestNumber := 0, ""
+			connectToWebsite(t, hub, func(w http.ResponseWriter, r *http.Request) {
+				head, body, _ := bytes.Cut(must(io.ReadAll(r.Body)), []byte("\n"))
+				if !bytes.Contains(head, []byte("/api/new-session")) {
+					http.NotFound(w, r)
+					return
+				}
+				starts++
+				var sent struct{ Guest guest }
+				_ = json.Unmarshal(body, &sent)
+				guestNumber = sent.Guest.Number
+				tc.website(w, r)
+			})
+			program := exec.Command(os.Args[0], "-test.run=^TestHelperAskComputer$", "-test.v")
+			program.Env = append(os.Environ(), "CONTROL_TEST_URL="+url, "CONTROL_TEST_KEY="+hub.localCLIKey,
+				`CONTROL_TEST_BODY={"to":"`+controlMiniID+`","method":"POST","path":"/api/new-session","headers":{"Content-Type":"application/json"}}`+"\n"+`{"path":"/tmp"}`)
+			out, err := program.CombinedOutput()
+			if err != nil {
+				t.Fatalf("%v %s", err, out)
+			}
+			if starts != 1 || guestNumber == "" {
+				t.Errorf("%d starts, number %q: %s", starts, guestNumber, out)
+			}
+			if _, count := swarmOfLead(t, url); count != tc.places {
+				t.Errorf("%d places, want %d: %s", count, tc.places, out)
+			}
+			all, err := hub.swarms.AllAway()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.id == "" {
+				return
+			}
+			config, _ := remote.LoadConfig(remote.ConfigPath(hub.agentDir))
+			if len(all) != 1 || all[0].SessionID != tc.id || all[0].Machine != config.Enrollment()+" "+controlMiniID || !bytes.Contains(out, []byte(tc.id)) {
+				t.Errorf("%+v %s", all, out)
+			}
+		})
+	}
+}
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
 }

@@ -82,6 +82,9 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 			}
 			if err == nil && isNewest {
 				err = s.swarms.SettleOrder(order, state, made)
+				if order.What == swarms.OrderResume && remote.Send != nil {
+					s.websiteSeen.drop(order.Machine) // no news come of a run that begins
+				}
 			}
 			errs[i] = err
 		})
@@ -166,6 +169,13 @@ func (s *Server) pausesAway() map[string]string {
 
 // lookAtMachine is a sign for watchAway.
 func (s *Server) lookAtMachine(machineID string) {
+	if _, _, ok := websiteComputer(machineID); ok {
+		s.websiteSeen.wantAll(machineID)
+	}
+	s.signMachine(machineID)
+}
+
+func (s *Server) signMachine(machineID string) {
 	if signs, ok := s.awaySigns.Load(machineID); ok {
 		select {
 		case signs.(chan struct{}) <- struct{}{}:

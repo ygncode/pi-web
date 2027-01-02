@@ -2,6 +2,7 @@ package server
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -315,8 +316,12 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	defer res.Body.Close()
 	w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
 	w.WriteHeader(res.StatusCode)
-	if _, err := io.Copy(w, res.Body); err != nil {
+	var start bytes.Buffer // the answer to a message is short
+	if _, err := io.Copy(w, io.TeeReader(res.Body, startOf{&start})); err != nil {
 		panic(http.ErrAbortHandler) // or half an answer would look like a whole one
+	}
+	if res.StatusCode < http.StatusMultipleChoices {
+		s.noteSentThroughWebsite(s.websiteKey(ask.Computer), ask.Method, ask.Path, start.Bytes())
 	}
 }
 
@@ -349,4 +354,12 @@ func (s *Server) handleWaitForControl(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+}
+
+// startOf keeps the first part of what is written.
+type startOf struct{ kept *bytes.Buffer }
+
+func (s startOf) Write(part []byte) (int, error) {
+	s.kept.Write(part[:min(len(part), max(0, maxControlHead-s.kept.Len()))])
+	return len(part), nil
 }

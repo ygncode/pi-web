@@ -186,10 +186,13 @@ added machine; only the way there is another one (`machines.Remote.Send`).
 - **Key.** Such a computer is named by the connection of this one to the website and its id there,
   with a space between. When this computer is connected anew, the older sessions there are out of
   reach and shown as archived.
-- **No polling.** Each request costs live time. pi-web looks after news of that computer, when its
-  own line is back, and when a page is opened. A page gets what is known for up to 5 minutes, 30
-  seconds when the computer did not answer. A look that failed is repeated three times, then not
-  until the next of these. `swarm-look` tells open pages to read `/api/swarm` again, without a sound.
+- **No polling.** Each request costs live time, and the website allows 600 an hour for a computer.
+  News of an end names its session, and only that one is read (at most 4 requests). All sessions
+  there are read after a `look`, when the own line is back, and when nothing is known. What was seen
+  is kept for the pages for up to 30 minutes (`websiteSeen`), 30 seconds when the computer did not
+  answer. Not known in that time: a run that the user begins there himself, until it ends. A look
+  that failed is repeated three times. An open page with an open order causes one look in 5 minutes
+  at most. `swarm-look` tells open pages to read `/api/swarm` again, without a sound.
 - **Refusals.** Only a 403 of the pi-web there with `order_not_led_from_there` or
   `order_needs_user` is final (`OrderRefused`, `OrderNeedsUser`), and the page of the lead names the session. Switched
   off, not allowed or paused by the website keeps the order open.

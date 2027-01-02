@@ -388,7 +388,7 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		}
 		nodes = append(nodes, session)
 	}
-	for _, session := range s.awaySessions(r.Context(), swarm.ID, true) {
+	for _, session := range s.awaySessions(r.Context(), swarm.ID, true, false) {
 		if session.State != "archived" {
 			taken++
 		}

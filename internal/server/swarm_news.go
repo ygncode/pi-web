@@ -161,7 +161,7 @@ func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, o
 	// Asking the machines takes seconds, so only when their answer matters.
 	needsAway := len(elsewhere) > 0 && len(members) > 0 && (isAway || !isWorking && !isAsked)
 	if needsAway {
-		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true) {
+		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true, true) {
 			if away.ID == "" || away.State == "archived" {
 				continue
 			}
