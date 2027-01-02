@@ -108,3 +108,27 @@ for (const status of ["ready", "offline"]) {
     await expect(page.locator(notices.names.shows).filter({ visible: true })).toHaveCount(1);
   });
 }
+
+test("what pi changed covers neither the sidebar nor the message box", async ({ page, sessionsDir }, info) => {
+  const change = { id: "a", machines: ["studio"], key: "pi-web-theme", value: "light", canUndo: true };
+  await page.route("**/api/display-changes", (route) =>
+    route.fulfill({ json: { total: 1, changes: [change] } }),
+  );
+  const { entries } = buildSession({ cwd: realWorkingDir() });
+  const id = writeIdleSession(sessionsDir, uniqueSessionName(info, "changes"), entries);
+  await openWith(
+    page,
+    { shows: "[data-display-changes]", list: {} } as never,
+    `/session?id=${encodeURIComponent(id)}`,
+  );
+  const composer = page.locator("#pi-chat-composer");
+  await expect(composer).toHaveAttribute("data-chat-available", "true");
+  const shown = (await page.locator("[data-display-changes]").boundingBox())!;
+  const box = (await composer.boundingBox())!;
+  expect(shown.y + shown.height).toBeLessThanOrEqual(box.y);
+  if (!(await isMobileLayout(page))) {
+    const sidebar = (await page.locator("#sidebar").boundingBox())!;
+    expect(shown.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width);
+  }
+  await page.locator(".display-change-undo").click({ trial: true });
+});

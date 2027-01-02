@@ -1132,37 +1132,49 @@ form.settings-row.settings-preview-add {
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
     z-index: 1000;
 }
-/* DisplayChanges.svelte. Its colors, font and size are fixed, and it is above all
-   else: whatever pi changed, Undo must stay readable and in reach. */
+/* DisplayChanges.svelte. Above all else and with its own size: whatever pi changed, Undo
+   must stay readable and in reach. So only the built-in themes, which pi cannot change,
+   give it their colors (--c-*); in every other theme it has the fixed ones. */
 .display-changes {
+    --below: 16px;
+    --notice-bg: var(--c-paper, #1d2229);
+    --notice-text: var(--c-body, #f4f6f8);
+    --notice-quiet: var(--c-quiet, #b4bcc8);
+    --notice-line: var(--c-line, #5b6472);
+    --notice-accent: var(--c-accent, #f4f6f8);
     position: fixed;
-    left: 16px;
-    bottom: 16px;
+    right: 16px;
+    bottom: var(--below);
     z-index: 2147483001;
     box-sizing: border-box;
-    width: min(420px, calc(100vw - 32px));
-    max-height: 60dvh;
+    width: min(380px, calc(100vw - 32px));
+    max-height: min(60dvh, max(160px, calc(100dvh - var(--below) - 64px)));
     overflow: auto;
     padding: 16px;
-    border: 1px solid #5b6472;
+    border: 1px solid var(--notice-line);
     border-radius: 8px;
-    background: #1d2229;
-    color: #f4f6f8;
-    font: 14px/1.5 system-ui, sans-serif;
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    font-size: 13px;
+    line-height: 1.5;
     text-align: start;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+body.pi-session-page .display-changes {
+    /* Not over the message box. */
+    --below: calc(var(--pi-chat-composer-height, 0px) + var(--pi-terminal-height, 0px) + 16px);
 }
 @media (max-width: 900px) {
-    /* Not over the message box. */
     .display-changes {
         top: 64px;
         bottom: auto;
     }
 }
 .display-changes h2 {
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     color: inherit;
-    font: 600 14px/1.4 system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
 }
 .display-changes ul {
     margin: 0;
@@ -1172,7 +1184,7 @@ form.settings-row.settings-preview-add {
 .display-changes li + li {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid #3a424e;
+    border-top: 1px solid var(--notice-line);
 }
 .display-changes p {
     margin: 0;
@@ -1181,26 +1193,39 @@ form.settings-row.settings-preview-add {
 .display-changes .display-change-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 12px;
 }
 .display-changes button {
-    min-height: 36px;
-    padding: 6px 12px;
-    border: 1px solid #8a94a3;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid transparent;
     border-radius: 6px;
-    background: #1d2229;
-    color: #f4f6f8;
-    font: 14px/1.4 system-ui, sans-serif;
+    background: none;
+    color: var(--notice-quiet);
+    font: inherit;
     cursor: pointer;
 }
 .display-changes button.display-change-undo {
-    border-color: #f4f6f8;
-    background: #f4f6f8;
-    color: #1d2229;
+    border-color: var(--notice-line);
+    color: var(--notice-accent);
+    font-weight: 600;
+}
+.display-changes button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--notice-text) 8%, transparent);
+}
+.display-changes button:focus-visible {
+    outline: 2px solid var(--notice-accent);
+    outline-offset: 1px;
 }
 .display-changes button:disabled {
     opacity: 0.6;
+}
+@media (max-width: 900px), (pointer: coarse) {
+    .display-changes button {
+        min-height: 44px;
+    }
 }
 /* ControlJobs.svelte: above the notices, below DisplayChanges. */
 .control-job {
