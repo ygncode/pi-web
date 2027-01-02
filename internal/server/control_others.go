@@ -97,6 +97,9 @@ func (s *Server) queueControlNews(caller control.Caller, news remote.ControlNews
 // FollowControlNews hands over what waits for computers of this connection. It begins with
 // a ControlLook for each that wrote to a session here or leads one: nobody knows what it has missed.
 func (s *Server) FollowControlNews(ctx context.Context, enrollment string, onNews func(remote.ControlNews)) {
+	if s.control == nil {
+		return // a Server of a test, without a database
+	}
 	out := &s.controlOut
 	scope := remote.ControlCaller{}.Scope(enrollment)
 	owed := map[string]bool{} // computers that get a ControlLook
