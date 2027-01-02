@@ -41,6 +41,7 @@ const (
 	Messaged  Kind = "message"
 	Stopped   Kind = "stopped" // a run or a command
 	Deleted   Kind = "deleted"
+	Archived  Kind = "archived"  // sessions were archived, brought back or deleted: only the body says which
 	Restarted Kind = "restarted" // pi-web
 	Changed   Kind = "changed"   // anything else
 )

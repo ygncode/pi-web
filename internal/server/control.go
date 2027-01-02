@@ -26,6 +26,7 @@ var controlKinds = map[string]control.Kind{
 	"/api/chat/cancel":   control.Stopped,
 	"/api/bash/stop":     control.Stopped,
 	"/api/restart":       control.Restarted,
+	"/api/archive":       control.Archived,
 }
 
 func controlKind(method, path string) control.Kind {

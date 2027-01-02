@@ -20,6 +20,7 @@ import (
 	"pi-web/internal/auth"
 	"pi-web/internal/chat"
 	"pi-web/internal/remote"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -213,6 +214,97 @@ func waitUntil(t *testing.T, what string, reached func() bool) {
 		}
 	}
 	t.Fatalf("not reached: %s", what)
+}
+
+// Two whole pi-webs, pi-web-ctl on one of them, and a program in the place of the website.
+func TestPiWebCtlUsesAnotherComputerThroughTheWebsite(t *testing.T) {
+	site := newControlWebsite(t)
+	sender := &workingSender{fakeSender: &fakeSender{commandsReady: true}, told: map[string]bool{}}
+	mini, _ := startPiWeb(t, remoteToken, sender, func(deps *Deps) { deps.DisableBackgroundJobs = false })
+	win, winSrv := startPiWeb(t, hubToken, nil)
+	if err := win.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
+	}
+	site.connect(mini, controlMiniID)
+	site.connect(win, controlWinID)
+	ctl := newPiWebCtl(t, win.agentDir, winSrv.URL, hubToken, t.TempDir(), "")
+	project := t.TempDir()
+
+	// The end of its run, which the sender of this test does not report by itself.
+	go func() {
+		for range 1500 {
+			sender.mu.Lock()
+			var told []string
+			for id := range sender.told {
+				told = append(told, id)
+			}
+			sender.mu.Unlock()
+			if len(told) > 0 {
+				mini.notifyResponseDone(told[0])
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
+	done := ctl.json("session", "new", "--machine", "mini", "--project", project, "--name", "Far", "--message", "run the tests", "--wait", "--timeout", "60")
+	id, _ := done["id"].(string)
+	if reply, _ := done["reply"].(string); done["status"] != "done" || !strings.HasSuffix(reply, "run the tests") {
+		t.Fatalf("%v", done)
+	}
+	if _, err := sessions.ResolveByID(mini.sessionsDir, id); err != nil {
+		t.Fatalf("not on mini: %v", err)
+	}
+	if text, err := ctl.run("session", "read", "Far", "--machine", "mini"); err != nil || !strings.Contains(text, "run the tests") {
+		t.Errorf("read: %s", text)
+	}
+	ctl.json("notes", "append", "--text", "remember", "--project", project, "--machine", "mini")
+	if got, _ := mini.lookupScratchpad(project); got != "remember" {
+		t.Errorf("note = %q", got)
+	}
+	ctl.json("theme", "add", "dusk", "--css", `[data-theme="dusk"] { --body-bg: #101010; }`, "--use", "--machine", "mini")
+	if here, there := win.getSetting("pi-web-theme", ""), mini.getSetting("pi-web-theme", ""); here == "dusk" || there != "dusk" {
+		t.Errorf("theme here %q, there %q", here, there)
+	}
+	for _, refused := range [][]string{
+		{"api", "POST", "/api/update", "--machine", "mini"}, {"api", "GET", "/api/control", "--machine", "mini"},
+		{"settings", "set", "terminal", "off", "--machine", "mini"}, {"server", "restart", "--yes", "--machine", "mini"},
+	} {
+		if out, err := ctl.run(refused...); err == nil {
+			t.Errorf("%v: %s", refused, out)
+		}
+	}
+	log, err := mini.control.Log(50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[string]bool{}
+	for _, entry := range log {
+		kinds[string(entry.Kind)] = entry.Name == "win"
+	}
+	for _, kind := range []string{"looked", "started", "message", "changed"} {
+		if !kinds[kind] {
+			t.Errorf("the log has no %s: %+v", kind, log)
+		}
+	}
+
+	// The answer gets lost: it is said, and nothing is done twice.
+	site.mu.Lock()
+	site.asked, site.lose = nil, true
+	site.mu.Unlock()
+	out, err := ctl.run("session", "new", "--machine", "mini", "--project", project, "--message", "again")
+	site.mu.Lock()
+	asked := len(site.asked)
+	site.mu.Unlock()
+	if err == nil || !strings.Contains(out, "not known whether this was done") || asked != 1 {
+		t.Errorf("%d requests: %s", asked, out)
+	}
+
+	if remote.Command([]string{"control", "off"}, remote.AgentDirs{Default: mini.agentDir}, nil, io.Discard, io.Discard) != 0 {
+		t.Fatal("could not switch it off")
+	}
+	if out, err := ctl.run("session", "list", "--machine", "mini"); err == nil || !strings.Contains(out, "switched this off") {
+		t.Errorf("switched off: %s", out)
+	}
 }
 
 func TestOnlyPiWebCtlHereAsksOtherComputers(t *testing.T) {

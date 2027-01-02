@@ -1362,33 +1362,40 @@ class TestWebsiteMachines(MachinesTestCase):
 
     def setUp(self):
         super().setUp()
-        self.answers = {}  # (method, path without query) -> (status, answer) or a list of them
+        self.answers = {}  # (method, path without query) -> an answer, or a list of them
         self.news = []
         self.env["PI_WEB_TOKEN"] = ""
-        self.routes[("GET", "/api/ui/control")] = {"computers": ["mini-pc", "laptop"]}
-        self.routes[("POST", "/api/ui/control")] = self.ask
+        self.routes[("GET", "/api/ui/control")] = {"computers": ["mini-pc", "laptop"], "off": ["work-mac"]}
+        self.routes[("POST", "/api/ui/control")] = self.passed_on
         self.routes[("GET", "/api/ui/control/wait")] = lambda: self.news.pop(0)
-        self.transcript = {"id": self.OWN, "state": "idle", "total": 1, "from": 0, "arrived": True, "entries": [
-            {"message": {"role": "assistant", "content": [{"type": "text", "text": "all green"}], "stopReason": "stop"}},
-        ]}
-        self.answers[("GET", "/session")] = (200, self.transcript)
+        self.answers[("GET", "/api/machine-info")] = {"headless": False}
 
-    def ask(self):
-        asked = json.loads(self.calls[-1][2])
-        found = self.answers[(asked["method"], asked["path"].split("?")[0])]
+    def passed_on(self):
+        head, _ = self.split(self.calls[-1][2])
+        found = self.answers.get((head["method"], head["path"].split("?")[0]), {"ok": True})
         found = found.pop(0) if isinstance(found, list) else found
-        if found == "timeout":
-            raise TimeoutError("timed out")
-        status, answer = found
-        return {"status": status, "answer": answer, "after": "e.1"}
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    @staticmethod
+    def split(data):
+        head, _, body = data.partition(b"\n")
+        return json.loads(head), body
 
     def asked(self):
-        return [json.loads(c[2]) for c in self.sent("POST", "/api/ui/control")]
+        return [self.split(c[2]) for c in self.sent("POST", "/api/ui/control")]
+
+    def paths_there(self):
+        return [f"{head['method']} {head['path'].split('?')[0]}" for head, _ in self.asked()]
 
     def error(self, *argv):
         code, out, err = self.main(*argv)
         self.assertEqual((code, out), (1, ""))
         return err
+
+    def refusal(self, status, code, text="words"):
+        return urllib.error.HTTPError("u", status, "x", {}, io.BytesIO(json.dumps({"error": text, "code": code}).encode()))
 
     def test_an_added_machine_comes_first(self):
         self.ok("models", "list", "--machine", "pirc")
@@ -1396,110 +1403,101 @@ class TestWebsiteMachines(MachinesTestCase):
         self.assertIn("laptop", self.error("models", "list", "--machine", "laptop"))  # offline, but still that one
         self.assertEqual(self.sent("GET", "/api/ui/control"), [])
 
-    def test_only_the_short_list(self):
-        self.assertIn("session read", self.error("session", "delete", self.OWN, "--yes", "--machine", "mini-pc"))
+    def test_every_kind_of_command_goes_there_as_it_is(self):
+        self.answers[("GET", "/api/themes")] = {"builtin": ["nord"], "themes": []}
+        for argv, last in (
+            (["session", "list"], "GET /api/sessions"),
+            (["session", "rename", self.OWN, "New"], "POST /api/rename-session"),
+            (["session", "delete", self.OWN, "--yes"], "POST /api/archive"),
+            (["schedule", "list"], "GET /api/schedules"),
+            (["notes", "read", "--project", "/w"], "GET /api/scratchpad"),
+            (["settings", "set", "auto-title", "off"], "POST /api/settings"),
+            (["theme", "use", "nord"], "POST /api/settings"),
+            (["server", "version"], "GET /api/version"),
+            (["api", "GET", "/api/projects"], "GET /api/projects"),
+        ):
+            with self.subTest(argv=argv):
+                code, _, err = self.main(*argv, "--machine", "MINI-PC")
+                self.assertEqual(code, 0, err)
+                self.assertEqual(self.paths_there()[-1], last)
+                self.assertEqual({head["to"] for head, _ in self.asked()}, {"mini-pc"})
+                # Nothing of it is done here.
+                here = [c for c in self.calls if not c[1].split("?")[0].endswith(("/api/machines", "/api/ui/control"))]
+                self.assertEqual(here, [])
+
+    def test_body_and_type_arrive_as_they_are(self):
+        self.ok("settings", "set", "auto-title", "off", "--machine", "mini-pc")
+        [(head, body)] = self.asked()
+        self.assertEqual(head["headers"], {"Content-Type": "application/json"})
+        self.assertEqual(json.loads(body), {"settings": {"pi-web:v1:auto-title:enabled": "false"}})
+        self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "line one\nline two")
+        head, body = self.asked()[-1]
+        self.assertTrue(head["headers"]["Content-Type"].startswith("multipart/form-data; boundary="))
+        self.assertIn(b"line one\nline two", body)
+
+    def test_one_that_is_switched_off_is_named(self):
+        self.assertIn("switched off", self.error("session", "list", "--machine", "Work-Mac"))
         self.assertIn("unknown machine", self.error("session", "list", "--machine", "elsewhere"))
         self.assertEqual(self.asked(), [])
 
-    def test_starts_once_and_says_that_the_user_has_to_agree(self):
-        self.answers[("POST", "/start")] = (202, {"number": "n", "state": "waiting"})
-        out = self.ok("session", "new", "--machine", "MINI-PC", "--project", "/w", "--model", "a/b/c", "--message", "go")
-        self.assertEqual(out["state"], "waiting")
-        self.assertIn("agree", out["note"])
-        [asked] = self.asked()
-        self.assertEqual((asked["computer"], asked["method"], asked["path"]), ("mini-pc", "POST", "/start"))
-        self.assertEqual((asked["body"]["project"], asked["body"]["model"], asked["body"]["message"]), ("/w", "a/b/c", "go"))
-        self.assertRegex(asked["body"]["number"], r"^[0-9a-f]{32}$")
+    def test_a_lost_answer_is_not_repeated_and_not_called_a_failure(self):
+        for lost in (self.refusal(504, "machine_unconfirmed"), TimeoutError("timed out")):
+            with self.subTest(lost=lost):
+                self.answers[("POST", "/api/new-session")] = [lost]
+                err = self.error("session", "new", "--machine", "mini-pc", "--project", "/w", "--message", "go")
+                self.assertIn("not known whether this was done", err)
+                self.assertIn("Do not repeat it", err)
+                self.assertEqual(self.paths_there(), ["POST /api/new-session"])
+        self.answers[("GET", "/api/sessions")] = [TimeoutError("timed out")]
+        self.assertNotIn("not known whether", self.error("session", "list", "--machine", "mini-pc"))
 
-    def test_a_lost_answer_never_becomes_a_second_piece_of_work(self):
-        lost = (504, {"error": "lost", "code": "machine_unconfirmed"})
-        there = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        missing = (404, {"error": "there is no such request"})
-        argv = ("session", "new", "--machine", "mini-pc", "--project", "/w", "--message", "go")
-        for posts, looked, calls, outcome in (
-            ([lost], there, ["POST", "GET"], None),
-            ([lost, there], missing, ["POST", "GET", "POST"], None),
-            ([lost, lost], missing, ["POST", "GET", "POST"], "not known whether"),
-            ([lost], (502, {"error": "offline", "code": "machine_offline"}), ["POST", "GET"], "not known whether"),
-            ([lost, (409, {"error": "too many"})], missing, ["POST", "GET", "POST"], "too many"),
-            (["timeout"], there, ["POST", "GET"], None),
-            # Answers of something in between say nothing about the request.
-            ([lost], (429, {"error": "try again later", "code": "website_refused"}), ["POST", "GET"], "not known whether"),
-            ([lost], (403, {"error": "of the other pi-web, but not about the number"}), ["POST", "GET"], "not known whether"),
-            ([lost, (403, {"error": "try again later", "code": "website_refused"})], missing, ["POST", "GET", "POST"], "not known whether"),
-        ):
-            with self.subTest(posts=posts, looked=looked):
-                self.answers[("POST", "/start")] = posts
-                self.answers[("GET", "/job")] = looked
-                if outcome:
-                    self.assertIn(outcome, self.error(*argv))
-                else:
-                    self.assertEqual(self.ok(*argv)["sessionId"], self.OWN)
-                asked = self.asked()
-                self.assertEqual([a["method"] for a in asked], calls)
-                numbers = {(a["body"] or {}).get("number") or a["path"].split("=")[1] for a in asked}
-                self.assertEqual(len(numbers), 1)
+    def test_a_refusal_says_why(self):
+        self.answers[("GET", "/api/sessions")] = [self.refusal(403, "control_off", "its user switched this off")]
+        self.assertIn("mini-pc: its user switched this off", self.error("session", "list", "--machine", "mini-pc"))
 
     def test_wait_asks_the_other_computer_only_when_something_happened(self):
-        self.answers[("POST", "/start")] = (202, {"number": "n", "state": "waiting"})
-        self.answers[("GET", "/job")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        quiet = {"after": "e.1"}
-        self.news = [quiet] * 15 + [{"after": "e.2", "state": "started"}] + [{"after": "e.2"}] * 15 + [{"after": "e.3", "state": "finished"}]
-        out = self.ok("session", "new", "--machine", "mini-pc", "--project", "/w", "--message", "go", "--wait")
-        self.assertEqual((out["status"], out["reply"]), ("done", "all green"))
-        self.assertEqual([a["path"].split("?")[0] for a in self.asked()], ["/start", "/job", "/session"])
-        self.assertIn("after=e.2", self.sent("GET", "/control/wait")[-1][1])
-
-    def test_wait_ends_with_the_reason(self):
-        self.answers[("POST", "/message")] = (202, {"number": "n", "state": "waiting"})
-        for state, problem, text in (("refused", None, "said no"), ("failed", "no such folder", "no such folder")):
-            self.answers[("GET", "/job")] = (200, {"number": "n", "state": state, "problem": problem})
-            self.news = [{"after": "e.2", "state": state}]
-            self.assertIn(text, self.error("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait"))
+        self.answers[("GET", "/api/session")] = [
+            {"total": 1, "entries": []}, {"total": 3, "entries": []},
+            {"total": 3, "entries": [{"message": {"role": "assistant", "content": [{"type": "text", "text": "all green"}], "stopReason": "stop"}}]},
+        ]
+        self.answers[("GET", "/api/worker-status")] = {"state": "idle"}
+        self.news = [{"after": "e.1"}] * 15 + [{"after": "e.3", "state": "finished"}]
+        out = self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
+        self.assertEqual((out["status"], out["reply"], out["url"]), ("done", "all green", None))
+        self.assertEqual(self.paths_there(), ["GET /api/session", "POST /api/chat", "GET /api/worker-status", "GET /api/session", "GET /api/session"])
+        self.assertIn("computer=mini-pc", self.sent("GET", "/control/wait")[0][1])
 
     def test_the_end_of_the_run_before_is_not_ours(self):
-        self.answers[("POST", "/message")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        before = {**self.transcript, "arrived": False, "entries": []}
-        self.answers[("GET", "/session")] = [(200, before), (200, self.transcript)]
+        self.answers[("GET", "/api/session")] = [{"total": 1}, {"total": 1}, {"total": 2}, {"total": 2, "entries": []}]
+        self.answers[("GET", "/api/worker-status")] = [{"state": "running"}, {"state": "idle"}]
         self.news = [{"after": "e.2", "state": "finished"}, {"after": "e.3", "state": "finished"}]
-        out = self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
-        self.assertEqual(out["reply"], "all green")
+        self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
+        self.assertEqual(self.news, [])
 
-    def test_after_a_lost_line_it_looks_once(self):
-        self.answers[("POST", "/message")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        self.answers[("GET", "/job")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
-        self.news = [{"after": "e.2", "state": "look"}]
-        self.assertEqual(self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")["reply"], "all green")
+    def test_a_fault_while_it_waits_says_that_the_message_was_sent(self):
+        self.answers[("GET", "/api/session")] = {"total": 1}
+        self.news = [ConnectionRefusedError("own pi-web restarts")]
+        self.routes[("GET", "/api/ui/control/wait")] = lambda: (_ for _ in ()).throw(self.news[0])
+        err = self.error("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
+        self.assertIn("do not send it again", err)
 
-    def test_a_fault_while_it_waits_says_that_the_work_was_asked_for(self):
-        argv = ("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
-        self.answers[("POST", "/message")] = (200, {"number": "n", "state": "started", "sessionId": self.OWN})
+    def test_restart_names_what_it_ends(self):
+        self.answers[("GET", "/api/version")] = {"canRestart": True}
+        self.answers[("GET", "/api/metrics")] = {"terminals": ["t1"], "workers": [
+            {"session_id": "a.jsonl", "state": "running"}, {"session_id": "b.jsonl", "state": "running", "survives_restart": True}, {"session_id": "c.jsonl", "state": "idle"}]}
+        restart = ("server", "restart", "--machine", "mini-pc")
+        self.assertIn("--yes", self.error(*restart))
+        self.assertIn("--stop-sessions a.jsonl --end-terminals t1", self.error(*restart, "--yes"))
+        self.assertNotIn("POST /api/restart", self.paths_there())
+        self.ok(*restart, "--yes", "--stop-sessions", "a.jsonl", "--end-terminals", "t1")
+        self.assertEqual(self.paths_there()[-1], "POST /api/restart")
+        self.answers[("GET", "/api/version")] = {}
+        self.assertIn("a service", self.error(*restart, "--yes", "--stop-sessions", "a.jsonl", "--end-terminals", "t1"))
 
-        def gone():
-            raise ConnectionRefusedError("own pi-web restarts")
-
-        self.routes[("GET", "/api/ui/control/wait")] = gone
-        for broken in (gone, lambda: {"after": "e.2", "state": "finished"}):
-            self.routes[("GET", "/api/ui/control/wait")] = broken
-            self.answers[("GET", "/session")] = (503, {"error": "try again later", "code": "website_refused"})
-            err = self.error(*argv)
-            self.assertIn("do not ask again", err)
-            self.assertIn(self.OWN, err)
-        # The user has not answered yet: there is no session to name.
-        self.answers[("POST", "/message")] = (202, {"number": "n", "state": "waiting"})
-        self.routes[("GET", "/api/ui/control/wait")] = gone
-        self.assertIn("has not agreed yet", self.error(*argv))
-
-    def test_a_session_is_named_among_those_started_from_here(self):
-        self.answers[("GET", "/sessions")] = (200, {"total": 2, "sessions": [
-            {"id": self.OWN, "name": "Tests", "project": "/w", "state": "idle", "own": True},
-            {"id": "other.jsonl", "name": "Private", "project": "/p", "state": "idle"},
-        ]})
-        self.assertEqual(self.ok("session", "status", "Tests", "--machine", "mini-pc"), {"id": self.OWN, "state": "idle"})
-        self.assertIn("not found", self.error("session", "status", "Private", "--machine", "mini-pc"))
-        self.assertIn("name a session", self.error("session", "read", "current", "--machine", "mini-pc"))
-        listed = self.ok("session", "list", "--machine", "mini-pc", "--query", "priv")
-        self.assertEqual([s["startedFromHere"] for s in listed["sessions"]], [False])
+    def test_what_stays_on_the_website(self):
+        self.assertIn("Settings → Machines", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+        self.assertIn("drop --machine", self.error("machine", "remove", "x", "--yes", "--machine", "mini-pc"))
+        self.assertIn("not on mini-pc", self.error("session", "read", "current", "--machine", "mini-pc"))
 
     PAUSED = "the user has paused this swarm; it goes on when he resumes it"
 
@@ -1519,7 +1517,7 @@ class TestWebsiteMachines(MachinesTestCase):
                     self.assertEqual(self.sent("GET", "/api/worker-status"), [])
 
     def test_usage(self):
-        self.answers[("GET", "/usage")] = (200, {"cpuPercent": 5, "memoryPercent": 50, "memoryTotalBytes": 2**30})
+        self.answers[("GET", "/api/system-usage")] = {"cpuPercent": 5, "memoryPercent": 50, "memoryTotalBytes": 2**30}
         self.assertEqual(self.ok("machine", "usage", "mini-pc"),
                          {"machines": [{"machine": "mini-pc", "cpuPercent": 5, "memoryPercent": 50, "memoryTotalGiB": 1.0}]})
 

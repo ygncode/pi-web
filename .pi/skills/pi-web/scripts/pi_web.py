@@ -334,7 +334,7 @@ class Client:
         self.token = read_token(env=self.env, homedir=self.homedir)
         self.machine = None  # the other machine requests go to; None is this computer
         self.all_machines = None  # every machine, for --machine all
-        self.website_machine = None  # the name of a computer that is reached through the website
+        self.control_after = ""  # where a wait for news of the last request to a computer of the website begins
         self.update_targets = None  # machines `server update` and `check-update` are about
 
     def list_machines(self):
@@ -352,7 +352,7 @@ class Client:
         """A client whose requests go to one entry of list_machines()."""
         if machine["this"]:
             return self
-        problem = UNUSABLE_MACHINE_STATUS.get(machine.get("status"))
+        problem = None if machine.get("website") else UNUSABLE_MACHINE_STATUS.get(machine.get("status"))
         if problem:
             raise CtlError(f"{machine['name']} {problem}")
         client = copy.copy(self)
@@ -392,6 +392,8 @@ class Client:
 
         raw=True returns the response bytes (JSONL download).
         """
+        if self.machine and self.machine.get("website"):
+            return self._request_through_website(method, path, body, data, content_type, timeout, raw)
         url = self.base_url + self.route(path)
         where = f"{self.machine['name']}: " if self.machine else ""
         if _url_has_token_query(url):
@@ -422,9 +424,15 @@ class Client:
         try:
             with urlopen(req, timeout=timeout or self.timeout) as resp:
                 payload = resp.read()
+                self.control_after = (getattr(resp, "headers", None) or {}).get("X-Pi-Control-After") or ""
         except urllib.error.HTTPError as err:
-            failure = CtlError(where + _api_error_message(err.read(), err))
+            said = err.read()
+            failure = CtlError(where + _api_error_message(said, err))
             failure.http_status = err.code
+            try:
+                failure.code = json.loads(said).get("code")
+            except (ValueError, AttributeError):
+                pass
             raise failure from err
         except (OSError, http.client.HTTPException) as err:
             raise CtlError(f"{where}request failed: {err}") from err
@@ -436,6 +444,37 @@ class Client:
             return json.loads(payload.decode())
         except (json.JSONDecodeError, UnicodeDecodeError) as err:
             raise CtlError(f"{where}pi-web returned non-JSON: {payload[:200]!r}") from err
+
+
+    def _request_through_website(self, method, path, body, data, content_type, timeout, raw):
+        """The same request for a computer of the website account: the pi-web here passes it on."""
+        name = self.machine["name"]
+        if body is not None:
+            data, content_type = json.dumps(body).encode(), "application/json"
+        head = {"to": name, "method": method, "path": path}
+        if content_type:
+            head["headers"] = {"Content-Type": content_type}
+        here = copy.copy(self)
+        here.machine = None
+        try:
+            payload = here.request("POST", "/api/ui/control", data=json.dumps(head).encode() + b"\n" + (data or b""),
+                                   content_type="application/octet-stream", timeout=max(timeout or 0, 75), raw=True, local_cli=True)
+        except CtlError as err:
+            lost = err.http_status is None and method not in ("GET", "HEAD")
+            failure = CtlError(f"{name}: {UNCONFIRMED if lost or err.code == 'machine_unconfirmed' else err}")
+            failure.http_status, failure.code = err.http_status, err.code
+            raise failure from err
+        self.control_after = here.control_after
+        if raw:
+            return payload
+        try:
+            return json.loads(payload.decode()) if payload else {}
+        except (json.JSONDecodeError, UnicodeDecodeError) as err:
+            raise CtlError(f"{name}: pi-web returned non-JSON: {payload[:200]!r}") from err
+
+
+UNCONFIRMED = ("the answer got lost, so it is not known whether this was done. Do not repeat it: "
+               "look there first, for example with `session list` or `session read`")
 
 
 def _api_error_message(raw, err):
@@ -483,7 +522,14 @@ def select_machine(client, args):
     if args.group == "server" and args.action in ("update", "check-update"):
         # This pi-web does these for the others, also for one too old for --machine.
         client = copy.copy(client)
-        client.update_targets = machines if every else [find_machine(machines, args.machine)]
+        try:
+            client.update_targets = machines if every else [find_machine(machines, args.machine)]
+        except SeveralMachines:
+            raise
+        except CtlError:
+            if find_website_machine(client, args.machine) is None:
+                raise
+            raise CtlError(f"{args.machine} is reached through the website: update it there, in Settings → Machines") from None
         return client
     if every:
         if args.group not in ("session", "project") or args.action != "list":
@@ -498,17 +544,9 @@ def select_machine(client, args):
         raise
     except CtlError:
         # An added machine always comes first: it needs nobody in between.
-        through = find_website_machine(client, args.machine)
-        if through is None:
+        machine = find_website_machine(client, args.machine)
+        if machine is None:
             raise
-        if (args.group, args.action) not in WEBSITE_COMMANDS:
-            possible = ", ".join(" ".join(command) for command in sorted(WEBSITE_COMMANDS))
-            raise CtlError(f"`{args.group} {args.action}` is not possible on {through}, which is reached through the "
-                           f"website. Possible: {possible}") from None
-        client = copy.copy(client)
-        client.website_machine = through
-        args.func = WEBSITE_COMMANDS[(args.group, args.action)]
-        return client
     if not machine["this"]:
         if args.group == "machine" and args.action != "list":
             raise CtlError(
@@ -536,28 +574,20 @@ def emit_of_pages(client, payload):
 
 
 def find_website_machine(client, name):
-    """The name of the computer as the website has it, when this one may ask it. None otherwise."""
+    """The other computer of the website account with this name, as a machine. None when there is none."""
     try:
-        computers = client.request("GET", "/api/ui/control", timeout=15, local_cli=True).get("computers") or []
+        known = client.request("GET", "/api/ui/control", timeout=15, local_cli=True)
     except CtlError as err:
         if err.http_status in (403, 404):
             return None  # An older pi-web, or not the user who runs it.
         raise
     wanted = name.strip().casefold()
-    return next((computer for computer in computers if computer.casefold() == wanted), None)
-
-
-def ask_website_machine(client, method, path, body=None):
-    """One request to a computer that is reached through the website: (answer, position for a wait)."""
-    data = client.request("POST", "/api/ui/control", {"computer": client.website_machine, "method": method, "path": path, "body": body},
-                          timeout=75, local_cli=True)
-    answer = data.get("answer") or {}
-    if data.get("status", 500) >= 400:
-        failure = CtlError(f"{client.website_machine}: {answer.get('error') or 'no answer'}")
-        failure.http_status = data.get("status")
-        failure.code = answer.get("code")
-        raise failure
-    return answer, data.get("after") or ""
+    for computer in known.get("computers") or []:
+        if computer.casefold() == wanted:
+            return {"id": None, "name": computer, "url": None, "this": False, "website": True}
+    if wanted in [computer.casefold() for computer in known.get("off") or []]:
+        raise CtlError(f"{name}: its user switched off on the website that other computers use it (Settings → Machines)")
+    return None
 
 
 def merge_lists(client, args, fetch, sort_key):
@@ -961,8 +991,8 @@ def resolve_session(client, token, archived=False):
 
 
 def session_url(client, session_id):
-    if client.headless:
-        return None  # it has no pages to link to
+    if client.headless or client.machine and client.machine.get("website"):
+        return None  # no pages here to link to
     return client.link_base + client.route(_query("/session", id=session_id))
 
 
@@ -1129,6 +1159,8 @@ def _session_total(client, session_id):
 
 def wait_for_reply(client, session_id, before_total, timeout):
     """Block until the run that followed a send finishes; return the entries it wrote."""
+    if client.machine and client.machine.get("website"):
+        return _wait_for_news(client, session_id, before_total, timeout)
     start = time.monotonic()
     while True:
         running = client.request("GET", _query("/api/worker-status", id=session_id)).get("state") == "running"
@@ -1148,6 +1180,29 @@ def wait_for_reply(client, session_id, before_total, timeout):
         if waited >= timeout:
             raise CtlError(f"still running after {timeout}s; check `pi-web-ctl session status` later")
         _sleep(1)
+
+
+def _wait_for_news(client, session_id, before_total, timeout):
+    """The same for a computer of the website, which tells when a run ends: looking again and again costs live time."""
+    here = copy.copy(client)
+    here.machine = None
+    after, deadline = client.control_after, time.monotonic() + timeout
+    while True:
+        left = max(deadline - time.monotonic(), 0)
+        seconds = int(min(left, 240))
+        query = _query("/api/ui/control/wait", computer=client.machine["name"], session=session_id, after=after, seconds=seconds)
+        news = here.request("GET", query, timeout=seconds + 15, local_cli=True)
+        after = news.get("after") or after
+        is_over = time.monotonic() >= deadline
+        # Also once at the end, for news that got lost.
+        if news.get("state") or is_over:
+            running = client.request("GET", _query("/api/worker-status", id=session_id)).get("state") == "running"
+            total = _session_total(client, session_id)
+            if not running and total > before_total:
+                window = _query("/api/session", id=session_id, **{"from": before_total, "count": total - before_total})
+                return client.request("GET", window).get("entries") or []
+        if is_over:
+            raise CtlError(f"still running after {timeout}s; check `pi-web-ctl session status` later")
 
 
 def _newest_first(row):
@@ -1251,194 +1306,6 @@ def cmd_session_new(client, args):
             except CtlError as err:
                 raise CtlError(f"the session {sid} was started, so do not start it again, but there is no reply yet: {err}") from err
     emit(out)
-
-
-def _website_session(client, token):
-    """A session there that this computer started, by id, UUID (prefix) or name."""
-    token = (token or "").strip()
-    if token in ("", "current", "."):
-        raise CtlError(f"name a session on {client.website_machine} that this computer started")
-    if token.endswith(".jsonl"):
-        return os.path.basename(token)
-    sessions = ask_website_machine(client, "GET", "/sessions")[0].get("sessions") or []
-    return pick_session(
-        [{"ID": s["id"], "SessionUUID": s["id"].removesuffix(".jsonl").rsplit("_", 1)[-1], "Name": s.get("name")} for s in sessions if s.get("own")],
-        token,
-    )
-
-
-def website_session_list(client, args):
-    data = ask_website_machine(client, "GET", "/sessions")[0]
-    query = (args.query or "").casefold()
-    project = machine_path(args.project, client.website_machine) if args.project else None
-    rows = [
-        {"id": s["id"], "name": s.get("name") or "", "project": s.get("project") or "", "lastActivity": s.get("lastActivity") or "",
-         "state": s.get("state"), "startedFromHere": bool(s.get("own"))}
-        for s in data.get("sessions") or []
-        if query in (s.get("name") or "").casefold() and project in (None, s.get("project"))
-    ]
-    start = max(args.offset or 0, 0)
-    emit({"total": len(rows), "sessions": rows[start : start + args.limit if args.limit else None]})
-
-
-def website_project_list(client, _args):
-    emit(ask_website_machine(client, "GET", "/projects")[0])
-
-
-def website_models_list(client, _args):
-    data = ask_website_machine(client, "GET", "/models")[0]
-    emit({"models": [{"model": f"{m.get('provider')}/{m.get('id')}", "name": m.get("name") or "", "reasoning": bool(m.get("reasoning"))}
-                     for m in data.get("models") or []]})
-
-
-def _website_transcript(client, sid, last):
-    return ask_website_machine(client, "GET", _query("/session", id=sid, last=last))[0]
-
-
-def website_session_read(client, args):
-    sid = _website_session(client, args.target)
-    data = _website_transcript(client, sid, 200 if args.all else min(max(args.last, 1) * 6, 200))
-    entries = data.get("entries") or []
-    if args.json:
-        emit({"id": sid, "from": data.get("from", 0), "total": data.get("total", 0), "entries": entries})
-        return
-    lines = [line for entry in entries for line in entry_lines(entry, args.max_chars, args.tools)]
-    if not args.all:
-        lines = lines[-args.last :]
-    sys.stdout.write("\n\n".join(lines) + "\n" if lines else "(no messages)\n")
-
-
-def website_session_status(client, args):
-    data = _website_transcript(client, _website_session(client, args.target), 0)
-    emit({"id": data.get("id"), "state": data.get("state")})
-
-
-def website_session_cancel(client, args):
-    emit(ask_website_machine(client, "POST", _query("/stop", id=_website_session(client, args.target)))[0])
-
-
-def website_session_new(client, args):
-    if args.like or args.swarm or args.image:
-        raise CtlError(f"--like, --swarm and --image are not possible on {client.website_machine}")
-    _ask_for_work(client, args, "/start", {
-        "project": machine_path(args.project, client.website_machine, home_ok=True),
-        "name": args.name or "",
-        "model": "/".join(split_model(args.model)) if args.model else "",
-        "thinking": args.thinking or "",
-    })
-
-
-def website_session_send(client, args):
-    if args.image:
-        raise CtlError(f"--image is not possible on {client.website_machine}")
-    _ask_for_work(client, args, "/message", {"id": _website_session(client, args.target)})
-
-
-def _ask_for_work(client, args, path, body):
-    """Ask once. The number makes it one piece of work, also when the answer gets lost."""
-    message = _message_text(args).strip()
-    if not message:
-        raise CtlError("a message is required (--message or --message-file)")
-    body = {**body, "number": uuid.uuid4().hex, "message": message}
-    try:
-        job, after = ask_website_machine(client, "POST", path, body)
-    except CtlError as err:
-        if not _is_unclear(err):
-            raise
-        try:
-            try:
-                job, after = ask_website_machine(client, "GET", _query("/job", number=body["number"]))
-            except CtlError as missing:
-                if missing.http_status != 404 or missing.code:
-                    missing.code = missing.code or "unknown"  # says nothing about the request
-                    raise
-                # Not there, or still on its way. The same number cannot become a second piece of work.
-                job, after = ask_website_machine(client, "POST", path, body)
-        except CtlError as unknown:
-            if unknown.http_status and not unknown.code:
-                raise  # the answer of the other pi-web to the number itself
-            raise CtlError(f"{client.website_machine}: it is not known whether the request arrived. Do not ask again: "
-                           "tell the user to look there") from err
-    if args.wait:
-        job = _wait_for_work(client, job, after, args.timeout)
-    elif job.get("state") == "waiting":
-        job["note"] = (f"The user has to agree first, in pi-web on {client.website_machine} or on the website. Nothing runs "
-                       "before. Do not ask again.")
-    _raise_for_state(client, job)
-    emit({"machine": client.website_machine, **job})
-
-
-def _is_unclear(err):
-    """Whether the request may have arrived: the answer got lost there, or here."""
-    return err.code == "machine_unconfirmed" or err.http_status is None
-
-
-class WorkEnded(CtlError):
-    """What became of the work is known."""
-
-
-def _raise_for_state(client, job):
-    name, state = client.website_machine, job.get("state")
-    if state == "refused":
-        raise WorkEnded(f"{name}: the user said no. Do not ask again")
-    if state == "expired":
-        raise WorkEnded(f"{name}: nobody answered in time, or this computer may not work there any more")
-    if state == "failed":
-        raise WorkEnded(f"{name}: it was not started: {job.get('problem') or 'no reason given'}")
-
-
-def _wait_for_work(client, job, after, timeout):
-    """Until the run is over. Whatever goes wrong here, the work was asked for already."""
-    known = dict(job)
-    try:
-        return _follow_work(client, known, after, timeout)
-    except WorkEnded:
-        raise
-    except CtlError as err:
-        where = (f"It is the session {known['sessionId']} there" if known.get("sessionId") else "The user has not agreed yet")
-        raise CtlError(f"{client.website_machine}: the work was asked for, so do not ask again. {where}. There is no reply yet: {err}") from err
-
-
-def _follow_work(client, job, after, timeout):
-    """The other computer tells this one when something happens; nobody asks again and
-    again, because every question costs live time of the account. Updates job."""
-    number, deadline = job["number"], time.monotonic() + timeout
-    while True:
-        _raise_for_state(client, job)
-        seconds = int(min(max(deadline - time.monotonic(), 0), 240))
-        query = _query("/api/ui/control/wait", computer=client.website_machine, number=number, session=job.get("sessionId"), after=after, seconds=seconds)
-        news = client.request("GET", query, timeout=seconds + 15, local_cli=True)
-        after = news.get("after") or after
-        state = news.get("state")
-        is_over = time.monotonic() >= deadline
-        if not state and not is_over:
-            continue
-        if state != "finished":
-            # Failed and refused have their reason there. Otherwise something may have been missed.
-            job.update(ask_website_machine(client, "GET", _query("/job", number=number))[0])
-            _raise_for_state(client, job)
-            if state == "started":
-                continue
-        if job.get("state") == "started":
-            # Only what came after this very message: the same text can have been sent before.
-            data = ask_website_machine(client, "GET", _query("/session", id=job["sessionId"], number=number))[0]
-            entries = data.get("entries") or []
-            if data.get("state") == "idle" and data.get("arrived") and (state == "finished" or last_assistant_text(entries)):
-                return {**job, **_outcome(entries)}
-        if is_over:
-            raise CtlError(f"not done after {timeout}s")
-
-
-WEBSITE_COMMANDS = {
-    ("session", "list"): website_session_list,
-    ("session", "new"): website_session_new,
-    ("session", "send"): website_session_send,
-    ("session", "read"): website_session_read,
-    ("session", "status"): website_session_status,
-    ("session", "cancel"): website_session_cancel,
-    ("project", "list"): website_project_list,
-    ("models", "list"): website_models_list,
-}
 
 
 def cmd_swarm_status(client, args):
@@ -1984,13 +1851,30 @@ def cmd_server_restart(client, args):
     emit(client.request("POST", "/api/restart", {}))
 
 
+def _what_runs(client):
+    """What the pi-web here finds out by itself for an added machine (readMachineVersion in machine_update.go)."""
+    metrics = client.request("GET", "/api/metrics")
+    found = {
+        "name": client.machine["name"],
+        "canRestart": client.request("GET", "/api/version").get("canRestart"),
+        "runningSessions": [w["session_id"] for w in metrics.get("workers") or [] if w.get("state") == "running" and not w.get("survives_restart")],
+        "backgroundJobs": metrics.get("background_jobs"),
+    }
+    if "terminals" in metrics:
+        found["openTerminals"] = metrics["terminals"] or []
+    return found
+
+
 def _restart_machine(client, args):
     """Nobody can start pi-web there again from here, and what runs there is not seen here."""
     name = client.machine["name"]
     _require_yes(args, f"restarting pi-web on {name}")
-    asked = copy.copy(client)
-    asked.machine, asked.update_targets = None, [client.machine]
-    found = next(iter(_target_versions(asked)), {"error": "removed"})
+    if client.machine.get("website"):
+        found = _what_runs(client)
+    else:
+        asked = copy.copy(client)
+        asked.machine, asked.update_targets = None, [client.machine]
+        found = next(iter(_target_versions(asked)), {"error": "removed"})
     # A failed look for a new release does not matter here.
     if found.get("error") not in (None, "", "check_failed"):
         raise CtlError(f"not restarted: {name}: {UPDATE_RESULTS.get(found['error'], found['error'])}")
@@ -2070,13 +1954,10 @@ def cmd_machine_usage(client, args):
             except SeveralMachines:
                 raise
             except CtlError:
-                client = copy.copy(client)
-                client.website_machine = find_website_machine(client, wanted)
-                if client.website_machine is None:
+                machine = find_website_machine(client, wanted)
+                if machine is None:
                     raise
-                usage = ask_website_machine(client, "GET", "/usage")[0]
-                emit({"machines": [_shown_usage(client.website_machine, usage)]})
-                return
+                machines = [machine]
     if not every:
         emit({"machines": [_machine_usage(client, machines[0])]})
         return

@@ -139,7 +139,7 @@ func TestTheLogSaysWhichComputerDidWhat(t *testing.T) {
 	for request, kind := range map[string]string{
 		"GET /api/session?id=" + session: "looked", "POST /api/new-session": "started", "POST /api/chat?id=" + session: "message",
 		"POST /api/chat/cancel?id=" + session: "stopped", "DELETE /api/session?id=" + session: "deleted",
-		"POST /api/restart": "restarted", "POST /api/settings": "changed",
+		"POST /api/archive": "archived", "GET /api/archive": "looked", "POST /api/restart": "restarted", "POST /api/settings": "changed",
 	} {
 		method, path, _ := strings.Cut(request, " ")
 		if got := controlKind(method, strings.Split(path, "?")[0]); string(got) != kind {
