@@ -12,6 +12,7 @@ import (
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
+	"pi-web/internal/workers"
 )
 
 // startGuest has a lead here and a new session on pirc, which has no room.
@@ -336,5 +337,62 @@ func TestALookLearnsWhatASessionElsewhereHasStarted(t *testing.T) {
 	all, err := hub.swarms.AllAway()
 	if err != nil || len(all) != 1 || all[0].Below != 1 {
 		t.Fatalf("%+v %v", all, err)
+	}
+}
+
+// The buttons of the lead's page for one that a session elsewhere has started there.
+func TestTheLeadsPageReachesWhatASessionElsewhereStarted(t *testing.T) {
+	_, url, remote, there, id := startAwayPause(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	there.set(map[string]workers.WorkerStatus{id: responding, "helper.jsonl": responding})
+	helper := func() swarmSession {
+		t.Helper()
+		all, _ := swarmOfLead(t, url)
+		if len(all) != 3 || all[2].ID != "helper.jsonl" {
+			t.Fatalf("%+v", all)
+		}
+		return all[2]
+	}
+	if got := helper(); got.State != "running" {
+		t.Fatalf("%+v", got)
+	}
+
+	for _, what := range []string{"pause", "stop"} {
+		order(t, nil, url, what)
+		if !remote.isPaused("helper.jsonl") || helper().Pause != "done" {
+			t.Fatalf("%s does not reach it: %+v", what, helper())
+		}
+		order(t, nil, url, "resume")
+		if remote.isPaused("helper.jsonl") || helper().Pause != "" {
+			t.Fatalf("it stays paused after %s: %+v", what, helper())
+		}
+	}
+
+	there.mu.Lock()
+	before := there.abortCalls
+	there.mu.Unlock()
+	byUser(t, url+"/m/pirc/api/chat/cancel?id=helper.jsonl", `{}`) // Stop now
+	there.mu.Lock()
+	stopped := there.abortCalls - before
+	there.mu.Unlock()
+	if stopped != 1 {
+		t.Fatalf("stopped %d times", stopped)
+	}
+
+	if err := remote.swarms.Wait("helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if got := helper(); got.State != "held" {
+		t.Fatalf("%+v", got)
+	}
+	address := url + "/m/pirc/api/swarm?id=helper.jsonl"
+	if status, _ := askFromProgram(t, address, `{"startAnyway":true}`, ""); status != http.StatusForbidden {
+		t.Fatal("a session starts it without room", status)
+	}
+	byUser(t, address, `{"startAnyway":true}`)
+	if waits, err := remote.swarms.IsWaiting("helper.jsonl"); err != nil || waits {
+		t.Fatal("it waits on", err)
 	}
 }
