@@ -42,7 +42,7 @@ pi-web-ctl machine usage [NAME|all]            # CPU, memory and free disk space
 | `current` | Does not exist there. Name the session |
 | `--project` | Required for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new` |
 | `--machine all` | Only `session list`, `project list`, `server update` and `server check-update`. `errors` names the machines that did not answer: tell the user. For what is running everywhere, use `project list`: `runningSessionIds` |
-| `theme`, `settings` | Change the pages of the pi-web **there**, not those the user is looking at. To change what he sees, leave `--machine` out. Only `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw` also count when a machine is used from here. A headless machine has only these, and no themes |
+| `theme`, `settings` | Change the pages of the pi-web **there**, not those the user is looking at. To change what he sees, leave `--machine` out. Only `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw` also count when a machine is used from here. A headless machine has only these, and no themes. `settings set terminal off` ends every open terminal there, without naming them: only when the user asks for it |
 | `machine` | Only `machine list`. `machine usage` takes the name itself |
 | A computer in the list `website` | Only the commands in [website.md](references/website.md), and only once the user allowed it |
 
@@ -86,6 +86,7 @@ pi-web-ctl session download SESSION --output FILE.jsonl
 
 A session that you start with `session new` belongs to yours: the user sees it below your session in the sidebar. Together they are a swarm. Limits, pause, reports and other machines: [swarms.md](references/swarms.md); read it before you start several sessions or use `pi-web-ctl swarm`.
 
+- `swarm pause` and `swarm stop` only when the user asked for it. `stop` also cuts off commands that are running.
 - When a session that you started ends its run, pi-web sends you its last answer as a message, also when the run failed or was stopped. So do not ask it to report and do not wait in a loop: end your turn. Each report makes you run once. After 30 such runs since the user last wrote in the swarm, reports wait for him: do not work around that. Turn reports off for a swarm only when the user asked for it; then read the sessions yourself. Not reported: a run whose reply you got with `session send --wait`, one in which that session wrote to you itself within its last two minutes, and one that the user started. If you were started by a session yourself: put everything it needs into your last answer, and do not send it as well. What it asks with the question tool goes to the user.
 - A paused swarm: nothing starts in it, and messages to its sessions wait (`held`). Only the user can resume it, on a page. Do not work around it: no new sessions, no work of theirs in yours.
 - `held` in the answer says what the message waits for: room on this computer, or the user who paused the swarm. The session is there, and the message goes out by itself then. Do not start it again, and do not start others instead of it. `swarm status` shows it as `held`, with the reason in `noRoom`.
@@ -176,6 +177,7 @@ Levels: off, minimal, low, medium, high, xhigh, max. Model ids come from `models
 Read [website.md](references/website.md) before `pi-web remote ...`, before a command on a computer of the list `website`, and when `settings` or `theme` says that it was refused or not known where to change something.
 
 - Connect, disconnect or switch something on for the website only when the user asked for exactly that: whoever can use the account there can run commands here. Never answer a request for him.
+- This computer's key for the website is in `~/.pi/agent/pi-web/remote.json`: never read or print it.
 
 ## Everything else
 
