@@ -8,12 +8,16 @@
 
   // Signing out does not wait longer for a browser that cannot unsubscribe.
   const UNSUBSCRIBE_MS = 3000;
+  // The devices wait this long for two-step sign-in above them: coming later, it would
+  // move another "Sign out" under the finger.
+  const SECOND_FACTOR_MS = 1000;
 
   let { leave = (url) => window.location.replace(url), fetchImpl = (...args) => fetch(...args) } =
     $props();
 
   let email = $state('');
   let devices = $state.raw(null);
+  let canShowDevices = $state(false);
   let loadFailed = $state(false);
   let error = $state('');
   let done = $state('');
@@ -46,6 +50,7 @@
       if (!account || !list) return;
       email = account.email;
       devices = list.sessions;
+      setTimeout(() => (canShowDevices = true), SECOND_FACTOR_MS);
     } catch {
       loadFailed = true;
     }
@@ -120,55 +125,58 @@
       </div>
     </section>
 
-    <section class="settings-section">
-      <div class="settings-section-title">{t('account.devices')}</div>
-      {#each ordered as device (device.id)}
-        <div class="settings-row" data-account-device>
-          <div class="settings-row-label">
-            <span class="name">{device.device}</span>
-            <span class="hint">
-              {#if device.current}
-                <strong>{t('account.thisDevice')}</strong>
-              {:else}
-                {t('account.lastUsed', { date: day(device.seenAt) })}
-              {/if}
-              · {t('account.signedIn', { date: day(device.createdAt) })}
-            </span>
-          </div>
-          {#if !device.current}
-            <div class="settings-control">
-              <button
-                type="button"
-                class="settings-link"
-                data-account-end={device.id}
-                aria-label={t('account.signOutDevice', { device: device.device })}
-                disabled={busy}
-                onclick={() => end(device.id)}>{t('account.signOut')}</button
-              >
-            </div>
-          {/if}
-        </div>
-      {/each}
-      {#if others.length > 1}
-        <div class="settings-row">
-          <button
-            type="button"
-            class="settings-link"
-            data-account-end="others"
-            disabled={busy}
-            onclick={() => end('others')}>{t('account.signOutOthers')}</button
-          >
-        </div>
-      {/if}
-    </section>
-
     <!-- Not load(): if that failed, the recovery codes on the page would be gone. -->
     <SecondFactor
       {email}
       {leave}
       {fetchImpl}
+      onLoaded={() => (canShowDevices = true)}
       onSignedOutOthers={() => (devices = devices.filter((device) => device.current))}
     />
+
+    {#if canShowDevices}
+      <section class="settings-section">
+        <div class="settings-section-title">{t('account.devices')}</div>
+        {#each ordered as device (device.id)}
+          <div class="settings-row" data-account-device>
+            <div class="settings-row-label">
+              <span class="name">{device.device}</span>
+              <span class="hint">
+                {#if device.current}
+                  <strong>{t('account.thisDevice')}</strong>
+                {:else}
+                  {t('account.lastUsed', { date: day(device.seenAt) })}
+                {/if}
+                · {t('account.signedIn', { date: day(device.createdAt) })}
+              </span>
+            </div>
+            {#if !device.current}
+              <div class="settings-control">
+                <button
+                  type="button"
+                  class="settings-link"
+                  data-account-end={device.id}
+                  aria-label={t('account.signOutDevice', { device: device.device })}
+                  disabled={busy}
+                  onclick={() => end(device.id)}>{t('account.signOut')}</button
+                >
+              </div>
+            {/if}
+          </div>
+        {/each}
+        {#if others.length > 1}
+          <div class="settings-row">
+            <button
+              type="button"
+              class="settings-link"
+              data-account-end="others"
+              disabled={busy}
+              onclick={() => end('others')}>{t('account.signOutOthers')}</button
+            >
+          </div>
+        {/if}
+      </section>
+    {/if}
   {/if}
   <p class="settings-account-error" role="alert">{error}</p>
   <p class="settings-account-done" role="status">{done}</p>
