@@ -24,3 +24,24 @@ func (s *Store) Guest(sessionID string) (rules string, isGuest bool, err error) 
 	}
 	return rules, err == nil, err
 }
+
+// GuestComputersTableDDL has the computer that leads the swarm of each guest. A guest from
+// before this table has none.
+const GuestComputersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_guest_computers (
+	session_id TEXT PRIMARY KEY,
+	computer   TEXT NOT NULL
+)`
+
+func (s *Store) NoteGuestComputer(sessionID, computer string) error {
+	_, err := s.db.Exec(`INSERT INTO swarm_guest_computers (session_id, computer) VALUES (?, ?) ON CONFLICT DO NOTHING`, sessionID, computer)
+	return err
+}
+
+// GuestComputer is "" when it is not known.
+func (s *Store) GuestComputer(sessionID string) (computer string, err error) {
+	err = s.db.QueryRow(`SELECT computer FROM swarm_guest_computers WHERE session_id = ?`, sessionID).Scan(&computer)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = nil
+	}
+	return computer, err
+}

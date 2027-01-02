@@ -177,12 +177,12 @@ func wasStopped(end sessions.End) bool {
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		made, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
+		made, over, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "isEnding": isEnding})
+		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "over": over, "isEnding": isEnding})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -198,6 +198,10 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	// Its numbers could put a session out of the user's reach.
 	if caller, err := s.callingSession(r); err != nil || caller != "" {
 		writeJSONError(w, http.StatusForbidden, "only the computer of a swarm's lead can do this")
+		return
+	}
+	if isLead, err := s.isLedFrom(s.guestComputer(r), id); err != nil || !isLead {
+		writeJSONError(w, http.StatusForbidden, "this session belongs to no swarm of that computer")
 		return
 	}
 	if what == swarms.OrderResume && !s.isByUser(r) {

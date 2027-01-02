@@ -352,6 +352,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.swarms.NoteAllUnsureStarts(); err != nil {
+		fmt.Fprintf(os.Stderr, "starts on other machines: %v\n", err)
+	}
 	if err := s.swarms.NoteAllRunsOver(); err != nil {
 		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
 	}
@@ -465,6 +468,10 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_interrupted table", swarms.InterruptedTableDDL},
 		{"swarm_paused_here table", swarms.PausedHereTableDDL},
 		{"swarm_guests table", swarms.GuestsTableDDL},
+		{"swarm_guest_computers table", swarms.GuestComputersTableDDL},
+		{"swarm_ends_over table", swarms.EndsOverTableDDL},
+		{"swarm_starts table", swarms.StartsTableDDL},
+		{"swarm_unsure_starts table", swarms.UnsureStartsTableDDL},
 		{"swarm_away_orders table", swarms.OrdersTableDDL},
 		{"swarm_order_numbers table", swarms.OrderNumbersTableDDL},
 		{"swarm_orders_here table", swarms.OrdersHereTableDDL},
@@ -578,6 +585,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
+	mux.HandleFunc(machines.StartPath, s.auth.Wrap(s.handleSwarmStart))
 	mux.HandleFunc(machines.PausePath, s.auth.Wrap(s.handlePauseSession))
 	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
 	mux.HandleFunc("/api/swarm-rules", s.getPostHandler(s.handleSwarmRules, s.handleSwarmRules))

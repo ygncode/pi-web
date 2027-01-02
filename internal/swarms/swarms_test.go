@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, AwayTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, RulesDueTableDDL, WaitingTableDDL, PausedTableDDL, PausedHereTableDDL, GuestsTableDDL, OrdersTableDDL, OrderNumbersTableDDL, OrdersHereTableDDL, InterruptedTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, AwayTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, RulesDueTableDDL, WaitingTableDDL, PausedTableDDL, PausedHereTableDDL, GuestsTableDDL, GuestComputersTableDDL, EndsOverTableDDL, StartsTableDDL, UnsureStartsTableDDL, OrdersTableDDL, OrderNumbersTableDDL, OrdersHereTableDDL, InterruptedTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}

@@ -48,6 +48,13 @@ func (s *Server) awayMachines() map[string]bool {
 			found[order.Machine] = true
 		}
 	}
+	unsure, err := s.swarms.UnsureStarts()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "starts on other machines: %v\n", err)
+	}
+	for machine := range unsure {
+		found[machine] = true
+	}
 	return found
 }
 
@@ -80,7 +87,7 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 			return
 		}
 		retry = nil
-		if err := errors.Join(s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
+		if err := errors.Join(s.settleStarts(ctx, machine), s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
 		if s.noteWaitsAway(ctx, machine, waits) {
@@ -301,15 +308,24 @@ func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away 
 	if err != nil || !hasOrder {
 		return false, err
 	}
-	made, isEnding, err := remote.MadeEnd(ctx, away.SessionID)
+	last, err := remote.EndByPause(ctx, away.SessionID)
 	if errors.Is(err, machines.ErrUnsupported) {
 		// An older pi-web: what the last order did there.
-		made, isEnding, err = order.Made, order.What != swarms.OrderResume, nil
+		last, err = machines.EndByPause{Made: order.Made, IsEnding: order.What != swarms.OrderResume}, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isEnding && !isOver)
+	made := last.Made
+	if !isOver { // the end that was seen is that of the run before
+		if !wasStopped(end) {
+			return false, nil
+		}
+		if last.IsEnding {
+			made = last.Over
+		}
+	}
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end))
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.
