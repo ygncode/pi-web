@@ -273,7 +273,10 @@ func TestHandleUpdateProject_Hide(t *testing.T) {
 	t.Run("removing a hidden project that has sessions does not show it again", func(t *testing.T) {
 		s, post := newServer(t)
 		for _, path := range []string{"/repo/a", "/repo/empty"} {
-			post(path, "register")
+			// Not with "register": on Windows it refuses these paths as not absolute.
+			if _, err := s.db.Exec("INSERT INTO project_prefs (project_path, enabled, source) VALUES (?, 1, 'registered')", path); err != nil {
+				t.Fatal(err)
+			}
 			post(path, "hide")
 			post(path, "remove")
 		}
