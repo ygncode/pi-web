@@ -102,8 +102,16 @@ type selfUpdateJob struct {
 }
 
 func (s *Server) handleSelfUpdate(w http.ResponseWriter, r *http.Request) {
-	if !auth.FromRemoteLine(r.Context()) {
+	_, isOther := auth.FromOtherComputer(r.Context())
+	if !isOther && !auth.FromRemoteLine(r.Context()) {
 		writeJSONError(w, http.StatusForbidden, "this is only for the website that this computer is connected to")
+		return
+	}
+	// Another computer of the account, such as `pi-web-ctl server update --machine`: only
+	// what the website's button does at once, with the same checks. internal/remote
+	// refuses DELETE, and no wait is left that it would have to end.
+	if isOther && r.Method == http.MethodDelete {
+		writeJSONError(w, http.StatusForbidden, "another computer may not do that here")
 		return
 	}
 	if r.URL.RawQuery != "" {
@@ -238,6 +246,10 @@ func (s *Server) startSelfUpdate(w http.ResponseWriter, r *http.Request) {
 		input.When != whenNow && input.When != whenFinished ||
 		input.When == whenFinished && len(input.StopSessions)+len(input.EndTerminals) > 0 {
 		writeJSONError(w, http.StatusBadRequest, "invalid request")
+		return
+	}
+	if _, isOther := auth.FromOtherComputer(r.Context()); isOther && input.When != whenNow {
+		writeJSONError(w, http.StatusBadRequest, "another computer can only update this one now, with what the user agreed to end")
 		return
 	}
 	s.lookForReleaseNowAndThen(r.Context())

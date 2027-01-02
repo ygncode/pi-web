@@ -22,6 +22,9 @@ import (
 
 var winCaller = remote.ControlCaller{ID: "winwinwinwinwin0", Name: "win"}
 
+// otherComputerOnly are the requests that only another computer of the account may send.
+var otherComputerOnly = map[string]string{"/api/self-update": "GET POST"}
+
 // fromWin marks a request as internal/remote does for the computer win.
 func fromWin(r *http.Request) *http.Request {
 	r.RemoteAddr = "remote"
@@ -151,6 +154,7 @@ func TestTheLogSaysWhichComputerDidWhat(t *testing.T) {
 		"GET /api/session?id=" + session: "looked", "POST /api/new-session": "started", "POST /api/chat?id=" + session: "message",
 		"POST /api/chat/cancel?id=" + session: "stopped", "DELETE /api/session?id=" + session: "deleted",
 		"POST /api/archive": "archived", "GET /api/archive": "looked", "POST /api/restart": "restarted", "POST /api/settings": "changed",
+		"POST /api/self-update": "updated", "GET /api/self-update": "looked",
 	} {
 		method, path, _ := strings.Cut(request, " ")
 		if got := controlKind(method, strings.Split(path, "?")[0]); string(got) != kind {
@@ -301,7 +305,8 @@ func TestTheListsAreTheBorderForAnotherComputer(t *testing.T) {
 			routes++
 			for _, method := range []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"} {
 				may := machines.OtherComputerMaySend(match[1], method)
-				inList := match[1] != "/events" && machines.ForwardedPath(match[1], method) || slices.Contains(strings.Fields(hubOnly[match[1]]), method)
+				inList := match[1] != "/events" && machines.ForwardedPath(match[1], method) || slices.Contains(strings.Fields(hubOnly[match[1]]), method) ||
+					slices.Contains(strings.Fields(otherComputerOnly[match[1]]), method)
 				if may != inList {
 					t.Errorf("%s %s: may be sent %v, in a list %v", method, match[1], may, inList)
 				}
@@ -311,12 +316,16 @@ func TestTheListsAreTheBorderForAnotherComputer(t *testing.T) {
 	if routes < 60 {
 		t.Fatalf("found only %d routes", routes)
 	}
-	for _, path := range []string{"/api/control", "/api/ui/control", "/api/ui/machines", "/api/machines/test", "/api/update", "/api/self-update", "/api/terminals", "/m/", "/api/push/vapid"} {
+	for _, path := range []string{"/api/control", "/api/ui/control", "/api/ui/machines", "/api/machines/test", "/api/update", "/api/terminals", "/m/", "/api/push/vapid"} {
 		for _, method := range []string{"GET", "POST", "DELETE"} {
 			if machines.OtherComputerMaySend(path, method) {
 				t.Errorf("%s %s may be sent", method, path)
 			}
 		}
+	}
+	// What the update button on the website does at once, never its wait, and never through a hub.
+	if machines.OtherComputerMaySend("/api/self-update", "DELETE") || machines.HubMaySend("/api/self-update", "GET") || machines.HubMaySend("/api/self-update", "POST") {
+		t.Error("/api/self-update goes too far")
 	}
 }
 

@@ -299,7 +299,7 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// An update of the others that runs here would lose the computer.
-	if path == "/api/restart" && s.machineUpdate.active() {
+	if (path == "/api/restart" || path == machines.SelfUpdatePath && ask.Method == http.MethodPost) && s.machineUpdate.active() {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return
 	}

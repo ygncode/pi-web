@@ -122,7 +122,7 @@ func TestAnotherComputerReachesWhatAHubDoesAndNoEvents(t *testing.T) {
 	end, _, asked, _ := used(t, true)
 	for i, request := range []string{
 		"GET /events", "GET /events?id=x", "GET /", "GET /session", "GET /m/other/api/sessions", "POST /api/machines", "DELETE /api/machines",
-		"POST /api/machines/update", "POST /api/update", "POST /api/self-update", "GET /api/control", "GET /api/ui/control", "GET /api/terminals",
+		"POST /api/machines/update", "POST /api/update", "DELETE /api/self-update", "GET /api/control", "GET /api/ui/control", "GET /api/terminals",
 		"GET /api/push/vapid", "GET /api/debug/pprof/", "GET /api/restart", "GET ", "GET api/sessions", "GET //api/sessions", "GET http://x/api/sessions", "GET /api/../api/sessions",
 	} {
 		method, path, _ := strings.Cut(request, " ")
@@ -134,7 +134,7 @@ func TestAnotherComputerReachesWhatAHubDoesAndNoEvents(t *testing.T) {
 	if len(asked) != 0 {
 		t.Fatalf("carried out: %+v", <-asked)
 	}
-	for _, request := range []string{"GET /api/session?id=a", "POST /api/bash", "POST /api/restart", "GET /api/themes", "GET /api/machines"} {
+	for _, request := range []string{"GET /api/session?id=a", "POST /api/bash", "POST /api/restart", "GET /api/themes", "GET /api/machines", "GET /api/self-update", "POST /api/self-update"} {
 		method, path, _ := strings.Cut(request, " ")
 		end.send(control(100, winID, method, path))
 		if got := <-asked; got.method+" "+got.uri != request {
@@ -170,8 +170,9 @@ func TestSwitchingItOffEndsWhatIsOpenAndHolds(t *testing.T) {
 
 func TestNothingRunsWhileItIsOff(t *testing.T) {
 	end, _, asked, _ := used(t, false)
-	end.send(control(1, winID, "GET", "/api/sessions"))
+	end.send(control(1, winID, "GET", "/api/sessions"), control(2, winID, "POST", "/api/self-update"))
 	end.refused(t, 1, codeControlOff)
+	end.refused(t, 2, codeControlOff) // an update too
 	if len(asked) != 0 {
 		t.Fatal("it was carried out")
 	}

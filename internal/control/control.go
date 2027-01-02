@@ -46,6 +46,7 @@ const (
 	Archived  Kind = "archived"  // sessions were archived, brought back or deleted: only the body says which
 	Resumed   Kind = "resumed"   // a paused session: that computer says that its user did it
 	Restarted Kind = "restarted" // pi-web
+	Updated   Kind = "updated"   // an update of pi-web was started, see machines.SelfUpdatePath
 	Scheduled Kind = "scheduled" // a schedule was made
 	Refused   Kind = "refused"   // it is switched off here, or nothing another computer may ask
 	Changed   Kind = "changed"   // anything else

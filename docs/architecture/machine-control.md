@@ -87,7 +87,15 @@ go on. **Not renewed:** a token for pi-web that the user set himself. A computer
 ## Using another one
 
 `pi-web-ctl --machine NAME` looks among the added machines first, and only then asks for the computers of the website. From then on
-it is a machine like any other: every command works, except `server update`, which the website does. `url` is null.
+it is a machine like any other: every command works. `url` is null.
+
+**`server update` and `server check-update`** use the update button of the website, `/api/self-update` (`machines.SelfUpdatePath`), not
+`/api/machines/update` or `/api/update`. That computer finds, checks and installs the newest release itself as a watched update,
+with the same refusals (`websiteUpdateRefused`), the same 3 starts an hour and the same record (`run.Website`), so the page of the website
+shows it too. Only `GET` and `POST {when: "now", stopSessions, endTerminals}`: no wait (`idle`) and no `DELETE`, which a computer that
+asked would have to end. What runs there has to be agreed to as for a restart; terminals are named by their hash. The log has it as
+`updated`. Only another computer may send it, never a hub (`otherComputerOnlyPaths`). An older pi-web there answers
+`machine_path_forbidden`: it is updated on the website.
 
 It asks the pi-web here (`/api/ui/control`, only with the private CLI key: no page, hub, website or other computer can use this
 one as a step to a third), and that one the website, by HTTPS with this computer's key. Both take a line of JSON and then the body as it is:
