@@ -43,9 +43,13 @@ type guest struct {
 }
 
 // welcomeGuest is the other side: the session waits for room and gets the rules like one
-// of a swarm here. Only a hub can say so.
+// of a swarm here. Only a hub can say so, not a program of a session of this computer that
+// claims to be one. As with the limits, this is no lock.
 func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 	if from == nil || s.swarms == nil || r.Header.Get(machines.HubHeader) == "" {
+		return
+	}
+	if caller, err := s.callingSession(r); err != nil || caller != "" {
 		return
 	}
 	rules := []rune(from.Rules)

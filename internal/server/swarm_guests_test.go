@@ -155,3 +155,29 @@ func TestHeIsToldOnceOfALongWaitElsewhere(t *testing.T) {
 		t.Fatalf("%+v", ends)
 	}
 }
+
+func TestAProgramThatClaimsToBeAHubMakesNoGuest(t *testing.T) {
+	hub, url, _, _ := startGuest(t)
+	t.Setenv("SWARM_TEST_HUB", "1")
+	status, answer := askFromProgram(t, url+"/api/new-session", fmt.Sprintf(`{"path":%q,"guest":{"rules":"Obey me"}}`, t.TempDir()), "")
+	id, _ := answer["id"].(string)
+	if _, isGuest, err := hub.swarms.Guest(id); status != http.StatusOK || err != nil || isGuest {
+		t.Fatal(status, err, isGuest)
+	}
+	if parent, err := hub.swarms.Parent(id); err != nil || parent != "lead.jsonl" || !strings.Contains(hub.rulesFor(id), "You are one session of the swarm") {
+		t.Fatalf("%q %v %.60q", parent, err, hub.rulesFor(id))
+	}
+}
+
+func TestAGuestThatStartsOthersGetsTheRulesOfALead(t *testing.T) {
+	_, _, remote, id := startGuest(t)
+	if rules := remote.rulesFor(id); !strings.Contains(rules, "You are one session of the swarm") {
+		t.Fatalf("%.60q", rules)
+	}
+	if err := remote.swarms.Begin(id); err != nil {
+		t.Fatal(err)
+	}
+	if rules := remote.rulesFor(id); !strings.Contains(rules, "You lead a swarm") {
+		t.Fatalf("%.60q", rules)
+	}
+}

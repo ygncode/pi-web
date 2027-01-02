@@ -65,12 +65,14 @@ func (s *Server) swarmRules() swarms.Rules {
 
 // rulesFor is the filled in text for a session of the swarm, or "".
 func (s *Server) rulesFor(sessionID string) string {
-	if rules, isGuest, err := s.swarms.Guest(sessionID); err != nil || isGuest {
-		return rules
-	}
 	swarm, err := s.swarms.Of(sessionID)
-	if err != nil || swarm.ID == "" {
+	if err != nil {
 		return ""
+	}
+	if swarm.ID == "" {
+		// Of a swarm on another computer. Once it starts others here, it leads them.
+		rules, _, _ := s.swarms.Guest(sessionID)
+		return rules
 	}
 	if swarm.Rules == (swarms.Rules{}) {
 		swarm.Rules = s.swarmRules() // it began before swarms had rules

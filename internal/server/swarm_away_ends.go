@@ -297,18 +297,19 @@ func (s *Server) endedAway(ctx context.Context, remote machines.Remote, away swa
 // isEndByPause asks the machine, which knows what its pause has ended, also when a run
 // began during the pause or the user resumed the session there.
 func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away swarms.Away, end sessions.End, isOver bool) (bool, error) {
-	known, hasOrder, err := s.swarms.HasOrder(away.Machine, away.SessionID)
+	order, hasOrder, err := s.swarms.OrderOf(away.Machine, away.SessionID)
 	if err != nil || !hasOrder {
 		return false, err
 	}
-	made, err := remote.MadeEnd(ctx, away.SessionID)
+	made, isEnding, err := remote.MadeEnd(ctx, away.SessionID)
 	if errors.Is(err, machines.ErrUnsupported) {
-		made, err = known, nil // an older pi-web: what Stop all did there
+		// An older pi-web: what the last order did there.
+		made, isEnding, err = order.Made, order.What != swarms.OrderResume, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isOver)
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isEnding && !isOver)
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

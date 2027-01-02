@@ -269,7 +269,7 @@ func (s *Store) Forget(sessionID string) error {
 		`DELETE FROM swarm_paused_here WHERE session_id = ?`,
 		`DELETE FROM swarm_guests WHERE session_id = ?`,
 		`DELETE FROM swarm_waiting WHERE session_id = ?`,
-		`DELETE FROM swarm_orders_here WHERE session_id = ?`,
+		`DELETE FROM swarm_session_orders WHERE session_id = ?`,
 	} {
 		if _, err := tx.Exec(statement, sessionID); err != nil {
 			return err

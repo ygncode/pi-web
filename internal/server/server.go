@@ -349,6 +349,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.swarms.NoteAllRunsOver(); err != nil {
+		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
+	}
 	if err := s.control.FailUnfinished(); err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}

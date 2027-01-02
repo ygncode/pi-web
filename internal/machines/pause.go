@@ -33,19 +33,21 @@ func (r Remote) Order(ctx context.Context, sessionID, what string, number int64)
 	return answer, nil
 }
 
-// MadeEnd is which end a pause has made there last, as in the answer to an order.
-func (r Remote) MadeEnd(ctx context.Context, sessionID string) (made int64, err error) {
+// MadeEnd is which end a pause has made there last, as in the answer to an order. isEnding:
+// the run that it ends is not over yet.
+func (r Remote) MadeEnd(ctx context.Context, sessionID string) (made int64, isEnding bool, err error) {
 	var answer struct {
-		OK   bool  `json:"ok"`
-		Made int64 `json:"made"`
+		OK       bool  `json:"ok"`
+		Made     int64 `json:"made"`
+		IsEnding bool  `json:"isEnding"`
 	}
 	if err := r.call(ctx, sessionsTimeout, http.MethodGet, PausePath+"?id="+url.QueryEscape(sessionID), &answer); err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	if !answer.OK {
-		return 0, ErrUnsupported
+		return 0, false, ErrUnsupported
 	}
-	return answer.Made, nil
+	return answer.Made, answer.IsEnding, nil
 }
 
 // Cancel stops the run of a session at once. Every version knows it.

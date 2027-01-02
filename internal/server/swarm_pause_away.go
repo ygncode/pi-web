@@ -177,12 +177,12 @@ func wasStopped(end sessions.End) bool {
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		_, made, err := s.swarms.OrderHere(r.URL.Query().Get("id"))
+		made, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		writeJSON(w, 0, map[string]any{"ok": true, "made": made})
+		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "isEnding": isEnding})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -235,8 +235,7 @@ func (s *Server) followOrder(sessionID, what string, number int64) (newest, made
 	if err != nil || number <= newest && number < swarms.MaxOrderNumber {
 		return newest, made, err
 	}
-	// The ends that it makes are counted from now on.
-	if err := s.swarms.NoteOrderHere(sessionID, newest); err != nil {
+	if err := s.swarms.BeginOrderHere(sessionID, number); err != nil {
 		return 0, 0, err
 	}
 	if what == swarms.OrderResume {
@@ -280,6 +279,9 @@ func (s *Server) pauseHere(sessionID string, now bool) error {
 
 // resumeHere also takes the mark of a session that is archived by now.
 func (s *Server) resumeHere(sessionID string) error {
+	if !s.isResponding(sessionID) {
+		s.noteRunOver(sessionID)
+	}
 	wasPaused, withSwarm, err := s.swarms.ResumeHere(sessionID)
 	if err != nil || !wasPaused {
 		return err

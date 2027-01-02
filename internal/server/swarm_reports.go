@@ -53,9 +53,7 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if s.swarms == nil || s.chatQueue == nil {
 		return false
 	}
-	if err := s.swarms.NoteRunOver(sessionID); err != nil {
-		fmt.Fprintf(os.Stderr, "end of %s: %v\n", sessionID, err)
-	}
+	s.noteRunOver(sessionID)
 	s.swarmTold.mu.Lock()
 	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
 	_, isByPause := s.swarmTold.byPause[sessionID]
