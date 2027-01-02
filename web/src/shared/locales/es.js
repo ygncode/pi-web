@@ -1253,6 +1253,7 @@ export default {
   'shortcuts.newSession': 'Nueva sesión',
   'shortcuts.toggleTheme': 'Alternar tema (oscuro/claro)',
   'shortcuts.toggleTerminal': 'Mostrar u ocultar la terminal',
+  'shortcuts.toggleSwarmFlow': 'Mostrar u ocultar el enjambre como imagen',
   'shortcuts.toggleHelp': 'Alternar ayuda de atajos',
   'shortcuts.focusInput': 'Enfocar el campo de chat',
   'shortcuts.cycleThinking': 'Cambiar modo de pensamiento',

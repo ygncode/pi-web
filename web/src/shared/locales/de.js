@@ -1265,6 +1265,7 @@ export default {
   'shortcuts.newSession': 'Neue Sitzung',
   'shortcuts.toggleTheme': 'Design umschalten (dunkel/hell)',
   'shortcuts.toggleTerminal': 'Terminal ein-/ausblenden',
+  'shortcuts.toggleSwarmFlow': 'Schwarm als Bild ein-/ausblenden',
   'shortcuts.toggleHelp': 'Kürzel-Hilfe umschalten',
   'shortcuts.focusInput': 'Chat-Eingabe fokussieren',
   'shortcuts.cycleThinking': 'Denkmodus wechseln',

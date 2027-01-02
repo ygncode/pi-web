@@ -1218,6 +1218,7 @@ export default {
   'shortcuts.newSession': 'เซสชันใหม่',
   'shortcuts.toggleTheme': 'สลับธีม (มืด/สว่าง)',
   'shortcuts.toggleTerminal': 'เปิด/ปิดเทอร์มินัล',
+  'shortcuts.toggleSwarmFlow': 'แสดงหรือซ่อน swarm เป็นรูปภาพ',
   'shortcuts.toggleHelp': 'สลับความช่วยเหลือทางลัด',
   'shortcuts.focusInput': 'โฟกัสช่องป้อนแชท',
   'shortcuts.cycleThinking': 'สลับโหมดการคิด',

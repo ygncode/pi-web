@@ -1172,6 +1172,7 @@ export default {
   'shortcuts.newSession': '新建会话',
   'shortcuts.toggleTheme': '切换主题（深色/浅色）',
   'shortcuts.toggleTerminal': '切换终端',
+  'shortcuts.toggleSwarmFlow': '以图形方式显示或隐藏 swarm',
   'shortcuts.toggleHelp': '切换快捷键帮助',
   'shortcuts.focusInput': '聚焦聊天输入框',
   'shortcuts.cycleThinking': '切换思考模式',

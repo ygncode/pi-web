@@ -67,10 +67,7 @@
       !sessionModel.mergedEntries.some((entry) => entry.message?.role === 'user'),
   );
   const rulesHref = pageUrl('/settings?section=swarm', machineId);
-  // Those on other machines are not in the list, but make it a lead.
-  const hasStartedOthers = $derived(
-    !!row?.lead || machineSessions(machineId).index.startedFrom(sessionId).length > 0,
-  );
+  const hasStartedOthers = $derived(machineSessions(machineId).index.leadsSwarm(sessionId));
 
   // Reactive toolbar state owned here so the live runtime can mutate it while
   // <ChatToolbar> renders from it.

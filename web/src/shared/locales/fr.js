@@ -1267,6 +1267,7 @@ export default {
   'shortcuts.newSession': 'Nouvelle session',
   'shortcuts.toggleTheme': 'Basculer le thème (sombre/clair)',
   'shortcuts.toggleTerminal': 'Afficher/masquer le terminal',
+  'shortcuts.toggleSwarmFlow': 'Afficher ou masquer l’essaim sous forme d’image',
   'shortcuts.toggleHelp': 'Basculer l’aide des raccourcis',
   'shortcuts.focusInput': 'Mettre le focus sur le champ de chat',
   'shortcuts.cycleThinking': 'Changer le mode de réflexion',

@@ -1247,6 +1247,7 @@ export default {
   'shortcuts.newSession': 'Sesi baharu',
   'shortcuts.toggleTheme': 'Togol tema (gelap/cerah)',
   'shortcuts.toggleTerminal': 'Togol terminal',
+  'shortcuts.toggleSwarmFlow': 'Tunjukkan atau sembunyikan swarm sebagai gambar',
   'shortcuts.toggleHelp': 'Togol bantuan pintasan',
   'shortcuts.focusInput': 'Fokus pada input sembang',
   'shortcuts.cycleThinking': 'Kitar mod pemikiran',

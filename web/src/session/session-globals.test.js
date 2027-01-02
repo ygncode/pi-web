@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { machineSessions, resetMachineSessionsForTests } from '../index/machine-sessions.svelte.js';
 import { setupSessionGlobals } from './session-globals.js';
 import { sessionModals, resetSessionModals } from './session-modals.svelte.js';
+import { closeFlow, isFlowOpen } from './swarm-flow.svelte.js';
 import { sessionRuntime, resetSessionRuntime } from './session-runtime.js';
 import { setSessionPaletteApi } from '../shared/command-palette-runtime.js';
 
@@ -216,6 +217,66 @@ describe('setupSessionGlobals across session pages', () => {
       resetMachineSessionsForTests();
       localStorage.removeItem('pi-share:v1:notify-on-done');
     }
+  });
+});
+
+describe('setupSessionGlobals — the swarm as a picture', () => {
+  const press = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'E',
+      metaKey: true,
+      shiftKey: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  let dispose;
+
+  beforeEach(async () => {
+    window.scrollTo = vi.fn();
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        epoch: 'e',
+        seq: 0,
+        projects: [],
+        sessions: [
+          { id: 'lead.jsonl' },
+          { id: 'below.jsonl', startedBy: 'lead.jsonl' },
+          { id: 'away.jsonl', lead: true },
+        ],
+      }),
+    );
+    await machineSessions('').index.load();
+  });
+
+  afterEach(() => {
+    dispose();
+    for (const id of ['lead.jsonl', 'away.jsonl']) closeFlow('', id);
+    vi.unstubAllGlobals();
+    resetMachineSessionsForTests();
+  });
+
+  const open = (sessionId) =>
+    (dispose = setupSessionGlobals({
+      windowImpl: window,
+      documentImpl: document,
+      sessionId,
+      machineId: '',
+    }));
+
+  it.each(['lead.jsonl', 'away.jsonl'])('is shown and hidden by its keys (%s)', (id) => {
+    open(id);
+    expect(press()).toBe(true);
+    expect(isFlowOpen('', id)).toBe(true);
+    press();
+    expect(isFlowOpen('', id)).toBe(false);
+  });
+
+  it('is not there in a session that leads no swarm', () => {
+    open('below.jsonl');
+    expect(press()).toBe(false);
+    expect(isFlowOpen('', 'below.jsonl')).toBe(false);
   });
 });
 

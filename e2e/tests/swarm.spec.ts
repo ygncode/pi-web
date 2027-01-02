@@ -491,6 +491,14 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await expect(page.locator("#pi-chat-composer")).toBeVisible();
   await expect.poll(look).toBe(lookOff);
 
+  // The same by keyboard, also while writing.
+  await page.locator("#pi-chat-message").focus();
+  await page.keyboard.press("ControlOrMeta+Shift+E");
+  await expect(picture).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+Shift+E");
+  await expect(picture).toBeHidden();
+  await expect(page.locator("#pi-chat-composer")).toBeVisible();
+
   // What shows a place in the chat shows the chat.
   await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
   await expect(picture).toBeVisible();

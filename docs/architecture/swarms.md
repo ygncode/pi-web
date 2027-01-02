@@ -130,7 +130,7 @@ Sessions of a swarm are silent. `newsOfSwarm` (`internal/server/swarm_news.go`) 
 
 ## As a picture
 
-The button in the header of a lead shows its swarm in the place of the chat (`SwarmFlow.svelte`, a script file of its own): the user with the cards that need him, the lead, and a column for each session it started. `web/src/session/swarm-tree.js` makes the tree out of `GET /api/swarm`, which has for each session its state, how its last run ended, and the step it is at.
+The button in the header of a lead, its shortcut (`toggle-swarm-flow`) and the session search show its swarm in the place of the chat (`SwarmFlow.svelte`, a script file of its own): the user with the cards that need him, the lead, and a column for each session it started. `web/src/session/swarm-tree.js` makes the tree out of `GET /api/swarm`, which has for each session its state, how its last run ended, and the step it is at.
 
 - The lines are drawn by CSS, so nothing is measured. Below 900px it is one tree from top to bottom.
 - It asks again when the session list says that something in the swarm has changed, at most every 2 seconds, on the website every 15, and not while the page is hidden.

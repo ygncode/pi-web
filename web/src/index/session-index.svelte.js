@@ -129,6 +129,11 @@ export class SessionIndex {
     ]);
   }
 
+  // Those it started on other machines are not in the list, but make it a lead.
+  leadsSwarm(id) {
+    return !!this.#sessions.get(id)?.lead || this.#started.has(id);
+  }
+
   // Sessions of every project the Manage Projects filter lets through.
   allSessions() {
     return this.projects()

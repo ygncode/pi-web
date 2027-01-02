@@ -1251,6 +1251,7 @@ export default {
   'shortcuts.newSession': '新しいセッション',
   'shortcuts.toggleTheme': 'テーマを切り替え（ダーク/ライト）',
   'shortcuts.toggleTerminal': 'ターミナルの表示を切り替え',
+  'shortcuts.toggleSwarmFlow': 'スウォームの図の表示/非表示を切り替え',
   'shortcuts.toggleHelp': 'ショートカットのヘルプを切り替え',
   'shortcuts.focusInput': 'チャット入力欄にフォーカス',
   'shortcuts.cycleThinking': '思考モードを切り替え',

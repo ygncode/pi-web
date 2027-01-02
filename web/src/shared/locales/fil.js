@@ -1263,6 +1263,7 @@ export default {
   'shortcuts.newSession': 'Bagong session',
   'shortcuts.toggleTheme': 'I-toggle ang tema (madilim/maliwanag)',
   'shortcuts.toggleTerminal': 'Ipakita o itago ang terminal',
+  'shortcuts.toggleSwarmFlow': 'Ipakita o itago ang swarm bilang larawan',
   'shortcuts.toggleHelp': 'I-toggle ang tulong sa shortcut',
   'shortcuts.focusInput': 'I-focus ang chat input',
   'shortcuts.cycleThinking': 'I-cycle ang thinking mode',

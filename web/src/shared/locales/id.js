@@ -1244,6 +1244,7 @@ export default {
   'shortcuts.newSession': 'Sesi baru',
   'shortcuts.toggleTheme': 'Alihkan tema (gelap/terang)',
   'shortcuts.toggleTerminal': 'Tampilkan/sembunyikan terminal',
+  'shortcuts.toggleSwarmFlow': 'Tampilkan atau sembunyikan swarm sebagai gambar',
   'shortcuts.toggleHelp': 'Alihkan bantuan pintasan',
   'shortcuts.focusInput': 'Fokus ke input obrolan',
   'shortcuts.cycleThinking': 'Ganti mode berpikir',

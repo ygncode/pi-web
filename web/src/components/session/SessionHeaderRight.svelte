@@ -18,10 +18,7 @@
   // SessionPlaceholder names its machine: it belongs to no view of one yet.
   let { disabled = false, machineId = viewMachine(), sessionId = '' } = $props();
 
-  const index = $derived(machineSessions(machineId).index);
-  const leadsSwarm = $derived(
-    !!sessionId && (!!index.session(sessionId)?.lead || index.startedFrom(sessionId).length > 0),
-  );
+  const leadsSwarm = $derived(machineSessions(machineId).index.leadsSwarm(sessionId));
 </script>
 
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG from icons.js -->
@@ -41,7 +38,7 @@
       {disabled}
       id="toggle-swarm-flow-btn"
       class="session-header-actions"
-      title={t('swarm.showFlow')}
+      title={`${t('swarm.showFlow')} (${shortcutLabel('toggle-swarm-flow')})`}
       aria-label={t('swarm.showFlow')}
       aria-pressed={isFlowOpen(machineId, sessionId)}
       onclick={() => toggleFlow(machineId, sessionId)}>{@html icon(Network, { size: 16 })}</button

@@ -44,6 +44,13 @@ export const KEY_ACTIONS = [
     category: 'general',
     combo: 'ctrl+`',
   },
+  // ⌘E alone is the browser's: find the selection on macOS, search on Windows.
+  {
+    id: 'toggle-swarm-flow',
+    label: 'shortcuts.toggleSwarmFlow',
+    category: 'general',
+    combo: 'mod+shift+e',
+  },
   { id: 'open-projects', label: 'index.manageProjectsTitle', category: 'general', combo: 'mod+p' },
   { id: 'open-shortcuts-help', label: 'shortcuts.toggleHelp', category: 'general', combo: 'mod+/' },
   { id: 'open-settings', label: 'shortcuts.openSettings', category: 'general', combo: 'mod+,' },

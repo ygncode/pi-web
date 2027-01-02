@@ -5,6 +5,7 @@ import CommandPalette, { normalizePaletteSession } from './CommandPalette.svelte
 import { SessionIndex } from '../../index/session-index.svelte.js';
 import { loadedIndex, row } from '../../index/session-index.test-helpers.js';
 import { SYSTEM_USAGE_KEY } from '../../shared/system-usage.js';
+import { isFlowOpen, closeFlow } from '../../session/swarm-flow.svelte.js';
 import { addMachineSheet } from '../../shared/machines-store.svelte.js';
 import { otherMachines, showAllMachines } from '../../index/other-machines.svelte.js';
 import {
@@ -45,6 +46,23 @@ describe('CommandPalette', () => {
     await screen.findByText('Session one');
     await fireEvent.click(screen.getByText('Session one'));
     expect(seen).toEqual(['/session?id=s1']);
+  });
+
+  it('offers the swarm as a picture only in a session that leads one', async () => {
+    const { index } = await loadedIndex({
+      sessions: [row('lead', 'Lead'), { ...row('part', 'Part'), startedBy: 'lead' }],
+    });
+    const { rerender } = render(CommandPalette, { props: { index, openSessionId: 'part' } });
+    const action = () => document.querySelector('[data-palette-swarm-flow]');
+    expect(action()).toBeNull();
+
+    await rerender({ index, openSessionId: 'lead' });
+    await openSessionPalette();
+    expect(action().textContent).toContain('Ctrl+Shift+E');
+    await fireEvent.click(action());
+    expect(isFlowOpen('', 'lead')).toBe(true);
+    expect(document.querySelector('#sessionPalette.open')).toBeNull();
+    closeFlow('', 'lead');
   });
 
   it('registers the explicit session palette runtime API', async () => {

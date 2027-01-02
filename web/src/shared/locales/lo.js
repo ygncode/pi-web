@@ -1221,6 +1221,7 @@ export default {
   'shortcuts.newSession': 'ເຊດຊັນໃໝ່',
   'shortcuts.toggleTheme': 'ສະຫຼັບຮູບແບບ (ມືດ/ສະຫວ່າງ)',
   'shortcuts.toggleTerminal': 'ເປີດ/ປິດເທີມິນອນ',
+  'shortcuts.toggleSwarmFlow': 'ສະແດງ ຫຼື ເຊື່ອງ swarm ເປັນຮູບພາບ',
   'shortcuts.toggleHelp': 'ສະຫຼັບການຊ່ວຍເຫຼືອທາງລັດ',
   'shortcuts.focusInput': 'ໂຟກັສຊ່ອງປ້ອນການສົນທະນາ',
   'shortcuts.cycleThinking': 'ສະຫຼັບໂໝດການຄິດ',

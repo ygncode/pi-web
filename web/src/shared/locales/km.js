@@ -1227,6 +1227,7 @@ export default {
   'shortcuts.newSession': 'វគ្គថ្មី',
   'shortcuts.toggleTheme': 'បិទ/បើកស្បែក (ងងឹត/ភ្លឺ)',
   'shortcuts.toggleTerminal': 'បើក/បិទ terminal',
+  'shortcuts.toggleSwarmFlow': 'បង្ហាញ ឬលាក់ swarm ជារូបភាព',
   'shortcuts.toggleHelp': 'បិទ/បើកជំនួយផ្លូវកាត់',
   'shortcuts.focusInput': 'ផ្ដោតលើប្រអប់បញ្ចូលជជែក',
   'shortcuts.cycleThinking': 'ប្ដូររបៀបគិត',
