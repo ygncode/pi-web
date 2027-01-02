@@ -294,6 +294,8 @@ export default {
     '以下会话仍处于暂停状态:{names}。要恢复它们,请在此会话所在计算机的 pi-web 中或在网站上打开此会话,然后按下那里的按钮。',
   'swarm.stateIdle': '未在工作',
   'swarm.stateOffline': '机器无响应',
+  'swarm.stateSwitchedOff': '计算机已对其他计算机关闭',
+  'swarm.stateTooOld': '那里的 pi-web 版本过旧',
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',
   'swarm.held': '等待此计算机有空余资源',
   'swarm.heldTitle': '正在等待此计算机有空余资源',

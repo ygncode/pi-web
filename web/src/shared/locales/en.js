@@ -302,6 +302,8 @@ export default {
     'These are still paused: {names}. To resume them, open this session in the pi-web on its own computer, or on the website, and press the button there.',
   'swarm.stateIdle': 'Not working',
   'swarm.stateOffline': 'Machine does not answer',
+  'swarm.stateSwitchedOff': 'Computer is switched off for others',
+  'swarm.stateTooOld': 'The pi-web there is too old',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',

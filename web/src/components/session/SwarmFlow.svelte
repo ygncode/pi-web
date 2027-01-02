@@ -95,6 +95,13 @@
     return pageUrl(path, session.machine || machineId);
   }
 
+  const WHY_OFFLINE = {
+    control_off: 'swarm.stateSwitchedOff',
+    control_too_old: 'swarm.stateTooOld',
+  };
+  const labelOf = (session, state) =>
+    t((state === 'offline' && WHY_OFFLINE[session.why]) || STATES[state].label);
+
   // Nothing tells when a session on another machine starts or ends. Not on the website,
   // where looking again and again costs live time.
   const AWAY_MS = 15_000;
@@ -189,7 +196,7 @@
   >
     <span class="swarm-node-name">{@render mark(state)}<span>{session.name}</span></span>
     <span class="swarm-node-about"
-      >{[t(STATES[state].label), session.machineName, session.model]
+      >{[labelOf(session, state), session.machineName, session.model]
         .filter(Boolean)
         .join(' · ')}</span
     >

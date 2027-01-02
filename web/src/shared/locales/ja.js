@@ -307,6 +307,8 @@ export default {
     '次のセッションはまだ一時停止中です: {names}。再開するには、そのコンピューター上の pi-web またはウェブサイトでこのセッションを開き、そこにあるボタンを押してください。',
   'swarm.stateIdle': '停止中',
   'swarm.stateOffline': 'マシンが応答しません',
+  'swarm.stateSwitchedOff': 'コンピューターは他からの利用がオフになっています',
+  'swarm.stateTooOld': 'そこの pi-web は古すぎます',
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',

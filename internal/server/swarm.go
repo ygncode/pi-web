@@ -195,6 +195,8 @@ type swarmSession struct {
 	Pause string `json:"pause,omitempty"`
 	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
+	// Why is the code of the reason when a computer of the website refuses: see whyOffline.
+	Why string `json:"why,omitempty"`
 	// Question is what the session asked and waits for.
 	Question *sessions.Question `json:"question,omitempty"`
 	Model    string             `json:"model,omitempty"`

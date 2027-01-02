@@ -310,6 +310,8 @@ export default {
     'Naka-pause pa rin ang mga ito: {names}. Para ipagpatuloy ang mga ito, buksan ang session na ito sa pi-web sa sarili nitong computer, o sa website, at pindutin ang button doon.',
   'swarm.stateIdle': 'Hindi gumagana',
   'swarm.stateOffline': 'Hindi sumasagot ang machine',
+  'swarm.stateSwitchedOff': 'Naka-off ang computer para sa iba',
+  'swarm.stateTooOld': 'Masyadong luma ang pi-web doon',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',

@@ -303,6 +303,8 @@ export default {
     'Sesi ini masih dijeda: {names}. Untuk menyambungnya semula, buka sesi ini dalam pi-web pada komputernya sendiri, atau di laman web, dan tekan butang di sana.',
   'swarm.stateIdle': 'Tidak bekerja',
   'swarm.stateOffline': 'Mesin tidak menjawab',
+  'swarm.stateSwitchedOff': 'Komputer dimatikan untuk yang lain',
+  'swarm.stateTooOld': 'pi-web di sana terlalu lama',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang pada komputer ini',
   'swarm.heldTitle': 'Sedang menunggu ruang pada komputer ini',

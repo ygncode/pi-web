@@ -170,6 +170,9 @@ func TestAnOpenPageDoesNotAskForEver(t *testing.T) {
 	if more := site.countAsked() - asked; more > 0 {
 		t.Fatalf("%d more requests to a computer that is switched off", more)
 	}
+	if all, _ := swarmOfLead(t, url); all[1].State != "offline" || all[1].Why != "control_off" {
+		t.Fatalf("the page does not say why: %+v", all[1])
+	}
 }
 
 // Each request costs the user's live time, and the website has a limit for them.
