@@ -63,6 +63,12 @@
   const refusedAway = $derived(
     (swarm.sessions || []).filter(({ machine, pause }) => machine && pause === 'refused'),
   );
+  // The user pressed Resume on a page of another computer, or a program sent it.
+  const unpressedAway = $derived(
+    (swarm.sessions || []).filter(({ machine, pause }) => machine && pause === 'needs_user'),
+  );
+  const namesOf = (list) =>
+    list.map(({ name, machineName }) => `${name} (${machineName})`).join(', ');
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);
 
   const allHeld = $derived(
@@ -342,14 +348,10 @@
             {t(isPausing ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
             {#if workingAway.length > 0}{t('swarm.pausedAway')}{/if}
             {#if unknownAway.length > 0}{t('swarm.pausedUnknown', {
-                names: unknownAway
-                  .map(({ name, machineName }) => `${name} (${machineName})`)
-                  .join(', '),
+                names: namesOf(unknownAway),
               })}{/if}
             {#if refusedAway.length > 0}{t('swarm.orderRefused', {
-                names: refusedAway
-                  .map(({ name, machineName }) => `${name} (${machineName})`)
-                  .join(', '),
+                names: namesOf(refusedAway),
               })}{/if}
             {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
@@ -380,19 +382,25 @@
       </div>
     </section>
   {/if}
-  {#if !swarm.paused && refusedAway.length > 0}
+  {#if !swarm.paused && refusedAway.length + unpressedAway.length > 0}
     <section class="swarm-questions" aria-label={t('swarm.notResumed')}>
       <div class="swarm-question swarm-question--quiet">
         <div class="swarm-question-part">
           <p class="swarm-question-text">{t('swarm.notResumed')}</p>
           <p class="swarm-question-reason">
-            {t('swarm.orderRefused', {
-              names: refusedAway
-                .map(({ name, machineName }) => `${name} (${machineName})`)
-                .join(', '),
-            })}
+            {#if refusedAway.length > 0}{t('swarm.orderRefused', {
+                names: namesOf(refusedAway),
+              })}{/if}
+            {#if unpressedAway.length > 0}{t('swarm.resumeHere', {
+                names: namesOf(unpressedAway),
+              })}{/if}
           </p>
         </div>
+        {#if unpressedAway.length > 0}
+          <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
+            >{t('swarm.resume')}</button
+          >
+        {/if}
       </div>
     </section>
   {/if}

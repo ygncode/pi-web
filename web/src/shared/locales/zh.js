@@ -290,6 +290,8 @@ export default {
   'swarm.notResumed': '并非所有会话都已恢复运行',
   'swarm.orderRefused':
     '以下会话不再接受来自这台计算机的指令:{names}。请打开它们,在那里暂停或恢复运行。',
+  'swarm.resumeHere':
+    '以下会话仍处于暂停状态:{names}。要恢复它们,请在此会话所在计算机的 pi-web 中或在网站上打开此会话,然后按下那里的按钮。',
   'swarm.stateIdle': '未在工作',
   'swarm.stateOffline': '机器无响应',
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',

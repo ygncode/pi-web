@@ -296,6 +296,8 @@ export default {
   'swarm.notResumed': 'Không phải tất cả các phiên đều được tiếp tục',
   'swarm.orderRefused':
     'Các phiên này không còn nhận lệnh từ máy tính này nữa: {names}. Hãy mở chúng để tạm dừng hoặc tiếp tục tại đó.',
+  'swarm.resumeHere':
+    'Các phiên này vẫn đang tạm dừng: {names}. Để tiếp tục chúng, hãy mở phiên này trong pi-web trên chính máy tính của nó, hoặc trên trang web, rồi nhấn nút ở đó.',
   'swarm.stateIdle': 'Không làm việc',
   'swarm.stateOffline': 'Máy không phản hồi',
   'swarm.pausedJobs': 'Số chương trình vẫn đang chạy trong nền: {count}.',

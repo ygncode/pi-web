@@ -15,6 +15,7 @@ import (
 
 	"pi-web/internal/machines"
 	"pi-web/internal/remote"
+	"pi-web/internal/swarms"
 )
 
 // Sessions of a swarm on computers that are reached through the website. Every request to
@@ -320,8 +321,15 @@ func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remot
 	}
 }
 
-// refusedOrder is the code of a machine's own no to an order that stays a no.
-func refusedOrder(err error) bool {
+// refusedOrder is the state of an order after the machine's own no, when that stays a no.
+func refusedOrder(err error) string {
 	var refused machines.ForbiddenError
-	return errors.As(err, &refused) && (refused == orderNotLedFromThere || refused == orderNeedsUser)
+	errors.As(err, &refused)
+	switch refused {
+	case orderNotLedFromThere:
+		return swarms.OrderRefused
+	case orderNeedsUser:
+		return swarms.OrderNeedsUser
+	}
+	return ""
 }

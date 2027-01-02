@@ -306,6 +306,8 @@ export default {
   'swarm.notResumed': 'Hindi lahat ng session ay naipagpatuloy',
   'swarm.orderRefused':
     'Hindi na tumatanggap ng utos mula sa computer na ito ang mga ito: {names}. Buksan ang mga ito para i-pause o ipagpatuloy ang mga ito roon.',
+  'swarm.resumeHere':
+    'Naka-pause pa rin ang mga ito: {names}. Para ipagpatuloy ang mga ito, buksan ang session na ito sa pi-web sa sarili nitong computer, o sa website, at pindutin ang button doon.',
   'swarm.stateIdle': 'Hindi gumagana',
   'swarm.stateOffline': 'Hindi sumasagot ang machine',
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',

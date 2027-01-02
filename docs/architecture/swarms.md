@@ -191,8 +191,10 @@ added machine; only the way there is another one (`machines.Remote.Send`).
   seconds when the computer did not answer. A look that failed is repeated three times, then not
   until the next of these. `swarm-look` tells open pages to read `/api/swarm` again, without a sound.
 - **Refusals.** Only a 403 of the pi-web there with `order_not_led_from_there` or
-  `order_needs_user` is final (`OrderRefused`), and the page of the lead names the session. Switched
+  `order_needs_user` is final (`OrderRefused`, `OrderNeedsUser`), and the page of the lead names the session. Switched
   off, not allowed or paused by the website keeps the order open.
 - **Resume** says that the user pressed it only for a press on a page here (`Order.IsPressed`).
+  A page that was opened through a hub does not count: the order ends as `OrderNeedsUser`, and the
+  page says where to press.
 - **Not yet:** answering a question, Start anyway and Stop now for one session there, and links to
   it. This pi-web has no pages of that computer, so the user opens it on the website.

@@ -102,11 +102,16 @@ func TestPauseAndResumeThroughTheWebsite(t *testing.T) {
 	}
 	waitUntil(t, "the refusal", func() bool {
 		order, _, err := win.swarms.OrderOf(win.websiteKey(controlMiniID), id)
-		return err == nil && order.State == swarms.OrderRefused
+		return err == nil && order.State == swarms.OrderNeedsUser
 	})
 	if !mini.isPaused(id) {
 		t.Fatal("resumed without the user")
 	}
+	if all, _ := swarmOfLead(t, url); all[1].Pause != swarms.OrderNeedsUser {
+		t.Fatalf("the page does not say it: %+v", all[1])
+	}
+	tell(`{"resume":true}`)
+	waitUntil(t, "the resume by a press", func() bool { return !mini.isPaused(id) })
 }
 
 func TestALostStartThroughTheWebsiteIsFound(t *testing.T) {

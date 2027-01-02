@@ -71,8 +71,8 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 				remote.Send = s.askThroughWebsite(order.Machine, true)
 			}
 			order, made, isNewest, err := s.giveOrder(ctx, remote, order)
-			if refusedOrder(err) {
-				state, made, isNewest, err = swarms.OrderRefused, order.Made, true, nil
+			if refused := refusedOrder(err); refused != "" {
+				state, made, isNewest, err = refused, order.Made, true, nil
 			}
 			if errors.Is(err, machines.ErrUnsupported) {
 				state, made, err = swarms.OrderTooOld, order.Made, nil
@@ -157,7 +157,7 @@ func (s *Server) pausesAway() map[string]string {
 	}
 	states := make(map[string]string, len(orders))
 	for _, order := range orders {
-		if order.What != swarms.OrderResume || order.State == swarms.OrderRefused {
+		if order.What != swarms.OrderResume || order.State == swarms.OrderRefused || order.State == swarms.OrderNeedsUser {
 			states[awayKey(order.Machine, order.SessionID)] = order.State
 		}
 	}

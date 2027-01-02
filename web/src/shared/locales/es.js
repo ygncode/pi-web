@@ -303,6 +303,8 @@ export default {
   'swarm.notResumed': 'No se reanudaron todas las sesiones',
   'swarm.orderRefused':
     'Estas ya no aceptan órdenes de este equipo: {names}. Ábrelas para pausarlas o reanudarlas allí.',
+  'swarm.resumeHere':
+    'Estas siguen en pausa: {names}. Para reanudarlas, abre esta sesión en el pi-web de su propio equipo, o en el sitio web, y pulsa allí el botón.',
   'swarm.stateIdle': 'Sin trabajar',
   'swarm.stateOffline': 'La máquina no responde',
   'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',

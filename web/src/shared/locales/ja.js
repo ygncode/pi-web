@@ -303,6 +303,8 @@ export default {
   'swarm.notResumed': '一部のセッションを再開できませんでした',
   'swarm.orderRefused':
     '次のセッションは、このコンピューターからの指示を受け付けなくなりました: {names}。一時停止や再開をするには、各セッションを開いてそこで操作してください。',
+  'swarm.resumeHere':
+    '次のセッションはまだ一時停止中です: {names}。再開するには、そのコンピューター上の pi-web またはウェブサイトでこのセッションを開き、そこにあるボタンを押してください。',
   'swarm.stateIdle': '停止中',
   'swarm.stateOffline': 'マシンが応答しません',
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',

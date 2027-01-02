@@ -302,6 +302,8 @@ export default {
   'swarm.notResumed': 'Nicht alle Sitzungen wurden fortgesetzt',
   'swarm.orderRefused':
     'Diese nehmen keine Anweisungen mehr von diesem Computer an: {names}. Öffne sie, um sie dort anzuhalten oder fortzusetzen.',
+  'swarm.resumeHere':
+    'Diese sind noch pausiert: {names}. Um sie fortzusetzen, öffne diese Sitzung im pi-web auf ihrem eigenen Computer oder auf der Website und drücke dort auf die Schaltfläche.',
   'swarm.stateIdle': 'Arbeitet nicht',
   'swarm.stateOffline': 'Maschine antwortet nicht',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',

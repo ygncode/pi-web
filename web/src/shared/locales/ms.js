@@ -299,6 +299,8 @@ export default {
   'swarm.notResumed': 'Tidak semua sesi disambung semula',
   'swarm.orderRefused':
     'Sesi berikut tidak lagi menerima arahan daripada komputer ini: {names}. Buka sesi tersebut untuk menjeda atau menyambung semula di sana.',
+  'swarm.resumeHere':
+    'Sesi ini masih dijeda: {names}. Untuk menyambungnya semula, buka sesi ini dalam pi-web pada komputernya sendiri, atau di laman web, dan tekan butang di sana.',
   'swarm.stateIdle': 'Tidak bekerja',
   'swarm.stateOffline': 'Mesin tidak menjawab',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
