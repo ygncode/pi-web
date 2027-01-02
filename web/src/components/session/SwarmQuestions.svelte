@@ -69,7 +69,7 @@
   );
   const namesOf = (list) =>
     list.map(({ name, machineName }) => `${name} (${machineName})`).join(', ');
-  const isSafe = $derived(workingAway.length + unknownAway.length === 0);
+  const isSafe = $derived(workingAway.length + unknownAway.length + refusedAway.length === 0);
 
   const allHeld = $derived(
     (swarm.sessions || []).filter(

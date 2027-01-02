@@ -329,6 +329,19 @@ describe('SwarmQuestions', () => {
     expect(screen.getByText(/may still work: Arm build \(pirc\)/)).toBeInTheDocument();
   });
 
+  it('does not call a pause safe when a machine has refused it', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'idle', pause: 'refused' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    expect(screen.getByText(/take no orders.*Arm build \(pirc\)/)).toBeInTheDocument();
+    expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
+  });
+
   it('does not call a pause safe while a machine has not confirmed it', async () => {
     paused = true;
     const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
