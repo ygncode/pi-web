@@ -274,6 +274,7 @@ test("pictures of results load after the page, those of the user are there", asy
   await picture.release();
   await expect(shown).toHaveAttribute("src", /^data:image\/png;base64,/);
   expect(await size()).toEqual(before);
+  await expect(page.locator("#messages .chat-picture img")).toHaveAttribute("src", /^data:image\/png;base64,/);
 
   // The download is the stored file, with every picture.
   const raw = await page.request.get(`/api/session/raw?id=${encodeURIComponent(id)}`);

@@ -82,7 +82,7 @@ function picturesOf(call, resultEntry) {
   if (!Array.isArray(content)) return [];
   const args = call.arguments || {};
   const name = call.name === 'read' ? String(args.path ?? args.file_path ?? '') : '';
-  // Its place and not the picture: that one is replaced when it is loaded.
+  // Its place too: the entry is replaced when the picture is loaded.
   return content.flatMap((block, at) =>
     block?.type === 'image'
       ? [{ name, id: `${resultEntry.id}:${at}`, content, at, entryId: resultEntry.id }]
@@ -191,11 +191,17 @@ export function chatFiles(path, { withResultPictures = true } = {}) {
   return { groups, folders, turns };
 }
 
+// A picture of a result is there, or still to come.
+const pictureSign = (file) => file && [file.id, Boolean(file.content[file.at].omitted)];
+
 const signature = ({ files }) =>
   JSON.stringify(
-    files.map(({ id, name, paths, since, until, version, isLink, copy }) =>
-      id ? id : [name, paths, since, until, version, isLink, copy?.id],
-    ),
+    files.map((file) => {
+      const { id, name, paths, since, until, version, isLink, copy } = file;
+      return id
+        ? pictureSign(file)
+        : [name, paths, since, until, version, isLink, pictureSign(copy)];
+    }),
   );
 
 /** `next`, with every unchanged group of `previous` kept, so that only changed ones ask again. */
