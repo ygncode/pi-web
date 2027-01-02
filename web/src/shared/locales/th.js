@@ -244,6 +244,8 @@ export default {
   'swarm.answerSent': 'ส่งถึง {name} แล้ว',
   'swarm.alreadyAnswered': 'คำถามนี้ได้รับคำตอบไปแล้ว',
   'swarm.answerFailed': 'ส่งคำตอบของคุณไม่สำเร็จ: {error}',
+  'swarm.answerUnknown':
+    'ไม่ทราบว่าคำตอบของคุณส่งถึง {name} หรือไม่ โปรดดูเซสชันนั้นก่อนส่งอีกครั้ง',
   'swarm.title': 'Swarm',
   'swarm.new': 'swarm ใหม่',
   'swarm.tooOld':

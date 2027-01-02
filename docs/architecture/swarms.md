@@ -199,5 +199,10 @@ added machine; only the way there is another one (`machines.Remote.Send`).
 - **Resume** says that the user pressed it only for a press on a page here (`Order.IsPressed`).
   A page that was opened through a hub does not count: the order ends as `OrderNeedsUser`, and the
   page says where to press.
-- **Not yet:** answering a question, Start anyway and Stop now for one session there, and links to
-  it. This pi-web has no pages of that computer, so the user opens it on the website.
+- **Buttons** of the lead's page for one session there (`swarm_website_press.go`): the page cannot
+  reach that computer, so it sends `away` to `/api/swarm` and this pi-web passes it on, once. Only
+  for a press on a page. Before an answer is sent, the session is read again: a question that was
+  answered elsewhere gets no second answer. When the answer got lost, the page says that it is not
+  known. "Start anyway" is `do=start` at `/api/pause-session`.
+- **Not yet:** links to such a session. This pi-web has no pages of that computer, so the user opens
+  it on the website.

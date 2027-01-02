@@ -250,6 +250,8 @@ export default {
   'swarm.answerSent': 'Naipadala kay {name}',
   'swarm.alreadyAnswered': 'Nasagot na ang tanong na ito',
   'swarm.answerFailed': 'Hindi naipadala ang sagot mo: {error}',
+  'swarm.answerUnknown':
+    'Hindi alam kung nakarating kay {name} ang sagot mo. Tingnan ang session na iyon bago mo ito ipadala muli.',
   'swarm.title': 'Swarm',
   'swarm.new': 'Bagong swarm',
   'swarm.tooOld':

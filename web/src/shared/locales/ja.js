@@ -248,6 +248,8 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.answerUnknown':
+    '回答が {name} に届いたかどうかは不明です。再送信する前に、そのセッションを確認してください。',
   'swarm.title': 'スウォーム',
   'swarm.new': '新しいスウォーム',
   'swarm.tooOld':

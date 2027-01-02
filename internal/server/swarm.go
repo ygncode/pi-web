@@ -288,11 +288,15 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			// StartAnyway: this session need not wait for room.
 			StartAnyway bool `json:"startAnyway"`
 			// Pause stops each run at the end of its step, Stop now.
-			Pause  bool `json:"pause"`
-			Stop   bool `json:"stop"`
-			Resume bool `json:"resume"`
+			Pause  bool       `json:"pause"`
+			Stop   bool       `json:"stop"`
+			Resume bool       `json:"resume"`
+			Away   *awayPress `json:"away"`
 		}
 		if !decodeJSONBody(w, r, &body) {
+			return
+		}
+		if body.Away != nil && !s.pressAway(w, r, swarm, *body.Away) {
 			return
 		}
 		if body.HasAnswer {

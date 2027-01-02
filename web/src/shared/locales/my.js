@@ -248,6 +248,8 @@ export default {
   'swarm.answerSent': '{name} သို့ ပို့ပြီးပါပြီ',
   'swarm.alreadyAnswered': 'ဤမေးခွန်းကို ဖြေပြီးသားဖြစ်သည်',
   'swarm.answerFailed': 'သင့်အဖြေကို မပို့နိုင်ခဲ့ပါ: {error}',
+  'swarm.answerUnknown':
+    'သင့်အဖြေ {name} သို့ ရောက်သွားခြင်း ရှိ၊ မရှိ မသိရပါ။ ထပ်မပို့မီ ထို session ကို ကြည့်ပါ။',
   'swarm.title': 'Session အုပ်စု (Swarm)',
   'swarm.new': 'swarm အသစ်',
   'swarm.tooOld':

@@ -242,6 +242,7 @@ export default {
   'swarm.answerSent': '已发送给 {name}',
   'swarm.alreadyAnswered': '此问题已被回答',
   'swarm.answerFailed': '你的回答未发送:{error}',
+  'swarm.answerUnknown': '无法确定你的回答是否已送达 {name}。再次发送前,请先查看该会话。',
   'swarm.title': '群组',
   'swarm.new': '新建群组',
   'swarm.tooOld': '那台计算机上的 pi-web 版本过旧,不支持群组。这是一个普通会话。',

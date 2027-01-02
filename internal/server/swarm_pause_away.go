@@ -195,6 +195,10 @@ const (
 	orderNeedsUser       = "order_needs_user"
 )
 
+// orderStart lets a session start without room for it. It has no number: once is as good
+// as twice.
+const orderStart = "start"
+
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -212,8 +216,11 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	id, what := r.URL.Query().Get("id"), r.URL.Query().Get("do")
 	number, err := strconv.ParseInt(r.URL.Query().Get("number"), 10, 64)
-	if err != nil || number < 1 || number > swarms.MaxOrderNumber || !validMachineSessionID(id) || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
-		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume, with the id of the session and the number of the order")
+	if what == orderStart {
+		number, err = 1, nil
+	}
+	if err != nil || number < 1 || number > swarms.MaxOrderNumber || !validMachineSessionID(id) || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume && what != orderStart {
+		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop, resume or start, with the id of the session and the number of the order")
 		return
 	}
 	// Its numbers could put a session out of the user's reach.
@@ -227,8 +234,13 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	// Another computer of the account can only give its word. It could run commands here anyway.
 	other, _ := auth.FromOtherComputer(r.Context())
-	if what == swarms.OrderResume && !other.ByUser && !s.isByUser(r) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can resume a session", "code": orderNeedsUser})
+	if (what == swarms.OrderResume || what == orderStart) && !other.ByUser && !s.isByUser(r) {
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can let a session go on", "code": orderNeedsUser})
+		return
+	}
+	if what == orderStart {
+		s.letIn(id)
+		writeJSON(w, 0, map[string]any{"ok": true})
 		return
 	}
 	newest, made, err := s.followOrder(id, what, number)

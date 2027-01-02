@@ -243,6 +243,8 @@ export default {
   'swarm.answerSent': 'បានផ្ញើទៅ {name}',
   'swarm.alreadyAnswered': 'សំណួរនេះត្រូវបានឆ្លើយរួចហើយ',
   'swarm.answerFailed': 'ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ៖ {error}',
+  'swarm.answerUnknown':
+    'មិនដឹងថាចម្លើយរបស់អ្នកបានទៅដល់ {name} ឬអត់ទេ។ សូមពិនិត្យមើលសម័យនោះ មុនពេលអ្នកផ្ញើវាម្តងទៀត។',
   'swarm.title': 'ក្រុម',
   'swarm.new': 'ក្រុមថ្មី',
   'swarm.tooOld': 'pi-web នៅលើកុំព្យូទ័រនោះចាស់ពេកសម្រាប់ក្រុម។ នេះជាសម័យធម្មតា។',

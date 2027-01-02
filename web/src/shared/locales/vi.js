@@ -244,6 +244,8 @@ export default {
   'swarm.answerSent': 'Đã gửi tới {name}',
   'swarm.alreadyAnswered': 'Câu hỏi này đã được trả lời rồi',
   'swarm.answerFailed': 'Câu trả lời của bạn chưa được gửi: {error}',
+  'swarm.answerUnknown':
+    'Không rõ câu trả lời của bạn đã đến được {name} hay chưa. Hãy xem phiên đó trước khi gửi lại.',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm mới',
   'swarm.tooOld': 'pi-web trên máy tính đó quá cũ để dùng swarm. Đây là một phiên thông thường.',

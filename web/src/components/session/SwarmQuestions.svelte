@@ -108,7 +108,6 @@
     machine ? !machineId && [sessionId, ...below].includes(startedBy) : below.includes(id);
   const isUsable = ({ question, ...session }) =>
     isBelow(session) &&
-    !isOnWebsite(session) &&
     question?.parts?.length > 0 &&
     question.parts.every(
       ({ options }) =>
@@ -208,6 +207,9 @@
     });
   const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
+  // A computer that is reached through the website: this pi-web passes it on.
+  const press = ({ id, machine }, what) => postJSON(swarmUrl, { away: { machine, id, ...what } });
+
   async function answer(session, answers) {
     const { id, machine, name, question } = session;
     const key = keyOf(session);
@@ -225,13 +227,20 @@
         return;
       }
       if (current.state === 'offline') throw new Error(t('swarm.stateOffline'));
-      const form = new FormData();
-      form.set('message', lines.join('\n'));
-      form.set('quiet', '1'); // what comes of it is told as news of the swarm
-      const response = await createChatApi({ machineId: machine || machineId }).sendChat(id, form);
-      if (!response.ok) {
-        const { error } = await response.json().catch(() => ({}));
-        throw new Error(error || `HTTP ${response.status}`);
+      if (isOnWebsite(session)) {
+        await press(session, { do: 'answer', question: question.id, answer: lines.join('\n') });
+      } else {
+        const form = new FormData();
+        form.set('message', lines.join('\n'));
+        form.set('quiet', '1'); // what comes of it is told as news of the swarm
+        const response = await createChatApi({ machineId: machine || machineId }).sendChat(
+          id,
+          form,
+        );
+        if (!response.ok) {
+          const { error } = await response.json().catch(() => ({}));
+          throw new Error(error || `HTTP ${response.status}`);
+        }
       }
       shownAt = performance.now(); // not an answer from before it was sent
       setAsked(asked.filter((other) => keyOf(other) !== key));
@@ -239,7 +248,12 @@
       // Its next run tells when it has the answer. This is for when that is not seen.
       loadSoon(RETRY_MS);
     } catch (err) {
-      showToast(t('swarm.answerFailed', { error: err.message }), {
+      const text = {
+        already_answered: t('swarm.alreadyAnswered'),
+        machine_unconfirmed: t('swarm.answerUnknown', { name }),
+      }[err.code];
+      if (text) loadSoon(0);
+      showToast(text || t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
         duration: 4000,
       });
@@ -263,13 +277,17 @@
 
   const resume = () => tell(swarmUrl, { resume: true }, 'resume');
 
-  async function stopNow({ id, machine }) {
+  async function stopNow(session) {
+    const { id, machine } = session;
     sending = id;
     try {
-      await postJSON(
-        apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
-        {},
-      );
+      if (isOnWebsite(session)) await press(session, { do: 'stop' });
+      else {
+        await postJSON(
+          apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
+          {},
+        );
+      }
       if (machine) loadSoon(0);
     } catch (err) {
       showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
@@ -282,12 +300,14 @@
   }
 
   const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
-  async function startAnyway({ id, machine }) {
+  async function startAnyway(session) {
+    const { id, machine } = session;
     const url = apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machine || machineId);
     if (!machine) return tell(url, { startAnyway: true }, id);
     sending = id;
     try {
-      await postJSON(url, { startAnyway: true });
+      if (isOnWebsite(session)) await press(session, { do: 'start' });
+      else await postJSON(url, { startAnyway: true });
       loadSoon(0); // that answer is not about this swarm
     } catch (err) {
       await load().catch(() => {});
@@ -369,7 +389,7 @@
                 <button
                   type="button"
                   class="swarm-question-option"
-                  disabled={!!sending || isOnWebsite(session) || (!!session.machine && !!machineId)}
+                  disabled={!!sending || (!!session.machine && !!machineId)}
                   onclick={() => stopNow(session)}>{t('swarm.stopNow')}</button
                 >
               </li>
@@ -428,7 +448,7 @@
               <button
                 type="button"
                 class="swarm-question-option"
-                disabled={!!sending || isOnWebsite(session)}
+                disabled={!!sending}
                 onclick={() => startAnyway(session)}>{t('swarm.startAnyway')}</button
               >
             </li>

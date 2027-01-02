@@ -249,6 +249,8 @@ export default {
   'swarm.answerSent': 'Enviada a {name}',
   'swarm.alreadyAnswered': 'Esta pregunta ya fue respondida',
   'swarm.answerFailed': 'No se envió tu respuesta: {error}',
+  'swarm.answerUnknown':
+    'No se sabe si tu respuesta llegó a {name}. Revisa esa sesión antes de volver a enviarla.',
   'swarm.title': 'Enjambre',
   'swarm.new': 'Nuevo enjambre',
   'swarm.tooOld':

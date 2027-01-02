@@ -246,6 +246,8 @@ export default {
   'swarm.answerSent': 'Terkirim ke {name}',
   'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.answerUnknown':
+    'Tidak diketahui apakah jawaban Anda sampai ke {name}. Periksa sesi itu sebelum Anda mengirimnya lagi.',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm baru',
   'swarm.tooOld': 'pi-web di komputer itu terlalu lama untuk swarm. Ini adalah sesi biasa.',

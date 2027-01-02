@@ -286,6 +286,34 @@ describe('SwarmQuestions', () => {
     expect(sent).toEqual([['/m/pirc/api/swarm?id=arm', { startAnyway: true }]]);
   });
 
+  it('sends each press for a computer of the website through this pi-web', async () => {
+    const machine = 'website:ab minimini';
+    const away = { machine, machineName: 'mini', startedBy: 'lead' };
+    const question = ask('arm', 'Arm build', [merge]);
+    swarm = [{ id: 'lead' }, { ...question, ...away, state: 'idle' }];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: /^Merge/ }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].away).toMatchObject({ machine, id: 'arm', do: 'answer', question: 'q-arm' });
+    expect(sent[0].away.answer).toBe('"Merge the login PR?" = "Merge"');
+  });
+
+  it('stops and starts a session on a computer of the website', async () => {
+    const machine = 'website:ab minimini';
+    const away = { id: 'arm', name: 'Arm build', machine, machineName: 'mini', startedBy: 'lead' };
+    swarm = [{ id: 'lead' }, { ...away, state: 'held' }];
+    const { unmount } = show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Start anyway' }));
+    expect(sent).toEqual([{ away: { machine, id: 'arm', do: 'start' } }]);
+    unmount();
+    sent = [];
+    paused = true;
+    swarm = [{ id: 'lead' }, { ...away, state: 'running' }];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Stop now' }));
+    expect(sent).toEqual([{ away: { machine, id: 'arm', do: 'stop' } }]);
+  });
+
   it('sees that a session elsewhere has come to rest after the pause', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

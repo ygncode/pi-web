@@ -248,6 +248,8 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.answerUnknown':
+    'Es ist nicht bekannt, ob deine Antwort bei {name} angekommen ist. Sieh dir diese Sitzung an, bevor du sie erneut sendest.',
   'swarm.title': 'Schwarm',
   'swarm.new': 'Neuer Schwarm',
   'swarm.tooOld':
