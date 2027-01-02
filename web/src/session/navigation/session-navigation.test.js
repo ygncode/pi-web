@@ -43,7 +43,7 @@ describe('session navigator (nav + scroll)', () => {
     target.scrollIntoView = vi.fn();
     const nav = createSessionNavigator({ setTimeoutImpl: runImmediate });
     nav.navigateTo('a', 'target', 'b');
-    expect(target.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
     // Highlight is added immediately; the 2s removal timer is deferred by the fake.
     expect(target.classList.contains('highlight')).toBe(true);
   });

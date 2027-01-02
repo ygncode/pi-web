@@ -67,7 +67,7 @@ describe('SessionContent', () => {
       message: { role: 'assistant', content: 'new' },
     };
     // Mimic live reconcile: in-place entries splice + byId refill.
-    model.entries.push(newEntry);
+    model.entries = [...model.entries, newEntry];
     model.byId.set('leaf2', newEntry);
     model.navigateTo('leaf2');
     await Promise.resolve();

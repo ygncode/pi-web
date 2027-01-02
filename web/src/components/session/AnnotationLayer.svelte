@@ -8,6 +8,7 @@
     getSelectionInfo,
     squash,
   } from '../../session/annotations/annotation-range.js';
+  import { showInMiddle } from '../../session/navigation/show-in-middle.js';
   import { sessionRuntime } from '../../session/session-runtime.js';
   import { newClientId } from '../../shared/client-id.js';
   import { currentMachineName } from '../../shared/machines-store.svelte.js';
@@ -365,7 +366,7 @@
     const anchor = lineEl || entryEl;
     if (!anchor) return;
     onShow?.();
-    anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    showInMiddle(anchor, { smooth: true });
     anchor.classList.add('annotation-flash');
     window.setTimeout(() => anchor.classList.remove('annotation-flash'), FLASH_DURATION_MS);
     if (!lineEl) return;

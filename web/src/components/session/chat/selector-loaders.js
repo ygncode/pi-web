@@ -9,7 +9,7 @@ const noopKeydownSelector = { handleKeydown: () => false };
 export function createChatSelectorLoaders({
   documentImpl = document,
   windowImpl = window,
-  entries = [],
+  getEntries = () => [],
   chatApi,
   escapeHtml = String,
   modelSelector,
@@ -33,7 +33,7 @@ export function createChatSelectorLoaders({
     return modelSelector.setupModelSelector({
       documentImpl,
       sessionId: getSessionId(),
-      entries,
+      getEntries,
       chatApi,
       escapeHtml,
       setModelLabel,
@@ -75,7 +75,7 @@ export function createChatSelectorLoaders({
       documentImpl,
       windowImpl,
       sessionId: getSessionId(),
-      entries,
+      getEntries,
       getCurrentModel: getCurrentModelForThinking,
       getKnownThinkingLevel,
       setKnownThinkingLevel,
