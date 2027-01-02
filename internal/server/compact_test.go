@@ -145,6 +145,23 @@ type compactServer struct {
 	spawnErr *atomic.Value
 }
 
+// startTestDrainer also ends it: Shutdown stops only one that the server started itself.
+// Call it after the clean-up with Shutdown, which closes the database, is registered.
+func startTestDrainer(t *testing.T, s *Server, tickPeriod time.Duration) {
+	t.Helper()
+	d := newQueueDrainer(s)
+	d.tickPeriod = tickPeriod
+	d.start()
+	s.queueDrainer = d
+	t.Cleanup(func() {
+		select {
+		case <-d.stopCh: // the test stopped it
+		default:
+			d.stop()
+		}
+	})
+}
+
 func newCompactServer(t *testing.T) *compactServer {
 	t.Helper()
 	pi := newStubPi()
@@ -168,10 +185,8 @@ func newCompactServer(t *testing.T) *compactServer {
 		lastKnown:   map[string]struct{}{},
 		now:         time.Now,
 	}
-	s.queueDrainer = newQueueDrainer(s)
-	s.queueDrainer.tickPeriod = 20 * time.Millisecond
-	s.queueDrainer.start()
 	t.Cleanup(s.Shutdown)
+	startTestDrainer(t, s, 20*time.Millisecond)
 	return &compactServer{Server: s, pi: pi, id: writeQueueTestSession(t, root), spawned: spawned, spawnErr: spawnErr}
 }
 
@@ -554,9 +569,7 @@ func TestMessagesDuringCompactionAreDeliveredExactlyOnce(t *testing.T) {
 func TestCompactionEndWakesTheQueueDrainer(t *testing.T) {
 	c := newCompactServer(t)
 	c.queueDrainer.stop()
-	c.queueDrainer = newQueueDrainer(c.Server)
-	c.queueDrainer.tickPeriod = time.Hour
-	c.queueDrainer.start()
+	startTestDrainer(t, c.Server, time.Hour)
 	c.post(t, "/api/compact", "")
 	c.waitCompacting(t)
 	c.chat(t, "sent mid-compaction")
