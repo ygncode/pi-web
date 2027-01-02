@@ -330,7 +330,13 @@
       // whichever stalls. Saved comments are best-effort — a failure there must
       // not block the diff.
       const [mod, diffRes] = await Promise.all([
-        withStage('renderer', import('@pierre/diffs'), 30000),
+        withStage(
+          'renderer',
+          import('@pierre/diffs').catch((cause) => {
+            throw new Error(t('diff.notLoaded'), { cause });
+          }),
+          30000,
+        ),
         withStage('diff', getDiff(sessionId, { machineId }), 25000),
       ]);
       if (isClosed()) return;

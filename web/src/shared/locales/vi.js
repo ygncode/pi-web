@@ -190,6 +190,10 @@ export default {
   'schedules.weekday5': 'Thứ Sáu',
   'schedules.weekday6': 'Thứ Bảy',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web đã được cập nhật. Tải lại để dùng phiên bản mới.',
+  'app.reload': 'Tải lại',
+
   // ── Command palette ──
   'palette.listSessions': 'Liệt kê phiên',
   'palette.closeSearch': 'Đóng tìm kiếm',
@@ -416,6 +420,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Đang tải diff…',
   'diff.timeout': 'Diff đã hết thời gian — vui lòng thử lại.',
+  'diff.notLoaded':
+    'Không thể tải chế độ xem diff. Hãy kiểm tra kết nối rồi mở lại, hoặc tải lại trang nếu pi-web đã được cập nhật.',
   'diff.empty': 'Không có thay đổi nào chưa commit',
   'diff.notRepo': 'Không phải kho lưu trữ git',
   'diff.changes': 'Thay đổi',
@@ -588,6 +594,8 @@ export default {
   'projectFiles.binary': 'Chỉ có thể hiển thị tệp văn bản tại đây.',
   'projectFiles.sensitive':
     'Tệp này có thể chứa thông tin xác thực nên nội dung không được hiển thị.',
+  'projectFiles.mixedLineEndings':
+    'Không thể sửa tệp này tại đây. Tệp có ký tự kết thúc dòng hỗn hợp hoặc không thông dụng, và việc lưu sẽ làm thay đổi chúng.',
   'projectFiles.modified': 'Đã sửa đổi',
   'projectFiles.conflict': 'Xung đột',
   'projectFiles.staged': 'Đã stage',

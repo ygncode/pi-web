@@ -4,6 +4,7 @@ import { openStartSession, opensStartSession } from './routes/start-session.js';
 import { SHORTCUTS_KEY, applyShortcutSetting } from './shared/keybindings.js';
 import { themeFontsLoaded } from './shared/fonts.js';
 import { saveNotificationTexts } from './shared/notification-state.js';
+import { watchForUpdate } from './shared/update-notice.js';
 import { watchInstallOffer } from './shared/install-app.svelte.js';
 import { loadActiveLocale } from './shared/i18n.js';
 import { applySettingsBoot } from './shared/settings-boot.js';
@@ -30,6 +31,7 @@ if (appTarget && !appTarget.dataset.piWebSvelteMounted) {
   applyShortcutSetting(readStoredSettings()[SHORTCUTS_KEY]);
   const language = loadActiveLocale().then(saveNotificationTexts);
   watchInstallOffer();
+  watchForUpdate();
   const mountOnPage = () => {
     try {
       mountApp({ target: appTarget });
