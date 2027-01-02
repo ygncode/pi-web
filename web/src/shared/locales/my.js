@@ -1125,6 +1125,66 @@ export default {
   'settings.catSleep': 'အိပ်ရန် သတိပေးချက် (မိနစ်)',
   'settings.catSleepHint': 'အိပ်ငိုက်နေသော ကြောင် လော့ခ်မချမီ မည်မျှကြာ ဆက်နေသည်။',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Telegram အက်ပ်မှ pi ထံ စာရေးပါ။ သင့်မက်ဆေ့ချ်များသည် ဤနေရာရှိ သီးသန့် session တစ်ခုသို့ ရောက်ပြီး အဖြေများသည် ချတ်ထဲသို့ ပြန်ရောက်လာပါမည်။',
+  'telegram.warning':
+    'ထိုအခါ သင့် Telegram အကောင့်ကို သုံးနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်ပါမည်။ Telegram တွင် အဆင့်နှစ်ဆင့် အတည်ပြုခြင်းကို အရင်ဖွင့်ပါ။ Telegram သည် မက်ဆေ့ချ်များကို သိမ်းဆည်းထားပြီး ဖတ်နိုင်ပါသည်။',
+  'telegram.stepBot':
+    'Telegram တွင် @BotFather ကိုဖွင့်ပြီး /newbot ဟု ပို့ပါ။ ဤ bot ကို အခြားဘာအတွက်မျှ မသုံးပါနှင့်။',
+  'telegram.stepToken': 'BotFather ထံမှ ရရှိသော token ကို အောက်တွင် ကူးထည့်ပါ။',
+  'telegram.stepPair':
+    'ထို့နောက် သင့်ကိုယ်ပိုင်အကောင့်ကို ချိတ်ဆက်ပါ။ Bot သည် အခြားမည်သူ့ကိုမျှ အဖြေမပေးပါ။',
+  'telegram.token': 'Bot ၏ token',
+  'telegram.tokenHint':
+    '၎င်းကို ဤကွန်ပျူတာရှိ သင့်အသုံးပြုသူအကောင့်တစ်ခုတည်းသာ ဖတ်နိုင်သော ဖိုင်တွင် သိမ်းထားပြီး နောက်ထပ် ဘယ်တော့မှ ပြန်မပြပါ။',
+  'telegram.folder': 'ဖိုင်တွဲ',
+  'telegram.folderHint':
+    'pi စတင်အလုပ်လုပ်မည့်နေရာ။ မရှိသေးပါက ဖန်တီးပေးပါမည်။ ၎င်းသည် pi ကို အခြားဖိုင်တွဲများသို့ မဝင်အောင် မတားဆီးပါ။',
+  'telegram.connect': 'Bot ချိတ်ဆက်ရန်',
+  'telegram.connecting': 'ချိတ်ဆက်နေသည်…',
+  'telegram.stateOff': 'ပိတ်ထားသည်',
+  'telegram.stateOnline': 'ချိတ်ဆက်ထားသည်',
+  'telegram.stateOffline': 'Telegram ကို ဆက်သွယ်၍မရပါ။ ထပ်ကြိုးစားနေသည်…',
+  'telegram.stateConflict':
+    'pi ၏ Telegram extension ကဲ့သို့ အခြားပရိုဂရမ်တစ်ခုက ဤ bot ကို သုံးနေသည်။ ဤနေရာတွင် အခြား bot တစ်ခုကို သုံးပါ၊ သို့မဟုတ် ထိုနေရာတွင် ၎င်းကို ရပ်ပါ။',
+  'telegram.stateToken':
+    'Telegram သည် ဤ token ကို လက်မခံတော့ပါ။ @BotFather ထံမှ token အသစ်ကို ထည့်ပါ။',
+  'telegram.stateFile':
+    'telegram.json ဖိုင်ကို သုံး၍မရပါ။ ဖိုင်ပျက်စီးနေသည်၊ သို့မဟုတ် ဤကွန်ပျူတာ၏ အခြားအသုံးပြုသူများက ၎င်းကို ဖတ်နိုင်နေသည်။ Bot ကို ပြန်လည်သတ်မှတ်ပါ။',
+  'telegram.stateNotHere':
+    'Bot သည် ဤ pi-web တွင် ယခု အလုပ်မလုပ်နိုင်ပါ။ pi-web ကို ပြန်လည်စတင်ပါ။ Development server တွင် ၎င်းသည် ဘယ်တော့မှ အလုပ်မလုပ်ပါ။',
+  'telegram.switch': 'Telegram bot {name} ကို သုံးရန်',
+  'telegram.pairName': 'သင့် Telegram အကောင့်ကို ချိတ်ဆက်ပါ',
+  'telegram.pairHint': 'ဤအရာကို မလုပ်မချင်း bot သည် မည်သူ့ကိုမျှ အဖြေမပေးပါ။',
+  'telegram.pairStart': 'လင့်ခ်ပြရန်',
+  'telegram.pairOpen': 'Telegram ဖွင့်ရန်',
+  'telegram.pairSteps':
+    'ဤလင့်ခ်ကိုဖွင့်ပြီး Telegram တွင် Start ကို နှိပ်ပါ၊ သို့မဟုတ် ဤကုဒ်ကို bot ထံ ပို့ပါ။ ၎င်းကို ၁၀ မိနစ်အတွင်း တစ်ကြိမ်သာ သုံးနိုင်သည်။ မည်သူ့ကိုမျှ မမျှဝေပါနှင့်။',
+  'telegram.pairWaiting': 'သင့်မက်ဆေ့ချ်ကို စောင့်နေသည်…',
+  'telegram.pairExpired': 'ကုဒ် သက်တမ်းကုန်သွားပါပြီ။',
+  'telegram.owner': '{name} သာ bot ကို သုံးနိုင်သည်',
+  'telegram.ownerHint': 'အခြားသူများအားလုံး အဖြေမရပါ။',
+  'telegram.unpair': 'အကောင့် ချိတ်ဆက်မှုဖြုတ်ရန်',
+  'telegram.unpairTitle': '{name} ကို ချိတ်ဆက်မှုဖြုတ်မလား?',
+  'telegram.unpairMessage':
+    'Bot သည် ဤအကောင့်ကို အဖြေပေးခြင်း ရပ်သွားမည်ဖြစ်ပြီး စောင့်ဆိုင်းနေဆဲ မက်ဆေ့ချ်များကို ပယ်ဖျက်ပါမည်။ pi ယခုလုပ်နေသည့်အရာမှာ ဆက်လက်လုပ်ဆောင်နေပါမည်။',
+  'telegram.openSession': 'Session ဖွင့်ရန်',
+  'telegram.change': 'ပြောင်းရန်',
+  'telegram.newToken': 'Token အသစ် ထည့်ရန်',
+  'telegram.remove': 'Bot ဖယ်ရှားရန်',
+  'telegram.removeTitle': 'Telegram bot ကို ဖယ်ရှားမလား?',
+  'telegram.removeMessage':
+    '၎င်းသည် ဤကွန်ပျူတာမှ token ကို ဖျက်ပါမည်။ Session များ ကျန်ရှိနေပါမည်။ Bot ကိုယ်တိုင်ကို ဖျက်ရန် Telegram ရှိ @BotFather ကို သုံးပါ။',
+  'telegram.errorFolder': '~/pi-telegram ကဲ့သို့ လမ်းကြောင်းအပြည့်အစုံကို ထည့်ပါ။',
+  'telegram.errorTokenForm': 'ဤအရာသည် token မဟုတ်ပါ။ Token သည် 123456789:AbC… ပုံစံမျိုး ဖြစ်သည်',
+  'telegram.errorToken': 'Telegram သည် ဤ token ကို လက်မခံပါ။',
+  'telegram.errorWebhook':
+    'အခြားပရိုဂရမ်တစ်ခုက ဤ bot ၏ မက်ဆေ့ချ်များကို လက်ခံနေသည်။ pi-web အတွက် bot အသစ်တစ်ခု ဖန်တီးပါ။',
+  'telegram.errorUnreachable': 'Telegram ကို ဆက်သွယ်၍မရခဲ့ပါ။ ထပ်ကြိုးစားပါ။',
+  'telegram.errorNotSaved': 'ဤအရာကို ကွန်ပျူတာတွင် သိမ်းဆည်း၍မရခဲ့ပါ။',
+  'telegram.errorGone': 'ဤအရာကို အခြားဝင်းဒိုးတစ်ခုတွင် ပြောင်းလဲခဲ့သည်။',
+
   'previews.title': 'အစမ်းကြည့်ရှုမှု',
   'previews.name': 'လည်ပတ်နေသော အက်ပ်များကို အစမ်းကြည့်ရှုခြင်း',
   'previews.hint':

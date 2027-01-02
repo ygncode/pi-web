@@ -19,7 +19,7 @@ import (
 // server's state lock. A development server never replaces the regular key.
 func (s *Server) EnableLocalCLI() error {
 	dir := agentdir.WebDir(s.agentDir)
-	f, err := createLocalCLIKeyFile(dir)
+	f, err := createPrivateFile(dir)
 	if err != nil {
 		return err
 	}

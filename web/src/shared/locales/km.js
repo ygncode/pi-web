@@ -1089,6 +1089,63 @@ export default {
   'settings.catSleep': 'ការរំលឹកគេង (នាទី)',
   'settings.catSleepHint': 'ឆ្មាងងុយគេងនៅរយៈពេលប៉ុន្មានមុនពេលចាក់សោ។',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'សរសេរទៅ pi ពីកម្មវិធី Telegram។ សាររបស់អ្នកចូលទៅក្នុងសម័យដាច់ដោយឡែកមួយនៅទីនេះ ហើយចម្លើយត្រូវបានផ្ញើត្រឡប់ទៅការជជែកវិញ។',
+  'telegram.warning':
+    'អ្នកណាដែលអាចប្រើគណនី Telegram របស់អ្នក នឹងអាចដំណើរការពាក្យបញ្ជានៅលើកុំព្យូទ័រនេះបាន។ សូមបើកការផ្ទៀងផ្ទាត់ពីរជំហាននៅក្នុង Telegram ជាមុនសិន។ Telegram រក្សាទុកសារ ហើយអាចអានសារទាំងនោះបាន។',
+  'telegram.stepBot':
+    'នៅក្នុង Telegram សូមបើក @BotFather ហើយផ្ញើ /newbot។ កុំប្រើបូតនេះសម្រាប់អ្វីផ្សេងទៀត។',
+  'telegram.stepToken': 'បិទភ្ជាប់ថូខឹនពី BotFather នៅខាងក្រោម។',
+  'telegram.stepPair': 'បន្ទាប់មក ភ្ជាប់គណនីផ្ទាល់ខ្លួនរបស់អ្នក។ បូតមិនឆ្លើយតបអ្នកផ្សេងឡើយ។',
+  'telegram.token': 'ថូខឹនរបស់បូត',
+  'telegram.tokenHint':
+    'វាស្ថិតនៅក្នុងឯកសារដែលមានតែអ្នកប្រើរបស់អ្នកនៅលើកុំព្យូទ័រនេះប៉ុណ្ណោះអាចអានបាន ហើយមិនត្រូវបានបង្ហាញម្ដងទៀតឡើយ។',
+  'telegram.folder': 'ថត',
+  'telegram.folderHint':
+    'កន្លែងដែល pi ចាប់ផ្ដើមធ្វើការ។ ថតនេះនឹងត្រូវបានបង្កើត ប្រសិនបើមិនទាន់មាន។ វាមិនរារាំង pi ពីការចូលទៅថតផ្សេងទៀតទេ។',
+  'telegram.connect': 'ភ្ជាប់បូត',
+  'telegram.connecting': 'កំពុងភ្ជាប់…',
+  'telegram.stateOff': 'បិទ',
+  'telegram.stateOnline': 'បានភ្ជាប់',
+  'telegram.stateOffline': 'មិនអាចភ្ជាប់ទៅ Telegram បានទេ។ កំពុងព្យាយាមម្ដងទៀត…',
+  'telegram.stateConflict':
+    'កម្មវិធីផ្សេងកំពុងប្រើបូតនេះ ដូចជាផ្នែកបន្ថែម Telegram របស់ pi។ សូមប្រើបូតផ្សេងនៅទីនេះ ឬបញ្ឈប់វានៅទីនោះ។',
+  'telegram.stateToken': 'Telegram លែងទទួលយកថូខឹននេះហើយ។ សូមបញ្ចូលថូខឹនថ្មីពី @BotFather។',
+  'telegram.stateFile':
+    'មិនអាចប្រើឯកសារ telegram.json បានទេ។ វាខូច ឬអ្នកប្រើផ្សេងទៀតនៃកុំព្យូទ័រនេះអាចអានវាបាន។ សូមរៀបចំបូតម្ដងទៀត។',
+  'telegram.stateNotHere':
+    'បូតមិនអាចដំណើរការនៅក្នុង pi-web នេះបានទេឥឡូវនេះ។ សូមចាប់ផ្ដើម pi-web ឡើងវិញ។ នៅក្នុងម៉ាស៊ីនមេសម្រាប់អភិវឌ្ឍន៍ វាមិនដំណើរការឡើយ។',
+  'telegram.switch': 'ប្រើបូត Telegram {name}',
+  'telegram.pairName': 'ភ្ជាប់គណនី Telegram របស់អ្នក',
+  'telegram.pairHint': 'បូតមិនឆ្លើយតបនរណាម្នាក់ឡើយ រហូតដល់អ្នកធ្វើជំហាននេះ។',
+  'telegram.pairStart': 'បង្ហាញតំណ',
+  'telegram.pairOpen': 'បើក Telegram',
+  'telegram.pairSteps':
+    'បើកតំណនេះ ហើយចុច Start នៅក្នុង Telegram ឬផ្ញើកូដនេះទៅបូត។ វាប្រើបានតែម្ដង ក្នុងរយៈពេល 10 នាទី។ កុំចែករំលែកវា។',
+  'telegram.pairWaiting': 'កំពុងរង់ចាំសាររបស់អ្នក…',
+  'telegram.pairExpired': 'កូដបានផុតកំណត់ហើយ។',
+  'telegram.owner': 'មានតែ {name} ប៉ុណ្ណោះអាចប្រើបូតបាន',
+  'telegram.ownerHint': 'អ្នកផ្សេងទៀតទាំងអស់មិនទទួលបានចម្លើយទេ។',
+  'telegram.unpair': 'ផ្ដាច់គណនី',
+  'telegram.unpairTitle': 'ផ្ដាច់ {name} ឬ?',
+  'telegram.unpairMessage':
+    'បូតឈប់ឆ្លើយតបគណនីនេះ ហើយសារដែលនៅរង់ចាំនឹងត្រូវបោះបង់។ អ្វីដែល pi កំពុងធ្វើឥឡូវនេះនឹងបន្តទៅមុខ។',
+  'telegram.openSession': 'បើកសម័យ',
+  'telegram.change': 'ផ្លាស់ប្ដូរ',
+  'telegram.newToken': 'បញ្ចូលថូខឹនថ្មី',
+  'telegram.remove': 'ដកបូតចេញ',
+  'telegram.removeTitle': 'ដកបូត Telegram ចេញឬ?',
+  'telegram.removeMessage':
+    'វានឹងលុបថូខឹនចេញពីកុំព្យូទ័រនេះ។ សម័យទាំងឡាយនៅដដែល។ ដើម្បីលុបបូតផ្ទាល់ សូមប្រើ @BotFather នៅក្នុង Telegram។',
+  'telegram.errorFolder': 'សូមបញ្ចូលផ្លូវពេញលេញ ដូចជា ~/pi-telegram។',
+  'telegram.errorTokenForm': 'នេះមិនមែនជាថូខឹនទេ។ ថូខឹនមានទម្រង់ដូចជា 123456789:AbC…',
+  'telegram.errorToken': 'Telegram មិនទទួលយកថូខឹននេះទេ។',
+  'telegram.errorWebhook': 'កម្មវិធីផ្សេងកំពុងទទួលសាររបស់បូតនេះ។ សូមបង្កើតបូតថ្មីសម្រាប់ pi-web។',
+  'telegram.errorUnreachable': 'មិនអាចភ្ជាប់ទៅ Telegram បានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'telegram.errorNotSaved': 'មិនអាចរក្សាទុកវានៅលើកុំព្យូទ័របានទេ។',
+  'telegram.errorGone': 'វាត្រូវបានផ្លាស់ប្ដូរនៅក្នុងបង្អួចផ្សេង។',
+
   'previews.title': 'មើលជាមុន',
   'previews.name': 'ការមើលជាមុននៃកម្មវិធីដែលកំពុងដំណើរការ',
   'previews.hint':

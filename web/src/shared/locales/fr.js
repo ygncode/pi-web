@@ -1125,6 +1125,66 @@ export default {
   'settings.catSleep': 'Rappel de sommeil (minutes)',
   'settings.catSleepHint': 'Combien de temps le chat somnolent reste avant de verrouiller.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Écrivez à pi depuis l’application Telegram. Vos messages arrivent ici dans une session dédiée, et les réponses reviennent dans la discussion.',
+  'telegram.warning':
+    'Toute personne pouvant utiliser votre compte Telegram pourra alors exécuter des commandes sur cet ordinateur. Activez d’abord la vérification en deux étapes dans Telegram. Telegram stocke les messages et peut les lire.',
+  'telegram.stepBot':
+    'Dans Telegram, ouvrez @BotFather et envoyez /newbot. N’utilisez ce bot pour rien d’autre.',
+  'telegram.stepToken': 'Collez ci-dessous le jeton fourni par BotFather.',
+  'telegram.stepPair':
+    'Connectez ensuite votre propre compte. Le bot ne répond à personne d’autre.',
+  'telegram.token': 'Jeton du bot',
+  'telegram.tokenHint':
+    'Il reste dans un fichier que seul votre utilisateur sur cet ordinateur peut lire, et n’est plus jamais affiché.',
+  'telegram.folder': 'Dossier',
+  'telegram.folderHint':
+    'L’endroit où pi commence à travailler. Il est créé s’il n’existe pas. Cela n’empêche pas pi d’accéder aux autres dossiers.',
+  'telegram.connect': 'Connecter le bot',
+  'telegram.connecting': 'Connexion…',
+  'telegram.stateOff': 'Désactivé',
+  'telegram.stateOnline': 'Connecté',
+  'telegram.stateOffline': 'Telegram est injoignable. Nouvelle tentative…',
+  'telegram.stateConflict':
+    'Un autre programme utilise ce bot, par exemple l’extension Telegram de pi. Utilisez un autre bot ici, ou arrêtez-le là-bas.',
+  'telegram.stateToken':
+    'Telegram n’accepte plus le jeton. Saisissez le nouveau fourni par @BotFather.',
+  'telegram.stateFile':
+    'Le fichier telegram.json est inutilisable. Il est endommagé, ou d’autres utilisateurs de cet ordinateur peuvent le lire. Configurez à nouveau le bot.',
+  'telegram.stateNotHere':
+    'Le bot ne peut pas fonctionner dans ce pi-web pour le moment. Redémarrez pi-web. Il ne fonctionne jamais sur le serveur de développement.',
+  'telegram.switch': 'Utiliser le bot Telegram {name}',
+  'telegram.pairName': 'Connecter votre compte Telegram',
+  'telegram.pairHint': 'Le bot ne répond à personne tant que vous ne l’avez pas fait.',
+  'telegram.pairStart': 'Afficher le lien',
+  'telegram.pairOpen': 'Ouvrir Telegram',
+  'telegram.pairSteps':
+    'Ouvrez ce lien et appuyez sur Démarrer dans Telegram, ou envoyez ce code au bot. Il fonctionne une seule fois, pendant 10 minutes. Ne le partagez pas.',
+  'telegram.pairWaiting': 'En attente de votre message…',
+  'telegram.pairExpired': 'Le code a expiré.',
+  'telegram.owner': 'Seul le compte {name} peut utiliser le bot',
+  'telegram.ownerHint': 'Toute autre personne ne reçoit aucune réponse.',
+  'telegram.unpair': 'Déconnecter le compte',
+  'telegram.unpairTitle': 'Déconnecter {name} ?',
+  'telegram.unpairMessage':
+    'Le bot cesse de répondre à ce compte, et les messages encore en attente sont abandonnés. Ce que pi fait en ce moment se poursuit.',
+  'telegram.openSession': 'Ouvrir la session',
+  'telegram.change': 'Modifier',
+  'telegram.newToken': 'Saisir un nouveau jeton',
+  'telegram.remove': 'Supprimer le bot',
+  'telegram.removeTitle': 'Supprimer le bot Telegram ?',
+  'telegram.removeMessage':
+    'Cela supprime le jeton de cet ordinateur. Les sessions sont conservées. Pour supprimer le bot lui-même, utilisez @BotFather dans Telegram.',
+  'telegram.errorFolder': 'Saisissez un chemin complet, par exemple ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Ceci n’est pas un jeton. Un jeton ressemble à 123456789:AbC…',
+  'telegram.errorToken': 'Telegram n’accepte pas ce jeton.',
+  'telegram.errorWebhook':
+    'Un autre programme reçoit les messages de ce bot. Créez un nouveau bot pour pi-web.',
+  'telegram.errorUnreachable': 'Impossible de joindre Telegram. Réessayez.',
+  'telegram.errorNotSaved': 'Impossible d’enregistrer cela sur l’ordinateur.',
+  'telegram.errorGone': 'Cela a été modifié dans une autre fenêtre.',
+
   'previews.title': 'Aperçu',
   'previews.name': "Aperçu des applications en cours d'exécution",
   'previews.hint':

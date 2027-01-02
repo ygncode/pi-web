@@ -13,6 +13,7 @@ This directory contains the architecture documentation for **pi-web**, a local w
 | [machines.md](./machines.md) | Using the sessions on your other machines from one pi-web |
 | [remote-control.md](./remote-control.md) | Using this pi-web from the piremotecontrol website, over one outgoing connection |
 | [machine-control.md](./machine-control.md) | Work that another computer of the account asks for. Off; the website does not offer it yet |
+| [telegram.md](./telegram.md) | The Telegram bot: who may write to it, its token, and the way of a message |
 | [running-sessions.md](./running-sessions.md) | How a response goes on while pi-web restarts: the keeper of pis and its lines |
 | [terminal.md](./terminal.md) | The shell in the browser: who may open it, its socket and its lifetime |
 

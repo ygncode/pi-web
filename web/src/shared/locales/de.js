@@ -1125,6 +1125,65 @@ export default {
   'settings.catSleep': 'Schlaferinnerung (Minuten)',
   'settings.catSleepHint': 'Wie lange die schläfrige Katze bleibt, bevor sie sperrt.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Schreibe pi aus der Telegram-App. Deine Nachrichten landen hier in einer eigenen Sitzung, und die Antworten kommen in den Chat zurück.',
+  'telegram.warning':
+    'Wer dein Telegram-Konto benutzen kann, kann dann Befehle auf diesem Computer ausführen. Aktiviere zuerst die zweistufige Bestätigung in Telegram. Telegram speichert die Nachrichten und kann sie lesen.',
+  'telegram.stepBot':
+    'Öffne in Telegram @BotFather und sende /newbot. Verwende diesen Bot für nichts anderes.',
+  'telegram.stepToken': 'Füge unten das Token von BotFather ein.',
+  'telegram.stepPair': 'Verbinde dann dein eigenes Konto. Der Bot antwortet niemandem sonst.',
+  'telegram.token': 'Token des Bots',
+  'telegram.tokenHint':
+    'Es bleibt in einer Datei, die nur dein Benutzer auf diesem Computer lesen kann, und wird nie wieder angezeigt.',
+  'telegram.folder': 'Ordner',
+  'telegram.folderHint':
+    'Hier beginnt pi zu arbeiten. Der Ordner wird angelegt, falls er nicht existiert. Er hält pi nicht von anderen Ordnern fern.',
+  'telegram.connect': 'Bot verbinden',
+  'telegram.connecting': 'Verbinden…',
+  'telegram.stateOff': 'Aus',
+  'telegram.stateOnline': 'Verbunden',
+  'telegram.stateOffline': 'Telegram ist nicht erreichbar. Neuer Versuch…',
+  'telegram.stateConflict':
+    'Ein anderes Programm verwendet diesen Bot, etwa die Telegram-Erweiterung von pi. Verwende hier einen anderen Bot oder beende ihn dort.',
+  'telegram.stateToken':
+    'Telegram akzeptiert das Token nicht mehr. Gib das neue von @BotFather ein.',
+  'telegram.stateFile':
+    'Die Datei telegram.json kann nicht verwendet werden. Sie ist beschädigt, oder andere Benutzer dieses Computers können sie lesen. Richte den Bot neu ein.',
+  'telegram.stateNotHere':
+    'Der Bot kann in diesem pi-web gerade nicht laufen. Starte pi-web neu. Im Entwicklungsserver läuft er nie.',
+  'telegram.switch': 'Den Telegram-Bot {name} verwenden',
+  'telegram.pairName': 'Dein Telegram-Konto verbinden',
+  'telegram.pairHint': 'Der Bot antwortet niemandem, bis du das getan hast.',
+  'telegram.pairStart': 'Link anzeigen',
+  'telegram.pairOpen': 'Telegram öffnen',
+  'telegram.pairSteps':
+    'Öffne diesen Link und tippe in Telegram auf „Starten“, oder sende diesen Code an den Bot. Er funktioniert einmal und gilt 10 Minuten. Gib ihn nicht weiter.',
+  'telegram.pairWaiting': 'Warten auf deine Nachricht…',
+  'telegram.pairExpired': 'Der Code ist abgelaufen.',
+  'telegram.owner': 'Nur {name} kann den Bot verwenden',
+  'telegram.ownerHint': 'Alle anderen bekommen keine Antwort.',
+  'telegram.unpair': 'Konto trennen',
+  'telegram.unpairTitle': '{name} trennen?',
+  'telegram.unpairMessage':
+    'Der Bot antwortet diesem Konto nicht mehr, und noch wartende Nachrichten werden verworfen. Was pi gerade tut, läuft weiter.',
+  'telegram.openSession': 'Sitzung öffnen',
+  'telegram.change': 'Ändern',
+  'telegram.newToken': 'Neues Token eingeben',
+  'telegram.remove': 'Bot entfernen',
+  'telegram.removeTitle': 'Den Telegram-Bot entfernen?',
+  'telegram.removeMessage':
+    'Dadurch wird das Token von diesem Computer gelöscht. Die Sitzungen bleiben erhalten. Um den Bot selbst zu löschen, verwende @BotFather in Telegram.',
+  'telegram.errorFolder': 'Gib einen vollständigen Pfad ein, etwa ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Das ist kein Token. Ein Token sieht so aus: 123456789:AbC…',
+  'telegram.errorToken': 'Telegram akzeptiert dieses Token nicht.',
+  'telegram.errorWebhook':
+    'Ein anderes Programm empfängt die Nachrichten dieses Bots. Erstelle einen neuen Bot für pi-web.',
+  'telegram.errorUnreachable': 'Telegram war nicht erreichbar. Versuche es erneut.',
+  'telegram.errorNotSaved': 'Das konnte auf dem Computer nicht gespeichert werden.',
+  'telegram.errorGone': 'Das wurde in einem anderen Fenster geändert.',
+
   'previews.title': 'Vorschau',
   'previews.name': 'Vorschau laufender Apps',
   'previews.hint':

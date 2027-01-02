@@ -66,6 +66,7 @@ type queuedReport struct {
 // noteUserMessage is called for each message before it goes to pi. source is empty for
 // one that no person wrote, see messageSource.
 func (s *Server) noteUserMessage(sessionID, source string) {
+	s.telegram.noteWriter(sessionID, source)
 	if source == "" || s.swarms == nil {
 		return
 	}

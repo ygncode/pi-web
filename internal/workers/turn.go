@@ -84,6 +84,24 @@ func (t *turn) holdBack() bool {
 	return true
 }
 
+// HoldBack stops the messages that isMeant and pi has not got, in every session: their
+// send returns ErrStartStopped. When it returns, pi has each of the others.
+func (m *Manager) HoldBack(isMeant func(chat.Request) bool) {
+	m.mu.Lock()
+	var meant []*turn
+	for _, line := range m.line {
+		for _, t := range line {
+			if t.message != nil && isMeant(*t.message) {
+				meant = append(meant, t)
+			}
+		}
+	}
+	m.mu.Unlock()
+	for _, t := range meant {
+		t.holdBack()
+	}
+}
+
 type turnKey struct{}
 
 // HandOver is how a worker writes a message or command to pi. It does not call write

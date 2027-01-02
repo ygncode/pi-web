@@ -207,6 +207,12 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
+	if !d.server.telegram.mayRun(item.Source) {
+		d.forget(item)
+		d.server.telegram.noteDropped()
+		d.server.notifyQueueChanged(sessionID) // the next one may
+		return
+	}
 	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}
 	if instructions, isCompact := chat.CompactCommand(item.Message); isCompact {
 		// A queued "/compact" compacts when its turn comes. Sent as a prompt
@@ -219,11 +225,14 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		d.server.noteUserMessage(sessionID, item.Source)
+		d.server.telegram.noteGiven(sessionID, req)
 		d.server.noteRulesOnTheWay(sessionID, item.Message)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
 			defer func() {
 				d.setDispatching(sessionID, false)
+				// A run that ended before Send returned.
+				d.server.telegram.noteRunning(sessionID, false)
 				if sent {
 					// A short run can settle before Send returns, and its wake-up
 					// is skipped while dispatching, so look again now.
@@ -239,12 +248,19 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			} else {
 				var send func(context.Context, func(error)) error
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
+					// Asked again now that it is in line: what ends the permit later finds
+					// it there, see telegramBot.holdBack.
+					if !d.server.telegram.mayRun(item.Source) {
+						cancel()
+					}
 					err = send(ctx, func(err error) {
 						d.server.messageDidNotGoOut(sessionID)
+						d.server.telegram.noteNotGiven(req)
 						// Or shutting down. Those are restored below, at their old place.
 						outOfTime = ctx.Err() != nil || errors.Is(err, workers.ErrEnding)
 						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
 							d.server.holdUnsent(sessionID, req)
+							d.server.telegram.noteUnsent(req, err)
 						}
 					})
 				}
@@ -254,6 +270,16 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				// saw the message, so it goes back to its place until that ends.
 				d.restore(item, err)
 				return
+			}
+			if errors.Is(err, workers.ErrStartStopped) {
+				d.server.telegram.noteNotGiven(req)
+				if !d.server.telegram.mayRun(item.Source) {
+					d.server.messageDidNotGoOut(sessionID)
+					d.forget(item)
+					d.server.telegram.noteDropped()
+					return
+				}
+				d.server.telegram.noteUnsent(req, err)
 			}
 			if chat.IsReloadCommand(item.Message) {
 				d.forget(item)

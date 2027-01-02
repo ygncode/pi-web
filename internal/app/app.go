@@ -170,6 +170,7 @@ func Main(version string) {
 		RunRestart:            runRestart,
 		CanRestart:            runsAsService,
 		DisableBackgroundJobs: developmentMode,
+		TelegramAPI:           os.Getenv("PI_WEB_TELEGRAM_API"),
 		Headless:              *headless,
 	})
 	if srvErr != nil {

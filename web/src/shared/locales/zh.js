@@ -1044,6 +1044,62 @@ export default {
   'settings.catSleep': '睡眠提醒（分钟）',
   'settings.catSleepHint': '困倦的猫在锁定前停留多长时间。',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    '在 Telegram 应用中给 pi 发消息。你的消息会进入这里的一个专用会话，回答会发回到聊天中。',
+  'telegram.warning':
+    '这样一来，任何能使用你 Telegram 账号的人都可以在这台电脑上运行命令。请先在 Telegram 中开启两步验证。Telegram 会存储这些消息，并且能够读取它们。',
+  'telegram.stepBot':
+    '在 Telegram 中打开 @BotFather 并发送 /newbot。不要将这个机器人用于其他用途。',
+  'telegram.stepToken': '将从 BotFather 获取的令牌粘贴到下方。',
+  'telegram.stepPair': '然后连接你自己的账号。机器人不会回复其他任何人。',
+  'telegram.token': '机器人的令牌',
+  'telegram.tokenHint': '它保存在一个只有你在这台电脑上的用户才能读取的文件中，并且不会再次显示。',
+  'telegram.folder': '文件夹',
+  'telegram.folderHint':
+    'pi 开始工作的位置。如果不存在，则会自动创建。这并不会阻止 pi 访问其他文件夹。',
+  'telegram.connect': '连接机器人',
+  'telegram.connecting': '正在连接…',
+  'telegram.stateOff': '已关闭',
+  'telegram.stateOnline': '已连接',
+  'telegram.stateOffline': '无法连接到 Telegram。正在重试…',
+  'telegram.stateConflict':
+    '另一个程序正在使用这个机器人，例如 pi 的 Telegram 扩展。请在这里使用其他机器人，或在那边停用它。',
+  'telegram.stateToken': 'Telegram 不再接受此令牌。请输入从 @BotFather 获取的新令牌。',
+  'telegram.stateFile':
+    '无法使用文件 telegram.json。它已损坏，或者这台电脑的其他用户可以读取它。请重新设置机器人。',
+  'telegram.stateNotHere':
+    '机器人目前无法在这个 pi-web 中运行。请重启 pi-web。在开发服务器中，它始终不会运行。',
+  'telegram.switch': '使用 Telegram 机器人 {name}',
+  'telegram.pairName': '连接你的 Telegram 账号',
+  'telegram.pairHint': '在你完成此操作之前，机器人不会回复任何人。',
+  'telegram.pairStart': '显示链接',
+  'telegram.pairOpen': '打开 Telegram',
+  'telegram.pairSteps':
+    '打开此链接并在 Telegram 中按“开始”，或将此代码发送给机器人。它只能使用一次，有效期为 10 分钟。请勿分享。',
+  'telegram.pairWaiting': '正在等待你的消息…',
+  'telegram.pairExpired': '代码已过期。',
+  'telegram.owner': '只有 {name} 可以使用此机器人',
+  'telegram.ownerHint': '其他人都不会收到回复。',
+  'telegram.unpair': '断开账号连接',
+  'telegram.unpairTitle': '断开 {name} 的连接？',
+  'telegram.unpairMessage':
+    '机器人将不再回复此账号，仍在等待的消息会被丢弃。pi 当前正在进行的工作会继续。',
+  'telegram.openSession': '打开会话',
+  'telegram.change': '更改',
+  'telegram.newToken': '输入新令牌',
+  'telegram.remove': '移除机器人',
+  'telegram.removeTitle': '移除 Telegram 机器人？',
+  'telegram.removeMessage':
+    '这会从这台电脑上删除令牌。会话会保留。要删除机器人本身，请在 Telegram 中使用 @BotFather。',
+  'telegram.errorFolder': '请输入完整路径，例如 ~/pi-telegram。',
+  'telegram.errorTokenForm': '这不是令牌。令牌的格式类似于 123456789:AbC…',
+  'telegram.errorToken': 'Telegram 不接受此令牌。',
+  'telegram.errorWebhook': '另一个程序正在接收这个机器人的消息。请为 pi-web 创建一个新的机器人。',
+  'telegram.errorUnreachable': '无法连接到 Telegram。请重试。',
+  'telegram.errorNotSaved': '无法在电脑上保存此内容。',
+  'telegram.errorGone': '此内容已在另一个窗口中更改。',
+
   'previews.title': '预览',
   'previews.name': '预览正在运行的应用',
   'previews.hint': '在浏览器中打开与 pi-web 运行在同一台电脑上的应用，例如开发服务器。',

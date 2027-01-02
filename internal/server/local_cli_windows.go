@@ -10,13 +10,13 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func createLocalCLIKeyFile(dir string) (*os.File, error) {
+func createPrivateFile(dir string) (*os.File, error) {
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		return nil, err
 	}
 	// File modes don't enforce privacy on Windows. Set a protected DACL at
-	// creation so the key never inherits broader access from its directory.
+	// creation so the file never inherits broader access from its directory.
 	descriptor, err := windows.SecurityDescriptorFromString("D:P(A;;FA;;;" + user.User.Sid.String() + ")")
 	if err != nil {
 		return nil, err
@@ -24,7 +24,7 @@ func createLocalCLIKeyFile(dir string) (*os.File, error) {
 	var attrs windows.SecurityAttributes
 	attrs.Length = uint32(unsafe.Sizeof(attrs))
 	attrs.SecurityDescriptor = descriptor
-	path := filepath.Join(dir, ".local-cli-"+rand.Text())
+	path := filepath.Join(dir, ".private-"+rand.Text())
 	name, err := windows.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func createLocalCLIKeyFile(dir string) (*os.File, error) {
 	if err != nil || flags&windows.FILE_PERSISTENT_ACLS == 0 {
 		f.Close()
 		os.Remove(path)
-		return nil, errors.New("cannot protect the private CLI key on this volume")
+		return nil, errors.New("cannot protect a private file on this volume")
 	}
 	return f, nil
 }

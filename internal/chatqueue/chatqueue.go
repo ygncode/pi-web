@@ -317,6 +317,41 @@ func (s *Store) Remove(sessionID string, position int64) error {
 	return tx.Commit()
 }
 
+// RemoveFrom deletes the messages that wait for pi, in every session, whose source begins
+// with prefix, but not those of the source keep. It returns the session of each.
+func (s *Store) RemoveFrom(prefix, keep string) (sessionIDs []string, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT q.session_id, q.position FROM chat_queue_items q
+		JOIN chat_queue_source f ON f.session_id = q.session_id AND f.position = q.position
+		WHERE substr(f.source, 1, length(?1)) = ?1 AND f.source <> ?2 AND`+notSent, prefix, keep)
+	if err != nil {
+		return nil, fmt.Errorf("query items: %w", err)
+	}
+	var positions []int64
+	for rows.Next() {
+		var sessionID string
+		var position int64
+		if err := rows.Scan(&sessionID, &position); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan item: %w", err)
+		}
+		sessionIDs, positions = append(sessionIDs, sessionID), append(positions, position)
+	}
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return nil, fmt.Errorf("iterate items: %w", err)
+	}
+	for i, position := range positions {
+		if err := deleteItem(tx, sessionIDs[i], position); err != nil {
+			return nil, err
+		}
+	}
+	return sessionIDs, tx.Commit()
+}
+
 func deleteItem(tx *sql.Tx, sessionID string, position int64) error {
 	if _, err := tx.Exec(
 		`DELETE FROM chat_queue_images WHERE session_id = ? AND position = ?`,

@@ -125,3 +125,20 @@ func TestTheStepASessionIsAt(t *testing.T) {
 		}
 	}
 }
+
+func TestUserTextsFrom(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.jsonl")
+	first := `{"type":"message","id":"a","message":{"role":"user","content":"before"}}` + "\n"
+	rest := `{"type":"message","id":"b","message":{"role":"user","content":[{"type":"text","text":"one"}]}}` + "\n" +
+		`{"type":"message","id":"c","message":{"role":"assistant","content":"says \"user\""}}` + "\n" +
+		`{"type":"message","id":"d","message":{"role":"user","content":"two"}}`
+	if err := os.WriteFile(path, []byte(first+rest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if texts, err := UserTextsFrom(path, int64(len(first))); err != nil || strings.Join(texts, "|") != "one|two" {
+		t.Fatalf("%q %v", texts, err)
+	}
+	if _, err := UserTextsFrom(path, 10_000); err == nil {
+		t.Fatal("a shorter file is another one")
+	}
+}

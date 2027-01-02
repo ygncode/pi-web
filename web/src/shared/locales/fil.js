@@ -1122,6 +1122,66 @@ export default {
   'settings.catSleep': 'Paalala sa pagtulog (minuto)',
   'settings.catSleepHint': 'Gaano katagal nananatili ang inaantok na pusa bago mag-lock.',
 
+  'telegram.title': 'Telegram',
+  'telegram.intro':
+    'Sumulat kay pi mula sa Telegram app. Mapupunta ang mga mensahe mo sa sarili nilang session dito, at babalik sa chat ang mga sagot.',
+  'telegram.warning':
+    'Sinumang makakagamit ng Telegram account mo ay makakapagpatakbo ng mga command sa computer na ito. I-on muna ang two-step verification sa Telegram. Iniimbak ng Telegram ang mga mensahe at nababasa nito ang mga iyon.',
+  'telegram.stepBot':
+    'Sa Telegram, buksan ang @BotFather at ipadala ang /newbot. Huwag gamitin ang bot na ito sa iba pang bagay.',
+  'telegram.stepToken': 'I-paste sa ibaba ang token mula kay BotFather.',
+  'telegram.stepPair':
+    'Pagkatapos, ikonekta ang sarili mong account. Walang ibang sasagutin ang bot.',
+  'telegram.token': 'Token ng bot',
+  'telegram.tokenHint':
+    'Mananatili ito sa isang file na ang user mo lang sa computer na ito ang makakabasa, at hindi na ito muling ipapakita.',
+  'telegram.folder': 'Folder',
+  'telegram.folderHint':
+    'Kung saan magsisimulang magtrabaho si pi. Gagawin ito kung wala pa. Hindi nito pinipigilan si pi na pumasok sa ibang mga folder.',
+  'telegram.connect': 'Ikonekta ang bot',
+  'telegram.connecting': 'Kumokonekta…',
+  'telegram.stateOff': 'Naka-off',
+  'telegram.stateOnline': 'Nakakonekta',
+  'telegram.stateOffline': 'Hindi maabot ang Telegram. Sinusubukan muli…',
+  'telegram.stateConflict':
+    'May ibang program na gumagamit sa bot na ito, gaya ng Telegram extension ng pi. Gumamit ng ibang bot dito, o ihinto ito roon.',
+  'telegram.stateToken':
+    'Hindi na tinatanggap ng Telegram ang token. Ilagay ang bagong token mula sa @BotFather.',
+  'telegram.stateFile':
+    'Hindi magamit ang file na telegram.json. Sira ito, o nababasa ito ng ibang mga user ng computer na ito. I-set up muli ang bot.',
+  'telegram.stateNotHere':
+    'Hindi mapatakbo ang bot sa pi-web na ito ngayon. I-restart ang pi-web. Hindi ito kailanman tumatakbo sa development server.',
+  'telegram.switch': 'Gamitin ang Telegram bot na {name}',
+  'telegram.pairName': 'Ikonekta ang Telegram account mo',
+  'telegram.pairHint': "Walang sasagutin ang bot hangga't hindi mo ito ginagawa.",
+  'telegram.pairStart': 'Ipakita ang link',
+  'telegram.pairOpen': 'Buksan ang Telegram',
+  'telegram.pairSteps':
+    'Buksan ang link na ito at pindutin ang Start sa Telegram, o ipadala ang code na ito sa bot. Isang beses lang itong gagana, sa loob ng 10 minuto. Huwag itong ibahagi.',
+  'telegram.pairWaiting': 'Hinihintay ang mensahe mo…',
+  'telegram.pairExpired': 'Nag-expire na ang code.',
+  'telegram.owner': 'Si {name} lang ang makakagamit ng bot',
+  'telegram.ownerHint': 'Walang matatanggap na sagot ang lahat ng iba pa.',
+  'telegram.unpair': 'Idiskonekta ang account',
+  'telegram.unpairTitle': 'Idiskonekta si {name}?',
+  'telegram.unpairMessage':
+    'Hihinto ang bot sa pagsagot sa account na ito, at aalisin ang mga mensaheng naghihintay pa. Magpapatuloy ang ginagawa ni pi ngayon.',
+  'telegram.openSession': 'Buksan ang session',
+  'telegram.change': 'Baguhin',
+  'telegram.newToken': 'Maglagay ng bagong token',
+  'telegram.remove': 'Alisin ang bot',
+  'telegram.removeTitle': 'Alisin ang Telegram bot?',
+  'telegram.removeMessage':
+    'Buburahin nito ang token mula sa computer na ito. Mananatili ang mga session. Para burahin ang bot mismo, gamitin ang @BotFather sa Telegram.',
+  'telegram.errorFolder': 'Maglagay ng buong path, gaya ng ~/pi-telegram.',
+  'telegram.errorTokenForm': 'Hindi ito token. Ganito ang hitsura ng token: 123456789:AbC…',
+  'telegram.errorToken': 'Hindi tinatanggap ng Telegram ang token na ito.',
+  'telegram.errorWebhook':
+    'May ibang program na tumatanggap ng mga mensahe ng bot na ito. Gumawa ng bagong bot para sa pi-web.',
+  'telegram.errorUnreachable': 'Hindi maabot ang Telegram. Subukan muli.',
+  'telegram.errorNotSaved': 'Hindi ito ma-save sa computer.',
+  'telegram.errorGone': 'Binago ito sa ibang window.',
+
   'previews.title': 'Paunang Tingin',
   'previews.name': 'Preview ng mga tumatakbong app',
   'previews.hint':

@@ -229,6 +229,22 @@ remove_auto_update_switch() {
   done
 }
 
+# With the token in it, a pi-web installed here later would listen to the bot by itself.
+remove_telegram_bot() {
+  local dir bot
+  for dir in "$(service_agent_dir)" "${PI_CODING_AGENT_DIR:-}" "${HOME}/.pi/agent"; do
+    bot="${dir}/pi-web/telegram.json"
+    if [[ -z "$dir" ]] || [[ ! -e "$bot" && ! -L "$bot" ]]; then continue; fi
+    if key_is_ours "$dir"; then
+      rm -f "$bot"
+      info "Removed the token of the Telegram bot: ${bot}. The bot itself stays until you delete it with @BotFather in Telegram."
+    elif [[ "${kept_bots:-}" != *"|${bot}|"* ]]; then
+      kept_bots="${kept_bots:-}|${bot}|"
+      warn "Kept the token of the Telegram bot, because another pi-web may use it: ${bot}. To remove it: rm $(printf '%q' "$bot")"
+    fi
+  done
+}
+
 # ── Remove binary ──────────────────────────────────────────────────
 remove_binary() {
   if [[ -f "$BINARY" ]]; then
@@ -321,6 +337,7 @@ main() {
   stop_service
   # Before the binary: if this fails, the uninstall can be run again.
   remove_website_key
+  remove_telegram_bot
   remove_auto_update_switch
   remove_binary
   remove_version_file

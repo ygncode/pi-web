@@ -545,10 +545,11 @@ describe('/pi-web uninstall', () => {
     const { shown } = await run({
       output:
         '\x1b[0;32m→\x1b[0m Removed the key for the piremotecontrol website: /a\n' +
-        '→ Removing binary\n\x1b[1;33m⚠\x1b[0m Kept a key for the piremotecontrol website: /b\n',
+        '→ Removing binary\n\x1b[1;33m⚠\x1b[0m Kept a key for the piremotecontrol website: /b\n' +
+        '→ Removed the token of the Telegram bot: /c\n',
     });
     expect(shown).toContain(
-      '\nRemoved the key for the piremotecontrol website: /a\nKept a key for the piremotecontrol website: /b',
+      '\nRemoved the key for the piremotecontrol website: /a\nKept a key for the piremotecontrol website: /b\nRemoved the token of the Telegram bot: /c',
     );
     expect(shown).not.toContain('binary');
   });

@@ -88,6 +88,26 @@ foreach ($dir in @(@($serviceDir, $env:PI_CODING_AGENT_DIR, $defaultDir) | Where
   Info "Removed the key for the piremotecontrol website: $key. The website still lists this computer until you remove it there, in Settings > Machines."
 }
 
+# The token of the Telegram bot, by the same rules: with it, a pi-web installed here later
+# would listen to the bot by itself.
+foreach ($dir in @(@($serviceDir, $env:PI_CODING_AGENT_DIR, $defaultDir) | Where-Object { $_ } | Select-Object -Unique)) {
+  $bot = Join-Path $dir 'pi-web\telegram.json'
+  if (-not (Test-Path -LiteralPath $bot)) { continue }
+  $selected = $dir -eq $serviceDir -or $dir -eq $env:PI_CODING_AGENT_DIR
+  $certain = ($dir -eq $serviceDir -and $serviceIsOurs) -or -not $anotherIsInstalled
+  if (-not $selected -or -not $certain -or (Test-UsedByAnother $dir)) {
+    $quoted = $bot -replace "'", "''"
+    Info "Kept the token of the Telegram bot, because another pi-web may use it: $bot. To remove it: Remove-Item -LiteralPath '$quoted'"
+    continue
+  }
+  Remove-Item -LiteralPath $bot -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $bot) {
+    Write-Error "could not remove $bot"
+    exit 1
+  }
+  Info "Removed the token of the Telegram bot: $bot. The bot itself stays until you delete it with @BotFather in Telegram."
+}
+
 # Remove binary (and any leftover from a previous swap)
 if (Test-Path $Binary) {
   Info "Removing binary: $Binary"
