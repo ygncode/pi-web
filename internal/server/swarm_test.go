@@ -278,7 +278,7 @@ func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			s, url := startSwarmServer(t, os.Getpid())
 			for _, pair := range [][2]string{{"lead.jsonl", "mid.jsonl"}, {"mid.jsonl", "leaf.jsonl"}} {
-				writeSessionFile(t, s.sessionsDir, "p", pair[1])
+				makeOld(t, s, pair[1], writeSessionFile(t, s.sessionsDir, "p", pair[1])) // it is not at work
 				node, err := s.swarms.Reserve(pair[0], func(string, string) bool { return true })
 				if err == nil {
 					err = s.swarms.Fill(node, pair[1])
@@ -287,7 +287,6 @@ func TestWithoutTheOneBetweenASessionIsBelowTheLead(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			eventually(t, "mid to be idle", func() bool { return !s.computeRunningStatus("mid.jsonl") })
 			page := s.addClient(globalSessID)
 			t.Cleanup(func() { s.removeClient(page) })
 			change := func(action string) {
