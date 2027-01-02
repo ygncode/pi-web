@@ -99,7 +99,7 @@ func SenderMark(name, uuid string) string {
 	if uuid = notInUUID.ReplaceAllString(uuid, ""); uuid == "" {
 		uuid = "unknown"
 	}
-	return "[Sent by the session " + name + "(" + uuid[:min(len(uuid), 64)] + ")]"
+	return "[Sent by the session " + name + "(" + uuid[:min(len(uuid), 128)] + ")]"
 }
 
 // SenderOf is the UUID of the session that a message names as its sender, or "". It is

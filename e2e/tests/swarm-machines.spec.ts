@@ -22,7 +22,7 @@ test.describe.configure({ timeout: 90_000 });
 
 let machines: TwoMachines;
 test.beforeEach(async ({}, testInfo) => {
-  machines = await startTwoMachines(`swarm-${testInfo.project.name.replace(/\W/g, "")}-${testInfo.repeatEachIndex}`);
+  machines = await startTwoMachines(`swarm-${testInfo.project.name.replace(/\W/g, "")}-${testInfo.testId}-${testInfo.repeatEachIndex}`);
   await addRemote(machines);
 });
 test.afterEach(() => removeTwoMachines(machines));
@@ -97,4 +97,51 @@ test("a session that the lead started on another machine is in its picture", asy
   await page.reload();
   await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
   await expect(picture.getByRole("link", { name: /Arm build.*Machine does not answer/ })).toBeVisible();
+});
+
+test("a session waits for room on its machine, and the lead's page says so", async ({ page }, testInfo) => {
+  const { hub, remote } = machines;
+  const cwd = realWorkingDir();
+  const lead = writeIdleSession(hub.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
+  await api(hub, HUB_TOKEN, `/api/rename-session?id=${lead}`, { body: { name: "Release 2.0" } });
+  const setMemory = async (memoryGB: number) => {
+    const answer = await fetch(`${remote.baseURL}/api/swarm-rules`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REMOTE_TOKEN}`, "Content-Type": "application/json", Origin: remote.baseURL },
+      body: JSON.stringify({ limits: { running: 0, memoryGB, diskGB: 0, load: 0 } }),
+    });
+    expect(answer.ok).toBe(true);
+  };
+  await setMemory(9999);
+  // As pi-web-ctl does, from programs of the lead's pi.
+  const byLead = async (id: string, path: string, body: unknown) => {
+    const command =
+      `curl -s -H 'Authorization: Bearer ${HUB_TOKEN}' -H 'Content-Type: application/json' ` +
+      `-d '${JSON.stringify(body)}' '${hub.baseURL}/m/pirc${path}'`;
+    await expect
+      .poll(async () => (await api(hub, HUB_TOKEN, `/api/bash?id=${lead}`, { body: { id, command } })).status)
+      .toBe(202);
+  };
+  const away = async () => {
+    const answer = await api(hub, HUB_TOKEN, `/api/swarm?id=${lead}`);
+    return answer.ok ? (await answer.json()).sessions[1] : undefined;
+  };
+  await byLead("start", "/api/new-session", { path: cwd });
+  await expect.poll(async () => (await away())?.id, { timeout: 15_000 }).toBeTruthy();
+  const { id } = await away();
+  await api(remote, REMOTE_TOKEN, `/api/rename-session?id=${id}`, { body: { name: "Arm build" } });
+  await byLead("say", `/api/chat/queue?id=${id}`, { message: "Build it" });
+  await expect.poll(async () => (await away()).state).toBe("held");
+
+  await collapseScratchpad(page);
+  await signIn(page, hub);
+  await page.goto(`${hub.baseURL}/session?id=${lead}`);
+  const card = page.getByRole("region", { name: "Waiting for room on pirc" });
+  await expect(card.getByText("Arm build")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("swarm-machines-held.png") });
+  await card.getByRole("button", { name: "Start anyway" }).click();
+  await expect(card).toBeHidden();
+  await expect.poll(async () => (await away()).endKnown, { timeout: 30_000 }).toBe(true);
+  const { entries } = await (await api(remote, REMOTE_TOKEN, `/api/session?id=${id}`)).json();
+  expect(JSON.stringify(entries)).toContain("You are one session of the swarm");
 });

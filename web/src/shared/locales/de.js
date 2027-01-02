@@ -304,6 +304,8 @@ export default {
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',
   'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
   'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',
+  'swarm.heldTitleOn': 'Warten auf freien Platz auf {machine}',
+  'swarm.heldElsewhere': 'Sie starten von selbst, sobald Platz frei ist.',
   'swarm.noRoomRunning': '{have} Sitzungen von Schwärmen arbeiten gerade, {limit} sind erlaubt.',
   'swarm.noRoomMemory': '{have} GB Arbeitsspeicher sind frei, {limit} GB werden benötigt.',
   'swarm.noRoomDisk': '{have} GB Speicherplatz sind frei, {limit} GB werden benötigt.',

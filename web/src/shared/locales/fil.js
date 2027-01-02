@@ -308,6 +308,8 @@ export default {
   'swarm.pausedJobs': 'Mga program na tumatakbo pa sa background: {count}.',
   'swarm.held': 'Naghihintay ng puwang sa computer na ito',
   'swarm.heldTitle': 'Naghihintay ng puwang sa computer na ito',
+  'swarm.heldTitleOn': 'Naghihintay ng puwang sa {machine}',
+  'swarm.heldElsewhere': 'Kusa silang magsisimula kapag may puwang na.',
   'swarm.noRoomRunning':
     '{have} session ng mga swarm ang gumagana ngayon, at {limit} ang pinapayagan.',
   'swarm.noRoomMemory': '{have} GB ng memory ang libre, at {limit} GB ang kailangan.',

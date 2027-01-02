@@ -305,6 +305,8 @@ export default {
   'swarm.pausedJobs': 'Programas que siguen ejecutándose en segundo plano: {count}.',
   'swarm.held': 'Espera a que haya capacidad en este equipo',
   'swarm.heldTitle': 'En espera de capacidad en este equipo',
+  'swarm.heldTitleOn': 'Esperando a que haya sitio en {machine}',
+  'swarm.heldElsewhere': 'Se inician solas cuando hay sitio.',
   'swarm.noRoomRunning': 'Hay {have} sesiones de enjambres trabajando y el máximo es {limit}.',
   'swarm.noRoomMemory': 'Hay {have} GB de memoria libres y se necesitan {limit} GB.',
   'swarm.noRoomDisk': 'Hay {have} GB de disco libres y se necesitan {limit} GB.',

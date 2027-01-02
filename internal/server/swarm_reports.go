@@ -53,6 +53,7 @@ func (s *Server) reportToParent(sessionID string) (isWithheld bool) {
 	if s.swarms == nil || s.chatQueue == nil {
 		return false
 	}
+	s.noteRunOver(sessionID)
 	s.swarmTold.mu.Lock()
 	isOfUser, wroteAt := s.swarmTold.startedByUser[sessionID], s.swarmTold.wroteAt[sessionID]
 	_, isByPause := s.swarmTold.byPause[sessionID]
@@ -100,6 +101,9 @@ func isWhole(end sessions.End) bool {
 // deliverReport: sessionID can be an awayKey.
 func (s *Server) deliverReport(sessionID, parent, name string, end sessions.End) (isWithheld bool) {
 	uuid := strings.TrimSuffix(sessionID[strings.LastIndexAny(sessionID, "_/")+1:], ".jsonl")
+	if machineID, _, isAway := strings.Cut(sessionID, "/"); isAway {
+		uuid = machineID + "_" + uuid // the machine chose its id, which can be that of a session here
+	}
 	message := sessions.SenderMark(name, uuid) + "\n\n" + reportOf(end)
 	if isHeld, err := s.swarms.HoldReport(parent, message); err != nil || isHeld {
 		if err != nil {
@@ -158,7 +162,7 @@ func (s *Server) isByUser(r *http.Request) bool {
 	if r.Header.Get(machines.AgentHeader) != "" {
 		return false
 	}
-	if s.messageSource(r) != "" {
+	if isPerson(s.messageSource(r)) {
 		return true
 	}
 	caller, err := s.callingSession(r)

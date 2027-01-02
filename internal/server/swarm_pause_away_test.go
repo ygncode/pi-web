@@ -389,8 +389,8 @@ func TestAPauseWhoseAnswerWasLost(t *testing.T) {
 	}
 	restThere(there, id)
 	saysThere(t, remote, id, "e2", "e1", stoppedThere)
-	if err := hub.lookAway(t.Context(), machine, map[string]string{}); err == nil {
-		t.Fatal("nobody knows yet who made that end")
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the machine knows who made that end", got)
 	}
 	order(t, hub, url, "resume")
 	if got := reportsOf(t, hub); got != 0 || !isResumed(queueOf(t, remote, id)) {
@@ -483,6 +483,47 @@ func TestAnOlderPiWebThatCannotStopItIsNotAskedForEver(t *testing.T) {
 	}
 }
 
+// A background job wakes pi during the pause, and the pause ends that run too.
+func TestARunThatBeginsDuringThePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal(got)
+	}
+	order(t, hub, url, "pause")
+	last := "e2"
+	for _, entry := range []string{"e3", "e4"} { // twice
+		there.set(map[string]workers.WorkerStatus{id: responding})
+		remote.keepPaused()
+		remote.keepPaused()
+		restThere(there, id)
+		saysThere(t, remote, id, entry, last, stoppedThere)
+		remote.reportToParent(id) // as at the end of each run
+		last = entry
+		if got := reportsOf(t, hub); got != 1 {
+			t.Fatal("the lead is told of the pause", entry, got)
+		}
+	}
+	order(t, hub, url, "resume")
+	saysThere(t, remote, id, "e5", last, stoppedThere)
+	if got := reportsOf(t, hub); got != 2 {
+		t.Fatal("his own stop is hidden", got)
+	}
+}
+
+// He resumes it there before its run has stopped, and stops that run later himself.
+func TestAStopAfterAResumeOnItsOwnPageIsTold(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	byUser(t, url+"/m/pirc/api/swarm?id="+id, `{"resume":true}`)
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal(got)
+	}
+}
+
 // The machine has had a higher number: by mistake, by a program there, or because this
 // computer has an older copy of its database.
 func TestAnOrderIsNeverTakenForDoneWhenItWasNotFollowed(t *testing.T) {
@@ -532,7 +573,7 @@ func TestWhoCanGiveAnOrder(t *testing.T) {
 		t.Fatal("a session gives orders", status)
 	}
 	rows := func() (count int) {
-		if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM swarm_orders_here) + (SELECT COUNT(*) FROM swarm_paused_here)`).Scan(&count); err != nil {
+		if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM swarm_session_orders) + (SELECT COUNT(*) FROM swarm_paused_here)`).Scan(&count); err != nil {
 			t.Fatal(err)
 		}
 		return count
@@ -637,4 +678,114 @@ func TestAResumeWaitsForASessionThatCannotBeReadNow(t *testing.T) {
 	if got := queueOf(t, remote, id); !isResumed(got) || remote.isPaused(id) {
 		t.Fatalf("%q", got)
 	}
+}
+
+// pi-web there was stopped when the run ended, so it did not hear of the end.
+func TestAMissedEndDoesNotHideTheNextPause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	last := "e1"
+	for i, entry := range []string{"e2", "e3", "e4"} {
+		there.set(map[string]workers.WorkerStatus{id: responding})
+		order(t, hub, url, "pause")
+		restThere(there, id)
+		saysThere(t, remote, id, entry, last, stoppedThere)
+		last = entry
+		if got := reportsOf(t, hub); got != 0 {
+			t.Fatalf("pause %d: the lead is told that the user stopped it", i+1)
+		}
+		order(t, hub, url, "resume")
+	}
+}
+
+// It missed the end of a run that was resumed while it was ending, and starts again.
+func TestAfterARestartTheNextPauseIsCounted(t *testing.T) {
+	_, _, remote, _, id := startAwayPause(t)
+	if err := errors.Join(remote.swarms.BeginOrderHere(id, 5), remote.swarms.NoteEndMade(id), remote.swarms.NoteEndMade(id)); err != nil {
+		t.Fatal(err)
+	}
+	before, isEnding, err := remote.swarms.EndHere(id)
+	if err != nil || before != 6 || !isEnding {
+		t.Fatal(before, isEnding, err)
+	}
+	if err := errors.Join(remote.swarms.NoteAllRunsOver(), remote.swarms.NoteEndMade(id)); err != nil {
+		t.Fatal(err)
+	}
+	if after, _, err := remote.swarms.EndHere(id); err != nil || after <= before {
+		t.Fatal(before, after, err)
+	}
+}
+
+// What this computer has seen can be from an older pi-web there, or from before its
+// database was lost.
+func TestACountThatBeginsAnewIsAboveWhatWasSeen(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal(got)
+	}
+	order(t, hub, url, "resume")
+	if _, err := remote.db.Exec(`DELETE FROM swarm_session_orders`); err != nil {
+		t.Fatal(err)
+	}
+	there.set(map[string]workers.WorkerStatus{id: responding})
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e3", "e2", stoppedThere)
+	if got := reportsOf(t, hub); got != 0 {
+		t.Fatal("the lead is told of the pause", got)
+	}
+}
+
+// A database that a build between #537 and #556 has made.
+func TestAnOrderOnADatabaseOfThatTime(t *testing.T) {
+	hub, url, remote, _, id := startAwayPause(t)
+	if _, err := remote.db.Exec(`CREATE TABLE swarm_orders_here (session_id TEXT PRIMARY KEY, number INTEGER NOT NULL, made INTEGER NOT NULL)`); err != nil {
+		t.Fatal(err)
+	}
+	order(t, hub, url, "pause")
+	if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "done" || !remote.isPaused(id) {
+		t.Fatalf("%+v %v", orders, err)
+	}
+}
+
+// This computer looks only when the next run there is at work.
+func TestAnEndByPauseThatIsSeenLate(t *testing.T) {
+	next := `{"role":"user","content":"The job is done"}`
+	for name, stop := range map[string]func(t *testing.T, hub *Server, url, id string){
+		"a run that begins during the pause": func(t *testing.T, hub *Server, url, _ string) { order(t, hub, url, "pause") },
+		"resumed on its own page": func(t *testing.T, hub *Server, url, id string) {
+			order(t, hub, url, "stop")
+			byUser(t, url+"/m/pirc/api/swarm?id="+id, `{"resume":true}`)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			hub, url, remote, there, id := startAwayPause(t)
+			stop(t, hub, url, id)
+			restThere(there, id)
+			saysThere(t, remote, id, "e2", "e1", stoppedThere)
+			remote.reportToParent(id)
+			saysThere(t, remote, id, "e3", "e2", next)
+			there.set(map[string]workers.WorkerStatus{id: responding})
+			if got := reportsOf(t, hub); got != 0 {
+				t.Fatal("the lead is told of the pause", got)
+			}
+		})
+	}
+	t.Run("the user stopped the run before", func(t *testing.T) {
+		hub, url, remote, there, id := startAwayPause(t)
+		saysThere(t, remote, id, "e2", "e1", stoppedThere)
+		saysThere(t, remote, id, "e3", "e2", next)
+		there.set(map[string]workers.WorkerStatus{id: responding})
+		order(t, hub, url, "pause")
+		if got := reportsOf(t, hub); got != 1 {
+			t.Fatal("his own stop is hidden", got)
+		}
+		restThere(there, id)
+		saysThere(t, remote, id, "e4", "e3", stoppedThere)
+		if got := reportsOf(t, hub); got != 1 {
+			t.Fatal("the lead is told of the pause", got)
+		}
+	})
 }

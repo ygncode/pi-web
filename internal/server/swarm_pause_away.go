@@ -116,7 +116,7 @@ func stopOlder(ctx context.Context, remote machines.Remote, order swarms.Order) 
 	if errors.Is(err, machines.ErrUnsupported) || errors.As(err, &refused) {
 		return order.Made, nil // it is gone, or runs in a terminal: asking again changes nothing
 	}
-	return order.Number, err
+	return max(order.Made, order.Seen) + 1, err
 }
 
 // orderLock is held while an order is on its way to a machine, and while it is decided
@@ -176,6 +176,15 @@ func wasStopped(end sessions.End) bool {
 
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		made, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "isEnding": isEnding})
+		return
+	}
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
@@ -204,8 +213,7 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 }
 
 // followOrder follows each order once. One with a lower number than the newest is not
-// followed, and the answer says so. made is the order that has ended a run of the session
-// last.
+// followed, and the answer says so. made: see swarms.OrdersHereTableDDL.
 func (s *Server) followOrder(sessionID, what string, number int64) (newest, made int64, err error) {
 	s.ordersHereMu.Lock()
 	defer s.ordersHereMu.Unlock()
@@ -227,15 +235,16 @@ func (s *Server) followOrder(sessionID, what string, number int64) (newest, made
 	if err != nil || number <= newest && number < swarms.MaxOrderNumber {
 		return newest, made, err
 	}
-	endsRun := false
+	if err := s.swarms.BeginOrderHere(sessionID, number); err != nil {
+		return 0, 0, err
+	}
 	if what == swarms.OrderResume {
 		err = s.resumeHere(sessionID)
 	} else {
-		endsRun = s.isResponding(sessionID)
 		err = s.pauseHere(sessionID, what == swarms.OrderStop)
 	}
 	if err == nil {
-		err = s.swarms.NoteOrderHere(sessionID, number, endsRun)
+		err = s.swarms.NoteOrderHere(sessionID, number)
 	}
 	if err != nil {
 		return 0, 0, err
@@ -270,6 +279,9 @@ func (s *Server) pauseHere(sessionID string, now bool) error {
 
 // resumeHere also takes the mark of a session that is archived by now.
 func (s *Server) resumeHere(sessionID string) error {
+	if !s.isResponding(sessionID) {
+		s.noteRunOver(sessionID)
+	}
 	wasPaused, withSwarm, err := s.swarms.ResumeHere(sessionID)
 	if err != nil || !wasPaused {
 		return err
@@ -301,11 +313,14 @@ func (s *Server) resumeHere(sessionID string) error {
 	return nil
 }
 
-// answerPausedHere is /api/swarm for a session in no swarm of this computer that the one
-// of its lead has paused. So its own page says why it waits, and the user can resume it.
-func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
+// answerGuest is /api/swarm for a session in no swarm of this computer that waits here
+// for one on another computer: it is paused, or there is no room. So its own page says
+// why, and the user can let it go on.
+func (s *Server) answerGuest(w http.ResponseWriter, r *http.Request) bool {
 	id := r.URL.Query().Get("id")
-	if isPaused, err := s.swarms.IsPausedHere(id); err != nil || !isPaused {
+	isPaused, pausedErr := s.swarms.IsPausedHere(id)
+	isWaiting, waitingErr := s.swarms.IsWaiting(id)
+	if pausedErr != nil || waitingErr != nil || !isPaused && !isWaiting {
 		return false
 	}
 	resolved, err := s.resolveSummary(id)
@@ -314,14 +329,19 @@ func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
 	}
 	if r.Method == http.MethodPost {
 		var body struct {
-			Resume bool `json:"resume"`
+			Resume      bool `json:"resume"`
+			StartAnyway bool `json:"startAnyway"`
 		}
 		if !decodeJSONBody(w, r, &body) {
 			return true
 		}
-		if body.Resume && !s.isByUser(r) {
-			writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
+		if (body.Resume || body.StartAnyway) && !s.isByUser(r) {
+			writeJSONError(w, http.StatusForbidden, "only the user can let this session go on")
 			return true
+		}
+		if body.StartAnyway {
+			s.letIn(id)
+			isWaiting = false
 		}
 		if body.Resume {
 			if err := s.resumeHere(id); err != nil {
@@ -331,9 +351,17 @@ func (s *Server) answerPausedHere(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	session := swarmSession{ID: id, Name: resolved.Session.Name, Project: resolved.Session.Project, State: string(workers.WorkerStateIdle)}
-	if s.computeRunningStatus(id) {
+	if isWaiting {
+		session.State = "held"
+	} else if s.computeRunningStatus(id) {
 		session.State = string(workers.WorkerStateRunning)
 	}
-	writeJSON(w, 0, map[string]any{"paused": s.isPaused(id), "sessions": []swarmSession{session}, "tellsEnds": true})
+	var why *noRoom
+	if isWaiting {
+		s.room.mu.Lock()
+		why = s.lookForRoomLocked(r.Context())
+		s.room.mu.Unlock()
+	}
+	writeJSON(w, 0, map[string]any{"paused": s.isPaused(id), "noRoom": why, "sessions": []swarmSession{session}, "tellsEnds": true})
 	return true
 }

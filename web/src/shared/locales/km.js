@@ -298,6 +298,8 @@ export default {
   'swarm.pausedJobs': 'កម្មវិធីដែលនៅតែដំណើរការនៅផ្ទៃខាងក្រោយ៖ {count}។',
   'swarm.held': 'រង់ចាំកន្លែងទំនេរលើកុំព្យូទ័រនេះ',
   'swarm.heldTitle': 'កំពុងរង់ចាំកន្លែងទំនេរលើកុំព្យូទ័រនេះ',
+  'swarm.heldTitleOn': 'កំពុងរង់ចាំកន្លែងទំនេរនៅលើ {machine}',
+  'swarm.heldElsewhere': 'សម័យទាំងនោះនឹងចាប់ផ្តើមដោយខ្លួនឯង នៅពេលមានកន្លែងទំនេរ។',
   'swarm.noRoomRunning': 'សម័យរបស់ក្រុមចំនួន {have} កំពុងធ្វើការ ហើយចំនួនដែលអនុញ្ញាតគឺ {limit}។',
   'swarm.noRoomMemory': 'អង្គចងចាំនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',
   'swarm.noRoomDisk': 'ថាសនៅទំនេរ {have} GB ហើយត្រូវការ {limit} GB។',

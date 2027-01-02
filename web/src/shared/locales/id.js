@@ -301,6 +301,8 @@ export default {
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang di komputer ini',
   'swarm.heldTitle': 'Menunggu ruang di komputer ini',
+  'swarm.heldTitleOn': 'Menunggu tempat di {machine}',
+  'swarm.heldElsewhere': 'Sesi-sesi ini dimulai dengan sendirinya saat ada tempat.',
   'swarm.noRoomRunning': '{have} sesi swarm sedang bekerja, dan batasnya {limit}.',
   'swarm.noRoomMemory': 'Memori yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',
   'swarm.noRoomDisk': 'Ruang disk yang kosong {have} GB, dan yang dibutuhkan {limit} GB.',

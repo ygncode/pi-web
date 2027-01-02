@@ -33,9 +33,13 @@ func (s *Server) pauseSwarm(swarm swarms.Swarm, now bool) error {
 
 func (s *Server) stopForPause(sessionID string, now bool) {
 	if !s.isResponding(sessionID) {
+		s.noteRunOver(sessionID)
 		return
 	}
 	if err := s.swarms.NoteInterrupted(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "pause %s: %v\n", sessionID, err)
+	}
+	if err := s.swarms.NoteEndMade(sessionID); err != nil {
 		fmt.Fprintf(os.Stderr, "pause %s: %v\n", sessionID, err)
 	}
 	s.noteStoppedByPause(sessionID, now)
@@ -135,6 +139,13 @@ func (s *Server) goOn(sessionID string) {
 	}
 	if _, err := s.chatQueue.Add(sessionID, resumedMessage, resumedMessage, nil, ""); err != nil {
 		fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
+	}
+}
+
+// noteRunOver is also called where nothing runs, because an end can be missed.
+func (s *Server) noteRunOver(sessionID string) {
+	if err := s.swarms.NoteRunOver(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "end of %s: %v\n", sessionID, err)
 	}
 }
 

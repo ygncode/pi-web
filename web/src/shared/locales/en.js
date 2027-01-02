@@ -300,6 +300,8 @@ export default {
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
   'swarm.held': 'Waits for room on this computer',
   'swarm.heldTitle': 'Waiting for room on this computer',
+  'swarm.heldTitleOn': 'Waiting for room on {machine}',
+  'swarm.heldElsewhere': 'They start by themselves when there is room.',
   'swarm.noRoomRunning': '{have} sessions of swarms are at work, and {limit} may be.',
   'swarm.noRoomMemory': '{have} GB of memory are free, and {limit} GB are needed.',
   'swarm.noRoomDisk': '{have} GB of the disk are free, and {limit} GB are needed.',

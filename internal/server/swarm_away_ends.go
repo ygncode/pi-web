@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -69,6 +70,7 @@ func (s *Server) listedFrom(sessionID string) string {
 // happened there, until ctx ends. What the machine sends is only the sign to look.
 func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs <-chan struct{}) {
 	seen := map[string]string{} // by session, its last activity when it was looked at
+	waits := map[string]time.Time{}
 	var retry <-chan time.Time
 	for {
 		select {
@@ -81,7 +83,50 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 		if err := errors.Join(s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
+		if s.noteWaitsAway(ctx, machine, waits) {
+			retry = time.After(awayLookRetry)
+		}
 	}
+}
+
+// noteWaitsAway tells the user once of a session that waits long for room on machine.
+// waits has since when each does, and the zero time once he was told.
+func (s *Server) noteWaitsAway(ctx context.Context, machine machines.Machine, waits map[string]time.Time) (isAnyWaiting bool) {
+	all, err := s.swarms.AllAway()
+	if err != nil || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == machine.ID }) {
+		return false
+	}
+	rows, err := machines.Remote{Machine: machine}.Sessions(ctx)
+	if err != nil {
+		return false
+	}
+	held := map[string]bool{}
+	for _, row := range rows {
+		held[row.ID] = row.Held
+	}
+	for _, away := range all {
+		if away.Machine != machine.ID || !held[away.SessionID] {
+			if away.Machine == machine.ID {
+				delete(waits, away.SessionID)
+			}
+			continue
+		}
+		isAnyWaiting = true
+		since, isKnown := waits[away.SessionID]
+		if !isKnown {
+			waits[away.SessionID] = s.now()
+			continue
+		}
+		parent := s.listedFrom(away.StartedBy)
+		if since.IsZero() || s.now().Sub(since) < longWait || parent == "" || s.isPaused(parent) {
+			continue
+		}
+		waits[away.SessionID] = time.Time{}
+		if swarm, err := s.swarms.Of(parent); err == nil && swarm.ID != "" && s.mayTell(machine.ID) {
+			s.tellNeedsYou(swarm, parent)
+		}
+	}
+	return isAnyWaiting
 }
 
 // lookAway tells of every run of a swarm that has ended on machine since the last look.
@@ -118,7 +163,7 @@ func (s *Server) lookAway(ctx context.Context, machine machines.Machine, seen ma
 			continue
 		}
 		away.Name = sessions.PlainLine(row.Name, 200)
-		if err := s.endedAway(away, machine.Name, end, !work.IsResponding); err != nil {
+		if err := s.endedAway(ctx, remote, away, end, !work.IsResponding); err != nil {
 			failed = err
 			continue
 		}
@@ -211,7 +256,7 @@ func shortEntryID(id string) string {
 
 // endedAway does for a session on another machine what notifyResponseDone does for one
 // of this computer.
-func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.End, isOver bool) error {
+func (s *Server) endedAway(ctx context.Context, remote machines.Remote, away swarms.Away, end sessions.End, isOver bool) error {
 	if end.ID == "" {
 		return nil
 	}
@@ -221,13 +266,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	isNew, err := s.swarms.IsNewEnd(key, entryID)
 	isByPause := false
 	if err == nil && isNew {
-		var isOpen bool
-		if isOpen, err = s.swarms.HasOpenOrder(away.Machine, away.SessionID); err == nil && isOpen {
-			err = errors.New("the machine has not answered to an order yet")
-		}
-		if err == nil {
-			isByPause, err = s.swarms.TakeEndByPause(away.Machine, away.SessionID, wasStopped(end), isOver)
-		}
+		isByPause, err = s.isEndByPause(ctx, remote, away, end, isOver)
 		if err == nil {
 			isNew, err = s.swarms.NoteEnd(key, entryID)
 		}
@@ -244,7 +283,7 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 	if err != nil || swarm.ID == "" {
 		return err
 	}
-	name := strings.TrimSpace(away.Name + " on " + sessions.PlainLine(machineName, 80))
+	name := strings.TrimSpace(away.Name + " on " + sessions.PlainLine(remote.Machine.Name, 80))
 	if end.Question == nil && swarm.Reports && s.deliverReport(key, parent, name, end) {
 		s.tellReportsWait(parent)
 		return nil
@@ -253,6 +292,24 @@ func (s *Server) endedAway(away swarms.Away, machineName string, end sessions.En
 		s.tellSwarmNews(key, news)
 	}
 	return nil
+}
+
+// isEndByPause asks the machine, which knows what its pause has ended, also when a run
+// began during the pause or the user resumed the session there.
+func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away swarms.Away, end sessions.End, isOver bool) (bool, error) {
+	order, hasOrder, err := s.swarms.OrderOf(away.Machine, away.SessionID)
+	if err != nil || !hasOrder {
+		return false, err
+	}
+	made, isEnding, err := remote.MadeEnd(ctx, away.SessionID)
+	if errors.Is(err, machines.ErrUnsupported) {
+		// An older pi-web: what the last order did there.
+		made, isEnding, err = order.Made, order.What != swarms.OrderResume, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isEnding && !isOver)
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

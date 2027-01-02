@@ -37,6 +37,27 @@ var createsSession = map[string]bool{
 	"api/clone-session": true,
 }
 
+// guest is what a new session on another machine gets from the computer of its swarm.
+type guest struct {
+	Rules string `json:"rules"`
+}
+
+// welcomeGuest is the other side: the session waits for room and gets the rules like one
+// of a swarm here. Only a hub can say so, not a program of a session of this computer that
+// claims to be one. As with the limits, this is no lock.
+func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
+	if from == nil || s.swarms == nil || r.Header.Get(machines.HubHeader) == "" {
+		return
+	}
+	if caller, err := s.callingSession(r); err != nil || caller != "" {
+		return
+	}
+	rules := []rune(from.Rules)
+	if err := s.swarms.AddGuest(sessionID, string(rules[:min(len(rules), 2*maxSwarmRules)])); err != nil {
+		fmt.Fprintf(os.Stderr, "%s gets no rules and no check for room: %v\n", sessionID, err)
+	}
+}
+
 // createAway passes on a request for a new session on another machine. When a session of
 // this computer asks, the new one takes a place in its swarm, which is kept here: the
 // machine only runs it.
@@ -67,13 +88,8 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	// Its swarm is here. The machine sees a hub, and would refuse the first or begin
 	// another. It reads the names in any case.
 	maps.DeleteFunc(fields, func(name string, _ json.RawMessage) bool {
-		return strings.EqualFold(name, "swarm") || strings.EqualFold(name, "newSwarm")
+		return strings.EqualFold(name, "swarm") || strings.EqualFold(name, "newSwarm") || strings.EqualFold(name, "guest")
 	})
-	if body, err = json.Marshal(fields); err != nil {
-		writeJSONError(w, http.StatusBadRequest, "invalid JSON body")
-		return
-	}
-
 	place, err := s.swarms.ReserveAway(caller, machineID, s.takesPlace(r.Context(), caller))
 	if refusal := swarms.Refusal(""); errors.As(err, &refusal) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": refusal.Error(), "reason": "swarm_limit"})
@@ -81,6 +97,16 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	}
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "could not add the session to its swarm: "+err.Error())
+		return
+	}
+
+	// Now there is a swarm. An older pi-web leaves this out of account.
+	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller)}); err == nil {
+		body, err = json.Marshal(fields)
+	}
+	if err != nil {
+		_ = s.swarms.GiveBackAway(place)
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -279,6 +305,10 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 		}
 		session.Name, session.Project, session.LastActivity = name, sessions.PlainLine(row.Project, 1000), sessions.PlainLine(row.LastActivity, 64)
 		session.Model = sessions.PlainLine(row.Model, 100)
+		if row.Held {
+			session.State = "held"
+			continue
+		}
 		if !withRuns {
 			continue
 		}

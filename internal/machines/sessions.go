@@ -18,6 +18,8 @@ type Session struct {
 	Project      string `json:"project"`
 	Model        string `json:"model"`
 	LastActivity string `json:"lastActivity"`
+	// Held: its first message waits for room there.
+	Held bool `json:"held"`
 }
 
 // Sessions are those that are not archived.

@@ -292,6 +292,8 @@ export default {
   'swarm.pausedJobs': '仍在后台运行的程序:{count} 个。',
   'swarm.held': '等待此计算机有空余资源',
   'swarm.heldTitle': '正在等待此计算机有空余资源',
+  'swarm.heldTitleOn': '正在等待 {machine} 上有空位',
+  'swarm.heldElsewhere': '有空位时,它们会自行启动。',
   'swarm.noRoomRunning': '群组中有 {have} 个会话正在工作,上限为 {limit} 个。',
   'swarm.noRoomMemory': '可用内存为 {have} GB,需要 {limit} GB。',
   'swarm.noRoomDisk': '可用磁盘空间为 {have} GB,需要 {limit} GB。',

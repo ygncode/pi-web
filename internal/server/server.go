@@ -354,6 +354,9 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.GiveBackAll(); err != nil {
 		fmt.Fprintf(os.Stderr, "places in swarms: %v\n", err)
 	}
+	if err := s.swarms.NoteAllRunsOver(); err != nil {
+		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
+	}
 	if err := s.control.FailUnfinished(); err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
@@ -465,6 +468,7 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_paused table", swarms.PausedTableDDL},
 		{"swarm_interrupted table", swarms.InterruptedTableDDL},
 		{"swarm_paused_here table", swarms.PausedHereTableDDL},
+		{"swarm_guests table", swarms.GuestsTableDDL},
 		{"swarm_away_orders table", swarms.OrdersTableDDL},
 		{"swarm_order_numbers table", swarms.OrderNumbersTableDDL},
 		{"swarm_orders_here table", swarms.OrdersHereTableDDL},
