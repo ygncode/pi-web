@@ -1038,7 +1038,7 @@ export default {
     '这样一来，任何能使用你 Telegram 账号的人都可以在这台电脑上运行命令。请先在 Telegram 中开启两步验证。Telegram 会存储这些消息，并且能够读取它们。',
   'telegram.stepBot':
     '在 Telegram 中打开 @BotFather 并发送 /newbot。不要将这个机器人用于其他用途。',
-  'telegram.stepToken': '将 BotFather 给你的令牌复制到这里。',
+  'telegram.stepToken': '将从 BotFather 获取的令牌粘贴到下方。',
   'telegram.stepPair': '然后连接你自己的账号。机器人不会回复其他任何人。',
   'telegram.token': '机器人的令牌',
   'telegram.tokenHint': '它保存在一个只有你在这台电脑上的用户才能读取的文件中，并且不会再次显示。',

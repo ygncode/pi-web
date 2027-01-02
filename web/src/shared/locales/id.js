@@ -1096,7 +1096,7 @@ export default {
     'Siapa pun yang dapat menggunakan akun Telegram Anda akan dapat menjalankan perintah di komputer ini. Aktifkan dulu verifikasi dua langkah di Telegram. Telegram menyimpan pesan-pesan tersebut dan dapat membacanya.',
   'telegram.stepBot':
     'Di Telegram, buka @BotFather dan kirim /newbot. Jangan gunakan bot ini untuk hal lain.',
-  'telegram.stepToken': 'Salin token yang diberikan BotFather ke sini.',
+  'telegram.stepToken': 'Tempel token dari BotFather di bawah ini.',
   'telegram.stepPair': 'Lalu hubungkan akun Anda sendiri. Bot tidak menjawab orang lain.',
   'telegram.token': 'Token bot',
   'telegram.tokenHint':

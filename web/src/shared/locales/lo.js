@@ -1075,7 +1075,7 @@ export default {
   'telegram.warning':
     'ຜູ້ໃດກໍຕາມທີ່ໃຊ້ບັນຊີ Telegram ຂອງທ່ານໄດ້ ຈະສາມາດສັ່ງຄຳສັ່ງໃນຄອມພິວເຕີນີ້ໄດ້. ເປີດການຢືນຢັນສອງຂັ້ນຕອນໃນ Telegram ກ່ອນ. Telegram ເກັບຂໍ້ຄວາມໄວ້ ແລະ ສາມາດອ່ານໄດ້.',
   'telegram.stepBot': 'ໃນ Telegram, ເປີດ @BotFather ແລ້ວສົ່ງ /newbot. ຢ່າໃຊ້ບັອດນີ້ເພື່ອຢ່າງອື່ນ.',
-  'telegram.stepToken': 'ສຳເນົາໂທເຄັນທີ່ BotFather ໃຫ້ທ່ານມາໃສ່ບ່ອນນີ້.',
+  'telegram.stepToken': 'ວາງໂທເຄັນຈາກ BotFather ໃສ່ຂ້າງລຸ່ມນີ້.',
   'telegram.stepPair': 'ຈາກນັ້ນເຊື່ອມຕໍ່ບັນຊີຂອງທ່ານເອງ. ບັອດຈະບໍ່ຕອບຜູ້ອື່ນ.',
   'telegram.token': 'ໂທເຄັນຂອງບັອດ',
   'telegram.tokenHint':

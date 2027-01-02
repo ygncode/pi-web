@@ -1105,7 +1105,7 @@ export default {
     '有効にすると、あなたの Telegram アカウントを使える人は誰でも、このコンピューターでコマンドを実行できるようになります。先に Telegram で2段階認証を有効にしてください。Telegram はメッセージを保存し、その内容を読むことができます。',
   'telegram.stepBot':
     'Telegram で @BotFather を開き、/newbot を送信します。このボットは他の用途に使わないでください。',
-  'telegram.stepToken': 'BotFather から受け取ったトークンをここにコピーします。',
+  'telegram.stepToken': 'BotFather から受け取ったトークンを下に貼り付けてください。',
   'telegram.stepPair': '次に、自分のアカウントを接続します。ボットは他の人には応答しません。',
   'telegram.token': 'ボットのトークン',
   'telegram.tokenHint':

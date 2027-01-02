@@ -1106,7 +1106,7 @@ export default {
     'Quien pueda usar tu cuenta de Telegram podrá ejecutar comandos en este ordenador. Activa antes la verificación en dos pasos en Telegram. Telegram almacena los mensajes y puede leerlos.',
   'telegram.stepBot':
     'En Telegram, abre @BotFather y envía /newbot. No uses este bot para nada más.',
-  'telegram.stepToken': 'Copia aquí el token que te da BotFather.',
+  'telegram.stepToken': 'Pega abajo el token de BotFather.',
   'telegram.stepPair': 'Después, conecta tu propia cuenta. El bot no responde a nadie más.',
   'telegram.token': 'Token del bot',
   'telegram.tokenHint':

@@ -1115,7 +1115,7 @@ export default {
     'Sinumang makakagamit ng Telegram account mo ay makakapagpatakbo ng mga command sa computer na ito. I-on muna ang two-step verification sa Telegram. Iniimbak ng Telegram ang mga mensahe at nababasa nito ang mga iyon.',
   'telegram.stepBot':
     'Sa Telegram, buksan ang @BotFather at ipadala ang /newbot. Huwag gamitin ang bot na ito sa iba pang bagay.',
-  'telegram.stepToken': 'Kopyahin dito ang token na ibibigay sa iyo ng BotFather.',
+  'telegram.stepToken': 'I-paste sa ibaba ang token mula kay BotFather.',
   'telegram.stepPair':
     'Pagkatapos, ikonekta ang sarili mong account. Walang ibang sasagutin ang bot.',
   'telegram.token': 'Token ng bot',

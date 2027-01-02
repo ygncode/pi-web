@@ -1117,7 +1117,7 @@ export default {
     'ထိုအခါ သင့် Telegram အကောင့်ကို သုံးနိုင်သူ မည်သူမဆို ဤကွန်ပျူတာတွင် command များ run နိုင်ပါမည်။ Telegram တွင် အဆင့်နှစ်ဆင့် အတည်ပြုခြင်းကို အရင်ဖွင့်ပါ။ Telegram သည် မက်ဆေ့ချ်များကို သိမ်းဆည်းထားပြီး ဖတ်နိုင်ပါသည်။',
   'telegram.stepBot':
     'Telegram တွင် @BotFather ကိုဖွင့်ပြီး /newbot ဟု ပို့ပါ။ ဤ bot ကို အခြားဘာအတွက်မျှ မသုံးပါနှင့်။',
-  'telegram.stepToken': 'BotFather ပေးသော token ကို ဤနေရာသို့ ကူးထည့်ပါ။',
+  'telegram.stepToken': 'BotFather ထံမှ ရရှိသော token ကို အောက်တွင် ကူးထည့်ပါ။',
   'telegram.stepPair':
     'ထို့နောက် သင့်ကိုယ်ပိုင်အကောင့်ကို ချိတ်ဆက်ပါ။ Bot သည် အခြားမည်သူ့ကိုမျှ အဖြေမပေးပါ။',
   'telegram.token': 'Bot ၏ token',

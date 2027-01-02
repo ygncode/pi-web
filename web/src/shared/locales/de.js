@@ -1116,7 +1116,7 @@ export default {
     'Wer dein Telegram-Konto benutzen kann, kann dann Befehle auf diesem Computer ausführen. Aktiviere zuerst die zweistufige Bestätigung in Telegram. Telegram speichert die Nachrichten und kann sie lesen.',
   'telegram.stepBot':
     'Öffne in Telegram @BotFather und sende /newbot. Verwende diesen Bot für nichts anderes.',
-  'telegram.stepToken': 'Kopiere das Token, das BotFather dir gibt, hierher.',
+  'telegram.stepToken': 'Füge unten das Token von BotFather ein.',
   'telegram.stepPair': 'Verbinde dann dein eigenes Konto. Der Bot antwortet niemandem sonst.',
   'telegram.token': 'Token des Bots',
   'telegram.tokenHint':

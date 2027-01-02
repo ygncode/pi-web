@@ -1651,6 +1651,12 @@ body.pi-session-page .terminal-new {
 }
 .settings-telegram .settings-row-label {
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A link and a button beside each other. */
+.settings-telegram .settings-link {
+  font-family: var(--font-sans);
+  font-weight: 500;
 }
 .settings-row-label .settings-telegram-problem {
   color: var(--danger, #e06c75);
@@ -1712,7 +1718,10 @@ body.pi-session-page .terminal-new {
     flex-direction: row;
     justify-content: flex-start;
   }
-  .settings-telegram-quiet {
+  .settings-telegram-quiet,
+  .settings-telegram .settings-link,
+  .settings-telegram .btn-primary,
+  .settings-telegram .btn-secondary {
     min-height: 44px;
   }
 }

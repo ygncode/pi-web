@@ -1088,7 +1088,7 @@ export default {
     'Khi đó, bất kỳ ai dùng được tài khoản Telegram của bạn đều có thể chạy lệnh trên máy tính này. Hãy bật xác minh hai bước trong Telegram trước. Telegram lưu trữ các tin nhắn và có thể đọc chúng.',
   'telegram.stepBot':
     'Trong Telegram, mở @BotFather và gửi /newbot. Không dùng bot này cho việc nào khác.',
-  'telegram.stepToken': 'Sao chép token mà BotFather cấp cho bạn vào đây.',
+  'telegram.stepToken': 'Dán token từ BotFather vào bên dưới.',
   'telegram.stepPair': 'Sau đó kết nối tài khoản của chính bạn. Bot không trả lời ai khác.',
   'telegram.token': 'Token của bot',
   'telegram.tokenHint':

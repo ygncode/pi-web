@@ -1074,7 +1074,7 @@ export default {
   'telegram.warning':
     'เมื่อเปิดใช้แล้ว ใครก็ตามที่ใช้บัญชี Telegram ของคุณได้จะสามารถรันคำสั่งบนคอมพิวเตอร์เครื่องนี้ได้ โปรดเปิดการยืนยันแบบสองขั้นตอนใน Telegram ก่อน Telegram จัดเก็บข้อความและสามารถอ่านข้อความเหล่านั้นได้',
   'telegram.stepBot': 'ใน Telegram ให้เปิด @BotFather แล้วส่ง /newbot อย่าใช้บอทนี้กับสิ่งอื่น',
-  'telegram.stepToken': 'คัดลอกโทเค็นที่ BotFather ให้มาวางที่นี่',
+  'telegram.stepToken': 'วางโทเค็นที่ได้จาก BotFather ด้านล่าง',
   'telegram.stepPair': 'จากนั้นเชื่อมต่อบัญชีของคุณเอง บอทจะไม่ตอบคนอื่น',
   'telegram.token': 'โทเค็นของบอท',
   'telegram.tokenHint':
