@@ -22,12 +22,12 @@ func TestAMessageOfAHubsSessionIsNotTheUsers(t *testing.T) {
 	}
 	makeOld(t, remote, "helper.jsonl", writeSessionFile(t, remote.sessionsDir, "p", "helper.jsonl"))
 	address := url + "/m/pirc/api/chat/queue?id=helper.jsonl"
-	sourceOfLast := func() string {
-		list, err := remote.chatQueue.List("helper.jsonl")
-		if err != nil || len(list.Items) == 0 {
-			t.Fatal(list.Items, err)
+	// List does not say it, so as it is stored.
+	sourceOfLast := func() (source string) {
+		if err := remote.db.QueryRow(`SELECT source FROM chat_queue_source WHERE session_id = 'helper.jsonl' ORDER BY position DESC LIMIT 1`).Scan(&source); err != nil {
+			t.Fatal(err)
 		}
-		return list.Items[len(list.Items)-1].Source
+		return source
 	}
 	isUsersRun := func(source string) bool {
 		remote.noteUserMessage("helper.jsonl", source)
