@@ -1921,8 +1921,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'แจ้งให้คุณทราบบนเว็บไซต์เมื่อ {when}',
   'autoUpdate.onFromHere': 'เปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.onFromWebsite': 'เปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.onFromHub': 'เปิดใช้จาก pi-web ของคอมพิวเตอร์เครื่องอื่นเมื่อ {when}',
   'autoUpdate.offFromHere': 'ปิดใช้ที่คอมพิวเตอร์เครื่องนี้เมื่อ {when}',
   'autoUpdate.offFromWebsite': 'ปิดใช้จากเว็บไซต์เมื่อ {when}',
+  'autoUpdate.offFromHub': 'ปิดใช้จาก pi-web ของคอมพิวเตอร์เครื่องอื่นเมื่อ {when}',
   'autoUpdate.saveFailed': 'ไม่ได้เปลี่ยนแปลง: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web อัปเดตตัวเองในเวลากลางคืน',

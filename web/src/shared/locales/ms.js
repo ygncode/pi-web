@@ -1983,8 +1983,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'Anda telah dimaklumkan di laman web pada {when}.',
   'autoUpdate.onFromHere': 'Dihidupkan pada komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Dihidupkan dari laman web pada {when}.',
+  'autoUpdate.onFromHub': 'Dihidupkan dari pi-web pada komputer lain pada {when}.',
   'autoUpdate.offFromHere': 'Dimatikan pada komputer ini pada {when}.',
   'autoUpdate.offFromWebsite': 'Dimatikan dari laman web pada {when}.',
+  'autoUpdate.offFromHub': 'Dimatikan dari pi-web pada komputer lain pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web mengemas kini dirinya sendiri pada waktu malam',

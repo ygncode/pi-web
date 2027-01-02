@@ -107,6 +107,7 @@ type autoUpdateResult struct {
 const (
 	changedHere      = "here"
 	changedByWebsite = "website"
+	changedByHub     = "hub"
 )
 
 // autoUpdateAgain are the results after which it is tried again in the same night. They
@@ -548,6 +549,8 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	by := changedHere
 	if auth.FromRemoteLine(r.Context()) {
 		by = changedByWebsite
+	} else if r.Header.Get(machines.HubHeader) != "" {
+		by = changedByHub
 	}
 	isFirstTold := false
 	err := s.autoUpdates.change(func(file *autoUpdateFile) {

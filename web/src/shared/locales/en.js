@@ -1925,8 +1925,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'You were told on the website on {when}.',
   'autoUpdate.onFromHere': 'Switched on at this computer on {when}.',
   'autoUpdate.onFromWebsite': 'Switched on from the website on {when}.',
+  'autoUpdate.onFromHub': 'Switched on from the pi-web of another computer on {when}.',
   'autoUpdate.offFromHere': 'Switched off at this computer on {when}.',
   'autoUpdate.offFromWebsite': 'Switched off from the website on {when}.',
+  'autoUpdate.offFromHub': 'Switched off from the pi-web of another computer on {when}.',
   'autoUpdate.saveFailed': 'Not changed: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web updates itself at night',
