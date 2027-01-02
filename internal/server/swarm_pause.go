@@ -100,27 +100,7 @@ func (s *Server) resumeSwarm(swarm swarms.Swarm) error {
 		return err
 	}
 	for _, sessionID := range interrupted {
-		isStopping := s.stopWhenSafe(sessionID, false)
-		s.swarmTold.mu.Lock()
-		isStopping = isStopping || s.swarmTold.byPause[sessionID]
-		if !isStopping {
-			delete(s.swarmTold.byPause, sessionID) // its next end is its own
-		}
-		s.swarmTold.mu.Unlock()
-		if s.isResponding(sessionID) && !isStopping {
-			continue // it had not come to the end of its step
-		}
-		resolved, err := s.resolveSummary(sessionID)
-		if err != nil {
-			continue // archived
-		}
-		end := s.sessionEnds.of(resolved.Path)
-		if !isStopping && !end.IsCutOff && end.StopReason != "aborted" && end.StopReason != "error" {
-			continue // it came to its own end
-		}
-		if _, err := s.chatQueue.Add(sessionID, resumedMessage, resumedMessage, nil, ""); err != nil {
-			fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
-		}
+		s.goOn(sessionID)
 	}
 	for _, node := range swarm.Nodes {
 		if node.SessionID != "" {
@@ -129,6 +109,40 @@ func (s *Server) resumeSwarm(swarm swarms.Swarm) error {
 		}
 	}
 	return nil
+}
+
+// goOn is for a session that was at work when it was paused.
+func (s *Server) goOn(sessionID string) {
+	isStopping := s.stopWhenSafe(sessionID, false)
+	s.swarmTold.mu.Lock()
+	isStopping = isStopping || s.swarmTold.byPause[sessionID]
+	if !isStopping {
+		delete(s.swarmTold.byPause, sessionID) // its next end is its own
+	}
+	s.swarmTold.mu.Unlock()
+	if s.isResponding(sessionID) && !isStopping {
+		s.pauseMadeNoEnd(sessionID)
+		return // it had not come to the end of its step
+	}
+	resolved, err := s.resolveSummary(sessionID)
+	if err != nil {
+		return // archived
+	}
+	end := s.sessionEnds.of(resolved.Path)
+	if !isStopping && !end.IsCutOff && end.StopReason != "aborted" && end.StopReason != "error" {
+		s.pauseMadeNoEnd(sessionID)
+		return // it came to its own end
+	}
+	if _, err := s.chatQueue.Add(sessionID, resumedMessage, resumedMessage, nil, ""); err != nil {
+		fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
+	}
+}
+
+// pauseMadeNoEnd is for the computer of the lead, which would not tell of the next end.
+func (s *Server) pauseMadeNoEnd(sessionID string) {
+	if err := s.swarms.NoteMadeNoEnd(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "resume %s: %v\n", sessionID, err)
+	}
 }
 
 // backgroundJobs of the swarm go on during a pause.

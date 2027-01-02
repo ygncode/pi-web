@@ -48,12 +48,8 @@ func (s *Server) followMachineRuns(ctx context.Context) {
 			following.update(ctx, list, func(ctx context.Context, machine machines.Machine) {
 				followers.Go(func() {
 					signs := make(chan struct{}, 1)
-					look := func() {
-						select {
-						case signs <- struct{}{}:
-						default: // it will look anyway
-						}
-					}
+					s.awaySigns.Store(machine.ID, signs)
+					look := func() { s.lookAtMachine(machine.ID) }
 					followers.Go(func() { s.watchAway(ctx, machine, signs) })
 					notify := s.machineRunNotifier(ctx, machine.ID)
 					// Also when there is no connection: an old pi-web does not say when runs end.

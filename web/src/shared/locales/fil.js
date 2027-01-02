@@ -301,7 +301,7 @@ export default {
     'Masyadong luma ang pi-web sa computer na iyon para dito. Walang na-pause o inihinto.',
   'swarm.pausedHere': 'Naka-pause sa computer na ito',
   'swarm.pausedAway':
-    'Magpapatuloy ang mga session sa ibang mga machine hanggang sa ihinto mo ang mga ito.',
+    'Hindi umabot ang pag-pause sa lahat ng session sa ibang mga computer. Magpapatuloy ang mga iyon hanggang sa ihinto mo ang mga ito.',
   'swarm.pausedUnknown': 'Hindi sumasagot ang mga ito, at maaaring gumagana pa rin: {names}.',
   'swarm.stateIdle': 'Hindi gumagana',
   'swarm.stateOffline': 'Hindi sumasagot ang machine',

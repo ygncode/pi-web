@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode"
 
+	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 )
@@ -154,6 +155,9 @@ func isReport(message string) bool {
 // isByUser is false for a program that a session runs. Only the user's Stop holds reports
 // back, and only his message lets them come again.
 func (s *Server) isByUser(r *http.Request) bool {
+	if r.Header.Get(machines.AgentHeader) != "" {
+		return false
+	}
 	if s.messageSource(r) != "" {
 		return true
 	}

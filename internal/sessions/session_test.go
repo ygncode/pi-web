@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -1272,5 +1273,39 @@ func TestANewSessionStandsAboveOneActiveInTheSameSecond(t *testing.T) {
 	SortSummariesByActivity(all)
 	if all[0].ID != "fresh.jsonl" {
 		t.Errorf("first is %q, want the new session", all[0].ID)
+	}
+}
+
+func TestExistsSaysWhenItCannotTell(t *testing.T) {
+	root := t.TempDir()
+	if exists, err := Exists(filepath.Join(root, "none"), "a.jsonl"); exists || err != nil {
+		t.Fatal(exists, err)
+	}
+	for _, name := range []string{"one", "two"} {
+		if err := os.Mkdir(filepath.Join(root, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "two", "a.jsonl"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if exists, err := Exists(root, "a.jsonl"); !exists || err != nil {
+		t.Fatal(exists, err)
+	}
+	if exists, err := Exists(root, "b.jsonl"); exists || err != nil {
+		t.Fatal(exists, err)
+	}
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		return // a folder cannot be made unreadable
+	}
+	t.Cleanup(func() { _ = os.Chmod(filepath.Join(root, "one"), 0o755) })
+	if err := os.Chmod(filepath.Join(root, "one"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if exists, err := Exists(root, "a.jsonl"); !exists || err != nil {
+		t.Fatal("it is in the other folder", exists, err)
+	}
+	if _, err := Exists(root, "b.jsonl"); err == nil {
+		t.Fatal("it can be in the folder that was not read")
 	}
 }

@@ -293,7 +293,8 @@ export default {
   'swarm.pauseTooOld':
     'pi-web pada komputer itu terlalu lama untuk ini. Tiada apa-apa yang dijeda atau dihentikan.',
   'swarm.pausedHere': 'Dijeda pada komputer ini',
-  'swarm.pausedAway': 'Sesi pada mesin lain akan terus berjalan sehingga anda menghentikannya.',
+  'swarm.pausedAway':
+    'Jeda tidak sampai kepada semua sesi pada mesin lain. Sesi tersebut akan terus berjalan sehingga anda menghentikannya.',
   'swarm.pausedUnknown': 'Sesi ini tidak menjawab dan mungkin masih bekerja: {names}.',
   'swarm.stateIdle': 'Tidak bekerja',
   'swarm.stateOffline': 'Mesin tidak menjawab',
