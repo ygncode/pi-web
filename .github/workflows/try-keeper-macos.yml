@@ -1,0 +1,34 @@
+# A trial, not for main: real updates and uninstalls of pi-web on a throwaway Mac.
+name: Try the keepers on macOS
+on:
+  push:
+    branches: [try/beta65-macos]
+permissions:
+  contents: read
+concurrency:
+  group: try-beta65-macos
+  cancel-in-progress: true
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: 'go.mod'
+          cache: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Build the releases of the trial
+        run: bash try/build.sh
+      - name: Trial
+        run: bash try/run.sh
