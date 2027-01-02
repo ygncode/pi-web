@@ -214,7 +214,10 @@ func TestTheLowestLevelStartsNoSwarmOnAnotherMachine(t *testing.T) {
 	if err := hub.swarms.Fill(place, "mid.jsonl"); err != nil {
 		t.Fatal(err)
 	}
-	hub.chatSender.(*swarmSender).session = "mid.jsonl" // it asks now
+	sender := hub.chatSender.(*swarmSender)
+	sender.mu.Lock()
+	sender.session = "mid.jsonl" // it asks now
+	sender.mu.Unlock()
 	id := startedThere(t, url, remote)
 	var refused swarms.Refusal
 	if _, err := remote.swarms.Reserve(id, func(string, string) bool { return true }); !errors.As(err, &refused) {
