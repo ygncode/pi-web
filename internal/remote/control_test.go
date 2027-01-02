@@ -250,13 +250,13 @@ func TestNewsOfAndForOtherComputers(t *testing.T) {
 		t.Fatalf("%+v", f)
 	}
 	// Another computer must not be able to close this one's line.
-	end.send(frame{T: "control-news", From: "mini", Session: strings.Repeat("a", 201), State: "finished"})
-	end.send(frame{T: "control-news", From: "mini\x1b", Number: "2", State: "refused"})
+	end.send(frame{T: "control-news", From: winID, Session: strings.Repeat("a", 201), State: "finished"})
+	end.send(frame{T: "control-news", From: "mini", Number: "1", State: "refused"}, frame{T: "control-news", From: macID, Number: "2", State: "refused"})
 	waitFor(t, "the news", func() bool {
 		machine.mu.Lock()
 		defer machine.mu.Unlock()
 		// nil first: the line is up.
-		return len(machine.heard) == 2 && machine.heard[0] == nil && machine.heard[1].Computer == "mini" && machine.heard[1].Number == "2"
+		return len(machine.heard) == 2 && machine.heard[0] == nil && machine.heard[1].Computer == macID && machine.heard[1].Number == "2"
 	})
 	if err := allowControl(path, false); err != nil {
 		t.Fatal(err)
@@ -315,7 +315,7 @@ func TestUsingAnotherComputer(t *testing.T) {
 				return
 			}
 			var problem ControlProblem
-			if !errors.As(err, &problem) || problem.Status != tc.want || problem.Code != tc.code || problem.Text == "" || strings.Contains(problem.Text, "words of the website") {
+			if !errors.As(err, &problem) || problem.Status != tc.want || problem.Code != tc.code || problem.Text == "" || problem.IsUnknown() != (tc.code == CodeControlUnconfirmed) || problem.IsRefused() != (tc.code == codeControlOff) || strings.Contains(problem.Text, "words of the website") {
 				t.Fatalf("%+v %v", problem, err)
 			}
 		})
@@ -337,10 +337,10 @@ func TestALostAnswerToAChangeIsNotAFailure(t *testing.T) {
 
 func TestTheOtherComputersByName(t *testing.T) {
 	path, _ := connectedTo(t, func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"available":true,"computers":["mini\u001b"],"off":["win"]}`))
+		_, _ = w.Write([]byte(`{"available":true,"computers":[{"id":"` + macID + `","name":"mini\u001b"},{"id":"a/b","name":"x"}],"off":[{"id":"` + winID + `","name":"win"}]}`))
 	})
 	computers, off, err := ControlComputers(t.Context(), path)
-	if err != nil || len(computers) != 1 || computers[0] != "mini" || len(off) != 1 || off[0] != "win" {
+	if err != nil || len(computers) != 1 || computers[0] != (OtherComputer{macID, "mini"}) || len(off) != 1 || off[0] != (OtherComputer{winID, "win"}) {
 		t.Fatalf("%v %v %v", computers, off, err)
 	}
 }

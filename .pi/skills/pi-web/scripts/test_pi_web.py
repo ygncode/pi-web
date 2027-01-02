@@ -1365,7 +1365,9 @@ class TestWebsiteMachines(MachinesTestCase):
         self.answers = {}  # (method, path without query) -> an answer, or a list of them
         self.news = []
         self.env["PI_WEB_TOKEN"] = ""
-        self.routes[("GET", "/api/ui/control")] = {"computers": ["mini-pc", "laptop"], "off": ["work-mac"]}
+        self.routes[("GET", "/api/ui/control")] = {
+            "computers": [{"id": "mini0", "name": "mini-pc"}, {"id": "lap0", "name": "laptop"}, {"id": "a0", "name": "Twin"}, {"id": "b0", "name": "twin"}],
+            "off": [{"id": "work0", "name": "work-mac"}]}
         self.routes[("POST", "/api/ui/control")] = self.passed_on
         self.routes[("GET", "/api/ui/control/wait")] = lambda: self.news.pop(0)
         self.answers[("GET", "/api/machine-info")] = {"headless": False}
@@ -1420,7 +1422,7 @@ class TestWebsiteMachines(MachinesTestCase):
                 code, _, err = self.main(*argv, "--machine", "MINI-PC")
                 self.assertEqual(code, 0, err)
                 self.assertEqual(self.paths_there()[-1], last)
-                self.assertEqual({head["to"] for head, _ in self.asked()}, {"mini-pc"})
+                self.assertEqual({head["to"] for head, _ in self.asked()}, {"mini0"})
                 # Nothing of it is done here.
                 here = [c for c in self.calls if not c[1].split("?")[0].endswith(("/api/machines", "/api/ui/control"))]
                 self.assertEqual(here, [])
@@ -1438,7 +1440,10 @@ class TestWebsiteMachines(MachinesTestCase):
     def test_one_that_is_switched_off_is_named(self):
         self.assertIn("switched off", self.error("session", "list", "--machine", "Work-Mac"))
         self.assertIn("unknown machine", self.error("session", "list", "--machine", "elsewhere"))
+        self.assertIn("use an id: a0, b0", self.error("session", "list", "--machine", "TWIN"))
         self.assertEqual(self.asked(), [])
+        self.ok("session", "list", "--machine", "b0")
+        self.assertEqual(self.asked()[0][0]["to"], "b0")
 
     def test_a_lost_answer_is_not_repeated_and_not_called_a_failure(self):
         for lost in (self.refusal(504, "machine_unconfirmed"), TimeoutError("timed out")):
@@ -1465,7 +1470,7 @@ class TestWebsiteMachines(MachinesTestCase):
         out = self.ok("session", "send", self.OWN, "--machine", "mini-pc", "--message", "go", "--wait")
         self.assertEqual((out["status"], out["reply"], out["url"]), ("done", "all green", None))
         self.assertEqual(self.paths_there(), ["GET /api/session", "POST /api/chat", "GET /api/worker-status", "GET /api/session", "GET /api/session"])
-        self.assertIn("computer=mini-pc", self.sent("GET", "/control/wait")[0][1])
+        self.assertIn("computer=mini0", self.sent("GET", "/control/wait")[0][1])
 
     def test_the_end_of_the_run_before_is_not_ours(self):
         self.answers[("GET", "/api/session")] = [{"total": 1}, {"total": 1}, {"total": 2}, {"total": 2, "entries": []}]

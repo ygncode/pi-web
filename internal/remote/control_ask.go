@@ -8,7 +8,10 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"time"
+
+	"pi-web/internal/machines"
 )
 
 // This computer as the one that asks. What it asks goes to the website by HTTPS, not
@@ -26,22 +29,28 @@ var controlTransport = &http.Transport{
 // ControlNews tells the computer that asked how its work goes, so that it need not look
 // again and again. It never has text of a session.
 type ControlNews struct {
-	Computer  string // at the one who asked: where it happened. At the target: who asked
+	Computer  string // an id. At the one who asked: where it happened. At the target: who asked
 	Number    string
 	SessionID string
 	State     string // started, refused, failed, or finished for a run of its session
 }
 
-// ControlComputers are the names of the other computers of the account: those that this
-// one may use, and those that are switched off on the website.
-func ControlComputers(ctx context.Context, configPath string) (computers, off []string, err error) {
+// OtherComputer is another computer of the account. ID is the website's.
+type OtherComputer struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ControlComputers are the other computers of the account: those that this one may use,
+// and those that are switched off on the website.
+func ControlComputers(ctx context.Context, configPath string) (computers, off []OtherComputer, err error) {
 	address, status, body, err := askWebsite(ctx, configPath, "", http.MethodGet, "/line/control", nil)
 	if err != nil {
 		return nil, nil, err
 	}
 	var answer struct {
-		Computers []string `json:"computers"`
-		Off       []string `json:"off"`
+		Computers []OtherComputer `json:"computers"`
+		Off       []OtherComputer `json:"off"`
 	}
 	switch {
 	case address == "" || status == http.StatusNotFound:
@@ -51,12 +60,14 @@ func ControlComputers(ctx context.Context, configPath string) (computers, off []
 	case status != http.StatusOK || json.Unmarshal(body, &answer) != nil:
 		return nil, nil, errors.New("the website could not say which computers this one may use; try again later")
 	}
-	for _, names := range [][]string{answer.Computers, answer.Off} {
-		for i := range names {
-			names[i] = printable(names[i])
+	clean := func(list []OtherComputer) []OtherComputer {
+		list = slices.DeleteFunc(list, func(each OtherComputer) bool { return !machineIDPattern.MatchString(each.ID) })
+		for i := range list {
+			list[i].Name = printable(list[i].Name)
 		}
+		return list
 	}
-	return answer.Computers, answer.Off, nil
+	return clean(answer.Computers), clean(answer.Off), nil
 }
 
 // controlProblems are the answers of the website itself, in our words.
@@ -68,7 +79,6 @@ var controlProblems = map[string]string{
 	"control_busy":           "too many requests are open there; try again in a moment",
 	"control_limit":          "the limit for requests to other computers is reached; try again later",
 	"machine_unknown":        "the website knows no such computer",
-	"machine_ambiguous":      "several computers on the website have that name; rename one of them there",
 	"machine_offline":        "that computer is not connected. Nothing was kept for later",
 	"machine_busy":           "that computer is busy; try again in a moment",
 	"machine_path_forbidden": "this cannot be done on another computer",
@@ -88,7 +98,7 @@ const codeControlWebsite = "website_refused"
 // a code that we know, nobody can tell who answered.
 const controlAnswerHeader = "X-Pi-Control-Answer"
 
-// ControlRequest is a request for another computer. Body may be nil.
+// ControlRequest is a request for another computer, by its id. Body may be nil.
 type ControlRequest struct {
 	Computer string            `json:"to"`
 	Method   string            `json:"method"`
@@ -107,6 +117,20 @@ type ControlProblem struct {
 }
 
 func (p ControlProblem) Error() string { return p.Text }
+
+// IsUnknown: nobody can tell whether the request was carried out.
+func (p ControlProblem) IsUnknown() bool { return p.Code == CodeControlUnconfirmed }
+
+// IsRefused: surely not carried out, and it stays so until somebody changes something
+// there or on the website. Any other problem was surely not carried out either, but can be
+// over in a moment.
+func (p ControlProblem) IsRefused() bool {
+	switch p.Code {
+	case codeControlOff, "control_not_allowed", "control_too_old", "control_unavailable", "machine_unknown", machines.CodePathForbidden:
+		return true
+	}
+	return false
+}
 
 // Control sends one request to another computer, once, and returns the answer of the
 // pi-web there. Any other end is a ControlProblem.

@@ -158,7 +158,7 @@ func (in *controlNewsIn) next(after, computer, number, sessionID string) (view c
 			return controlNewsView{After: position(each.seq), State: "look"}, nil
 		}
 		isIts := number != "" && each.news.Number == number || sessionID != "" && each.news.SessionID == sessionID
-		if isIts && strings.EqualFold(each.news.Computer, computer) {
+		if isIts && each.news.Computer == computer {
 			return controlNewsView{After: position(each.seq), State: each.news.State, Number: each.news.Number, SessionID: each.news.SessionID}, nil
 		}
 	}
@@ -171,6 +171,18 @@ const (
 	maxControlWait = 5 * time.Minute
 	maxControlHead = 16 << 10
 )
+
+// sendToComputer sends requests to another computer of the account, each once. A problem is
+// a remote.ControlProblem. byUser: the user pressed it on a page here, see isByUser.
+func (s *Server) sendToComputer(id string, byUser bool) func(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error) {
+	return func(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error) {
+		ask := remote.ControlRequest{Computer: id, Method: method, Path: path, Body: body, ByUser: byUser, Headers: map[string]string{}}
+		for name := range header {
+			ask.Headers[name] = header.Get(name)
+		}
+		return remote.Control(ctx, remote.ConfigPath(s.agentDir), ask)
+	}
+}
 
 // controlAfterHeader is where a wait for news of this request begins.
 const controlAfterHeader = "X-Pi-Control-After"
@@ -193,7 +205,7 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusServiceUnavailable, err.Error())
 			return
 		}
-		writeJSON(w, 0, map[string]any{"computers": append([]string{}, computers...), "off": append([]string{}, off...)})
+		writeJSON(w, 0, map[string]any{"computers": append([]remote.OtherComputer{}, computers...), "off": append([]remote.OtherComputer{}, off...)})
 		return
 	case http.MethodPost:
 	default:

@@ -84,7 +84,7 @@ func (site *controlWebsite) serve(w http.ResponseWriter, r *http.Request) {
 		site.mu.Unlock()
 		site.read(id, conn)
 	case "GET /line/control":
-		_, _ = w.Write([]byte(`{"available":true,"computers":["mini"]}`))
+		_, _ = w.Write([]byte(`{"available":true,"computers":[{"id":"` + controlMiniID + `","name":"mini"}]}`))
 	case "POST /line/control":
 		site.relay(w, r, id)
 	default:
@@ -137,7 +137,7 @@ func (site *controlWebsite) read(id string, conn *websocket.Conn) {
 				site.answers[f.ID] <- f
 				site.mu.Unlock()
 			case "control-news":
-				site.send(f.To, lineFrame{T: "control-news", From: "mini", Number: f.Number, Session: f.Session, State: f.State})
+				site.send(f.To, lineFrame{T: "control-news", From: controlMiniID, Number: f.Number, Session: f.Session, State: f.State})
 			}
 		}
 	}
@@ -373,7 +373,7 @@ func TestNewsIsNotMissed(t *testing.T) {
 	s := &Server{controlIn: in}
 	before := in.position()
 	s.HearControlNews(&remote.ControlNews{Computer: "other", Number: "1", State: "started"})
-	s.HearControlNews(&remote.ControlNews{Computer: "Mini", Number: "1", SessionID: "s", State: "started"})
+	s.HearControlNews(&remote.ControlNews{Computer: "mini", Number: "1", SessionID: "s", State: "started"})
 	s.HearControlNews(&remote.ControlNews{Computer: "mini", SessionID: "s", State: "finished"})
 	view, _ := in.next(before, "mini", "1", "")
 	if view.State != "started" || view.SessionID != "s" {

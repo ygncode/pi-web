@@ -49,7 +49,7 @@ the website.** A request never has that mark and the one of the website.
 | `state` with `controlOn` | Computer | After a change |
 | `{t:"control", id, from, fromName, byUser, method, path, headers, body}` | Website | A request of the computer `from`. `byUser` is that computer's word, counts only for `/api/pause-session`, and is in the log as `resumed`. Missing means no. Answered with `res`, `end` or `fail` like a `req`, with the same flow control |
 | `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to |
-| `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is a name |
+| `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is the id of the one where it happened |
 
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has `control_off`,
 `machine_path_forbidden` or `control_busy` (8 open from one computer, 32 from all).
@@ -68,8 +68,8 @@ one as a step to a third), and that one the website, by HTTPS with this computer
 
 | | |
 |---|---|
-| `GET /line/control` | `{available, computers, off}`: names. Wakes no machine |
-| `POST /line/control` | `{to, method, path, headers}`, a newline, the body |
+| `GET /line/control` | `{available, computers, off}`, each `[{id, name}]`. Wakes no machine |
+| `POST /line/control` | `{to, method, path, headers}`, a newline, the body. `to` is an id: a name can change |
 
 What the other pi-web answered has the header `X-Pi-Control-Answer: 1`, and only that: nothing in between can pass for it.
 The website's own refusals have a `code`; the texts for them are `controlProblems` in `control_ask.go`.

@@ -451,7 +451,7 @@ class Client:
         name = self.machine["name"]
         if body is not None:
             data, content_type = json.dumps(body).encode(), "application/json"
-        head = {"to": name, "method": method, "path": path}
+        head = {"to": self.machine["id"], "method": method, "path": path}
         if content_type:
             head["headers"] = {"Content-Type": content_type}
         here = copy.copy(self)
@@ -582,10 +582,12 @@ def find_website_machine(client, name):
             return None  # An older pi-web, or not the user who runs it.
         raise
     wanted = name.strip().casefold()
-    for computer in known.get("computers") or []:
-        if computer.casefold() == wanted:
-            return {"id": None, "name": computer, "url": None, "this": False, "website": True}
-    if wanted in [computer.casefold() for computer in known.get("off") or []]:
+    found = [c for c in known.get("computers") or [] if wanted in (c["id"], c["name"].casefold())]
+    if len(found) > 1:
+        raise CtlError(f"several computers of the website are named {name!r}; use an id: {', '.join(c['id'] for c in found)}")
+    if found:
+        return {**found[0], "url": None, "this": False, "website": True}
+    if any(wanted in (c["id"], c["name"].casefold()) for c in known.get("off") or []):
         raise CtlError(f"{name}: its user switched off on the website that other computers use it (Settings → Machines)")
     return None
 
@@ -1190,7 +1192,7 @@ def _wait_for_news(client, session_id, before_total, timeout):
     while True:
         left = max(deadline - time.monotonic(), 0)
         seconds = int(min(left, 240))
-        query = _query("/api/ui/control/wait", computer=client.machine["name"], session=session_id, after=after, seconds=seconds)
+        query = _query("/api/ui/control/wait", computer=client.machine["id"], session=session_id, after=after, seconds=seconds)
         news = here.request("GET", query, timeout=seconds + 15, local_cli=True)
         after = news.get("after") or after
         is_over = time.monotonic() >= deadline
