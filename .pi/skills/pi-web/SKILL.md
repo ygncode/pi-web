@@ -44,7 +44,8 @@ pi-web-ctl session new --machine pirc --project /home/me/app --message TEXT
 - With `--machine all`, `errors` names the machines that did not answer. Tell the user about them. For what is running everywhere, use `project list --machine all`: `runningSessionIds` lists running sessions.
 - `current` does not exist on another machine. `--project` is required there for `session new`, `schedule create`, `notes` and `btw new`: an absolute path on that machine. A quoted `'~/app'` also works for `session new`.
 - Access is one-way: a session on another machine cannot message back to this one, so do not ask it to. pi-web brings you the end of each run of a session that you started there, see [Swarms](#swarms). Others you read from here with `session status` or `session read`, or use `session send --wait`.
-- Themes, most settings and `server` (except updates, see [Updating pi-web](#updating-pi-web)) belong to this pi-web and refuse `--machine`. A machine has its own `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw`.
+- `theme` and `settings` with `--machine` change the pages of the pi-web **on that machine**, not those the user is looking at: the answer has `machine`. To change what he sees, leave `--machine` out. Only `auto-title`, `auto-title-mode`, `auto-title-model`, `explain-model`, `files-edit`, `terminal-live` and `show-btw` also count when a machine is used from here. A headless machine has no themes and no settings for pages.
+- `server` (except updates, see [Updating pi-web](#updating-pi-web)) is about this pi-web and refuses `--machine`.
 
 ```bash
 pi-web-ctl machine test NAME

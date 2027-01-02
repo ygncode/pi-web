@@ -510,17 +510,29 @@ def select_machine(client, args):
         args.func = WEBSITE_COMMANDS[(args.group, args.action)]
         return client
     if not machine["this"]:
-        if args.group in ("theme", "server", "machine"):
+        if args.group in ("server", "machine"):
             raise CtlError(
                 f"`{args.group}` commands are about this pi-web and cannot run on {machine['name']}; drop --machine"
             )
-        if args.group == "settings" and args.key and resolve_setting_key(args.key) not in MACHINE_SETTING_KEYS:
-            own = ", ".join(sorted(alias for alias, key in SETTING_ALIASES.items() if key in MACHINE_SETTING_KEYS))
-            raise CtlError(
-                f"{args.key} belongs to this pi-web, not to {machine['name']}; drop --machine. "
-                f"Settings of another machine: {own}"
-            )
+        if args.group in ("settings", "theme") and args.ui == "website":
+            raise CtlError("--ui website is for the pages of the piremotecontrol website; drop it or --machine")
+        there = client.on_machine(machine)
+        is_about_pages = args.group == "theme" or (
+            args.group == "settings" and args.key and resolve_setting_key(args.key) not in MACHINE_SETTING_KEYS
+        )
+        if is_about_pages and not has_pages(there):
+            raise CtlError(f"{machine['name']} runs pi-web headless: it has no pages, so no themes and no settings for them")
+        return there
     return client.on_machine(machine)
+
+
+def has_pages(client):
+    return not client.request("GET", "/api/machine-info").get("headless")
+
+
+def emit_of_pages(client, payload):
+    """Of another machine, the answer says whose pages it is about: not those the user looks at."""
+    emit({**payload, "machine": client.machine["name"]} if client.machine else payload)
 
 
 def find_website_machine(client, name):
@@ -856,13 +868,13 @@ def cmd_settings_get(client, args):
     settings = data.get("settings") or {}
     if args.key:
         key = resolve_setting_key(args.key)
-        emit({"key": key, "value": settings.get(key, "")})
+        emit_of_pages(client, {"key": key, "value": settings.get(key, "")})
         return
     aliases = SETTING_ALIASES
-    if client.machine:
+    if client.machine and not has_pages(client):
         settings = {key: value for key, value in settings.items() if key in MACHINE_SETTING_KEYS}
         aliases = {alias: key for alias, key in aliases.items() if key in MACHINE_SETTING_KEYS}
-    emit({"settings": settings, "aliases": aliases})
+    emit_of_pages(client, {"settings": settings, "aliases": aliases})
 
 
 def cmd_settings_set(client, args):
@@ -872,7 +884,7 @@ def cmd_settings_set(client, args):
         answer = website_request(client, args, "POST", "/api/ui/settings", {"key": key, "value": value})
         emit({**answer, "ui": "website", "key": key, "value": value})
         return
-    emit(client.request("POST", "/api/settings", {"settings": {key: value}}))
+    emit_of_pages(client, client.request("POST", "/api/settings", {"settings": {key: value}}))
 
 
 # How long `session send --wait` tolerates an idle session that wrote nothing
@@ -2162,7 +2174,7 @@ def cmd_theme_list(client, args):
             out["note"] = "the user has chosen a theme of their own, whose name is not told to computers"
         emit(out)
         return
-    emit(client.request("GET", "/api/themes"))
+    emit_of_pages(client, client.request("GET", "/api/themes"))
 
 
 def cmd_theme_get(client, args):
@@ -2173,7 +2185,7 @@ def cmd_theme_get(client, args):
                 emit({"ui": "website", "name": args.name, "css": f'[data-theme="{args.name}"] {{\n{lines}}}\n'})
                 return
         raise CtlError(f"pi made no theme {args.name!r} on the website; the user's own can be seen only in the browser")
-    emit(client.request("GET", _query("/api/themes", name=args.name)))
+    emit_of_pages(client, client.request("GET", _query("/api/themes", name=args.name)))
 
 
 def _save_theme(client, args, create):
@@ -2192,7 +2204,7 @@ def _save_theme(client, args, create):
     result = client.request("POST", "/api/themes", body)
     if args.use:
         result["active"] = _use_theme(client, args.name)
-    emit(result)
+    emit_of_pages(client, result)
 
 
 def cmd_theme_add(client, args):
@@ -2208,7 +2220,7 @@ def cmd_theme_remove(client, args):
     if chosen_ui(client, args) == "website":
         emit({**_change_website_theme(client, args, {"action": "remove", "name": args.name}), "ui": "website"})
         return
-    emit(client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
+    emit_of_pages(client, client.request("POST", "/api/themes", {"action": "remove", "name": args.name}))
 
 
 def cmd_theme_use(client, args):
@@ -2216,7 +2228,7 @@ def cmd_theme_use(client, args):
         website_request(client, args, "POST", "/api/ui/settings", {"key": "pi-web-theme", "value": args.name})
         emit({"ok": True, "ui": "website", "active": args.name})
         return
-    emit({"ok": True, "active": _use_theme(client, args.name)})
+    emit_of_pages(client, {"ok": True, "active": _use_theme(client, args.name)})
 
 
 def cmd_api(client, args):
