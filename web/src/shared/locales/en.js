@@ -99,14 +99,20 @@ export default {
   'insights.others': '{count} others',
   'insights.hours': 'When pi works',
   'insights.largestSessions': 'Largest sessions',
+  'insights.machines': 'Machines',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Not in these totals:',
+  'insights.noAnswer': 'No answer',
+  'insights.waiting': 'Still waiting for {names}',
+  'insights.sourceAll':
+    'Each machine counts its own sessions, archived ones included, and sends only totals and the names of models. No sessions, no projects.',
   'insights.loading': 'Reading your sessions. The first time can take a moment.',
   'insights.failed': 'Could not add up your sessions: {error}',
   'insights.empty': 'pi was not used in this period.',
   'insights.noPrice': 'pi knows no price for the models used in this period.',
   'insights.noFigure': 'The sessions of this period do not say.',
   'insights.unreadable': 'Not counted, because pi-web could not read them: {count}',
-  'insights.source':
-    'Counted on this computer from its session files, archived ones included. Nothing is sent anywhere.',
+  'insights.source': 'Counted on this computer from its session files, archived ones included.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
@@ -286,7 +292,8 @@ export default {
   'swarm.pauseTooOld':
     'The pi-web on that computer is too old for this. Nothing was paused or stopped.',
   'swarm.pausedHere': 'Paused on this computer',
-  'swarm.pausedAway': 'Sessions on other machines go on until you stop them.',
+  'swarm.pausedAway':
+    'The pause did not reach all sessions on other machines. Those go on until you stop them.',
   'swarm.pausedUnknown': 'These do not answer, and may still work: {names}.',
   'swarm.stateIdle': 'Not working',
   'swarm.stateOffline': 'Machine does not answer',

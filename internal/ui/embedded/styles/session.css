@@ -2744,9 +2744,15 @@
 
     .tree-container {
       flex: 1;
+      position: relative;
       overflow: auto;
+      overflow-anchor: none;
       padding: 4px 0;
+      --tree-row: 22px;
     }
+
+    /* As high as all rows, of which only those on screen are in the page. */
+    .tree-rows { box-sizing: border-box; }
 
     /* In line with the search field above it. */
     .outline-loading {
@@ -2761,7 +2767,8 @@
       display: flex;
       align-items: baseline;
       font-size: 13px;
-      line-height: 22px;
+      height: var(--tree-row);
+      line-height: var(--tree-row);
       white-space: nowrap;
     }
 
@@ -2928,7 +2935,7 @@
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }
-      .tree-node { line-height: 32px; }
+      .tree-container { --tree-row: 32px; }
       .sidebar-settings-link, .sidebar-session-pagination button { width: 44px; height: 44px; }
     }
     #sidebar:is(:lang(my), :lang(km), :lang(lo), :lang(th))
@@ -5167,9 +5174,9 @@
       border-collapse: collapse;
       margin: 0.5em 0;
     }
-    /* A long address would push the other columns out of sight. */
-    .markdown-content td a { overflow-wrap: anywhere; }
-    .markdown-content td:has(a) { min-width: 16ch; }
+    /* A long address or file name would push the other columns out of sight. */
+    .markdown-content td :is(a, .long-code) { overflow-wrap: anywhere; }
+    .markdown-content td:has(a, .long-code) { min-width: 16ch; }
 
     .markdown-content th,
     .markdown-content td {
@@ -5610,6 +5617,11 @@
       white-space: nowrap;
     }
     .pi-system-usage-icon { display: inline-flex; }
+    /* One above the other, so that the branch has room for its name. */
+    @media (max-width: 480px) {
+      .pi-system-usage { flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.3; }
+      .pi-system-usage-icon { display: none; }
+    }
 
     .pi-git-pr {
       position: relative;
@@ -7590,6 +7602,12 @@
     .pi-sheet-panel.open {
       transform: scale(1) translateY(0);
     }
+    /* An installed app that draws its own title bar: a dialog over that bar takes
+       the clicks, they do not drag the window. */
+    :root.wco .pi-sheet-panel {
+      -webkit-app-region: no-drag;
+      app-region: no-drag;
+    }
 
     .pi-sheet-header {
       display: flex;
@@ -7599,23 +7617,6 @@
       border-bottom: 1px solid var(--dim);
       flex-shrink: 0;
       gap: 12px;
-    }
-    /* On an installed PWA running with window-controls-overlay (macOS shows
-       the traffic lights at the top-left), the back button at padding-left
-       16px sits behind the OS controls and looks missing — and any clicks
-       inside the title-bar strip get swallowed by the OS as window-drag
-       attempts unless we mark interactive children no-drag. Mirror the
-       drag/no-drag pattern from .session-header-bar. */
-    :root.wco .pi-sheet-header {
-      padding-left: calc(env(titlebar-area-x, 0px) + 18px);
-      padding-right: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + 18px);
-      -webkit-app-region: drag;
-      app-region: drag;
-    }
-    :root.wco .pi-sheet-header a,
-    :root.wco .pi-sheet-header button {
-      -webkit-app-region: no-drag;
-      app-region: no-drag;
     }
     .pi-sheet-header-extra {
       flex-shrink: 0;
@@ -7723,10 +7724,17 @@
       min-height: 0;
       padding: calc(4px + env(safe-area-inset-top)) calc(4px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left));
     }
-    /* A narrow window of the installed app: keep clear of the OS controls. */
-    :root.wco .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile .pi-sheet-header {
+    /* A narrow window of the installed app: the header is the title bar, and keeps
+       clear of the window's buttons. Steps and Version end below them. */
+    :root.wco .pi-sheet-mobile .pi-sheet-panel.pi-sheet-mobile:not(.steps-sheet-panel, .version-sheet-panel) .pi-sheet-header {
       padding-left: calc(env(titlebar-area-x, 0px) + 16px);
       padding-right: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + 4px);
+      -webkit-app-region: drag;
+      app-region: drag;
+    }
+    :root.wco .pi-sheet-mobile .pi-sheet-header :is(a, button, select) {
+      -webkit-app-region: no-drag;
+      app-region: no-drag;
     }
     .pi-sheet-title {
       margin: 0;
@@ -7889,6 +7897,16 @@
       font-size: 0;
     }
     .pi-sheet-mobile .file-editor-state.is-dirty::before { margin: 0; }
+    :root.wco .pi-sheet-mobile .file-editor-header {
+      padding-left: calc(env(titlebar-area-x, 0px) + 16px);
+      padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px);
+      -webkit-app-region: drag;
+      app-region: drag;
+    }
+    :root.wco .file-editor-header button {
+      -webkit-app-region: no-drag;
+      app-region: no-drag;
+    }
     .pi-sheet-mobile .file-editor-buttons { margin-inline-start: auto; }
     .file-editor-state.is-dirty::before {
       content: '';
@@ -8116,6 +8134,12 @@
       .pi-sheet-panel.project-file-editor-panel .pi-sheet-body.project-file-editor-body {
         gap: 4px;
         padding: 4px 8px;
+      }
+      :root.wco .project-file-editor-panel:not(.pi-sheet-mobile) .file-editor-header {
+        padding-left: env(titlebar-area-x, 0px);
+        padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+        -webkit-app-region: drag;
+        app-region: drag;
       }
       .file-frame-hint:not(.is-armed) { display: none; }
       .file-frame-bar { padding: 2px 6px; }

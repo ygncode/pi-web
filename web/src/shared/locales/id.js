@@ -99,14 +99,20 @@ export default {
   'insights.others': '{count} lainnya',
   'insights.hours': 'Kapan pi bekerja',
   'insights.largestSessions': 'Sesi terbesar',
+  'insights.machines': 'Mesin',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'Tidak termasuk dalam total ini:',
+  'insights.noAnswer': 'Tidak ada jawaban',
+  'insights.waiting': 'Masih menunggu {names}',
+  'insights.sourceAll':
+    'Setiap mesin menghitung sesinya sendiri, termasuk yang diarsipkan, dan hanya mengirim total serta nama model. Tanpa sesi, tanpa proyek.',
   'insights.loading': 'Membaca sesi Anda. Pertama kali mungkin perlu beberapa saat.',
   'insights.failed': 'Tidak dapat menjumlahkan sesi Anda: {error}',
   'insights.empty': 'pi tidak digunakan dalam periode ini.',
   'insights.noPrice': 'pi tidak mengetahui harga untuk model yang digunakan dalam periode ini.',
   'insights.noFigure': 'Sesi pada periode ini tidak memuat informasi tersebut.',
   'insights.unreadable': 'Tidak dihitung karena pi-web tidak dapat membacanya: {count}',
-  'insights.source':
-    'Dihitung di komputer ini dari file sesinya, termasuk yang diarsipkan. Tidak ada yang dikirim ke mana pun.',
+  'insights.source': 'Dihitung di komputer ini dari berkas sesinya, termasuk yang diarsipkan.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
@@ -287,7 +293,8 @@ export default {
   'swarm.pauseTooOld':
     'pi-web di komputer itu terlalu lama untuk ini. Tidak ada yang dijeda atau dihentikan.',
   'swarm.pausedHere': 'Dijeda di komputer ini',
-  'swarm.pausedAway': 'Sesi di mesin lain tetap berjalan sampai Anda menghentikannya.',
+  'swarm.pausedAway':
+    'Jeda tidak menjangkau semua sesi di komputer lain. Sesi-sesi itu terus berjalan sampai Anda menghentikannya.',
   'swarm.pausedUnknown': 'Sesi-sesi ini tidak menjawab, dan mungkin masih bekerja: {names}.',
   'swarm.stateIdle': 'Tidak sedang bekerja',
   'swarm.stateOffline': 'Mesin tidak merespons',

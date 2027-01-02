@@ -100,6 +100,13 @@ export default {
   'insights.others': '{count} más',
   'insights.hours': 'Cuándo trabaja pi',
   'insights.largestSessions': 'Sesiones más grandes',
+  'insights.machines': 'Máquinas',
+  // Before the names of machines: 'Not in these totals: Laptop (Offline)'.
+  'insights.missing': 'No incluido en estos totales:',
+  'insights.noAnswer': 'Sin respuesta',
+  'insights.waiting': 'Aún esperando a {names}',
+  'insights.sourceAll':
+    'Cada máquina cuenta sus propias sesiones, incluidas las archivadas, y envía solo los totales y los nombres de los modelos. Ni sesiones ni proyectos.',
   'insights.loading': 'Leyendo tus sesiones. La primera vez puede tardar un momento.',
   'insights.failed': 'No se pudieron sumar los datos de tus sesiones: {error}',
   'insights.empty': 'pi no se usó en este período.',
@@ -107,7 +114,7 @@ export default {
   'insights.noFigure': 'Las sesiones de este período no lo indican.',
   'insights.unreadable': 'No se incluyen en el recuento porque pi-web no pudo leerlas: {count}',
   'insights.source':
-    'Calculado en este equipo a partir de sus archivos de sesión, incluidos los archivados. No se envía nada a ningún sitio.',
+    'Calculado en este ordenador a partir de sus archivos de sesión, incluidos los archivados.',
 
   // ── Schedules ──
   // A schedule starts pi with a prompt at set times. Each start is a "run".
@@ -290,7 +297,8 @@ export default {
   'swarm.pauseTooOld':
     'El pi-web de ese equipo es demasiado antiguo para esto. No se pausó ni se detuvo nada.',
   'swarm.pausedHere': 'En pausa en este equipo',
-  'swarm.pausedAway': 'Las sesiones en otras máquinas continúan hasta que las detengas.',
+  'swarm.pausedAway':
+    'La pausa no llegó a todas las sesiones de otros equipos. Esas continúan hasta que las detengas.',
   'swarm.pausedUnknown': 'Estas no responden y puede que sigan trabajando: {names}.',
   'swarm.stateIdle': 'Sin trabajar',
   'swarm.stateOffline': 'La máquina no responde',

@@ -44,7 +44,8 @@ test.describe("session viewer", () => {
       `| cache | pending | ${words} | ${words} | ${words} | finished |`,
     ].join("\n");
     const address = `https://example.com/${"long".repeat(60)}`;
-    const withAddress = `| Link | Why |\n|---|---|\n| ${address} | It is long |`;
+    const file = `\`internal/server/${"long_".repeat(20)}test.go\``;
+    const withAddress = `| Link | Why |\n|---|---|\n| ${address} | It is long |\n| ${file} | So is this |`;
     entries.push(assistantTextEntry(lastId, `${table}\n\n${withAddress}`).entry);
     const id = writeIdleSession(sessionsDir, uniqueSessionName(testInfo, "table"), entries);
     await collapseScratchpad(page);
@@ -73,7 +74,7 @@ test.describe("session viewer", () => {
     }));
     expect(sizes).toEqual({ isWiderThanMessage: false, canPageScroll: false });
 
-    // The address breaks, so that what stands beside it is in sight.
+    // The address and the file name break, so that what stands beside it is in sight.
     const second = page.locator("#messages table").last();
     expect(await second.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
   });

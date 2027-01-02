@@ -96,14 +96,11 @@ describe('CommandMenu', () => {
     expect(menuBtn.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('links to the insights of this computer, not of another machine', async () => {
-    const link = () => document.querySelector('#command-menu-popover a[href$="/insights"]');
-    render(CommandMenu, { props: { sessionId: 's' } });
-    expect(link().getAttribute('href')).toBe('/insights');
-    cleanup();
+  it('links to the one insights page also from another machine', async () => {
     window.history.replaceState({}, '', '/m/pirc/session?id=s');
     render(CommandMenu, { props: { sessionId: 's' } });
-    expect(link()).toBeNull();
+    const link = document.querySelector('#command-menu-popover a[href$="/insights"]');
+    expect(link.getAttribute('href')).toBe('/insights');
     window.history.replaceState({}, '', '/');
   });
 

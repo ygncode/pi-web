@@ -139,8 +139,11 @@ type Server struct {
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
-	awayOff               sync.Map // machine id → when it did not answer, see awaySessions
-	awayEnds              sync.Map // awayKey → awayEnd
+	awayOff               sync.Map   // machine id → when it did not answer, see awaySessions
+	awayEnds              sync.Map   // awayKey → awayEnd
+	awaySigns             sync.Map   // machine id → chan struct{}, see lookAtMachine
+	orderLocks            sync.Map   // machine id → *sync.Mutex, see orderLock
+	ordersHereMu          sync.Mutex // one order at a time, see followOrder
 	allowancesMu          sync.Mutex
 	allowances            map[string]machineAllowance // by machine id, see mayTell
 	swarmTold             swarmTold
@@ -456,6 +459,10 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"swarm_waiting table", swarms.WaitingTableDDL},
 		{"swarm_paused table", swarms.PausedTableDDL},
 		{"swarm_interrupted table", swarms.InterruptedTableDDL},
+		{"swarm_paused_here table", swarms.PausedHereTableDDL},
+		{"swarm_away_orders table", swarms.OrdersTableDDL},
+		{"swarm_order_numbers table", swarms.OrderNumbersTableDDL},
+		{"swarm_orders_here table", swarms.OrdersHereTableDDL},
 		{"swarm_nodes session index", swarms.NodesSessionIndexDDL},
 	}
 	// One transaction, because every commit waits for the disk. IMMEDIATE, so that
@@ -566,6 +573,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/events", s.auth.Wrap(s.endingStream(s.handleEvents)))
 	mux.HandleFunc(runEndsPath, s.auth.Wrap(s.endingStream(s.handleRunEnds)))
 	mux.HandleFunc("/api/new-session", s.auth.Wrap(s.handleNewSession))
+	mux.HandleFunc(machines.PausePath, s.auth.Wrap(s.handlePauseSession))
 	mux.HandleFunc("/api/swarm", s.getPostHandler(s.handleSwarm, s.handleSwarm))
 	mux.HandleFunc("/api/swarm-rules", s.getPostHandler(s.handleSwarmRules, s.handleSwarmRules))
 	mux.HandleFunc("/api/fork-session", s.auth.Wrap(s.handleApiForkSession))
@@ -610,6 +618,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/schedule/run", s.auth.Wrap(s.handleApiScheduleRun))
 	mux.HandleFunc("/api/schedule/runs", s.auth.Wrap(s.handleApiScheduleRuns))
 	mux.HandleFunc("/api/insights", s.auth.Wrap(s.handleInsights))
+	mux.HandleFunc("/api/insights/totals", s.auth.Wrap(s.handleInsightsTotals))
 	mux.HandleFunc("/api/system-usage", s.auth.Wrap(s.handleSystemUsage))
 	mux.HandleFunc("/api/metrics", s.auth.Wrap(s.handleMetrics))
 	if s.updater != nil {

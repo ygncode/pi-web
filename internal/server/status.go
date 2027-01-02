@@ -165,6 +165,9 @@ func (s *Server) notifyResponseDone(sessionID string) {
 			return
 		}
 		s.runEnds.add(runEnd{SessionID: sessionID})
+		if s.isPaused(sessionID) {
+			return // the computer of its swarm stopped it, and looks at the line above
+		}
 		s.push.NotifyDone(sessionID)
 	})
 }

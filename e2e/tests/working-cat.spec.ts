@@ -128,6 +128,13 @@ test.describe("working cat", () => {
     await page.locator("#pi-chat-message").fill("Hold this run open [[slow:30000]]");
     await page.locator("#pi-chat-send").click();
     await expect(page.locator("#pi-chat-status")).toHaveClass(/running/, { timeout: 20000 });
+    // The page says so before the message has left. A reload then takes the message back.
+    await expect
+      .poll(async () => {
+        const status = await page.request.get(`/api/worker-status?id=${encodeURIComponent(id)}`);
+        return (await status.json()).state;
+      })
+      .toBe("running");
 
     // The stub streams nothing more while the run is held open, so after the
     // reload only the worker-status poll can bring the cat back.

@@ -1,16 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLazyHighlighting } from './lazy-highlight.js';
 
-const loaded = vi.hoisted(() => vi.fn());
-vi.mock('highlight.js', () => {
-  loaded();
+const files = vi.hoisted(() => ({ loaded: [], known: [], tried: [] }));
+vi.mock('highlight.js/lib/common', () => {
+  files.loaded.push('common');
+  files.known.push('js');
   return {
     default: {
-      getLanguage: (lang) => lang === 'js',
-      highlight: (code) => ({ value: `<i>${code}</i>` }),
-      highlightAuto: (code) => ({ value: `<b>${code}</b>` }),
+      listLanguages: () => [...files.known],
+      getLanguage: (lang) => files.known.includes(lang),
+      highlight: (code, { language }) => ({ value: `<i>${language}: ${code}</i>` }),
+      highlightAuto: (code, languages) => {
+        files.tried = languages;
+        return { value: `<b>${code}</b>` };
+      },
     },
   };
+});
+vi.mock('highlight.js', () => {
+  files.loaded.push('all');
+  files.known.push('zig');
+  return { default: {} };
 });
 
 describe('applyLazyHighlighting', () => {
@@ -18,18 +28,27 @@ describe('applyLazyHighlighting', () => {
     document.body.innerHTML = '';
   });
 
-  it('loads highlight.js only when a code block is waiting for it', async () => {
+  it('loads only what the waiting code blocks need', async () => {
     document.body.innerHTML = '<code>plain</code>';
-    applyLazyHighlighting(document);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(loaded).not.toHaveBeenCalled();
+    await applyLazyHighlighting(document);
+    expect(files.loaded).toEqual([]);
 
     document.body.innerHTML =
       '<code data-highlight-pending data-lang="js">a</code><code data-highlight-pending>b</code>';
-    applyLazyHighlighting(document);
-    await vi.waitFor(() =>
-      expect(document.body.innerHTML).toBe('<code><i>a</i></code><code><b>b</b></code>'),
+    await applyLazyHighlighting(document);
+    expect(document.body.innerHTML).toBe('<code><i>js: a</i></code><code><b>b</b></code>');
+    expect(files.loaded).toEqual(['common']);
+
+    document.body.innerHTML =
+      '<code data-highlight-pending data-lang="zig">c</code>' +
+      '<code data-highlight-pending data-lang="no-language">d</code>' +
+      '<code data-highlight-pending data-lang="js">e</code>';
+    await applyLazyHighlighting(document);
+    expect(document.body.innerHTML).toBe(
+      '<code><i>zig: c</i></code><code><b>d</b></code><code><i>js: e</i></code>',
     );
-    expect(loaded).toHaveBeenCalledTimes(1);
+    expect(files.loaded).toEqual(['common', 'all']);
+    // What a block without a name looks like is still looked for among the common ones.
+    expect(files.tried).toEqual(['js']);
   });
 });

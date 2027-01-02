@@ -265,10 +265,18 @@ func (s *Store) Forget(sessionID string) error {
 		return err
 	}
 	defer tx.Rollback()
+	for _, statement := range []string{
+		`DELETE FROM swarm_paused_here WHERE session_id = ?`,
+		`DELETE FROM swarm_orders_here WHERE session_id = ?`,
+	} {
+		if _, err := tx.Exec(statement, sessionID); err != nil {
+			return err
+		}
+	}
 	var id, swarmID, parentID string
 	err = tx.QueryRow(`SELECT id, swarm_id, parent_id FROM swarm_nodes WHERE session_id = ?`, sessionID).Scan(&id, &swarmID, &parentID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil
+		return tx.Commit()
 	}
 	if err != nil {
 		return err
@@ -286,6 +294,7 @@ func (s *Store) Forget(sessionID string) error {
 		{`DELETE FROM swarm_holds WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarm_held_reports WHERE session_id = ?`, []any{sessionID}},
 		{`DELETE FROM swarms WHERE id = ? AND NOT EXISTS (SELECT 1 FROM swarm_nodes WHERE swarm_id = swarms.id)`, []any{swarmID}},
+		{`DELETE FROM swarm_away_orders WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away_orders.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_away WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_away.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules_due WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules_due.swarm_id)`, []any{swarmID}},
 		{`DELETE FROM swarm_rules WHERE swarm_id = ? AND NOT EXISTS (SELECT 1 FROM swarms WHERE id = swarm_rules.swarm_id)`, []any{swarmID}},

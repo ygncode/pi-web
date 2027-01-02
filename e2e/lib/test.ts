@@ -126,6 +126,21 @@ export async function openSessionOutline(
   await expect(outlineTab).toHaveAttribute("aria-selected", "true");
 }
 
+/** The ids of all rows of the shown outline, of which only those on screen are in the page. */
+export function outlineIds(page: import("@playwright/test").Page): Promise<string[]> {
+  return page.locator("#tree-container").evaluate(async (list) => {
+    const ids = new Set<string>();
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (let top = 0; top < list.scrollHeight; top += list.clientHeight) {
+      list.scrollTop = top;
+      await nextFrame();
+      await nextFrame();
+      list.querySelectorAll<HTMLElement>(".tree-node").forEach(({ dataset }) => ids.add(dataset.id!));
+    }
+    return [...ids];
+  });
+}
+
 /** Committed read-only fixture sessions, by the title the sidebar shows. */
 export const FIXTURE_SESSIONS = {
   demo: "demo.jsonl", // "add deepseek-v4-pro ..." in /home/user/demo-project
