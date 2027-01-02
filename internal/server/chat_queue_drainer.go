@@ -207,7 +207,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
-	if !d.server.telegram.mayRun(item.Source, nil) {
+	if !d.server.telegram.mayRun(item.Source) {
 		d.forget(item)
 		d.server.telegram.noteDropped()
 		d.server.notifyQueueChanged(sessionID) // the next one may
@@ -241,11 +241,6 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			}()
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
-			// It can have been switched off since. From here on that ends ctx, and the
-			// message comes back to the queue, unless pi has it.
-			if !d.server.telegram.mayRun(item.Source, cancel) {
-				cancel()
-			}
 			var err error
 			outOfTime := false
 			if chat.IsReloadCommand(item.Message) {
@@ -253,6 +248,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			} else {
 				var send func(context.Context, func(error)) error
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
+					// Asked again now that it is in line: what ends the permit later finds
+					// it there, see telegramBot.holdBack.
+					if !d.server.telegram.mayRun(item.Source) {
+						cancel()
+					}
 					err = send(ctx, func(err error) {
 						d.server.messageDidNotGoOut(sessionID)
 						d.server.telegram.noteNotGiven(req)
@@ -273,6 +273,12 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			}
 			if errors.Is(err, workers.ErrStartStopped) {
 				d.server.telegram.noteNotGiven(req)
+				if !d.server.telegram.mayRun(item.Source) {
+					d.server.messageDidNotGoOut(sessionID)
+					d.forget(item)
+					d.server.telegram.noteDropped()
+					return
+				}
 				d.server.telegram.noteUnsent(req, err)
 			}
 			if chat.IsReloadCommand(item.Message) {

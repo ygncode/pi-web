@@ -128,8 +128,7 @@ type telegramBot struct {
 	pairCode string
 	pairEnd  time.Time
 	unsent   []telegramMessage
-	source   string               // of a message that may run now, "" when none may
-	onTheWay []context.CancelFunc // of messages that pi may not have yet
+	source   string // of a message that may run now, "" when none may
 
 	talkMu sync.Mutex // taken before mu
 	talk   telegramTalk
@@ -235,27 +234,29 @@ func (b *telegramBot) useLocked(config telegramConfig) {
 	signal(b.hasUnsent) // those to the same owner go on
 }
 
-// permitLocked sets which messages may run now, by their source. Those that may not any
-// more are called back, unless pi has them. talkMu is held too.
+// permitLocked sets which messages may run now, by their source. The caller calls holdBack
+// once it holds no lock. talkMu is held too.
 func (b *telegramBot) permitLocked() {
-	source := ""
+	b.source = ""
 	if b.config.On && b.config.Owner != nil && b.config.Permit != "" {
-		source = fmt.Sprintf("%s%s:%d", sourceTelegram, b.config.Permit, b.talk.Stops)
+		b.source = fmt.Sprintf("%s%s:%d", sourceTelegram, b.config.Permit, b.talk.Stops)
 	}
-	if source == b.source {
-		return
-	}
-	b.source = source
-	for _, cancel := range b.onTheWay {
-		cancel()
-	}
-	b.onTheWay = nil
 }
 
-// mayRun is asked right before a message of any source goes to pi. cancel is called when
-// that ends. What was taken from the queue before the bot was switched off comes back to
-// it later, so it is not enough to empty the queue.
-func (b *telegramBot) mayRun(source string, cancel context.CancelFunc) bool {
+// holdBack stops the messages on their way to pi that may not run any more. When it
+// returns, pi has the others, so a Stop reaches them.
+func (b *telegramBot) holdBack() {
+	if sender, ok := b.s.chatSender.(interface {
+		HoldBack(isMeant func(chat.Request) bool)
+	}); ok {
+		sender.HoldBack(func(message chat.Request) bool { return !b.mayRun(message.Source) })
+	}
+}
+
+// mayRun is asked right before a message of any source goes to pi. What was taken from the
+// queue before the bot was switched off can come back to it later, so it is not enough to
+// empty the queue.
+func (b *telegramBot) mayRun(source string) bool {
 	if !strings.HasPrefix(source, sourceTelegram) {
 		return true
 	}
@@ -264,14 +265,7 @@ func (b *telegramBot) mayRun(source string, cancel context.CancelFunc) bool {
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if source != b.source {
-		return false
-	}
-	if cancel != nil {
-		// The queue has one session with such messages, and sends one at a time there.
-		b.onTheWay = append(b.onTheWay[max(0, len(b.onTheWay)-10):], cancel)
-	}
-	return true
+	return source == b.source
 }
 
 // noteDropped: the queue had a message that may not run any more.
@@ -308,6 +302,7 @@ func (b *telegramBot) change(config *telegramConfig) error {
 	} else if err := writeTelegramConfig(b.path, *config); err != nil {
 		return err
 	}
+	defer b.holdBack() // after the locks: it can wait for a message that is being written
 	b.talkMu.Lock()
 	defer b.talkMu.Unlock()
 	b.mu.Lock()
@@ -591,6 +586,7 @@ func (b *telegramBot) stop(ctx context.Context) {
 	b.mu.Unlock()
 	dropped := b.removeWaiting()
 	b.talkMu.Unlock()
+	b.holdBack()
 	if session != "" {
 		b.s.stopControl(session)
 	}

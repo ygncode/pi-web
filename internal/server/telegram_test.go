@@ -175,7 +175,9 @@ type writingPi struct {
 	paths    map[string]string
 	entries  int
 	refuse   error
-	starting func(context.Context) // before pi has the message
+	starting func(context.Context) // before pi has the message; done when it is held back
+	inLine   *chat.Request         // guarded by mu, as stopSend
+	stopSend context.CancelFunc
 }
 
 func (p *writingPi) StartSend(sessionID, path string, message chat.Request) (func(context.Context, func(error)) error, error) {
@@ -185,7 +187,17 @@ func (p *writingPi) StartSend(sessionID, path string, message chat.Request) (fun
 			return p.refuse
 		}
 		if p.starting != nil {
-			p.starting(ctx)
+			held, stop := context.WithCancel(ctx)
+			p.mu.Lock()
+			p.inLine, p.stopSend = &message, stop
+			p.mu.Unlock()
+			p.starting(held)
+			p.mu.Lock()
+			p.inLine = nil
+			p.mu.Unlock()
+			if held.Err() != nil && ctx.Err() == nil {
+				return &workers.NotHandedOver{Err: workers.ErrStartStopped}
+			}
 		}
 		if ctx.Err() != nil {
 			unsent(ctx.Err())
@@ -203,6 +215,14 @@ func (p *writingPi) StartSend(sessionID, path string, message chat.Request) (fun
 		p.s.BroadcastRunEvent(sessionID, rpc.RunEvent{State: rpc.RunStateRunning})
 		return nil
 	}, nil
+}
+
+func (p *writingPi) HoldBack(isMeant func(chat.Request) bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.inLine != nil && isMeant(*p.inLine) {
+		p.stopSend()
+	}
 }
 
 func (p *writingPi) write(sessionID string, message map[string]any) {
@@ -290,18 +310,26 @@ func startTelegram(t *testing.T) *telegramBox {
 
 func (box *telegramBox) start(t *testing.T, dir string) {
 	t.Helper()
-	box.s, box.srv = startPiWeb(t, "", box.pi, func(deps *Deps) {
+	box.s, box.srv = box.serve(t, dir, box.pi)
+	box.pi.s = box.s
+	box.s.StartBackgroundJobs()
+}
+
+// serve does not start the background jobs yet.
+func (box *telegramBox) serve(t *testing.T, dir string, sender ChatSender) (*Server, *httptest.Server) {
+	t.Helper()
+	s, srv := startPiWeb(t, "", sender, func(deps *Deps) {
 		deps.DisableBackgroundJobs, deps.TelegramAPI = false, box.api.URL
 		deps.AgentDir, deps.SessionsDir = dir, filepath.Join(dir, "sessions")
 		if err := os.MkdirAll(deps.SessionsDir, 0o755); err != nil {
 			t.Fatal(err)
 		}
 	})
-	box.pi.s, box.s.telegram.stderr = box.s, box.log
-	if _, err := box.s.db.Exec(`INSERT OR REPLACE INTO settings (key, value) VALUES (?, 'false')`, settingAutoTitleEnabled); err != nil {
+	s.telegram.stderr = box.log
+	if _, err := s.db.Exec(`INSERT OR REPLACE INTO settings (key, value) VALUES (?, 'false')`, settingAutoTitleEnabled); err != nil {
 		t.Fatal(err)
 	}
-	box.s.StartBackgroundJobs()
+	return s, srv
 }
 
 // ask sends what the page sends.
