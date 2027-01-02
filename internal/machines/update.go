@@ -22,6 +22,8 @@ const (
 	checkUpdateTimeout = 35 * time.Second
 	installTimeout     = 6 * time.Minute
 	restartTimeout     = 15 * time.Second
+	// sendTimeout is for a way with more steps, see Remote.Send.
+	sendTimeout = 20 * time.Second
 
 	maxUpdateAnswerBytes = 4 << 20
 	maxErrorRunes        = 600
@@ -34,6 +36,12 @@ var (
 	// ErrUnsupported means its pi-web is too old to have the endpoint.
 	ErrUnsupported = errors.New("the machine's pi-web cannot be updated from here")
 )
+
+// ForbiddenError is the code of a 403 that pi-web there answered with itself.
+type ForbiddenError string
+
+func (e ForbiddenError) Error() string        { return ErrUnauthorized.Error() }
+func (e ForbiddenError) Is(target error) bool { return target == ErrUnauthorized }
 
 // RefusedError is an error pi-web on the machine answered with itself.
 type RefusedError string
@@ -192,12 +200,14 @@ func (r Remote) ask(ctx context.Context, method, path string, answer any) error 
 // call follows the proxy's rules: a re-checked URL, only the machine's own
 // token, no redirects, and never a second attempt.
 func (r Remote) call(ctx context.Context, timeout time.Duration, method, path string, answer any) error {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
 	send := r.Send
 	if send == nil {
 		send = r.sendToURL
+	} else {
+		timeout = max(timeout, sendTimeout)
 	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 	res, err := send(ctx, method, path, http.Header{"Accept": {"application/json"}}, nil)
 	if err != nil {
 		if errors.Is(err, ErrUnsupported) || errors.Is(err, ErrUnauthorized) {
@@ -218,6 +228,12 @@ func (r Remote) call(ctx context.Context, timeout time.Duration, method, path st
 		}
 		return nil
 	case http.StatusUnauthorized, http.StatusForbidden:
+		var forbidden struct {
+			Code string `json:"code"`
+		}
+		if json.Unmarshal(body, &forbidden) == nil && forbidden.Code != "" && res.StatusCode == http.StatusForbidden {
+			return ForbiddenError(forbidden.Code)
+		}
 		return ErrUnauthorized
 	case http.StatusNotFound, http.StatusMethodNotAllowed:
 		return ErrUnsupported

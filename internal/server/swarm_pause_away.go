@@ -66,7 +66,14 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 		}
 		sending.Go(func() {
 			state := swarms.OrderDone
+			remote := remote
+			if order.IsPressed && order.What == swarms.OrderResume && remote.Send != nil {
+				remote.Send = s.askThroughWebsite(order.Machine, true)
+			}
 			order, made, isNewest, err := s.giveOrder(ctx, remote, order)
+			if refused := refusedOrder(err); refused != "" {
+				state, made, isNewest, err = refused, order.Made, true, nil
+			}
 			if errors.Is(err, machines.ErrUnsupported) {
 				state, made, err = swarms.OrderTooOld, order.Made, nil
 				if order.What == swarms.OrderStop {
@@ -75,6 +82,9 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 			}
 			if err == nil && isNewest {
 				err = s.swarms.SettleOrder(order, state, made)
+				if order.What == swarms.OrderResume && remote.Send != nil {
+					s.websiteSeen.drop(order.Machine) // no news come of a run that begins
+				}
 			}
 			errs[i] = err
 		})
@@ -150,7 +160,7 @@ func (s *Server) pausesAway() map[string]string {
 	}
 	states := make(map[string]string, len(orders))
 	for _, order := range orders {
-		if order.What != swarms.OrderResume {
+		if order.What != swarms.OrderResume || order.State == swarms.OrderRefused || order.State == swarms.OrderNeedsUser {
 			states[awayKey(order.Machine, order.SessionID)] = order.State
 		}
 	}
@@ -159,6 +169,13 @@ func (s *Server) pausesAway() map[string]string {
 
 // lookAtMachine is a sign for watchAway.
 func (s *Server) lookAtMachine(machineID string) {
+	if _, _, ok := websiteComputer(machineID); ok {
+		s.websiteSeen.wantAll(machineID)
+	}
+	s.signMachine(machineID)
+}
+
+func (s *Server) signMachine(machineID string) {
 	if signs, ok := s.awaySigns.Load(machineID); ok {
 		select {
 		case signs.(chan struct{}) <- struct{}{}:

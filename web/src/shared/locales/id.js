@@ -296,6 +296,11 @@ export default {
   'swarm.pausedAway':
     'Jeda tidak menjangkau semua sesi di komputer lain. Sesi-sesi itu terus berjalan sampai Anda menghentikannya.',
   'swarm.pausedUnknown': 'Sesi-sesi ini tidak menjawab, dan mungkin masih bekerja: {names}.',
+  'swarm.notResumed': 'Tidak semua sesi dilanjutkan',
+  'swarm.orderRefused':
+    'Sesi-sesi ini tidak lagi menerima perintah dari komputer ini: {names}. Buka sesi tersebut untuk menjeda atau melanjutkannya di sana.',
+  'swarm.resumeHere':
+    'Sesi berikut masih dijeda: {names}. Untuk melanjutkannya, buka sesi ini di pi-web pada komputernya sendiri, atau di situs web, lalu tekan tombol di sana.',
   'swarm.stateIdle': 'Tidak sedang bekerja',
   'swarm.stateOffline': 'Mesin tidak merespons',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',

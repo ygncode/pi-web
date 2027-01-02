@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/remote"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
@@ -73,6 +74,9 @@ func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
 // awayRemote is how this computer reaches another one of a swarm. ok is false when the user
 // has removed it.
 func (s *Server) awayRemote(key string) (remote machines.Remote, ok bool) {
+	if _, _, ok := websiteComputer(key); ok {
+		return s.websiteRemote(key)
+	}
 	// Like the proxy, never use a stored token once the hub has none.
 	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
 		return remote, false
@@ -178,6 +182,9 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, target.key, err)
 		}
+		if _, _, ok := websiteComputer(target.key); ok {
+			s.websiteSeen.change(target.key, id, func(session *swarmSession) { session.take(machines.Work{}, sessions.End{}) })
+		}
 		s.orderToPaused(ctx, caller)
 		s.machinePushesChanged() // it is followed from now on
 		// Nothing else of the machine: the agent follows what stands here.
@@ -238,7 +245,7 @@ func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) 
 // there can answer 5xx too, after the machine got the request.
 func isRefusal(status int, answer map[string]any) bool {
 	message, _ := answer["error"].(string)
-	return status >= 400 && status < 500 || status >= 500 && message != "" && answer["code"] != machines.CodeOffline
+	return status >= 400 && status < 500 || status >= 500 && message != "" && answer["code"] != machines.CodeOffline && answer["code"] != remote.CodeControlUnconfirmed
 }
 
 // heldResponse keeps a small answer.
@@ -277,7 +284,7 @@ func (s *Server) takesPlace(ctx context.Context, caller string) func(machineID, 
 	if err == nil && swarm.ID != "" {
 		// Asking takes seconds, so only when the swarm could be full.
 		if all, err := s.swarms.Away(swarm.ID); err == nil && len(swarm.Nodes)+len(all) >= swarm.MaxSessions {
-			for _, session := range s.awaySessions(ctx, swarm.ID, false) {
+			for _, session := range s.awaySessions(ctx, swarm.ID, false, false) {
 				isGone[[2]string{session.Machine, session.ID}] = session.State == "archived"
 			}
 		}
@@ -293,7 +300,8 @@ func (s *Server) takesPlace(ctx context.Context, caller string) func(machineID, 
 
 // awaySessions asks the other machines of a swarm, all at the same time, how its sessions
 // there stand. withRuns: also whether each one runs, which is one more request for each.
-func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool) []swarmSession {
+// isForNews: of a computer that is reached through the website what is known is enough.
+func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns, isForNews bool) []swarmSession {
 	if swarmID == "" {
 		return nil
 	}
@@ -317,8 +325,9 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 	}
 	var asking sync.WaitGroup
 	for id, places := range ofMachine {
-		if s.machines == nil || !s.auth.Enabled() {
-			break // not removed: nobody can be asked
+		_, _, isWebsite := websiteComputer(id)
+		if !isWebsite && (s.machines == nil || !s.auth.Enabled()) {
+			continue // not removed: nobody can be asked
 		}
 		remote, ok := s.awayRemote(id)
 		for _, i := range places {
@@ -327,22 +336,26 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 				answer[i].Pause = ""                                    // nobody will answer to it
 			}
 		}
+		if ok && isWebsite {
+			asking.Go(func() { s.askWebsiteComputer(ctx, remote, answer, places, isForNews) })
+			continue
+		}
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
 			continue
 		}
-		asking.Go(func() { s.askMachine(ctx, remote, answer, places, withRuns) })
+		asking.Go(func() { _ = s.askMachine(ctx, remote, answer, places, withRuns) })
 	}
 	asking.Wait()
 	return answer
 }
 
-func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int, withRuns bool) {
+func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer []swarmSession, places []int, withRuns bool) error {
 	listed, err := remote.Sessions(ctx)
 	if err != nil {
 		if ctx.Err() == nil {
 			s.awayOff.Store(remote.Machine.ID, s.now())
 		}
-		return
+		return err
 	}
 	s.awayOff.Delete(remote.Machine.ID)
 	byID := make(map[string]machines.Session, len(listed))
@@ -381,27 +394,35 @@ func (s *Server) askMachine(ctx context.Context, remote machines.Remote, answer 
 			last, isKnown := known.(awayEnd)
 			isKnown = isKnown && last.lastActivity == session.LastActivity
 			work, end, err := machines.Work{}, last.end, error(nil)
-			if isKnown {
+			if isKnown && remote.Send == nil { // through the website each request counts
 				work, err = remote.Work(ctx, session.ID)
-			} else {
+			} else if !isKnown {
 				work, end, err = endAway(ctx, remote, session.ID)
 			}
 			if err != nil {
 				return
 			}
-			session.isResponding = work.IsResponding
-			if session.State = string(workers.WorkerStateIdle); work.IsRunning {
-				session.State = string(workers.WorkerStateRunning)
-			}
-			if work.IsResponding {
-				return
-			}
-			s.awayEnds.Store(key, awayEnd{session.LastActivity, end})
-			session.Question, session.Ended, session.EndKnown = end.Question, howItEnded(end), true
-			if session.Ended == "failed" {
-				session.Now = sessions.PlainLine(end.Error, 200)
+			if session.take(work, end); !work.IsResponding {
+				s.awayEnds.Store(key, awayEnd{session.LastActivity, end})
 			}
 		})
 	}
 	asking.Wait()
+	return nil
+}
+
+// take is for a session on another machine: what it does, and how its last run ended.
+func (session *swarmSession) take(work machines.Work, end sessions.End) {
+	session.isResponding = work.IsResponding
+	session.Question, session.Ended, session.EndKnown, session.Now = nil, "", false, ""
+	if session.State = string(workers.WorkerStateIdle); work.IsRunning {
+		session.State = string(workers.WorkerStateRunning)
+	}
+	if work.IsResponding {
+		return
+	}
+	session.Question, session.Ended, session.EndKnown = end.Question, howItEnded(end), true
+	if session.Ended == "failed" {
+		session.Now = sessions.PlainLine(end.Error, 200)
+	}
 }

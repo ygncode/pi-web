@@ -24,7 +24,7 @@
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { changeSwarm } from '../../session/sidebar-actions.svelte.js';
   import { toggleFlow } from '../../session/swarm-flow.svelte.js';
-  import { keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
+  import { isOnWebsite, keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
   import { viewedMachineName } from '../machines/machine-entries.js';
   import SwarmQuestions from './SwarmQuestions.svelte';
   import SystemUsage from './SystemUsage.svelte';
@@ -90,7 +90,7 @@
 
   // The machines of another computer cannot be reached through it: its card leads nowhere.
   function hrefOf(session) {
-    if (session.machine && machineId) return undefined;
+    if (isOnWebsite(session) || (session.machine && machineId)) return undefined;
     const path = `/session?id=${encodeURIComponent(session.id)}`;
     return pageUrl(path, session.machine || machineId);
   }
@@ -154,9 +154,11 @@
     const onNews = () => load();
     document.addEventListener('visibilitychange', onSeen);
     window.addEventListener('pi-swarm-news', onNews);
+    window.addEventListener('pi-swarm-look', onNews);
     return () => {
       document.removeEventListener('visibilitychange', onSeen);
       window.removeEventListener('pi-swarm-news', onNews);
+      window.removeEventListener('pi-swarm-look', onNews);
     };
   });
   onDestroy(() => {
@@ -209,7 +211,7 @@
 
 {#snippet doneLink({ session })}
   {@const href = hrefOf(session)}
-  <a {href} onclick={(event) => handleNavClick(event, href)}
+  <a {href} onclick={(event) => href && handleNavClick(event, href)}
     >{[session.name, session.machineName].filter(Boolean).join(' · ')}</a
   >
 {/snippet}

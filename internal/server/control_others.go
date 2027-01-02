@@ -2,6 +2,7 @@ package server
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -181,6 +182,7 @@ func (in *controlNewsIn) position() string {
 }
 
 func (s *Server) HearControlNews(news *remote.ControlNews) {
+	s.hearOfSwarms(news)
 	in := s.controlIn
 	in.mu.Lock()
 	defer in.mu.Unlock()
@@ -270,6 +272,7 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusServiceUnavailable, err.Error())
 			return
 		}
+		s.noteWebsiteNames(append(computers, off...))
 		writeJSON(w, 0, map[string]any{"computers": append([]remote.OtherComputer{}, computers...), "off": append([]remote.OtherComputer{}, off...)})
 		return
 	case http.MethodPost:
@@ -299,6 +302,10 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		ask.Body = body
 	}
 	w.Header().Set(controlAfterHeader, s.controlIn.position()) // before it is asked, so that no news is missed
+	if path, _, _ := strings.Cut(ask.Path, "?"); ask.Method == http.MethodPost && createsSession[strings.TrimPrefix(path, "/")] {
+		s.createThroughWebsite(w, r, ask, body)
+		return
+	}
 	res, err := remote.Control(r.Context(), configPath, ask)
 	var problem remote.ControlProblem
 	if errors.As(err, &problem) {
@@ -312,8 +319,12 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	defer res.Body.Close()
 	w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
 	w.WriteHeader(res.StatusCode)
-	if _, err := io.Copy(w, res.Body); err != nil {
+	var start bytes.Buffer // the answer to a message is short
+	if _, err := io.Copy(w, io.TeeReader(res.Body, startOf{&start})); err != nil {
 		panic(http.ErrAbortHandler) // or half an answer would look like a whole one
+	}
+	if res.StatusCode < http.StatusMultipleChoices {
+		s.noteSentThroughWebsite(s.websiteKey(ask.Computer), ask.Method, ask.Path, start.Bytes())
 	}
 }
 
@@ -346,4 +357,12 @@ func (s *Server) handleWaitForControl(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+}
+
+// startOf keeps the first part of what is written.
+type startOf struct{ kept *bytes.Buffer }
+
+func (s startOf) Write(part []byte) (int, error) {
+	s.kept.Write(part[:min(len(part), max(0, maxControlHead-s.kept.Len()))])
+	return len(part), nil
 }

@@ -295,6 +295,11 @@ export default {
   'swarm.pausedAway':
     'The pause did not reach all sessions on other machines. Those go on until you stop them.',
   'swarm.pausedUnknown': 'These do not answer, and may still work: {names}.',
+  'swarm.notResumed': 'Not all sessions were resumed',
+  'swarm.orderRefused':
+    'These take no orders from this computer any more: {names}. Open them to pause or resume them there.',
+  'swarm.resumeHere':
+    'These are still paused: {names}. To resume them, open this session in the pi-web on its own computer, or on the website, and press the button there.',
   'swarm.stateIdle': 'Not working',
   'swarm.stateOffline': 'Machine does not answer',
   'swarm.pausedJobs': 'Programs still running in the background: {count}.',
