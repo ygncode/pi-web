@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n.js';
 import { machineStorageKey } from '../../../shared/storage.js';
 
 export function setupComposerExpansion({
@@ -19,7 +20,7 @@ export function setupComposerExpansion({
     shell.classList.toggle('expanded', !!expanded);
     shell.parentElement?.classList.toggle('has-expanded-box', !!expanded);
     if (expandButton) {
-      const label = expanded ? 'Collapse composer' : 'Expand composer';
+      const label = t(expanded ? 'composer.collapse' : 'composer.expand');
       expandButton.setAttribute('aria-pressed', expanded ? 'true' : 'false');
       expandButton.setAttribute('aria-label', label);
       expandButton.title = label;

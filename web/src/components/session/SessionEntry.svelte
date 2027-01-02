@@ -52,7 +52,7 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
 
 {#snippet actions(id)}
-  {#if live}<button class="fork-btn" data-entry-id={id} title="Fork session from this message"
+  {#if live}<button class="fork-btn" data-entry-id={id} title={t('session.forkHere')}
       >{@html icon(GitFork, { size: 13 })}</button
     >{/if}
   {#if live}<button
@@ -67,7 +67,7 @@
       title={t('session.copyMessage')}
       aria-label={t('session.copyMessage')}>{@html icon(Copy, { size: 13 })}</button
     >{/if}
-  <button class="copy-link-btn" data-entry-id={id} title="Copy link to this message"
+  <button class="copy-link-btn" data-entry-id={id} title={t('session.copyLink')}
     >{@html icon(Link2, { size: 14 })}</button
   >
 {/snippet}
@@ -120,7 +120,7 @@
           class="thinking-block"
         >
           <div class="thinking-text" data-label={t('session.thinking')}>{block.thinking}</div>
-          <div class="thinking-collapsed">Thinking ...</div>
+          <div class="thinking-collapsed">{t('session.thinkingHidden')}</div>
         </div>{/if}
     {/each}
     {#each msg.content as block, toolBlockIndex (toolBlockIndex)}{#if block.type === 'toolCall' && (!hidesSteps || isQuestionTool(block.name))}<ToolCall
@@ -128,9 +128,9 @@
           {model}
         />{/if}{/each}
     {#if msg.stopReason === 'aborted'}<div class="error-text">
-        Aborted
+        {t('session.aborted')}
       </div>{:else if msg.stopReason === 'error'}<div class="error-text">
-        Error: {msg.errorMessage || 'Unknown error'}
+        {t('session.answerError', { error: msg.errorMessage || t('session.unknownError') })}
       </div>{/if}
   </div>
 {:else if msg && msg.role === 'bashExecution'}
@@ -148,7 +148,7 @@
   />
 {:else if entry?.type === 'model_change' && !entry.implicit}
   <div class="model-change" id={`entry-${entry.id}`}>
-    {@render timestamp()}Switched to model:
+    {@render timestamp()}{t('session.switchedModel')}
     <span class="model-name">{entry.provider}/{entry.modelId}</span>
   </div>
 {:else if entry?.type === 'compaction'}
@@ -161,19 +161,19 @@
     }}
     role="presentation"
   >
-    <div class="compaction-label">[compaction]</div>
+    <div class="compaction-label">{t('session.compaction')}</div>
     <div class="compaction-collapsed">
-      Compacted from {entry.tokensBefore.toLocaleString()} tokens
+      {t('session.compactedFrom', { count: entry.tokensBefore.toLocaleString() })}
     </div>
     <div class="compaction-content">
-      <strong>Compacted from {entry.tokensBefore.toLocaleString()} tokens</strong
+      <strong>{t('session.compactedFrom', { count: entry.tokensBefore.toLocaleString() })}</strong
       >{'\n\n'}{entry.summary}
     </div>
   </div>
 {:else if entry?.type === 'branch_summary'}
   <div class="branch-summary" id={`entry-${entry.id}`}>
     {@render timestamp()}
-    <div class="branch-summary-header">Branch Summary</div>
+    <div class="branch-summary-header">{t('session.branchSummary')}</div>
     {@render markdown(entry.summary)}
   </div>
 {:else if entry?.type === 'custom_message' && entry.display}

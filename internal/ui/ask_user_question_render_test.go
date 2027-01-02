@@ -64,9 +64,9 @@ func TestErroredAskUserQuestionKeepsFallbackOptionsClickable(t *testing.T) {
 	src := readAskQuestionSrc(t)
 	checks := []string{
 		"result?.isError === true",
-		"question UI failed",
+		"question.failed",
 		"!result || questionToolFailed || awaitingChatReply",
-		"Use these options as a fallback",
+		"question.hintFallback",
 	}
 	for _, check := range checks {
 		if !strings.Contains(src, check) {
