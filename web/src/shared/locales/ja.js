@@ -2005,8 +2005,10 @@ export default {
   'autoUpdate.toldOnWebsite': '{when} にウェブサイトでお知らせしました。',
   'autoUpdate.onFromHere': '{when} にこのコンピューターでオンにしました。',
   'autoUpdate.onFromWebsite': '{when} にウェブサイトからオンにしました。',
+  'autoUpdate.onFromHub': '{when} に別のコンピューターの pi-web からオンにしました。',
   'autoUpdate.offFromHere': '{when} にこのコンピューターでオフにしました。',
   'autoUpdate.offFromWebsite': '{when} にウェブサイトからオフにしました。',
+  'autoUpdate.offFromHub': '{when} に別のコンピューターの pi-web からオフにしました。',
   'autoUpdate.saveFailed': '変更できませんでした: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web は夜間に自動的に更新されます',

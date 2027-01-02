@@ -97,9 +97,17 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
 **Proxy.** It runs behind the hub's own auth and origin check, and then:
 
-- forwards only listed paths. `/m/`, `/api/machines`, `/api/previews`, themes, sounds, push,
-  version, update, restart, metrics, debug and [terminals](terminal.md) are refused. **A new machine-owned
-  endpoint must be added to that list.** `/api/default-model` is on it. The same list says what a connected [website](remote-control.md) can reach.
+- forwards only listed paths. `/m/`, `/api/previews`, push, debug, installing an update and
+  [terminals](terminal.md) are refused. **A new machine-owned endpoint must be added to a list:**
+
+| List in `internal/machines/proxy.go` | Who may send it |
+|---|---|
+| `forwardedPaths` | A hub **and a connected [website](remote-control.md)** |
+| `hubOnlyPaths`, each with its methods | Only a hub: themes, sounds, version, metrics, automatic updates, restart, and reading which machines that one uses and how their update went |
+
+  Whoever has a machine's token can run commands there, so the second list gives a hub no new power. Through a hub
+  nobody adds, changes or removes the machines of another one. Automatic updates can be switched, but a hub
+  cannot say that their notice was read there; the machine refuses that, but not with a version up to beta.64. A restart is refused while the hub updates its machines.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
 - drops `Set-Cookie`, refuses redirects, and sets `nosniff`.
@@ -121,7 +129,7 @@ Settings → Machines and `pi-web-ctl server update --machine` update pi-web on 
 machine. The hub runs the update as a background job (`server/machine_update.go`)
 and calls each machine itself (`machines/update.go`).
 
-**The proxy still refuses version, update and restart.** The job is narrower: it can
+**The proxy refuses to install an update.** The job is narrower: it can
 only install the latest release and restart, one machine at a time, after the checks
 below. It also has to outlive the page, whose connection ends when the hub restarts.
 It follows the proxy's rules: the stored token, a re-checked URL, no redirects, and a

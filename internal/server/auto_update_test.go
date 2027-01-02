@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/machines"
 	"pi-web/internal/schedules"
 	"pi-web/internal/workers"
 )
@@ -829,5 +830,27 @@ func TestAutoUpdateTakesNothingElse(t *testing.T) {
 	}
 	if file := box.autoUpdates.read(); file.On || file.ToldBy != "" {
 		t.Errorf("%+v", file)
+	}
+}
+
+func TestAHubSwitchesAutoUpdateButNeverSaysThatItWasRead(t *testing.T) {
+	box := newAutoUpdateBox(t)
+	send := func(body string) int {
+		req := httptest.NewRequest(http.MethodPost, "/api/auto-update", strings.NewReader(body))
+		req.Header.Set(machines.HubHeader, "1")
+		rec := httptest.NewRecorder()
+		box.handleChangeAutoUpdate(rec, req)
+		return rec.Code
+	}
+	for body, want := range map[string]int{
+		`{"told":"shown"}`: http.StatusForbidden, `{"told":"closed"}`: http.StatusForbidden,
+		`{"read":"2027-01-02T03:04:05Z"}`: http.StatusForbidden, `{"on":false}`: http.StatusOK,
+	} {
+		if got := send(body); got != want {
+			t.Errorf("%s: %d, want %d", body, got, want)
+		}
+	}
+	if _, status := box.request(t, false, http.MethodGet, ""); status.On || status.ChangedBy != changedByHub {
+		t.Errorf("%+v", status)
 	}
 }
