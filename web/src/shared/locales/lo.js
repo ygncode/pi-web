@@ -1506,13 +1506,13 @@ export default {
   'workspace.autoUpdateOff': 'ມີການຮ້ອງຂໍໃຫ້ປິດການອັບເດດອັດຕະໂນມັດຂອງ {name}',
   'workspace.controlOn': '{name}: ຄອມພິວເຕີເຄື່ອງອື່ນຂອງທ່ານສາມາດໃຊ້ມັນໄດ້ອີກຄັ້ງ',
   'workspace.controlOff': '{name}: ຄອມພິວເຕີເຄື່ອງອື່ນຂອງທ່ານບໍ່ສາມາດໃຊ້ມັນໄດ້ອີກຕໍ່ໄປ',
-  'workspace.controlRead': '{name}: ໄດ້ເບິ່ງເຊດຊັນ, ໂຟນເດີ ຫຼື ໂມເດວ',
+  'workspace.controlRead': '{name}: ໄດ້ເບິ່ງບາງຢ່າງຢູ່ບ່ອນນັ້ນ',
   'workspace.controlStarted': '{name}: ໄດ້ເລີ່ມເຊດຊັນ',
   'workspace.controlMessage': '{name}: ໄດ້ສົ່ງຂໍ້ຄວາມ',
-  'workspace.controlStopped': '{name}: ໄດ້ຢຸດວຽກທີ່ມັນເລີ່ມໄວ້',
+  'workspace.controlStopped': '{name}: ໄດ້ຢຸດບາງຢ່າງ',
   'workspace.controlChanged': '{name}: ໄດ້ປ່ຽນແປງບາງຢ່າງ',
   'workspace.controlRestarted': '{name}: ໄດ້ຣີສະຕາດ pi-web',
-  'workspace.controlRefused': '{name} ໄດ້ຮ້ອງຂໍສິ່ງທີ່ມັນບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ',
+  'workspace.controlRefused': '{name}: ປະຕິເສດ ເພາະການໃຊ້ງານໂດຍຄອມພິວເຕີເຄື່ອງອື່ນຖືກປິດຢູ່',
   'workspace.lineReplaced':
     '{name} ເຊື່ອມຕໍ່ອີກຄັ້ງໃນຂະນະທີ່ການເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້ຍັງເປີດຢູ່. ນີ້ເປັນເລື່ອງປົກກະຕິຫຼັງຈາກເຄືອຂ່າຍຂາດຫາຍ. ຖ້າເກີດຂຶ້ນຊ້ຳໆ, ກະແຈຂອງມັນອາດຖືກໃຊ້ຢູ່ໃນຄອມພິວເຕີເຄື່ອງອື່ນ: ໃຫ້ລຶບ {name} ອອກ ແລ້ວເພີ່ມໃໝ່ອີກຄັ້ງ.',
 

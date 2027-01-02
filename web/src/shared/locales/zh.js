@@ -1440,13 +1440,13 @@ export default {
   'workspace.autoUpdateOff': '已请求关闭 {name} 的自动更新',
   'workspace.controlOn': '{name}:你的其他计算机可以再次使用它',
   'workspace.controlOff': '{name}:你的其他计算机不能再使用它',
-  'workspace.controlRead': '{name}:查看了会话、文件夹或模型',
+  'workspace.controlRead': '{name}:查看了其中的某些内容',
   'workspace.controlStarted': '{name}:已启动会话',
   'workspace.controlMessage': '{name}:已发送消息',
-  'workspace.controlStopped': '{name}:已停止其启动的任务',
+  'workspace.controlStopped': '{name}:已停止某些内容',
   'workspace.controlChanged': '{name}:已更改某些内容',
   'workspace.controlRestarted': '{name}:已重启 pi-web',
-  'workspace.controlRefused': '{name} 请求执行其无权执行的操作',
+  'workspace.controlRefused': '{name}:已拒绝,因为已关闭其他计算机的使用',
   'workspace.lineReplaced':
     '{name} 在之前的连接尚未关闭时再次建立了连接。网络中断后出现这种情况是正常的。如果反复发生,则它的密钥可能正在另一台计算机上使用:请移除 {name},然后重新添加。',
 

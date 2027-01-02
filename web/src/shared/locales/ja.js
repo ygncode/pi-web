@@ -1545,13 +1545,14 @@ export default {
   'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
   'workspace.controlOn': '{name}: あなたの他のコンピューターが再び使用できるようになりました',
   'workspace.controlOff': '{name}: あなたの他のコンピューターは使用できなくなりました',
-  'workspace.controlRead': '{name}: セッション、フォルダー、モデルを参照しました',
+  'workspace.controlRead': '{name}: そこで何かを確認しました',
   'workspace.controlStarted': '{name}: セッションを開始しました',
   'workspace.controlMessage': '{name}: メッセージを送信しました',
-  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlStopped': '{name}: 何かを停止しました',
   'workspace.controlChanged': '{name}: 何かを変更しました',
   'workspace.controlRestarted': '{name}: pi-web を再起動しました',
-  'workspace.controlRefused': '{name} が、許可されていない操作をリクエストしました',
+  'workspace.controlRefused':
+    '{name}: 他のコンピューターによる使用がオフになっているため、拒否されました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
 

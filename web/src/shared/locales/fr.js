@@ -1565,13 +1565,14 @@ export default {
     'La désactivation des mises à jour automatiques de {name} a été demandée',
   'workspace.controlOn': '{name} : vos autres ordinateurs peuvent de nouveau l’utiliser',
   'workspace.controlOff': '{name} : vos autres ordinateurs ne peuvent plus l’utiliser',
-  'workspace.controlRead': '{name} : a consulté des sessions, des dossiers ou des modèles',
+  'workspace.controlRead': '{name} : a consulté quelque chose là-bas',
   'workspace.controlStarted': '{name} : a démarré une session',
   'workspace.controlMessage': '{name} : a envoyé un message',
-  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlStopped': '{name} : a arrêté quelque chose',
   'workspace.controlChanged': '{name} : a modifié quelque chose',
   'workspace.controlRestarted': '{name} : a redémarré pi-web',
-  'workspace.controlRefused': '{name} a demandé quelque chose qu’elle n’a pas le droit de faire',
+  'workspace.controlRefused':
+    '{name} : refusé, car l’utilisation par d’autres ordinateurs est désactivée',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
 

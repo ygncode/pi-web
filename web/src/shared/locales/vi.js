@@ -1522,13 +1522,14 @@ export default {
   'workspace.autoUpdateOff': 'Đã yêu cầu tắt tự động cập nhật cho {name}',
   'workspace.controlOn': '{name}: các máy tính khác của bạn có thể dùng lại máy này',
   'workspace.controlOff': '{name}: các máy tính khác của bạn không còn được dùng máy này nữa',
-  'workspace.controlRead': '{name}: đã xem các phiên, thư mục hoặc mô hình',
+  'workspace.controlRead': '{name}: đã xem một thứ gì đó ở đó',
   'workspace.controlStarted': '{name}: đã bắt đầu một phiên',
   'workspace.controlMessage': '{name}: đã gửi một tin nhắn',
-  'workspace.controlStopped': '{name}: đã dừng công việc mà máy này đã bắt đầu',
+  'workspace.controlStopped': '{name}: đã dừng một thứ gì đó',
   'workspace.controlChanged': '{name}: đã thay đổi một thứ gì đó',
   'workspace.controlRestarted': '{name}: đã khởi động lại pi-web',
-  'workspace.controlRefused': '{name} đã yêu cầu một việc mà máy này không được phép làm',
+  'workspace.controlRefused':
+    '{name}: bị từ chối, vì tính năng cho phép các máy tính khác sử dụng đang tắt',
   'workspace.lineReplaced':
     '{name} đã kết nối lại trong khi kết nối trước đó vẫn còn mở. Điều này là bình thường sau khi mất mạng. Nếu việc này lặp đi lặp lại, khóa của máy có thể đang được dùng trên một máy tính khác: hãy xóa {name} rồi thêm lại.',
 

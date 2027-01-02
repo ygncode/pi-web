@@ -239,6 +239,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			var err error
 			outOfTime := false
 			if chat.IsReloadCommand(item.Message) {
+				// Marked first, or off would not end the pi that this starts.
+				if err = d.server.startFrom(item.Source, sessionID, func() error { return nil }); err != nil {
+					d.restore(item, err)
+					return
+				}
 				err = d.server.chatSender.Reload(ctx, sessionID, resolved.Path)
 			} else {
 				var send func(context.Context, func(error)) error

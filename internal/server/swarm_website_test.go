@@ -116,6 +116,33 @@ func TestPauseAndResumeThroughTheWebsite(t *testing.T) {
 	waitUntil(t, "the resume by a press", func() bool { return !mini.isPaused(id) })
 }
 
+// The website refuses more stops of another computer than it lets be open.
+func TestAPauseOfALargeSwarmThroughTheWebsiteSendsTwoOrdersAtOnce(t *testing.T) {
+	site, win, mini, _, _, ctl := startWebsiteSwarm(t)
+	var ids []string
+	for range 5 {
+		id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+		ids = append(ids, id)
+	}
+	swarm, err := win.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := win.orderAway(t.Context(), swarm, swarms.OrderPause, false, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range ids {
+		if !mini.isPaused(id) {
+			t.Errorf("%s is not paused", id)
+		}
+	}
+	site.mu.Lock()
+	defer site.mu.Unlock()
+	if site.mostOrders != maxWebsiteOrders {
+		t.Errorf("%d orders open at once, want %d", site.mostOrders, maxWebsiteOrders)
+	}
+}
+
 func TestALostStartThroughTheWebsiteIsFound(t *testing.T) {
 	site, _, mini, url, _, ctl := startWebsiteSwarm(t)
 	ctl.json("session", "list", "--machine", "mini")

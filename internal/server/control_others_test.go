@@ -20,6 +20,7 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/chat"
+	"pi-web/internal/machines"
 	"pi-web/internal/remote"
 	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
@@ -28,8 +29,9 @@ import (
 // controlWebsite does what the website has to do between two computers, and no more: the
 // contract of docs/architecture/machine-control.md as a program.
 type controlWebsite struct {
-	t      *testing.T
-	server *httptest.Server
+	openOrders, mostOrders int // to sessions of a swarm, under mu
+	t                      *testing.T
+	server                 *httptest.Server
 
 	mu      sync.Mutex
 	lines   map[string]*websocket.Conn // by machine id
@@ -164,7 +166,20 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 	site.asked = append(site.asked, ask.Method+" "+path)
 	lose := site.lose
 	site.lose = false
+	isOrder := ask.Method == http.MethodPost && path == machines.PausePath
+	if isOrder {
+		site.openOrders++
+		site.mostOrders = max(site.mostOrders, site.openOrders)
+	}
 	site.mu.Unlock()
+	if isOrder {
+		time.Sleep(50 * time.Millisecond) // so that those sent together are open together
+		defer func() {
+			site.mu.Lock()
+			site.openOrders--
+			site.mu.Unlock()
+		}()
+	}
 	site.send(controlMiniID, lineFrame{T: "control", ID: id, From: from, FromName: "win", Method: ask.Method, Path: ask.Path, Headers: ask.Headers, Body: hasBody, ByUser: ask.ByUser})
 	if hasBody {
 		site.mu.Lock()

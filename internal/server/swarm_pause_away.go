@@ -50,6 +50,10 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 	return nil
 }
 
+// maxWebsiteOrders are sent at once: the website lets other computers have only 2 stops
+// open at one computer, and refuses more.
+const maxWebsiteOrders = 2
+
 // deliverOrders sends the open orders of one machine. An error: it has to be tried again.
 func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) error {
 	lock := s.orderLock(remote.Machine.ID)
@@ -62,11 +66,17 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 	errs := make([]error, len(orders))
 	var sending sync.WaitGroup
 	var isSettled atomic.Bool
+	places := make(chan struct{}, len(orders)+1)
+	if remote.Send != nil {
+		places = make(chan struct{}, maxWebsiteOrders)
+	}
 	for i, order := range orders {
 		if order.Machine != remote.Machine.ID || order.State != swarms.OrderOpen {
 			continue
 		}
 		sending.Go(func() {
+			places <- struct{}{}
+			defer func() { <-places }()
 			state := swarms.OrderDone
 			remote := remote
 			if order.IsPressed && order.What == swarms.OrderResume && remote.Send != nil {
