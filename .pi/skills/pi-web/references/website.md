@@ -21,7 +21,7 @@ pi-web remote disconnect                # forget the website here
 
 The other computers of the same piremotecontrol account work with `--machine NAME` too, with every command, unless their user switched it off there (`pi-web remote control off`) or on the website (Settings → Machines). The website does not offer it yet: the error says what is missing. Pass it on, and never switch it on yourself.
 
-- `server update` is not possible: the user does that on the website. `url` is null. `settings set terminal` is refused there.
+- `server update` works as the update button on the website: that computer checks and installs the release itself, and refuses where the button would (it says why). `check-update` says what runs there. An older pi-web there cannot be updated this way: the user does it on the website. `url` is null. `settings set terminal` is refused there.
 - "Not known whether this was done": do not repeat it. Look there first.
 - Use `--wait` instead of asking for the status again and again: every request counts against the user's live time.
 - Each request is in the log of that computer, and it says which computer sent it.

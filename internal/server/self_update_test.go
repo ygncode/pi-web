@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"pi-web/internal/auth"
+	"pi-web/internal/control"
 	"pi-web/internal/updater"
 	"pi-web/internal/workers"
 )
@@ -544,5 +545,60 @@ func TestSelfUpdateIsStillKnownAfterTheRestart(t *testing.T) {
 	next := startUpdateHub(t, box.deps)
 	if job := next.websiteJob(); job == nil || job.State != updateDone || job.Result != resultOldVersion {
 		t.Errorf("%+v", job)
+	}
+}
+
+// askAsOther is ask for another computer of the account, as internal/remote marks it.
+func (b *selfUpdateBox) askAsOther(t *testing.T, method, body string) (int, map[string]any) {
+	t.Helper()
+	w := askAsWin(b.Server, b.mux, method, "/api/self-update", body)
+	var answer map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
+		t.Fatalf("%s: %d %q", method, w.Code, w.Body)
+	}
+	return w.Code, answer
+}
+
+// `pi-web-ctl server update --machine` for a computer of the website: what its button does
+// at once, with the same checks and limits, and in the log.
+func TestAnotherComputerUpdatesThisOneAsTheWebsiteDoes(t *testing.T) {
+	box := newSelfUpdateBox(t, nil)
+	box.runs("a.jsonl")
+	if code, answer := box.askAsOther(t, http.MethodGet, ""); code != http.StatusOK || answer["version"] != oldRelease || answer["refused"] != nil {
+		t.Fatalf("%d %v", code, answer)
+	}
+	for _, body := range []string{`{"when":"idle"}`, `{"when":"now","version":"0.0.1"}`} {
+		if code, _ := box.askAsOther(t, http.MethodPost, body); code != http.StatusBadRequest {
+			t.Errorf("%s: %d", body, code)
+		}
+	}
+	if code, _ := box.askAsOther(t, http.MethodDelete, ""); code != http.StatusForbidden {
+		t.Errorf("DELETE: %d", code)
+	}
+	// Never what the user did not agree to end.
+	if code, answer := box.askAsOther(t, http.MethodPost, `{"when":"now"}`); code != http.StatusConflict || answer["code"] != resultSessionsRunning {
+		t.Fatalf("%d %v", code, answer)
+	}
+	if box.installed() != 0 {
+		t.Fatal("it installed something")
+	}
+	if code, answer := box.askAsOther(t, http.MethodPost, `{"when":"now","stopSessions":["a.jsonl"]}`); code != http.StatusAccepted {
+		t.Fatalf("%d %v", code, answer)
+	}
+	_, run := box.finish(t)
+	if len(run.Machines) != 1 || run.Machines[0].ID != "" || !run.Website || box.installed() != 1 {
+		t.Errorf("%+v", run)
+	}
+	// It counts as the website's: 3 starts an hour together.
+	if state, _ := box.job(t); state != updateDone {
+		t.Errorf("the website does not see it: %s", state)
+	}
+	log, err := box.control.Log(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated := slices.ContainsFunc(log, func(entry control.Entry) bool { return entry.Kind == control.Updated && entry.Name == "win" })
+	if !updated {
+		t.Errorf("not in the log: %+v", log)
 	}
 }

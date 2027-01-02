@@ -1499,8 +1499,59 @@ class TestWebsiteMachines(MachinesTestCase):
         self.answers[("GET", "/api/version")] = {}
         self.assertIn("a service", self.error(*restart, "--yes", "--stop-sessions", "a.jsonl", "--end-terminals", "t1"))
 
+    def self_update(self, **status):
+        return {"version": "44", "latest": "45", "hasUpdate": True, "runningSessions": [], "openTerminals": [], **status}
+
+    def test_an_update_as_the_button_on_the_website(self):
+        runs = {"runningSessions": [{"id": "a.jsonl", "name": "Tests"}], "openTerminals": ["h1"]}
+        self.answers[("GET", "/api/self-update")] = [
+            self.self_update(**runs), self.self_update(**runs),
+            self.self_update(job={"state": "installing"}),
+            self.refusal(502, "machine_offline"),  # it restarts
+            self.self_update(version="45", hasUpdate=False, refused="up_to_date", job={"state": "done", "result": "updated", "from": "44", "to": "45", "version": "45"}),
+        ]
+        self.answers[("POST", "/api/self-update")] = self.self_update(job={"state": "checking"})
+        self.assertIn("--yes", self.error("server", "update", "--machine", "mini-pc"))
+        err = self.error("server", "update", "--yes", "--machine", "mini-pc")
+        self.assertIn("--stop-sessions a.jsonl --end-terminals h1", err)
+        self.assertIn("a.jsonl (Tests)", err)
+        self.assertNotIn("POST /api/self-update", self.paths_there())
+        with patch.object(pi_web, "_sleep", lambda _s: None):
+            out = self.ok("server", "update", "--yes", "--machine", "mini-pc", "--stop-sessions", "a.jsonl", "--end-terminals", "h1")
+        self.assertEqual((out["machine"], out["result"], out["to"]), ("mini-pc", "updated", "45"))
+        started = [body for head, body in self.asked() if head["method"] == "POST"]
+        self.assertEqual([json.loads(b) for b in started], [{"when": "now", "stopSessions": ["a.jsonl"], "endTerminals": ["h1"]}])
+        # Never the way without the checks: /api/update or /api/machines/update.
+        self.assertEqual(self.sent("POST", "/api/machines/update"), [])
+        self.assertNotIn("POST /api/update", self.paths_there())
+
+    def test_an_update_there_is_refused_with_its_reason(self):
+        self.answers[("GET", "/api/self-update")] = self.self_update(refused="no_service")
+        self.assertIn("no service runs pi-web there", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+        self.answers[("GET", "/api/self-update")] = self.self_update(hasUpdate=False, refused="up_to_date")
+        self.assertEqual(self.ok("server", "update", "--yes", "--machine", "mini-pc")["result"], "up_to_date")
+        self.answers[("GET", "/api/self-update")] = self.self_update()
+        self.answers[("POST", "/api/self-update")] = self.refusal(409, "too_often")
+        self.assertIn("wait an hour", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+        self.answers[("GET", "/api/self-update")] = self.refusal(403, "machine_path_forbidden")
+        self.assertIn("too old", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+        self.answers[("GET", "/api/self-update")] = self.refusal(403, "control_off")
+        self.assertIn("words", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+
+    def test_a_lost_answer_to_an_update_is_not_asked_again(self):
+        self.answers[("GET", "/api/self-update")] = [self.self_update(), self.self_update()]
+        self.answers[("POST", "/api/self-update")] = self.refusal(504, "machine_unconfirmed")
+        self.assertIn("not known whether", self.error("server", "update", "--yes", "--machine", "mini-pc"))
+        self.assertEqual(self.paths_there().count("POST /api/self-update"), 1)
+
+    def test_check_update_of_a_computer_of_the_website(self):
+        self.answers[("GET", "/api/self-update")] = self.self_update(runningSessions=[{"id": "a.jsonl", "name": "x"}], backgroundJobs=2)
+        got = self.ok("server", "check-update", "--machine", "mini-pc")["machines"][0]
+        self.assertEqual((got["name"], got["current"], got["latest"], got["hasUpdate"], got["runningSessions"], got["backgroundJobs"]),
+                         ("mini-pc", "44", "45", True, ["a.jsonl"], 2))
+        self.assertEqual(self.sent("POST", "/api/machines/versions"), [])
+
     def test_what_stays_on_the_website(self):
-        self.assertIn("Settings → Machines", self.error("server", "update", "--yes", "--machine", "mini-pc"))
         self.assertIn("drop --machine", self.error("machine", "remove", "x", "--yes", "--machine", "mini-pc"))
         self.assertIn("not on mini-pc", self.error("session", "read", "current", "--machine", "mini-pc"))
 

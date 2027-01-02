@@ -370,9 +370,22 @@ var leadOnlyPaths = map[string][]string{
 // IsLeadOnly reports whether only pi-web itself may send path, never a program for it.
 func IsLeadOnly(path string) bool { return leadOnlyPaths[path] != nil }
 
+// SelfUpdatePath is the update that a machine makes of itself, with the checks of a
+// watched update. The website's button uses it, and so does another computer of the
+// account. Never a hub: it has its own way, /api/machines/update.
+const SelfUpdatePath = "/api/self-update"
+
+// otherComputerOnlyPaths are for another computer of the account and for nobody else that
+// passes requests on. Not DELETE of SelfUpdatePath: that computer starts no wait that it
+// would have to end.
+var otherComputerOnlyPaths = map[string][]string{
+	SelfUpdatePath: {http.MethodGet, http.MethodPost},
+}
+
 // OtherComputerMaySend is for another computer of the piremotecontrol account.
 func OtherComputerMaySend(path, method string) bool {
-	return path != "/events" && (HubMaySend(path, method) || slices.Contains(leadOnlyPaths[path], method))
+	return path != "/events" && (HubMaySend(path, method) || slices.Contains(leadOnlyPaths[path], method) ||
+		slices.Contains(otherComputerOnlyPaths[path], method))
 }
 
 // HubMaySend reports whether a hub may send method on path to a machine.

@@ -17,21 +17,22 @@ const maxControlLog = 50
 // controlKinds are the requests that the log names by what they do. Others are "looked"
 // when they only read, and else "changed".
 var controlKinds = map[string]control.Kind{
-	"/api/new-session":   control.Began,
-	"/api/fork-session":  control.Began,
-	"/api/clone-session": control.Began,
-	"/api/btw/new":       control.Began,
-	"/api/schedule/run":  control.Began,
-	"/api/schedule":      control.Scheduled,
-	"/api/schedules":     control.Scheduled,
-	"/api/chat":          control.Messaged,
-	"/api/chat/queue":    control.Messaged,
-	"/api/compact":       control.Messaged,
-	"/api/chat/cancel":   control.Stopped,
-	"/api/bash/stop":     control.Stopped,
-	machines.PausePath:   control.Stopped,
-	"/api/restart":       control.Restarted,
-	"/api/archive":       control.Archived,
+	"/api/new-session":      control.Began,
+	"/api/fork-session":     control.Began,
+	"/api/clone-session":    control.Began,
+	"/api/btw/new":          control.Began,
+	"/api/schedule/run":     control.Began,
+	"/api/schedule":         control.Scheduled,
+	"/api/schedules":        control.Scheduled,
+	"/api/chat":             control.Messaged,
+	"/api/chat/queue":       control.Messaged,
+	"/api/compact":          control.Messaged,
+	"/api/chat/cancel":      control.Stopped,
+	"/api/bash/stop":        control.Stopped,
+	machines.PausePath:      control.Stopped,
+	"/api/restart":          control.Restarted,
+	machines.SelfUpdatePath: control.Updated,
+	"/api/archive":          control.Archived,
 }
 
 func controlKind(method, path string) control.Kind {

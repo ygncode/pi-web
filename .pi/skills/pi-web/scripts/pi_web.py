@@ -527,9 +527,13 @@ def select_machine(client, args):
         except SeveralMachines:
             raise
         except CtlError:
-            if find_website_machine(client, args.machine) is None:
+            if every:
                 raise
-            raise CtlError(f"{args.machine} is reached through the website: update it there, in Settings → Machines") from None
+            # It updates itself, as with the button on the website (/api/self-update).
+            machine = find_website_machine(client, args.machine)
+            if machine is None:
+                raise
+            client = client.on_machine(machine)
         return client
     if every:
         if args.group not in ("session", "project") or args.action != "list":
@@ -1817,7 +1821,134 @@ def cmd_server_update_status(client, _args):
     emit({"update": _with_notes(run) if run else None})
 
 
+def _website_release(client, status):
+    """What /api/self-update of a computer of the website says, in the form of `_target_versions`."""
+    found = {
+        "name": client.machine["name"], "website": True,
+        "current": status.get("version"), "latest": status.get("latest"), "hasUpdate": bool(status.get("hasUpdate")),
+        "runningSessions": [s["id"] for s in status.get("runningSessions") or []],
+        "runningSessionNames": {s["id"]: s.get("name") or "" for s in status.get("runningSessions") or []},
+        # Hashes: only that computer knows which terminal each is.
+        "openTerminals": status.get("openTerminals") or [],
+    }
+    if status.get("backgroundJobs"):
+        found["backgroundJobs"] = status["backgroundJobs"]
+    if status.get("refused"):
+        found["refused"] = status["refused"]
+        found["note"] = WEBSITE_REFUSALS.get(status["refused"], WEBSITE_REFUSALS["other"])
+    if status.get("job"):
+        found["job"] = status["job"]
+    return found
+
+
+# Why a computer of the website does not update now: websiteUpdateRefused in self_update.go.
+WEBSITE_REFUSALS = {
+    "dev_build": "it runs a development build",
+    "up_to_date": "it runs the newest release",
+    "did_not_start": "this release did not start there before; update it on that computer, or wait for the next release",
+    "too_often": "too many tries; wait an hour",
+    "busy": "pi-web is being updated or restarted there already; follow it with `server check-update --machine NAME`",
+    "not_saved": "not started: pi-web there could not save the record of the update; its disk may be full",
+    "pinned": "pi's settings there keep pi-web at one version; run /pi-web update in pi on that computer once",
+    "no_service": "no service runs pi-web there, so nothing would start it again; update it on that computer",
+    "service_unknown": "it cannot tell whether a service runs pi-web there; update it on that computer",
+    "installed_elsewhere": "pi-web there is in a folder that it cannot update itself; update it on that computer",
+    "unsupported": "pi-web there cannot update itself with its checks; update it on that computer",
+    "sessions_running": UPDATE_RESULTS["sessions_running"],
+    "terminal_opened": UPDATE_RESULTS["terminal_opened"],
+    "other": "it cannot be updated from here; run /pi-web update in pi on that computer",
+}
+WEBSITE_RETURN_SECONDS = 300  # a new version gets 2 minutes there, and then time to go back
+
+
+def _website_status(client):
+    try:
+        return client.request("GET", "/api/self-update", timeout=30)
+    except CtlError as err:
+        if err.code == "machine_path_forbidden" or err.http_status == 404:
+            raise CtlError(f"{client.machine['name']}: pi-web there is too old to be updated from another computer; "
+                           "update it on the website, in Settings → Machines") from err
+        raise
+
+
+def _update_website_computer(client, args):
+    """As the update button on the website: that computer finds, checks and installs the release itself."""
+    name = client.machine["name"]
+    found = _website_release(client, _website_status(client))
+    if found.get("refused") == "up_to_date" or not found["hasUpdate"] and not found.get("refused"):
+        emit({"machine": name, "result": "up_to_date", "current": found["current"]})
+        return
+    if found.get("refused"):
+        raise CtlError(f"not updated: {name}: {found['note']}")
+    names = found.pop("runningSessionNames")
+    shown = {**found, "runningSessions": [f"{i} ({names[i]})" if names.get(i) else i for i in found["runningSessions"]]}
+    try:
+        _require_agreement(args, [found], "nothing was updated: updating")
+    except CtlError as err:
+        # The names tell the user which sessions they are.
+        raise CtlError(f"{err}. Running there: {', '.join(shown['runningSessions']) or 'no session'}") from None
+    agreed, agreed_terminals = _ids(args.stop_sessions), _ids(args.end_terminals)
+    body = {
+        "when": "now",
+        "stopSessions": [i for i in found["runningSessions"] if i in agreed],
+        "endTerminals": [i for i in found["openTerminals"] if i in agreed_terminals],
+    }
+    try:
+        started = client.request("POST", "/api/self-update", body, timeout=60)
+    except CtlError as err:
+        if err.http_status == 409:
+            # Refused there, with its reason. Something may have started meanwhile.
+            raise CtlError(f"not updated: {name}: {WEBSITE_REFUSALS.get(err.code, str(err))}") from err
+        if err.code != "machine_unconfirmed" and err.http_status is not None:
+            raise
+        # The answer got lost: never ask twice. Look whether it began.
+        try:
+            started = _website_status(client)
+        except CtlError:
+            raise CtlError(f"{name}: {UNCONFIRMED}") from err
+        if (started.get("job") or {}).get("state") in (None, "done"):
+            raise CtlError(f"{name}: {UNCONFIRMED}") from err
+    print(f"{name}: the update began; pi-web there restarts when it is installed", file=sys.stderr, flush=True)
+    job = _follow_website_update(client, started.get("job") or {})
+    result = {"machine": name, **{k: job[k] for k in ("result", "from", "to", "version", "startedAt", "finishedAt") if job.get(k)}}
+    if job.get("result") in UPDATE_RESULTS:
+        result["note"] = UPDATE_RESULTS[job["result"]]
+    elif job.get("result") in WEBSITE_REFUSALS:
+        result["note"] = WEBSITE_REFUSALS[job["result"]]
+    if found.get("backgroundJobs"):
+        result["backgroundJobs"] = found["backgroundJobs"]
+    emit(result)
+    if job.get("result") not in UPDATE_OK:
+        raise CtlError(f"not updated: {name}; see `note` above")
+
+
+def _follow_website_update(client, job):
+    """Until that computer says how it ended. It is away while it restarts."""
+    shown, lost_at = None, None
+    while job.get("state") != "done":
+        if job.get("state") and job["state"] != shown:
+            shown = job["state"]
+            print(f"{client.machine['name']}: {shown}", file=sys.stderr, flush=True)
+        _sleep(UPDATE_POLL_SECONDS)
+        try:
+            job = client.request("GET", "/api/self-update", timeout=30).get("job") or {}
+            lost_at = None
+        except CtlError as err:
+            lost_at = lost_at or time.monotonic()
+            if time.monotonic() - lost_at > WEBSITE_RETURN_SECONDS:
+                raise CtlError(
+                    f"{client.machine['name']} did not come back; look with `server check-update --machine "
+                    f"{client.machine['name']}` or on the website"
+                ) from err
+    return job
+
+
 def cmd_server_check_update(client, _args):
+    if client.machine and client.machine.get("website"):
+        found = _website_release(client, _website_status(client))
+        found.pop("runningSessionNames")
+        emit({"machines": [found]})
+        return
     if client.update_targets:
         emit({"machines": _target_versions(client)})
         return
@@ -1826,6 +1957,9 @@ def cmd_server_check_update(client, _args):
 
 def cmd_server_update(client, args):
     _require_yes(args, "updating pi-web")
+    if client.machine and client.machine.get("website"):
+        _update_website_computer(client, args)
+        return
     if client.update_targets:
         _update_machines(client, args)
         return
