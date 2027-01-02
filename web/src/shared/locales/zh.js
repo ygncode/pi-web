@@ -1843,8 +1843,10 @@ export default {
   'autoUpdate.toldOnWebsite': '已于 {when} 在网站上告知您。',
   'autoUpdate.onFromHere': '已于 {when} 在这台电脑上开启。',
   'autoUpdate.onFromWebsite': '已于 {when} 通过网站开启。',
+  'autoUpdate.onFromHub': '已于 {when} 通过另一台电脑上的 pi-web 开启。',
   'autoUpdate.offFromHere': '已于 {when} 在这台电脑上关闭。',
   'autoUpdate.offFromWebsite': '已于 {when} 通过网站关闭。',
+  'autoUpdate.offFromHub': '已于 {when} 通过另一台电脑上的 pi-web 关闭。',
   'autoUpdate.saveFailed': '未更改：{error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web 会在夜间自行更新',

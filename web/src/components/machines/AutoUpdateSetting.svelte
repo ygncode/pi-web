@@ -13,6 +13,7 @@
 
   let { machineId = '', name, onSaved = () => {} } = $props();
 
+  const CHANGED_FROM = { here: 'Here', website: 'Website', hub: 'Hub' };
   const ASK_AGAIN_MS = 5000;
   const ASK_AGAIN_TIMES = 12;
 
@@ -97,12 +98,9 @@
         >
       {:else if status.changedAt}
         <span class="hint" data-auto-update-changed
-          >{t(
-            `autoUpdate.${status.on ? 'on' : 'off'}From${status.changedBy === 'website' ? 'Website' : 'Here'}`,
-            {
-              when: formatWhen(status.changedAt),
-            },
-          )}</span
+          >{t(`autoUpdate.${status.on ? 'on' : 'off'}From${CHANGED_FROM[status.changedBy]}`, {
+            when: formatWhen(status.changedAt),
+          })}</span
         >
       {/if}
       {#if last}

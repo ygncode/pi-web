@@ -1930,8 +1930,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'ທ່ານໄດ້ຮັບແຈ້ງຢູ່ເວັບໄຊເມື່ອ {when}.',
   'autoUpdate.onFromHere': 'ເປີດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
   'autoUpdate.onFromWebsite': 'ເປີດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.onFromHub': 'ເປີດໃຊ້ຈາກ pi-web ຂອງຄອມພິວເຕີເຄື່ອງອື່ນເມື່ອ {when}.',
   'autoUpdate.offFromHere': 'ປິດໃຊ້ຈາກຄອມພິວເຕີນີ້ເມື່ອ {when}.',
   'autoUpdate.offFromWebsite': 'ປິດໃຊ້ຈາກເວັບໄຊເມື່ອ {when}.',
+  'autoUpdate.offFromHub': 'ປິດໃຊ້ຈາກ pi-web ຂອງຄອມພິວເຕີເຄື່ອງອື່ນເມື່ອ {when}.',
   'autoUpdate.saveFailed': 'ບໍ່ໄດ້ປ່ຽນ: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web ອັບເດດຕົວເອງໃນຕອນກາງຄືນ',
