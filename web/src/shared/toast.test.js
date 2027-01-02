@@ -62,6 +62,33 @@ describe('showToast', () => {
     expect(notice.className).toBe('toast-notice visible');
   });
 
+  it('gives its button the focus after a key press, and waits for it', () => {
+    const from = document.body.appendChild(document.createElement('button'));
+    const field = document.body.appendChild(document.createElement('input'));
+    const show = (focusFrom) =>
+      showToast('Hidden.', {
+        id: 'focus',
+        duration: 1000,
+        action: { label: 'Undo', onSelect: () => {}, focusFrom },
+      });
+
+    from.focus();
+    show(null);
+    expect(document.activeElement).toBe(from);
+    const notice = show(from);
+    expect(document.activeElement).toBe(notice.querySelector('button'));
+    vi.advanceTimersByTime(5000);
+    expect(notice.classList.contains('visible')).toBe(true);
+    field.focus();
+    vi.advanceTimersByTime(1000);
+    expect(notice.classList.contains('visible')).toBe(false);
+
+    show(from);
+    expect(document.activeElement).toBe(field);
+    from.remove();
+    field.remove();
+  });
+
   it('hides after the given duration and sets title when provided', () => {
     const documentImpl = fakeDocument();
     const notice = showToast('Copied', { id: 'copy', duration: 1200, title: 'cmd', documentImpl });

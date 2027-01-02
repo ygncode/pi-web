@@ -177,13 +177,14 @@
             key: 'hide',
             label: t('sidebar.hideProject'),
             icon: EyeOff,
-            onSelect: () =>
+            onSelect: ({ focusFrom }) =>
               hideProject(
                 {
                   path: project.path,
                   name,
                   isRunning: isProjectRunning(project),
                   isOpen: project.path === cwd,
+                  focusFrom,
                 },
                 machineId,
               ),

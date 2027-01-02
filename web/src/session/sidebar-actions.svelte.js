@@ -159,7 +159,7 @@ export async function showProject(path, machineId) {
 }
 
 /** Hides a project from the lists, at once and with Undo: nothing in it changes. */
-export async function hideProject({ path, name, isRunning, isOpen }, machineId) {
+export async function hideProject({ path, name, isRunning, isOpen, focusFrom = null }, machineId) {
   try {
     await defaultUpdateProject(path, 'hide', machineId);
   } catch (err) {
@@ -176,7 +176,15 @@ export async function hideProject({ path, name, isRunning, isOpen }, machineId) 
   showToast(`${what} ${safe}`, {
     id: 'sidebar-action-toast',
     duration: 8000,
-    action: { label: t('sidebar.undo'), onSelect: () => showProject(path, machineId) },
+    action: {
+      label: t('sidebar.undo'),
+      focusFrom,
+      onSelect: () => {
+        // The button goes; whoever used the keyboard stays in the sidebar.
+        if (focusFrom) document.querySelector('.sidebar-tab.active')?.focus();
+        showProject(path, machineId);
+      },
+    },
   });
 }
 

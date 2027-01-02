@@ -101,6 +101,9 @@ LoadAll(dir)
     └──▶ SortByActivity (descending by timestamp)
 ```
 
+**Files are read once.** After a start every open page asks for the list at the same time.
+One call of `LoadAll` reads the files, and the others wait for it and take what it found.
+
 **Only new lines are parsed.** The cache keeps, in memory, what the lines read so far
 add up to, how many bytes they were, and a hash of those bytes. When a file changed,
 `readNewLines` (`internal/sessions/grown_file.go`) hashes that part again and parses

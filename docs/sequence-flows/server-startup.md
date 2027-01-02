@@ -156,6 +156,7 @@ On success, server creation immediately spawns three watcher goroutines:
 The autonomous work starts later, in `StartBackgroundJobs()`, once this pi-web has the
 port and the lock on the state file: the 30-second schedule loop (`runScheduler`), the
 chat-queue drainer, and messages left by a pi-web that has ended (`settleCopiesOfOthers`).
+It also reads all session files once, so that the first page finds the session list ready.
 A second pi-web on the same folder ends before that; it would take the messages of the
 running one. Development mode (`DisableBackgroundJobs`) skips all of it, so `make dev`
 cannot duplicate the installed server's side effects.

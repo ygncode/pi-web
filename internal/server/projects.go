@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -432,7 +433,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 			VALUES (?, 1, 'registered', ?)
 			ON CONFLICT(project_path) DO UPDATE SET enabled=1, updated_at=excluded.updated_at`, path, now)
 	case "remove":
-		_, err = s.db.Exec("DELETE FROM project_prefs WHERE project_path = ?", path)
+		err = s.removeProject(path)
 	default:
 		writeJSONError(w, http.StatusBadRequest, "unknown action")
 		return
@@ -443,6 +444,21 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	s.sendSessionIndexEvent("reset")
 	writeJSON(w, 0, map[string]any{"ok": true, "path": path})
+}
+
+// removeProject forgets a project. One that is hidden and has sessions is found again at
+// the next look, and stays hidden only when its row says so.
+func (s *Server) removeProject(path string) error {
+	summaries, err := s.loadSummaries()
+	if err != nil {
+		return err
+	}
+	hasSessions := slices.Contains(distinctProjects(summaries), path)
+	if _, err := s.db.Exec("DELETE FROM project_prefs WHERE project_path = ? AND NOT (? AND enabled = 0)", path, hasSessions); err != nil {
+		return err
+	}
+	_, err = s.db.Exec("UPDATE project_prefs SET source = 'discovered', updated_at = ? WHERE project_path = ?", s.now(), path)
+	return err
 }
 
 // setAllProjectsEnabled flips every known project (discovered ∪ registered) to
