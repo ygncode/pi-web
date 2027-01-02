@@ -18,7 +18,8 @@ describe('live scroll helpers', () => {
     setFollowButtonText(btn, 2);
     expect(btn.querySelector('svg')).not.toBeNull();
     expect(btn.getAttribute('aria-label')).toBe('Scroll to bottom');
-    expect(dom.window.document.body.contains(btn)).toBe(true);
+    // Beside the chat, not on <body>, where it was above what covers the chat.
+    expect(dom.window.document.getElementById('content').nextElementSibling).toBe(btn);
     removeFollowButton(btn, { windowImpl: { setTimeout: (cb) => cb() } });
     expect(dom.window.document.body.contains(btn)).toBe(false);
   });

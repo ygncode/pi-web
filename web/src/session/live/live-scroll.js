@@ -67,10 +67,12 @@ export function createFollowButton({
   onClick,
 } = {}) {
   const button = documentImpl.createElement('button');
+  button.type = 'button';
   button.className = 'follow-button';
   button.setAttribute('aria-label', 'Scroll to bottom');
   button.innerHTML = icon(ArrowDown, { size: 18 });
-  documentImpl.body.appendChild(button);
+  // In the chat's column, so that it is centred there, and covered by what covers the chat.
+  documentImpl.getElementById('content').after(button);
   requestAnimationFrameImpl(() => {
     button.classList.add('visible');
   });

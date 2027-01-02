@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
-function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } = {}) {
+function setup({
+  scrollHeight = 2000,
+  innerHeight = 1000,
+  endsAtOlderMessage,
+  ResizeObserver,
+} = {}) {
   const dom = new JSDOM('<body><main id="content"></main></body>');
   const documentImpl = dom.window.document;
   Object.defineProperty(documentImpl.documentElement, 'scrollHeight', {
@@ -19,6 +24,7 @@ function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } =
     scrollY: 0,
     pageYOffset: 0,
     innerHeight,
+    ResizeObserver,
     scrollTo: vi.fn(),
     setTimeout: (cb) => {
       cb();
@@ -53,6 +59,53 @@ function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } =
 describe('createFollowScrollController', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  describe('when the chat changes its size without a scroll event', () => {
+    function readAbove(top) {
+      let resized;
+      const disconnect = vi.fn();
+      const ResizeObserver = class {
+        constructor(callback) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect = disconnect;
+      };
+      const page = setup({ ResizeObserver });
+      const content = page.documentImpl.getElementById('content');
+      const resize = (clientHeight, scrollHeight) => {
+        Object.defineProperty(content, 'clientHeight', { value: clientHeight, configurable: true });
+        Object.defineProperty(content, 'scrollHeight', { value: scrollHeight, configurable: true });
+        resized();
+      };
+      content.scrollTop = top;
+      resize(500, 2000);
+      page.fire('wheel');
+      const hasButton = () => page.documentImpl.querySelector('.follow-button') !== null;
+      expect(hasButton()).toBe(true);
+      return { ...page, resize, hasButton, disconnect };
+    }
+
+    it('hides the button when nothing is left to scroll', () => {
+      const { controller, resize, hasButton, disconnect } = readAbove(0);
+      resize(500, 560);
+      expect(hasButton()).toBe(false);
+      expect(controller.isFollowing()).toBe(true);
+      controller.dispose();
+      expect(disconnect).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['the chat is hidden for a moment', 500, 0, 0],
+      ['the message box gets smaller near the end', 1350, 600, 2000],
+    ])('does not follow again: %s', (_, top, clientHeight, scrollHeight) => {
+      const { controller, resize, hasButton } = readAbove(top);
+      resize(clientHeight, scrollHeight);
+      resize(500, 2000);
+      expect(hasButton()).toBe(true);
+      expect(controller.shouldFollow()).toBe(false);
+    });
+  });
 
   it('starts following and scrolls to bottom on init', () => {
     const { windowImpl, controller } = setup();
@@ -271,7 +324,7 @@ describe('createFollowScrollController', () => {
 
   it('takes its button with it and stops scrolling when disposed', () => {
     vi.useFakeTimers();
-    const dom = new JSDOM('<body></body>');
+    const dom = new JSDOM('<body><main id="content"></main></body>');
     const { document: documentImpl } = dom.window;
     dom.window.scrollTo = vi.fn();
     const frames = [];
