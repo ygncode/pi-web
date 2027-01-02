@@ -3542,12 +3542,6 @@
     #messages-list {
       display: contents;
     }
-    /* What is off screen in a long chat costs no style and no layout, and the browser's
-       search still finds it. `auto` keeps the height a message had; skip-offscreen.js says
-       when it has one. Not the lines of steps: they are small, and their area for a finger
-       hangs over the edge, where this would cut it off. */
-    #messages-list > :not(.activity) { contain-intrinsic-height: auto 120px; }
-    #messages-list > [data-measured]:not(.activity) { content-visibility: auto; }
 
     .message-timestamp {
       font-size: 10px;
