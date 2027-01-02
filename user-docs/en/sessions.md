@@ -6,7 +6,7 @@ pi-web lists every session that pi has saved on your computer, also those from t
 
 - **Projects** in the sidebar shows each project with its latest sessions.
 - **Sessions** lists one project's sessions by date, with a search field.
-- **`⌘K` or `Ctrl+K`** searches from anywhere on the page.
+- **`⌘K` or `Ctrl+K`** searches every project, from anywhere on the page. Until you type, it lists the open project. Before beta.65, it searched only the open project if you had no other machines.
 
 If the sidebar is narrow, only the open tab shows its name. The others show an icon.
 
@@ -23,7 +23,9 @@ A moving cat beside a session means that pi is working there. When it has finish
 
 ## Choose which projects you see
 
-Open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the projects you want. Hidden projects are not deleted.
+To hide one project, choose **Hide** (from beta.65 on) in the menu beside it. Nothing is deleted, and what runs in it goes on. The project you are in stays until you open another one. To see it again, choose **Undo**, or select **1 hidden project** below the list and check it there.
+
+To choose among many, open **Manage Projects** (`⌘P` / `Ctrl+P`), turn on the filter and check the projects you want. New projects then stay hidden until you check them.
 
 ## Names
 
@@ -68,3 +70,11 @@ A session can contain file contents, command output and secrets that appeared in
 ## See tokens and cost
 
 **Model Usage** in the session menu shows the tokens and the cost of the session for each model. The numbers come from what pi recorded.
+
+**Insights** in the same menu, from beta.65 on, adds up all sessions on this computer, archived ones too: tokens, estimated cost and working time for the last 7, 30 or 90 days or for all time, with the models, projects and hours behind them. The first time takes a moment if you have many sessions.
+
+- The cost is what the models cost at their API list prices. With a subscription you do not pay this amount.
+- Working time is how long pi answered and ran tools. Sessions that ran at the same time are added together.
+- Deleted sessions are not counted.
+- With [other machines](machines.md) added, **All machines** adds them up and shows each one. A machine that is off or has an older pi-web is named, and is not in the totals.
+- Your other machines send only numbers and the names of models, never sessions or projects.

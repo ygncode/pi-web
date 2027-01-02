@@ -6,7 +6,7 @@ A pi session can start other sessions, give them work, read what they did and se
 
 Every session it starts is a normal one. You can open it in the sidebar, follow the work and write to it yourself.
 
-**From beta.64 on, these sessions belong together.** In the **Projects** tab, the sessions that one has started are below it. Those with nothing to do are behind one line, such as **3 idle**. pi-web calls such a group a swarm, and the session at the top its lead.
+**From beta.64 on, these sessions belong together.** In the **Projects** tab, the sessions that one has started are below it. Those with nothing to do are behind one line, such as **3 idle**. pi-web calls such a group a swarm, and the session at the top its lead. What needs a newer version says so below.
 
 ## Ask for it
 
@@ -24,6 +24,12 @@ More examples:
 
 This works in every session, through the skill that comes with the [pi package](install.md). If pi does not think of it, start your message with `/skill:pi-web`.
 
+### Start with a swarm
+
+From beta.65 on, you can also choose **New swarm** in the menu beside a project in the sidebar. This opens a session that leads a swarm, still without others. Write what you want done. pi decides how to split the work.
+
+pi-web puts rules before your first message, for example to split only when it helps, and to ask you before anything is published or deleted. The chat shows them folded, as **Swarm rules**. The sessions it starts get rules of their own. You can change both texts in **Settings → Swarm**, for each computer by itself. A swarm keeps the rules it began with. They are text for the model, not a lock.
+
 ## Give good orders
 
 A new session knows nothing about your conversation. A good order contains:
@@ -39,6 +45,22 @@ You do not have to write this yourself. Ask the managing session to include it.
 ## Answer their questions
 
 From beta.64 on, when one of these sessions asks you something, the question is a card above the message box of the session that started it, and of the lead. Choose an answer or write your own. You do not have to open the other session. **pi recommends** marks the option pi would take.
+
+## See the swarm as a picture
+
+From beta.65 on, a button at the top of the lead shows the swarm in place of the chat: the questions for you, the lead, and every session it started, with its state and what it is doing. Click a session to open it. You can answer questions, pause and stop from there.
+
+## Pause or stop them all
+
+From beta.65 on, the menu beside the lead in the sidebar has:
+
+| | What happens |
+|---|---|
+| **Pause swarm** | Each session finishes the step it is at, so no command is cut off. Wait for **Paused. Safe to leave.** |
+| **Stop all sessions…** | All stop at once, also in the middle of a command. It asks first |
+| **Resume swarm** | They go on. Only you can do this, not pi |
+
+While a swarm is paused, nothing starts in it, and messages wait, also yours. Nothing is deleted. Programs that a session left running in the background go on; the page says how many pi-web knows of.
 
 ## How reports come back
 
@@ -78,12 +100,20 @@ With [several machines](machines.md), a session can start and manage sessions on
 
 > Start a session on homelab that checks why the backup was slow.
 
-Access goes one way: a session on the other machine cannot send its report back, and it does not belong to the swarm. The managing session has to look there itself, or wait for the answer.
+**From beta.65 on, such a session belongs to the swarm.** It counts in the limit of 20, its report comes back by itself, and its questions reach you in the chat of the lead. If the machine is off, the report comes when it is back. You see the session in the [picture](#see-the-swarm-as-a-picture), not below the lead in the sidebar.
+
+- **Pause and Stop all** reach it too. A machine that is off gets the order when it is back. To pause, that machine also needs beta.65 or newer; to stop, it does not.
+- This is for machines you [added to this pi-web](machines.md). If you open this pi-web through another one or through the website, a question from a third machine is not shown there.
+- The other machine does not check whether it [has room](#before-you-start-ten-of-them), and its sessions get no swarm rules. What they start themselves is not in your swarm.
+- We have tried this with two pi-webs on one computer, not yet with two computers.
+
+With an older version, a session on another machine cannot report back. The managing session has to look there itself, or wait for the answer.
 
 ## Before you start ten of them
 
 - **Cost:** every session uses your model and its limits, and every report starts another turn in the managing session. Use it for jobs that are worth it.
 - **Load:** every working session is a process of its own, with its own tests and builds. Two or three at a time are plenty for most laptops.
+- **Room:** from beta.65 on, a session that another one starts waits while this computer is busy: when 4 sessions of swarms are at work, when less than 2 GB of memory or 5 GB of disk space are free, or when the processor is fully loaded. It starts by itself when there is room. The chat of the lead says why it waits, with **Start anyway**. Change the numbers in **Settings → Swarm**; 0 turns a check off.
 - **Limits:** from beta.64 on, a swarm has at most 20 sessions, the lead included, and two levels below the lead. Archived sessions do not count. This keeps a session from starting too many by mistake. It is no lock.
 - **Files:** two sessions that change code in the same folder overwrite each other's work. Ask for a git worktree and a branch for each. Sessions that only read can share a folder.
 - **Endless talk:** two sessions that send each other messages can go on for a long time. The limit of 30 runs is only for reports that come by themselves.
@@ -131,7 +161,7 @@ pi-web-ctl session cancel "Map tiles"
 pi-web-ctl session archive "Map tiles"
 ```
 
-`pi-web-ctl swarm status` shows the sessions of a swarm and how many it may have. `pi-web-ctl swarm reports off` turns its reports off.
+`pi-web-ctl swarm status` shows the sessions of a swarm and how many it may have. `pi-web-ctl swarm reports off` turns its reports off. From beta.65 on, `pi-web-ctl swarm pause` and `pi-web-ctl swarm stop` do what the menu does. Only the page can resume it.
 
 `project list` names the running sessions of each project under `runningSessionIds`. A running session cannot be archived. Deleting needs `--yes`, and pi asks you first.
 
