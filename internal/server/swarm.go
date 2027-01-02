@@ -206,8 +206,9 @@ type swarmSession struct {
 	Now          string `json:"now,omitempty"`
 	LastActivity string `json:"lastActivity,omitempty"`
 
-	isResponding bool // only of one on another machine
-	below        int  // what it had started there when its machine last answered
+	isResponding bool   // only of one on another machine
+	below        int    // what it had started there when its machine last answered
+	top          string // of one that a session elsewhere has started: the one above it that this computer has started
 }
 
 func howItEnded(end sessions.End) string {

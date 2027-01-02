@@ -294,3 +294,47 @@ func TestASessionElsewhereStartsNoMoreThanWasLeft(t *testing.T) {
 		t.Fatal("more than 20", err)
 	}
 }
+
+// The lead's computer tells the user of it: he may have no page of that one open.
+func TestTheUserIsToldOfAQuestionTwoLevelsDownElsewhere(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	saysThere(t, remote, "helper.jsonl", "e1", "aaaaaaaa", `{"role":"assistant","stopReason":"toolUse","content":[{"type":"toolCall","id":"c1","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"},{"label":"No"}]}]}}]}`)
+	page := hub.addClient("lead.jsonl")
+	defer hub.removeClient(page)
+	told := func() (count int) {
+		for {
+			select {
+			case msg := <-page.ch:
+				if strings.Contains(msg, swarmNewsEvent) {
+					count++
+				}
+			default:
+				return count
+			}
+		}
+	}
+	lookAt(t, hub)
+	if got := told(); got != 1 {
+		t.Fatalf("told %d times", got)
+	}
+	lookAt(t, hub)
+	if got := told(); got != 0 {
+		t.Fatalf("told again, %d times", got)
+	}
+}
+
+// A look at a machine learns of them, so that the limit knows them without a page.
+func TestALookLearnsWhatASessionElsewhereHasStarted(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	lookAt(t, hub)
+	all, err := hub.swarms.AllAway()
+	if err != nil || len(all) != 1 || all[0].Below != 1 {
+		t.Fatalf("%+v %v", all, err)
+	}
+}

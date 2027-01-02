@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"os"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -300,11 +299,14 @@ func (s *Server) takesPlace(ctx context.Context, caller string) func(machineID, 
 	isGone := map[[2]string]bool{}
 	swarm, err := s.swarms.Of(caller)
 	if err == nil && swarm.ID != "" {
-		// Asking takes seconds, so only when the swarm could be full. One that is not at the
-		// lowest level can have started others there.
+		// Asking takes seconds, so not while the swarm is small. Sessions elsewhere can have
+		// started others since the last look, so it begins at half of the limit.
 		all, err := s.swarms.Away(swarm.ID)
-		mayHaveMore := slices.ContainsFunc(all, func(away swarms.Away) bool { return away.SessionID != "" && away.Level < swarms.MaxLevel })
-		if err == nil && (mayHaveMore || len(swarm.Nodes)+len(all) >= swarm.MaxSessions) {
+		known := len(swarm.Nodes) + len(all)
+		for _, away := range all {
+			known += away.Below
+		}
+		if err == nil && known >= swarm.MaxSessions/2 {
 			for _, session := range s.awaySessions(ctx, swarm.ID, false) {
 				isGone[[2]string{session.Machine, session.ID}] = session.State == "archived"
 			}
@@ -468,13 +470,13 @@ func (s *Server) startedThere(listed []machines.Session, answer []swarmSession, 
 	for n := 0; n < len(parents); n++ {
 		parent := parents[n]
 		for _, row := range listed {
-			if row.StartedBy != parent.session.ID || isIn[row.ID] || !validMachineSessionID(row.ID) || len(started) >= swarms.MaxSessions {
+			if row.StartedBy != parent.session.ID || isIn[row.ID] || !validMachineSessionID(row.ID) || below[parent.top] >= swarms.MaxSessions {
 				continue
 			}
 			isIn[row.ID] = true
 			below[parent.top]++
 			session := swarmSession{
-				ID: row.ID, StartedBy: parent.session.ID, Level: parent.session.Level + 1, State: "offline",
+				ID: row.ID, top: parent.top, StartedBy: parent.session.ID, Level: parent.session.Level + 1, State: "offline",
 				// An order to the one above it is for it too.
 				Machine: parent.session.Machine, MachineName: parent.session.MachineName, Pause: parent.session.Pause,
 			}

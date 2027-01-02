@@ -73,6 +73,15 @@ describe('SwarmFlow', () => {
     expect(screen.getByRole('button', { name: 'Start anyway' })).toBeInTheDocument();
   });
 
+  it('reads the swarm again when something is known of another computer', async () => {
+    show();
+    await screen.findByRole('link', { name: /Filter/ });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    swarm.sessions[1].name = 'Renamed there';
+    window.dispatchEvent(new Event('pi-swarm-look'));
+    expect(await screen.findByRole('link', { name: /Renamed there/ })).toBeInTheDocument();
+  });
+
   it('shows a question that comes while the first look is under way', async () => {
     const answers = [];
     vi.stubGlobal('fetch', (url) =>

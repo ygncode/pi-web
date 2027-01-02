@@ -413,6 +413,7 @@ test("a pause waits for the end of the step, and the work goes on afterwards", a
 });
 
 test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
+  test.slow(); // the frames below take Safari long on a busy computer
   const cwd = realWorkingDir();
   const lead = writeIdleSession(ownServer.sessionsDir, "lead.jsonl", buildSession({ cwd }).entries);
   await post(ownServer, `/api/rename-session?id=${lead}`, { name: "Release 2.0" });

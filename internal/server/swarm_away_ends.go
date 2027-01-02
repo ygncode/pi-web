@@ -144,14 +144,17 @@ func (s *Server) lookAway(ctx context.Context, remote machines.Remote, seen map[
 		return err
 	}
 	var listed map[string]machines.Session
+	var rows []machines.Session
+	var ofSwarms []swarmSession
+	var places []int
+	startedBy := map[string]string{}
 	var failed error
 	for _, away := range all {
 		if away.Machine != remote.Machine.ID {
 			continue
 		}
 		if listed == nil {
-			rows, err := remote.Sessions(ctx)
-			if err != nil {
+			if rows, err = remote.Sessions(ctx); err != nil {
 				return err
 			}
 			listed = make(map[string]machines.Session, len(rows))
@@ -159,6 +162,9 @@ func (s *Server) lookAway(ctx context.Context, remote machines.Remote, seen map[
 				listed[row.ID] = row
 			}
 		}
+		places = append(places, len(ofSwarms))
+		ofSwarms = append(ofSwarms, swarmSession{ID: away.SessionID, Machine: away.Machine, Level: away.Level, below: away.Below})
+		startedBy[away.SessionID] = away.StartedBy
 		row, ok := listed[away.SessionID]
 		if !ok || seen[away.SessionID] == row.LastActivity {
 			continue
@@ -176,6 +182,26 @@ func (s *Server) lookAway(ctx context.Context, remote machines.Remote, seen map[
 		if !work.IsResponding { // else its end is another sign
 			seen[away.SessionID] = row.LastActivity
 			s.awayEnds.Store(awayKey(away.Machine, away.SessionID), awayEnd{row.LastActivity, end})
+		}
+	}
+	// Their ends are reported there, to the session that started them. Only a question is
+	// for the user.
+	for _, session := range s.startedThere(rows, ofSwarms, places) {
+		row := listed[session.ID]
+		if seen[session.ID] == row.LastActivity {
+			continue
+		}
+		work, end, err := endAway(ctx, remote, session.ID)
+		if err == nil && !work.IsResponding && end.Question != nil {
+			err = s.endedAway(ctx, remote, swarms.Away{
+				Machine: remote.Machine.ID, SessionID: session.ID, StartedBy: startedBy[session.top],
+				Name: sessions.PlainLine(row.Name, 200), Level: session.Level,
+			}, end, true)
+		}
+		if err != nil {
+			failed = err
+		} else if !work.IsResponding {
+			seen[session.ID] = row.LastActivity
 		}
 	}
 	return failed

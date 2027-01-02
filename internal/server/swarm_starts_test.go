@@ -283,3 +283,29 @@ func TestAForkThatIsFoundLaterIsNoFinishedRun(t *testing.T) {
 		t.Fatalf("its own run is not: %q", got)
 	}
 }
+
+// It must be in the swarm, or no pause reaches it.
+func TestAFoundSessionThatCannotBeReadIsInTheSwarm(t *testing.T) {
+	for _, status := range []int{http.StatusNotFound, http.StatusInternalServerError, http.StatusBadGateway} {
+		hub, _ := startHubOf(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == machines.StartPath {
+				writeJSON(w, 0, map[string]any{"ok": true, "id": "copy.jsonl"})
+				return
+			}
+			writeJSONError(w, status, "the session cannot be read")
+		})
+		place, err := hub.swarms.ReserveAway("lead.jsonl", "pirc", func(string, string) bool { return true })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := hub.swarms.NoteUnsureStart(place); err != nil {
+			t.Fatal(err)
+		}
+		_ = hub.settleStarts(t.Context(), pirc(t, hub))
+		all, err := hub.swarms.AllAway()
+		unsure, unsureErr := hub.swarms.UnsureStarts()
+		if err != nil || unsureErr != nil || len(all) != 1 || len(unsure) != 0 {
+			t.Errorf("%d: in the swarm %v, asked again %v", status, all, unsure)
+		}
+	}
+}
