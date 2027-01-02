@@ -13,10 +13,23 @@ their users. It is not a sandbox. What limits it: the switches, the limits of th
 | Where | |
 |---|---|
 | On the computer | `pi-web remote control off` writes `remote-control-off` beside `remote.json`. It holds after an update and after connecting again. A file that cannot be looked at counts as off. The website cannot turn it on |
-| On the website | One switch for each computer, Settings → Machines (`ServiceMachines.svelte`): `controlAllowed` in `GET /api/machines`, `POST /api/machines/control {id, allowed}`. The website refuses then; this computer does not know it |
+| On the website | One switch for each computer, Settings → Machines (`ServiceMachines.svelte`): `controlAllowed` in `GET /api/machines`, `POST /api/machines/control {id, allowed}`. The website refuses then, and tells this computer (`control-callers`) |
 
 Either is enough. Off ends what is open, also answers and uploads: within 2 seconds here, at once on the website. It is
-looked at when a request arrives and again right before it runs. **Work that was started goes on.**
+looked at when a request arrives and again right before it runs.
+
+**What a computer set up here ends with its access** (`control_left.go`): when it is off here, when the computer is not in the website's list
+any more, or when this one is connected anew. Otherwise it could switch itself on again.
+
+| Left here | |
+|---|---|
+| Messages in the queue | Deleted, by their source `other-computer ID` |
+| Schedules it made or changed | Switched off. Who saves one on a page makes it the user's own |
+| Sessions it began, wrote to or ran a command in | The run is stopped and its pi ended. Only a message of the user starts it again, which makes it his |
+
+`control_left` has the marks. A session with one passes it on to the sessions, schedules and messages that it makes through `pi-web-ctl`.
+It is looked at every half second. For 10 seconds nothing of that computer starts, also if it was switched on again meanwhile.
+**Not ended:** what a command started outside pi-web, such as a process of its own or a cron job, and changed files.
 
 ## What another computer reaches
 
@@ -32,9 +45,9 @@ the website.** A request never has that mark and the one of the website.
 | Check | For another computer |
 |---|---|
 | `isByUser`, `isPerson` | No. Whether its user or pi sent something is not known |
-| `messageSource` | `other-computer`, so a change of theme or language from that run goes to no page (`errUIUnknown`) |
+| `messageSource` | `other-computer` and its id, so a change of theme or language from that run goes to no page (`errUIUnknown`) |
 | `fromLocalCLI` | No |
-| `/api/settings` | Refuses the terminal setting: off ends terminals that are open |
+| `/api/settings` | Refuses the settings of the terminal and of changing files |
 | `/api/auto-update` | `on` works and is noted as `hub`. `read` and `told` are refused |
 | `/api/restart` | 409 unless a service is known to start pi-web again |
 | `/api/pause-session` | Only for a session of a swarm that is led from that computer (`isLedFrom`). A resume also needs its word that its user pressed it, `byUser`. That computer takes it from `fromBrowser` at the moment of the press and keeps it with the order, because an order can be sent much later |
@@ -51,12 +64,22 @@ the website.** A request never has that mark and the one of the website.
 | `{t:"control-news", to, number, session, state}` | Computer | A run ended in a session that the computer `to` wrote to (`finished`), or `look` without a session: it may have missed something |
 | `{t:"control-news", from, number, session, state}` | Website | The same for that computer. `from` is the id of the one where it happened |
 
+| `{t:"control-callers", ids}` | Website | Who may use this computer, after `ready` and after each change. Without one only the switch here counts |
+| `{t:"renew-key"}`, `{t:"new-key", hash}`, `{t:"key-renewed", hash}` | Website, computer, website | See [Keys](#keys-after-a-removal) |
+
 `state` always has all its fields, because the website takes one that is missing for false. `fail` has `control_off`,
 `machine_path_forbidden` or `control_busy` (8 open from one computer, 32 from all).
 
 **It is a frame of its own, never a `req` with one more field.** A pi-web that does not know it drops it. It would have run such a
 `req` as if the user had sent it from his browser. `control: 1` was a form that asked the user for each piece of work; the website
 refuses it, and its tables are dropped at the start.
+
+## Keys after a removal
+
+A computer that used this one could have read its `remote.json`. When it is removed, the website asks the others for a new key
+(`internal/remote/key.go`). This computer makes it, keeps it as `nextKey` and sends only its hash. It becomes `key` once the website says
+so, or once it opened a line after the old one got a 401. `enrollment` keeps the name of the connection, so terminals, swarms and the log
+go on. **Not renewed:** a token for pi-web that the user set himself. A computer that is off gets its new key when it connects.
 
 ## Using another one
 
@@ -82,8 +105,9 @@ The website's own refusals have a `code`; the texts for them are `controlProblem
 ## The log
 
 `internal/control`, table `control_log`: which computer, what kind, which session, when. Never text. One line for each computer, kind,
-session and hour, with a count, so asking again and again cannot push the rest out. The newest 1,000 stay. It is written before a
-request is carried out, and **what cannot be logged is not done**. What is refused on the line is not in it. `GET /api/control` shows it
+session and hour, with a count. The newest 1,000 of each computer and kind stay, so looking at much pushes nothing out. It is written before a
+request is carried out, and **what cannot be logged is not done**. Sessions and schedules that were made have their id in it. Requests that are
+refused here are in it too, as `refused`. `GET /api/control` shows it
 to the user here and on the website, not to a hub or another computer. `control_users` has which computers wrote to a session.
 
 A computer is known by the website's id **and** the enrollment of this one, so another website or account cannot speak for one of

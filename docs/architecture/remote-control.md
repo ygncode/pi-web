@@ -37,7 +37,7 @@ Without a key `terminal` uses the folder that `connect` would use, so that it ca
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
 because a pi-web without this feature would start a server for `pi-web remote`.
 
-**`remote.json`** has `url`, `machineId` and `key`. It is written in one step with mode
+**`remote.json`** has `url`, `machineId` and `key`. After a [renewal](machine-control.md#keys-after-a-removal) also `enrollment`, and during one `nextKey`. It is written in one step with mode
 `0600`, and like an ssh key it is not used when others can read or write it. On Windows
 this is not checked: there the file is only as private as its folder. The address
 must be `https`; `http` works only for this computer itself, for tests.
