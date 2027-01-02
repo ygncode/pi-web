@@ -160,6 +160,8 @@ APP_TERMS = {
     "token (to sign in)": "machines.token",
     "thinking level": "schedules.fieldThinking",
 }
+# The part of the app that a page is about, if it has another name than the page.
+APP_PARTS = {"follow-work": "projectFiles"}
 APP_EXAMPLES = ["onboarding.intro", "machines.offlineMessage", "settings.catEnableHint"]
 
 
@@ -182,9 +184,9 @@ def app_names(doc: str, body: str, code: str) -> str:
         if name.endswith(" {name}"):
             name = name.removesuffix(" {name}")
             word = word.removeprefix("{name} ").removesuffix(" {name}").replace("{name}", "…")
-        if name in in_bold and word:
+        if name.removesuffix(".") in in_bold and word:
             # On the page about machines, the words of that part of the app count.
-            choices.setdefault(name, Counter())[word] += 100 if key.startswith(f"{doc}.") else 1
+            choices.setdefault(name, Counter())[word] += 100 if key.startswith(f"{APP_PARTS.get(doc, doc)}.") else 1
     names = []
     for text, found in sorted(choices.items()):
         likely = [word for word, count in found.most_common() if count > found.total() / 10]

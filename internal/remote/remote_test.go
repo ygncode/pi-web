@@ -196,6 +196,35 @@ func (e *lineEnd) send(frames ...frame) {
 	}
 }
 
+func (e *lineEnd) keys(id uint32, text string) {
+	e.t.Helper()
+	if err := e.conn.Write(e.ctx, websocket.MessageBinary, bodyFrame(id, []byte(text))); err != nil {
+		e.t.Fatal(err)
+	}
+}
+
+func (e *lineEnd) waitFrame(match func(frame) bool) frame {
+	e.t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		typ, data, err := e.readMessage(time.Until(deadline))
+		if err != nil {
+			break
+		}
+		if typ != websocket.MessageText {
+			continue
+		}
+		frames, _ := parseFrames(data)
+		for _, f := range frames {
+			if match(f) {
+				return f
+			}
+		}
+	}
+	e.t.Fatal("the frame did not come")
+	return frame{}
+}
+
 func (e *lineEnd) readMessage(timeout time.Duration) (websocket.MessageType, []byte, error) {
 	select {
 	case m, ok := <-e.messages:

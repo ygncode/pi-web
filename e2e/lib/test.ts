@@ -23,7 +23,14 @@ export const test = base.extend<Fixtures>({
   // Belt-and-suspenders for the cat gatekeeper: global-setup disables it
   // server-side, but settings hydrate asynchronously, so also set localStorage
   // before any page script runs to cover the synchronous pre-hydration read.
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, testInfo) => {
+    // For the log of a failed test: the page itself only says that it could not start.
+    const faults: string[] = [];
+    page.on("pageerror", (error) => faults.push(`error in the page: ${error.stack ?? error.message}`));
+    page.on("requestfailed", (request) => {
+      if (request.resourceType() !== "script") return;
+      faults.push(`script not loaded: ${request.url()} ${request.failure()?.errorText}`);
+    });
     await page.addInitScript(() => {
       try {
         localStorage.setItem("pi-web:v1:cat:enabled", "false");
@@ -35,6 +42,7 @@ export const test = base.extend<Fixtures>({
       }
     });
     await use(page);
+    if (testInfo.status !== testInfo.expectedStatus && faults.length) console.log(faults.join("\n"));
   },
 });
 

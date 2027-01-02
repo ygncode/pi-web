@@ -75,6 +75,13 @@ class AppNamesTest(unittest.TestCase):
         self.assertIn("  - Sent by the session = Gesendet von der Sitzung\n", names)
         self.assertIn("  - 3 idle = 3 inaktiv\n", names)
 
+    def test_finds_names_that_end_with_a_full_stop(self):
+        names = build_userdocs.app_names("manage-sessions", "Wait for **Paused. Safe to leave.**", "de")
+        self.assertIn("  - Paused. Safe to leave. = Pausiert. Du kannst jetzt gefahrlos gehen.\n", names)
+
+    def test_prefers_the_words_of_the_part_that_the_page_is_about(self):
+        self.assertIn("  - Delete = I-delete\n", build_userdocs.app_names("follow-work", "**Delete**", "fil"))
+
 
 class TextPathsTest(unittest.TestCase):
     def test_skips_what_is_for_the_machine(self):
