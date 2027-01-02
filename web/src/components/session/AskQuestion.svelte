@@ -56,21 +56,21 @@
   data-question-count={questions.length}
   data-needs-submit={needsSubmit}
 >
-  <div class="ask-question-title">Question for you</div>
+  <div class="ask-question-title">{t('question.title')}</div>
   {#if questionToolFailed}
-    <div class="ask-question-state error">question UI failed</div>
+    <div class="ask-question-state error">{t('question.failed')}</div>
   {:else if cancelled}
-    <div class="ask-question-state error">cancelled</div>
+    <div class="ask-question-state error">{t('question.cancelled')}</div>
   {:else if awaitingChatReply}
-    <div class="ask-question-state pending">waiting for response</div>
+    <div class="ask-question-state pending">{t('question.waiting')}</div>
   {:else if result}
-    <div class="ask-question-state answered">answered</div>
+    <div class="ask-question-state answered">{t('question.answered')}</div>
   {:else}
-    <div class="ask-question-state pending">waiting for response</div>
+    <div class="ask-question-state pending">{t('question.waiting')}</div>
   {/if}
 
   {#if questions.length === 0}
-    <div class="ask-question-text">No question payload provided.</div>
+    <div class="ask-question-text">{t('question.empty')}</div>
   {/if}
 
   {#each questions as q, qIndex (questionTextOf(q, qIndex))}
@@ -123,24 +123,27 @@
           {/each}
         </div>
       {/if}
-      {#if answer}<div class="ask-question-answer"><span>Answer:</span> {String(answer)}</div>{/if}
+      {#if answer}<div class="ask-question-answer">
+          <span>{t('question.answer')}</span>
+          {String(answer)}
+        </div>{/if}
     </div>
   {/each}
 
   {#if isInteractive}
     {#if needsSubmit}
       <div class="ask-question-actions" style="display:none">
-        <button type="button" class="ask-question-submit-btn">Send answers</button>
+        <button type="button" class="ask-question-submit-btn">{t('question.send')}</button>
       </div>
     {:else if questionToolFailed}
       <div class="ask-question-hint">
-        Use these options as a fallback — click an option to send your answer to pi.
+        {t('question.hintFallback')}
       </div>
     {:else if cancelled}
-      <div class="ask-question-hint">Click an option to send your answer to pi.</div>
+      <div class="ask-question-hint">{t('question.hintCancelled')}</div>
     {:else if !result || awaitingChatReply}
       <div class="ask-question-hint">
-        Click an option, or use the chat composer below, to answer this question.
+        {t('question.hint')}
       </div>
     {/if}
   {/if}

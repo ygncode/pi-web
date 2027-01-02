@@ -99,7 +99,8 @@ export function configureSessionMarkdown({ marked, hljs, escapeHtml }) {
         return `<pre><code class="hljs" data-highlight-pending${dataLang}>${escapeHtml(code)}</code></pre>`;
       },
       codespan(token) {
-        return `<code>${escapeHtml(token.text)}</code>`;
+        const long = token.text.length > 24 ? ' class="long-code"' : '';
+        return `<code${long}>${escapeHtml(token.text)}</code>`;
       },
     },
   });

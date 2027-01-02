@@ -23,9 +23,11 @@
       ? null
       : summarizeSessionStats(computeSessionStats(model.mergedEntries ?? model.entries)),
   );
-  const sessionIdText = $derived(model.header?.id || 'unknown');
+  const sessionIdText = $derived(model.header?.id || t('sessionInfo.unknown'));
   const dateText = $derived(
-    model.header?.timestamp ? new Date(model.header.timestamp).toLocaleString() : 'unknown',
+    model.header?.timestamp
+      ? new Date(model.header.timestamp).toLocaleString()
+      : t('sessionInfo.unknown'),
   );
   const systemPrompt = $derived(model.systemPrompt || '');
   const promptLines = $derived(systemPrompt ? systemPrompt.split('\n') : []);
@@ -72,14 +74,16 @@
 <!-- eslint-disable svelte/no-at-html-tags -- trusted: Lucide icon SVG and rendered session markdown -->
 
 <div class="header">
-  <h1>Session: {sessionIdText}</h1>
+  <h1>{t('sessionInfo.session', { id: sessionIdText })}</h1>
   <div class="help-bar">
     <span class="help-hint"
       >{t('session.activityViewHelp', { key: shortcutLabel('toggle-activity') })}
       <span class="help-hint-other-toggles"
-        >· {shortcutLabel('toggle-thinking')} show/hide thinking · {shortcutLabel('toggle-tools')} show/hide
-        tools ·
-        {shortcutLabel('toggle-tool-outputs')} expand/collapse tool output</span
+        >{t('sessionInfo.keys', {
+          thinking: shortcutLabel('toggle-thinking'),
+          tools: shortcutLabel('toggle-tools'),
+          output: shortcutLabel('toggle-tool-outputs'),
+        })}</span
       ></span
     >
     <div class="help-actions">
@@ -94,55 +98,62 @@
         type="button"
         class="header-toggle-btn"
         data-action="toggle-thinking"
-        title={`Show/hide thinking (${shortcutLabel('toggle-thinking')})`}>Thinking</button
+        title={t('sessionInfo.thinkingTitle', { key: shortcutLabel('toggle-thinking') })}
+        >{t('session.thinking')}</button
       >
       <button
         type="button"
         class="header-toggle-btn"
         data-action="toggle-tools"
-        title={`Show/hide tools (${shortcutLabel('toggle-tools')})`}>Tools</button
+        title={t('sessionInfo.toolsTitle', { key: shortcutLabel('toggle-tools') })}
+        >{t('sessionInfo.tools')}</button
       >
       <button
         type="button"
         class="header-toggle-btn"
         data-action="toggle-tool-output"
-        title={`Expand/collapse tool output (${shortcutLabel('toggle-tool-outputs')})`}
-        >Tool output</button
+        title={t('sessionInfo.toolOutputTitle', {
+          key: shortcutLabel('toggle-tool-outputs'),
+        })}>{t('sessionInfo.toolOutput')}</button
       >
       <button
         type="button"
         class="download-json-btn"
         onclick={downloadJson}
-        title="Download session as JSONL">{@html icon(Download, { size: 13 })} JSONL</button
+        title={t('sessionInfo.download')}>{@html icon(Download, { size: 13 })} JSONL</button
       >
     </div>
   </div>
   <div class="header-info">
     <div class="info-item">
-      <span class="info-label">Date:</span><span class="info-value">{dateText}</span>
+      <span class="info-label">{t('sessionInfo.date')}</span><span class="info-value"
+        >{dateText}</span
+      >
     </div>
     <div class="info-item">
-      <span class="info-label">Models:</span><span class="info-value"
+      <span class="info-label">{t('sessionInfo.models')}</span><span class="info-value"
         >{stats?.modelsText ?? '…'}</span
       >
     </div>
     <div class="info-item">
-      <span class="info-label">Messages:</span><span class="info-value"
+      <span class="info-label">{t('sessionInfo.messages')}</span><span class="info-value"
         >{stats?.messagesText ?? '…'}</span
       >
     </div>
     <div class="info-item">
-      <span class="info-label">Tool Calls:</span><span class="info-value"
+      <span class="info-label">{t('sessionInfo.toolCalls')}</span><span class="info-value"
         >{stats?.toolCalls ?? '…'}</span
       >
     </div>
     <div class="info-item">
-      <span class="info-label">Tokens:</span><span class="info-value"
+      <span class="info-label">{t('sessionInfo.tokens')}</span><span class="info-value"
         >{stats?.tokensText ?? '…'}</span
       >
     </div>
     <div class="info-item">
-      <span class="info-label">Cost:</span><span class="info-value">{stats?.costText ?? '…'}</span>
+      <span class="info-label">{t('sessionInfo.cost')}</span><span class="info-value"
+        >{stats?.costText ?? '…'}</span
+      >
     </div>
   </div>
 </div>
@@ -157,16 +168,18 @@
       tabindex="0"
       onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && togglePrompt()}
     >
-      <div class="system-prompt-header">System Prompt</div>
+      <div class="system-prompt-header">{t('sessionInfo.systemPrompt')}</div>
       <div class="system-prompt-preview">{promptPreview}</div>
       <div class="system-prompt-expand-hint">
-        ... ({promptLines.length - SYSTEM_PROMPT_PREVIEW_LINES} more lines, click to expand)
+        {t('sessionInfo.moreLines', {
+          count: promptLines.length - SYSTEM_PROMPT_PREVIEW_LINES,
+        })}
       </div>
       <div class="system-prompt-full">{systemPrompt}</div>
     </div>
   {:else}
     <div class="system-prompt">
-      <div class="system-prompt-header">System Prompt</div>
+      <div class="system-prompt-header">{t('sessionInfo.systemPrompt')}</div>
       <div class="system-prompt-full" style="display: block">{systemPrompt}</div>
     </div>
   {/if}
@@ -174,7 +187,7 @@
 
 {#if tools.length > 0}
   <div class="tools-list">
-    <div class="tools-header">Available Tools</div>
+    <div class="tools-header">{t('sessionInfo.availableTools')}</div>
     <div class="tools-content">
       {#each tools as tool, i (tool.name)}
         {@const params = toolParams(tool)}
@@ -200,8 +213,9 @@
                 <div class="tool-param">
                   <span class="tool-param-name">{p.name}</span>
                   <span class="tool-param-type">{p.type}</span>
-                  {#if p.required}<span class="tool-param-required">required</span>{:else}<span
-                      class="tool-param-optional">optional</span
+                  {#if p.required}<span class="tool-param-required"
+                      >{t('sessionInfo.required')}</span
+                    >{:else}<span class="tool-param-optional">{t('sessionInfo.optional')}</span
                     >{/if}
                   {#if p.description}<div class="tool-param-desc">{p.description}</div>{/if}
                 </div>

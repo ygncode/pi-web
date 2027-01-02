@@ -1,4 +1,4 @@
-import { expect, openFixtureSession } from "../lib/test";
+import { expect, openCommandMenu, openFixtureSession } from "../lib/test";
 import { testWithLocale as test } from "../lib/locale";
 
 // The server's boot tag decides the first-render language (#132), so each test
@@ -50,6 +50,18 @@ test.describe("i18n", () => {
       "aria-label",
       "Basculer l’arbre de session",
     );
+  });
+
+  test("the head of the chat and the windows of the menu are translated", async ({ page, routeLocale }) => {
+    await routeLocale("de");
+    await openFixtureSession(page, "demo");
+    const head = page.locator("#header-container");
+    for (const text of ["Sitzung:", "Datum:", "Nachrichten:", "Kosten:"]) await expect(head).toContainText(text);
+    await expect(head).not.toContainText(/Messages:|Date:|tool results/);
+    await expect(page.locator("#pi-chat-expand")).toHaveAttribute("aria-label", /erweitern|vergrößern/i);
+
+    await openCommandMenu(page, '[data-action="fork"]');
+    await expect(page.getByRole("dialog", { name: "Ab Nachricht forken" })).toBeVisible();
   });
 
   test("renders settings in a built-in ASEAN locale", async ({ page, routeLocale }) => {

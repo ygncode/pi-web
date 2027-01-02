@@ -43,6 +43,13 @@ const entries = [
     modelId: 'x',
   },
 ];
+const rename = {
+  id: 'rename',
+  parentId: null,
+  timestamp: '2025-12-31T00:00:00Z',
+  type: 'session_info',
+  name: 'A name',
+};
 
 function flat(labelMap = new Map()) {
   const roots = buildTree(entries, labelMap);
@@ -50,6 +57,15 @@ function flat(labelMap = new Map()) {
 }
 
 describe('session filter helpers', () => {
+  it('has a rename, which leads to no message, only among all entries', () => {
+    const nodes = flattenTree(buildTree([rename, ...entries], new Map()), new Set());
+    const ids = (filterMode) =>
+      filterNodes(nodes, 'assistant-text', { filterMode }).map(({ node }) => node.entry.id);
+    expect(ids('default')).not.toContain('rename');
+    expect(ids('no-tools')).not.toContain('rename');
+    expect(ids('all')).toContain('rename');
+  });
+
   it('extracts text content and detects non-empty text', () => {
     expect(hasTextContent([{ type: 'toolCall' }])).toBe(false);
     expect(hasTextContent([{ type: 'text', text: ' hi ' }])).toBe(true);

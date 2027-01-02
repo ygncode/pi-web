@@ -76,11 +76,16 @@
   let noteInputEl;
 
   // ── highlight (re)application ─────────────────────────────────────────────
+  // Looking for old marks goes through the whole chat, with each word of an answer.
+  let mayHaveMarks = false;
   function reapply() {
     if (disposed) return;
     observer?.disconnect();
-    for (const scope of activeScopes) {
-      applyHighlights(scope, annotations, { documentImpl: document });
+    if (mayHaveMarks || annotations.length) {
+      for (const scope of activeScopes) {
+        applyHighlights(scope, annotations, { documentImpl: document });
+      }
+      mayHaveMarks = annotations.length > 0;
     }
     observer?.takeRecords?.();
     if (observer) {

@@ -1,5 +1,5 @@
 <script>
-  // CPU and memory in use on a machine in ⌘K and the machine menu. It takes up its full
+  // CPU and memory in use on a machine in ⌘K, the machine menu and above the message box. It takes up its full
   // width from the start, so nothing moves when the numbers arrive.
   import { onMount } from 'svelte';
   import { t } from '../../shared/i18n.js';
@@ -9,7 +9,9 @@
   // gave them too slowly: they would come and go.
   // They are not asked again, also when a search hid their row in between.
   // `readings` has how often and when each machine was asked since then.
-  let { machine, descriptionId, unanswered, readings } = $props();
+  // `readable`: a screen reader can also go to the numbers themselves, where there is no
+  // row that they describe.
+  let { machine, descriptionId, unanswered, readings, readable = false } = $props();
 
   let usage = $state(null);
   let description = $state('');
@@ -21,7 +23,7 @@
     usage = latest;
     // Some screen readers read a description aloud whenever it changes on the row
     // that has the focus.
-    const focused = descriptionEl.closest('a') === document.activeElement;
+    const focused = descriptionEl.closest('a, [role="dialog"]') === document.activeElement;
     if (!latest) description = '';
     else if (!description || !focused)
       description = `${t('usage.title', { name: machine.name })}: ${percent(latest.cpuPercent)}, ${percent(latest.memoryPercent)}`;
@@ -53,7 +55,7 @@
 
 <svelte:document onvisibilitychange={() => document.hidden && show(null)} />
 
-<span class="machine-usage" class:machine-usage--known={usage} aria-hidden="true">
+<span class="machine-usage" class:machine-usage--known={usage} aria-hidden={!readable}>
   <span
     >{t('usage.cpu')}
     <span class="machine-usage-value" data-usage-cpu>{percent(usage?.cpuPercent)}</span></span

@@ -2453,7 +2453,8 @@ def build_parser():
         ("add", "register", "Add a directory as a project, even before it has sessions"),
         ("remove", "remove", "Forget a project (its sessions stay on disk)"),
         ("enable", "enable", "Show a project in the sidebar"),
-        ("disable", "disable", "Hide a project from the sidebar"),
+        ("hide", "hide", "Hide a project from the sidebar; the others stay, also when the filter was off"),
+        ("disable", "disable", "Uncheck a project: hidden only while the filter is on"),
     ):
         p = command(project, name, cmd_project_update, help_text, target=False, project_action=action)
         p.add_argument("path")

@@ -87,6 +87,14 @@ it('starts on the page machine and goes back to it when reopened', async () => {
   expect(q('#projectsMachine').value).toBe('pirc');
 });
 
+it('opens on the machine whose hidden projects were asked for', async () => {
+  const { rerender } = render(ProjectsModal, { open: true, startMachineId: 'pirc' });
+  await waitFor(() => expect(paths()).toEqual(['/repo/a', '/remote']));
+  await rerender({ open: false, startMachineId: 'pirc' });
+  await rerender({ open: true, startMachineId: null });
+  await waitFor(() => expect(paths()).toEqual(['/repo/a', '/repo/b']));
+});
+
 it('sends every change to the chosen machine and refreshes only its index', async () => {
   render(ProjectsModal, { open: true });
   await choose('pirc');

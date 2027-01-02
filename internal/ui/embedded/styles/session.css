@@ -2059,6 +2059,12 @@
       white-space: nowrap;
     }
 
+    .sidebar-project-hidden-mark {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--text-quiet);
+    }
+
     .sidebar-project-group--current .sidebar-project-title {
       color: var(--text);
       font-weight: 600;
@@ -2187,6 +2193,39 @@
 
     @media (hover: hover) {
       .sidebar-swarm-fold:hover {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+      }
+    }
+
+    .sidebar-hidden-projects {
+      width: 100%;
+      min-height: 32px;
+      margin-top: 2px;
+      padding: 6px 8px 6px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-quiet);
+      background: none;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font: 400 12px/20px var(--font-interface);
+      text-align: left;
+    }
+
+    .sidebar-hidden-projects svg {
+      flex-shrink: 0;
+    }
+
+    .sidebar-hidden-projects:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    @media (hover: hover) {
+      .sidebar-hidden-projects:hover {
+        color: var(--text);
         background: color-mix(in srgb, var(--text) 6%, transparent);
       }
     }
@@ -2892,7 +2931,7 @@
         .sidebar-tab.active > svg { display: none; }
       }
       .sidebar-search-shell, .sidebar-header .sidebar-search, .sidebar-project-search { height: 44px; }
-      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .sidebar-swarm-fold, .row-menu-item { min-height: 44px; }
+      .filter-btn, .sidebar-project-heading, .sidebar-project-session, .sidebar-swarm-fold, .sidebar-hidden-projects, .row-menu-item { min-height: 44px; }
       .row-menu-button { width: 44px; height: 44px; }
       .sidebar-row-with-menu > .row-menu-button { right: 0; }
       .sidebar-row-with-menu > a { padding-right: 44px; }
@@ -5135,9 +5174,9 @@
       border-collapse: collapse;
       margin: 0.5em 0;
     }
-    /* A long address would push the other columns out of sight. */
-    .markdown-content td a { overflow-wrap: anywhere; }
-    .markdown-content td:has(a) { min-width: 16ch; }
+    /* A long address or file name would push the other columns out of sight. */
+    .markdown-content td :is(a, .long-code) { overflow-wrap: anywhere; }
+    .markdown-content td:has(a, .long-code) { min-width: 16ch; }
 
     .markdown-content th,
     .markdown-content td {
@@ -5578,6 +5617,11 @@
       white-space: nowrap;
     }
     .pi-system-usage-icon { display: inline-flex; }
+    /* One above the other, so that the branch has room for its name. */
+    @media (max-width: 480px) {
+      .pi-system-usage { flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.3; }
+      .pi-system-usage-icon { display: none; }
+    }
 
     .pi-git-pr {
       position: relative;
@@ -6243,6 +6287,7 @@
     .pi-chat-cwd-bar {
       padding: 5px 38px 4px 9px;
       min-height: 24px;
+      overflow: visible; /* for the touch area of the machine's name */
       font-size: 10.5px;
       border-top: none;
     }
@@ -6263,6 +6308,81 @@
       white-space: nowrap;
       color: var(--text-soft);
       font-size: 11px;
+    }
+    .pi-chat-machine--tappable {
+      display: inline-flex;
+      align-items: center;
+      overflow: visible;
+    }
+    .pi-chat-machine-words { flex-shrink: 0; white-space: pre; }
+    .pi-chat-machine-button {
+      position: relative;
+      min-width: 0;
+      padding: 0 7px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--text) 9%, transparent);
+      border: 0;
+      border-radius: 5px;
+      font: inherit;
+      font-weight: 600;
+      line-height: 18px;
+      cursor: pointer;
+    }
+    .pi-chat-machine-button:hover,
+    .pi-chat-machine-button[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--text) 16%, transparent);
+    }
+    .pi-chat-machine-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .pi-chat-machine-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* A finger gets 44px, without a higher line: it ends where the text of the message begins. */
+    @media (hover: none) {
+      .pi-chat-machine-button { min-width: 36px; }
+      .pi-chat-machine-button::after {
+        content: "";
+        position: absolute;
+        inset: -15px -4px -11px;
+      }
+    }
+
+    .machine-usage-popover {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      min-width: 220px;
+      max-width: min(100%, 320px);
+      box-sizing: border-box;
+      padding: 12px 16px 14px;
+      background: var(--pi-menu-bg);
+    }
+    .machine-usage-popover:focus { outline: none; }
+    .machine-usage-popover-name {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .machine-usage-popover-note { color: var(--pi-menu-muted-color); }
+    .machine-usage-popover .machine-usage {
+      gap: 16px;
+      opacity: 1;
+      font-size: 12px;
+    }
+    .machine-usage-popover .machine-usage-value {
+      justify-items: start;
+      margin-left: 2px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
     }
 
     .pi-chat-toolbar-left {
@@ -7419,6 +7539,55 @@
     .toast-notice.visible {
       opacity: 1;
       pointer-events: auto;
+    }
+
+    /* One with a button is there to be read and pressed. */
+    .toast-notice--action {
+      top: auto;
+      right: auto;
+      bottom: calc(var(--pi-chat-composer-height, 120px) + var(--pi-terminal-height, 0px) + 16px);
+      left: 50%;
+      z-index: 1300;
+      width: max-content;
+      max-width: min(480px, calc(100vw - 32px));
+      padding: 6px 6px 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--sheet-bg) 94%, var(--text));
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--sheet-line);
+      font: 13px/20px var(--font-interface);
+      transform: translateX(-50%);
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .toast-notice--action.visible {
+      visibility: visible;
+    }
+
+    .toast-notice--action button {
+      min-height: 32px;
+      padding: 4px 12px;
+      flex-shrink: 0;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .toast-notice--action button:hover,
+    .toast-notice--action button:focus-visible {
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+
+    @media (pointer: coarse) {
+      .toast-notice--action button { min-height: 44px; }
     }
 
     /* Update indicator */

@@ -160,9 +160,13 @@ export function filterNodes(
       if (!hasText && !isErrorOrAborted) return false;
     }
 
-    const isSettingsEntry = ['label', 'custom', 'model_change', 'thinking_level_change'].includes(
-      entry.type,
-    );
+    const isSettingsEntry = [
+      'label',
+      'custom',
+      'model_change',
+      'thinking_level_change',
+      'session_info',
+    ].includes(entry.type);
     let passesFilter;
     switch (filterMode) {
       case 'user-only':

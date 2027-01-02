@@ -48,6 +48,20 @@ describe('showToast', () => {
     expect(first.textContent).toBe('two');
   });
 
+  it('has a button when there is an action, and none in the next toast', () => {
+    const onSelect = vi.fn();
+    const notice = showToast('Hidden.', { id: 'undo', action: { label: 'Undo', onSelect } });
+    const button = notice.querySelector('button');
+    expect(button.textContent).toBe('Undo');
+    button.click();
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(notice.classList.contains('visible')).toBe(false);
+
+    showToast('Archived', { id: 'undo' });
+    expect(notice.querySelector('button')).toBeNull();
+    expect(notice.className).toBe('toast-notice visible');
+  });
+
   it('hides after the given duration and sets title when provided', () => {
     const documentImpl = fakeDocument();
     const notice = showToast('Copied', { id: 'copy', duration: 1200, title: 'cmd', documentImpl });

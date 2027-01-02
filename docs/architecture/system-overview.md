@@ -183,12 +183,23 @@ across devices. See `internal/server/projects.go`.
   `filterEnabled` values in the live session index — except the current session's
   project, which is always included so the project you are in never disappears.
   The Manage Projects modal keeps seeing every project.
+- **Hide** in a project's ⋮ menu (`action: hide`) takes one project out of the
+  lists and leaves the others as they are. While the filter is off every project
+  shows, whatever its row says, so this enables all the others and turns the
+  filter on. It then also sets `project_filter_shows_new`, and projects that come
+  later are shown. Turning the filter on, or Deselect all, in Manage Projects
+  clears that.
+- Hiding deletes and stops nothing, also when sessions run there, so it does not
+  ask; the toast says so and has Undo. The open session's project stays, with a
+  mark and **Show** in its menu, until the user opens another project. The list of
+  each machine ends with how many projects are hidden, which opens Manage Projects
+  on that machine.
 
 ## Archive
 
 Sessions and whole projects can be archived from the ⋮ menu on each row in the
 session sidebar (Projects and Sessions tabs), next to Rename (sessions only) and
-Delete. The project menu also has New, which starts a session in that project.
+Delete. The project menu also has New, which starts a session in that project, and Hide (see above).
 Archiving moves the `.jsonl` file from
 `<agentDir>/sessions/<project-dir>/` to `<agentDir>/archives/<project-dir>/`;
 unarchiving moves it back. pi never reads `archives/`, so archived sessions drop

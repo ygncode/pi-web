@@ -46,7 +46,7 @@
   >
     <div class="pi-popover-arrow"></div>
     <div class="pi-popover-header">
-      <span class="pi-popover-title" id="pi-chat-context-popover-title">Context</span>
+      <span class="pi-popover-title" id="pi-chat-context-popover-title">{t('context.title')}</span>
       <button type="button" class="pi-popover-close" aria-label={t('common.close')}
         >{@html icon(X, { size: 13 })}</button
       >
@@ -62,24 +62,24 @@
       </div>
       <div class="pi-popover-details">
         <div class="pi-popover-row">
-          <span class="pi-row-label">Input</span>
+          <span class="pi-row-label">{t('tokens.input')}</span>
           <span class="pi-row-value" id="pi-popover-val-input">0</span>
         </div>
         <div class="pi-popover-row">
-          <span class="pi-row-label">Cache read</span>
+          <span class="pi-row-label">{t('tokens.cacheRead')}</span>
           <span class="pi-row-value" id="pi-popover-val-cache-read">0</span>
         </div>
         <div class="pi-popover-row">
-          <span class="pi-row-label">Cache write</span>
+          <span class="pi-row-label">{t('tokens.cacheWrite')}</span>
           <span class="pi-row-value" id="pi-popover-val-cache-write">0</span>
         </div>
         <div class="pi-popover-row">
-          <span class="pi-row-label">Output</span>
+          <span class="pi-row-label">{t('tokens.output')}</span>
           <span class="pi-row-value" id="pi-popover-val-output">0</span>
         </div>
         <div class="pi-popover-separator"></div>
         <div class="pi-popover-row pi-popover-total">
-          <span class="pi-row-label">Total I/O</span>
+          <span class="pi-row-label">{t('context.total')}</span>
           <span class="pi-row-value" id="pi-popover-val-total">0</span>
         </div>
       </div>

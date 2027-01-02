@@ -56,6 +56,13 @@ test.describe("CPU and memory in use", () => {
       })
       .toBeGreaterThan(2);
     expect(new Set(asked)).toEqual(new Set(["/m/pirc/api/system-usage"]));
+    // The branch keeps the room for a short name, also on a phone.
+    const branch = page.locator("#pi-git-branch-name");
+    await branch.evaluate((name) => {
+      name.textContent = "fix/login";
+      name.closest<HTMLElement>("#pi-git-branch")!.hidden = false;
+    });
+    expect(await branch.evaluate((name) => name.scrollWidth - name.clientWidth)).toBe(0);
     // Nothing in the bar may overlap or push the page wider.
     const box = (await usage.boundingBox())!;
     const btw = (await page.locator("#pi-btw-button").boundingBox())!;
@@ -86,6 +93,42 @@ test.describe("CPU and memory in use", () => {
     await page.evaluate(() => fetch("/api/machine-info"));
     await expect(usage).toHaveCount(0);
     expect(asked).toEqual([]);
+  });
+
+  test("opens from the machine's name above the message box", async ({ page }, testInfo) => {
+    await page.goto(`${machines.hub.baseURL}/m/pirc/session?id=on-remote.jsonl`);
+    const name = page.locator("[data-composer-machine] button");
+    await expect(name).toHaveAccessibleName("CPU and memory in use on pirc");
+    await expect(page.locator("[data-system-usage]")).toBeVisible();
+    const popover = page.getByRole("dialog", { name: "CPU and memory in use on pirc" });
+
+    if (await page.evaluate(() => matchMedia("(hover: none)").matches)) {
+      const reach = await name.evaluate((button) => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        const hits = (y: number) => document.elementFromPoint(left + width / 2, y) === button;
+        let [first, last] = [top, top + height];
+        while (hits(first - 1)) first -= 1;
+        while (hits(last + 1)) last += 1;
+        return { width, height: last - first };
+      });
+      expect(reach.height).toBeGreaterThanOrEqual(42);
+      // The message box begins where it did: its first line is not covered.
+      const message = (await page.locator("#pi-chat-message").boundingBox())!;
+      await page.touchscreen.tap(message.x + 80, message.y + 16);
+      await expect(page.locator("#pi-chat-message")).toBeFocused();
+      await expect(popover).toHaveCount(0);
+      await name.tap();
+    } else {
+      await name.focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(popover).toHaveText(/pirc\s*CPU \d+%\s+MEM \d+%/);
+    await expect(popover).toBeInViewport({ ratio: 1 });
+    await expect(popover).toBeFocused();
+    await page.screenshot({ path: testInfo.outputPath("popover.png") });
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+    await expect(name).toBeFocused();
   });
 
   test("shows the other machines in the palette, and nothing moves", async ({ page }, testInfo) => {

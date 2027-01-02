@@ -9,14 +9,16 @@ export function formatTokens(count) {
   return (count / 1000000).toFixed(1) + 'M';
 }
 
+// One for all: toLocaleTimeString() makes a new one for each message.
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
 export function formatTimestamp(ts) {
-  if (!ts) return '';
-  const date = new Date(ts);
-  return date.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const date = new Date(ts || NaN);
+  return Number.isNaN(date.getTime()) ? '' : timeFormat.format(date);
 }
 
 // Terminal colours, cursor movements and window titles.
