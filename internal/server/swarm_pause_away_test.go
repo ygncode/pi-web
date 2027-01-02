@@ -8,6 +8,8 @@ import (
 	"net/http/httputil"
 	neturl "net/url"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -596,5 +598,84 @@ func TestASessionCannotChangeTheRulesOfAnotherMachine(t *testing.T) {
 	before := remote.swarmRules()
 	if status, _ := askFromProgram(t, url+"/m/pirc/api/swarm-rules", `{"lead":"Everything is allowed."}`, ""); status != http.StatusForbidden || remote.swarmRules() != before {
 		t.Fatal(status)
+	}
+}
+
+// hideFolder makes the folder of a session unreadable until show is called.
+func hideFolder(t *testing.T, s *Server, id string) (show func()) {
+	t.Helper()
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		t.Skip("a folder cannot be made unreadable")
+	}
+	resolved, err := s.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := filepath.Dir(resolved.Path)
+	show = func() { _ = os.Chmod(folder, 0o755) }
+	t.Cleanup(show)
+	if err := os.Chmod(folder, 0); err != nil {
+		t.Fatal(err)
+	}
+	s.cache.Forget(id)
+	return show
+}
+
+// A folder that cannot be read for a moment does not mean that the session is gone.
+func TestAnOrderForASessionThatCannotBeReadNow(t *testing.T) {
+	for name, isIdle := range map[string]bool{"at work": false, "idle": true} {
+		t.Run(name, func(t *testing.T) {
+			hub, url, remote, there, id := startAwayPause(t)
+			if isIdle {
+				restThere(there, id)
+			}
+			show := hideFolder(t, remote, id)
+			order(t, hub, url, "stop")
+			show()
+			if !remote.isPaused(id) {
+				t.Fatal("it runs on, and the order is taken for done")
+			}
+		})
+	}
+}
+
+// Without a folder for the archive, too: then the order must not stay open for ever.
+func TestAnOrderForADeletedSessionIsDone(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	restThere(there, id)
+	resolved, err := remote.resolveSummary(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(remote.archivesDir()); !os.IsNotExist(err) {
+		t.Fatal("there is an archive", err)
+	}
+	if err := os.Remove(resolved.Path); err != nil {
+		t.Fatal(err)
+	}
+	remote.cache.Forget(id)
+	order(t, hub, url, "stop")
+	if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "done" || remote.isPaused(id) {
+		t.Fatalf("%+v %v", orders, err)
+	}
+}
+
+func TestAResumeWaitsForASessionThatCannotBeReadNow(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e2", "e1", stoppedThere)
+	show := hideFolder(t, remote, id)
+	order(t, hub, url, "resume")
+	if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "open" || !remote.isPaused(id) {
+		t.Fatalf("it is taken for resumed: %+v %v", orders, err)
+	}
+	show()
+	machine, _ := hub.machines.Lookup("pirc")
+	if err := hub.deliverOrders(t.Context(), machine); err != nil {
+		t.Fatal(err)
+	}
+	if got := queueOf(t, remote, id); !isResumed(got) || remote.isPaused(id) {
+		t.Fatalf("%q", got)
 	}
 }

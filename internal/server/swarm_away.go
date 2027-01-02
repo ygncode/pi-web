@@ -257,6 +257,7 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		for _, i := range places {
 			if answer[i].MachineName = machine.Name; !ok {
 				answer[i].MachineName, answer[i].State = id, "archived" // the user removed the machine
+				answer[i].Pause = ""                                    // nobody will answer to it
 			}
 		}
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {
