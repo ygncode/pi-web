@@ -1817,7 +1817,7 @@ export default {
   'service.changeOn': 'ဖွင့်',
   'service.changeOff': 'ပိတ်',
   'service.changeUndo': 'ပြန်ဖျက်ရန်',
-  'service.changeKeep': 'ဤအတိုင်းထားပြီး ပြန်ဖျက်ခွင့်ကို အဆုံးသတ်ရန်',
+  'service.changeKeep': 'ဆက်ထားရန်',
   'service.changeNoUndo': 'ဤအရာကို ယခု ပြန်ဖျက်၍ မရတော့ပါ။',
   'service.changeFailed': 'ထိုအရာ မအောင်မြင်ခဲ့ပါ။ စာရင်းကို ကြည့်ပြီး ထပ်ကြိုးစားကြည့်ပါ။',
   'service.changesShowAll': 'အားလုံးပြရန် ({count})',

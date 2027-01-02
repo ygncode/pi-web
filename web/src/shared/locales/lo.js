@@ -1749,7 +1749,7 @@ export default {
   'service.changeOn': 'ເປີດ',
   'service.changeOff': 'ປິດ',
   'service.changeUndo': 'ຍົກເລີກການປ່ຽນແປງ',
-  'service.changeKeep': 'ເກັບໄວ້ ແລະ ບໍ່ໃຫ້ຍົກເລີກການປ່ຽນແປງໄດ້ອີກ',
+  'service.changeKeep': 'ຮັກສາໄວ້',
   'service.changeNoUndo': 'ຕອນນີ້ບໍ່ສາມາດຍົກເລີກການປ່ຽນແປງນີ້ໄດ້.',
   'service.changeFailed': 'ບໍ່ສຳເລັດ. ໃຫ້ກວດເບິ່ງລາຍການ ແລ້ວລອງໃໝ່.',
   'service.changesShowAll': 'ສະແດງທັງໝົດ ({count})',

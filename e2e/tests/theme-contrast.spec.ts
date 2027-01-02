@@ -121,3 +121,55 @@ test("the knob of a switched-on setting is visible in every theme", async ({ pag
   );
   expect(measured.filter(({ contrast }) => contrast < 3)).toEqual([]);
 });
+
+test("what the website says is readable in every theme, and Undo also in one that pi spoiled", async ({
+  page,
+}) => {
+  await page.route(
+    (address) => address.pathname === "/settings",
+    async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        "<head>",
+        '<head><meta name="pi-web-service" content="1">',
+      );
+      await route.fulfill({ response, body });
+    },
+  );
+  const day = Date.UTC(2027, 0, 7, 12);
+  await page.route("**/api/machines", (route) =>
+    route.fulfill({
+      json: {
+        self: null,
+        machines: [{ id: "studio", name: "studio", status: "ready" }],
+        namesNotice: true,
+        displayNotice: true,
+        deletion: { at: day, firm: false, mine: false, others: false },
+      },
+    }),
+  );
+  const change = { machines: ["studio"], key: "pi-web-theme", value: "light", before: "dark" };
+  await page.route("**/api/display-changes", (route) =>
+    route.fulfill({ json: { total: 1, changes: [{ ...change, id: "a", canUndo: true }] } }),
+  );
+  await page.goto("/settings?section=language");
+  const undo = ".display-change-undo";
+  const changes = [".display-changes h2", ".display-changes li p", undo, `${undo} + button`];
+  const others = [".terminal-new h2", ".terminal-new p", "#deletion-title", ".deletion-notice p"];
+  const unreadable = async (selector: string) => {
+    await expect(page.locator(selector).first()).toBeVisible();
+    const measured = await contrastPerTheme(
+      page,
+      { selector, property: "color" },
+      { selector, property: "backgroundColor" },
+    );
+    return measured.filter(({ contrast }) => contrast < 4.5);
+  };
+  for (const selector of [...changes, ...others]) {
+    expect(await unreadable(selector), selector).toEqual([]);
+  }
+  await page.addStyleTag({
+    content: "[data-theme] { --text: #777; --body-bg: #777; --sheet-bg: #777; --accent: #777; }",
+  });
+  for (const selector of changes) expect(await unreadable(selector), selector).toEqual([]);
+});

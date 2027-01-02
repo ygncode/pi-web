@@ -1743,7 +1743,7 @@ export default {
   'service.changeOn': 'เปิด',
   'service.changeOff': 'ปิด',
   'service.changeUndo': 'เลิกทำ',
-  'service.changeKeep': 'เก็บไว้และสิ้นสุดการเลิกทำ',
+  'service.changeKeep': 'เก็บไว้',
   'service.changeNoUndo': 'ไม่สามารถเลิกทำการเปลี่ยนแปลงนี้ได้แล้ว',
   'service.changeFailed': 'ดำเนินการไม่สำเร็จ โปรดดูรายการแล้วลองอีกครั้ง',
   'service.changesShowAll': 'แสดงทั้งหมด ({count})',
