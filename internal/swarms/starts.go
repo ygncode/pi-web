@@ -24,6 +24,10 @@ const StartsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_starts (
 // would be closed by the question.
 const UnsureStartsTableDDL = `CREATE TABLE IF NOT EXISTS swarm_unsure_starts (id TEXT PRIMARY KEY)`
 
+// AwayCopiesTableDDL is for the computer of the lead: the places whose start makes a fork or
+// a clone. It is kept until the session is known, also over a restart.
+const AwayCopiesTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_copies (id TEXT PRIMARY KEY)`
+
 const startsKept = 7 * 24 * time.Hour
 
 type Start struct {
@@ -70,6 +74,26 @@ func (s *Store) FillStart(computer, number, sessionID string) error {
 // DropStart is for a start that made nothing: the number can be used again.
 func (s *Store) DropStart(computer, number string) error {
 	_, err := s.db.Exec(`DELETE FROM swarm_starts WHERE computer = ? AND number = ? AND session_id = '' AND NOT is_closed`, computer, number)
+	return err
+}
+
+// NoteCopy is called before the start is sent.
+func (s *Store) NoteCopy(id string) error {
+	if _, err := s.db.Exec(`DELETE FROM swarm_away_copies WHERE id NOT IN (SELECT id FROM swarm_away WHERE session_id = '')`); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`INSERT INTO swarm_away_copies (id) VALUES (?) ON CONFLICT DO NOTHING`, id)
+	return err
+}
+
+func (s *Store) IsCopy(id string) (isCopy bool, err error) {
+	err = s.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM swarm_away_copies WHERE id = ?)`, id).Scan(&isCopy)
+	return isCopy, err
+}
+
+// CloseOpenStarts is for the start of pi-web: what was being created then will not be.
+func (s *Store) CloseOpenStarts() error {
+	_, err := s.db.Exec(`UPDATE swarm_starts SET is_closed = 1 WHERE session_id = ''`)
 	return err
 }
 

@@ -133,6 +133,10 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place}); err == nil {
 		body, err = json.Marshal(fields)
 	}
+	isCopy := !strings.HasSuffix(r.URL.Path, "/new-session")
+	if err == nil && isCopy {
+		err = s.swarms.NoteCopy(place)
+	}
 	if err != nil {
 		_ = s.swarms.GiveBackAway(place)
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -172,8 +176,10 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, target awayT
 	}
 	switch {
 	case isMade:
-		if !strings.HasSuffix(r.URL.Path, "/new-session") {
-			s.noteCopyAway(ctx, target.key, id)
+		if remote, ok := s.awayRemote(target.key); ok && isCopy {
+			if err := s.noteCopyAway(ctx, remote, id); err != nil {
+				fmt.Fprintf(os.Stderr, "the last answer in the copy %s on %s: %v\n", id, target.key, err)
+			}
 		}
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, target.key, err)
@@ -224,14 +230,13 @@ func passOn(proxy http.HandlerFunc, answer *heldResponse, request *http.Request)
 }
 
 // noteCopyAway: the last answer in a fork or a clone is a copy, not a run that has ended.
-func (s *Server) noteCopyAway(ctx context.Context, machineID, sessionID string) {
-	remote, ok := s.awayRemote(machineID)
-	if !ok {
-		return
+func (s *Server) noteCopyAway(ctx context.Context, remote machines.Remote, sessionID string) error {
+	end, err := readEndAway(ctx, remote, sessionID, true)
+	if err != nil || end.ID == "" {
+		return err
 	}
-	if end, err := readEndAway(ctx, remote, sessionID, true); err == nil {
-		_, _ = s.swarms.NoteEnd(awayKey(machineID, sessionID), shortEntryID(end.ID))
-	}
+	_, err = s.swarms.NoteEnd(awayKey(remote.Machine.ID, sessionID), shortEntryID(end.ID))
+	return err
 }
 
 // isRefusal is true when the machine surely created nothing. Something between here and

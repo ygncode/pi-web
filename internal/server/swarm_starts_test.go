@@ -244,3 +244,42 @@ func TestAnAnswerToAStartThatBreaksOffLosesNoSession(t *testing.T) {
 		}
 	}
 }
+
+// The last answer in a fork is a copy, also when the fork is found later.
+func TestAForkThatIsFoundLaterIsNoFinishedRun(t *testing.T) {
+	hub, url, remote, isOff := startLossyHub(t, true)
+	isOff.Store(true)
+	status, answer := askFromProgram(t, url+"/m/pirc/api/fork-session?id=source.jsonl", `{"entryId":"c3d4e5f6"}`, "")
+	if status < http.StatusInternalServerError {
+		t.Fatalf("%d %v", status, answer)
+	}
+	unsure, err := hub.swarms.UnsureStarts()
+	if err != nil || len(unsure["pirc"]) != 1 {
+		t.Fatal(unsure, err)
+	}
+	const id = "fork.jsonl"
+	if _, _, err := remote.swarms.BeginStart(sourceHub, unsure["pirc"][0]); err != nil {
+		t.Fatal(err)
+	}
+	writeSessionFile(t, remote.sessionsDir, "p", id)
+	saysThere(t, remote, id, "a1", "", builtThere)
+	if err := remote.swarms.FillStart(sourceHub, unsure["pirc"][0], id); err != nil {
+		t.Fatal(err)
+	}
+	isOff.Store(false)
+	if err := hub.settleStarts(t.Context(), pirc(t, hub)); err != nil {
+		t.Fatal(err)
+	}
+	if all, _ := swarmOfLead(t, url); len(all) != 2 || all[1].ID != id {
+		t.Fatalf("%+v", all)
+	}
+	lookAt(t, hub)
+	if got := reports(t, hub); len(got) != 0 {
+		t.Fatalf("the copy is reported: %q", got)
+	}
+	saysThere(t, remote, id, "a2", "a1", builtThere)
+	lookAt(t, hub)
+	if got := reports(t, hub); len(got) != 1 {
+		t.Fatalf("its own run is not: %q", got)
+	}
+}

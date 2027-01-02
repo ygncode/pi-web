@@ -118,7 +118,20 @@ func (s *Server) settleStart(ctx context.Context, remote machines.Remote, place 
 	case id == "":
 		err = s.swarms.GiveBackAway(place)
 	default:
-		err = s.swarms.FillAway(place, id)
+		// Before it is in the swarm, or a look could take the copy for a run that has ended.
+		isCopy, err := s.swarms.IsCopy(place)
+		if err == nil && isCopy {
+			err = s.noteCopyAway(ctx, remote, id)
+			if errors.Is(err, machines.ErrUnsupported) {
+				err = nil // it is gone there by now
+			}
+		}
+		if err != nil {
+			return "", err
+		}
+		if err := s.swarms.FillAway(place, id); err != nil {
+			return "", err
+		}
 	}
 	return id, errors.Join(err, s.swarms.SettleUnsureStart(place))
 }
