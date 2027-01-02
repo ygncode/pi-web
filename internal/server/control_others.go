@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"os"
 	"slices"
@@ -293,37 +292,25 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
 		return
 	}
-	maps.DeleteFunc(ask.Headers, func(name, _ string) bool { return strings.EqualFold(name, "Content-Length") }) // the body can be another one by then
-	w.Header().Set(controlAfterHeader, s.controlIn.position())                                                   // before it is asked, so that no news is missed
-	request := r.Clone(r.Context())
-	request.Method, request.Body = ask.Method, io.NopCloser(body)
-	s.passToComputer(ask)(w, request)
-}
-
-// passToComputer sends ask to another computer of the account once, with the body of the
-// request it gets, and writes the answer.
-func (s *Server) passToComputer(ask remote.ControlRequest) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		ask := ask
-		if ask.Method != http.MethodGet && ask.Method != http.MethodHead {
-			ask.Body = r.Body
-		}
-		res, err := remote.Control(r.Context(), remote.ConfigPath(s.agentDir), ask)
-		var problem remote.ControlProblem
-		if errors.As(err, &problem) {
-			writeJSON(w, problem.Status, map[string]string{"error": problem.Text, "code": problem.Code})
-			return
-		}
-		if err != nil {
-			writeJSONError(w, http.StatusInternalServerError, err.Error())
-			return
-		}
-		defer res.Body.Close()
-		w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
-		w.WriteHeader(res.StatusCode)
-		if _, err := io.Copy(w, res.Body); err != nil {
-			panic(http.ErrAbortHandler) // or half an answer would look like a whole one
-		}
+	if ask.Method != http.MethodGet && ask.Method != http.MethodHead {
+		ask.Body = body
+	}
+	w.Header().Set(controlAfterHeader, s.controlIn.position()) // before it is asked, so that no news is missed
+	res, err := remote.Control(r.Context(), configPath, ask)
+	var problem remote.ControlProblem
+	if errors.As(err, &problem) {
+		writeJSON(w, problem.Status, map[string]string{"error": problem.Text, "code": problem.Code})
+		return
+	}
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	defer res.Body.Close()
+	w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
+	w.WriteHeader(res.StatusCode)
+	if _, err := io.Copy(w, res.Body); err != nil {
+		panic(http.ErrAbortHandler) // or half an answer would look like a whole one
 	}
 }
 
