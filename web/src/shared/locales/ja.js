@@ -297,7 +297,8 @@ export default {
   'swarm.pauseTooOld':
     'そのコンピューターの pi-web は古いため、この操作に対応していません。一時停止も停止も行われていません。',
   'swarm.pausedHere': 'このコンピューターでは一時停止中',
-  'swarm.pausedAway': '他のマシンのセッションは、停止するまで動作し続けます。',
+  'swarm.pausedAway':
+    '他のマシン上の一部のセッションには一時停止が届きませんでした。それらのセッションは、停止するまで動作し続けます。',
   'swarm.pausedUnknown': '次のセッションは応答がなく、まだ動作中の可能性があります: {names}',
   'swarm.stateIdle': '停止中',
   'swarm.stateOffline': 'マシンが応答しません',
