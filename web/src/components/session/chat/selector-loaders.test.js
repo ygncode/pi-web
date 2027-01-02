@@ -22,7 +22,7 @@ describe('chat selector loaders', () => {
 
   it('passes explicit dependencies to selector setup functions', () => {
     const dom = setupDom();
-    const entries = [{ id: 'e1' }];
+    const getEntries = () => [{ id: 'e1' }];
     const chatApi = {};
     const escapeHtml = vi.fn((text) => text);
     const setModelLabel = vi.fn();
@@ -48,7 +48,7 @@ describe('chat selector loaders', () => {
     const loaders = createChatSelectorLoaders({
       documentImpl: dom.window.document,
       windowImpl: dom.window,
-      entries,
+      getEntries,
       chatApi,
       escapeHtml,
       modelSelector: { setupModelSelector },
@@ -71,7 +71,7 @@ describe('chat selector loaders', () => {
     expect(setupModelSelector.mock.calls[0][0]).toMatchObject({
       documentImpl: dom.window.document,
       sessionId: 'form-session',
-      entries,
+      getEntries,
       chatApi,
       escapeHtml,
       setModelLabel,
@@ -88,7 +88,7 @@ describe('chat selector loaders', () => {
       documentImpl: dom.window.document,
       windowImpl: dom.window,
       sessionId: 'form-session',
-      entries,
+      getEntries,
       chatApi,
       setThinkingLabel,
       setChatStatus,

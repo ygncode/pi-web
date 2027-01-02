@@ -29,6 +29,15 @@ const OrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_away_orders (
 	PRIMARY KEY (machine, session_id)
 )`
 
+// PressedOrdersTableDDL has the orders to resume that the user gave by a press on a page.
+// number is that of the order, so the mark does not count for a later one.
+const PressedOrdersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_pressed_orders (
+	machine    TEXT NOT NULL,
+	session_id TEXT NOT NULL,
+	number     INTEGER NOT NULL,
+	PRIMARY KEY (machine, session_id)
+)`
+
 // OrderNumbersTableDDL has the last number that was given to an order, see nextNumber.
 const OrderNumbersTableDDL = `CREATE TABLE IF NOT EXISTS swarm_order_numbers (number INTEGER PRIMARY KEY)`
 
@@ -50,6 +59,13 @@ const OrdersHereTableDDL = `CREATE TABLE IF NOT EXISTS swarm_session_orders (
 	is_ending  INTEGER NOT NULL DEFAULT 0
 )`
 
+// EndsOverTableDDL has the last end by a pause whose run is over, see OrdersHereTableDDL.
+// It is lower than made while the pause ends the next run.
+const EndsOverTableDDL = `CREATE TABLE IF NOT EXISTS swarm_ends_over (
+	session_id TEXT PRIMARY KEY,
+	made       INTEGER NOT NULL
+)`
+
 // What an order says, and how far it is.
 const (
 	OrderPause  = "pause" // at the end of the step
@@ -65,6 +81,8 @@ type Order struct {
 	Machine, SessionID, What, State string
 	Number                          int64
 	Made, Seen                      int64
+	// IsPressed: a resume that the user gave by a press on a page.
+	IsPressed bool
 }
 
 // OrderHere is the newest order of a session of this computer, number 0 without one.
@@ -92,13 +110,15 @@ func (s *Store) BeginOrderHere(sessionID string, number int64) error {
 	return err
 }
 
-// EndHere is what a pause has made there last. isEnding: that run is not over yet.
-func (s *Store) EndHere(sessionID string) (made int64, isEnding bool, err error) {
-	err = s.db.QueryRow(`SELECT made, is_ending FROM swarm_session_orders WHERE session_id = ?`, sessionID).Scan(&made, &isEnding)
+// EndHere is what a pause has made there last. isEnding: that run is not over yet, and
+// over is the one before.
+func (s *Store) EndHere(sessionID string) (made, over int64, isEnding bool, err error) {
+	err = s.db.QueryRow(`SELECT o.made, COALESCE(e.made, 0), o.is_ending FROM swarm_session_orders o
+		LEFT JOIN swarm_ends_over e ON e.session_id = o.session_id WHERE o.session_id = ?`, sessionID).Scan(&made, &over, &isEnding)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = nil
 	}
-	return made, isEnding, err
+	return made, over, isEnding, err
 }
 
 // NoteEndMade is for a run that a pause ends, as often as it is asked to end. It does
@@ -110,8 +130,21 @@ func (s *Store) NoteEndMade(sessionID string) error {
 
 // NoteRunOver is for the end of any run.
 func (s *Store) NoteRunOver(sessionID string) error {
-	_, err := s.db.Exec(`UPDATE swarm_session_orders SET is_ending = 0 WHERE session_id = ? AND is_ending`, sessionID)
-	return err
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, statement := range []string{
+		`INSERT INTO swarm_ends_over (session_id, made) SELECT session_id, made FROM swarm_session_orders WHERE session_id = ? AND is_ending
+			ON CONFLICT(session_id) DO UPDATE SET made = excluded.made`,
+		`UPDATE swarm_session_orders SET is_ending = 0 WHERE session_id = ? AND is_ending`,
+	} {
+		if _, err := tx.Exec(statement, sessionID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 // NoteAllRunsOver is for the start of pi-web, which may have missed ends. A run that goes on
@@ -164,8 +197,8 @@ func (s *Store) TakeInterrupted(sessionID string) (bool, error) {
 
 // OrderAway gives an order to every session of the swarm on another machine, also one that
 // has had it: the user can have resumed it there since. isOnlyNew: only to those without
-// any. A stop that has not arrived is not weakened to a pause.
-func (s *Store) OrderAway(swarmID, what string, isOnlyNew bool) error {
+// any. A stop that has not arrived is not weakened to a pause. isPressed: see Order.
+func (s *Store) OrderAway(swarmID, what string, isOnlyNew, isPressed bool) error {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -181,6 +214,13 @@ func (s *Store) OrderAway(swarmID, what string, isOnlyNew bool) error {
 			what = CASE WHEN what = 'stop' AND state = 'open' AND excluded.what = 'pause' THEN what ELSE excluded.what END
 		WHERE NOT ?4`, what, number, swarmID, isOnlyNew); err != nil {
 		return err
+	}
+	if isPressed && what == OrderResume {
+		if _, err := tx.Exec(`INSERT INTO swarm_pressed_orders (machine, session_id, number)
+			SELECT machine, session_id, number FROM swarm_away_orders WHERE swarm_id = ? AND number = ?
+			ON CONFLICT(machine, session_id) DO UPDATE SET number = excluded.number`, swarmID, number); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -216,6 +256,10 @@ func (s *Store) Renumber(order Order, above int64) (renumbered Order, isNewest b
 	if err != nil {
 		return order, false, err
 	}
+	if _, err := tx.Exec(`UPDATE swarm_pressed_orders SET number = ? WHERE machine = ? AND session_id = ? AND number = ?`,
+		number, order.Machine, order.SessionID, order.Number); err != nil {
+		return order, false, err
+	}
 	count, err := result.RowsAffected()
 	if err != nil {
 		return order, false, err
@@ -225,7 +269,9 @@ func (s *Store) Renumber(order Order, above int64) (renumbered Order, isNewest b
 }
 
 func (s *Store) Orders() ([]Order, error) {
-	rows, err := s.db.Query(`SELECT machine, session_id, what, number, state, made, seen FROM swarm_away_orders ORDER BY machine, session_id`)
+	rows, err := s.db.Query(`SELECT o.machine, o.session_id, o.what, o.number, o.state, o.made, o.seen, p.number IS NOT NULL FROM swarm_away_orders o
+		LEFT JOIN swarm_pressed_orders p ON p.machine = o.machine AND p.session_id = o.session_id AND p.number = o.number
+		ORDER BY o.machine, o.session_id`)
 	if err != nil {
 		return nil, err
 	}
@@ -233,7 +279,7 @@ func (s *Store) Orders() ([]Order, error) {
 	var orders []Order
 	for rows.Next() {
 		var order Order
-		if err := rows.Scan(&order.Machine, &order.SessionID, &order.What, &order.Number, &order.State, &order.Made, &order.Seen); err != nil {
+		if err := rows.Scan(&order.Machine, &order.SessionID, &order.What, &order.Number, &order.State, &order.Made, &order.Seen, &order.IsPressed); err != nil {
 			return nil, err
 		}
 		orders = append(orders, order)
@@ -261,12 +307,9 @@ func (s *Store) OrderOf(machine, sessionID string) (order Order, hasOrder bool, 
 }
 
 // TakeEndByPause is asked when a new end of a session on another machine is seen. It is
-// true for the one that a pause made. isToCome: that one is of the run that still goes on.
-func (s *Store) TakeEndByPause(machine, sessionID string, made int64, wasStopped, isToCome bool) (isByPause bool, err error) {
-	if isToCome {
-		return false, nil
-	}
-	result, err := s.db.Exec(`UPDATE swarm_away_orders SET seen = ?3, made = ?3
+// true for the one that a pause made. made is the last one that is over there.
+func (s *Store) TakeEndByPause(machine, sessionID string, made int64, wasStopped bool) (isByPause bool, err error) {
+	result, err := s.db.Exec(`UPDATE swarm_away_orders SET seen = ?3, made = MAX(made, ?3)
 		WHERE machine = ?1 AND session_id = ?2 AND ?3 > seen`, machine, sessionID, made)
 	if err != nil {
 		return false, err

@@ -21,12 +21,9 @@ import (
 
 // orderAway gives the order and waits for the machines that answer. The others get it
 // when they are back, see watchAway.
-func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string, isOnlyNew bool) error {
-	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew); err != nil {
+func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string, isOnlyNew, isPressed bool) error {
+	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew, isPressed); err != nil {
 		return err
-	}
-	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
-		return nil
 	}
 	all, err := s.swarms.Away(swarm.ID)
 	if err != nil {
@@ -35,14 +32,14 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 	asked := map[string]bool{}
 	var asking sync.WaitGroup
 	for _, away := range all {
-		machine, ok := s.machines.Lookup(away.Machine)
+		remote, ok := s.awayRemote(away.Machine)
 		if !ok || asked[away.Machine] {
 			continue
 		}
 		asked[away.Machine] = true
 		asking.Go(func() {
-			if s.deliverOrders(ctx, machine) != nil {
-				s.lookAtMachine(machine.ID) // it tries again
+			if s.deliverOrders(ctx, remote) != nil {
+				s.lookAtMachine(away.Machine) // it tries again
 			}
 		})
 	}
@@ -52,19 +49,18 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 }
 
 // deliverOrders sends the open orders of one machine. An error: it has to be tried again.
-func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) error {
-	lock := s.orderLock(machine.ID)
+func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) error {
+	lock := s.orderLock(remote.Machine.ID)
 	lock.Lock()
 	defer lock.Unlock()
 	orders, err := s.swarms.Orders()
 	if err != nil {
 		return err
 	}
-	remote := machines.Remote{Machine: machine}
 	errs := make([]error, len(orders))
 	var sending sync.WaitGroup
 	for i, order := range orders {
-		if order.Machine != machine.ID || order.State != swarms.OrderOpen {
+		if order.Machine != remote.Machine.ID || order.State != swarms.OrderOpen {
 			continue
 		}
 		sending.Go(func() {
@@ -137,7 +133,7 @@ func (s *Server) orderToPaused(ctx context.Context, caller string) {
 		}
 		var swarm swarms.Swarm
 		if swarm, err = s.swarms.Of(caller); err == nil {
-			err = s.orderAway(ctx, swarm, what, true)
+			err = s.orderAway(ctx, swarm, what, true, false)
 		}
 	}
 	if err != nil {
@@ -174,15 +170,22 @@ func wasStopped(end sessions.End) bool {
 	return end.Question == nil && (end.IsCutOff || end.StopReason == "aborted")
 }
 
+// Why an order is refused, for the computer that gave it.
+const (
+	orderBySession       = "order_by_session"
+	orderNotLedFromThere = "order_not_led_from_there"
+	orderNeedsUser       = "order_needs_user"
+)
+
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		made, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
+		made, over, isEnding, err := s.swarms.EndHere(r.URL.Query().Get("id"))
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "isEnding": isEnding})
+		writeJSON(w, 0, map[string]any{"ok": true, "made": made, "over": over, "isEnding": isEnding})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -197,11 +200,15 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	// Its numbers could put a session out of the user's reach.
 	if caller, err := s.callingSession(r); err != nil || caller != "" {
-		writeJSONError(w, http.StatusForbidden, "only the computer of a swarm's lead can do this")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the computer of a swarm's lead can do this", "code": orderBySession})
+		return
+	}
+	if isLead, err := s.isLedFrom(s.guestComputer(r), id); err != nil || !isLead {
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this session belongs to no swarm of that computer", "code": orderNotLedFromThere})
 		return
 	}
 	if what == swarms.OrderResume && !s.isByUser(r) {
-		writeJSONError(w, http.StatusForbidden, "only the user can resume a session")
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can resume a session", "code": orderNeedsUser})
 		return
 	}
 	newest, made, err := s.followOrder(id, what, number)

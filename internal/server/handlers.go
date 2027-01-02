@@ -119,6 +119,11 @@ func (s *Server) handleApiForkSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	endStart, isAnswered := s.beginStart(w, r, body.Guest)
+	if isAnswered {
+		return
+	}
+	defer endStart()
 	// Its last message is a copy, not a response that just became ready.
 	id, _, ok := s.createSession(w, r, false, func() (string, error) {
 		return sessions.ForkSessionFile(s.sessionsDir, resolved.Path, body.EntryID, s.now, s.noteOwnWrite)
@@ -174,6 +179,11 @@ func (s *Server) handleApiCloneSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	endStart, isAnswered := s.beginStart(w, r, body.Guest)
+	if isAnswered {
+		return
+	}
+	defer endStart()
 	// Its last message is a copy, not a response that just became ready.
 	id, _, ok := s.createSession(w, r, false, func() (string, error) {
 		return sessions.CloneSessionFile(s.sessionsDir, resolved.Path, leafID, s.now, s.noteOwnWrite)
@@ -516,6 +526,11 @@ func (s *Server) handleNewSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	endStart, isAnswered := s.beginStart(w, r, body.Guest)
+	if isAnswered {
+		return
+	}
+	defer endStart()
 	settings := s.initialSettingsFromSource(r.Context(), body.SourceSessionID)
 	id, rules, ok := s.createSession(w, r, body.Swarm, func() (string, error) {
 		return sessions.CreateSessionFile(s.sessionsDir, body.Path)

@@ -9,7 +9,9 @@
 // while also being reactive so Svelte views update automatically.
 //
 // Key reactivity rules:
-//   • `entries` is a $state array, so reconcile()'s in-place splice is tracked.
+//   • `entries` is raw: it and what is in it are only ever replaced, never changed in
+//     place. Tracking every field of thousands of entries took most of the time of each
+//     live update.
 //   • byId / toolCallMap / labelMap are STABLE SvelteMaps, refilled IN PLACE
 //     (clear+set). Stable identity matters because the entry renderer / chat
 //     composer capture these Map references once; mutating-in-place keeps that
@@ -77,7 +79,7 @@ function isShownMessage(entry) {
 
 export class SessionDataModel {
   // ── raw data (compatible fields for the plain model shape) ──────────────
-  entries = $state([]);
+  entries = $state.raw([]);
   header = $state(null);
   systemPrompt = $state(null);
   tools = $state(null);
@@ -227,10 +229,14 @@ export class SessionDataModel {
 
   /** Puts the pictures of a tool result into its entry. */
   addImages(entryId, content) {
-    const held = this.byId.get(entryId)?.message.content || [];
-    held.forEach((block, index) => {
-      if (block.omitted && content[index]?.data) held[index] = content[index];
-    });
+    const entry = this.byId.get(entryId);
+    if (!entry) return;
+    const withImages = entry.message.content.map((block, index) =>
+      block.omitted && content[index]?.data ? content[index] : block,
+    );
+    const filled = { ...entry, message: { ...entry.message, content: withImages } };
+    this.entries = this.entries.map((one) => (one === entry ? filled : one));
+    this.byId.set(entryId, filled);
   }
 
   // Outline index (= file index) of the earliest entry on the root→target (and
@@ -331,7 +337,7 @@ export class SessionDataModel {
     this.precedingId = precedingId;
     // Stitch the loaded tail as part of the whole file.
     const stitched = stitchOrphanRoots(entries, this.#entriesBefore());
-    this.entries.splice(0, this.entries.length, ...stitched);
+    this.entries = stitched;
     this.#refillLookups();
 
     const nodeMap = buildTreeNodeMap(buildTree(this.entries, this.labelMap));

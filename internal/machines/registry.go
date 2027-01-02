@@ -13,6 +13,8 @@ import (
 	"sync"
 	"unicode"
 	"unicode/utf8"
+
+	"pi-web/internal/fileinuse"
 )
 
 const maxNameLength = 64
@@ -177,7 +179,7 @@ func (r *Registry) write(list []Machine) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), r.path)
+	return fileinuse.Retry(func() error { return os.Rename(tmp.Name(), r.path) })
 }
 
 var notIDCharacters = regexp.MustCompile(`[^a-z0-9]+`)

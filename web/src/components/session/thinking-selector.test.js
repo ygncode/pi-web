@@ -37,7 +37,7 @@ describe('setupThinkingLevelSelector', () => {
     let known = '';
     const api = setupThinkingLevelSelector({
       documentImpl: document,
-      entries,
+      getEntries: () => entries,
       getKnownThinkingLevel: () => known,
       setKnownThinkingLevel: (level) => (known = level),
     });

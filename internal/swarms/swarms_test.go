@@ -20,7 +20,7 @@ func open(t *testing.T, path string) *Store {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.SetMaxOpenConns(1)
-	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, AwayTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, RulesDueTableDDL, WaitingTableDDL, PausedTableDDL, PausedHereTableDDL, GuestsTableDDL, OrdersTableDDL, OrderNumbersTableDDL, OrdersHereTableDDL, InterruptedTableDDL} {
+	for _, ddl := range []string{SwarmsTableDDL, NodesTableDDL, AwayTableDDL, NodesSessionIndexDDL, OptionsTableDDL, ReportedTableDDL, HoldsTableDDL, HeldReportsTableDDL, ReportRunsTableDDL, RulesTableDDL, RulesDueTableDDL, WaitingTableDDL, PausedTableDDL, PausedHereTableDDL, GuestsTableDDL, GuestComputersTableDDL, EndsOverTableDDL, StartsTableDDL, UnsureStartsTableDDL, OrdersTableDDL, PressedOrdersTableDDL, OrderNumbersTableDDL, OrdersHereTableDDL, InterruptedTableDDL} {
 		if _, err := db.Exec(ddl); err != nil {
 			t.Fatal(err)
 		}
@@ -524,5 +524,20 @@ func TestOnlyReportsOfTheSameSessionAreDropped(t *testing.T) {
 		if err != nil || ones != 1 || twos != maxKept {
 			t.Errorf("%s: %d and %d, %v", name, ones, twos, err)
 		}
+	}
+}
+
+func TestTheComputersThatLeadSessionsHere(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	for session, computer := range map[string]string{"a": "mini", "b": "mini", "c": "pirc"} {
+		if err := s.NoteGuestComputer(session, computer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Forget("c"); err != nil {
+		t.Fatal(err)
+	}
+	if all, err := s.GuestComputers(); err != nil || len(all) != 1 || all[0] != "mini" {
+		t.Fatal(all, err)
 	}
 }

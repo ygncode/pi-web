@@ -73,7 +73,8 @@ export function runChatComposer({
 } = {}) {
   const document = documentImpl;
   const window = windowImpl;
-  const entries = localEntries;
+  // Each update replaces the list, so nobody may keep it.
+  const getEntries = () => getLiveEntries?.() || localEntries;
   const __piChatApi = chatApi;
   const __piChatSelectors = chatSelectors;
   const __piModelSelector = modelSelector;
@@ -89,7 +90,7 @@ export function runChatComposer({
   let confirmCompactInPopover = () => false;
   const contextUsage = createContextUsageController({
     documentImpl: document,
-    entries,
+    getEntries,
     chatApi,
     getKnownModelLabel: () => toolbar.knownModelLabel,
     positionPopover: () => positionPopover(),
@@ -110,7 +111,7 @@ export function runChatComposer({
   const selectorLoaders = createChatSelectorLoaders({
     documentImpl: document,
     windowImpl: window,
-    entries,
+    getEntries,
     chatApi: __piChatApi,
     escapeHtml,
     modelSelector: __piModelSelector,
@@ -221,7 +222,6 @@ export function runChatComposer({
     });
 
     const draftOwner = { machineId, sessionId };
-    const liveEntries = () => getLiveEntries?.() || entries;
     draft = openDraft(draftOwner, {
       read: () => ({
         text: textarea?.value || '',
@@ -260,7 +260,7 @@ export function runChatComposer({
     const hasArrived = (sent) => wasDelivered(sent, { machineId, findSessionId: () => sessionId });
     const describeSend = (message) => ({
       message,
-      lastEntryId: liveEntries().at(-1)?.id,
+      lastEntryId: getEntries().at(-1)?.id,
       pending: queueStore.items.filter((item) => isSameMessage(item.text, message)).length,
     });
     const startSendingDraft = (sending, message) =>
@@ -437,7 +437,7 @@ export function runChatComposer({
     initPiChatControls();
   }
 
-  navigateInitialChatLeaf({ entries, leafId, urlTargetId, byId, navigateTo });
+  navigateInitialChatLeaf({ entries: getEntries(), leafId, urlTargetId, byId, navigateTo });
 
   // Document/window listeners and the status poll outlive the {#key sessionId}
   // remount, so they must be torn down or they keep acting on the old session.
