@@ -1975,8 +1975,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'Bạn đã được thông báo trên trang web vào {when}.',
   'autoUpdate.onFromHere': 'Đã bật tại máy tính này vào {when}.',
   'autoUpdate.onFromWebsite': 'Đã bật từ trang web vào {when}.',
+  'autoUpdate.onFromHub': 'Đã bật từ pi-web của một máy tính khác vào {when}.',
   'autoUpdate.offFromHere': 'Đã tắt tại máy tính này vào {when}.',
   'autoUpdate.offFromWebsite': 'Đã tắt từ trang web vào {when}.',
+  'autoUpdate.offFromHub': 'Đã tắt từ pi-web của một máy tính khác vào {when}.',
   'autoUpdate.saveFailed': 'Chưa thay đổi: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web tự cập nhật vào ban đêm',

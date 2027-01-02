@@ -2025,8 +2025,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'Vous en avez été informé sur le site web le {when}.',
   'autoUpdate.onFromHere': 'Activé sur cet ordinateur le {when}.',
   'autoUpdate.onFromWebsite': 'Activé depuis le site web le {when}.',
+  'autoUpdate.onFromHub': 'Activé depuis le pi-web d’un autre ordinateur le {when}.',
   'autoUpdate.offFromHere': 'Désactivé sur cet ordinateur le {when}.',
   'autoUpdate.offFromWebsite': 'Désactivé depuis le site web le {when}.',
+  'autoUpdate.offFromHub': 'Désactivé depuis le pi-web d’un autre ordinateur le {when}.',
   'autoUpdate.saveFailed': 'Non modifié : {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web se met à jour tout seul la nuit',

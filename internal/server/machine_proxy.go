@@ -30,6 +30,10 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 		s.createAway(w, r, id, proxy)
 		return
 	}
+	if rest == "api/restart" && s.machineUpdate.active() {
+		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
+		return
+	}
 	if r.Method == http.MethodPost && asksWhoSent[rest] && s.swarms != nil {
 		// When nobody can tell, it is not taken for the user.
 		if caller, err := s.callingSession(r); err != nil || caller != "" {

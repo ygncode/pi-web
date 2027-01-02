@@ -1992,8 +1992,10 @@ export default {
   'autoUpdate.toldOnWebsite': 'Anda telah diberi tahu di situs web pada {when}.',
   'autoUpdate.onFromHere': 'Diaktifkan di komputer ini pada {when}.',
   'autoUpdate.onFromWebsite': 'Diaktifkan dari situs web pada {when}.',
+  'autoUpdate.onFromHub': 'Diaktifkan dari pi-web di komputer lain pada {when}.',
   'autoUpdate.offFromHere': 'Dinonaktifkan di komputer ini pada {when}.',
   'autoUpdate.offFromWebsite': 'Dinonaktifkan dari situs web pada {when}.',
+  'autoUpdate.offFromHub': 'Dinonaktifkan dari pi-web di komputer lain pada {when}.',
   'autoUpdate.saveFailed': 'Tidak diubah: {error}',
   // The notice, once, before the first such update. {name} is the computer.
   'autoUpdate.defaultTitle': 'pi-web memperbarui dirinya sendiri pada malam hari',

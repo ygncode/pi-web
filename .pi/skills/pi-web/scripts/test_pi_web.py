@@ -1118,14 +1118,13 @@ class TestMachines(MachinesTestCase):
 
     def test_hub_commands_refuse_another_machine(self):
         for argv in (
-            ["theme", "list"],
-            ["server", "restart", "--yes"],
-            ["machine", "list"],
-            ["settings", "set", "theme", "nord"],
-            ["settings", "get", "language"],
+            ["machine", "rename", "x", "y"],
+            ["machine", "remove", "x", "--yes"],
+            ["theme", "list", "--ui", "website"],
+            ["settings", "set", "theme", "nord", "--ui", "website"],
         ):
             with self.subTest(argv=argv):
-                self.assertIn("drop --machine", self.refused(*argv, "--machine", "pirc"))
+                self.assertRegex(self.refused(*argv, "--machine", "pirc"), "drop (it or )?--machine")
         self.ok("settings", "set", "theme", "nord", "--machine", "this")
 
     def test_machine_settings(self):
@@ -1135,9 +1134,31 @@ class TestMachines(MachinesTestCase):
         self.routes[("GET", "/m/pirc/api/settings")] = {
             "settings": {"pi-web-theme": "nord", "pi-web:v1:auto-title:mode": "once"}
         }
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": False}
+        got = self.ok("settings", "get", "--machine", "pirc")
+        self.assertEqual((got["settings"]["pi-web-theme"], got["machine"]), ("nord", "Pi RC"))
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": True}
         got = self.ok("settings", "get", "--machine", "pirc")
         self.assertEqual(got["settings"], {"pi-web:v1:auto-title:mode": "once"})
         self.assertNotIn("theme", got["aliases"])
+
+    def test_the_pages_of_a_machine(self):
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": False}
+        self.routes[("GET", "/m/pirc/api/themes")] = {"builtin": ["nord"], "themes": []}
+        for argv in (["settings", "set", "theme", "nord"], ["theme", "use", "nord"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.ok(*argv, "--machine", "pirc")["machine"], "Pi RC")
+                self.assertEqual(json.loads(self.calls[-1][2]), {"settings": {"pi-web-theme": "nord"}})
+                self.assertEqual([p for p in self.paths()[1:] if not p.startswith("/m/pirc/")], [])
+
+    def test_a_headless_machine_has_no_themes(self):
+        self.routes[("GET", "/m/pirc/api/machine-info")] = {"headless": True}
+        for argv in (["theme", "list"], ["settings", "set", "theme", "nord"], ["settings", "get", "language"]):
+            with self.subTest(argv=argv):
+                code, out, err = self.main(*argv, "--machine", "pirc")
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("headless", err)
+                self.assertEqual(self.paths(), ["/api/machines", "/m/pirc/api/machine-info"])
 
     def test_machine_setting_keys_match_the_frontend(self):
         store = Path(__file__).resolve().parents[4] / "web" / "src" / "shared" / "settings-store.js"
@@ -1540,6 +1561,43 @@ class TestMachineUpdate(MachinesTestCase):
 
     def test_needs_yes(self):
         self.assertIn("--yes", self.refused("server", "update", "--machine", "pirc"))
+        self.assertIn("--yes", self.refused("server", "restart", "--machine", "pirc"))
+
+    def restart(self, *argv):
+        self.routes[("POST", "/m/pirc/api/restart")] = {"status": "restarting"}
+        code, out, err = self.main("server", "restart", "--machine", "pirc", "--yes", *argv)
+        restarts = [path for path in self.paths() if path.endswith("/api/restart")]
+        self.assertEqual(restarts, [] if code else ["/m/pirc/api/restart"])
+        return out, err
+
+    def test_restart_of_a_machine_needs_a_service_and_an_answer(self):
+        for change, said in (
+            ({}, "a service"), ({"canRestart": False}, "a service"),
+            ({"canRestart": True, "error": "offline"}, "no answer"), ({"canRestart": True, "error": "unauthorized"}, "token"),
+        ):
+            with self.subTest(change=change):
+                before = dict(self.versions[1])
+                self.versions[1].update(change)
+                out, err = self.restart()
+                self.assertEqual(out, "")
+                self.assertIn(said, err)
+                self.versions[1] = before
+
+    def test_restart_of_a_machine_names_what_it_ends(self):
+        self.versions[1].update(canRestart=True, error="check_failed", runningSessions=["a.jsonl"], openTerminals=["t1"], backgroundJobs=2)
+        for given in ([], ["--stop-sessions", "a.jsonl"], ["--end-terminals", "t1"]):
+            with self.subTest(given=given):
+                out, err = self.restart(*given)
+                self.assertEqual(out, "")
+                self.assertIn("--stop-sessions a.jsonl --end-terminals t1", err)
+        out, _ = self.restart("--stop-sessions", "a.jsonl", "--end-terminals", "t1")
+        self.assertEqual(json.loads(out), {"status": "restarting", "machine": "Pi RC", "backgroundJobs": 2})
+
+    def test_machine_list_of_another_machine(self):
+        self.routes[("GET", "/m/pirc/api/machines")] = {"self": {"name": "Pi RC"}, "machines": [{"id": "x", "name": "attic"}]}
+        got = self.ok("machine", "list", "--machine", "pirc")
+        self.assertEqual(got["of"], "Pi RC")
+        self.assertEqual([(m["name"], m["this"]) for m in got["machines"]], [("Pi RC", True), ("attic", False)])
 
     def test_updates_one_machine_through_this_pi_web(self):
         self.runs = [self.run_of(pirc="waiting"), self.run_of(pirc="installing"), self.run_of(True, pirc="updated")]
