@@ -125,11 +125,13 @@
   function take(answer, askedAt) {
     const all = answer.sessions || [];
     // A machine that does not answer now has not taken its question back.
-    const isOffline = ({ id, machine }) =>
-      all.some(
-        (now) =>
-          now.id === id && (now.machine || '') === (machine || '') && now.state === 'offline',
-      );
+    const listed = (id, machine) =>
+      all.find((now) => now.id === id && (now.machine || '') === (machine || ''));
+    const isOffline = ({ id, machine, startedBy }) => {
+      // What a session there has started is not listed then, only the one above it.
+      const now = listed(id, machine) || (machine && listed(startedBy, machine));
+      return now?.state === 'offline';
+    };
     const usable = [
       ...all.filter((session) => isUsable(session, all)),
       ...asked.filter(isOffline).map((session) => ({ ...session, state: 'offline' })),
