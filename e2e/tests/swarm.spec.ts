@@ -13,6 +13,9 @@ import {
 } from "../lib/test";
 import { buildSession, realWorkingDir, writeIdleSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 async function post(server: StartedServer, path: string, body: unknown) {
   const answer = await fetch(`${server.baseURL}${path}`, {
     method: "POST",
