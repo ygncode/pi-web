@@ -155,7 +155,7 @@ func TestHandleUpdateProject_FilterToggle(t *testing.T) {
 }
 
 func TestHandleUpdateProject(t *testing.T) {
-	s := &Server{db: newProjectPrefsDB(t), now: time.Now}
+	s := &Server{db: newProjectPrefsDB(t), cache: sessions.NewCache(), sessionsDir: t.TempDir(), now: time.Now}
 	// Real absolute paths: register/enable normalize and reject paths like
 	// "/a", which is not absolute on Windows.
 	pathA := filepath.Join(t.TempDir(), "a")
@@ -216,7 +216,7 @@ func TestHandleUpdateProject_Hide(t *testing.T) {
 	newServer := func(t *testing.T) (*Server, func(path, action string)) {
 		sessionsDir := t.TempDir()
 		for _, name := range []string{"a", "b", "c"} {
-			writeSessionWithCWD(t, filepath.Join(sessionsDir, name+".jsonl"), name, "/repo/"+name)
+			writeSessionWithCWD(t, filepath.Join(sessionsDir, name), name+".jsonl", "/repo/"+name)
 		}
 		s := &Server{db: newProjectPrefsDB(t), cache: sessions.NewCache(), sessionsDir: sessionsDir, now: time.Now}
 		return s, func(path, action string) {
@@ -267,6 +267,31 @@ func TestHandleUpdateProject_Hide(t *testing.T) {
 		post("/repo/a", "hide")
 		if got := shown(t, s, "/repo/a", "/repo/b", "/repo/c", "/repo/later"); got != "/repo/c" {
 			t.Fatalf("shown = %q", got)
+		}
+	})
+
+	t.Run("removing a hidden project that has sessions does not show it again", func(t *testing.T) {
+		s, post := newServer(t)
+		for _, path := range []string{"/repo/a", "/repo/empty"} {
+			// Not with "register": on Windows it refuses these paths as not absolute.
+			if _, err := s.db.Exec("INSERT INTO project_prefs (project_path, enabled, source) VALUES (?, 1, 'registered')", path); err != nil {
+				t.Fatal(err)
+			}
+			post(path, "hide")
+			post(path, "remove")
+		}
+		if got := shown(t, s, "/repo/a", "/repo/b"); got != "/repo/b" {
+			t.Fatalf("shown = %q", got)
+		}
+		rows := map[string]string{}
+		for _, path := range []string{"/repo/a", "/repo/empty"} {
+			var source string
+			if s.db.QueryRow("SELECT source FROM project_prefs WHERE project_path = ?", path).Scan(&source) == nil {
+				rows[path] = source
+			}
+		}
+		if len(rows) != 1 || rows["/repo/a"] != "discovered" {
+			t.Fatalf("rows = %v, want only /repo/a, as discovered", rows)
 		}
 	})
 

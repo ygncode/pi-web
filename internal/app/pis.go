@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"os"
+	"runtime"
 	"time"
 
 	"pi-web/internal/pikeeper"
@@ -18,6 +19,13 @@ type piAdopter struct {
 
 func (a piAdopter) Adopt(pi pikeeper.Pi, copies map[int64]string, keeper workers.SteerKeeper) (workers.Adoption, error) {
 	return rpc.AdoptPi(pi, a.sinks(pi.SessionID), copies, keeper)
+}
+
+func endKeepers(goos string) string {
+	if goos == "darwin" {
+		return "pkill -a -f 'pi-web-keeper-[^ ]* keep '"
+	}
+	return "systemctl --user stop 'pi-web-keeper-*'"
 }
 
 func (a piAdopter) End(id string) error { return a.keeper.End(id) }
@@ -46,6 +54,6 @@ func takeOverPis(keeper *pikeeper.Client, holdStarts func() (release func()), ta
 			}
 		}
 		// A start asks the keeper too, and fails as long as it does not answer.
-		fmt.Fprintf(os.Stderr, "sessions of the earlier pi-web are not shown: %v. To end them: systemctl --user stop 'pi-web-keeper-*'\n", err)
+		fmt.Fprintf(os.Stderr, "sessions of the earlier pi-web are not shown: %v. To end them: %s\n", err, endKeepers(runtime.GOOS))
 	}()
 }

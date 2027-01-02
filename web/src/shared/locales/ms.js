@@ -1054,6 +1054,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'Memori',
   'usage.title': 'CPU dan memori yang sedang digunakan pada {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'Tiada angka buat masa ini. Buka semula untuk mencuba lagi.',
 
   'settings.artifacts': 'Artifak',
   'settings.showArtifacts': 'Tunjukkan panel Artifak',

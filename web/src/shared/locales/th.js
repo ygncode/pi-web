@@ -1029,6 +1029,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'แรม',
   'usage.title': 'CPU และหน่วยความจำที่ใช้งานอยู่บน {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'ยังไม่มีตัวเลขในขณะนี้ เปิดส่วนนี้อีกครั้งเพื่อลองใหม่',
 
   'settings.artifacts': 'อาร์ติแฟกต์',
   'settings.showArtifacts': 'แสดงแผงอาร์ติแฟกต์',

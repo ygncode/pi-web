@@ -421,7 +421,8 @@ describe('/pi-web start, stop and restart', () => {
     const restarted = (await run('darwin', 'restart', services)).changes;
     expect(restarted).toHaveLength(1);
     expect(restarted[0]).toContain(`label=${expected}\n`);
-    const stopped = (await run('darwin', 'stop', services)).changes[0];
+    const [stopped, ended] = (await run('darwin', 'stop', services)).changes;
+    expect(ended).toBe(`pkill -a -u ${process.getuid!()} -f  keep [^ ]+\\.sock ${root.replaceAll('.', '\\.')}$`);
     expect(stopped).toContain(`/${expected}"`);
     expect(restarted[0] + stopped).not.toContain(other);
     rmSync(root, { recursive: true, force: true });
@@ -529,6 +530,13 @@ describe('/pi-web uninstall', () => {
       'pi remove npm:@ygncode/pi-web',
       `pkill -u ${process.getuid!()} -f --  keep [^ ]+\\.sock /a$`,
     ]);
+  });
+
+  it('ends them on macOS also when it runs in one', async () => {
+    symlinkSync(checkout, `${scope(`${root}/agent/npm`)}/pi-web`);
+    const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+    const { ran } = await run({ output: 'terminals to end: keep x$\n' }).finally(() => platform.mockRestore());
+    expect(ran.at(-1)).toBe(`pkill -a -u ${process.getuid!()} -f --  keep x$`);
   });
 
   it('mentions the website only when this computer was connected to it', async () => {

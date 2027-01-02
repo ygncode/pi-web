@@ -89,7 +89,7 @@ test.describe("session outline (long session, partial content)", () => {
   });
 });
 
-test("a long outline opens at the message on screen, and all of it can be scrolled to", async ({ page, sessionsDir }, testInfo) => {
+test("a long outline opens at the message on screen, and all of it can be scrolled to", async ({ page, sessionsDir, browserName }, testInfo) => {
   await collapseScratchpad(page);
   const entries = buildLongSession() as { id: string; parentId: string | null }[];
   for (let i = MESSAGE_COUNT; i < 900; i += 1) {
@@ -116,6 +116,20 @@ test("a long outline opens at the message on screen, and all of it can be scroll
   await expect(first).toBeInViewport({ ratio: 0.9 });
   const [listBox, rowBox] = [(await list.boundingBox())!, (await first.boundingBox())!];
   expect(Math.round(rowBox.y - listBox.y - 4)).toBe(EARLY_INDEX * Math.round(rowBox.height));
+
+  // The keyboard reaches the list, and scrolls it also after the row with the focus is gone.
+  await list.evaluate((element) => (element.scrollTop = 0));
+  await expect(first).toBeInViewport();
+  await first.focus();
+  await list.evaluate((element) => (element.scrollTop = element.scrollHeight / 2));
+  await expect(list).toBeFocused();
+  const middle = await list.evaluate((element) => element.scrollTop);
+  await page.keyboard.press("PageUp");
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeLessThan(middle);
+  await page.locator('#sidebar-outline-panel [data-filter="all"]').focus();
+  await page.keyboard.press("Tab");
+  // Safari goes on from a button only to fields, unless the user has changed that.
+  if (!/webkit/i.test(browserName)) await expect(list).toBeFocused();
 
   // A search from far down, and back.
   await list.evaluate((element) => (element.scrollTop = element.scrollHeight));

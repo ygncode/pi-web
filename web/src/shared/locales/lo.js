@@ -1030,6 +1030,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'ໜ່ວຍຄວາມຈຳ',
   'usage.title': 'CPU ແລະ ໜ່ວຍຄວາມຈຳທີ່ກຳລັງໃຊ້ຢູ່ໃນ {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'ຕອນນີ້ບໍ່ມີຕົວເລກ. ເປີດອັນນີ້ອີກຄັ້ງເພື່ອລອງໃໝ່.',
 
   'settings.artifacts': 'ອາທິແຟັກ',
   'settings.showArtifacts': 'ສະແດງແຜງອາທິແຟັກ',

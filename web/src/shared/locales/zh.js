@@ -992,6 +992,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': '内存',
   'usage.title': '{name} 的 CPU 和内存使用情况',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': '暂无数据。请重新打开以重试。',
 
   'settings.artifacts': '产物',
   'settings.showArtifacts': '显示产物面板',

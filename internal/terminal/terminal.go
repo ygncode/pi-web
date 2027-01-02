@@ -364,7 +364,7 @@ func (m *Manager) startShell(info Info, cols, rows int, offRevision int64) (shel
 	keeper := m.keeper
 	m.mu.Unlock()
 	website, isKept := m.websiteToKeep(info.Owner, offRevision)
-	if keeper != nil && isKept {
+	if keeper != nil && isKept && (keeper.client.MayKeep == nil || keeper.client.MayKeep(info.Dir)) {
 		kept := Kept{Info: info, Kind: keptOwn, Cols: cols, Rows: rows, LocalOffRevision: offRevision}
 		if website != nil {
 			kept.Kind, kept.Website, kept.LocalOffRevision = keptWebsite, website, 0

@@ -1034,6 +1034,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',
   'usage.title': 'CPU and memory in use on {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'No numbers right now. Open this again to retry.',
 
   'settings.artifacts': 'Artifacts',
   'settings.showArtifacts': 'Show Artifacts panel',
