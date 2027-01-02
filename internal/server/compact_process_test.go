@@ -39,10 +39,8 @@ func TestMessageQueuedDuringCompactionSurvivesAWedgedPi(t *testing.T) {
 		now:            time.Now,
 		compactTimeout: 300 * time.Millisecond,
 	}
-	s.queueDrainer = newQueueDrainer(s)
-	s.queueDrainer.tickPeriod = 50 * time.Millisecond
-	s.queueDrainer.start()
 	t.Cleanup(s.Shutdown)
+	startTestDrainer(t, s, 50*time.Millisecond)
 	c := &compactServer{Server: s, id: writeQueueTestSession(t, root)}
 	// The time limit above is for the compaction, not for the start of pi.
 	resolved, err := sessions.ResolveByID(root, c.id)
