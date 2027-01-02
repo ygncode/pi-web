@@ -5,11 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -306,30 +304,6 @@ func (heard *heardAnswers) repeat(ctx context.Context, method, path string, head
 		return heard.send(ctx, method, path, header, body)
 	}
 	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: io.NopCloser(bytes.NewReader(content))}, nil
-}
-
-// tellPagesToLook is for the pages of the sessions whose swarm has one on that computer.
-func (s *Server) tellPagesToLook(key string) {
-	all, err := s.swarms.AllAway()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "sessions on other machines: %v\n", err)
-	}
-	told := map[string]bool{}
-	for _, away := range all {
-		if away.Machine != key {
-			continue
-		}
-		swarm, err := s.swarms.Of(away.StartedBy)
-		if err != nil || swarm.ID == "" || told[swarm.ID] {
-			continue
-		}
-		told[swarm.ID] = true
-		for _, node := range swarm.Nodes {
-			if node.SessionID != "" {
-				s.broadcast(node.SessionID, "event: swarm-look\ndata: {}")
-			}
-		}
-	}
 }
 
 // ── What is known ──────────────────────────────────────────────────────────

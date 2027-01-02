@@ -541,3 +541,28 @@ func TestTheComputersThatLeadSessionsHere(t *testing.T) {
 		t.Fatal(all, err)
 	}
 }
+
+func TestAStartThatEndedWithPiWebIsGivenUp(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db")
+	s := open(t, path)
+	for _, number := range []string{"made", "open"} {
+		if _, isNew, err := s.BeginStart("hub", number); err != nil || !isNew {
+			t.Fatal(err)
+		}
+	}
+	if err := s.FillStart("hub", "made", "a.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if start, err := s.CloseStart("hub", "open"); err != nil || start.IsClosed {
+		t.Fatal("it is still under way", err)
+	}
+	if err := s.CloseOpenStarts(); err != nil { // pi-web starts again
+		t.Fatal(err)
+	}
+	if start, err := s.CloseStart("hub", "open"); err != nil || !start.IsClosed || start.SessionID != "" {
+		t.Fatal(start, err)
+	}
+	if start, err := s.CloseStart("hub", "made"); err != nil || start.SessionID != "a.jsonl" {
+		t.Fatal(start, err)
+	}
+}

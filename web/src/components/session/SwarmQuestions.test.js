@@ -204,6 +204,21 @@ describe('SwarmQuestions', () => {
     expect(await screen.findByRole('button', { name: 'Go on' })).toBeInTheDocument();
   });
 
+  it('looks again when a pause has arrived on another machine', async () => {
+    paused = true;
+    const away = { id: 'arm', name: 'Arm build', machine: 'pirc', machineName: 'pirc' };
+    swarm = [
+      { id: 'lead', name: 'Lead', state: 'idle' },
+      { ...away, state: 'running', pause: 'open' },
+    ];
+    show();
+    expect(await screen.findByText('Paused on this computer')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 500)); // the looks of the start are over
+    swarm = [swarm[0], { ...away, state: 'running', pause: 'done' }];
+    window.dispatchEvent(new CustomEvent('pi-swarm-look'));
+    expect(await screen.findByText('Pausing')).toBeInTheDocument();
+  });
+
   it('says who still works during a pause, and then that it is safe', async () => {
     paused = true;
     swarm = [{ id: 'login', name: 'Login review', state: 'running' }, ask('docs', 'N', [notes])];

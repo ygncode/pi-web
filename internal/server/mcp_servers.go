@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"pi-web/internal/fileinuse"
 )
 
 // pi-web edits the user-level MCP configuration that pi itself reads,
@@ -207,7 +209,7 @@ func (o *orderedJSON) writeFile(path string) error {
 	if err := os.Chmod(tmp.Name(), mode); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), target)
+	return fileinuse.Retry(func() error { return os.Rename(tmp.Name(), target) })
 }
 
 // mcpServerView is one server as the settings form shows it. Env and Headers

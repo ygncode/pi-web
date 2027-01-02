@@ -172,7 +172,12 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 		_ = conn.Write(r.Context(), websocket.MessageBinary, append(binary.BigEndian.AppendUint32(nil, id), body...))
 		site.send(controlMiniID, lineFrame{T: "end", ID: id})
 	}
-	f := <-answer
+	var f lineFrame
+	select {
+	case f = <-answer:
+	case <-r.Context().Done(): // who asked is gone; the computer may be, too
+		return
+	}
 	if lose {
 		panic(http.ErrAbortHandler)
 	}

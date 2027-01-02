@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"sync/atomic"
 
 	"pi-web/internal/auth"
 	"pi-web/internal/machines"
@@ -60,6 +61,7 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 	}
 	errs := make([]error, len(orders))
 	var sending sync.WaitGroup
+	var isSettled atomic.Bool
 	for i, order := range orders {
 		if order.Machine != remote.Machine.ID || order.State != swarms.OrderOpen {
 			continue
@@ -82,6 +84,7 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 			}
 			if err == nil && isNewest {
 				err = s.swarms.SettleOrder(order, state, made)
+				isSettled.Store(true)
 				if order.What == swarms.OrderResume && remote.Send != nil {
 					s.websiteSeen.drop(order.Machine) // no news come of a run that begins
 				}
@@ -90,7 +93,35 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 		})
 	}
 	sending.Wait()
+	if isSettled.Load() {
+		s.tellPagesToLook(remote.Machine.ID)
+	}
 	return errors.Join(errs...)
+}
+
+// tellPagesToLook makes the pages of each swarm with a session on that machine read it
+// again. Nobody is told anything, so there is no sound.
+func (s *Server) tellPagesToLook(machineID string) {
+	all, err := s.swarms.AllAway()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "sessions on other machines: %v\n", err)
+	}
+	told := map[string]bool{}
+	for _, away := range all {
+		if away.Machine != machineID {
+			continue
+		}
+		swarm, err := s.swarms.Of(away.StartedBy)
+		if err != nil || swarm.ID == "" || told[swarm.ID] {
+			continue
+		}
+		told[swarm.ID] = true
+		for _, node := range swarm.Nodes {
+			if node.SessionID != "" {
+				s.broadcast(node.SessionID, "event: swarm-look\ndata: {}")
+			}
+		}
+	}
 }
 
 // giveOrder sends it until the machine has followed it, with a higher number when that one
