@@ -92,10 +92,12 @@
   });
 </script>
 
+<!-- In the Tab order, as browsers do by themselves with a list that scrolls. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="tree-container"
   id="tree-container"
-  tabindex="-1"
+  tabindex="0"
   bind:this={containerEl}
   onscroll={look}
 >
