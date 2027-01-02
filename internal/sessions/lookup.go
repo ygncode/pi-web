@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -51,4 +52,30 @@ func findPathByFilename(sessionsDir, id string) (string, error) {
 		}
 	}
 	return "", ErrSessionNotFound
+}
+
+// Exists is for who must not take a session for gone that only cannot be found now: an
+// error says that a folder could not be read, and the session may be in it.
+func Exists(sessionsDir, id string) (bool, error) {
+	folders, err := os.ReadDir(sessionsDir)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	var unread error
+	for _, folder := range folders {
+		if !folder.IsDir() {
+			continue
+		}
+		files, err := os.ReadDir(filepath.Join(sessionsDir, folder.Name()))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			unread = err
+		}
+		if slices.ContainsFunc(files, func(file os.DirEntry) bool { return file.Name() == id }) {
+			return true, nil
+		}
+	}
+	return false, unread
 }

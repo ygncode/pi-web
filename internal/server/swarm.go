@@ -191,6 +191,8 @@ type swarmSession struct {
 	Machine     string `json:"machine,omitempty"`
 	MachineName string `json:"machineName,omitempty"`
 	Level       int    `json:"level"`
+	// Pause is how far the pause is on another machine: open, done or too_old.
+	Pause string `json:"pause,omitempty"`
 	// State is running, idle, held (it waits for room on this computer) or archived.
 	State string `json:"state"`
 	// Question is what the session asked and waits for.
@@ -268,6 +270,9 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if swarm.ID == "" {
+		if s.answerPausedHere(w, r) {
+			return
+		}
 		writeJSONError(w, http.StatusNotFound, "this session is in no swarm")
 		return
 	}
@@ -304,7 +309,11 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 			s.startReportsAgain(swarm.ID)
 		}
 		if body.Pause || body.Stop {
-			if err := s.pauseSwarm(swarm, body.Stop); err != nil {
+			what := swarms.OrderPause
+			if body.Stop {
+				what = swarms.OrderStop
+			}
+			if err := errors.Join(s.pauseSwarm(swarm, body.Stop), s.orderAway(r.Context(), swarm, what, false)); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
 				return
 			}
@@ -314,7 +323,13 @@ func (s *Server) handleSwarm(w http.ResponseWriter, r *http.Request) {
 				writeJSONError(w, http.StatusForbidden, "only the user can resume a swarm")
 				return
 			}
-			if err := s.resumeSwarm(swarm); err != nil {
+			for _, node := range swarm.Nodes { // also one that another computer had paused
+				if _, _, err := s.swarms.ResumeHere(node.SessionID); err != nil {
+					writeJSONError(w, http.StatusInternalServerError, err.Error())
+					return
+				}
+			}
+			if err := errors.Join(s.resumeSwarm(swarm), s.orderAway(r.Context(), swarm, swarms.OrderResume, false)); err != nil {
 				writeJSONError(w, http.StatusInternalServerError, err.Error())
 				return
 			}

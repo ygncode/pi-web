@@ -1,6 +1,7 @@
 package machines
 
 import (
+	"context"
 	"errors"
 	"mime"
 	"net"
@@ -126,6 +127,16 @@ var (
 // on the way: a hub passes on only the headers above.
 const HubHeader = "X-Pi-Web-Hub"
 
+// AgentHeader says that a session of the hub sent the request, not the user.
+const AgentHeader = "X-Pi-Web-Agent"
+
+type agentKey struct{}
+
+// ByAgent marks a request for the proxy, which then adds AgentHeader.
+func ByAgent(r *http.Request) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), agentKey{}, true))
+}
+
 var errTokenRejected = errors.New("the machine rejected its token")
 
 // There is no overall timeout because /events stays open and some writes are
@@ -219,6 +230,9 @@ func NewProxy(lookup Lookup) http.Handler {
 				pr.Out.Header = PickRequestHeaders(path, pr.In.Method, pr.Out.Header)
 				pr.Out.Trailer = nil
 				pr.Out.Header.Set(HubHeader, "1")
+				if pr.In.Context().Value(agentKey{}) != nil {
+					pr.Out.Header.Set(AgentHeader, "1")
+				}
 				pr.Out.Header.Set("Authorization", "Bearer "+machine.Token)
 			},
 			ModifyResponse: func(res *http.Response) error { return checkResponse(path, res) },

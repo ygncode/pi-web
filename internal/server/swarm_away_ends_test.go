@@ -388,7 +388,9 @@ func TestAMachineCannotWriteIntoTheSendersLine(t *testing.T) {
 			t.Fatal(err)
 		}
 		away := swarms.Away{Machine: "pirc", SessionID: id, Name: "Far", StartedBy: "lead.jsonl", Level: 1}
-		hub.endedAway(away, "pirc", sessions.End{ID: strings.Repeat("e", 1<<20), StopReason: "stop", Text: "Built."})
+		if err := hub.endedAway(away, "pirc", sessions.End{ID: strings.Repeat("e", 1<<20), StopReason: "stop", Text: "Built."}, true); err != nil {
+			t.Fatal(err)
+		}
 		got := queueOf(t, hub, "lead.jsonl")
 		if len(got) != 1 || !strings.HasPrefix(got[0], `[Sent by the session "Far on pirc" (`+want+")]\n\n") || !isReport(got[0]) {
 			t.Fatalf("%q: %q", id, got)
@@ -406,7 +408,9 @@ func TestAMachineCannotTellTheUserWithoutEnd(t *testing.T) {
 	saysThere(t, remote, id, "e1", "", `{"role":"assistant","stopReason":"toolUse","content":[{"type":"toolCall","id":"c1","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"},{"label":"No"}]}]}}]}`)
 	away := swarms.Away{Machine: "pirc", SessionID: id, StartedBy: "lead.jsonl", Level: 1}
 	for i := range 2 * maxMachinePushes {
-		hub.endedAway(away, "pirc", sessions.End{ID: fmt.Sprint("new", i), Question: &sessions.Question{}})
+		if err := hub.endedAway(away, "pirc", sessions.End{ID: fmt.Sprint("new", i), Question: &sessions.Question{}}, true); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if ends, _ := hub.runEnds.after(0); len(ends) != maxMachinePushes {
 		t.Fatalf("%d notices", len(ends))

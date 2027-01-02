@@ -106,6 +106,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		if err := s.swarms.FillAway(place, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s on %s is missing in its swarm: %v\n", id, machineID, err)
 		}
+		s.orderToPaused(ctx, caller)
 		s.machinePushesChanged() // it is followed from now on
 		// Nothing else of the machine: the agent follows what stands here.
 		known := map[string]any{"ok": true, "id": id}
@@ -214,11 +215,13 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		return nil
 	}
 	answer := make([]swarmSession, len(all))
+	pauses := s.pausesAway()
 	ofMachine := map[string][]int{}
 	for i, away := range all {
 		answer[i] = swarmSession{
 			ID: away.SessionID, Name: away.Name, StartedBy: away.StartedBy, Level: away.Level,
 			Machine: away.Machine, MachineName: away.Machine, State: "offline",
+			Pause: pauses[awayKey(away.Machine, away.SessionID)],
 		}
 		ofMachine[away.Machine] = append(ofMachine[away.Machine], i)
 	}
@@ -232,6 +235,7 @@ func (s *Server) awaySessions(ctx context.Context, swarmID string, withRuns bool
 		for _, i := range places {
 			if answer[i].MachineName = machine.Name; !ok {
 				answer[i].MachineName, answer[i].State = id, "archived" // the user removed the machine
+				answer[i].Pause = ""                                    // nobody will answer to it
 			}
 		}
 		if since, isOff := s.awayOff.Load(id); !ok || isOff && s.now().Sub(since.(time.Time)) < awayOffTime {

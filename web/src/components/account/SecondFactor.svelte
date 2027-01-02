@@ -10,6 +10,7 @@
   let {
     email,
     onSignedOutOthers,
+    onLoaded,
     leave = (url) => window.location.replace(url),
     stillWorkingMs = 3000,
     fetchImpl = (...args) => fetch(...args),
@@ -70,6 +71,7 @@
     const answer = await ask(BASE).catch(() => null);
     // An older website does not know the path.
     info = answer?.ok && (answer.available || answer.on) ? answer : null;
+    onLoaded?.();
   }
   onMount(load);
 

@@ -50,16 +50,23 @@
   );
   const questionCount = $derived((swarm.sessions || []).filter(({ question }) => question).length);
   const working = $derived((swarm.sessions || []).filter(({ state }) => state === 'running'));
-  // A pause does not reach them.
-  const workingAway = $derived(working.filter(({ machine }) => machine));
-  // Nobody knows whether these work.
-  const unknownAway = $derived((swarm.sessions || []).filter(({ state }) => state === 'offline'));
+  // The pause has not reached them, or the pi-web there is too old for it.
+  const workingAway = $derived(working.filter(({ machine, pause }) => machine && pause !== 'done'));
+  // Nobody knows whether these work: no answer, or none to the pause yet.
+  const unknownAway = $derived(
+    (swarm.sessions || []).filter(
+      ({ state, pause }) => state === 'offline' || (pause === 'open' && state !== 'running'),
+    ),
+  );
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);
+
+  // Whatever its pause says: one that the pause has reached still comes to rest.
+  const mayChangeAway = $derived(unknownAway.length > 0 || working.some(({ machine }) => machine));
 
   // No event comes from another machine. On the website each look costs live time.
   const AWAY_MS = 15_000;
   $effect(() => {
-    if (isServiceMode() || !swarm.paused || isSafe) return;
+    if (isServiceMode() || !swarm.paused || !mayChangeAway) return;
     const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
     return () => clearInterval(look);
   });
