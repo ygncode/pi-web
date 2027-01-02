@@ -77,7 +77,7 @@ func controlSwitch(configPath string) (revision string, on bool) {
 }
 
 func forbidControl(configPath string) error {
-	if err := os.Remove(controlOnPath(configPath)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := onceNotInUse(func() error { return os.Remove(controlOnPath(configPath)) }); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil
