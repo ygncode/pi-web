@@ -20,6 +20,8 @@ type Session struct {
 	LastActivity string `json:"lastActivity"`
 	// Held: its first message waits for room there.
 	Held bool `json:"held"`
+	// StartedBy is the session there that started it.
+	StartedBy string `json:"startedBy"`
 }
 
 // Sessions are those that are not archived.

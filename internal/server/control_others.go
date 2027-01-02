@@ -80,6 +80,10 @@ func (s *Server) tellControlUsers(sessionID string) {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
+	// Nobody elsewhere wrote to what a session of another computer's swarm has started here.
+	if lead := s.leadComputer(sessionID); lead != "" && !slices.Contains(users, lead) {
+		users = append(users, lead)
+	}
 	for _, id := range users {
 		s.queueControlNews(control.Caller{ID: id}, remote.ControlNews{SessionID: sessionID, State: "finished"})
 	}

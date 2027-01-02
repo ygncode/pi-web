@@ -6,6 +6,28 @@ const shape = ({ session, state, started }) =>
   started.length ? [session.id, state, started.map(shape)] : [session.id, state];
 
 describe('swarmTree', () => {
+  it('keeps a session of another machine with the id of the lead apart from the lead', () => {
+    const pirc = { machine: 'pirc', endKnown: true };
+    const { lead, nodes } = swarmTree({
+      sessions: [
+        one('lead', '', { level: 0 }),
+        one('here', 'lead', { level: 1 }),
+        one('lead', 'lead', { level: 1, ...pirc }),
+        one('helper', 'lead', { level: 2, ...pirc }),
+      ],
+    });
+    expect(lead.session.machine).toBeUndefined();
+    expect(shape(lead)).toEqual([
+      'lead',
+      'done',
+      [
+        ['here', 'done'],
+        ['lead', 'done', [['helper', 'done']]],
+      ],
+    ]);
+    expect(nodes).toHaveLength(4);
+  });
+
   it('says how each session stands', () => {
     const { lead, nodes } = swarmTree({
       sessions: [

@@ -2,12 +2,15 @@ package server
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -218,6 +221,8 @@ func (s *Server) watchThroughWebsite(ctx context.Context, key string, signs <-ch
 		if !errors.Is(err, machines.ErrOffline) && !errors.As(err, &problem) { // else it answers nothing else either
 			if isAll {
 				err = errors.Join(err, s.lookThroughWebsite(ctx, computer, seen))
+			} else if !s.knowsAll(key, ended) { // one that a session there has just started
+				err = errors.Join(err, s.lookThroughWebsite(ctx, computer, seen))
 			} else {
 				err = errors.Join(err, s.lookAtEnded(ctx, computer, ended))
 			}
@@ -251,6 +256,19 @@ func (s *Server) lookAtEnded(ctx context.Context, computer machines.Remote, ende
 	if err != nil {
 		return err
 	}
+	startedBy := map[string]string{}
+	for _, away := range all {
+		if away.Machine == computer.Machine.ID {
+			startedBy[away.SessionID] = away.StartedBy
+		}
+	}
+	for id := range ended {
+		if startedBy[id] == "" {
+			if below, ok := s.websiteSeen.below(computer.Machine.ID, id); ok {
+				all = append(all, swarms.Away{Machine: computer.Machine.ID, SessionID: id, Name: below.Name, StartedBy: startedBy[below.top], Level: below.Level})
+			}
+		}
+	}
 	var failed error
 	for _, away := range all {
 		if away.Machine != computer.Machine.ID || !ended[away.SessionID] {
@@ -261,15 +279,30 @@ func (s *Server) lookAtEnded(ctx context.Context, computer machines.Remote, ende
 			failed = err
 			continue
 		}
-		s.websiteSeen.change(away.Machine, away.SessionID, func(session *swarmSession) {
+		s.websiteSeen.change(away.Machine, away.SessionID, false, func(session *swarmSession) {
 			session.LastActivity = s.now().UTC().Format(time.RFC3339Nano)
 			session.take(work, end)
 		})
+		if startedBy[away.SessionID] == "" && (work.IsResponding || end.Question == nil) {
+			continue // it is reported there, see lookAway
+		}
 		if err := s.endedAway(ctx, computer, away, end, !work.IsResponding); err != nil {
 			failed = err
 		}
 	}
 	return failed
+}
+
+// knowsAll reports whether each of the sessions was started by this computer, or seen below
+// one that was.
+func (s *Server) knowsAll(key string, ended map[string]bool) bool {
+	for id := range ended {
+		starter, err := s.swarms.AwayStartedBy(key, id)
+		if _, isBelow := s.websiteSeen.below(key, id); err != nil || starter == "" && !isBelow {
+			return false
+		}
+	}
+	return true
 }
 
 // heardAnswers keeps the answers to what was only read, to give them once more.
@@ -378,7 +411,7 @@ func (seen *websiteSeen) drop(key string) {
 }
 
 // change is for what this computer knows without asking. A new session is added.
-func (seen *websiteSeen) change(key, sessionID string, change func(*swarmSession)) {
+func (seen *websiteSeen) change(key, sessionID string, isOnlyKnown bool, change func(*swarmSession)) {
 	seen.mu.Lock()
 	defer seen.mu.Unlock()
 	seen.changes++
@@ -386,7 +419,10 @@ func (seen *websiteSeen) change(key, sessionID string, change func(*swarmSession
 	if !ok {
 		return
 	}
-	session := look.sessions[sessionID]
+	session, isKnown := look.sessions[sessionID]
+	if !isKnown && isOnlyKnown {
+		return
+	}
 	session.ID, session.Machine = sessionID, key
 	change(&session)
 	look.sessions[sessionID] = session
@@ -394,17 +430,17 @@ func (seen *websiteSeen) change(key, sessionID string, change func(*swarmSession
 
 // fill puts what is known into places of answer. It reports whether all of it was. With
 // anyAge only the age of a computer that did not answer counts.
-func (seen *websiteSeen) fill(key string, now time.Time, anyAge bool, answer []swarmSession, places []int) bool {
+func (seen *websiteSeen) fill(key string, now time.Time, anyAge bool, answer []swarmSession, places []int) (started []swarmSession, isKnown bool) {
 	seen.mu.Lock()
 	defer seen.mu.Unlock()
 	look, ok := seen.last[key]
 	isOff := look.until.Sub(look.at) <= websiteOffAge
 	if !ok || now.After(look.until) && (isOff || !anyAge) {
-		return false
+		return nil, false
 	}
 	for _, i := range places {
 		if _, ok := look.sessions[answer[i].ID]; !ok && answer[i].ID != "" {
-			return false // started since
+			return nil, false // started since
 		}
 	}
 	for _, i := range places {
@@ -415,9 +451,25 @@ func (seen *websiteSeen) fill(key string, now time.Time, anyAge bool, answer []s
 				known.Name = answer[i].Name
 			}
 			answer[i] = known
+			for _, below := range look.sessions {
+				if below.top == known.ID {
+					below.MachineName, below.Pause = known.MachineName, known.Pause
+					below.Level = known.Level + below.levelsBelow
+					started = append(started, below)
+				}
+			}
 		}
 	}
-	return true
+	slices.SortFunc(started, func(a, b swarmSession) int { return cmp.Or(a.Level-b.Level, strings.Compare(a.ID, b.ID)) })
+	return started, true
+}
+
+// below is a session that one there has started itself, as it was seen last.
+func (seen *websiteSeen) below(key, sessionID string) (session swarmSession, ok bool) {
+	seen.mu.Lock()
+	defer seen.mu.Unlock()
+	session = seen.last[key].sessions[sessionID]
+	return session, session.top != ""
 }
 
 func (seen *websiteSeen) countChanges() int {
@@ -467,12 +519,21 @@ func (s *Server) seeThroughWebsite(ctx context.Context, computer machines.Remote
 	for _, away := range known {
 		if away.Machine == key && away.SessionID != "" {
 			places = append(places, len(all))
-			all = append(all, swarmSession{ID: away.SessionID, Name: away.Name, Machine: key, State: "offline"})
+			all = append(all, swarmSession{ID: away.SessionID, Name: away.Name, Machine: key, State: "offline", Level: away.Level, below: away.Below})
 		}
 	}
 	changes := s.websiteSeen.countChanges()
 	if err = failed; err == nil {
-		err = s.askMachine(ctx, computer, all, places, true)
+		var started []swarmSession
+		started, err = s.askMachine(ctx, computer, all, places, true)
+		levels := map[string]int{}
+		for _, top := range all {
+			levels[top.ID] = top.Level
+		}
+		for _, below := range started {
+			below.levelsBelow = below.Level - levels[below.top]
+			all = append(all, below)
+		}
 	}
 	if err != nil {
 		for i := range all {
@@ -486,7 +547,7 @@ func (s *Server) seeThroughWebsite(ctx context.Context, computer machines.Remote
 }
 
 // askWebsiteComputer is askMachine, or what is known.
-func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remote, answer []swarmSession, places []int, anyAge bool) {
+func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remote, answer []swarmSession, places []int, anyAge bool) []swarmSession {
 	key := computer.Machine.ID
 	for _, i := range places {
 		// It gets its orders, and is asked what became of a start.
@@ -497,17 +558,18 @@ func (s *Server) askWebsiteComputer(ctx context.Context, computer machines.Remot
 			break
 		}
 	}
-	if s.websiteSeen.fill(key, s.now(), anyAge, answer, places) {
-		return
+	if started, ok := s.websiteSeen.fill(key, s.now(), anyAge, answer, places); ok {
+		return started
 	}
 	lock, _ := s.websiteSeen.asking.LoadOrStore(key, new(sync.Mutex))
 	lock.(*sync.Mutex).Lock()
 	defer lock.(*sync.Mutex).Unlock()
-	if s.websiteSeen.fill(key, s.now(), anyAge, answer, places) {
-		return
+	if started, ok := s.websiteSeen.fill(key, s.now(), anyAge, answer, places); ok {
+		return started
 	}
 	_ = s.seeThroughWebsite(ctx, computer, nil)
-	s.websiteSeen.fill(key, s.now(), anyAge, answer, places)
+	started, _ := s.websiteSeen.fill(key, s.now(), anyAge, answer, places)
+	return started
 }
 
 // noteSentThroughWebsite is for a request of pi-web-ctl that the computer has answered.
@@ -526,10 +588,11 @@ func (s *Server) noteSentThroughWebsite(key, method, path string, answer []byte)
 	_ = json.Unmarshal(answer, &sent)
 	id := target.Query().Get("id")
 	all, err := s.swarms.AllAway()
-	if err != nil || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == key && away.SessionID == id }) {
+	if err != nil {
 		return
 	}
-	s.websiteSeen.change(key, id, func(session *swarmSession) {
+	isOurs := slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == key && away.SessionID == id })
+	s.websiteSeen.change(key, id, !isOurs, func(session *swarmSession) {
 		session.take(machines.Work{IsRunning: true, IsResponding: true}, sessions.End{})
 		if sent.Held != "" {
 			session.State, session.isResponding = "held", false
@@ -546,6 +609,25 @@ func refusedOrder(err error) string {
 		return swarms.OrderRefused
 	case orderNeedsUser:
 		return swarms.OrderNeedsUser
+	}
+	return ""
+}
+
+// leadComputer is the computer of the website that leads the swarm of a session here, also
+// of one that such a session has started. "" for none.
+func (s *Server) leadComputer(sessionID string) string {
+	for range swarms.MaxLevel + 1 {
+		computer, err := s.swarms.GuestComputer(sessionID)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "computer of the swarm of %s: %v\n", sessionID, err)
+			return ""
+		}
+		if _, _, ok := websiteComputer(computer); ok {
+			return computer
+		}
+		if sessionID, err = s.swarms.Parent(sessionID); err != nil || sessionID == "" {
+			return ""
+		}
 	}
 	return ""
 }

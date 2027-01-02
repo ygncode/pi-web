@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
+	"pi-web/internal/workers"
 )
 
 // startGuest has a lead here and a new session on pirc, which has no room.
@@ -180,5 +182,259 @@ func TestAGuestThatStartsOthersGetsTheRulesOfALead(t *testing.T) {
 	}
 	if rules := remote.rulesFor(id); !strings.Contains(rules, "You lead a swarm") {
 		t.Fatalf("%.60q", rules)
+	}
+}
+
+// The levels count from the lead on the other computer.
+func TestTheLevelsGoOnOnAnotherMachine(t *testing.T) {
+	_, _, remote, id := startGuest(t) // one below its lead
+	all := func(string, string) bool { return true }
+	place, err := remote.swarms.Reserve(id, all)
+	if err != nil {
+		t.Fatal("it may start one more level", err)
+	}
+	if err := remote.swarms.Fill(place, "below.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	var refused swarms.Refusal
+	if _, err := remote.swarms.Reserve("below.jsonl", all); !errors.As(err, &refused) {
+		t.Fatal("three levels below the lead", err)
+	}
+	if _, err := remote.swarms.ReserveAway("below.jsonl", "other", all); !errors.As(err, &refused) {
+		t.Fatal("three levels below the lead, elsewhere", err)
+	}
+}
+
+func TestTheLowestLevelStartsNoSwarmOnAnotherMachine(t *testing.T) {
+	hub, url, remote, _ := startGuest(t)
+	place, err := hub.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.swarms.Fill(place, "mid.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	sender := hub.chatSender.(*swarmSender)
+	sender.mu.Lock()
+	sender.session = "mid.jsonl" // it asks now
+	sender.mu.Unlock()
+	id := startedThere(t, url, remote)
+	var refused swarms.Refusal
+	if _, err := remote.swarms.Reserve(id, func(string, string) bool { return true }); !errors.As(err, &refused) {
+		t.Fatal("it began a swarm of its own", err)
+	}
+	if remote.isInSwarm(id) {
+		t.Fatal("a refused start leaves a swarm")
+	}
+}
+
+// startsThere has a session on pirc start another one there.
+func startsThere(t *testing.T, remote *Server, parent, id string) error {
+	t.Helper()
+	place, err := remote.swarms.Reserve(parent, func(string, string) bool { return true })
+	if err != nil {
+		return err
+	}
+	makeOld(t, remote, id, writeSessionFile(t, remote.sessionsDir, "p", id))
+	if err := remote.swarms.Fill(place, id); err != nil {
+		t.Fatal(err)
+	}
+	remote.noteSessionChanged(id)
+	return nil
+}
+
+func TestWhatASessionElsewhereStartsIsInTheSwarm(t *testing.T) {
+	hub, url, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	all, count := swarmOfLead(t, url)
+	if count != 3 || len(all) != 3 {
+		t.Fatalf("%d %+v", count, all)
+	}
+	if got := all[2]; got.ID != "helper.jsonl" || got.Machine != "pirc" || got.StartedBy != id || got.Level != 2 || got.State == "offline" {
+		t.Fatalf("%+v", got)
+	}
+	// A machine that is off keeps those places too.
+	machine, _ := hub.machines.Lookup("pirc")
+	hub.awayOff.Store(machine.ID, hub.now())
+	if _, count := swarmOfLead(t, url); count != 3 {
+		t.Fatalf("%d while it is off", count)
+	}
+}
+
+func TestTheLimitCountsWhatASessionElsewhereStarts(t *testing.T) {
+	hub, url, remote, id := startGuest(t)
+	all := func(string, string) bool { return true }
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	for range 17 { // with the lead, the one there and its own: 20
+		if _, err := hub.swarms.Reserve("lead.jsonl", all); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := fmt.Sprintf(`{"path":%q}`, t.TempDir())
+	if status, answer := askFromProgram(t, url+"/api/new-session", body, ""); status != http.StatusConflict || answer["reason"] != "swarm_limit" {
+		t.Fatalf("%d %v", status, answer)
+	}
+}
+
+// It gets as many places as its swarm had left.
+func TestASessionElsewhereStartsNoMoreThanWasLeft(t *testing.T) {
+	hub, url, remote, _ := startGuest(t)
+	all := func(string, string) bool { return true }
+	for range 16 {
+		if _, err := hub.swarms.Reserve("lead.jsonl", all); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id := startedThere(t, url, remote) // the 19th
+	if err := startsThere(t, remote, id, "one.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	var refused swarms.Refusal
+	if err := startsThere(t, remote, id, "two.jsonl"); !errors.As(err, &refused) {
+		t.Fatal("more than 20", err)
+	}
+}
+
+// The lead's computer tells the user of it: he may have no page of that one open.
+func TestTheUserIsToldOfAQuestionTwoLevelsDownElsewhere(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	saysThere(t, remote, "helper.jsonl", "e1", "aaaaaaaa", `{"role":"assistant","stopReason":"toolUse","content":[{"type":"toolCall","id":"c1","name":"pi_web_ask_user_question","arguments":{"questions":[{"question":"Merge?","options":[{"label":"Yes"},{"label":"No"}]}]}}]}`)
+	page := hub.addClient("lead.jsonl")
+	defer hub.removeClient(page)
+	told := func() (count int) {
+		for {
+			select {
+			case msg := <-page.ch:
+				if strings.Contains(msg, swarmNewsEvent) {
+					count++
+				}
+			default:
+				return count
+			}
+		}
+	}
+	lookAt(t, hub)
+	if got := told(); got != 1 {
+		t.Fatalf("told %d times", got)
+	}
+	lookAt(t, hub)
+	if got := told(); got != 0 {
+		t.Fatalf("told again, %d times", got)
+	}
+}
+
+// A look at a machine learns of them, so that the limit knows them without a page.
+func TestALookLearnsWhatASessionElsewhereHasStarted(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	lookAt(t, hub)
+	all, err := hub.swarms.AllAway()
+	if err != nil || len(all) != 1 || all[0].Below != 1 {
+		t.Fatalf("%+v %v", all, err)
+	}
+}
+
+// The buttons of the lead's page for one that a session elsewhere has started there.
+func TestTheLeadsPageReachesWhatASessionElsewhereStarted(t *testing.T) {
+	_, url, remote, there, id := startAwayPause(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	there.set(map[string]workers.WorkerStatus{id: responding, "helper.jsonl": responding})
+	helper := func() swarmSession {
+		t.Helper()
+		all, _ := swarmOfLead(t, url)
+		if len(all) != 3 || all[2].ID != "helper.jsonl" {
+			t.Fatalf("%+v", all)
+		}
+		return all[2]
+	}
+	if got := helper(); got.State != "running" {
+		t.Fatalf("%+v", got)
+	}
+
+	for _, what := range []string{"pause", "stop"} {
+		order(t, nil, url, what)
+		if !remote.isPaused("helper.jsonl") || helper().Pause != "done" {
+			t.Fatalf("%s does not reach it: %+v", what, helper())
+		}
+		order(t, nil, url, "resume")
+		if remote.isPaused("helper.jsonl") || helper().Pause != "" {
+			t.Fatalf("it stays paused after %s: %+v", what, helper())
+		}
+	}
+
+	there.mu.Lock()
+	before := there.abortCalls
+	there.mu.Unlock()
+	byUser(t, url+"/m/pirc/api/chat/cancel?id=helper.jsonl", `{}`) // Stop now
+	there.mu.Lock()
+	stopped := there.abortCalls - before
+	there.mu.Unlock()
+	if stopped != 1 {
+		t.Fatalf("stopped %d times", stopped)
+	}
+
+	if err := remote.swarms.Wait("helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if got := helper(); got.State != "held" {
+		t.Fatalf("%+v", got)
+	}
+	address := url + "/m/pirc/api/swarm?id=helper.jsonl"
+	if status, _ := askFromProgram(t, address, `{"startAnyway":true}`, ""); status != http.StatusForbidden {
+		t.Fatal("a session starts it without room", status)
+	}
+	byUser(t, address, `{"startAnyway":true}`)
+	if waits, err := remote.swarms.IsWaiting("helper.jsonl"); err != nil || waits {
+		t.Fatal("it waits on", err)
+	}
+}
+
+// A machine that the user removed takes no places, nor what was started there.
+func TestARemovedMachineGivesAllItsPlacesBack(t *testing.T) {
+	hub, _, remote, id := startGuest(t)
+	if err := startsThere(t, remote, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	lookAt(t, hub)
+	swarm, err := hub.swarms.Of("lead.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	isThere := true
+	taken := func() int {
+		t.Helper()
+		count, err := hub.swarms.Taken(swarm, func(machine, _ string) bool { return machine == "" || isThere })
+		if err != nil {
+			t.Fatal(err)
+		}
+		return count
+	}
+	if got := taken(); got != 3 {
+		t.Fatalf("%d places with the machine", got)
+	}
+	isThere = false
+	if got := taken(); got != 1 {
+		t.Fatalf("%d places without the machine", got)
+	}
+}
+
+// A machine can claim a chain of any length.
+func TestAMachineShowsNoMoreLevelsThanThereAre(t *testing.T) {
+	hub, _ := startHubOf(t, func(http.ResponseWriter, *http.Request) {})
+	listed := []machines.Session{{ID: "a.jsonl"}, {ID: "b.jsonl", StartedBy: "a.jsonl"}, {ID: "c.jsonl", StartedBy: "b.jsonl"}}
+	started := hub.startedThere(listed, []swarmSession{{ID: "a.jsonl", Machine: "pirc", Level: 1}}, []int{0})
+	if len(started) != 1 || started[0].ID != "b.jsonl" || started[0].Level != swarms.MaxLevel {
+		t.Fatalf("%+v", started)
 	}
 }

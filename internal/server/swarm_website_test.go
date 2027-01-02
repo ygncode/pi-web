@@ -328,3 +328,50 @@ func TestStartAnywayThroughTheWebsite(t *testing.T) {
 		t.Fatal("it waits on", err)
 	}
 }
+
+// What a session on mini starts there itself: in the swarm, told of, and in reach.
+func TestWhatASessionStartsThereThroughTheWebsite(t *testing.T) {
+	site, win, mini, url, there, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir(), "--name", "Build there")["id"].(string)
+	if err := startsThere(t, mini, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	saysThere(t, mini, "helper.jsonl", "e1", "aaaaaaaa", mergeQuestion)
+	mini.tellControlUsers("helper.jsonl") // nobody elsewhere wrote to it
+	question := ""
+	waitUntil(t, "the question on the page", func() bool {
+		all, count := swarmOfLead(t, url)
+		if len(all) == 3 && count == 3 && all[2].ID == "helper.jsonl" && all[2].Level == 2 && all[2].StartedBy == id && all[2].Question != nil {
+			question = all[2].Question.ID
+		}
+		return question != ""
+	})
+	waitUntil(t, "a quiet line", func() bool {
+		before := site.countAsked()
+		time.Sleep(300 * time.Millisecond)
+		return site.countAsked() == before
+	})
+	before := site.countAsked()
+	saysThere(t, mini, "helper.jsonl", "e2", "e1", mergeQuestion)
+	mini.tellControlUsers("helper.jsonl")
+	waitUntil(t, "the next question", func() bool {
+		all, _ := swarmOfLead(t, url)
+		return len(all) == 3 && all[2].Question != nil && all[2].Question.ID != question
+	})
+	all, _ := swarmOfLead(t, url)
+	question = all[2].Question.ID
+	if asked := site.countAsked() - before; asked > 4 {
+		t.Fatalf("%d requests for one end", asked)
+	}
+	if status, text := pressOn(t, win, url, "stranger.jsonl", `"do":"stop"`); status != http.StatusNotFound {
+		t.Fatal(status, text)
+	}
+	if status, text := pressOn(t, win, url, "helper.jsonl", fmt.Sprintf(`"do":"answer","question":%q,"answer":"Yes, merge it"`, question)); status != http.StatusOK {
+		t.Fatal(status, text)
+	}
+	waitUntil(t, "the answer there", func() bool {
+		there.mu.Lock()
+		defer there.mu.Unlock()
+		return there.sessionID == "helper.jsonl" && strings.Contains(there.chat.Message, "Yes, merge it")
+	})
+}

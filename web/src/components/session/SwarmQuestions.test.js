@@ -329,6 +329,41 @@ describe('SwarmQuestions', () => {
     expect(sent).toEqual([{ away: { machine, id: 'arm', do: 'stop' } }]);
   });
 
+  it('shows the question of one that a session elsewhere has started there', async () => {
+    const pirc = { machine: 'pirc', machineName: 'Pi RC', state: 'idle' };
+    swarm = [
+      { id: 'lead' },
+      { id: 'arm', name: 'Arm build', startedBy: 'lead', ...pirc },
+      { ...ask('helper', 'Helper', [merge]), startedBy: 'arm', ...pirc },
+    ];
+    show();
+    expect(await screen.findByText('Merge the login PR?')).toBeInTheDocument();
+  });
+
+  it('keeps what is typed for one started elsewhere while its machine does not answer', async () => {
+    const pirc = { machine: 'pirc', machineName: 'Pi RC', state: 'idle' };
+    const arm = { id: 'arm', name: 'Arm build', startedBy: 'lead', ...pirc };
+    swarm = [
+      { id: 'lead' },
+      arm,
+      { ...ask('helper', 'Helper', [merge]), startedBy: 'arm', ...pirc },
+    ];
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Answer in your own words' }));
+    await userEvent.type(screen.getByRole('textbox'), 'not yet');
+    await new Promise((resolve) => setTimeout(resolve, 500)); // the looks of the start are over
+    // Only the one above it is listed then.
+    swarm = [{ id: 'lead' }, { ...arm, state: 'offline' }];
+    window.dispatchEvent(new CustomEvent('pi-swarm-look'));
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(screen.getByText('Merge the login PR?')).toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveValue('not yet');
+    // It answers again, and the session is gone there.
+    swarm = [{ id: 'lead' }, arm];
+    window.dispatchEvent(new CustomEvent('pi-swarm-look'));
+    await waitFor(() => expect(screen.queryByText('Merge the login PR?')).not.toBeInTheDocument());
+  });
+
   it('sees that a session elsewhere has come to rest after the pause', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

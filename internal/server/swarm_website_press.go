@@ -46,7 +46,11 @@ func (s *Server) pressAway(w http.ResponseWriter, r *http.Request, swarm swarms.
 		return false
 	}
 	_, _, isWebsite := websiteComputer(press.Machine)
-	if !isWebsite || press.ID == "" || !slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == press.Machine && away.SessionID == press.ID }) {
+	isOurs := func(id string) bool {
+		return slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == press.Machine && away.SessionID == id && id != "" })
+	}
+	below, _ := s.websiteSeen.below(press.Machine, press.ID)
+	if !isWebsite || press.ID == "" || !isOurs(press.ID) && !isOurs(below.top) {
 		writeJSONError(w, http.StatusNotFound, "this swarm has no such session")
 		return false
 	}
@@ -75,7 +79,7 @@ func (s *Server) pressAway(w http.ResponseWriter, r *http.Request, swarm swarms.
 			return false
 		}
 		if work.IsResponding || end.Question == nil || end.Question.ID != press.Question {
-			s.websiteSeen.change(press.Machine, press.ID, func(session *swarmSession) { session.take(work, end) })
+			s.websiteSeen.change(press.Machine, press.ID, true, func(session *swarmSession) { session.take(work, end) })
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "this question was answered already", "code": codeAnswered})
 			return false
 		}
@@ -122,7 +126,7 @@ func (s *Server) pressAway(w http.ResponseWriter, r *http.Request, swarm swarms.
 	case "answer":
 		s.noteSentThroughWebsite(press.Machine, http.MethodPost, path, answer)
 	case "start":
-		s.websiteSeen.change(press.Machine, press.ID, func(session *swarmSession) {
+		s.websiteSeen.change(press.Machine, press.ID, true, func(session *swarmSession) {
 			session.State, session.isResponding = "running", true
 		})
 	}
