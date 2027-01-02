@@ -147,6 +147,13 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, onlyInSwa
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return "", "", false
 	}
+	if err := s.noteMadeSession(r, id); err != nil {
+		if nodeID != "" {
+			_ = s.swarms.GiveBack(nodeID)
+		}
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return "", "", false
+	}
 	if nodeID != "" {
 		if err := s.swarms.Fill(nodeID, id); err != nil {
 			fmt.Fprintf(os.Stderr, "session %s is missing in its swarm: %v\n", id, err)

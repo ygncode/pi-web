@@ -93,6 +93,14 @@ describe('SwarmFlow', () => {
     expect(await screen.findByText('Merge?')).toBeInTheDocument();
   });
 
+  it('calls a session without a message a new one', async () => {
+    swarm.sessions[1].name = swarm.sessions[1].id;
+    swarm.sessions[3].name = swarm.sessions[3].id;
+    show();
+    expect(await screen.findByRole('link', { name: /New session.*Working/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'New session' })).toBeVisible();
+  });
+
   it('pauses from here, and leads back to the chat', async () => {
     toggleFlow('', 'lead');
     show();

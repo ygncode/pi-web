@@ -26,10 +26,11 @@ import (
 
 // fakeMachine stands in for the running pi-web.
 type fakeMachine struct {
-	handler http.Handler
-	mu      sync.Mutex
-	events  map[string]chan machines.Event
-	follows map[string]int
+	refused, callers []string // under mu
+	handler          http.Handler
+	mu               sync.Mutex
+	events           map[string]chan machines.Event
+	follows          map[string]int
 	*terminal.Manager
 	waitsEnded atomic.Int64
 	news       chan ControlNews // for computers that asked here
@@ -85,6 +86,18 @@ func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 
 func (m *fakeMachine) NoteControl(r *http.Request, enrollment string, caller ControlCaller) bool {
 	return m.note == nil || m.note(r, enrollment, caller)
+}
+
+func (m *fakeMachine) NoteControlRefused(_ string, caller ControlCaller) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.refused = append(m.refused, caller.ID)
+}
+
+func (m *fakeMachine) SetControlCallers(_ string, ids []string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.callers = ids
 }
 
 func (m *fakeMachine) FollowControlNews(ctx context.Context, _ string, onNews func(ControlNews)) {

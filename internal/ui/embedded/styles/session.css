@@ -2967,6 +2967,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      /* The buttons of its messages have a z-index, which would put them above .follow-button. */
+      isolation: isolate;
       /* The lit reading column on top of the chrome #app shell. */
       background: var(--body-bg);
     }
@@ -3184,10 +3186,6 @@
       cursor: pointer;
     }
 
-    .session-header-tree-toggle[aria-pressed="false"] {
-      color: var(--text);
-    }
-
     .session-header-back span {
       color: var(--muted);
       font-size: 14px;
@@ -3237,12 +3235,32 @@
       transition: color 0.12s, background 0.12s, border-color 0.12s;
     }
 
-    .session-header-actions:hover,
-    .session-header-actions:active,
-    .session-header-actions[aria-expanded="true"] {
+    .session-header-actions:active {
       color: var(--text);
       background: var(--pi-menu-bg);
       border-color: var(--pi-menu-border);
+    }
+    /* A touch screen keeps the hover after a tap: a button just turned off would look on. */
+    @media (hover: hover) {
+      .session-header-actions:hover {
+        color: var(--text);
+        background: var(--pi-menu-bg);
+        border-color: var(--pi-menu-border);
+      }
+    }
+    /* What the button opens is shown. The clip keeps two of them beside each other apart. */
+    .session-header-actions:is([aria-pressed="true"], [aria-expanded="true"]):not(.session-header-tree-toggle) {
+      color: var(--text);
+      background: color-mix(in srgb, var(--text) 14%, transparent);
+      background-clip: padding-box;
+    }
+    /* On a phone the sidebar covers the header while it is open. */
+    @media (min-width: 901px) {
+      .session-header-tree-toggle[aria-pressed="true"] {
+        color: var(--text);
+        background: color-mix(in srgb, var(--text) 14%, transparent);
+        background-clip: padding-box;
+      }
     }
 
     .session-header-new,
@@ -6642,7 +6660,7 @@
       background: var(--body-bg);
       font: 400 13px/20px var(--font-interface);
     }
-    .shows-swarm > .pi-chat-composer { visibility: hidden; }
+    .shows-swarm > :is(.pi-chat-composer, .follow-button) { visibility: hidden; }
     .swarm-flow ul { margin: 0; padding: 0; list-style: none; }
 
     .swarm-flow-head {
@@ -7591,15 +7609,18 @@
     }
 
     /* Update indicator */
-    /* Follow button */
+    /* Follow button: between the chat and the message box, without taking room there. A long draft can
+       leave less than the button needs: it then stays below the header, over the box. */
     .follow-button {
-      position: fixed;
-      bottom: calc(var(--pi-chat-composer-height, 120px) + var(--pi-terminal-height, 0px) + 16px);
-      left: 50%;
-      transform: translateX(-50%) scale(0.9);
-      z-index: 100;
+      position: sticky;
+      top: calc(env(safe-area-inset-top) + 4px);
+      z-index: 1;
+      flex: none;
+      align-self: center;
       width: 36px;
       height: 36px;
+      margin: -52px 0 16px;
+      transform: scale(0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -7621,7 +7642,7 @@
 
     .follow-button.visible {
       opacity: 1;
-      transform: translateX(-50%) scale(1);
+      transform: scale(1);
     }
 
     /* New entry highlight */
@@ -10071,7 +10092,6 @@
       z-index: 5;
       border-top: 0;
     }
-    :root:has(.terminal-panel.maximized) .follow-button { display: none; }
     /* The sheet is inside this column, whose z-index would keep it below the header. */
     .content-container:has(> .pi-sheet-backdrop) { z-index: auto; }
 
@@ -10333,19 +10353,9 @@
        --viewport-height and --viewport-offset-top and the covered part in
        --keyboard-inset. Android resizes the page itself, and pinch zoom does
        not count, so none of this applies there or on a desktop. */
-    html.pi-keyboard-open .follow-button,
     html.pi-keyboard-open #hamburger {
       margin-top: var(--viewport-offset-top);
       margin-bottom: var(--keyboard-inset);
-    }
-
-    /* A long draft leaves less room than the button needs. It then overlaps the
-       top edge of the composer instead of going behind the header. */
-    html.pi-keyboard-open .follow-button {
-      bottom: min(
-        calc(var(--pi-chat-composer-height, 120px) + 16px),
-        calc(var(--viewport-height) - 92px - env(safe-area-inset-top))
-      );
     }
 
     /* The queue gives way first and then the message box, so that the composer
@@ -10428,7 +10438,6 @@
         z-index: 5;
       }
       html.pi-keyboard-open .terminal-panel.crowded:not(:focus-within) { display: none; }
-      html.pi-keyboard-open:has(.terminal-panel.crowded:focus-within) .follow-button { display: none; }
       html.pi-keyboard-open .pi-btw-window {
         top: calc(12px + var(--viewport-offset-top)) !important;
         max-height: calc(var(--viewport-height) - 24px);

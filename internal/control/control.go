@@ -8,7 +8,8 @@ import (
 	"time"
 )
 
-// maxLog is how many lines the log has at most; the oldest go first.
+// maxLog is how many lines the log has at most for one computer and one kind; the oldest
+// go first. So looking at much never pushes out what was started or changed.
 const maxLog = 1000
 
 // LogTableDDL: one line for what one computer did of one kind in one hour, so that
@@ -45,6 +46,8 @@ const (
 	Archived  Kind = "archived"  // sessions were archived, brought back or deleted: only the body says which
 	Resumed   Kind = "resumed"   // a paused session: that computer says that its user did it
 	Restarted Kind = "restarted" // pi-web
+	Scheduled Kind = "scheduled" // a schedule was made
+	Refused   Kind = "refused"   // it is switched off here, or nothing another computer may ask
 	Changed   Kind = "changed"   // anything else
 )
 
@@ -57,11 +60,13 @@ type Caller struct {
 
 // Entry is one line of the log.
 type Entry struct {
-	Name      string    `json:"name"`
-	Kind      Kind      `json:"kind"`
-	SessionID string    `json:"sessionId,omitempty"`
-	Count     int       `json:"count"`
-	LastAt    time.Time `json:"lastAt"`
+	Name      string `json:"name"`
+	Kind      Kind   `json:"kind"`
+	SessionID string `json:"sessionId,omitempty"`
+	// ScheduleID instead, for Scheduled.
+	ScheduleID string    `json:"scheduleId,omitempty"`
+	Count      int       `json:"count"`
+	LastAt     time.Time `json:"lastAt"`
 }
 
 type Store struct {
@@ -71,25 +76,56 @@ type Store struct {
 
 func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, now: now} }
 
-// Note adds to the log.
-func (s *Store) Note(caller Caller, kind Kind, sessionID string) error {
+// Note adds to the log. id is that of the session, or of the schedule for Scheduled.
+func (s *Store) Note(caller Caller, kind Kind, id string) error {
+	return s.note(s.db, caller, kind, id)
+}
+
+// NoteMade gives a line of Note, written before the request was carried out, the id of
+// what it has made.
+func (s *Store) NoteMade(caller Caller, kind Kind, id string) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := s.note(tx, caller, kind, id); err != nil {
+		return err
+	}
+	const newest = `(SELECT MAX(hour) FROM control_log WHERE caller = ? AND kind = ? AND session_id = '')`
+	if _, err := tx.Exec(`UPDATE control_log SET count = count - 1 WHERE caller = ? AND kind = ? AND session_id = '' AND hour = `+newest,
+		caller.ID, kind, caller.ID, kind); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM control_log WHERE count < 1`); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+type execer interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}
+
+func (s *Store) note(db execer, caller Caller, kind Kind, id string) error {
 	now := s.now()
-	if _, err := s.db.Exec(`INSERT INTO control_log (caller, kind, session_id, hour, name, count, last_at)
+	if _, err := db.Exec(`INSERT INTO control_log (caller, kind, session_id, hour, name, count, last_at)
 		VALUES (?, ?, ?, ?, ?, 1, ?)
 		ON CONFLICT (caller, kind, session_id, hour) DO UPDATE SET
 			name = excluded.name, count = count + 1, last_at = excluded.last_at`,
-		caller.ID, kind, sessionID, now.Unix()/3600, caller.Name, now.UnixMilli()); err != nil {
+		caller.ID, kind, id, now.Unix()/3600, caller.Name, now.UnixMilli()); err != nil {
 		return fmt.Errorf("write the log of other computers: %w", err)
 	}
-	_, err := s.db.Exec(`DELETE FROM control_log WHERE last_at <
-		(SELECT last_at FROM control_log ORDER BY last_at DESC LIMIT 1 OFFSET ?)`, maxLog-1)
+	_, err := db.Exec(`DELETE FROM control_log WHERE caller = ?1 AND kind = ?2 AND last_at <
+		(SELECT last_at FROM control_log WHERE caller = ?1 AND kind = ?2 ORDER BY last_at DESC LIMIT 1 OFFSET ?3)`, caller.ID, kind, maxLog-1)
 	return err
 }
 
-// Log returns the newest lines first.
+// Log returns the newest lines first, at most limit of each computer and kind.
 func (s *Store) Log(limit int) ([]Entry, error) {
-	rows, err := s.db.Query(`SELECT name, kind, session_id, count, last_at FROM control_log
-		ORDER BY last_at DESC, rowid DESC LIMIT ?`, limit)
+	rows, err := s.db.Query(`SELECT name, kind, session_id, count, last_at FROM (
+			SELECT *, rowid AS id, ROW_NUMBER() OVER (PARTITION BY caller, kind ORDER BY last_at DESC, rowid DESC) AS place FROM control_log)
+		WHERE place <= ? ORDER BY last_at DESC, id DESC`, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -100,6 +136,9 @@ func (s *Store) Log(limit int) ([]Entry, error) {
 		var lastAt int64
 		if err := rows.Scan(&entry.Name, &entry.Kind, &entry.SessionID, &entry.Count, &lastAt); err != nil {
 			return nil, err
+		}
+		if entry.Kind == Scheduled {
+			entry.SessionID, entry.ScheduleID = "", entry.SessionID
 		}
 		entry.LastAt = time.UnixMilli(lastAt).UTC()
 		entries = append(entries, entry)

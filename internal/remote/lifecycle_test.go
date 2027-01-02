@@ -614,6 +614,11 @@ func (m *untouchedMachine) NoteControl(*http.Request, string, ControlCaller) boo
 	return false
 }
 
+func (m *untouchedMachine) NoteControlRefused(string, ControlCaller) {
+	m.t.Error("asked by another computer")
+}
+func (m *untouchedMachine) SetControlCallers(string, []string) { m.t.Error("got a list of computers") }
+
 func (m *untouchedMachine) TerminalsOn() bool {
 	m.t.Error("asked about the terminal")
 	return false

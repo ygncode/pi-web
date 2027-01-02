@@ -191,6 +191,10 @@ export default {
   'schedules.weekday5': 'Jumaat',
   'schedules.weekday6': 'Sabtu',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web telah dikemas kini. Muat semula untuk mendapatkan versi baharu.',
+  'app.reload': 'Muat semula',
+
   // ── Command palette ──
   'palette.listSessions': 'Senaraikan sesi',
   'palette.closeSearch': 'Tutup carian',
@@ -428,6 +432,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'Memuatkan diff…',
   'diff.timeout': 'Diff tamat masa — sila cuba lagi.',
+  'diff.notLoaded':
+    'Paparan diff tidak dapat dimuatkan. Semak sambungan dan buka semula, atau muat semula halaman jika pi-web telah dikemas kini.',
   'diff.empty': 'Tiada perubahan yang belum di-commit',
   'diff.notRepo': 'Bukan repositori git',
   'diff.changes': 'Perubahan',
@@ -603,6 +609,8 @@ export default {
   'projectFiles.binary': 'Hanya fail teks boleh ditunjukkan di sini.',
   'projectFiles.sensitive':
     'Fail ini mungkin mengandungi maklumat kelayakan, jadi kandungannya tidak ditunjukkan.',
+  'projectFiles.mixedLineEndings':
+    'Fail ini tidak boleh diedit di sini. Fail ini mempunyai penghujung baris yang bercampur atau luar biasa, dan menyimpannya akan mengubah penghujung baris tersebut.',
   'projectFiles.modified': 'Diubah suai',
   'projectFiles.conflict': 'Konflik',
   'projectFiles.staged': 'Telah distage',
@@ -1752,7 +1760,7 @@ export default {
   'service.changeOn': 'dihidupkan',
   'service.changeOff': 'dimatikan',
   'service.changeUndo': 'Buat asal',
-  'service.changeKeep': 'Kekalkan dan tamatkan Buat asal',
+  'service.changeKeep': 'Kekalkan',
   'service.changeNoUndo': 'Ini tidak boleh dibuat asal sekarang.',
   'service.changeFailed': 'Itu tidak berjaya. Lihat senarai dan cuba lagi.',
   'service.changesShowAll': 'Tunjukkan semua ({count})',

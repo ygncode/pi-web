@@ -42,6 +42,10 @@ type Machine interface {
 	// NoteControl writes to the log that another computer of the account sends r. False:
 	// it could not be written, so r is not carried out. enrollment is that of the line.
 	NoteControl(r *http.Request, enrollment string, caller ControlCaller) bool
+	// NoteControlRefused writes to the log that a request of that computer was refused.
+	NoteControlRefused(enrollment string, caller ControlCaller)
+	// SetControlCallers gets the website's list of the computers that may use this one.
+	SetControlCallers(enrollment string, ids []string)
 	// FollowControlNews passes on what computers that asked here have to hear, until ctx
 	// ends. Computer is the website's id of each.
 	FollowControlNews(ctx context.Context, enrollment string, onNews func(ControlNews))
@@ -312,6 +316,12 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 		if errors.Is(context.Cause(ctx), errConfigChanged) {
 			return result{code: resultConfigChanged}
 		}
+		if res != nil && res.StatusCode == http.StatusUnauthorized && config.NextKey != "" {
+			// The website took the new key, and its word for that got lost.
+			config.FirstEnrollment = config.Enrollment()
+			config.Key, config.NextKey = config.NextKey, ""
+			return c.connectOnce(ctx, config, stamp, terminalAllowed)
+		}
 		if res != nil && res.StatusCode == http.StatusUnauthorized {
 			return result{code: resultUnknownKey}
 		}
@@ -327,6 +337,10 @@ func (c *Client) connectOnce(ctx context.Context, config Config, stamp string, t
 	conn.SetReadLimit(maxIncoming + 4)
 	line := newLine(ctx, cancel, conn, c.machine, enrolled, c.logf)
 	line.terminal, line.owners, line.enrollment = terminalAllowed, c.owners, config.Enrollment()
+	line.configPath, line.machineID = c.configPath, config.MachineID
+	if err := line.useKey(config.Key); err != nil {
+		c.logf("saving the new key: %v", err)
+	}
 	line.controlAllowed = func() bool { return ControlAllowed(c.configPath) }
 	defer line.close()
 
@@ -405,7 +419,12 @@ type line struct {
 	handler  http.Handler
 	enrolled func() bool // whether remote.json is still the one of this line
 	// enrollment is that of the key this line was opened with.
-	enrollment     string
+	enrollment string
+	configPath string
+	machineID  string
+	nextKey    string // see key.go; only the reader uses it
+	// callers is the website's list, nil before it came; only the reader uses it.
+	callers        []string
 	logf           func(string, ...any)
 	controlAllowed func() bool // the switch here, see control.go
 
@@ -747,6 +766,13 @@ func (l *line) handle(f frame) error {
 		return l.startRequest(f)
 	case "control":
 		return l.startControl(f)
+	case "control-callers":
+		l.callers = append([]string{}, f.IDs...)
+		l.machine.SetControlCallers(l.enrollment, l.callers)
+	case "renew-key":
+		l.renewKey(f.Due)
+	case "key-renewed":
+		l.keyRenewed(f.Hash)
 	case "control-news":
 		// It comes from another computer: too long is dropped, and no reason to close the line.
 		if !machineIDPattern.MatchString(f.From) || len(f.Number) > maxOwner || len(f.Session) > 200 || len(f.State) > 20 {

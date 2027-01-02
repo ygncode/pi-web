@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -150,6 +151,11 @@ func (l *line) startControl(f frame) error {
 	case !machineIDPattern.MatchString(f.From), !machines.OtherComputerMaySend(path, method):
 		refused = machines.CodePathForbidden
 	}
+	// A computer that was added since the list came.
+	if refused == "" && l.callers != nil && !slices.Contains(l.callers, f.From) {
+		l.callers = append(slices.Clone(l.callers), f.From)
+		l.machine.SetControlCallers(l.enrollment, l.callers)
+	}
 	l.mu.Lock()
 	open, own := 0, 0
 	for _, other := range l.streams {
@@ -169,6 +175,11 @@ func (l *line) startControl(f frame) error {
 	l.mu.Unlock()
 	if refused != "" {
 		l.failStream(s, refused)
+		if refused != codeControlBusy && machineIDPattern.MatchString(f.From) {
+			l.workers.Go(func() {
+				l.machine.NoteControlRefused(l.enrollment, ControlCaller{ID: f.From, Name: printable(f.FromName)})
+			})
+		}
 		return nil
 	}
 	header := http.Header{}

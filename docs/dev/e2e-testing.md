@@ -553,6 +553,9 @@ worker did not do it in 7,200 runs, so what of pi-web has a part in it is not kn
 is whether Safari on a Mac or iPhone does it. `swarm-machines.spec.ts` stood still in
 the same way: 1 of 100 runs on a developer's computer, 0 of 100 without the service worker.
 
+The log of every failed test says at its end whether the page still answers and draws. "The
+page gives no answer" is this standstill, or a page that is busy for good.
+
 So every spec that goes back or forward blocks it: `test.use({ serviceWorkers: "block" })`.
 
 ## Adding a test

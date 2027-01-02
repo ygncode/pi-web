@@ -73,6 +73,11 @@
   const isWideTab = $derived(
     activeTab === 'preview' || (activeTab === 'artifacts' && artifactWantsRoom),
   );
+  $effect(() => {
+    document
+      .getElementById('toggle-right-sidebar-btn')
+      ?.setAttribute('aria-expanded', String(sidebarShown));
+  });
   const previewShown = $derived(activeTab === 'preview' && sidebarShown);
   // The app is loaded when it is first looked at, and then stays.
   let previewSeen = $state(false);

@@ -74,8 +74,15 @@ type frame struct {
 	// FromName, in control: the name of that computer, as the website has it.
 	FromName string `json:"fromName,omitempty"`
 	// ByUser, in control: see ControlCaller.
-	ByUser  bool   `json:"byUser,omitempty"`
-	To      string `json:"to,omitempty"`
+	ByUser bool   `json:"byUser,omitempty"`
+	To     string `json:"to,omitempty"`
+	// IDs, in control-callers: the computers that may use this one. Sent after ready and
+	// after each change.
+	IDs []string `json:"ids,omitempty"`
+	// Hash, in new-key and key-renewed: of the new key, see key.go.
+	Hash string `json:"hash,omitempty"`
+	// Due, in renew-key and new-key: the website's number of this renewal.
+	Due     int64  `json:"due,omitempty"`
 	Number  string `json:"number,omitempty"`
 	Session string `json:"session,omitempty"`
 	State   string `json:"state,omitempty"`

@@ -187,8 +187,15 @@ func (s *Server) handleCompact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.stoppedSends.noteArrived(body.ID)
+	source, err := s.noteWrites(r, resolved.Session.ID)
+	if err != nil {
+		writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
 	isStopped := s.stoppedSends.unlessStopped(body.ID, func() {
-		err = s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
+		err = s.startFrom(source, resolved.Session.ID, func() error {
+			return s.startCompaction(resolved.Session.ID, resolved.Path, strings.TrimSpace(body.CustomInstructions))
+		})
 	})
 	if isStopped {
 		writeStoppedSend(w)
@@ -212,7 +219,7 @@ func (s *Server) compactInsteadOfChat(w http.ResponseWriter, sessionID, sessionP
 		writeJSONError(w, http.StatusBadRequest, errCompactWithImages.Error())
 		return true
 	}
-	if err := s.startCompaction(sessionID, sessionPath, instructions); err != nil {
+	if err := s.startFrom(chatReq.Source, sessionID, func() error { return s.startCompaction(sessionID, sessionPath, instructions) }); err != nil {
 		writeCompactRefused(w, err)
 		return true
 	}

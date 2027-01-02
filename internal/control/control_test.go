@@ -17,7 +17,7 @@ func newTestStore(t *testing.T, now *time.Time) *Store {
 	}
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { db.Close() })
-	if _, err := db.Exec(LogTableDDL + ";" + UsersTableDDL); err != nil {
+	if _, err := db.Exec(LogTableDDL + ";" + UsersTableDDL + ";" + LeftTableDDL); err != nil {
 		t.Fatal(err)
 	}
 	return NewStore(db, func() time.Time { return *now })
@@ -86,5 +86,34 @@ func TestTheComputersOfASession(t *testing.T) {
 	}
 	if users, err := store.Users("b.jsonl"); err != nil || len(users) != 0 {
 		t.Errorf("%v %v", users, err)
+	}
+}
+
+func TestLookingNeverPushesOutWhatWasDone(t *testing.T) {
+	now := time.Date(2027, 1, 1, 10, 0, 0, 0, time.UTC)
+	store := newTestStore(t, &now)
+	win, mac := Caller{ID: "a", Name: "win"}, Caller{ID: "b", Name: "mac"}
+	for _, caller := range []Caller{win, mac} {
+		if err := store.Note(caller, Began, ""); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.NoteMade(caller, Began, "made-by-"+caller.Name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range maxLog + 3 {
+		now = now.Add(time.Second)
+		if err := store.Note(win, Looked, fmt.Sprint(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	log, err := store.Log(5)
+	if err != nil || len(log) != 7 {
+		t.Fatalf("%d %v", len(log), err)
+	}
+	for _, entry := range log[5:] {
+		if entry.Kind != Began || entry.SessionID != "made-by-"+entry.Name || entry.Count != 1 {
+			t.Errorf("%+v", entry)
+		}
 	}
 }

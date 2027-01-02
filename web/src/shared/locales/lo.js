@@ -190,6 +190,10 @@ export default {
   'schedules.weekday5': 'ວັນສຸກ',
   'schedules.weekday6': 'ວັນເສົາ',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web ໄດ້ຮັບການອັບເດດແລ້ວ. ໂຫຼດໜ້າຄືນໃໝ່ເພື່ອໃຊ້ເວີຊັນໃໝ່.',
+  'app.reload': 'ໂຫຼດຄືນໃໝ່',
+
   // ── Command palette ──
   'palette.listSessions': 'ສະແດງລາຍການເຊດຊັນ',
   'palette.closeSearch': 'ປິດການຄົ້ນຫາ',
@@ -426,6 +430,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': 'ກຳລັງໂຫຼດ diff…',
   'diff.timeout': 'Diff ໝົດເວລາ — ກະລຸນາລອງໃໝ່.',
+  'diff.notLoaded':
+    'ບໍ່ສາມາດໂຫຼດໜ້າສະແດງ diff ໄດ້. ກວດສອບການເຊື່ອມຕໍ່ແລ້ວເປີດມັນອີກຄັ້ງ, ຫຼື ໂຫຼດໜ້າຄືນໃໝ່ຖ້າ pi-web ໄດ້ຮັບການອັບເດດ.',
   'diff.empty': 'ບໍ່ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ commit',
   'diff.notRepo': 'ບໍ່ແມ່ນ git repository',
   'diff.changes': 'ການປ່ຽນແປງ',
@@ -591,6 +597,8 @@ export default {
   'projectFiles.large': 'ບໍ່ສາມາດສະແດງຕົວຢ່າງໄຟລ໌ທີ່ໃຫຍ່ກວ່າ 1 MiB ໄດ້.',
   'projectFiles.binary': 'ສາມາດສະແດງໄດ້ສະເພາະໄຟລ໌ຂໍ້ຄວາມຢູ່ບ່ອນນີ້.',
   'projectFiles.sensitive': 'ໄຟລ໌ນີ້ອາດມີຂໍ້ມູນຢືນຢັນຕົວຕົນ, ສະນັ້ນຈຶ່ງບໍ່ສະແດງເນື້ອຫາຂອງມັນ.',
+  'projectFiles.mixedLineEndings':
+    'ບໍ່ສາມາດແກ້ໄຂໄຟລ໌ນີ້ຢູ່ບ່ອນນີ້ໄດ້. ໄຟລ໌ນີ້ມີຕົວໝາຍທ້າຍແຖວທີ່ປະປົນກັນ ຫຼື ຜິດປົກກະຕິ, ແລະ ການບັນທຶກຈະປ່ຽນແປງພວກມັນ.',
   'projectFiles.modified': 'ແກ້ໄຂແລ້ວ',
   'projectFiles.conflict': 'ຂໍ້ຂັດແຍ່ງ',
   'projectFiles.staged': 'Stage ແລ້ວ',
@@ -1713,7 +1721,7 @@ export default {
   'service.changeOn': 'ເປີດ',
   'service.changeOff': 'ປິດ',
   'service.changeUndo': 'ຍົກເລີກການປ່ຽນແປງ',
-  'service.changeKeep': 'ເກັບໄວ້ ແລະ ບໍ່ໃຫ້ຍົກເລີກການປ່ຽນແປງໄດ້ອີກ',
+  'service.changeKeep': 'ຮັກສາໄວ້',
   'service.changeNoUndo': 'ຕອນນີ້ບໍ່ສາມາດຍົກເລີກການປ່ຽນແປງນີ້ໄດ້.',
   'service.changeFailed': 'ບໍ່ສຳເລັດ. ໃຫ້ກວດເບິ່ງລາຍການ ແລ້ວລອງໃໝ່.',
   'service.changesShowAll': 'ສະແດງທັງໝົດ ({count})',

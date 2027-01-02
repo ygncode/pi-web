@@ -1,5 +1,5 @@
 import { readFileSync, rmSync } from "node:fs";
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 import { STATE_FILE, type ServerState } from "./paths";
 import { releasePort, startServer, stopServerAndWait, type StartedServer } from "./server";
 
@@ -10,6 +10,18 @@ function readState(): ServerState {
 interface Fixtures {
   /** Absolute path to the temp sessions dir the server watches (for mutating tests). */
   sessionsDir: string;
+}
+
+/** WebKit can stand still, see "Back and forward in WebKit" in docs/dev/e2e-testing.md, or draw nothing for seconds. */
+async function howThePageIs(page: Page) {
+  const within2s = (answer: Promise<unknown>) =>
+    Promise.race([
+      answer.then(() => true, () => false),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2000)),
+    ]);
+  if (!(await within2s(page.evaluate(() => 1)))) return "at the end: the page gives no answer";
+  const frame = page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  return (await within2s(frame)) ? "at the end: the page answers and draws" : "at the end: the page answers but draws no frame";
 }
 
 export const test = base.extend<Fixtures>({
@@ -42,7 +54,9 @@ export const test = base.extend<Fixtures>({
       }
     });
     await use(page);
-    if (testInfo.status !== testInfo.expectedStatus && faults.length) console.log(faults.join("\n"));
+    if (testInfo.status === testInfo.expectedStatus) return;
+    if (!page.isClosed()) faults.push(await howThePageIs(page));
+    console.log(faults.join("\n"));
   },
 });
 

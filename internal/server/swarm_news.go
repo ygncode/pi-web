@@ -66,6 +66,9 @@ type queuedReport struct {
 // noteUserMessage is called for each message before it goes to pi. Only one of the
 // user counts, see isPerson.
 func (s *Server) noteUserMessage(sessionID, source string) {
+	if isPerson(source) {
+		s.takeSessionOver(sessionID)
+	}
 	if !isPerson(source) || s.swarms == nil {
 		return
 	}

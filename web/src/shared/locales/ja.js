@@ -194,6 +194,10 @@ export default {
   'schedules.weekday5': '金曜日',
   'schedules.weekday6': '土曜日',
 
+  // A page that was open while pi-web was updated, when it needs a part it has not loaded yet.
+  'app.updated': 'pi-web が更新されました。新しいバージョンを使用するには再読み込みしてください。',
+  'app.reload': '再読み込み',
+
   // ── Command palette ──
   'palette.listSessions': 'セッション一覧',
   'palette.closeSearch': '検索を閉じる',
@@ -433,6 +437,8 @@ export default {
   'diff.title': 'Diff',
   'diff.loading': '差分を読み込み中…',
   'diff.timeout': '差分がタイムアウトしました。もう一度お試しください。',
+  'diff.notLoaded':
+    '差分ビューを読み込めませんでした。接続を確認してもう一度開くか、pi-web が更新された場合はページを再読み込みしてください。',
   'diff.empty': 'コミットされていない変更はありません',
   'diff.notRepo': 'Git リポジトリではありません',
   'diff.changes': '変更',
@@ -606,6 +612,8 @@ export default {
   'projectFiles.binary': 'ここに表示できるのはテキストファイルのみです。',
   'projectFiles.sensitive':
     'このファイルには認証情報が含まれている可能性があるため、内容は表示されません。',
+  'projectFiles.mixedLineEndings':
+    'このファイルはここでは編集できません。改行コードが混在しているか特殊なため、保存すると改行コードが変わってしまいます。',
   'projectFiles.modified': '変更済み',
   'projectFiles.conflict': '競合',
   'projectFiles.staged': 'ステージ済み',
@@ -1761,7 +1769,7 @@ export default {
   'service.changeOn': 'オン',
   'service.changeOff': 'オフ',
   'service.changeUndo': '元に戻す',
-  'service.changeKeep': '変更を維持し、元に戻せる状態を終了',
+  'service.changeKeep': 'そのままにする',
   'service.changeNoUndo': 'この変更はもう元に戻せません。',
   'service.changeFailed': 'うまくいきませんでした。一覧を確認して、もう一度お試しください。',
   'service.changesShowAll': 'すべて表示 ({count})',

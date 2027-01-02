@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"pi-web/internal/chat"
 )
@@ -114,11 +115,41 @@ func (s *Store) markSent(tx *sql.Tx, sessionID string, position, offset int64) e
 	return nil
 }
 
-// SendHead makes the lowest-position queued item a copy, and returns it for sending.
-func (s *Store) SendHead(sessionID string, offset int64) (Item, bool, error) {
-	return s.read(sessionID, headOfQueue, func(tx *sql.Tx, item Item) error {
+// SendHead makes the first queued item that may go a copy, and returns it for sending. One
+// that may not go holds up none after it. may is asked before anything is locked.
+func (s *Store) SendHead(sessionID string, offset int64, may func(source string) bool) (Item, bool, error) {
+	rows, err := s.db.Query(`SELECT q.position, COALESCE(o.source, '') FROM chat_queue_items q
+		LEFT JOIN chat_queue_source o ON o.session_id = q.session_id AND o.position = q.position
+		WHERE q.session_id = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+			WHERE t.session_id = q.session_id AND t.position = q.position) AND`+notSent+`
+		ORDER BY q.position`, sessionID)
+	if err != nil {
+		return Item{}, false, fmt.Errorf("list queue: %w", err)
+	}
+	defer rows.Close()
+	type waiting struct {
+		position int64
+		source   string
+	}
+	var all []waiting
+	for rows.Next() {
+		var each waiting
+		if err := rows.Scan(&each.position, &each.source); err != nil {
+			return Item{}, false, fmt.Errorf("list queue: %w", err)
+		}
+		all = append(all, each)
+	}
+	if err := rows.Err(); err != nil {
+		return Item{}, false, fmt.Errorf("list queue: %w", err)
+	}
+	rows.Close()
+	first := slices.IndexFunc(all, func(each waiting) bool { return may(each.source) })
+	if first < 0 {
+		return Item{}, false, nil
+	}
+	return s.read(sessionID, itemInQueue, func(tx *sql.Tx, item Item) error {
 		return s.markSent(tx, sessionID, item.Position, offset)
-	}, sessionID)
+	}, sessionID, all[first].position)
 }
 
 // Requeue makes a copy an ordinary queued message again, at its old place.
@@ -213,4 +244,62 @@ func (s *Store) OtherOwners() (map[string][]string, error) {
 		sessions[owner] = append(sessions[owner], sessionID)
 	}
 	return sessions, rows.Err()
+}
+
+// WaitingSources are the sources of all items that no pi has yet.
+func (s *Store) WaitingSources() ([]string, error) {
+	rows, err := s.db.Query(`SELECT DISTINCT o.source FROM chat_queue_source o
+		JOIN chat_queue_items q ON q.session_id = o.session_id AND q.position = o.position WHERE` + notSent)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var sources []string
+	for rows.Next() {
+		var source string
+		if err := rows.Scan(&source); err != nil {
+			return nil, err
+		}
+		sources = append(sources, source)
+	}
+	return sources, rows.Err()
+}
+
+// RemoveFrom deletes the items of a source that no pi has yet, and returns their sessions.
+func (s *Store) RemoveFrom(source string) (sessionIDs []string, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT q.session_id, q.position FROM chat_queue_source o
+		JOIN chat_queue_items q ON q.session_id = o.session_id AND q.position = o.position
+		WHERE o.source = ? AND`+notSent, source)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	type place struct {
+		sessionID string
+		position  int64
+	}
+	var places []place
+	for rows.Next() {
+		var at place
+		if err := rows.Scan(&at.sessionID, &at.position); err != nil {
+			return nil, err
+		}
+		places = append(places, at)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	for _, at := range places {
+		if err := deleteItem(tx, at.sessionID, at.position); err != nil {
+			return nil, err
+		}
+		sessionIDs = append(sessionIDs, at.sessionID)
+	}
+	return sessionIDs, tx.Commit()
 }

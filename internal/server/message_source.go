@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/shirou/gopsutil/v4/process"
@@ -23,6 +24,7 @@ const (
 	sourceHubAgent = "hub-agent"
 	// sourceOtherComputer is another computer of the website account. Whether its user or
 	// pi sent something is not known, so it never counts as the user.
+	// A space and its auth.OtherComputer.ID follow.
 	sourceOtherComputer = "other-computer"
 
 	// localPIDHeader names the process of pi-web-ctl. It is a hint: a program here can
@@ -31,8 +33,8 @@ const (
 )
 
 func (s *Server) messageSource(r *http.Request) string {
-	if _, ok := auth.FromOtherComputer(r.Context()); ok {
-		return sourceOtherComputer
+	if computer, ok := auth.FromOtherComputer(r.Context()); ok {
+		return sourceOtherComputer + " " + computer.ID
 	}
 	switch {
 	case auth.FromRemoteLine(r.Context()):
@@ -49,7 +51,7 @@ func (s *Server) messageSource(r *http.Request) string {
 
 // isPerson is whether a message with this source was written by the user.
 func isPerson(source string) bool {
-	return source != "" && source != sourceHubAgent && source != sourceOtherComputer
+	return source != "" && source != sourceHubAgent && !strings.HasPrefix(source, sourceOtherComputer)
 }
 
 // fromBrowser is for a press on a page of this pi-web, or of the website. A program of the

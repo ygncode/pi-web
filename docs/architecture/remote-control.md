@@ -37,7 +37,7 @@ Without a key `terminal` uses the folder that `connect` would use, so that it ca
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
 because a pi-web without this feature would start a server for `pi-web remote`.
 
-**`remote.json`** has `url`, `machineId` and `key`. It is written in one step with mode
+**`remote.json`** has `url`, `machineId` and `key`. After a [renewal](machine-control.md#keys-after-a-removal) also `enrollment`, and during one `nextKey`. It is written in one step with mode
 `0600`, and like an ssh key it is not used when others can read or write it. On Windows
 this is not checked: there the file is only as private as its folder. The address
 must be `https`; `http` works only for this computer itself, for tests.
@@ -123,7 +123,7 @@ read and change the display settings of the account and the themes that pi made 
 
 - The website decides alone what a key may do: a fixed list of settings and values, themes made of the colors in `ui.ThemeTokens` (`contract.json`) and never CSS, limits for each computer and each account. Themes and fonts the user added are neither shown nor changed. A theme's name can still carry a few words to other computers of the account.
 - **On from the start, but 409 until the user has confirmed a notice for exactly this** (`displayNotice` in `GET /api/machines`, `POST /api/machines/display-told`). Who confirmed only the names is told again; the names go on working. `ServiceMachines.svelte` has a switch for each computer, in its options. A computer that was removed and added again is a new one and starts with it on; Add machine says so.
-- `DisplayChanges.svelte` shows each change until it is closed, with Undo, from `/api/display-changes`. Its colors and size are fixed, and after a change of the language it is in the one from before: whatever pi changed, Undo stays readable.
+- `DisplayChanges.svelte` shows each change until it is closed, with Undo, from `/api/display-changes`. Its size is fixed. It has the colors of the built-in themes, which pi cannot change, and fixed ones in every other theme. After a change of the language it is in the language from before. So whatever pi changed, Undo stays readable.
 - The website tells open pages `{t:"account"}` over their WebSocket. They then load settings, themes and changes again, as they do when they are shown or connect again.
 - pi-web sends a change once. When there is no answer it says that the change may have been made. When the website refuses, nothing is changed here instead.
 

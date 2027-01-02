@@ -436,8 +436,14 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await collapseScratchpad(page);
   await page.goto(`/session?id=${lead}`);
   await expect(page.locator("#pi-chat-composer")).toBeVisible();
-  await page.getByRole("button", { name: "Show the swarm as a picture" }).click();
+  const toggle = page.getByRole("button", { name: "Show the swarm as a picture" });
+  const look = () => toggle.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const lookOff = await look();
+  await toggle.click();
   const picture = page.getByRole("region", { name: "The swarm as a picture" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 300);
+  await expect.poll(look).not.toBe(lookOff);
   await expect(picture.getByRole("link", { name: /Length filter.*Working.*npm run step-1/ })).toBeVisible();
   await expect(picture.getByRole("link", { name: /Offline maps.*Waiting for room/ })).toBeVisible();
   await expect(picture.getByRole("link", { name: /Login review.*Waiting for you/ })).toBeVisible();
@@ -482,6 +488,7 @@ test("the swarm as a picture", async ({ page, ownServer }, testInfo) => {
   await picture.getByRole("link", { name: /Release 2.0/ }).click();
   await expect(picture).toBeHidden();
   await expect(page.locator("#pi-chat-composer")).toBeVisible();
+  await expect.poll(look).toBe(lookOff);
 
   // What shows a place in the chat shows the chat.
   await page.getByRole("button", { name: "Show the swarm as a picture" }).click();

@@ -127,6 +127,7 @@ func (site *controlWebsite) read(id string, conn *websocket.Conn) {
 					site.t.Errorf("hello of %s: %s", id, data)
 				}
 				site.send(id, lineFrame{T: "ready", V: 1})
+				site.send(id, map[string]any{"t": "control-callers", "ids": []string{controlWinID, controlMiniID}})
 				site.mu.Lock()
 				site.ready[id] = true
 				site.mu.Unlock()
