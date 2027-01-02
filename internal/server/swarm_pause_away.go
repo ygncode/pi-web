@@ -10,6 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
@@ -67,7 +68,14 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 		}
 		sending.Go(func() {
 			state := swarms.OrderDone
+			remote := remote
+			if order.IsPressed && order.What == swarms.OrderResume && remote.Send != nil {
+				remote.Send = s.askThroughWebsite(order.Machine, true)
+			}
 			order, made, isNewest, err := s.giveOrder(ctx, remote, order)
+			if refused := refusedOrder(err); refused != "" {
+				state, made, isNewest, err = refused, order.Made, true, nil
+			}
 			if errors.Is(err, machines.ErrUnsupported) {
 				state, made, err = swarms.OrderTooOld, order.Made, nil
 				if order.What == swarms.OrderStop {
@@ -77,6 +85,9 @@ func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) erro
 			if err == nil && isNewest {
 				err = s.swarms.SettleOrder(order, state, made)
 				isSettled.Store(true)
+				if order.What == swarms.OrderResume && remote.Send != nil {
+					s.websiteSeen.drop(order.Machine) // no news come of a run that begins
+				}
 			}
 			errs[i] = err
 		})
@@ -180,7 +191,7 @@ func (s *Server) pausesAway() map[string]string {
 	}
 	states := make(map[string]string, len(orders))
 	for _, order := range orders {
-		if order.What != swarms.OrderResume {
+		if order.What != swarms.OrderResume || order.State == swarms.OrderRefused || order.State == swarms.OrderNeedsUser {
 			states[awayKey(order.Machine, order.SessionID)] = order.State
 		}
 	}
@@ -189,6 +200,13 @@ func (s *Server) pausesAway() map[string]string {
 
 // lookAtMachine is a sign for watchAway.
 func (s *Server) lookAtMachine(machineID string) {
+	if _, _, ok := websiteComputer(machineID); ok {
+		s.websiteSeen.wantAll(machineID)
+	}
+	s.signMachine(machineID)
+}
+
+func (s *Server) signMachine(machineID string) {
 	if signs, ok := s.awaySigns.Load(machineID); ok {
 		select {
 		case signs.(chan struct{}) <- struct{}{}:
@@ -208,6 +226,10 @@ const (
 	orderNeedsUser       = "order_needs_user"
 )
 
+// orderStart lets a session start without room for it. It has no number: once is as good
+// as twice.
+const orderStart = "start"
+
 // handlePauseSession is the other side.
 func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -225,8 +247,11 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 	}
 	id, what := r.URL.Query().Get("id"), r.URL.Query().Get("do")
 	number, err := strconv.ParseInt(r.URL.Query().Get("number"), 10, 64)
-	if err != nil || number < 1 || number > swarms.MaxOrderNumber || !validMachineSessionID(id) || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume {
-		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop or resume, with the id of the session and the number of the order")
+	if what == orderStart {
+		number, err = 1, nil
+	}
+	if err != nil || number < 1 || number > swarms.MaxOrderNumber || !validMachineSessionID(id) || what != swarms.OrderPause && what != swarms.OrderStop && what != swarms.OrderResume && what != orderStart {
+		writeJSONError(w, http.StatusBadRequest, "do must be pause, stop, resume or start, with the id of the session and the number of the order")
 		return
 	}
 	// Its numbers could put a session out of the user's reach.
@@ -238,8 +263,15 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this session belongs to no swarm of that computer", "code": orderNotLedFromThere})
 		return
 	}
-	if what == swarms.OrderResume && !s.isByUser(r) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can resume a session", "code": orderNeedsUser})
+	// Another computer of the account can only give its word. It could run commands here anyway.
+	other, _ := auth.FromOtherComputer(r.Context())
+	if (what == swarms.OrderResume || what == orderStart) && !other.ByUser && !s.isByUser(r) {
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the user can let a session go on", "code": orderNeedsUser})
+		return
+	}
+	if what == orderStart {
+		s.letIn(id)
+		writeJSON(w, 0, map[string]any{"ok": true})
 		return
 	}
 	newest, made, err := s.followOrder(id, what, number)

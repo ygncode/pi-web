@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"pi-web/internal/control"
 	"pi-web/internal/schedules"
 	"pi-web/internal/workers"
 )
@@ -103,6 +104,10 @@ func (s *Server) handleApiSchedules(w http.ResponseWriter, r *http.Request) {
 		}
 		sc := schedules.Schedule{ID: uuid.NewString(), Enabled: true}
 		in.apply(&sc)
+		if err := s.noteMade(r, control.LeftSchedule, sc.ID); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 		created, err := s.schedules.Create(sc)
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
@@ -152,10 +157,17 @@ func (s *Server) handleApiSchedule(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		in.apply(&existing)
+		if err := s.noteLeft(r, control.LeftSchedule, id); err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 		updated, err := s.schedules.Update(existing)
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
+		}
+		if s.fromBrowser(r) { // who saves it has seen it
+			s.takeOver(control.LeftSchedule, id)
 		}
 		out := s.withNextRun(updated)
 		s.notifySchedulesChanged("updated", out)
@@ -165,6 +177,7 @@ func (s *Server) handleApiSchedule(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
+		s.takeOver(control.LeftSchedule, id)
 		s.notifySchedulesChanged("deleted", existing)
 		writeJSON(w, 0, map[string]any{"ok": true})
 	default:
@@ -202,7 +215,12 @@ func (s *Server) handleApiScheduleRun(w http.ResponseWriter, r *http.Request) {
 	}
 	sessionID, start, err := s.beginScheduleRun(sc)
 	if err == nil {
-		if r.URL.Query().Get("background") != "1" {
+		if noteErr := s.noteMade(r, control.LeftSession, sessionID); noteErr != nil {
+			cancelled, cancel := context.WithCancel(context.Background())
+			cancel()
+			_ = start(cancelled)
+			err = fmt.Errorf("not started: it could not be noted who asked for it: %w", noteErr)
+		} else if r.URL.Query().Get("background") != "1" {
 			err = start(context.Background())
 		} else if !s.startTask(func(ctx context.Context) {
 			if err := start(ctx); err != nil && !errors.Is(err, context.Canceled) {

@@ -26,16 +26,16 @@ import (
 
 // fakeMachine stands in for the running pi-web.
 type fakeMachine struct {
-	handler http.Handler
-	mu      sync.Mutex
-	events  map[string]chan machines.Event
-	follows map[string]int
+	refused, callers []string // under mu
+	handler          http.Handler
+	mu               sync.Mutex
+	events           map[string]chan machines.Event
+	follows          map[string]int
 	*terminal.Manager
 	waitsEnded atomic.Int64
-	callers    [][]ControlCaller // each list it was told
-	news       chan ControlNews  // for computers that asked here
+	news       chan ControlNews // for computers that asked here
 	heard      []*ControlNews
-	control    func(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller)
+	note       func(r *http.Request, enrollment string, caller ControlCaller) bool
 }
 
 func (m *fakeMachine) EndWebsiteUpdateWait() { m.waitsEnded.Add(1) }
@@ -84,14 +84,20 @@ func (m *fakeMachine) MachineInfo(context.Context) machines.Info {
 	return machines.Info{APIVersion: 1, Hostname: "box", PiReady: true}
 }
 
-func (m *fakeMachine) ServeControl(w http.ResponseWriter, r *http.Request, enrollment string, caller ControlCaller) {
-	m.control(w, r, enrollment, caller)
+func (m *fakeMachine) NoteControl(r *http.Request, enrollment string, caller ControlCaller) bool {
+	return m.note == nil || m.note(r, enrollment, caller)
 }
 
-func (m *fakeMachine) SetControlCallers(_ string, callers []ControlCaller) {
+func (m *fakeMachine) NoteControlRefused(_ string, caller ControlCaller) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.callers = append(m.callers, callers)
+	m.refused = append(m.refused, caller.ID)
+}
+
+func (m *fakeMachine) SetControlCallers(_ string, ids []string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.callers = ids
 }
 
 func (m *fakeMachine) FollowControlNews(ctx context.Context, _ string, onNews func(ControlNews)) {
@@ -201,6 +207,35 @@ func (e *lineEnd) send(frames ...frame) {
 	if err := e.conn.Write(e.ctx, websocket.MessageText, data); err != nil {
 		e.t.Fatal(err)
 	}
+}
+
+func (e *lineEnd) keys(id uint32, text string) {
+	e.t.Helper()
+	if err := e.conn.Write(e.ctx, websocket.MessageBinary, bodyFrame(id, []byte(text))); err != nil {
+		e.t.Fatal(err)
+	}
+}
+
+func (e *lineEnd) waitFrame(match func(frame) bool) frame {
+	e.t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		typ, data, err := e.readMessage(time.Until(deadline))
+		if err != nil {
+			break
+		}
+		if typ != websocket.MessageText {
+			continue
+		}
+		frames, _ := parseFrames(data)
+		for _, f := range frames {
+			if match(f) {
+				return f
+			}
+		}
+	}
+	e.t.Fatal("the frame did not come")
+	return frame{}
 }
 
 func (e *lineEnd) readMessage(timeout time.Duration) (websocket.MessageType, []byte, error) {

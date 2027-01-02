@@ -252,6 +252,8 @@ export default {
   'swarm.answerSent': '{name} に送信しました',
   'swarm.alreadyAnswered': 'この質問はすでに回答済みです',
   'swarm.answerFailed': '回答を送信できませんでした: {error}',
+  'swarm.answerUnknown':
+    '回答が {name} に届いたかどうかは不明です。再送信する前に、そのセッションを確認してください。',
   'swarm.title': 'スウォーム',
   'swarm.new': '新しいスウォーム',
   'swarm.tooOld':
@@ -304,8 +306,15 @@ export default {
   'swarm.pausedAway':
     '他のマシン上の一部のセッションには一時停止が届きませんでした。それらのセッションは、停止するまで動作し続けます。',
   'swarm.pausedUnknown': '次のセッションは応答がなく、まだ動作中の可能性があります: {names}',
+  'swarm.notResumed': '一部のセッションを再開できませんでした',
+  'swarm.orderRefused':
+    '次のセッションは、このコンピューターからの指示を受け付けなくなりました: {names}。一時停止や再開をするには、各セッションを開いてそこで操作してください。',
+  'swarm.resumeHere':
+    '次のセッションはまだ一時停止中です: {names}。再開するには、そのコンピューター上の pi-web またはウェブサイトでこのセッションを開き、そこにあるボタンを押してください。',
   'swarm.stateIdle': '停止中',
   'swarm.stateOffline': 'マシンが応答しません',
+  'swarm.stateSwitchedOff': 'コンピューターは他からの利用がオフになっています',
+  'swarm.stateTooOld': 'そこの pi-web は古すぎます',
   'swarm.pausedJobs': 'バックグラウンドで実行中のプログラム: {count} 件',
   'swarm.held': 'このコンピューターの空きを待っています',
   'swarm.heldTitle': 'このコンピューターの空き待ち',
@@ -1534,13 +1543,14 @@ export default {
   'workspace.updateAsked': '{name} の更新がリクエストされました',
   'workspace.autoUpdateOn': '{name} の自動更新をオンにするようリクエストされました',
   'workspace.autoUpdateOff': '{name} の自動更新をオフにするようリクエストされました',
-  'workspace.controlAllowed': '{name}: 作業をリクエストできるようになりました',
-  'workspace.controlEnded': '{name}: 作業をリクエストできなくなりました',
-  'workspace.controlWithoutAsking': '{name}: あなたに確認せずに作業できるようになりました',
-  'workspace.controlAsks': '{name}: 作業のたびに再びあなたに確認します',
-  'workspace.controlAsked': '{name}: 作業をリクエストしました',
-  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlOn': '{name}: あなたの他のコンピューターが再び使用できるようになりました',
+  'workspace.controlOff': '{name}: あなたの他のコンピューターは使用できなくなりました',
   'workspace.controlRead': '{name}: セッション、フォルダー、モデルを参照しました',
+  'workspace.controlStarted': '{name}: セッションを開始しました',
+  'workspace.controlMessage': '{name}: メッセージを送信しました',
+  'workspace.controlStopped': '{name}: 開始していた作業を停止しました',
+  'workspace.controlChanged': '{name}: 何かを変更しました',
+  'workspace.controlRestarted': '{name}: pi-web を再起動しました',
   'workspace.controlRefused': '{name} が、許可されていない操作をリクエストしました',
   'workspace.lineReplaced':
     '{name} は、以前の接続が開いたまま再接続しました。ネットワークが切断された後であれば、これは正常です。何度も繰り返される場合は、キーが別のコンピューターで使われている可能性があります。{name} を削除して、もう一度追加してください。',
@@ -1742,59 +1752,13 @@ export default {
   'service.displayAllowedHint': 'テーマ、言語、フォント、チャットの表示内容。',
   'service.displayAdd':
     'そのマシンの pi に、このウェブサイトの表示（テーマ、言語、フォント、チャットの表示内容）の変更を許可すること。これは、以前に削除したものも含め、追加するすべてのコンピューターでオンになります。追加後に設定でオフにできます。',
-  'control.startTitle': '{computer} が {machine} での作業の開始を求めています',
-  'control.startTitleHere': '{computer} がこのコンピューターでの作業の開始を求めています',
-  'control.messageTitle': '{computer} が {machine} での作業の続行を求めています',
-  'control.messageTitleHere': '{computer} がこのコンピューターでの作業の続行を求めています',
-  'control.fromSession': 'リクエスト元のセッション',
-  'control.session': 'セッション',
-  'control.folder': 'フォルダー',
-  'control.newFolder': 'このフォルダーはまだ存在しません。新しく作成されます。',
-  'control.model': 'モデル',
-  'control.thinking': '思考レベル',
-  'control.text': 'pi に伝える内容',
-  'control.lines': '{count} 行',
-  'control.rights':
-    'pi はお使いのユーザーの権限で動作し、コマンドを実行できます。「はい」を選ぶと、このセッションへの以降のメッセージも 24 時間許可されます。',
-  'control.readAll': '「はい」を選ぶには、テキストの末尾までスクロールしてください。',
-  'control.yes': 'はい、開始します',
-  'control.yesMessage': 'はい、送信します',
-  'control.no': 'いいえ',
-  'control.later': '後で',
-  'control.more': 'この後にあと {count} 件が待機しています',
-  'control.started': 'pi が作業中です',
-  'control.failed': '開始できませんでした: {error}',
-  'control.switches': '{machine} に作業を依頼できるコンピューター',
-  'control.switchesHint':
-    '許可したコンピューター上の pi は、{machine} 上のセッション、フォルダー、モデルの名前を確認でき、そこでの作業の開始をリクエストできます。',
-  'control.tooOld': '{machine} の pi-web はこの機能に対応していません。先に更新してください。',
+  'control.allowed': 'あなたの他のコンピューターから {name} を使用できます',
+  'control.allowedShort': 'あなたの他のコンピューターからこのコンピューターを使用できます',
+  'control.allowedHint':
+    'そちらの pi は、{name} 上でセッションの読み取り、作業の開始、コマンドの実行、ファイルや設定の変更を行えます。',
   'control.offThere':
-    'まだ何も動作しません。{machine} ではこの機能がオフになっています。オンにするには、そちらで次を実行してください:',
-  'control.lookAgain': '再確認',
-  'control.needsTwoStep': 'コンピューターを許可するには、先に2段階認証をオンにしてください。',
-  'control.notLoaded': '作業を依頼できるコンピューターを読み込めませんでした。',
-  'control.allowLabel': '{computer} が {machine} に作業を依頼することを許可',
-  'control.allowTitle': '{computer} が {machine} に作業を依頼することを許可しますか?',
-  'control.allowMessage':
-    '作業のたびに確認が求められます。「はい」を選ぶと、pi は {machine} 上でお使いのユーザーの権限で動作し、コマンドを実行できます。これはサンドボックスではありません。',
-  'control.chainOn':
-    '{machine} は {others} に作業を依頼できるため、{computer} もそれらにアクセスできます。',
-  'control.chainBefore':
-    '{others} は {computer} に作業を依頼できるため、{machine} にもアクセスできます。',
-  'control.codeHint':
-    '認証アプリの新しいコードを入力してください。リカバリーコードも使用できますが、使用すると無効になります。',
-  'control.allow': '許可',
-  'control.askEachTime': '作業のたびに確認する',
-  'control.askEachTimeLabel': '{computer} からの作業のたびに確認する',
-  'control.worksWithoutAsking': '{computer} は、確認なしで {machine} 上で作業できます。',
-  'control.withoutTitle': '{computer} が確認なしで {machine} で作業することを許可しますか?',
-  'control.withoutMessage':
-    'そのコンピューターの pi を操作できる人は、いつでも {machine} でコマンドを実行できるようになります。後から記録でしか確認できません。',
-  'control.withoutConfirm': '確認しない',
-  'control.stopTitle': '{computer} が開始した作業も停止しますか? 実行中: {count}',
-  'control.stopOnlyHere':
-    'これにより停止するのは {machine} 上の作業のみです。そちらから他のコンピューターで開始された作業は続行されます。',
-  'control.stop': '停止する',
+    'コンピューター本体でオフになっています。許可するには、そちらで次を実行してください:',
+  'control.tooOld': 'そちらの pi-web は古すぎて、この機能に対応していません。',
   'service.changesTitle': 'pi がこのウェブサイトの表示を変更しました',
   'service.changeSetting':
     '{machines} の pi が「{setting}」を {before} から {value} に変更しました。',

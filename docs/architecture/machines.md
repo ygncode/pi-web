@@ -107,8 +107,8 @@ all its machines. `page` is the page's own machine, empty for the hub.
 
   Whoever has a machine's token can run commands there, so the second list gives a hub no new power. Through a hub
   nobody adds, changes or removes the machines of another one. Automatic updates can be switched, but a hub
-  cannot say that their notice was read there; the machine refuses that, but not with a version up to beta.64. A restart is refused while the hub updates its machines, and by
-  the machine unless a service is known to start its pi-web again. Versions up to beta.64 do not look at that, so `pi-web-ctl` does too.
+  cannot say that their notice was read there; the machine refuses that, but not with a version up to beta.65. A restart is refused while the hub updates its machines, and by
+  the machine unless a service is known to start its pi-web again. Versions up to beta.65 do not look at that, so `pi-web-ctl` does too.
 - removes the browser's credentials and origin headers and any `token` query
   parameter, and adds the machine's token.
 - drops `Set-Cookie`, refuses redirects, and sets `nosniff`.

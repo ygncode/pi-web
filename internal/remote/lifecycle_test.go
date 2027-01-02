@@ -609,6 +609,16 @@ func TestNothingHappensWithoutAnEnrolment(t *testing.T) {
 
 type untouchedMachine struct{ t *testing.T }
 
+func (m *untouchedMachine) NoteControl(*http.Request, string, ControlCaller) bool {
+	m.t.Error("served another computer")
+	return false
+}
+
+func (m *untouchedMachine) NoteControlRefused(string, ControlCaller) {
+	m.t.Error("asked by another computer")
+}
+func (m *untouchedMachine) SetControlCallers(string, []string) { m.t.Error("got a list of computers") }
+
 func (m *untouchedMachine) TerminalsOn() bool {
 	m.t.Error("asked about the terminal")
 	return false
@@ -630,12 +640,7 @@ func (m *untouchedMachine) ServeWebsiteTerminal(context.Context, string, url.Val
 	return nil
 }
 
-func (m *untouchedMachine) ServeControl(http.ResponseWriter, *http.Request, string, ControlCaller) {
-	m.t.Error("served another computer")
-}
-
-func (m *untouchedMachine) SetControlCallers(string, []ControlCaller) {}
-func (m *untouchedMachine) HearControlNews(*ControlNews)              {}
+func (m *untouchedMachine) HearControlNews(*ControlNews) {}
 func (m *untouchedMachine) FollowControlNews(context.Context, string, func(ControlNews)) {
 	m.t.Error("followed news for other computers")
 }

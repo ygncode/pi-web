@@ -371,6 +371,11 @@ const headOfQueue = `SELECT position, message, display_text, created_at
 	                 WHERE t.session_id = q.session_id AND t.position = q.position) AND` + notSent + `
 	 ORDER BY position ASC LIMIT 1`
 
+// itemInQueue is one that can still be sent.
+const itemInQueue = `SELECT position, message, display_text, created_at
+	 FROM chat_queue_items q WHERE session_id = ? AND position = ? AND NOT EXISTS (SELECT 1 FROM chat_queue_stopped t
+	                 WHERE t.session_id = q.session_id AND t.position = q.position) AND` + notSent
+
 // PopHead removes and returns the lowest-position item for a session, images
 // included, in one transaction. Returns (Item{}, false, nil) if the queue is
 // empty.

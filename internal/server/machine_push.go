@@ -33,12 +33,15 @@ func (s *Server) followMachineRuns(ctx context.Context) {
 	var followers sync.WaitGroup
 	defer followers.Wait()
 	following := machineFollowers{}
+	onWebsite := map[string]context.CancelFunc{}
 	for {
+		withSwarms := s.awayMachines()
+		s.followWebsite(ctx, &followers, onWebsite, withSwarms)
 		var list []machines.Machine
 		var err error
 		// Like the proxy, never use a stored token once the hub has none.
 		if s.auth != nil && s.auth.Enabled() && s.machines != nil {
-			hasPush, withSwarms := s.push != nil && s.push.HasSubscriptions(), s.awayMachines()
+			hasPush := s.push != nil && s.push.HasSubscriptions()
 			if hasPush || len(withSwarms) > 0 {
 				list, err = s.machines.List()
 			}

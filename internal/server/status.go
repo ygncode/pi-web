@@ -138,7 +138,7 @@ func (s *Server) notifyResponseDone(sessionID string) {
 	if s.disableBackgroundJobs {
 		return
 	}
-	s.tellControllerOfRun(sessionID)
+	s.tellControlUsers(sessionID)
 	if name, ok := s.scheduleNameForSession(sessionID); ok {
 		s.soundOnPagesOf(sessionID) // used by those of a lead, see swarm_news.go
 		s.startTask(func(context.Context) {

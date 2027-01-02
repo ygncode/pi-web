@@ -37,7 +37,6 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 		// Only after addClient: on the snapshot, pages read the settings again.
 		s.writeStatusSnapshot(w)
 		s.writeSessionIndexHello(w)
-		s.writeControlJobs(w)
 		flusher.Flush()
 	}
 
@@ -69,7 +68,6 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 				if missed {
 					s.writeStatusSnapshot(w)
 					s.writeSessionIndexHello(w)
-					s.writeControlJobs(w)
 				}
 			}
 			flusher.Flush()

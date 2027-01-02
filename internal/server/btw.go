@@ -249,6 +249,10 @@ func (s *Server) handleNewBtw(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	if err := s.noteMadeSession(r, id); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	s.setBtwSessionID(body.Parent, id)
 	// The watcher may have listed the file before it was known to be a btw chat.
 	s.publishSession(id)

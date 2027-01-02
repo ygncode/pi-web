@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 	"pi-web/internal/updater"
 )
@@ -116,7 +117,7 @@ func (s *Server) handleRestart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Through a hub nobody could start it again. The hub's own update looks by itself.
-	if r.Header.Get(machines.HubHeader) != "" {
+	if _, isOther := auth.FromOtherComputer(r.Context()); isOther || r.Header.Get(machines.HubHeader) != "" {
 		if can := s.restartable(); can == nil || !*can {
 			writeJSONError(w, http.StatusConflict, "not restarted: nothing says that a service would start this pi-web again; restart it on its own computer")
 			return

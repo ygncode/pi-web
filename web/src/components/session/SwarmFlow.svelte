@@ -25,7 +25,7 @@
   import { shownSessionName } from '../../index/sessions.js';
   import { changeSwarm } from '../../session/sidebar-actions.svelte.js';
   import { toggleFlow } from '../../session/swarm-flow.svelte.js';
-  import { keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
+  import { isOnWebsite, keyOfNode, splitDone, swarmTree } from '../../session/swarm-tree.js';
   import { viewedMachineName } from '../machines/machine-entries.js';
   import SwarmQuestions from './SwarmQuestions.svelte';
   import SystemUsage from './SystemUsage.svelte';
@@ -92,10 +92,17 @@
 
   // The machines of another computer cannot be reached through it: its card leads nowhere.
   function hrefOf(session) {
-    if (session.machine && machineId) return undefined;
+    if (isOnWebsite(session) || (session.machine && machineId)) return undefined;
     const path = `/session?id=${encodeURIComponent(session.id)}`;
     return pageUrl(path, session.machine || machineId);
   }
+
+  const WHY_OFFLINE = {
+    control_off: 'swarm.stateSwitchedOff',
+    control_too_old: 'swarm.stateTooOld',
+  };
+  const labelOf = (session, state) =>
+    t((state === 'offline' && WHY_OFFLINE[session.why]) || STATES[state].label);
 
   // Nothing tells when a session on another machine starts or ends. Not on the website,
   // where looking again and again costs live time.
@@ -191,7 +198,7 @@
   >
     <span class="swarm-node-name">{@render mark(state)}<span>{nameOf(session)}</span></span>
     <span class="swarm-node-about"
-      >{[t(STATES[state].label), session.machineName, session.model]
+      >{[labelOf(session, state), session.machineName, session.model]
         .filter(Boolean)
         .join(' · ')}</span
     >
@@ -213,7 +220,7 @@
 
 {#snippet doneLink({ session })}
   {@const href = hrefOf(session)}
-  <a {href} onclick={(event) => handleNavClick(event, href)}
+  <a {href} onclick={(event) => href && handleNavClick(event, href)}
     >{[nameOf(session), session.machineName].filter(Boolean).join(' · ')}</a
   >
 {/snippet}

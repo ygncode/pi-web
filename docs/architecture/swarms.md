@@ -178,3 +178,33 @@ A session can start one on another machine through this pi-web (`pi-web-ctl --ma
 **Room and rules** (`swarm_guests`): with the request for the new session its machine gets the filled in rules, and keeps that the session belongs to a swarm elsewhere. Then it does what it does for a session of its own swarms: the first message waits while that machine has no room, by its own numbers in Settings → Swarm, and gets the rules. The proxy says for a message whether a session sent it, because what the user writes need not wait. The lead's chat has one card for each machine where sessions wait, with "Start anyway", and the user is told after 10 minutes. No event comes from there, so while such a card is shown the page looks every 15 seconds, not on the website. An older pi-web there checks nothing and adds no rules.
 
 Not there yet: a run that the user starts there himself is reported too. What such a session starts itself is not in this swarm: it has no way here.
+
+## Computers reached through the website
+
+A session can also start one on another computer of the same piremotecontrol account, without
+Tailscale (`internal/server/swarm_website.go`). The computer of the lead keeps the swarm as for an
+added machine; only the way there is another one (`machines.Remote.Send`).
+
+- **Key.** Such a computer is named by the connection of this one to the website and its id there,
+  with a space between. When this computer is connected anew, the older sessions there are out of
+  reach and shown as archived.
+- **No polling.** Each request costs live time, and the website allows 600 an hour for a computer.
+  News of an end names its session, and only that one is read (at most 4 requests). All sessions
+  there are read after a `look`, when the own line is back, and when nothing is known. What was seen
+  is kept for the pages for up to 30 minutes (`websiteSeen`), 30 seconds when the computer did not
+  answer. Not known in that time: a run that the user begins there himself, until it ends. A look
+  that failed is repeated three times. An open page with an open order causes one look in 5 minutes
+  at most. `swarm-look` tells open pages to read `/api/swarm` again, without a sound.
+- **Refusals.** Only a 403 of the pi-web there with `order_not_led_from_there` or
+  `order_needs_user` is final (`OrderRefused`, `OrderNeedsUser`), and the page of the lead names the session. Switched
+  off, not allowed or paused by the website keeps the order open.
+- **Resume** says that the user pressed it only for a press on a page here (`Order.IsPressed`).
+  A page that was opened through a hub does not count: the order ends as `OrderNeedsUser`, and the
+  page says where to press.
+- **Buttons** of the lead's page for one session there (`swarm_website_press.go`): the page cannot
+  reach that computer, so it sends `away` to `/api/swarm` and this pi-web passes it on, once. Only
+  for a press on a page. Before an answer is sent, the session is read again: a question that was
+  answered elsewhere gets no second answer. When the answer got lost, the page says that it is not
+  known. "Start anyway" is `do=start` at `/api/pause-session`.
+- **Not yet:** links to such a session. This pi-web has no pages of that computer, so the user opens
+  it on the website.

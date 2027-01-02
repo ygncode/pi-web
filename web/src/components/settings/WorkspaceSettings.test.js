@@ -35,7 +35,7 @@ it('has words for each entry about work between computers', async () => {
     en: all.default ?? all.en,
   }));
   const keys = [...source.matchAll(/'control-[a-z-]+': '(workspace\.control\w+)'/g)];
-  expect(keys).toHaveLength(8);
+  expect(keys).toHaveLength(9);
   for (const [, key] of keys) expect(en[key]).toContain('{name}');
 });
 

@@ -17,7 +17,8 @@ func TestTheSwitchesCanBeChangedWhileTheyAreRead(t *testing.T) {
 		name, file string
 		change     func() error
 	}{
-		{"control off", controlOnPath(path), func() error { return forbidControl(path) }},
+		{"control off", controlOffPath(path), func() error { return allowControl(path, false) }},
+		{"control on", controlOffPath(path), func() error { return allowControl(path, true) }},
 		{"terminal off", terminalOffPath(path), func() error { return allowTerminal(path, false) }},
 		{"terminal on", terminalOffPath(path), func() error { return allowTerminal(path, true) }},
 		{"connect anew", path, func() error { return SaveConfig(path, config) }},

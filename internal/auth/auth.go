@@ -81,6 +81,11 @@ func (a *Middleware) Wrap(h http.HandlerFunc) http.HandlerFunc {
 			h(w, r)
 			return
 		}
+		// The website checked its key, and internal/remote the switch and the path.
+		if _, ok := FromOtherComputer(r.Context()); ok {
+			h(w, r)
+			return
+		}
 		if !a.Enabled() && IsForwarded(r) && !a.otherDevices {
 			http.Error(w, "This pi-web runs without a token, so it can be used only on its own computer.\n"+
 				"To open it from here, set PI_WEB_TOKEN there and restart pi-web.", http.StatusForbidden)

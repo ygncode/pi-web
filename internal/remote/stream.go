@@ -77,7 +77,9 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 	}()
 	target := &url.URL{Path: path, RawQuery: query}
 	ctx := s.ctx
-	if s.caller == nil {
+	if s.caller != nil {
+		ctx = auth.WithOtherComputer(ctx, auth.OtherComputer{ID: s.caller.Scope(s.line.enrollment), Name: s.caller.Name, ByUser: s.caller.ByUser})
+	} else {
 		ctx = auth.WithRemoteLine(ctx, s.line.enrollment)
 		if s.line.passesFiles {
 			ctx = auth.WithWebsiteFiles(ctx)
@@ -123,22 +125,28 @@ func (s *stream) serve(method, path, query string, header http.Header, owner str
 		s.line.cancel(errConfigChanged)
 		return
 	}
-	if s.caller == nil {
-		s.line.handler.ServeHTTP(w, req)
-	} else {
-		caller, refused := s.line.mayControl(s.caller.ID)
-		if refused != "" {
-			s.line.failStream(s, refused)
+	if s.caller != nil {
+		if !s.line.controlAllowed() {
+			s.line.failStream(s, codeControlOff)
 			return
 		}
-		s.line.machine.ServeControl(w, req, s.line.enrollment, caller)
+		if !s.line.machine.NoteControl(req, s.line.enrollment, *s.caller) {
+			http.Error(w, "refused: it could not be written to the log of this computer", http.StatusInternalServerError)
+			s.finish()
+			return
+		}
 	}
+	s.line.handler.ServeHTTP(w, req)
 	if s.ctx.Err() != nil {
 		return
 	}
 	if !w.wroteHeader {
 		w.WriteHeader(http.StatusOK)
 	}
+	s.finish()
+}
+
+func (s *stream) finish() {
 	s.line.mu.Lock()
 	s.finished = true
 	s.enqueue()

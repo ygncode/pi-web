@@ -23,7 +23,7 @@ exists. It makes no connection, and its pages do not change.
 | `connect --code CODE` | As `--code-stdin`, but other users of the computer can see the code in the process list |
 | `terminal on`, `terminal off` | Lets the website open terminals here, or not. On unless the user turned it off; `off` holds when this computer is connected again |
 | `disconnect` | Removes `remote.json`. The website lists the machine until it is removed there. Work that is already running goes on |
-| `control on`, `control off` | Lets other computers of the account [work here](machine-control.md). Off; `on` refuses until the website offers it |
+| `control on`, `control off` | Lets the other computers of the account [use this one](machine-control.md), or not. On unless the user turned it off; `off` holds when this computer is connected again |
 | `status` | Which website `remote.json` names |
 
 **Which folder.** The key belongs in the agent dir of the pi-web that shall connect. A shell
@@ -37,7 +37,7 @@ Without a key `terminal` uses the folder that `connect` would use, so that it ca
 `pi-web -remote-protocol` prints the protocol version. A setup script asks this first,
 because a pi-web without this feature would start a server for `pi-web remote`.
 
-**`remote.json`** has `url`, `machineId` and `key`. It is written in one step with mode
+**`remote.json`** has `url`, `machineId` and `key`. After a [renewal](machine-control.md#keys-after-a-removal) also `enrollment`, and during one `nextKey`. It is written in one step with mode
 `0600`, and like an ssh key it is not used when others can read or write it. On Windows
 this is not checked: there the file is only as private as its folder. The address
 must be `https`; `http` works only for this computer itself, for tests.

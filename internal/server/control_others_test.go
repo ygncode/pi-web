@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"testing"
@@ -18,8 +20,8 @@ import (
 
 	"pi-web/internal/auth"
 	"pi-web/internal/chat"
-	"pi-web/internal/control"
 	"pi-web/internal/remote"
+	"pi-web/internal/sessions"
 	"pi-web/internal/workers"
 )
 
@@ -31,6 +33,7 @@ type controlWebsite struct {
 
 	mu      sync.Mutex
 	lines   map[string]*websocket.Conn // by machine id
+	ready   map[string]bool
 	answers map[uint32]chan lineFrame
 	nextID  uint32
 	asked   []string
@@ -39,29 +42,31 @@ type controlWebsite struct {
 }
 
 type lineFrame struct {
-	T         string          `json:"t"`
-	V         int             `json:"v,omitempty"`
-	ID        uint32          `json:"id,omitempty"`
-	From      string          `json:"from,omitempty"`
-	To        string          `json:"to,omitempty"`
-	Method    string          `json:"method,omitempty"`
-	Path      string          `json:"path,omitempty"`
-	Body      bool            `json:"body,omitempty"`
-	Status    int             `json:"status,omitempty"`
-	Code      string          `json:"code,omitempty"`
-	Number    string          `json:"number,omitempty"`
-	Session   string          `json:"session,omitempty"`
-	State     string          `json:"state,omitempty"`
-	Control   int             `json:"control,omitempty"`
-	ControlOn *bool           `json:"controlOn,omitempty"`
-	Callers   json.RawMessage `json:"callers,omitempty"`
+	T         string            `json:"t"`
+	V         int               `json:"v,omitempty"`
+	ID        uint32            `json:"id,omitempty"`
+	From      string            `json:"from,omitempty"`
+	FromName  string            `json:"fromName,omitempty"`
+	Headers   map[string]string `json:"headers,omitempty"`
+	To        string            `json:"to,omitempty"`
+	Method    string            `json:"method,omitempty"`
+	Path      string            `json:"path,omitempty"`
+	Body      bool              `json:"body,omitempty"`
+	Status    int               `json:"status,omitempty"`
+	Code      string            `json:"code,omitempty"`
+	Number    string            `json:"number,omitempty"`
+	Session   string            `json:"session,omitempty"`
+	ByUser    bool              `json:"byUser,omitempty"`
+	State     string            `json:"state,omitempty"`
+	Control   int               `json:"control,omitempty"`
+	ControlOn *bool             `json:"controlOn,omitempty"`
 	content   []byte
 }
 
 const controlWinID, controlMiniID = "winwinwinwinwin0", "miniminiminimini"
 
 func newControlWebsite(t *testing.T) *controlWebsite {
-	site := &controlWebsite{t: t, lines: map[string]*websocket.Conn{}, answers: map[uint32]chan lineFrame{}}
+	site := &controlWebsite{t: t, lines: map[string]*websocket.Conn{}, ready: map[string]bool{}, answers: map[uint32]chan lineFrame{}}
 	site.server = httptest.NewServer(http.HandlerFunc(site.serve))
 	t.Cleanup(site.server.Close)
 	return site
@@ -81,7 +86,7 @@ func (site *controlWebsite) serve(w http.ResponseWriter, r *http.Request) {
 		site.mu.Unlock()
 		site.read(id, conn)
 	case "GET /line/control":
-		_, _ = w.Write([]byte(`{"available":true,"computers":["mini"]}`))
+		_, _ = w.Write([]byte(`{"available":true,"computers":[{"id":"` + controlMiniID + `","name":"mini"}]}`))
 	case "POST /line/control":
 		site.relay(w, r, id)
 	default:
@@ -99,7 +104,7 @@ func (site *controlWebsite) send(id string, frame any) {
 
 func (site *controlWebsite) read(id string, conn *websocket.Conn) {
 	content := map[uint32][]byte{}
-	status := map[uint32]int{}
+	status, types := map[uint32]int{}, map[uint32]string{}
 	for {
 		typ, data, err := conn.Read(context.Background())
 		if err != nil {
@@ -118,23 +123,24 @@ func (site *controlWebsite) read(id string, conn *websocket.Conn) {
 		for _, f := range frames {
 			switch f.T {
 			case "hello":
-				if f.Control != 1 {
+				if f.Control != 2 {
 					site.t.Errorf("hello of %s: %s", id, data)
 				}
-				callers := "[]"
-				if id == controlMiniID {
-					callers = `[{"id":"` + controlWinID + `","name":"win"}]`
-				}
-				site.send(id, lineFrame{T: "ready", V: 1, Callers: json.RawMessage(callers)})
+				site.send(id, lineFrame{T: "ready", V: 1})
+				site.send(id, map[string]any{"t": "control-callers", "ids": []string{controlWinID, controlMiniID}})
+				site.mu.Lock()
+				site.ready[id] = true
+				site.mu.Unlock()
 			case "res":
-				status[f.ID] = f.Status
+				status[f.ID], types[f.ID] = f.Status, f.Headers["Content-Type"]
 			case "end", "fail":
 				f.content, f.Status = content[f.ID], status[f.ID]
+				f.Headers = map[string]string{"Content-Type": types[f.ID]}
 				site.mu.Lock()
 				site.answers[f.ID] <- f
 				site.mu.Unlock()
 			case "control-news":
-				site.send(f.To, lineFrame{T: "control-news", From: "mini", Number: f.Number, Session: f.Session, State: f.State})
+				site.send(f.To, lineFrame{T: "control-news", From: controlMiniID, Number: f.Number, Session: f.Session, State: f.State})
 			}
 		}
 	}
@@ -143,9 +149,13 @@ func (site *controlWebsite) read(id string, conn *websocket.Conn) {
 func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from string) {
 	var ask struct {
 		To, Method, Path string
-		Body             json.RawMessage
+		Headers          map[string]string
+		ByUser           bool
 	}
-	_ = json.NewDecoder(r.Body).Decode(&ask)
+	content, _ := io.ReadAll(r.Body)
+	head, body, _ := bytes.Cut(content, []byte("\n"))
+	_ = json.Unmarshal(head, &ask)
+	hasBody := ask.Method != http.MethodGet
 	site.mu.Lock()
 	site.nextID++
 	id, answer := site.nextID, make(chan lineFrame, 1)
@@ -155,15 +165,20 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 	lose := site.lose
 	site.lose = false
 	site.mu.Unlock()
-	site.send(controlMiniID, lineFrame{T: "control", ID: id, From: from, Method: ask.Method, Path: ask.Path, Body: ask.Body != nil})
-	if ask.Body != nil {
+	site.send(controlMiniID, lineFrame{T: "control", ID: id, From: from, FromName: "win", Method: ask.Method, Path: ask.Path, Headers: ask.Headers, Body: hasBody, ByUser: ask.ByUser})
+	if hasBody {
 		site.mu.Lock()
 		conn := site.lines[controlMiniID]
 		site.mu.Unlock()
-		_ = conn.Write(r.Context(), websocket.MessageBinary, append(binary.BigEndian.AppendUint32(nil, id), ask.Body...))
+		_ = conn.Write(r.Context(), websocket.MessageBinary, append(binary.BigEndian.AppendUint32(nil, id), body...))
 		site.send(controlMiniID, lineFrame{T: "end", ID: id})
 	}
-	f := <-answer
+	var f lineFrame
+	select {
+	case f = <-answer:
+	case <-r.Context().Done(): // who asked is gone; the computer may be, too
+		return
+	}
 	if lose {
 		panic(http.ErrAbortHandler)
 	}
@@ -173,6 +188,7 @@ func (site *controlWebsite) relay(w http.ResponseWriter, r *http.Request, from s
 		return
 	}
 	w.Header().Set("X-Pi-Control-Answer", "1")
+	w.Header().Set("Content-Type", f.Headers["Content-Type"])
 	w.WriteHeader(f.Status)
 	_, _ = w.Write(f.content)
 }
@@ -182,11 +198,6 @@ func (site *controlWebsite) connect(s *Server, id string) {
 	path := remote.ConfigPath(s.agentDir)
 	if err := remote.SaveConfig(path, remote.Config{URL: site.server.URL, MachineID: id, Key: "prc_" + id + "_" + strings.Repeat("k", 43)}); err != nil {
 		site.t.Fatal(err)
-	}
-	if id == controlMiniID {
-		if remote.Command([]string{"control", "on"}, remote.AgentDirs{Default: s.agentDir}, nil, io.Discard, io.Discard) != 0 {
-			site.t.Fatal("could not switch it on")
-		}
 	}
 	mux := http.NewServeMux()
 	s.Register(mux)
@@ -198,9 +209,9 @@ func (site *controlWebsite) connect(s *Server, id string) {
 	}()
 	site.t.Cleanup(func() { cancel(); <-done })
 	waitUntil(site.t, "the line of "+id, func() bool {
-		s.controlCallers.mu.Lock()
-		defer s.controlCallers.mu.Unlock()
-		return s.controlCallers.allowed != nil
+		site.mu.Lock()
+		defer site.mu.Unlock()
+		return site.ready[id]
 	})
 }
 
@@ -215,9 +226,9 @@ func waitUntil(t *testing.T, what string, reached func() bool) {
 }
 
 // Two whole pi-webs, pi-web-ctl on one of them, and a program in the place of the website.
-func TestPiWebCtlWorksOnAnotherComputerThroughTheWebsite(t *testing.T) {
+func TestPiWebCtlUsesAnotherComputerThroughTheWebsite(t *testing.T) {
 	site := newControlWebsite(t)
-	sender := &workingSender{fakeSender: &fakeSender{}, told: map[string]bool{}}
+	sender := &workingSender{fakeSender: &fakeSender{commandsReady: true}, told: map[string]bool{}}
 	mini, _ := startPiWeb(t, remoteToken, sender, func(deps *Deps) { deps.DisableBackgroundJobs = false })
 	win, winSrv := startPiWeb(t, hubToken, nil)
 	if err := win.EnableLocalCLI(); err != nil {
@@ -228,71 +239,80 @@ func TestPiWebCtlWorksOnAnotherComputerThroughTheWebsite(t *testing.T) {
 	ctl := newPiWebCtl(t, win.agentDir, winSrv.URL, hubToken, t.TempDir(), "")
 	project := t.TempDir()
 
-	answered := make(chan error, 1)
-	go func() { // the user, in a browser
-		for range 1000 {
-			jobs, _ := mini.controlJobsToShow()
-			if len(jobs) == 1 {
-				r := httptest.NewRequest(http.MethodPost, "/api/control/jobs", strings.NewReader(`{"id":"`+jobs[0].ID+`","yes":true}`))
-				w := httptest.NewRecorder()
-				mini.handleControlJobs(w, r.WithContext(auth.WithRemoteLine(r.Context(), "x")))
-				if w.Code != http.StatusOK {
-					answered <- fmt.Errorf("%d %s", w.Code, w.Body)
-					return
-				}
-				waitFor := time.Now().Add(10 * time.Second)
-				for time.Now().Before(waitFor) {
-					if job, err := mini.control.Get(jobs[0].Caller, jobs[0].Number); err == nil && job.SessionID != "" && sender.sentTo(job.SessionID) {
-						mini.notifyResponseDone(job.SessionID) // its run is over
-						answered <- nil
-						return
-					}
-					time.Sleep(10 * time.Millisecond)
-				}
-				answered <- fmt.Errorf("pi got nothing")
+	// The end of its run, which the sender of this test does not report by itself.
+	go func() {
+		for range 1500 {
+			sender.mu.Lock()
+			var told []string
+			for id := range sender.told {
+				told = append(told, id)
+			}
+			sender.mu.Unlock()
+			if len(told) > 0 {
+				mini.notifyResponseDone(told[0])
 				return
 			}
 			time.Sleep(10 * time.Millisecond)
 		}
-		answered <- fmt.Errorf("nothing was asked")
 	}()
-	done := ctl.json("session", "new", "--machine", "mini", "--project", project, "--message", "run the tests", "--wait", "--timeout", "60")
-	if err := <-answered; err != nil {
-		t.Fatal(err)
-	}
-	id, _ := done["sessionId"].(string)
-	reply, _ := done["reply"].(string)
-	if done["status"] != "done" || id == "" || !strings.HasPrefix(reply, `echo: [Sent from the computer "win" (`) || !strings.HasSuffix(reply, "run the tests") {
+	done := ctl.json("session", "new", "--machine", "mini", "--project", project, "--name", "Far", "--message", "run the tests", "--wait", "--timeout", "60")
+	id, _ := done["id"].(string)
+	if reply, _ := done["reply"].(string); done["status"] != "done" || !strings.HasSuffix(reply, "run the tests") {
 		t.Fatalf("%v", done)
 	}
-	site.mu.Lock()
-	asked := len(site.asked)
-	site.lose = true
-	site.mu.Unlock()
-	if asked > 5 {
-		t.Errorf("%d requests through the website: %v", asked, site.asked)
+	if _, err := sessions.ResolveByID(mini.sessionsDir, id); err != nil {
+		t.Fatalf("not on mini: %v", err)
 	}
-	// The answer gets lost: it is looked up, and nothing is started twice.
-	sent := ctl.json("session", "send", id, "--machine", "mini", "--message", "again")
-	if sent["state"] != "started" {
-		t.Fatalf("%v", sent)
+	if text, err := ctl.run("session", "read", "Far", "--machine", "mini"); err != nil || !strings.Contains(text, "run the tests") {
+		t.Errorf("read: %s", text)
 	}
-	if text, err := ctl.run("session", "read", id, "--machine", "mini"); err != nil || !strings.Contains(text, "run the tests") {
-		t.Fatalf("read: %s", text)
+	ctl.json("notes", "append", "--text", "remember", "--project", project, "--machine", "mini")
+	if got, _ := mini.lookupScratchpad(project); got != "remember" {
+		t.Errorf("note = %q", got)
 	}
-	if listed := ctl.json("session", "list", "--machine", "mini"); len(listed["sessions"].([]any)) != 1 {
-		t.Fatalf("list: %v", listed)
+	ctl.json("theme", "add", "dusk", "--css", `[data-theme="dusk"] { --body-bg: #101010; }`, "--use", "--machine", "mini")
+	if here, there := win.getSetting("pi-web-theme", ""), mini.getSetting("pi-web-theme", ""); here == "dusk" || there != "dusk" {
+		t.Errorf("theme here %q, there %q", here, there)
 	}
-	site.mu.Lock()
-	defer site.mu.Unlock()
-	posts := 0
-	for _, each := range site.asked {
-		if each == "POST /message" {
-			posts++
+	for _, refused := range [][]string{
+		{"api", "POST", "/api/update", "--machine", "mini"}, {"api", "GET", "/api/control", "--machine", "mini"},
+		{"settings", "set", "terminal", "off", "--machine", "mini"}, {"server", "restart", "--yes", "--machine", "mini"},
+	} {
+		if out, err := ctl.run(refused...); err == nil {
+			t.Errorf("%v: %s", refused, out)
 		}
 	}
-	if posts != 1 {
-		t.Errorf("sent %d times: %v", posts, site.asked)
+	log, err := mini.control.Log(50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[string]bool{}
+	for _, entry := range log {
+		kinds[string(entry.Kind)] = entry.Name == "win"
+	}
+	for _, kind := range []string{"looked", "started", "message", "changed"} {
+		if !kinds[kind] {
+			t.Errorf("the log has no %s: %+v", kind, log)
+		}
+	}
+
+	// The answer gets lost: it is said, and nothing is done twice.
+	site.mu.Lock()
+	site.asked, site.lose = nil, true
+	site.mu.Unlock()
+	out, err := ctl.run("session", "new", "--machine", "mini", "--project", project, "--message", "again")
+	site.mu.Lock()
+	asked := len(site.asked)
+	site.mu.Unlock()
+	if err == nil || !strings.Contains(out, "not known whether this was done") || asked != 1 {
+		t.Errorf("%d requests: %s", asked, out)
+	}
+
+	if remote.Command([]string{"control", "off"}, remote.AgentDirs{Default: mini.agentDir}, nil, io.Discard, io.Discard) != 0 {
+		t.Fatal("could not switch it off")
+	}
+	if out, err := ctl.run("session", "list", "--machine", "mini"); err == nil || !strings.Contains(out, "switched this off") {
+		t.Errorf("switched off: %s", out)
 	}
 }
 
@@ -308,13 +328,14 @@ func TestOnlyPiWebCtlHereAsksOtherComputers(t *testing.T) {
 		"the website's line": func(r *http.Request) *http.Request {
 			return r.WithContext(auth.WithRemoteLine(r.Context(), "website:test"))
 		},
-		"a hub":          func(r *http.Request) *http.Request { r.Header.Set("X-Forwarded-For", "100.64.0.1"); return r },
-		"another device": func(r *http.Request) *http.Request { r.RemoteAddr = "192.168.1.5:5000"; return r },
-		"a page":         func(r *http.Request) *http.Request { r.Header.Del("X-Pi-Local-Cli"); return r },
+		"a hub":            func(r *http.Request) *http.Request { r.Header.Set("X-Forwarded-For", "100.64.0.1"); return r },
+		"another computer": fromWin,
+		"another device":   func(r *http.Request) *http.Request { r.RemoteAddr = "192.168.1.5:5000"; return r },
+		"a page":           func(r *http.Request) *http.Request { r.Header.Del("X-Pi-Local-Cli"); return r },
 	} {
 		for _, asked := range []string{"GET /api/ui/control", "POST /api/ui/control", "GET /api/ui/control/wait"} {
 			method, path, _ := strings.Cut(asked, " ")
-			r := httptest.NewRequest(method, path, strings.NewReader(`{"computer":"mini","method":"GET","path":"/sessions"}`))
+			r := httptest.NewRequest(method, path, strings.NewReader(`{"to":"mini","method":"GET","path":"/api/sessions"}`+"\n"))
 			r.RemoteAddr = "127.0.0.1:5000"
 			r.Header.Set("X-Pi-Token", remoteToken)
 			r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
@@ -327,30 +348,32 @@ func TestOnlyPiWebCtlHereAsksOtherComputers(t *testing.T) {
 	}
 }
 
-// Work that came from another computer must not go on to a third one.
-func TestASessionOfAnotherComputerIsNoStepToAThird(t *testing.T) {
-	s, _ := startSwarmServer(t, os.Getpid())
-	if isForeign, err := s.fromAnotherComputer("lead.jsonl"); err != nil || isForeign {
-		t.Fatalf("%v %v", isForeign, err)
+// Half an answer must not look like a whole one.
+func TestAnAnswerThatBreaksOffIsNotPassedOnAsWhole(t *testing.T) {
+	s, srv := startPiWeb(t, remoteToken, nil)
+	if err := s.EnableLocalCLI(); err != nil {
+		t.Fatal(err)
 	}
-	job, _, err := s.control.Ask(control.Job{Caller: control.Caller{ID: "x win"}, Number: "1", Kind: control.KindStart}, true)
+	connectToWebsite(t, s, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("X-Pi-Control-Answer", "1")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+		_ = http.NewResponseController(w).Flush()
+		panic(http.ErrAbortHandler)
+	})
+	r, err := http.NewRequest(http.MethodPost, srv.URL+"/api/ui/control", strings.NewReader(`{"to":"mini","method":"POST","path":"/api/new-session"}`+"\n{}"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.control.Began(job, "lead.jsonl", false); err != nil {
-		t.Fatal(err)
-	}
-	node, err := s.swarms.Reserve("lead.jsonl", func(string, string) bool { return true })
+	r.Header.Set("X-Pi-Token", remoteToken)
+	r.Header.Set("X-Pi-Local-Cli", s.localCLIKey)
+	res, err := http.DefaultClient.Do(r)
 	if err != nil {
-		t.Fatal(err)
+		return // it broke before the headers, which is as good
 	}
-	if err := s.swarms.Fill(node, "below.jsonl"); err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range []string{"lead.jsonl", "below.jsonl"} {
-		if isForeign, err := s.fromAnotherComputer(id); err != nil || !isForeign {
-			t.Errorf("%s: %v %v", id, isForeign, err)
-		}
+	defer res.Body.Close()
+	if body, err := io.ReadAll(res.Body); err == nil {
+		t.Fatalf("%d %s, and no error", res.StatusCode, body)
 	}
 }
 
@@ -359,7 +382,7 @@ func TestNewsIsNotMissed(t *testing.T) {
 	s := &Server{controlIn: in}
 	before := in.position()
 	s.HearControlNews(&remote.ControlNews{Computer: "other", Number: "1", State: "started"})
-	s.HearControlNews(&remote.ControlNews{Computer: "Mini", Number: "1", SessionID: "s", State: "started"})
+	s.HearControlNews(&remote.ControlNews{Computer: "mini", Number: "1", SessionID: "s", State: "started"})
 	s.HearControlNews(&remote.ControlNews{Computer: "mini", SessionID: "s", State: "finished"})
 	view, _ := in.next(before, "mini", "1", "")
 	if view.State != "started" || view.SessionID != "s" {
@@ -371,6 +394,11 @@ func TestNewsIsNotMissed(t *testing.T) {
 	view, added := in.next(view.After, "mini", "1", "s")
 	if view.State != "" || added == nil {
 		t.Fatalf("%+v", view)
+	}
+	s.HearControlNews(&remote.ControlNews{Computer: "other", State: remote.ControlLook})
+	s.HearControlNews(&remote.ControlNews{Computer: "mini", State: remote.ControlLook})
+	if view, _ = in.next(view.After, "mini", "1", "s"); view.State != "look" {
+		t.Fatalf("after a look: %+v", view)
 	}
 	s.HearControlNews(nil)
 	if next, _ := in.next(view.After, "mini", "1", "s"); next.State != "look" {
@@ -384,30 +412,6 @@ func TestNewsIsNotMissed(t *testing.T) {
 			t.Errorf("%s: %+v", name, next)
 		}
 	}
-}
-
-func TestNewsWaitsForTheLineOfItsConnection(t *testing.T) {
-	s, _ := startPiWeb(t, "", nil)
-	tell := func(enrollment, number string) {
-		s.tellController(control.Job{Caller: control.Caller{ID: remote.ControlCaller{ID: controlWinID}.Scope(enrollment)}, Number: number, State: control.No})
-	}
-	tell("website:old", "1")
-	tell("website:now", "2")
-	got := make(chan remote.ControlNews, 5)
-	ctx, cancel := context.WithCancel(t.Context())
-	done := make(chan struct{})
-	go func() {
-		s.FollowControlNews(ctx, "website:now", func(news remote.ControlNews) { got <- news })
-		close(done)
-	}()
-	tell("website:now", "3")
-	for _, number := range []string{"2", "3"} {
-		if news := <-got; news.Number != number || news.Computer != controlWinID || news.State != "refused" {
-			t.Fatalf("%+v, want %s", news, number)
-		}
-	}
-	cancel()
-	<-done
 }
 
 // workingSender is a pi that writes what it was told and an answer to it.
@@ -455,4 +459,109 @@ func (w *workingSender) sentTo(sessionID string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.told[sessionID]
+}
+
+// TestHelperAskComputer is a program of a session that asks as pi-web-ctl does.
+func TestHelperAskComputer(t *testing.T) {
+	address := os.Getenv("CONTROL_TEST_URL")
+	if address == "" {
+		t.Skip("only as a program of another test")
+	}
+	req, _ := http.NewRequest(http.MethodPost, address+"/api/ui/control", strings.NewReader(os.Getenv("CONTROL_TEST_BODY")))
+	req.Header.Set("X-Pi-Token", hubToken)
+	req.Header.Set("X-Pi-Local-Cli", os.Getenv("CONTROL_TEST_KEY"))
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+	fmt.Printf("ANSWER %d %s\n", res.StatusCode, body)
+}
+
+func TestAStartThroughTheWebsiteTakesAPlaceInTheSwarm(t *testing.T) {
+	const made = "2026-05-06T00-00-00.000Z_11111111-2222-3333-4444-555555555555.jsonl"
+	problem := func(status int, code string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, status, map[string]string{"error": "x", "code": code})
+		}
+	}
+	answer := func(status int, body string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("X-Pi-Control-Answer", "1")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
+			_, _ = io.WriteString(w, body)
+		}
+	}
+	for name, tc := range map[string]struct {
+		website http.HandlerFunc
+		places  int
+		id      string
+	}{
+		"made":             {answer(200, `{"ok":true,"id":"`+made+`"}`), 2, made},
+		"refused there":    {answer(400, `{"error":"no such folder"}`), 1, ""},
+		"switched off":     {problem(403, "control_off"), 1, ""},
+		"away, never sent": {problem(502, "machine_offline"), 1, ""},
+		"busy, never sent": {problem(503, "machine_busy"), 1, ""},
+		"not known":        {problem(502, "machine_unconfirmed"), 2, ""},
+		"not known, late":  {problem(504, "machine_unconfirmed"), 2, ""},
+		"a broken line":    {func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }, 2, ""},
+		"half an answer": {func(w http.ResponseWriter, r *http.Request) {
+			answer(200, `{"ok":true`)(w, r)
+			_ = http.NewResponseController(w).Flush()
+			panic(http.ErrAbortHandler)
+		}, 2, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			hub, url := startHubOf(t, func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+			if err := hub.EnableLocalCLI(); err != nil {
+				t.Fatal(err)
+			}
+			starts, guestNumber := 0, ""
+			connectToWebsite(t, hub, func(w http.ResponseWriter, r *http.Request) {
+				head, body, _ := bytes.Cut(must(io.ReadAll(r.Body)), []byte("\n"))
+				if !bytes.Contains(head, []byte("/api/new-session")) {
+					http.NotFound(w, r)
+					return
+				}
+				starts++
+				var sent struct{ Guest guest }
+				_ = json.Unmarshal(body, &sent)
+				guestNumber = sent.Guest.Number
+				tc.website(w, r)
+			})
+			program := exec.Command(os.Args[0], "-test.run=^TestHelperAskComputer$", "-test.v")
+			program.Env = append(os.Environ(), "CONTROL_TEST_URL="+url, "CONTROL_TEST_KEY="+hub.localCLIKey,
+				`CONTROL_TEST_BODY={"to":"`+controlMiniID+`","method":"POST","path":"/api/new-session","headers":{"Content-Type":"application/json"}}`+"\n"+`{"path":"/tmp"}`)
+			out, err := program.CombinedOutput()
+			if err != nil {
+				t.Fatalf("%v %s", err, out)
+			}
+			if starts != 1 || guestNumber == "" {
+				t.Errorf("%d starts, number %q: %s", starts, guestNumber, out)
+			}
+			if _, count := swarmOfLead(t, url); count != tc.places {
+				t.Errorf("%d places, want %d: %s", count, tc.places, out)
+			}
+			all, err := hub.swarms.AllAway()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.id == "" {
+				return
+			}
+			config, _ := remote.LoadConfig(remote.ConfigPath(hub.agentDir))
+			if len(all) != 1 || all[0].SessionID != tc.id || all[0].Machine != config.Enrollment()+" "+controlMiniID || !bytes.Contains(out, []byte(tc.id)) {
+				t.Errorf("%+v %s", all, out)
+			}
+		})
+	}
+}
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
 }

@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"time"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 )
 
@@ -23,6 +24,9 @@ var startNumber = regexp.MustCompile(`^[0-9A-Za-z]{16,64}$`)
 // guestComputer is the computer whose swarm a new session belongs to, "" for none. A
 // program of a session here that claims to be a hub is none.
 func (s *Server) guestComputer(r *http.Request) string {
+	if computer, ok := auth.FromOtherComputer(r.Context()); ok && s.swarms != nil {
+		return computer.ID
+	}
 	if s.swarms == nil || r.Header.Get(machines.HubHeader) == "" {
 		return ""
 	}

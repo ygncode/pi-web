@@ -43,6 +43,9 @@ func (s *Server) fromLocalCLI(r *http.Request) bool {
 	if auth.FromRemoteLine(r.Context()) || auth.IsForwarded(r) {
 		return false
 	}
+	if _, ok := auth.FromOtherComputer(r.Context()); ok {
+		return false
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil || !net.ParseIP(host).IsLoopback() {
 		return false

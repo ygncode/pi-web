@@ -344,7 +344,9 @@ func (s *Server) hasAnswerFromAway(w http.ResponseWriter, r *http.Request, machi
 		return
 	}
 	if body.HasAnswer {
-		s.dropReport(caller, awayKey(machineID, r.URL.Query().Get("id")))
+		for _, key := range []string{machineID, s.websiteKey(machineID)} {
+			s.dropReport(caller, awayKey(key, r.URL.Query().Get("id")))
+		}
 	}
 	writeJSON(w, 0, map[string]any{"ok": true})
 }

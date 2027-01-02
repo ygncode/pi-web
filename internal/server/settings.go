@@ -340,10 +340,11 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 	// The terminal setting would end the terminals that are open on this computer. The
 	// one for Files keeps the website from changing files, so it cannot be the
 	// website's to turn on.
-	if auth.FromRemoteLine(r.Context()) {
+	_, isOther := auth.FromOtherComputer(r.Context())
+	if isOther || auth.FromRemoteLine(r.Context()) {
 		for _, key := range []string{settingTerminalEnabled, settingProjectFilesEdit} {
 			if _, ok := body.Settings[key]; ok {
-				writeJSONError(w, http.StatusForbidden, "this setting can be changed only on this computer")
+				writeJSONError(w, http.StatusForbidden, "this setting can be changed only on that computer itself")
 				return
 			}
 		}

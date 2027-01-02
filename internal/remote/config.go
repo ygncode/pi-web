@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"cmp"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
@@ -27,6 +28,13 @@ type Config struct {
 	URL       string `json:"url"`
 	MachineID string `json:"machineId"`
 	Key       string `json:"key"`
+	// NextKey waits for the website's word that it counts, see key.go.
+	NextKey string `json:"nextKey,omitempty"`
+	// NextKeyDue is the website's number of the renewal that NextKey is for.
+	NextKeyDue int64 `json:"nextKeyDue,omitempty"`
+	// FirstEnrollment is that of the key this computer was connected with. A renewed key
+	// changes nothing for what is bound to the connection.
+	FirstEnrollment string `json:"enrollment,omitempty"`
 }
 
 // DefaultURL is the website pi-web connects to when no other is given.
@@ -120,6 +128,10 @@ func LoadConfig(path string) (Config, error) {
 
 // SaveConfig writes remote.json with mode 0600, replacing it in one step.
 func SaveConfig(path string, config Config) error {
+	return saveConfigIf(path, config, func() bool { return true })
+}
+
+func saveConfigIf(path string, config Config, isSame func() bool) error {
 	if err := config.check(); err != nil {
 		return err
 	}
@@ -127,10 +139,15 @@ func SaveConfig(path string, config Config) error {
 	if err != nil {
 		return err
 	}
-	return replacePrivateFile(path, append(data, '\n'))
+	return replacePrivateFileIf(path, append(data, '\n'), isSame)
 }
 
 func replacePrivateFile(path string, data []byte) error {
+	return replacePrivateFileIf(path, data, func() bool { return true })
+}
+
+// replacePrivateFileIf asks again before each try, as removeConfigIf does.
+func replacePrivateFileIf(path string, data []byte, isSame func() bool) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
@@ -150,7 +167,12 @@ func replacePrivateFile(path string, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return fileinuse.Retry(func() error { return os.Rename(tmp.Name(), path) })
+	return fileinuse.Retry(func() error {
+		if !isSame() {
+			return errConfigChanged
+		}
+		return os.Rename(tmp.Name(), path)
+	})
 }
 
 // RemoveConfig deletes remote.json. A missing file is not an error.
@@ -169,13 +191,15 @@ func removeConfigIf(path string, isSame func() bool) error {
 	}); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	_ = forbidControl(path) // without remote.json it counts for nothing
 	return nil
 }
 
 // Enrollment names this connection of this computer: another address, machine or key
 // gives another one. It does not give the key away.
 func (c Config) Enrollment() string {
+	if c.FirstEnrollment != "" {
+		return c.FirstEnrollment
+	}
 	sum := sha256.Sum256(fmt.Appendf(nil, "%q %q %q", c.URL, c.MachineID, c.Key))
 	return "website:" + hex.EncodeToString(sum[:])
 }
@@ -184,8 +208,10 @@ func (c Config) check() error {
 	if !machineIDPattern.MatchString(c.MachineID) {
 		return errors.New("remote.json has no valid machine id")
 	}
-	if !strings.HasPrefix(c.Key, "prc_"+c.MachineID+"_") || len(c.Key) < len("prc__")+len(c.MachineID)+40 {
-		return errors.New("remote.json has no valid key")
+	for _, key := range []string{c.Key, cmp.Or(c.NextKey, c.Key)} {
+		if !strings.HasPrefix(key, "prc_"+c.MachineID+"_") || len(key) < len("prc__")+len(c.MachineID)+40 {
+			return errors.New("remote.json has no valid key")
+		}
 	}
 	if _, err := websiteURL(c.URL); err != nil {
 		return err
@@ -248,6 +274,13 @@ func readStamp(path string) (stamp string, terminalAllowed bool, terminalRevisio
 	if err != nil {
 		return "", terminalAllowed, terminalRevision
 	}
-	content, err := os.ReadFile(path)
-	return fmt.Sprint(info.ModTime().UnixNano(), info.Mode(), err == nil, sha256.Sum256(content), terminalAllowed, terminalRevision), terminalAllowed, terminalRevision
+	// Not the time or the content: a renewed key is still the same connection.
+	connection := ""
+	if config, err := LoadConfig(path); err == nil {
+		connection = config.Enrollment()
+	} else {
+		content, _ := os.ReadFile(path)
+		connection = fmt.Sprint(info.ModTime().UnixNano(), sha256.Sum256(content))
+	}
+	return fmt.Sprint(connection, info.Mode(), terminalAllowed, terminalRevision), terminalAllowed, terminalRevision
 }

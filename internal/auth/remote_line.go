@@ -53,3 +53,26 @@ func FromRemoteLine(ctx context.Context) bool {
 	_, marked := ctx.Value(remoteLineKey{}).(string)
 	return marked
 }
+
+// OtherComputer is another computer of the piremotecontrol account that sent a request.
+// ID is bound to this computer's connection: compare it whole.
+type OtherComputer struct {
+	ID, Name string
+	// ByUser is that computer's word that its user pressed this on a page.
+	ByUser bool
+}
+
+type otherComputerKey struct{}
+
+// WithOtherComputer marks a request of another computer of the account. It is neither the
+// user nor the website, so it never has the mark of WithRemoteLine as well. Only
+// internal/remote sets it.
+func WithOtherComputer(ctx context.Context, computer OtherComputer) context.Context {
+	return context.WithValue(ctx, otherComputerKey{}, computer)
+}
+
+// FromOtherComputer is the computer of WithOtherComputer.
+func FromOtherComputer(ctx context.Context) (computer OtherComputer, ok bool) {
+	computer, ok = ctx.Value(otherComputerKey{}).(OtherComputer)
+	return computer, ok
+}

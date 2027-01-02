@@ -195,7 +195,7 @@ func NewProxy(lookup Lookup) http.Handler {
 		path := "/" + rest
 		// Forwarded paths need no escaping, so RawPath is only set when someone
 		// is disguising one.
-		if !hasPrefix || r.URL.RawPath != "" || !ForwardedPath(path, r.Method) && !slices.Contains(hubOnlyPaths[path], r.Method) {
+		if !hasPrefix || r.URL.RawPath != "" || !HubMaySend(path, r.Method) {
 			writeProxyError(w, http.StatusForbidden, CodePathForbidden, "this request cannot be sent to another machine")
 			return
 		}
@@ -358,6 +358,26 @@ func writeRequestTooLarge(w http.ResponseWriter) {
 // method on path to a machine.
 func ForwardedPath(path, method string) bool {
 	return forwardedPaths[path] && methodForwarded(path, method)
+}
+
+// leadOnlyPaths are for the pi-web of a swarm's lead itself. Through the proxy a program
+// of a session could resume what the user paused.
+var leadOnlyPaths = map[string][]string{
+	PausePath: {http.MethodGet, http.MethodPost},
+	StartPath: {http.MethodPost},
+}
+
+// IsLeadOnly reports whether only pi-web itself may send path, never a program for it.
+func IsLeadOnly(path string) bool { return leadOnlyPaths[path] != nil }
+
+// OtherComputerMaySend is for another computer of the piremotecontrol account.
+func OtherComputerMaySend(path, method string) bool {
+	return path != "/events" && (HubMaySend(path, method) || slices.Contains(leadOnlyPaths[path], method))
+}
+
+// HubMaySend reports whether a hub may send method on path to a machine.
+func HubMaySend(path, method string) bool {
+	return ForwardedPath(path, method) || slices.Contains(hubOnlyPaths[path], method)
 }
 
 // Contract is what a hub passes on, without hubOnlyPaths, for the piremotecontrol

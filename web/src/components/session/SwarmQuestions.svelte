@@ -11,6 +11,7 @@
   import { postJSON } from '../../shared/api.js';
   import { machineSessions } from '../../index/machine-sessions.svelte.js';
   import { createChatApi } from '../../session/chat/chat-api.js';
+  import { isOnWebsite } from '../../session/swarm-tree.js';
 
   // known: { answer, askedAt }, the newest answer of /api/swarm that the page around this
   // has. Then both always show the same, and nothing below the cards moves.
@@ -58,7 +59,17 @@
       ({ state, pause }) => state === 'offline' || (pause === 'open' && state !== 'running'),
     ),
   );
-  const isSafe = $derived(workingAway.length + unknownAway.length === 0);
+  // That computer does not take orders from here any more.
+  const refusedAway = $derived(
+    (swarm.sessions || []).filter(({ machine, pause }) => machine && pause === 'refused'),
+  );
+  // The user pressed Resume on a page of another computer, or a program sent it.
+  const unpressedAway = $derived(
+    (swarm.sessions || []).filter(({ machine, pause }) => machine && pause === 'needs_user'),
+  );
+  const namesOf = (list) =>
+    list.map(({ name, machineName }) => `${name} (${machineName})`).join(', ');
+  const isSafe = $derived(workingAway.length + unknownAway.length + refusedAway.length === 0);
 
   const allHeld = $derived(
     (swarm.sessions || []).filter(
@@ -196,6 +207,9 @@
     });
   const isComplete = (question) => answersOf(question).every(({ length }) => length > 0);
 
+  // A computer that is reached through the website: this pi-web passes it on.
+  const press = ({ id, machine }, what) => postJSON(swarmUrl, { away: { machine, id, ...what } });
+
   async function answer(session, answers) {
     const { id, machine, name, question } = session;
     const key = keyOf(session);
@@ -213,13 +227,20 @@
         return;
       }
       if (current.state === 'offline') throw new Error(t('swarm.stateOffline'));
-      const form = new FormData();
-      form.set('message', lines.join('\n'));
-      form.set('quiet', '1'); // what comes of it is told as news of the swarm
-      const response = await createChatApi({ machineId: machine || machineId }).sendChat(id, form);
-      if (!response.ok) {
-        const { error } = await response.json().catch(() => ({}));
-        throw new Error(error || `HTTP ${response.status}`);
+      if (isOnWebsite(session)) {
+        await press(session, { do: 'answer', question: question.id, answer: lines.join('\n') });
+      } else {
+        const form = new FormData();
+        form.set('message', lines.join('\n'));
+        form.set('quiet', '1'); // what comes of it is told as news of the swarm
+        const response = await createChatApi({ machineId: machine || machineId }).sendChat(
+          id,
+          form,
+        );
+        if (!response.ok) {
+          const { error } = await response.json().catch(() => ({}));
+          throw new Error(error || `HTTP ${response.status}`);
+        }
       }
       shownAt = performance.now(); // not an answer from before it was sent
       setAsked(asked.filter((other) => keyOf(other) !== key));
@@ -227,7 +248,12 @@
       // Its next run tells when it has the answer. This is for when that is not seen.
       loadSoon(RETRY_MS);
     } catch (err) {
-      showToast(t('swarm.answerFailed', { error: err.message }), {
+      const text = {
+        already_answered: t('swarm.alreadyAnswered'),
+        machine_unconfirmed: t('swarm.answerUnknown', { name }),
+      }[err.code];
+      if (text) loadSoon(0);
+      showToast(text || t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
         duration: 4000,
       });
@@ -251,13 +277,17 @@
 
   const resume = () => tell(swarmUrl, { resume: true }, 'resume');
 
-  async function stopNow({ id, machine }) {
+  async function stopNow(session) {
+    const { id, machine } = session;
     sending = id;
     try {
-      await postJSON(
-        apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
-        {},
-      );
+      if (isOnWebsite(session)) await press(session, { do: 'stop' });
+      else {
+        await postJSON(
+          apiUrl(`/api/chat/cancel?id=${encodeURIComponent(id)}`, machine || machineId),
+          {},
+        );
+      }
       if (machine) loadSoon(0);
     } catch (err) {
       showToast(`${t('sidebar.actionFailed')}: ${err.message}`, {
@@ -270,12 +300,14 @@
   }
 
   const goOn = () => tell(swarmUrl, { goOn: true }, 'reports');
-  async function startAnyway({ id, machine }) {
+  async function startAnyway(session) {
+    const { id, machine } = session;
     const url = apiUrl(`/api/swarm?id=${encodeURIComponent(id)}`, machine || machineId);
     if (!machine) return tell(url, { startAnyway: true }, id);
     sending = id;
     try {
-      await postJSON(url, { startAnyway: true });
+      if (isOnWebsite(session)) await press(session, { do: 'start' });
+      else await postJSON(url, { startAnyway: true });
       loadSoon(0); // that answer is not about this swarm
     } catch (err) {
       await load().catch(() => {});
@@ -336,9 +368,10 @@
             {t(isPausing ? 'swarm.pausingWhy' : 'swarm.pausedWhy')}
             {#if workingAway.length > 0}{t('swarm.pausedAway')}{/if}
             {#if unknownAway.length > 0}{t('swarm.pausedUnknown', {
-                names: unknownAway
-                  .map(({ name, machineName }) => `${name} (${machineName})`)
-                  .join(', '),
+                names: namesOf(unknownAway),
+              })}{/if}
+            {#if refusedAway.length > 0}{t('swarm.orderRefused', {
+                names: namesOf(refusedAway),
               })}{/if}
             {#if questionCount > 0}{t('swarm.pausedQuestions', { count: questionCount })}{/if}
             {#if swarm.backgroundJobs > 0}{t('swarm.pausedJobs', {
@@ -366,6 +399,28 @@
         <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
           >{t('swarm.resume')}</button
         >
+      </div>
+    </section>
+  {/if}
+  {#if !swarm.paused && refusedAway.length + unpressedAway.length > 0}
+    <section class="swarm-questions" aria-label={t('swarm.notResumed')}>
+      <div class="swarm-question swarm-question--quiet">
+        <div class="swarm-question-part">
+          <p class="swarm-question-text">{t('swarm.notResumed')}</p>
+          <p class="swarm-question-reason">
+            {#if refusedAway.length > 0}{t('swarm.orderRefused', {
+                names: namesOf(refusedAway),
+              })}{/if}
+            {#if unpressedAway.length > 0}{t('swarm.resumeHere', {
+                names: namesOf(unpressedAway),
+              })}{/if}
+          </p>
+        </div>
+        {#if unpressedAway.length > 0}
+          <button type="button" class="swarm-question-send" disabled={!!sending} onclick={resume}
+            >{t('swarm.resume')}</button
+          >
+        {/if}
       </div>
     </section>
   {/if}

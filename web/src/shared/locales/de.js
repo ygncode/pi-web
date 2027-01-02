@@ -252,6 +252,8 @@ export default {
   'swarm.answerSent': 'An {name} gesendet',
   'swarm.alreadyAnswered': 'Diese Frage wurde bereits beantwortet',
   'swarm.answerFailed': 'Deine Antwort wurde nicht gesendet: {error}',
+  'swarm.answerUnknown':
+    'Es ist nicht bekannt, ob deine Antwort bei {name} angekommen ist. Sieh dir diese Sitzung an, bevor du sie erneut sendest.',
   'swarm.title': 'Schwarm',
   'swarm.new': 'Neuer Schwarm',
   'swarm.tooOld':
@@ -303,8 +305,15 @@ export default {
   'swarm.pausedAway':
     'Die Pause hat nicht alle Sitzungen auf anderen Computern erreicht. Diese laufen weiter, bis du sie stoppst.',
   'swarm.pausedUnknown': 'Diese antworten nicht und arbeiten möglicherweise noch: {names}.',
+  'swarm.notResumed': 'Nicht alle Sitzungen wurden fortgesetzt',
+  'swarm.orderRefused':
+    'Diese nehmen keine Anweisungen mehr von diesem Computer an: {names}. Öffne sie, um sie dort anzuhalten oder fortzusetzen.',
+  'swarm.resumeHere':
+    'Diese sind noch pausiert: {names}. Um sie fortzusetzen, öffne diese Sitzung im pi-web auf ihrem eigenen Computer oder auf der Website und drücke dort auf die Schaltfläche.',
   'swarm.stateIdle': 'Arbeitet nicht',
   'swarm.stateOffline': 'Maschine antwortet nicht',
+  'swarm.stateSwitchedOff': 'Computer ist für andere ausgeschaltet',
+  'swarm.stateTooOld': 'Das pi-web dort ist zu alt',
   'swarm.pausedJobs': 'Programme, die noch im Hintergrund laufen: {count}.',
   'swarm.held': 'Wartet auf freie Kapazität auf diesem Computer',
   'swarm.heldTitle': 'Warten auf freie Kapazität auf diesem Computer',
@@ -1552,13 +1561,14 @@ export default {
   'workspace.updateAsked': 'Ein Update von {name} wurde angefordert',
   'workspace.autoUpdateOn': 'Das Einschalten automatischer Updates von {name} wurde angefordert',
   'workspace.autoUpdateOff': 'Das Ausschalten automatischer Updates von {name} wurde angefordert',
-  'workspace.controlAllowed': '{name}: darf jetzt Arbeit anfordern',
-  'workspace.controlEnded': '{name}: darf keine Arbeit mehr anfordern',
-  'workspace.controlWithoutAsking': '{name}: darf jetzt arbeiten, ohne dich zu fragen',
-  'workspace.controlAsks': '{name}: fragt dich vor jeder Arbeit erneut',
-  'workspace.controlAsked': '{name}: hat Arbeit angefordert',
-  'workspace.controlStopped': '{name}: hat Arbeit gestoppt, die es gestartet hatte',
+  'workspace.controlOn': '{name}: deine anderen Computer dürfen es wieder verwenden',
+  'workspace.controlOff': '{name}: deine anderen Computer dürfen es nicht mehr verwenden',
   'workspace.controlRead': '{name}: hat Sitzungen, Ordner oder Modelle angesehen',
+  'workspace.controlStarted': '{name}: hat eine Sitzung gestartet',
+  'workspace.controlMessage': '{name}: hat eine Nachricht gesendet',
+  'workspace.controlStopped': '{name}: hat Arbeit gestoppt, die es gestartet hatte',
+  'workspace.controlChanged': '{name}: hat etwas geändert',
+  'workspace.controlRestarted': '{name}: hat pi-web neu gestartet',
   'workspace.controlRefused': '{name} hat etwas angefordert, das es nicht tun darf',
   'workspace.lineReplaced':
     '{name} hat sich erneut verbunden, während die frühere Verbindung noch offen war. Das ist normal, nachdem das Netzwerk ausgefallen war. Wenn es immer wieder passiert, wird der Schlüssel möglicherweise auf einem anderen Computer verwendet: Entferne {name} und füge ihn erneut hinzu.',
@@ -1756,61 +1766,13 @@ export default {
   'service.displayAllowedHint': 'Theme, Sprache, Schriftarten und was der Chat anzeigt.',
   'service.displayAdd':
     'pi dort erlauben, das Aussehen dieser Website zu ändern: Theme, Sprache, Schriftarten und was der Chat anzeigt. Dies ist für jeden Computer eingeschaltet, den du hinzufügst, auch für einen, den du zuvor entfernt hast. Du kannst es danach in den Einstellungen ausschalten.',
-  'control.startTitle': '{computer} bittet darum, die Arbeit auf {machine} zu starten',
-  'control.startTitleHere': '{computer} bittet darum, die Arbeit auf diesem Computer zu starten',
-  'control.messageTitle': '{computer} bittet darum, seine Arbeit auf {machine} fortzusetzen',
-  'control.messageTitleHere':
-    '{computer} bittet darum, seine Arbeit auf diesem Computer fortzusetzen',
-  'control.fromSession': 'Angefragt von Sitzung',
-  'control.session': 'Sitzung',
-  'control.folder': 'Ordner',
-  'control.newFolder': 'Dieser Ordner existiert noch nicht. Er wird erstellt.',
-  'control.model': 'Modell',
-  'control.thinking': 'Denkstufe',
-  'control.text': 'Was pi mitgeteilt wird',
-  'control.lines': '{count} Zeilen',
-  'control.rights':
-    'pi arbeitet dann mit den Rechten Ihres Benutzers und kann Befehle ausführen. Ihr Ja gilt auch für weitere Nachrichten an diese Sitzung innerhalb von 24 Stunden.',
-  'control.readAll': 'Scrollen Sie bis zum Ende des Textes, um Ja zu sagen.',
-  'control.yes': 'Ja, starten',
-  'control.yesMessage': 'Ja, senden',
-  'control.no': 'Nein',
-  'control.later': 'Später',
-  'control.more': 'Nach dieser warten noch {count} weitere',
-  'control.started': 'pi arbeitet daran',
-  'control.failed': 'Es wurde nicht gestartet: {error}',
-  'control.switches': 'Computer, die {machine} um Arbeit bitten dürfen',
-  'control.switchesHint':
-    'pi auf einem Computer, den Sie zulassen, sieht die Namen von Sitzungen, Ordnern und Modellen auf {machine} und kann darum bitten, dort die Arbeit zu starten.',
-  'control.tooOld': 'pi-web auf {machine} ist dafür zu alt. Aktualisieren Sie es zuerst.',
+  'control.allowed': 'Deine anderen Computer dürfen {name} verwenden',
+  'control.allowedShort': 'Deine anderen Computer dürfen diesen verwenden',
+  'control.allowedHint':
+    'pi auf diesen Computern kann Sitzungen lesen, Arbeit starten, Befehle ausführen sowie Dateien und Einstellungen auf {name} ändern.',
   'control.offThere':
-    'Noch funktioniert nichts: Dies ist auf {machine} ausgeschaltet. Führen Sie zum Einschalten dort Folgendes aus:',
-  'control.lookAgain': 'Erneut prüfen',
-  'control.needsTwoStep':
-    'Um einen Computer zuzulassen, aktivieren Sie zuerst die Zwei-Schritt-Anmeldung.',
-  'control.notLoaded': 'Welche Computer um Arbeit bitten dürfen, konnte nicht geladen werden.',
-  'control.allowLabel': '{computer} darf {machine} um Arbeit bitten',
-  'control.allowTitle': 'Zulassen, dass {computer} {machine} um Arbeit bittet?',
-  'control.allowMessage':
-    'Vor jeder Arbeit werden Sie gefragt. Nach Ihrem Ja arbeitet pi auf {machine} mit den Rechten Ihres Benutzers und kann Befehle ausführen. Dies ist keine Sandbox.',
-  'control.chainOn':
-    '{machine} darf {others} um Arbeit bitten, sodass {computer} diese ebenfalls erreichen kann.',
-  'control.chainBefore':
-    '{others} dürfen {computer} um Arbeit bitten, sodass sie auch {machine} erreichen können.',
-  'control.codeHint':
-    'Geben Sie einen neuen Code aus Ihrer Authenticator-App ein. Ein Wiederherstellungscode funktioniert ebenfalls und wird dann verbraucht.',
-  'control.allow': 'Zulassen',
-  'control.askEachTime': 'Vor jeder Arbeit bei mir nachfragen',
-  'control.askEachTimeLabel': 'Vor jeder Arbeit von {computer} bei mir nachfragen',
-  'control.worksWithoutAsking': '{computer} darf auf {machine} arbeiten, ohne Sie zu fragen.',
-  'control.withoutTitle': 'Zulassen, dass {computer} auf {machine} arbeitet, ohne Sie zu fragen?',
-  'control.withoutMessage':
-    'Wer pi auf diesem Computer steuert, kann dann jederzeit Befehle auf {machine} ausführen. Nur das Protokoll zeigt es anschließend.',
-  'control.withoutConfirm': 'Nicht nachfragen',
-  'control.stopTitle': 'Auch die Arbeit beenden, die {computer} gestartet hat? Laufend: {count}',
-  'control.stopOnlyHere':
-    'Dies beendet nur die Arbeit auf {machine}. Arbeit, die von dort auf anderen Computern gestartet wurde, läuft weiter.',
-  'control.stop': 'Beenden',
+    'Auf dem Computer selbst ausgeschaltet. Um es zu erlauben, führe dort Folgendes aus:',
+  'control.tooOld': 'pi-web dort ist dafür zu alt.',
   'service.changesTitle': 'pi hat das Aussehen dieser Website geändert',
   'service.changeSetting': 'pi auf {machines} hat „{setting}“ von {before} auf {value} geändert.',
   'service.changeThemeAdded': 'pi auf {machines} hat das Theme „{theme}“ hinzugefügt.',

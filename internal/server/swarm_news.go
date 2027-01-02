@@ -66,6 +66,9 @@ type queuedReport struct {
 // noteUserMessage is called for each message before it goes to pi. Only one of the
 // user counts, see isPerson.
 func (s *Server) noteUserMessage(sessionID, source string) {
+	if isPerson(source) {
+		s.takeSessionOver(sessionID)
+	}
 	if !isPerson(source) || s.swarms == nil {
 		return
 	}
@@ -161,7 +164,7 @@ func (s *Server) newsIn(swarm swarms.Swarm, sessionID string) (news swarmNews, o
 	// Asking the machines takes seconds, so only when their answer matters.
 	needsAway := len(elsewhere) > 0 && len(members) > 0 && (isAway || !isWorking && !isAsked)
 	if needsAway {
-		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true) {
+		for _, away := range s.awaySessions(s.taskCtx, swarm.ID, true, true) {
 			if away.ID == "" || away.State == "archived" {
 				continue
 			}

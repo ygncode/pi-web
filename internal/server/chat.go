@@ -68,7 +68,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	chatReq.Message = sessions.WithoutRuleLines(chatReq.Message)
-	chatReq.Source = s.messageSource(r)
+	if chatReq.Source, err = s.noteWrites(r, resolved.Session.ID); err != nil {
+		writeJSONError(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
 	if s.chatSender == nil {
 		writeJSONError(w, http.StatusServiceUnavailable, "chat unavailable")
 		return
@@ -118,7 +121,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			}
 			s.noteTold(sessionID, chatReq.Message)
 			// Before the answer: the browser sends the next one after it.
-			send, startErr = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+			startErr = s.startFrom(chatReq.Source, sessionID, func() (err error) {
+				send, err = s.chatSender.StartSend(sessionID, sessionPath, chatReq)
+				return err
+			})
 		}
 	})
 	if isStopped {
@@ -290,9 +296,6 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
-	}
-	if resolved, err := s.resolveSummary(r.URL.Query().Get("id")); err == nil {
-		s.stopControl(resolved.Session.ID)
 	}
 	s.cancelChat(w, r, s.isByUser)
 }

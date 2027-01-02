@@ -232,6 +232,16 @@ func (st *Store) Update(s Schedule) (Schedule, error) {
 	return st.Get(s.ID)
 }
 
+// SwitchOff reports whether there is such a schedule.
+func (st *Store) SwitchOff(id string) (found bool, err error) {
+	result, err := st.db.Exec(`UPDATE schedules SET enabled = 0, updated_at = ? WHERE id = ?`, st.now().UTC().Format(time.RFC3339), id)
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n > 0, err
+}
+
 // Delete removes a schedule and its run history.
 func (st *Store) Delete(id string) error {
 	if _, err := st.db.Exec(`DELETE FROM schedule_runs WHERE schedule_id = ?`, id); err != nil {

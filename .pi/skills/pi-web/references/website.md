@@ -7,7 +7,7 @@ A pi-web can also be used from the piremotecontrol website, through one connecti
 ```bash
 pi-web remote status                    # which website may use this computer
 pi-web remote connect --code-stdin      # asks for the code; what the website's setup command runs
-pi-web remote control on|off            # let other computers of the account ask for work here; off unless turned on
+pi-web remote control on|off            # let the other computers of the account use this one; on unless turned off
 pi-web remote terminal on|off           # let the website open a terminal here; on unless turned off
 pi-web remote disconnect                # forget the website here
 ```
@@ -19,20 +19,12 @@ pi-web remote disconnect                # forget the website here
 
 ## Computers reached through the website
 
-A computer of the same piremotecontrol account can be asked for work with `--machine NAME` too, when its user switched that on there (`pi-web remote control on`) and allowed this computer on the website (Settings → Machines). Off otherwise, and not offered by the website yet: the error says what is missing. Pass it on; never switch it on or answer a request yourself.
+The other computers of the same piremotecontrol account work with `--machine NAME` too, with every command, unless their user switched it off there (`pi-web remote control off`) or on the website (Settings → Machines). The website does not offer it yet: the error says what is missing. Pass it on, and never switch it on yourself.
 
-```bash
-pi-web-ctl session new --machine NAME --project /home/me/app --message TEXT [--wait]
-pi-web-ctl session send SESSION --machine NAME --message TEXT [--wait]
-pi-web-ctl session read|status|cancel SESSION --machine NAME
-pi-web-ctl session list|project list|models list --machine NAME;  pi-web-ctl machine usage NAME
-```
-
-- **The user has to say yes to each job** there or on the website, unless he chose otherwise. `state: waiting` means that nothing runs yet. Say so, and do not ask again: 5 may wait.
-- `--wait` waits for the yes and for the reply (`--timeout`, default 600 seconds). Use it instead of asking for the status again and again: every question counts against the user's live time.
-- Only sessions that this computer started can be read, written to or stopped. Others are listed without what is in them, and without a name when nobody gave them one. Nothing else is possible there.
-- "Not known whether the request arrived": do not repeat it. Tell the user to look there.
-- A session that another computer started here cannot use a third one.
+- `server update` is not possible: the user does that on the website. `url` is null. `settings set terminal` is refused there.
+- "Not known whether this was done": do not repeat it. Look there first.
+- Use `--wait` instead of asking for the status again and again: every request counts against the user's live time.
+- Each request is in the log of that computer, and it says which computer sent it.
 
 ## Which pages settings and themes change
 

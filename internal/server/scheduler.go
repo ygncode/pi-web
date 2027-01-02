@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"pi-web/internal/chat"
+	"pi-web/internal/control"
 	"pi-web/internal/rpc"
 	"pi-web/internal/schedules"
 	"pi-web/internal/sessions"
@@ -40,9 +41,6 @@ func (s *Server) runScheduler(stop <-chan struct{}, interval time.Duration) {
 	defer ticker.Stop()
 	for {
 		s.evaluateSchedules(state)
-		if err := s.control.Expire(); err != nil {
-			fmt.Fprintf(os.Stderr, "control: %v\n", err)
-		}
 		select {
 		case <-ticker.C:
 		case <-stop:
@@ -82,6 +80,9 @@ func (s *Server) evaluateSchedules(state map[string]scheduleState) {
 		}
 		if now.Before(st.next) {
 			continue
+		}
+		if !s.mayRunLeft(s.leftBy(control.LeftSchedule, sc.ID)) {
+			continue // it waits for the website's list, or endLeft switches it off
 		}
 		sc := sc
 		s.startTask(func(ctx context.Context) {
@@ -190,6 +191,15 @@ func (s *Server) beginScheduleRun(sc schedules.Schedule) (sessionID string, star
 		return "", nil, fmt.Errorf("resolve session: %w", err)
 	}
 	sessionID = resolved.Session.ID
+	callerID, err := s.leftBy(control.LeftSchedule, sc.ID)
+	if err != nil {
+		return "", nil, err
+	}
+	if callerID != "" {
+		if err := s.control.Leave(control.Left{Kind: control.LeftSession, ID: sessionID, CallerID: callerID}); err != nil {
+			return "", nil, err
+		}
+	}
 	if err := s.schedules.AttachSession(runID, sessionID, filename); err != nil {
 		fmt.Fprintf(os.Stderr, "scheduler: attach session: %v\n", err)
 	}

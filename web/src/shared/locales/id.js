@@ -250,6 +250,8 @@ export default {
   'swarm.answerSent': 'Terkirim ke {name}',
   'swarm.alreadyAnswered': 'Pertanyaan ini sudah dijawab',
   'swarm.answerFailed': 'Jawaban Anda tidak terkirim: {error}',
+  'swarm.answerUnknown':
+    'Tidak diketahui apakah jawaban Anda sampai ke {name}. Periksa sesi itu sebelum Anda mengirimnya lagi.',
   'swarm.title': 'Swarm',
   'swarm.new': 'Swarm baru',
   'swarm.tooOld': 'pi-web di komputer itu terlalu lama untuk swarm. Ini adalah sesi biasa.',
@@ -300,8 +302,15 @@ export default {
   'swarm.pausedAway':
     'Jeda tidak menjangkau semua sesi di komputer lain. Sesi-sesi itu terus berjalan sampai Anda menghentikannya.',
   'swarm.pausedUnknown': 'Sesi-sesi ini tidak menjawab, dan mungkin masih bekerja: {names}.',
+  'swarm.notResumed': 'Tidak semua sesi dilanjutkan',
+  'swarm.orderRefused':
+    'Sesi-sesi ini tidak lagi menerima perintah dari komputer ini: {names}. Buka sesi tersebut untuk menjeda atau melanjutkannya di sana.',
+  'swarm.resumeHere':
+    'Sesi berikut masih dijeda: {names}. Untuk melanjutkannya, buka sesi ini di pi-web pada komputernya sendiri, atau di situs web, lalu tekan tombol di sana.',
   'swarm.stateIdle': 'Tidak sedang bekerja',
   'swarm.stateOffline': 'Mesin tidak merespons',
+  'swarm.stateSwitchedOff': 'Komputer dinonaktifkan untuk yang lain',
+  'swarm.stateTooOld': 'pi-web di sana terlalu lama',
   'swarm.pausedJobs': 'Program yang masih berjalan di latar belakang: {count}.',
   'swarm.held': 'Menunggu ruang di komputer ini',
   'swarm.heldTitle': 'Menunggu ruang di komputer ini',
@@ -1525,13 +1534,14 @@ export default {
   'workspace.updateAsked': 'Pembaruan {name} diminta',
   'workspace.autoUpdateOn': 'Pengaktifan pembaruan otomatis {name} diminta',
   'workspace.autoUpdateOff': 'Penonaktifan pembaruan otomatis {name} diminta',
-  'workspace.controlAllowed': '{name}: sekarang boleh meminta pekerjaan',
-  'workspace.controlEnded': '{name}: tidak boleh lagi meminta pekerjaan',
-  'workspace.controlWithoutAsking': '{name}: sekarang boleh bekerja tanpa bertanya kepada Anda',
-  'workspace.controlAsks': '{name}: bertanya kepada Anda lagi sebelum setiap pekerjaan',
-  'workspace.controlAsked': '{name}: meminta pekerjaan',
-  'workspace.controlStopped': '{name}: menghentikan pekerjaan yang telah dimulainya',
+  'workspace.controlOn': '{name}: komputer Anda yang lain boleh menggunakannya lagi',
+  'workspace.controlOff': '{name}: komputer Anda yang lain tidak boleh lagi menggunakannya',
   'workspace.controlRead': '{name}: melihat sesi, folder, atau model',
+  'workspace.controlStarted': '{name}: memulai sesi',
+  'workspace.controlMessage': '{name}: mengirim pesan',
+  'workspace.controlStopped': '{name}: menghentikan pekerjaan yang telah dimulainya',
+  'workspace.controlChanged': '{name}: mengubah sesuatu',
+  'workspace.controlRestarted': '{name}: memulai ulang pi-web',
   'workspace.controlRefused': '{name} meminta sesuatu yang tidak boleh dilakukannya',
   'workspace.lineReplaced':
     '{name} terhubung lagi saat koneksi sebelumnya masih terbuka. Ini normal setelah jaringan terputus. Jika terjadi berulang kali, kuncinya mungkin sedang digunakan di komputer lain: hapus {name} lalu tambahkan lagi.',
@@ -1730,61 +1740,13 @@ export default {
   'service.displayAllowedHint': 'Tema, bahasa, font, dan apa yang ditampilkan di chat.',
   'service.displayAdd':
     'Mengizinkan pi di sana mengubah tampilan situs web ini: tema, bahasa, font, dan apa yang ditampilkan di chat. Ini aktif untuk setiap komputer yang Anda tambahkan, juga untuk komputer yang pernah Anda hapus. Anda dapat menonaktifkannya di Pengaturan setelahnya.',
-  'control.startTitle': '{computer} meminta untuk memulai pekerjaan di {machine}',
-  'control.startTitleHere': '{computer} meminta untuk memulai pekerjaan di komputer ini',
-  'control.messageTitle': '{computer} meminta untuk melanjutkan pekerjaannya di {machine}',
-  'control.messageTitleHere': '{computer} meminta untuk melanjutkan pekerjaannya di komputer ini',
-  'control.fromSession': 'Diminta oleh sesi',
-  'control.session': 'Sesi',
-  'control.folder': 'Folder',
-  'control.newFolder': 'Folder ini belum ada. Folder akan dibuat.',
-  'control.model': 'Model',
-  'control.thinking': 'Tingkat berpikir',
-  'control.text': 'Yang akan disampaikan ke pi',
-  'control.lines': '{count} baris',
-  'control.rights':
-    'pi kemudian bekerja dengan hak akses pengguna Anda dan dapat menjalankan perintah. Persetujuan Anda juga mencakup pesan-pesan berikutnya ke sesi ini selama 24 jam.',
-  'control.readAll': 'Gulir ke akhir teks untuk menyetujui.',
-  'control.yes': 'Ya, mulai',
-  'control.yesMessage': 'Ya, kirim',
-  'control.no': 'Tidak',
-  'control.later': 'Nanti',
-  'control.more': '{count} lagi menunggu setelah ini',
-  'control.started': 'pi sedang mengerjakannya',
-  'control.failed': 'Tidak dimulai: {error}',
-  'control.switches': 'Komputer yang boleh meminta pekerjaan ke {machine}',
-  'control.switchesHint':
-    'pi di komputer yang Anda izinkan dapat melihat nama sesi, folder, dan model di {machine}, serta dapat meminta untuk memulai pekerjaan di sana.',
-  'control.tooOld': 'pi-web di {machine} terlalu lama untuk ini. Perbarui terlebih dahulu.',
+  'control.allowed': 'Komputer Anda yang lain boleh menggunakan {name}',
+  'control.allowedShort': 'Komputer Anda yang lain boleh menggunakan komputer ini',
+  'control.allowedHint':
+    'pi di komputer tersebut dapat membaca sesi, memulai pekerjaan, menjalankan perintah, serta mengubah file dan pengaturan di {name}.',
   'control.offThere':
-    'Belum ada yang berfungsi: fitur ini dimatikan di {machine}. Untuk menyalakannya, jalankan di sana:',
-  'control.lookAgain': 'Periksa lagi',
-  'control.needsTwoStep': 'Untuk mengizinkan komputer, aktifkan dulu masuk dua langkah.',
-  'control.notLoaded': 'Daftar komputer yang boleh meminta pekerjaan tidak dapat dimuat.',
-  'control.allowLabel': '{computer} boleh meminta pekerjaan ke {machine}',
-  'control.allowTitle': 'Izinkan {computer} meminta pekerjaan ke {machine}?',
-  'control.allowMessage':
-    'Anda akan ditanya sebelum setiap pekerjaan. Setelah Anda menyetujui, pi bekerja di {machine} dengan hak akses pengguna Anda dan dapat menjalankan perintah. Ini bukan sandbox.',
-  'control.chainOn':
-    '{machine} boleh meminta pekerjaan ke {others}, sehingga {computer} juga dapat menjangkaunya.',
-  'control.chainBefore':
-    '{others} boleh meminta pekerjaan ke {computer}, sehingga mereka juga dapat menjangkau {machine}.',
-  'control.codeHint':
-    'Ketik kode baru dari aplikasi autentikator Anda. Kode pemulihan juga dapat digunakan dan setelah itu tidak berlaku lagi.',
-  'control.allow': 'Izinkan',
-  'control.askEachTime': 'Tanya saya sebelum setiap pekerjaan',
-  'control.askEachTimeLabel': 'Tanya saya sebelum setiap pekerjaan dari {computer}',
-  'control.worksWithoutAsking':
-    '{computer} boleh bekerja di {machine} tanpa meminta persetujuan Anda.',
-  'control.withoutTitle': 'Biarkan {computer} bekerja di {machine} tanpa bertanya kepada Anda?',
-  'control.withoutMessage':
-    'Siapa pun yang mengendalikan pi di komputer itu kemudian dapat menjalankan perintah di {machine} kapan saja. Hanya catatan yang menunjukkannya setelahnya.',
-  'control.withoutConfirm': 'Jangan tanya saya',
-  'control.stopTitle':
-    'Hentikan juga pekerjaan yang dimulai oleh {computer}? Sedang berjalan: {count}',
-  'control.stopOnlyHere':
-    'Ini hanya menghentikan pekerjaan di {machine}. Pekerjaan yang dimulai dari sana di komputer lain tetap berjalan.',
-  'control.stop': 'Hentikan',
+    'Dinonaktifkan di komputer itu sendiri. Untuk mengizinkannya, jalankan di sana:',
+  'control.tooOld': 'pi-web di sana terlalu lama untuk ini.',
   'service.changesTitle': 'pi mengubah tampilan situs web ini',
   'service.changeSetting': 'pi di {machines} mengubah “{setting}” dari {before} menjadi {value}.',
   'service.changeThemeAdded': 'pi di {machines} menambahkan tema “{theme}”.',
