@@ -1546,13 +1546,14 @@ export default {
   'workspace.autoUpdateOn': 'L’activation des mises à jour automatiques de {name} a été demandée',
   'workspace.autoUpdateOff':
     'La désactivation des mises à jour automatiques de {name} a été demandée',
-  'workspace.controlAllowed': '{name} : peut désormais demander du travail',
-  'workspace.controlEnded': '{name} : ne peut plus demander de travail',
-  'workspace.controlWithoutAsking': '{name} : peut désormais travailler sans vous demander',
-  'workspace.controlAsks': '{name} : vous demandera de nouveau avant chaque tâche',
-  'workspace.controlAsked': '{name} : a demandé du travail',
-  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlOn': '{name} : vos autres ordinateurs peuvent de nouveau l’utiliser',
+  'workspace.controlOff': '{name} : vos autres ordinateurs ne peuvent plus l’utiliser',
   'workspace.controlRead': '{name} : a consulté des sessions, des dossiers ou des modèles',
+  'workspace.controlStarted': '{name} : a démarré une session',
+  'workspace.controlMessage': '{name} : a envoyé un message',
+  'workspace.controlStopped': '{name} : a arrêté un travail qu’elle avait commencé',
+  'workspace.controlChanged': '{name} : a modifié quelque chose',
+  'workspace.controlRestarted': '{name} : a redémarré pi-web',
   'workspace.controlRefused': '{name} a demandé quelque chose qu’elle n’a pas le droit de faire',
   'workspace.lineReplaced':
     '{name} s’est reconnectée alors que sa connexion précédente était encore ouverte. C’est normal après une perte du réseau. Si cela se reproduit sans cesse, sa clé est peut-être utilisée sur un autre ordinateur : supprimez {name}, puis ajoutez-la à nouveau.',
@@ -1751,61 +1752,12 @@ export default {
   'service.displayAllowedHint': 'Thème, langue, polices et ce que le chat affiche.',
   'service.displayAdd':
     "Autoriser pi sur cette machine à modifier l'apparence de ce site web : thème, langue, polices et ce que le chat affiche. Ceci est activé pour chaque ordinateur que vous ajoutez, même pour un ordinateur que vous aviez retiré auparavant. Vous pouvez le désactiver ensuite dans Paramètres.",
-  'control.startTitle': '{computer} demande de démarrer un travail sur {machine}',
-  'control.startTitleHere': '{computer} demande de démarrer un travail sur cet ordinateur',
-  'control.messageTitle': '{computer} demande de poursuivre son travail sur {machine}',
-  'control.messageTitleHere': '{computer} demande de poursuivre son travail sur cet ordinateur',
-  'control.fromSession': 'Demandé par la session',
-  'control.session': 'Session',
-  'control.folder': 'Dossier',
-  'control.newFolder': "Ce dossier n'existe pas encore. Il sera créé.",
-  'control.model': 'Modèle',
-  'control.thinking': 'Niveau de réflexion',
-  'control.text': 'Ce qui sera transmis à pi',
-  'control.lines': '{count} lignes',
-  'control.rights':
-    'pi travaille alors avec les droits de votre utilisateur et peut exécuter des commandes. Votre accord vaut aussi pour les messages suivants envoyés à cette session pendant 24 heures.',
-  'control.readAll': "Faites défiler jusqu'à la fin du texte pour accepter.",
-  'control.yes': 'Oui, le démarrer',
-  'control.yesMessage': "Oui, l'envoyer",
-  'control.no': 'Non',
-  'control.later': 'Plus tard',
-  'control.more': '{count} autres en attente après celle-ci',
-  'control.started': "pi s'en occupe",
-  'control.failed': 'Le démarrage a échoué : {error}',
-  'control.switches': 'Ordinateurs autorisés à demander du travail à {machine}',
-  'control.switchesHint':
-    "pi sur un ordinateur que vous autorisez voit les noms des sessions, des dossiers et des modèles sur {machine}, et peut demander d'y démarrer un travail.",
-  'control.tooOld': "pi-web sur {machine} est trop ancien pour cela. Mettez-le d'abord à jour.",
-  'control.offThere':
-    "Rien ne fonctionne encore : c'est désactivé sur {machine}. Pour l'activer, exécutez là-bas :",
-  'control.lookAgain': 'Vérifier à nouveau',
-  'control.needsTwoStep':
-    "Pour autoriser un ordinateur, activez d'abord la connexion en deux étapes.",
-  'control.notLoaded':
-    'Impossible de charger la liste des ordinateurs autorisés à demander du travail.',
-  'control.allowLabel': '{computer} peut demander du travail à {machine}',
-  'control.allowTitle': 'Laisser {computer} demander du travail à {machine} ?',
-  'control.allowMessage':
-    "Votre accord vous est demandé avant chaque travail. Après votre accord, pi travaille sur {machine} avec les droits de votre utilisateur et peut exécuter des commandes. Ce n'est pas un bac à sable.",
-  'control.chainOn':
-    '{machine} peut demander du travail à {others}, donc {computer} peut aussi les joindre.',
-  'control.chainBefore':
-    '{others} peuvent demander du travail à {computer}, donc ils peuvent aussi joindre {machine}.',
-  'control.codeHint':
-    "Saisissez un nouveau code de votre application d'authentification. Un code de récupération fonctionne aussi et est alors épuisé.",
-  'control.allow': 'Autoriser',
-  'control.askEachTime': 'Me demander avant chaque travail',
-  'control.askEachTimeLabel': 'Me demander avant chaque travail de {computer}',
-  'control.worksWithoutAsking': '{computer} peut travailler sur {machine} sans vous demander.',
-  'control.withoutTitle': 'Laisser {computer} travailler sur {machine} sans vous demander ?',
-  'control.withoutMessage':
-    'Quiconque contrôle pi sur cet ordinateur pourra alors exécuter des commandes sur {machine} à tout moment. Seul le journal en garde la trace ensuite.',
-  'control.withoutConfirm': 'Ne pas me demander',
-  'control.stopTitle': 'Arrêter aussi le travail démarré par {computer} ? En cours : {count}',
-  'control.stopOnlyHere':
-    "Cela n'arrête que le travail sur {machine}. Le travail qui a été démarré depuis cet ordinateur sur d'autres ordinateurs continue.",
-  'control.stop': "L'arrêter",
+  'control.allowed': 'Vos autres ordinateurs peuvent utiliser {name}',
+  'control.allowedShort': 'Vos autres ordinateurs peuvent utiliser celui-ci',
+  'control.allowedHint':
+    'pi, là-bas, peut lire des sessions, démarrer des travaux, exécuter des commandes, et modifier des fichiers et des paramètres ici.',
+  'control.offThere': 'Désactivé sur l’ordinateur lui-même. Pour l’autoriser, exécutez là-bas :',
+  'control.tooOld': 'pi-web, là-bas, est trop ancien pour cette fonction.',
   'service.changesTitle': "pi a modifié l'apparence de ce site web",
   'service.changeSetting': 'pi sur {machines} a modifié « {setting} » : {before} → {value}.',
   'service.changeThemeAdded': 'pi sur {machines} a ajouté le thème « {theme} ».',

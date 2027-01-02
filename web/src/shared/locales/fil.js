@@ -1542,14 +1542,14 @@ export default {
   'workspace.updateAsked': 'Hiniling ang pag-update ng {name}',
   'workspace.autoUpdateOn': 'Hiniling ang pag-on ng mga awtomatikong pag-update ng {name}',
   'workspace.autoUpdateOff': 'Hiniling ang pag-off ng mga awtomatikong pag-update ng {name}',
-  'workspace.controlAllowed': '{name}: maaari na ngayong humiling ng trabaho',
-  'workspace.controlEnded': '{name}: hindi na maaaring humiling ng trabaho',
-  'workspace.controlWithoutAsking':
-    '{name}: maaari na ngayong magtrabaho nang hindi nagtatanong sa iyo',
-  'workspace.controlAsks': '{name}: magtatanong muli sa iyo bago ang bawat trabaho',
-  'workspace.controlAsked': '{name}: humiling ng trabaho',
-  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlOn': '{name}: maaari na itong gamitin muli ng iyong iba pang computer',
+  'workspace.controlOff': '{name}: hindi na ito maaaring gamitin ng iyong iba pang computer',
   'workspace.controlRead': '{name}: tumingin sa mga session, folder o model',
+  'workspace.controlStarted': '{name}: nagsimula ng session',
+  'workspace.controlMessage': '{name}: nagpadala ng mensahe',
+  'workspace.controlStopped': '{name}: itinigil ang trabahong sinimulan nito',
+  'workspace.controlChanged': '{name}: may binago',
+  'workspace.controlRestarted': '{name}: nag-restart ng pi-web',
   'workspace.controlRefused': '{name} ay humiling ng bagay na hindi nito maaaring gawin',
   'workspace.lineReplaced':
     'Kumonekta muli ang {name} habang bukas pa ang nauna nitong koneksyon. Normal ito pagkatapos mawala ang network. Kung paulit-ulit itong nangyayari, maaaring ginagamit ang key nito sa ibang computer: alisin ang {name} at idagdag itong muli.',
@@ -1748,61 +1748,12 @@ export default {
   'service.displayAllowedHint': 'Theme, wika, mga font at kung ano ang ipinapakita ng chat.',
   'service.displayAdd':
     'Payagan ang pi roon na baguhin ang hitsura ng website na ito: theme, wika, mga font at kung ano ang ipinapakita ng chat. Naka-on ito para sa bawat computer na idaragdag mo, pati sa computer na inalis mo dati. Maaari mo itong i-off sa Mga Setting pagkatapos.',
-  'control.startTitle': 'Humihiling ang {computer} na magsimula ng trabaho sa {machine}',
-  'control.startTitleHere': 'Humihiling ang {computer} na magsimula ng trabaho sa computer na ito',
-  'control.messageTitle': 'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa {machine}',
-  'control.messageTitleHere':
-    'Humihiling ang {computer} na ipagpatuloy ang trabaho nito sa computer na ito',
-  'control.fromSession': 'Hiniling ng session',
-  'control.session': 'Sesyon',
-  'control.folder': 'Folder',
-  'control.newFolder': 'Wala pa ang folder na ito. Gagawin ito.',
-  'control.model': 'Modelo',
-  'control.thinking': 'Antas ng pag-iisip',
-  'control.text': 'Ang sasabihin kay pi',
-  'control.lines': '{count} linya',
-  'control.rights':
-    'Gagana na ang pi gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Sasaklawin din ng iyong pagsang-ayon ang iba pang mensahe sa session na ito sa loob ng 24 na oras.',
-  'control.readAll': 'I-scroll hanggang dulo ng teksto para makapagsabi ng oo.',
-  'control.yes': 'Oo, simulan ito',
-  'control.yesMessage': 'Oo, ipadala ito',
-  'control.no': 'Hindi',
-  'control.later': 'Mamaya',
-  'control.more': '{count} pa ang naghihintay pagkatapos nito',
-  'control.started': 'Ginagawa na ito ng pi',
-  'control.failed': 'Hindi ito nasimulan: {error}',
-  'control.switches': 'Mga computer na puwedeng humiling ng trabaho sa {machine}',
-  'control.switchesHint':
-    'Ang pi sa isang computer na pinapayagan mo ay nakikita ang mga pangalan ng mga session, folder at modelo sa {machine}, at puwedeng humiling na magsimula ng trabaho doon.',
-  'control.tooOld': 'Masyadong luma ang pi-web sa {machine} para dito. I-update muna ito.',
-  'control.offThere':
-    'Wala pang gumagana: naka-off ito sa {machine}. Para i-on ito, patakbuhin doon ang:',
-  'control.lookAgain': 'Tingnan muli',
-  'control.needsTwoStep': 'Para payagan ang isang computer, i-on muna ang two-step na pag-sign in.',
-  'control.notLoaded': 'Hindi ma-load kung aling mga computer ang puwedeng humiling ng trabaho.',
-  'control.allowLabel': 'Puwedeng humiling ng trabaho ang {computer} sa {machine}',
-  'control.allowTitle': 'Payagan ang {computer} na humiling ng trabaho sa {machine}?',
-  'control.allowMessage':
-    'Tatanungin ka bago ang bawat trabaho. Pagkatapos ng iyong pagsang-ayon, gagana ang pi sa {machine} gamit ang mga karapatan ng iyong user at puwedeng magpatakbo ng mga command. Hindi ito sandbox.',
-  'control.chainOn':
-    'Puwedeng humiling ng trabaho ang {machine} sa {others}, kaya maaabot din sila ng {computer}.',
-  'control.chainBefore':
-    'Puwedeng humiling ng trabaho ang {others} sa {computer}, kaya maaabot din nila ang {machine}.',
-  'control.codeHint':
-    'Mag-type ng bagong code mula sa iyong authenticator app. Puwede rin ang recovery code, at magagamit na ito.',
-  'control.allow': 'Payagan',
-  'control.askEachTime': 'Tanungin ako bago ang bawat trabaho',
-  'control.askEachTimeLabel': 'Tanungin ako bago ang bawat trabaho mula sa {computer}',
-  'control.worksWithoutAsking':
-    'Puwedeng magtrabaho ang {computer} sa {machine} nang hindi humihingi ng pahintulot sa iyo.',
-  'control.withoutTitle': 'Hayaang gumawa ang {computer} sa {machine} nang hindi ka tinatanong?',
-  'control.withoutMessage':
-    'Ang sinumang may hawak ng pi sa computer na iyon ay makakapagpatakbo na ng mga command sa {machine} anumang oras. Ang talaan lang ang magpapakita nito pagkatapos.',
-  'control.withoutConfirm': 'Huwag akong tanungin',
-  'control.stopTitle': 'Ihinto rin ang trabahong sinimulan ng {computer}? Tumatakbo: {count}',
-  'control.stopOnlyHere':
-    'Ang trabaho lang sa {machine} ang ihihinto nito. Magpapatuloy ang trabahong sinimulan mula roon sa ibang mga computer.',
-  'control.stop': 'Ihinto ito',
+  'control.allowed': 'Maaaring gamitin ng iyong iba pang computer ang {name}',
+  'control.allowedShort': 'Maaaring gamitin ng iyong iba pang computer ang isang ito',
+  'control.allowedHint':
+    'Ang pi doon ay maaaring magbasa ng mga session, magsimula ng trabaho, magpatakbo ng mga command, at magbago ng mga file at setting dito.',
+  'control.offThere': 'Naka-off sa mismong computer. Para payagan ito, patakbuhin doon ang:',
+  'control.tooOld': 'Masyadong luma ang pi-web doon para rito.',
   'service.changesTitle': 'Binago ng pi ang hitsura ng website na ito',
   'service.changeSetting':
     'Binago ng pi sa {machines} ang “{setting}” mula {before} patungong {value}.',

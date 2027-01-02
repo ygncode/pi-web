@@ -1519,13 +1519,14 @@ export default {
   'workspace.updateAsked': 'Kemas kini untuk {name} telah diminta',
   'workspace.autoUpdateOn': 'Menghidupkan kemas kini automatik untuk {name} telah diminta',
   'workspace.autoUpdateOff': 'Mematikan kemas kini automatik untuk {name} telah diminta',
-  'workspace.controlAllowed': '{name}: kini boleh meminta kerja',
-  'workspace.controlEnded': '{name}: tidak lagi boleh meminta kerja',
-  'workspace.controlWithoutAsking': '{name}: kini boleh bekerja tanpa bertanya kepada anda',
-  'workspace.controlAsks': '{name}: bertanya kepada anda semula sebelum setiap kerja',
-  'workspace.controlAsked': '{name}: telah meminta kerja',
-  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlOn': '{name}: komputer anda yang lain boleh menggunakannya semula',
+  'workspace.controlOff': '{name}: komputer anda yang lain tidak boleh lagi menggunakannya',
   'workspace.controlRead': '{name}: melihat sesi, folder atau model',
+  'workspace.controlStarted': '{name}: memulakan sesi',
+  'workspace.controlMessage': '{name}: menghantar mesej',
+  'workspace.controlStopped': '{name}: menghentikan kerja yang telah dimulakannya',
+  'workspace.controlChanged': '{name}: mengubah sesuatu',
+  'workspace.controlRestarted': '{name}: memulakan semula pi-web',
   'workspace.controlRefused': '{name} meminta sesuatu yang tidak dibenarkan baginya',
   'workspace.lineReplaced':
     '{name} bersambung semula semasa sambungannya yang terdahulu masih terbuka. Itu perkara biasa selepas rangkaian terputus. Jika ia berlaku berulang kali, kuncinya mungkin sedang digunakan pada komputer lain: alih keluar {name} dan tambahkannya semula.',
@@ -1725,61 +1726,13 @@ export default {
   'service.displayAllowedHint': 'Tema, bahasa, fon dan apa yang dipaparkan dalam sembang.',
   'service.displayAdd':
     'Benarkan pi di sana mengubah rupa laman web ini: tema, bahasa, fon dan apa yang dipaparkan dalam sembang. Ini dihidupkan untuk setiap komputer yang anda tambah, juga untuk komputer yang pernah anda alih keluar. Anda boleh mematikannya dalam Tetapan selepas itu.',
-  'control.startTitle': '{computer} meminta untuk memulakan kerja pada {machine}',
-  'control.startTitleHere': '{computer} meminta untuk memulakan kerja pada komputer ini',
-  'control.messageTitle': '{computer} meminta untuk meneruskan kerjanya pada {machine}',
-  'control.messageTitleHere': '{computer} meminta untuk meneruskan kerjanya pada komputer ini',
-  'control.fromSession': 'Diminta oleh sesi',
-  'control.session': 'Sesi',
-  'control.folder': 'Folder',
-  'control.newFolder': 'Folder ini belum wujud. Ia akan dicipta.',
-  'control.model': 'Model',
-  'control.thinking': 'Tahap pemikiran',
-  'control.text': 'Apa yang akan dimaklumkan kepada pi',
-  'control.lines': '{count} baris',
-  'control.rights':
-    'pi kemudian bekerja dengan hak pengguna anda dan boleh menjalankan arahan. Persetujuan anda juga meliputi mesej seterusnya kepada sesi ini selama 24 jam.',
-  'control.readAll': 'Tatal ke penghujung teks untuk bersetuju.',
-  'control.yes': 'Ya, mulakan',
-  'control.yesMessage': 'Ya, hantar',
-  'control.no': 'Tidak',
-  'control.later': 'Nanti',
-  'control.more': '{count} lagi menunggu selepas ini',
-  'control.started': 'pi sedang mengusahakannya',
-  'control.failed': 'Ia tidak dimulakan: {error}',
-  'control.switches': 'Komputer yang boleh meminta {machine} untuk melakukan kerja',
-  'control.switchesHint':
-    'pi pada komputer yang anda benarkan dapat melihat nama sesi, folder dan model pada {machine}, dan boleh meminta untuk memulakan kerja di sana.',
-  'control.tooOld': 'pi-web pada {machine} terlalu lama untuk ini. Kemas kininya dahulu.',
+  'control.allowed': 'Komputer anda yang lain boleh menggunakan {name}',
+  'control.allowedShort': 'Komputer anda yang lain boleh menggunakan yang ini',
+  'control.allowedHint':
+    'pi di sana boleh membaca sesi, memulakan kerja, menjalankan arahan, serta mengubah fail dan tetapan di sini.',
   'control.offThere':
-    'Belum ada yang berfungsi: ini dimatikan pada {machine}. Untuk menghidupkannya, jalankan di sana:',
-  'control.lookAgain': 'Semak semula',
-  'control.needsTwoStep': 'Untuk membenarkan komputer, hidupkan log masuk dua langkah dahulu.',
-  'control.notLoaded': 'Komputer yang boleh meminta kerja tidak dapat dimuatkan.',
-  'control.allowLabel': '{computer} boleh meminta {machine} untuk melakukan kerja',
-  'control.allowTitle': 'Benarkan {computer} meminta {machine} untuk melakukan kerja?',
-  'control.allowMessage':
-    'Anda akan ditanya sebelum setiap kerja. Selepas anda bersetuju, pi bekerja pada {machine} dengan hak pengguna anda dan boleh menjalankan arahan. Ini bukan sandbox.',
-  'control.chainOn':
-    '{machine} boleh meminta {others} untuk melakukan kerja, jadi {computer} juga boleh mencapai mereka.',
-  'control.chainBefore':
-    '{others} boleh meminta {computer} untuk melakukan kerja, jadi mereka juga boleh mencapai {machine}.',
-  'control.codeHint':
-    'Taip kod baharu daripada aplikasi pengesah anda. Kod pemulihan juga boleh digunakan dan akan dihabiskan selepas itu.',
-  'control.allow': 'Benarkan',
-  'control.askEachTime': 'Tanya saya sebelum setiap kerja',
-  'control.askEachTimeLabel': 'Tanya saya sebelum setiap kerja daripada {computer}',
-  'control.worksWithoutAsking':
-    '{computer} boleh bekerja pada {machine} tanpa bertanya kepada anda.',
-  'control.withoutTitle': 'Benarkan {computer} bekerja pada {machine} tanpa bertanya kepada anda?',
-  'control.withoutMessage':
-    'Sesiapa yang mengawal pi pada komputer itu kemudian boleh menjalankan arahan pada {machine} pada bila-bila masa. Hanya rekod yang menunjukkannya selepas itu.',
-  'control.withoutConfirm': 'Jangan tanya saya',
-  'control.stopTitle':
-    'Hentikan juga kerja yang dimulakan oleh {computer}? Sedang berjalan: {count}',
-  'control.stopOnlyHere':
-    'Ini hanya menghentikan kerja pada {machine}. Kerja yang dimulakan dari sana pada komputer lain diteruskan.',
-  'control.stop': 'Hentikan',
+    'Dimatikan pada komputer itu sendiri. Untuk membenarkannya, jalankan di sana:',
+  'control.tooOld': 'pi-web di sana terlalu lama untuk ini.',
   'service.changesTitle': 'pi telah mengubah rupa laman web ini',
   'service.changeSetting':
     'pi pada {machines} mengubah “{setting}” daripada {before} kepada {value}.',

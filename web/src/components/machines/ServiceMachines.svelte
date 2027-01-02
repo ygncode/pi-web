@@ -18,7 +18,6 @@
   import { PI_WEB } from './terminal-told.svelte.js';
   import { machineStatusLabel } from './machine-entries.js';
   import { knowsAutoUpdate } from './auto-update.js';
-  import MachineControl from './MachineControl.svelte';
   import AutoUpdateFailure from './AutoUpdateFailure.svelte';
   import AutoUpdateSetting from './AutoUpdateSetting.svelte';
   import {
@@ -57,7 +56,7 @@
   let told = $state(updatesTold());
   const hasOptions = (machine) =>
     typeof machine.displayAllowed === 'boolean' ||
-    typeof machine.control === 'number' ||
+    typeof machine.controlAllowed === 'boolean' ||
     (machine.status !== 'offline' &&
       (typeof machine.terminal === 'boolean' || knowsAutoUpdate(machine)));
   const known = $derived(machinesStore.machines.filter(knowsUpdates));
@@ -144,11 +143,11 @@
     }
   }
 
-  async function allowDisplay(machine, allowed) {
+  async function save(path, body) {
     busy = true;
     error = '';
     try {
-      await post('/api/machines/display', { id: machine.id, allowed });
+      await post(path, body);
     } catch (err) {
       error = err.message;
     } finally {
@@ -270,7 +269,7 @@
               const wanted = event.currentTarget.checked;
               // Shown as it is until the website has saved it.
               event.currentTarget.checked = machine.displayAllowed;
-              allowDisplay(machine, wanted);
+              save('/api/machines/display', { id: machine.id, allowed: wanted });
             }}
           /><span class="slider"></span></label
         >
@@ -300,8 +299,35 @@
         <span class="hint">{t(machine.terminal ? 'service.on' : 'service.off')}</span>
       </div>
     {/if}
-    {#if typeof machine.control === 'number'}
-      <MachineControl {machine} machines={machinesStore.machines} {fetchImpl} />
+    {#if typeof machine.controlAllowed === 'boolean'}
+      <div class="service-machine-option" data-machine-control={machine.id}>
+        <div>
+          <span class="name">{t('control.allowedShort')}</span>
+          <span class="hint" id={`control-hint-${machine.id}`}
+            >{t('control.allowedHint')}
+            {#if machine.controlOn === false}
+              {t('control.offThere')}
+              <code>{PI_WEB} <span>remote control on</span></code>
+            {:else if machine.status !== 'offline' && machine.control !== 2}
+              {t('control.tooOld')}
+            {/if}</span
+          >
+        </div>
+        <label class="settings-toggle"
+          ><input
+            type="checkbox"
+            aria-label={t('control.allowed', { name: machine.name })}
+            aria-describedby={`control-hint-${machine.id}`}
+            checked={machine.controlAllowed}
+            disabled={busy}
+            onchange={(event) => {
+              const wanted = event.currentTarget.checked;
+              event.currentTarget.checked = machine.controlAllowed;
+              save('/api/machines/control', { id: machine.id, allowed: wanted });
+            }}
+          /><span class="slider"></span></label
+        >
+      </div>
     {/if}
   </div>
 {/snippet}
