@@ -437,6 +437,8 @@
       diffIndicators: 'classic',
       hunkSeparators: 'line-info-basic',
       expansionLineCount: Infinity,
+      // Otherwise a press is lost while the view scrolls and for 120 ms after it.
+      pointerEventsOnScroll: true,
       enableLineSelection: true,
       enableGutterUtility: true,
       lineHoverHighlight: 'both',
