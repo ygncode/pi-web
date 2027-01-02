@@ -210,5 +210,12 @@ added machine; only the way there is another one (`machines.Remote.Send`).
   for a press on a page. Before an answer is sent, the session is read again: a question that was
   answered elsewhere gets no second answer. When the answer got lost, the page says that it is not
   known. "Start anyway" is `do=start` at `/api/pause-session`.
+- **What a session there has started itself** is known only from what was seen. When that was
+  forgotten, a press looks once before it says that there is no such session. "Start anyway" is taken
+  from the computer that leads the session above it (`leadComputer`); pause, stop and resume are not,
+  because their numbers are kept for each session.
+- **An end of a session in no swarm here** is told when somebody wrote to it with `pi-web-ctl`. The
+  first one causes a look at all sessions there, the next ones nothing (`strangers`). One that was
+  archived at that look and restored later is found at the next look at all.
 - **Not yet:** links to such a session. This pi-web has no pages of that computer, so the user opens
   it on the website.

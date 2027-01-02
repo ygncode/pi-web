@@ -40,6 +40,7 @@ const (
 	websitePageAge = 5 * time.Minute
 	// A look that failed is repeated this often, each time after twice the time.
 	websiteRetries   = 3
+	maxStrangers     = 1000
 	maxWebsiteAnswer = 4 << 20
 )
 
@@ -222,7 +223,9 @@ func (s *Server) watchThroughWebsite(ctx context.Context, key string, signs <-ch
 			if isAll {
 				err = errors.Join(err, s.lookThroughWebsite(ctx, computer, seen))
 			} else if !s.knowsAll(key, ended) { // one that a session there has just started
+				began := s.now()
 				err = errors.Join(err, s.lookThroughWebsite(ctx, computer, seen))
+				s.websiteSeen.noteStrangers(key, ended, began)
 			} else {
 				err = errors.Join(err, s.lookAtEnded(ctx, computer, ended))
 			}
@@ -298,7 +301,7 @@ func (s *Server) lookAtEnded(ctx context.Context, computer machines.Remote, ende
 func (s *Server) knowsAll(key string, ended map[string]bool) bool {
 	for id := range ended {
 		starter, err := s.swarms.AwayStartedBy(key, id)
-		if _, isBelow := s.websiteSeen.below(key, id); err != nil || starter == "" && !isBelow {
+		if _, isBelow := s.websiteSeen.below(key, id); err != nil || starter == "" && !isBelow && !s.websiteSeen.isStranger(key, id) {
 			return false
 		}
 	}
@@ -351,6 +354,9 @@ type websiteSeen struct {
 	// What the next look is about: all sessions, or those whose end was told.
 	all   map[string]bool
 	ended map[string]map[string]bool
+	// strangers are sessions there that a look did not find in any swarm of this computer.
+	// None of them can come into one later: who started a session does not change.
+	strangers map[string]map[string]bool
 	// asking is one look for pages at a time for each computer.
 	asking sync.Map // key → *sync.Mutex
 }
@@ -379,6 +385,34 @@ func (seen *websiteSeen) noteEnded(key, sessionID string) {
 		seen.ended[key] = map[string]bool{}
 	}
 	seen.ended[key][sessionID] = true
+}
+
+// noteStrangers is called after a look at all sessions there that began at began.
+func (seen *websiteSeen) noteStrangers(key string, ended map[string]bool, began time.Time) {
+	seen.mu.Lock()
+	defer seen.mu.Unlock()
+	look, ok := seen.last[key]
+	if !ok || look.at.Before(began) || look.until.Sub(look.at) <= websiteOffAge {
+		return // it failed, or something has changed since
+	}
+	for id := range ended {
+		if _, isKnown := look.sessions[id]; isKnown {
+			continue
+		}
+		if seen.strangers == nil {
+			seen.strangers = map[string]map[string]bool{}
+		}
+		if seen.strangers[key] == nil || len(seen.strangers[key]) >= maxStrangers {
+			seen.strangers[key] = map[string]bool{}
+		}
+		seen.strangers[key][id] = true
+	}
+}
+
+func (seen *websiteSeen) isStranger(key, sessionID string) bool {
+	seen.mu.Lock()
+	defer seen.mu.Unlock()
+	return seen.strangers[key][sessionID]
 }
 
 func (seen *websiteSeen) takeWanted(key string) (isAll bool, ended map[string]bool) {
