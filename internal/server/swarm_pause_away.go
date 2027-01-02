@@ -269,7 +269,14 @@ func (s *Server) handlePauseSession(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "only the computer of a swarm's lead can do this", "code": orderBySession})
 		return
 	}
-	if isLead, err := s.isLedFrom(s.guestComputer(r), id); err != nil || !isLead {
+	computer := s.guestComputer(r)
+	isLead, err := s.isLedFrom(computer, id)
+	if what == orderStart && !isLead {
+		// One that a session of its swarm has started here. Not for the others: their
+		// numbers are kept for each session.
+		isLead = computer != "" && s.leadComputer(id) == computer
+	}
+	if err != nil || !isLead {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "this session belongs to no swarm of that computer", "code": orderNotLedFromThere})
 		return
 	}

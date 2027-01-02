@@ -443,3 +443,94 @@ func TestTheLeadsComputerHearsOnceOfAnEndThere(t *testing.T) {
 		t.Fatalf("a session of no swarm: %q", got)
 	}
 }
+
+// rest waits until nothing is asked any more, and returns how much was asked until then.
+func (site *controlWebsite) rest() (asked int) {
+	for still := 0; still < 12; {
+		time.Sleep(50 * time.Millisecond)
+		if now := site.countAsked(); now != asked {
+			asked, still = now, 0
+		} else {
+			still++
+		}
+	}
+	return asked
+}
+
+func TestStartAnywayForWhatASessionThereHasStarted(t *testing.T) {
+	_, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+	if err := startsThere(t, mini, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if err := mini.swarms.Wait("helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	win.websiteSeen.drop(win.websiteKey(controlMiniID))
+	waitUntil(t, "the waiting one on the page", func() bool {
+		all, _ := swarmOfLead(t, url)
+		return len(all) == 3 && all[2].State == "held"
+	})
+	if status, text := pressOn(t, win, url, "helper.jsonl", `"do":"start"`); status != http.StatusOK {
+		t.Fatal(status, text)
+	}
+	if waits, err := mini.swarms.IsWaiting("helper.jsonl"); err != nil || waits {
+		t.Fatal("it waits on", err)
+	}
+}
+
+// What was seen there is forgotten after many commands. The buttons are still on the page.
+func TestAPressFindsASessionThatWasForgotten(t *testing.T) {
+	site, win, mini, url, there, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+	if err := startsThere(t, mini, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	site.rest()
+	key := win.websiteKey(controlMiniID)
+	win.websiteSeen.drop(key)
+	if status, text := pressOn(t, win, url, "helper.jsonl", `"do":"stop"`); status != http.StatusOK {
+		t.Fatal(status, text)
+	}
+	there.mu.Lock()
+	stopped := there.abortCalls
+	there.mu.Unlock()
+	if stopped != 1 {
+		t.Fatalf("stopped %d times", stopped)
+	}
+	writeSessionFile(t, mini.sessionsDir, "p", "stranger.jsonl")
+	win.websiteSeen.drop(key)
+	if status, text := pressOn(t, win, url, "stranger.jsonl", `"do":"stop"`); status != http.StatusNotFound {
+		t.Fatal(status, text)
+	}
+}
+
+// Somebody wrote to it with pi-web-ctl, so its ends are told here. Each look costs live time.
+func TestTheEndOfASessionInNoSwarmAsksForNothing(t *testing.T) {
+	site, win, mini, url, _, ctl := startWebsiteSwarm(t)
+	id, _ := ctl.json("session", "new", "--machine", "mini", "--project", t.TempDir())["id"].(string)
+	writeSessionFile(t, mini.sessionsDir, "p", "stranger.jsonl")
+	swarmOfLead(t, url)
+	site.rest()
+	ended := func(sessionID string) int {
+		before := site.countAsked()
+		mini.queueControlNews(control.Caller{ID: mini.websiteKey(controlWinID)}, remote.ControlNews{SessionID: sessionID, State: "finished"})
+		return site.rest() - before
+	}
+	if first := ended("stranger.jsonl"); first == 0 {
+		t.Fatal("nobody looked whether it is in the swarm")
+	}
+	for range 3 {
+		if asked := ended("stranger.jsonl"); asked != 0 {
+			t.Fatalf("%d requests for it", asked)
+		}
+	}
+	// One that was started in the meantime is still found.
+	if err := startsThere(t, mini, id, "helper.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	ended("helper.jsonl")
+	if _, ok := win.websiteSeen.below(win.websiteKey(controlMiniID), "helper.jsonl"); !ok {
+		t.Fatal("the new one is not known")
+	}
+}

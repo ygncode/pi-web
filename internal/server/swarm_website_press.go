@@ -49,8 +49,13 @@ func (s *Server) pressAway(w http.ResponseWriter, r *http.Request, swarm swarms.
 	isOurs := func(id string) bool {
 		return slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == press.Machine && away.SessionID == id && id != "" })
 	}
-	below, _ := s.websiteSeen.below(press.Machine, press.ID)
-	if !isWebsite || press.ID == "" || !isOurs(press.ID) && !isOurs(below.top) {
+	// One that a session there has started is known only from what was seen.
+	isInSwarm := func() bool {
+		below, _ := s.websiteSeen.below(press.Machine, press.ID)
+		return isOurs(press.ID) || isOurs(below.top)
+	}
+	hasSome := slices.ContainsFunc(all, func(away swarms.Away) bool { return away.Machine == press.Machine && away.SessionID != "" })
+	if !isWebsite || press.ID == "" || !hasSome {
 		writeJSONError(w, http.StatusNotFound, "this swarm has no such session")
 		return false
 	}
@@ -62,6 +67,16 @@ func (s *Server) pressAway(w http.ResponseWriter, r *http.Request, swarm swarms.
 	// A page that is closed must not leave it half done.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), awayPressTimeout)
 	defer cancel()
+	if !isInSwarm() {
+		if err := s.seeThroughWebsite(ctx, computer, nil); err != nil {
+			s.writePressFailed(w, err)
+			return false
+		}
+		if !isInSwarm() {
+			writeJSONError(w, http.StatusNotFound, "this swarm has no such session")
+			return false
+		}
+	}
 	id := url.QueryEscape(press.ID)
 	var path string
 	var body io.Reader
