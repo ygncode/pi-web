@@ -1066,6 +1066,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'MEM',
   'usage.title': 'Ginagamit na CPU at memory sa {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'Walang mga numero sa ngayon. Buksan itong muli para subukan ulit.',
 
   'settings.artifacts': 'Mga Artifact',
   'settings.showArtifacts': 'Ipakita ang panel ng Artifact',

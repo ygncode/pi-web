@@ -1059,6 +1059,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'RAM',
   'usage.title': 'CPU y memoria en uso en {name}',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': 'No hay datos en este momento. Vuelve a abrir esto para reintentarlo.',
 
   'settings.artifacts': 'Artefactos',
   'settings.showArtifacts': 'Mostrar el panel de artefactos',

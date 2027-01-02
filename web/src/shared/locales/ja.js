@@ -1059,6 +1059,8 @@ export default {
   'usage.cpu': 'CPU',
   'usage.memory': 'メモリ',
   'usage.title': '{name} の CPU とメモリの使用状況',
+  // In place of the numbers, when the computer gave none or they have stopped.
+  'usage.none': '現在、数値を取得できません。もう一度開くと再試行します。',
 
   'settings.artifacts': 'アーティファクト',
   'settings.showArtifacts': 'アーティファクトパネルを表示',
