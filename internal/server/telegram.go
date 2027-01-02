@@ -892,7 +892,11 @@ func (b *telegramBot) say(text string) {
 	for _, part := range telegram.Split(b.client.WithoutToken(text), telegramMaxParts, "… The rest is in pi-web.") {
 		b.unsent = append(b.unsent, telegramMessage{b.config.Owner.ID, part})
 	}
-	b.unsent = b.unsent[max(0, len(b.unsent)-telegramMaxUnsent):]
+	if tooMany := len(b.unsent) - telegramMaxUnsent; tooMany > 0 {
+		// The first one left makes room for the word about it.
+		b.unsent = b.unsent[tooMany:]
+		b.unsent[0].text = "Telegram could not be reached for a while. Older answers were left out; they are in pi-web."
+	}
 	signal(b.hasUnsent)
 }
 

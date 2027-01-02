@@ -17,7 +17,7 @@ The owner of a pi-web can write to pi from the Telegram app. `internal/telegram`
 - `telegram.json` is written in one step, mode 0600, with an access list of its own on Windows. On Unix it is not used when others can read it. The Files tab, Diff and previews do not show that folder (`internal/ownfiles`).
 - No answer of the API has it. It is part of each address at Telegram, and Go puts addresses into its errors: `Client.call` takes them out. The client follows no redirect, and replaces the token in every text that it sends.
 - `/api/telegram` takes changes only from pi-web's own page (`auth.FromOwnPage`). It is not one of `forwardedPaths`, so neither a hub nor the website reaches it. A headless pi-web has no bot.
-- **pi can read the file,** as every other key of this user. This protects it from other users, pages and logs, not from pi.
+- **pi can read the file,** as every other key of this user. Without `PI_WEB_TOKEN` any program of this computer, so also pi, can send the `Origin` of the page itself and set the bot up. This protects it from other users, pages and logs, not from pi.
 - `PI_WEB_TELEGRAM_API` is for tests. It accepts only `http` at an IP address of this computer, so the token cannot be sent elsewhere with it.
 - Uninstalling removes the file by the rules for [the website's key](remote-control.md#connecting). Otherwise a pi-web installed later would listen to the bot by itself.
 
@@ -41,7 +41,7 @@ The owner of a pi-web can write to pi from the Telegram app. `internal/telegram`
 | 20 messages wait | The next one is refused |
 | `/stop` | First drops the waiting messages from Telegram, then stops pi. Those from the browser stay |
 | A long answer | At most 5 messages of 4096 characters |
-| Telegram does not answer | Tried again, up to once a minute. Kept in memory only: the answer is in the session |
+| Telegram does not answer | Tried again, up to once a minute. The last 50 texts are kept, in memory only, and the owner is told when older ones were left out. The answers are in the session |
 
 Answers are plain text without link previews: for a preview Telegram opens the address, which a model wrote and could carry data out with.
 

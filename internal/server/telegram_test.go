@@ -922,3 +922,34 @@ func TestTheTokenIsTakenOutBeforeTheTextIsCut(t *testing.T) {
 		t.Fatal(all)
 	}
 }
+
+func TestRemovingTelegramAlsoDropsWhatWaitsInAnOlderSession(t *testing.T) {
+	box := paired(t)
+	box.api.write(ownerID, "one")
+	box.pi.waitFor(t, "one")
+	older := box.pi.lastSession()
+	if err := box.s.chatQueue.SetPaused(older, true); err != nil {
+		t.Fatal(err)
+	}
+	box.api.write(ownerID, "DELETE IT")
+	box.waitForQueue(t, older, 1)
+	box.s.telegram.talkMu.Lock()
+	box.s.telegram.talk.Session = "" // as after it was archived
+	box.s.telegram.talkMu.Unlock()
+	box.must(t, map[string]any{"action": "remove"})
+	box.waitForQueue(t, older, 0)
+}
+
+func TestTelegramSaysWhenAnswersWereLeftOut(t *testing.T) {
+	box := paired(t)
+	box.api.set("sendMessage", http.StatusBadGateway)
+	for i := range telegramMaxUnsent + 10 {
+		box.s.telegram.say(fmt.Sprint(i))
+	}
+	box.api.set("sendMessage", 0)
+	last := fmt.Sprintf("42: %d", telegramMaxUnsent+9)
+	waitTill(t, func() bool { sent := box.api.messages(); return len(sent) > 0 && sent[len(sent)-1] == last }, func() string { return fmt.Sprint(box.api.messages()) })
+	if !strings.Contains(strings.Join(box.api.messages(), "|"), "Older answers were left out") {
+		t.Fatal(box.api.messages())
+	}
+}
