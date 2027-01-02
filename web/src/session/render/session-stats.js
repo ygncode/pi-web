@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.js';
 // Pure session statistics + token formatting. Extracted from session-header-renderer.js during the Svelte
 // migration so the header card can be a component while the math stays a
 // framework-free, unit-tested function. See docs/dev/svelte-migration-plan.md.
@@ -82,17 +83,23 @@ export function summarizeSessionStats(stats) {
   if (stats.tokens.cacheWrite) tokenParts.push(`W${formatTokens(stats.tokens.cacheWrite)}`);
 
   const msgParts = [];
-  if (stats.userMessages) msgParts.push(`${stats.userMessages} user`);
-  if (stats.assistantMessages) msgParts.push(`${stats.assistantMessages} assistant`);
-  if (stats.toolResults) msgParts.push(`${stats.toolResults} tool results`);
-  if (stats.customMessages) msgParts.push(`${stats.customMessages} custom`);
-  if (stats.compactions) msgParts.push(`${stats.compactions} compactions`);
-  if (stats.branchSummaries) msgParts.push(`${stats.branchSummaries} branch summaries`);
+  if (stats.userMessages)
+    msgParts.push(t('sessionInfo.count.userMessages', { count: stats.userMessages }));
+  if (stats.assistantMessages)
+    msgParts.push(t('sessionInfo.count.assistantMessages', { count: stats.assistantMessages }));
+  if (stats.toolResults)
+    msgParts.push(t('sessionInfo.count.toolResults', { count: stats.toolResults }));
+  if (stats.customMessages)
+    msgParts.push(t('sessionInfo.count.customMessages', { count: stats.customMessages }));
+  if (stats.compactions)
+    msgParts.push(t('sessionInfo.count.compactions', { count: stats.compactions }));
+  if (stats.branchSummaries)
+    msgParts.push(t('sessionInfo.count.branchSummaries', { count: stats.branchSummaries }));
 
   return {
     tokensText: tokenParts.join(' ') || '0',
     messagesText: msgParts.join(', ') || '0',
-    modelsText: stats.models.join(', ') || 'unknown',
+    modelsText: stats.models.join(', ') || t('sessionInfo.unknown'),
     costText: `$${totalCost.toFixed(3)}`,
     toolCalls: stats.toolCalls,
   };
