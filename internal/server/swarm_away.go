@@ -25,6 +25,7 @@ import (
 const (
 	maxAwayBody    = 1 << 20
 	awayNewTimeout = time.Minute
+	awayAskTimeout = 15 * time.Second
 	// A machine that did not answer is not asked again for this long: each look would
 	// wait for it.
 	awayOffTime = 15 * time.Second
@@ -40,17 +41,25 @@ var createsSession = map[string]bool{
 // guest is what a new session on another machine gets from the computer of its swarm.
 type guest struct {
 	Rules string `json:"rules"`
+	// Number is that of the start, see swarm_starts.go.
+	Number string `json:"number,omitempty"`
 }
 
 // welcomeGuest is the other side: the session waits for room and gets the rules like one
 // of a swarm here. Only a hub can say so, not a program of a session of this computer that
 // claims to be one. As with the limits, this is no lock.
 func (s *Server) welcomeGuest(r *http.Request, sessionID string, from *guest) {
-	if from == nil || s.swarms == nil || r.Header.Get(machines.HubHeader) == "" {
+	if from == nil {
 		return
 	}
-	if caller, err := s.callingSession(r); err != nil || caller != "" {
+	computer := s.guestComputer(r)
+	if computer == "" {
 		return
+	}
+	if from.Number != "" {
+		if err := s.swarms.FillStart(computer, from.Number, sessionID); err != nil {
+			fmt.Fprintf(os.Stderr, "start of %s: %v\n", sessionID, err)
+		}
 	}
 	rules := []rune(from.Rules)
 	if err := s.swarms.AddGuest(sessionID, string(rules[:min(len(rules), 2*maxSwarmRules)])); err != nil {
@@ -101,7 +110,7 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	}
 
 	// Now there is a swarm. An older pi-web leaves this out of account.
-	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller)}); err == nil {
+	if fields["guest"], err = json.Marshal(guest{Rules: s.rulesForAway(caller), Number: place}); err == nil {
 		body, err = json.Marshal(fields)
 	}
 	if err != nil {
@@ -124,8 +133,25 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 	var created map[string]any
 	_ = json.Unmarshal(answer.body.Bytes(), &created)
 	id, _ := created["id"].(string)
+	isMade := answer.status >= 200 && answer.status < 300 && validMachineSessionID(id)
+	isRefused := !isSent.Load() || isRefusal(answer.status, created)
+	if !isMade && !isRefused {
+		askCtx, cancelAsk := context.WithTimeout(context.WithoutCancel(r.Context()), awayAskTimeout)
+		defer cancelAsk()
+		found, err := s.askForStart(askCtx, machineID, place)
+		if err == nil && found == "" {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the machine did not create the session. You can try again", "code": machines.CodeOffline})
+			return
+		}
+		if isMade = err == nil; isMade {
+			id, answer.status = found, http.StatusOK
+			ctx = askCtx
+		} else {
+			s.machinePushesChanged() // it is asked again once it answers
+		}
+	}
 	switch {
-	case answer.status >= 200 && answer.status < 300 && validMachineSessionID(id):
+	case isMade:
 		if !strings.HasSuffix(r.URL.Path, "/new-session") {
 			s.noteCopyAway(ctx, machineID, id)
 		}
@@ -141,12 +167,19 @@ func (s *Server) createAway(w http.ResponseWriter, r *http.Request, machineID st
 		}
 		writeJSON(w, 0, known)
 		return
-	case !isSent.Load() || isRefusal(answer.status, created):
+	case isRefused:
 		if err := s.swarms.GiveBackAway(place); err != nil {
 			fmt.Fprintf(os.Stderr, "give back a place in a swarm: %v\n", err)
 		}
 	default:
 		// It may have created one all the same, so the place stays taken for a while.
+	}
+	if !isRefused {
+		writeJSON(w, http.StatusBadGateway, map[string]any{
+			"error": "the answer of the machine got lost, so it is not known whether the session was created. Look at `swarm status` in a minute before you try again",
+			"code":  machines.CodeOffline,
+		})
+		return
 	}
 	if answer.status == 0 {
 		writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the machine did not answer in time", "code": machines.CodeOffline})

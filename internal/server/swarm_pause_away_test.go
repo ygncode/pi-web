@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"pi-web/internal/machines"
+	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
 	"pi-web/internal/workers"
 )
@@ -788,4 +789,24 @@ func TestAnEndByPauseThatIsSeenLate(t *testing.T) {
 			t.Fatal("the lead is told of the pause", got)
 		}
 	})
+}
+
+// This computer has read that a run is at work there, and the end of the one before. Then
+// the pause ends the run, before this computer asks for the count.
+func TestAnEndOfItsOwnDoesNotUseUpTheOneOfThePause(t *testing.T) {
+	hub, url, remote, there, id := startAwayPause(t)
+	saysThere(t, remote, id, "e2", "e1", builtThere)
+	saysThere(t, remote, id, "e3", "e2", `{"role":"user","content":"More"}`)
+	order(t, hub, url, "pause")
+	restThere(there, id)
+	saysThere(t, remote, id, "e4", "e3", stoppedThere)
+	remote.reportToParent(id)
+	away := swarms.Away{Machine: "pirc", SessionID: id, StartedBy: "lead.jsonl", Level: 1}
+	before := sessions.End{ID: "e2", StopReason: "stop", Text: "Built."}
+	if err := hub.endedAway(t.Context(), pirc(t, hub), away, before, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := reportsOf(t, hub); got != 1 {
+		t.Fatal("the end of the pause is told too", got)
+	}
 }

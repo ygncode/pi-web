@@ -48,6 +48,13 @@ func (s *Server) awayMachines() map[string]bool {
 			found[order.Machine] = true
 		}
 	}
+	unsure, err := s.swarms.UnsureStarts()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "starts on other machines: %v\n", err)
+	}
+	for machine := range unsure {
+		found[machine] = true
+	}
 	return found
 }
 
@@ -80,7 +87,7 @@ func (s *Server) watchAway(ctx context.Context, machine machines.Machine, signs 
 			return
 		}
 		retry = nil
-		if err := errors.Join(s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
+		if err := errors.Join(s.settleStarts(ctx, machine), s.deliverOrders(ctx, machine), s.lookAway(ctx, machine, seen)); err != nil {
 			retry = time.After(awayLookRetry)
 		}
 		if s.noteWaitsAway(ctx, machine, waits) {
@@ -309,7 +316,7 @@ func (s *Server) isEndByPause(ctx context.Context, remote machines.Remote, away 
 	if err != nil {
 		return false, err
 	}
-	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), isEnding && !isOver)
+	return s.swarms.TakeEndByPause(away.Machine, away.SessionID, made, wasStopped(end), !isOver && (isEnding || !wasStopped(end)))
 }
 
 // hasAnswerFromAway is hasAnswer of /api/swarm for a session on another machine.

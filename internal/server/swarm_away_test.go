@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 )
 
@@ -177,6 +178,10 @@ func TestAPlaceIsFreeOnlyWhenThereIsSurelyNoSession(t *testing.T) {
 					http.NotFound(w, r)
 					return
 				}
+				if r.URL.Path == machines.StartPath { // an older pi-web
+					http.NotFound(w, r)
+					return
+				}
 				tc.answer(w, r)
 			})
 			askFromProgram(t, url+"/m/pirc/api/new-session", `{"path":"/tmp"}`, "")
@@ -246,7 +251,7 @@ func TestOnlyKnownFieldsPass(t *testing.T) {
 	}
 	got := <-bodies
 	from, _ := got["guest"].(map[string]any)
-	if rules, _ := from["rules"].(string); len(from) != 1 || !strings.Contains(rules, "You are one session of the swarm") {
+	if rules, _ := from["rules"].(string); len(from) != 2 || from["number"] == "" || !strings.Contains(rules, "You are one session of the swarm") {
 		t.Fatalf("the rules of this pi-web do not reach it: %v", from)
 	}
 	if len(got) != 3 || got["path"] != "/tmp" || got["sourceSessionId"] != "x" {
