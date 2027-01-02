@@ -19,6 +19,8 @@ import (
 const (
 	sourceThisPage = "this"
 	sourceHub      = "hub"
+	// sourceHubAgent is a session of the hub, not its user. An older hub does not say so.
+	sourceHubAgent = "hub-agent"
 
 	// localPIDHeader names the process of pi-web-ctl. It is a hint: a program here can
 	// name any. It decides where a change goes, never whether it is allowed.
@@ -29,12 +31,19 @@ func (s *Server) messageSource(r *http.Request) string {
 	switch {
 	case auth.FromRemoteLine(r.Context()):
 		return auth.RemoteEnrollment(r.Context())
+	case r.Header.Get(machines.HubHeader) != "" && r.Header.Get(machines.AgentHeader) != "":
+		return sourceHubAgent
 	case r.Header.Get(machines.HubHeader) != "":
 		return sourceHub
 	case s.auth.FromOwnPage(r):
 		return sourceThisPage
 	}
 	return ""
+}
+
+// isPerson is whether a message with this source was written by the user.
+func isPerson(source string) bool {
+	return source != "" && source != sourceHubAgent
 }
 
 // callerSource is the source of the run that pi-web-ctl was started in.

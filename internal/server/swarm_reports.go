@@ -164,7 +164,7 @@ func (s *Server) isByUser(r *http.Request) bool {
 	if r.Header.Get(machines.AgentHeader) != "" {
 		return false
 	}
-	if s.messageSource(r) != "" {
+	if isPerson(s.messageSource(r)) {
 		return true
 	}
 	caller, err := s.callingSession(r)
