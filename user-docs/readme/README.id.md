@@ -12,12 +12,12 @@
 
 </div>
 
-pi-web adalah antarmuka web untuk [pi](https://pi.dev), agen coding sumber terbuka. pi-web berjalan di komputer Anda, berdampingan dengan pi. Baca, lanjutkan, dan mulai sesi pi Anda di browser, di ponsel, atau di komputer lain.
+pi-web adalah antarmuka web untuk [pi](https://pi.dev), coding agent sumber terbuka. pi-web berjalan di komputer Anda, berdampingan dengan pi. Baca, lanjutkan, dan mulai sesi pi Anda di browser, di ponsel, atau di komputer lain.
 
 <a href="https://ygncode.github.io/pi-web/">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="../assets/media/run-readme-light.webp" />
-    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="A message is sent in pi-web, and the steps of the answer appear one by one in a panel on the right" />
+    <img src="../assets/media/run-readme-dark.webp" width="100%" alt="Sebuah pesan dikirim di pi-web, dan langkah-langkah jawabannya muncul satu per satu di panel sebelah kanan" />
   </picture>
 </a>
 
@@ -28,19 +28,19 @@ pi-web adalah antarmuka web untuk [pi](https://pi.dev), agen coding sumber terbu
 
 ## Instalasi
 
-Di macOS dan Linux, dalam terminal:
+Di macOS dan Linux, melalui terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ygncode/pi-web/main/install.sh | bash
 ```
 
-Di Windows, dalam PowerShell:
+Di Windows, melalui PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ygncode/pi-web/main/install.ps1 | iex
 ```
 
-Penginstal akan meminta izin untuk memasang [pi](https://pi.dev) jika belum ada. pi-web akan berjalan, dan berjalan lagi setiap kali Anda login.
+Installer akan menawarkan untuk memasang [pi](https://pi.dev) jika belum ada. pi-web akan langsung berjalan, dan berjalan lagi setiap kali Anda login.
 
 Jika Anda sudah punya pi, `pi install npm:@ygncode/pi-web@beta` melakukan hal yang sama. **Dengan npm 12,** setelah itu jalankan pi dan ketik `/pi-web install` satu kali. Periksa dengan `npm -v`. [Alasannya](../en/install.md#with-npm-12)
 
@@ -51,24 +51,22 @@ Buka `http://127.0.0.1:31415`, atau ketik `/web` di pi. pi-web berjalan di macOS
 > [!CAUTION]
 > Siapa pun yang bisa membuka pi-web Anda dapat menjalankan perintah di komputer Anda. Secara default, hanya komputer itu sendiri yang bisa. [Baca tentang keamanan](../en/security.md) sebelum Anda mengubahnya.
 
-## Fungsinya
+## Fitur
 
-- **[Menampilkan jawaban lebih dulu.](../en/follow-work.md)** Setiap rangkaian kerja agen ditampilkan dalam satu baris. Buka untuk melihat setiap perintah, suntingan, dan pemikiran.
-- **[Bisa dipakai di ponsel.](../en/phone.md)** Tambahkan ke layar utama dan dapatkan notifikasi saat pi selesai, di mesin Anda yang mana pun.
-- **[Memungkinkan Anda mengubah arah.](../en/chat.md)** Antrekan pesan berikutnya atau arahkan pi selagi ia bekerja. Tambahkan gambar dan file, atau jalankan perintah dengan `!`.
-- **[Meninjau kode.](../en/review-changes.md)** Baca diff file demi file dan minta model menjelaskannya. Beri komentar pada baris kode, kirim tinjauan ke pi, lalu buat commit dan buka pull request. Baca file lain dalam proyek [di samping chat](../en/follow-work.md#look-through-the-files-of-a-project).
-- **[Punya terminal.](../en/browser-terminal.md)** Buka shell di folder sebuah sesi, juga dari ponsel Anda.
-- **[Menampilkan aplikasi Anda.](../en/preview.md)** Buka dev server di komputer Anda dari perangkat mana pun milik Anda.
+- **[Menampilkan jawaban lebih dulu.](../en/follow-work.md)** Setiap rangkaian kerja agent diringkas dalam satu baris. Buka untuk melihat setiap perintah, suntingan, dan pemikiran.
+- **[Berfungsi di ponsel Anda.](../en/phone.md)** Tambahkan ke layar utama dan dapatkan notifikasi saat pi selesai, di mesin Anda yang mana pun.
+- **[Bisa mengubah arah di tengah jalan.](../en/chat.md)** Antrekan pesan berikutnya atau arahkan pi selagi ia bekerja. Tambahkan gambar dan file, atau jalankan perintah dengan `!`.
+- **[Meninjau kode.](../en/review-changes.md)** Baca diff file demi file dan minta model menjelaskannya. Beri komentar pada baris tertentu, kirim hasil tinjauan ke pi, lalu commit dan buka pull request. Baca file lain di proyek [di samping chat](../en/follow-work.md#look-through-the-files-of-a-project).
+- **[Dilengkapi terminal.](../en/browser-terminal.md)** Buka shell di folder suatu sesi, juga di ponsel Anda.
+- **[Menampilkan aplikasi Anda.](../en/preview.md)** Buka dev server di komputer Anda dari perangkat Anda yang mana pun.
 - **[Menghubungkan komputer-komputer Anda.](../en/machines.md)** Sesi dari semua mesin Anda dalam satu sidebar.
-- **[Memungkinkan satu sesi mengelola sesi lain.](../en/manage-sessions.md)** Beri beberapa pekerjaan. Sesi itu akan memulai satu sesi untuk masing-masing, memeriksa hasilnya, dan melapor kepada Anda.
-- **[Berjalan sesuai jadwal.](../en/schedules.md)** Kirim prompt setiap pagi, atau dengan ekspresi cron.
-- **[Berbagi sesi dengan terminal.](../en/terminal.md)** Mulai di salah satunya, lanjutkan di yang lain.
+- **[Satu sesi bisa mengelola sesi lainnya.](../en/manage-sessions.md)** Berikan beberapa tugas kepadanya. Ia akan memulai satu sesi untuk masing-masing tugas, memeriksa hasilnya, dan melapor kepada Anda.
+- **[Berjalan sesuai jadwal.](../en/schedules.md)** Kirim prompt setiap pagi, atau berdasarkan ekspresi cron.
+- **[Berbagi sesi dengan terminal.](../en/terminal.md)** Mulai di satu tempat, lanjutkan di tempat lain.
 - **[Menerima perintah dari pi.](../en/pi-web-ctl.md)** "Mulai sesi di ~/blog", "ganti ke mode gelap": cukup minta saja.
-- **[Tampil sesuai selera Anda.](../en/customize.md)** Tema buatan sendiri, font, dan 14 bahasa.
+- **[Tampilan sesuai selera Anda.](../en/customize.md)** Tema buatan sendiri, pilihan font, dan 14 bahasa.
 
 ## Tangkapan layar
-
-Beberapa gambar berasal dari versi sebelumnya dan masih menampilkan **Schedules** di bagian atas halaman. Sekarang menu itu ada di menu sesi (**⋯**).
 
 | Semua mesin dalam satu sidebar | File buatan pi |
 |---|---|
@@ -76,7 +74,7 @@ Beberapa gambar berasal dari versi sebelumnya dan masih menampilkan **Schedules*
 
 ![Tiga jadwal beserta waktu jalan berikutnya](../assets/media/schedules-light.webp)
 
-![pi-web di ponsel: sebuah chat, langkah-langkah satu rangkaian kerja, dan daftar proyek](../assets/pi-web-mobile-screenshot.png)
+![pi-web di ponsel: sebuah chat, langkah-langkah suatu proses, dan daftar proyek](../assets/pi-web-mobile-screenshot.png)
 
 ## Perintah di pi
 
@@ -84,8 +82,8 @@ Beberapa gambar berasal dari versi sebelumnya dan masih menampilkan **Schedules*
 |---|---|
 | `/web` | Membuka sesi saat ini di browser |
 | `/remote` | Menampilkan kode untuk membukanya di ponsel Anda |
-| `/pi-web` | Menampilkan status. `/pi-web help` mencantumkan subperintah: start, stop, restart, install, update, uninstall, token, dan lainnya |
-| `/refresh` | Memuat pesan dari browser ke dalam sesi terminal |
+| `/pi-web` | Menampilkan status. `/pi-web help` mencantumkan subperintahnya: start, stop, restart, install, update, uninstall, token, dan lainnya |
+| `/refresh` | Memuat pesan dari browser ke sesi terminal |
 
 ## Cara kerjanya
 
@@ -104,7 +102,7 @@ Beberapa gambar berasal dari versi sebelumnya dan masih menampilkan **Schedules*
 ```
 
 - **pi** menulis setiap sesi ke sebuah file di `~/.pi/agent/sessions/`. pi-web membaca file yang sama, sehingga terminal dan browser menampilkan sesi yang sama.
-- Untuk setiap sesi yang Anda ajak chat di browser, pi-web memulai sebuah proses **`pi --mode rpc`**. Proses yang menganggur akan berakhir setelah 10 menit.
+- Untuk setiap sesi yang Anda ajak chat di browser, pi-web memulai proses **`pi --mode rpc`**. Proses yang menganggur akan berakhir setelah 10 menit.
 - **Tailscale Serve** memberi pi-web alamat HTTPS yang hanya bisa dibuka oleh perangkat Anda sendiri.
 
 [Arsitektur](../../docs/architecture/README.md) · [Konfigurasi](../en/configuration.md)
@@ -113,11 +111,11 @@ Beberapa gambar berasal dari versi sebelumnya dan masih menampilkan **Schedules*
 
 Mulailah dari [Pemecahan masalah](../en/troubleshooting.md). Bertanyalah di [grup Telegram](https://t.me/+NJvFOTTa0wNjNTc9), atau [buka issue](https://github.com/ygncode/pi-web/issues).
 
-Jika pi-web bermanfaat bagi Anda, sebuah bintang membantu orang lain menemukannya, dan [sponsor](https://github.com/sponsors/setkyar) atau [secangkir kopi](https://buymeacoffee.com/setkyar) membantu proyek ini terus berjalan.
+Jika pi-web berguna bagi Anda, sebuah bintang akan membantu orang lain menemukannya, dan [sponsor](https://github.com/sponsors/setkyar) atau [secangkir kopi](https://buymeacoffee.com/setkyar) membantu proyek ini terus berjalan.
 
 ## Pengembangan
 
-pi-web masih dalam tahap awal. Harap [buka issue](../../CONTRIBUTING.md) sebelum Anda menulis kode.
+pi-web masih dalam tahap awal. Mohon [buka issue](../../CONTRIBUTING.md) sebelum Anda menulis kode.
 
 ```bash
 make setup   # install frontend deps and download Go modules
@@ -135,7 +133,7 @@ make dev-status      # which binary is installed
 make dev-uninstall   # put the release binary back and restart
 ```
 
-Build ini memakai layanan, port, token, dan data yang sama dengan instalasi biasa, sehingga URL Tailscale Anda tetap berfungsi. Versinya ditampilkan sebagai dev build (misalnya `v0.0.1-beta.40-3-gabc1234`), dan pembaru di dalam aplikasi tidak akan mengubah dev build. `make dev-install` pertama menyimpan binary rilis sebagai `~/.pi/agent/bin/pi-web.release`. Menjalankan `pi install npm:@ygncode/pi-web@beta` (atau `/pi-web update`) setelahnya akan memasang kembali binary rilis; jalankan `make dev-install` lagi untuk kembali ke build Anda.
+Build ini memakai service, port, token, dan data yang sama dengan instalasi biasa, sehingga URL Tailscale Anda tetap berfungsi. Versinya tampil sebagai build dev (misalnya `v0.0.1-beta.40-3-gabc1234`), dan pembaru di dalam aplikasi tidak akan mengubah build dev. `make dev-install` yang pertama menyimpan binary rilis sebagai `~/.pi/agent/bin/pi-web.release`. Jika nanti Anda menjalankan `pi install npm:@ygncode/pi-web@beta` (atau `/pi-web update`), binary rilis akan terpasang kembali; jalankan `make dev-install` lagi untuk beralih kembali ke build Anda.
 
 ## Lisensi
 
