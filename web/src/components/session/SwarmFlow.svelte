@@ -154,9 +154,11 @@
     const onNews = () => load();
     document.addEventListener('visibilitychange', onSeen);
     window.addEventListener('pi-swarm-news', onNews);
+    window.addEventListener('pi-swarm-look', onNews);
     return () => {
       document.removeEventListener('visibilitychange', onSeen);
       window.removeEventListener('pi-swarm-news', onNews);
+      window.removeEventListener('pi-swarm-look', onNews);
     };
   });
   onDestroy(() => {

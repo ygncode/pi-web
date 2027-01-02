@@ -163,8 +163,9 @@
   // The server can know of something only after the end of the run was seen here.
   onMount(() => {
     const onNews = () => loadSoon(0);
-    window.addEventListener('pi-swarm-news', onNews);
-    return () => window.removeEventListener('pi-swarm-news', onNews);
+    const events = ['pi-swarm-news', 'pi-swarm-look'];
+    events.forEach((name) => window.addEventListener(name, onNews));
+    return () => events.forEach((name) => window.removeEventListener(name, onNews));
   });
   onDestroy(() => {
     clearTimeout(timer);
