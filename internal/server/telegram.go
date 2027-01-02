@@ -578,6 +578,7 @@ func (b *telegramBot) status() string {
 func (b *telegramBot) stop(ctx context.Context) {
 	b.talkMu.Lock()
 	session, follows := b.talk.Session, b.talk.Follows
+	wasWorking := b.s.computeRunningStatus(session) || b.s.queueDrainer.isDispatching(session)
 	// First, or the next one would start when pi stops.
 	b.talk.Stops++
 	_ = b.saveTalk()
@@ -595,7 +596,9 @@ func (b *telegramBot) stop(ctx context.Context) {
 	}
 	switch {
 	case session == "" || !b.s.computeRunningStatus(session):
-		b.say("pi is not working.")
+		if !wasWorking { // else noteDropped or collect says what became of it
+			b.say("pi is not working.")
+		}
 		return
 	case b.s.runsOutsidePiWeb(session):
 		b.say("This session runs outside pi-web. Stop it where it was started.")
