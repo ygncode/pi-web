@@ -12,6 +12,7 @@
  * again; the remaining focus time survives short reloads via localStorage.
  */
 
+import { t } from '../../shared/i18n.js';
 import { loadCatSettings } from './cat-settings.js';
 import { openCatSettings } from '../session-modals.svelte.js';
 
@@ -237,17 +238,17 @@ export function setupCatGatekeeper({
 
   function getStatusText() {
     const cfg = settings();
-    if (!cfg.enabled) return 'Cat Gatekeeper is off.';
+    if (!cfg.enabled) return t('cat.off');
     switch (state.phase) {
       case 'break':
-        return `On a break — ${formatMMSS(state.breakRemainingMs)} left.`;
+        return t('cat.onBreak', { time: formatMMSS(state.breakRemainingMs) });
       case 'snooze':
-        return `Snoozed — back to bed in ${formatMMSS(state.snoozeRemainingMs)}.`;
+        return t('cat.snoozed', { time: formatMMSS(state.snoozeRemainingMs) });
       case 'sleep':
       case 'sleep-locked':
-        return 'Bedtime — time to sleep.';
+        return t('cat.sleepTime');
       default:
-        return `Next break in ${formatMMSS(state.focusRemainingMs)}.`;
+        return t('cat.nextBreak', { time: formatMMSS(state.focusRemainingMs) });
     }
   }
 

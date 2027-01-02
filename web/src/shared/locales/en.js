@@ -2067,4 +2067,10 @@ export default {
   'sessionInfo.count.customMessages': '{count} custom',
   'sessionInfo.count.compactions': '{count} compactions',
   'sessionInfo.count.branchSummaries': '{count} branch summaries',
+  'cat.off': 'Cat Gatekeeper is off.',
+  'cat.onBreak': 'On a break — {time} left.',
+  'cat.snoozed': 'Snoozed — back to bed in {time}.',
+  'cat.sleepTime': 'Bedtime — time to sleep.',
+  'cat.nextBreak': 'Next break in {time}.',
+  'cat.breakNow': 'Take a break now',
 };

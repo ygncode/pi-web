@@ -134,7 +134,7 @@
           onclick={() => {
             controller.skipToBreak?.();
             refreshStatus();
-          }}>Take a break now</button
+          }}>{t('cat.breakNow')}</button
         >
       </div>
     {/if}
