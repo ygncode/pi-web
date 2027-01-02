@@ -597,9 +597,9 @@ test("a fold takes a press that begins while the view still scrolls", async ({ p
   await page.reload();
   await row(page, "src/long.js").click();
   const fold = code(page).getByRole("button", { name: "61 unchanged lines" });
-  await expect(fold).toBeInViewport();
-  const box = (await fold.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // The fold after the last change comes with all lines of the file, which draws the others anew.
+  await expect(code(page).getByRole("button", { name: "62 unchanged lines" })).toBeVisible();
+  await fold.hover();
   await page.mouse.down();
   // The browser tells of the last bit of a scroll after the press.
   await page.locator(".diff-codeview").evaluate(async (el) => {
