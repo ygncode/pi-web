@@ -526,3 +526,18 @@ func TestOnlyReportsOfTheSameSessionAreDropped(t *testing.T) {
 		}
 	}
 }
+
+func TestTheComputersThatLeadSessionsHere(t *testing.T) {
+	s := open(t, filepath.Join(t.TempDir(), "db"))
+	for session, computer := range map[string]string{"a": "mini", "b": "mini", "c": "pirc"} {
+		if err := s.NoteGuestComputer(session, computer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Forget("c"); err != nil {
+		t.Fatal(err)
+	}
+	if all, err := s.GuestComputers(); err != nil || len(all) != 1 || all[0] != "mini" {
+		t.Fatal(all, err)
+	}
+}

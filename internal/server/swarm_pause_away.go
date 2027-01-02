@@ -25,9 +25,6 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 	if err := s.swarms.OrderAway(swarm.ID, what, isOnlyNew, isPressed); err != nil {
 		return err
 	}
-	if s.machines == nil || s.auth == nil || !s.auth.Enabled() {
-		return nil
-	}
 	all, err := s.swarms.Away(swarm.ID)
 	if err != nil {
 		return err
@@ -35,14 +32,14 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 	asked := map[string]bool{}
 	var asking sync.WaitGroup
 	for _, away := range all {
-		machine, ok := s.machines.Lookup(away.Machine)
+		remote, ok := s.awayRemote(away.Machine)
 		if !ok || asked[away.Machine] {
 			continue
 		}
 		asked[away.Machine] = true
 		asking.Go(func() {
-			if s.deliverOrders(ctx, machine) != nil {
-				s.lookAtMachine(machine.ID) // it tries again
+			if s.deliverOrders(ctx, remote) != nil {
+				s.lookAtMachine(away.Machine) // it tries again
 			}
 		})
 	}
@@ -52,19 +49,18 @@ func (s *Server) orderAway(ctx context.Context, swarm swarms.Swarm, what string,
 }
 
 // deliverOrders sends the open orders of one machine. An error: it has to be tried again.
-func (s *Server) deliverOrders(ctx context.Context, machine machines.Machine) error {
-	lock := s.orderLock(machine.ID)
+func (s *Server) deliverOrders(ctx context.Context, remote machines.Remote) error {
+	lock := s.orderLock(remote.Machine.ID)
 	lock.Lock()
 	defer lock.Unlock()
 	orders, err := s.swarms.Orders()
 	if err != nil {
 		return err
 	}
-	remote := machines.Remote{Machine: machine}
 	errs := make([]error, len(orders))
 	var sending sync.WaitGroup
 	for i, order := range orders {
-		if order.Machine != machine.ID || order.State != swarms.OrderOpen {
+		if order.Machine != remote.Machine.ID || order.State != swarms.OrderOpen {
 			continue
 		}
 		sending.Go(func() {

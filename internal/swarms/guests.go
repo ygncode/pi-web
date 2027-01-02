@@ -45,3 +45,21 @@ func (s *Store) GuestComputer(sessionID string) (computer string, err error) {
 	}
 	return computer, err
 }
+
+// GuestComputers are all computers that lead a session here.
+func (s *Store) GuestComputers() ([]string, error) {
+	rows, err := s.db.Query(`SELECT DISTINCT computer FROM swarm_guest_computers ORDER BY computer`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var all []string
+	for rows.Next() {
+		var computer string
+		if err := rows.Scan(&computer); err != nil {
+			return nil, err
+		}
+		all = append(all, computer)
+	}
+	return all, rows.Err()
+}

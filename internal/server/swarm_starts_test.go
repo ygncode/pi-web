@@ -103,14 +103,14 @@ func TestAStartIsSettledWhenTheMachineIsBack(t *testing.T) {
 	}
 	machine, _ := hub.machines.Lookup("pirc")
 	isOff.Store(true)
-	if err := hub.settleStarts(t.Context(), machine); err == nil {
+	if err := hub.settleStarts(t.Context(), machines.Remote{Machine: machine}); err == nil {
 		t.Fatal("no error")
 	}
 	if !hub.awayMachines()["pirc"] {
 		t.Fatal("nobody asks again")
 	}
 	isOff.Store(false)
-	if err := hub.settleStarts(t.Context(), machine); err != nil {
+	if err := hub.settleStarts(t.Context(), machines.Remote{Machine: machine}); err != nil {
 		t.Fatal(err)
 	}
 	if all, _ := swarmOfLead(t, url); len(all) != 2 || all[1].ID != id {
@@ -126,7 +126,7 @@ func TestAStartOnItsWayIsNotAskedFor(t *testing.T) {
 		t.Fatal(err)
 	}
 	machine, _ := hub.machines.Lookup("pirc")
-	if err := hub.settleStarts(t.Context(), machine); err != nil {
+	if err := hub.settleStarts(t.Context(), machines.Remote{Machine: machine}); err != nil {
 		t.Fatal(err)
 	}
 	if _, isNew, err := remote.swarms.BeginStart(sourceHub, place); err != nil || !isNew {

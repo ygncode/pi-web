@@ -145,7 +145,7 @@ func TestAPauseIsRepeatedUntilItArrives(t *testing.T) {
 	if err := hub.swarms.OrderAway(swarm.ID, "pause", false, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := hub.deliverOrders(t.Context(), off); err == nil {
+	if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: off}); err == nil {
 		t.Fatal("no error")
 	}
 	if all, _ := swarmOfLead(t, url); all[1].Pause != "open" {
@@ -475,7 +475,7 @@ func TestAnOlderPiWebThatCannotStopItIsNotAskedForEver(t *testing.T) {
 		askFromProgram(t, url+"/m/pirc/api/new-session", `{"path":"/tmp"}`, "")
 		order(t, hub, url, "stop")
 		machine, _ := hub.machines.Lookup("pirc")
-		if err := hub.deliverOrders(t.Context(), machine); err != nil || len(asked) != 1 {
+		if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: machine}); err != nil || len(asked) != 1 {
 			t.Fatal(status, err, len(asked))
 		}
 		if orders, err := hub.swarms.Orders(); err != nil || orders[0].State != "too_old" || orders[0].Made != 0 {
@@ -681,7 +681,7 @@ func TestAResumeWaitsForASessionThatCannotBeReadNow(t *testing.T) {
 	}
 	show()
 	machine, _ := hub.machines.Lookup("pirc")
-	if err := hub.deliverOrders(t.Context(), machine); err != nil {
+	if err := hub.deliverOrders(t.Context(), machines.Remote{Machine: machine}); err != nil {
 		t.Fatal(err)
 	}
 	if got := queueOf(t, remote, id); !isResumed(got) || remote.isPaused(id) {
