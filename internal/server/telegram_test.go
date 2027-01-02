@@ -178,6 +178,7 @@ type writingPi struct {
 	starting func(context.Context) // before pi has the message; done when it is held back
 	inLine   *chat.Request         // guarded by mu, as stopSend
 	stopSend context.CancelFunc
+	isHeld   bool // one was held back
 }
 
 func (p *writingPi) StartSend(sessionID, path string, message chat.Request) (func(context.Context, func(error)) error, error) {
@@ -221,6 +222,7 @@ func (p *writingPi) HoldBack(isMeant func(chat.Request) bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.inLine != nil && isMeant(*p.inLine) {
+		p.isHeld = true
 		p.stopSend()
 	}
 }
@@ -798,11 +800,13 @@ func TestNothingRunsAfterTelegramIsSwitchedOff(t *testing.T) {
 				session := box.s.telegram.session()
 				if action == "/stop" {
 					box.api.write(ownerID, "/stop")
+					// Not when the stop is counted: until then pi can get the message, and is
+					// told to abort.
 					waitTill(t, func() bool {
-						box.s.telegram.talkMu.Lock()
-						defer box.s.telegram.talkMu.Unlock()
-						return box.s.telegram.talk.Stops > 0
-					}, func() string { return "not stopped" })
+						box.pi.mu.Lock()
+						defer box.pi.mu.Unlock()
+						return box.pi.isHeld
+					}, func() string { return "not held back" })
 				} else {
 					box.must(t, map[string]any{"action": action, "on": false})
 				}
