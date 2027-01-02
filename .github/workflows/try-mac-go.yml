@@ -1,0 +1,23 @@
+name: Try Go tests on macOS
+on:
+  push:
+    branches: [try/beta66-mac-go]
+permissions:
+  contents: read
+jobs:
+  go:
+    name: Go tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - run: sw_vers && uname -m && make frontend-build
+      - run: go vet ./...
+      - run: go test -p 1 ./...
+      - run: go test -count=1 ./internal/app ./internal/pikeeper ./internal/terminal ./internal/rpc
