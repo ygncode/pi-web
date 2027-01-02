@@ -69,7 +69,13 @@ func TestAnotherComputerIsNeverTheUser(t *testing.T) {
 		t.Error("it counts as pi-web-ctl here")
 	}
 	// Claims in the request change nothing.
-	r.Header.Set("Origin", "http://example.com")
+	r.Header.Set("Origin", "http://"+r.Host)
+	if !s.fromBrowser(r.WithContext(t.Context())) {
+		t.Fatal("the same request without the mark has to count, or this proves nothing")
+	}
+	if s.fromBrowser(r) {
+		t.Error("it counts as a press on a page")
+	}
 	r.Header.Set(machines.HubHeader, "1")
 	if s.messageSource(r) != sourceOtherComputer || s.isByUser(r) {
 		t.Errorf("with claims: %q", s.messageSource(r))

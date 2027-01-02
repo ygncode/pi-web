@@ -118,6 +118,15 @@ type ControlProblem struct {
 
 func (p ControlProblem) Error() string { return p.Text }
 
+// Is lets machines.Remote tell a refusal from a machine that is off: it asks the one again,
+// and not the other.
+func (p ControlProblem) Is(target error) bool {
+	if p.Code == "control_too_old" {
+		return target == machines.ErrUnsupported
+	}
+	return target == machines.ErrUnauthorized && p.IsRefused()
+}
+
 // IsUnknown: nobody can tell whether the request was carried out.
 func (p ControlProblem) IsUnknown() bool { return p.Code == CodeControlUnconfirmed }
 

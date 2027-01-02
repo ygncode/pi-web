@@ -2,6 +2,7 @@ package remote
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -342,5 +343,27 @@ func TestTheOtherComputersByName(t *testing.T) {
 	computers, off, err := ControlComputers(t.Context(), path)
 	if err != nil || len(computers) != 1 || computers[0] != (OtherComputer{macID, "mini"}) || len(off) != 1 || off[0] != (OtherComputer{winID, "win"}) {
 		t.Fatalf("%v %v %v", computers, off, err)
+	}
+}
+
+// machines.Remote keeps only errors of its own package; any other one counts as offline
+// there and is tried again.
+func TestAProblemIsAnErrorThatMachinesKnows(t *testing.T) {
+	for code, want := range map[string]error{
+		codeControlOff: machines.ErrUnauthorized, "control_not_allowed": machines.ErrUnauthorized, "machine_unknown": machines.ErrUnauthorized,
+		"control_too_old": machines.ErrUnsupported, "machine_offline": nil, "machine_busy": nil, CodeControlUnconfirmed: nil,
+	} {
+		send := func(context.Context, string, string, http.Header, io.Reader) (*http.Response, error) {
+			return nil, ControlProblem{Code: code}
+		}
+		_, err := machines.Remote{Send: send}.Order(t.Context(), "a.jsonl", "pause", 1)
+		var problem ControlProblem
+		if want == nil {
+			if !errors.Is(err, machines.ErrOffline) {
+				t.Errorf("%s: %v", code, err)
+			}
+		} else if !errors.Is(err, want) || !errors.As(err, &problem) || problem.Code != code {
+			t.Errorf("%s: %v, want %v", code, err, want)
+		}
 	}
 }

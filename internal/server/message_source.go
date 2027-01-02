@@ -52,6 +52,15 @@ func isPerson(source string) bool {
 	return source != "" && source != sourceHubAgent && source != sourceOtherComputer
 }
 
+// fromBrowser is for a press on a page of this pi-web, or of the website. A program of the
+// user on this computer can pretend to be a page; it can run commands here anyway.
+func (s *Server) fromBrowser(r *http.Request) bool {
+	if _, ok := auth.FromOtherComputer(r.Context()); ok {
+		return false
+	}
+	return r.Header.Get(machines.HubHeader) == "" && (auth.FromRemoteLine(r.Context()) || s.auth.FromOwnPage(r))
+}
+
 // callerSource is the source of the run that pi-web-ctl was started in.
 func (s *Server) callerSource(r *http.Request) string {
 	pid, err := strconv.ParseInt(r.Header.Get(localPIDHeader), 10, 32)
