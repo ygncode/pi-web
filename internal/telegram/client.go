@@ -149,7 +149,7 @@ func (c *Client) Updates(ctx context.Context, offset int64, wait time.Duration) 
 // Telegram would open addresses that a model wrote.
 func (c *Client) Send(ctx context.Context, chatID int64, text string) error {
 	return c.call(ctx, answerTime, "sendMessage", map[string]any{
-		"chat_id": chatID, "text": c.withoutToken(text),
+		"chat_id": chatID, "text": c.WithoutToken(text),
 		"link_preview_options": map[string]any{"is_disabled": true},
 	}, nil)
 }
@@ -159,7 +159,8 @@ func (c *Client) Typing(ctx context.Context, chatID int64) error {
 	return c.call(ctx, answerTime, "sendChatAction", map[string]any{"chat_id": chatID, "action": "typing"}, nil)
 }
 
-func (c *Client) withoutToken(text string) string {
+// WithoutToken is also for a text that is cut before it is sent: the token could be cut too.
+func (c *Client) WithoutToken(text string) string {
 	return strings.ReplaceAll(text, c.token, "[token]")
 }
 
@@ -219,7 +220,7 @@ func (c *Client) call(ctx context.Context, limit time.Duration, method string, p
 	case code == http.StatusTooManyRequests:
 		return WaitError{time.Duration(min(max(answer.Parameters.RetryAfter, 1), 3600)) * time.Second}
 	case code >= 400 && code < 500:
-		return fmt.Errorf("%w: %s", ErrRefused, c.withoutToken(answer.Description))
+		return fmt.Errorf("%w: %s", ErrRefused, c.WithoutToken(answer.Description))
 	default:
 		return fmt.Errorf("%s: HTTP %d", method, code)
 	}
@@ -228,7 +229,7 @@ func (c *Client) call(ctx context.Context, limit time.Duration, method string, p
 // failed keeps the cause, so that the end of ctx can be told.
 func (c *Client) failed(method string, err error) error {
 	if text := err.Error(); strings.Contains(text, c.token) {
-		return fmt.Errorf("%s: %s", method, c.withoutToken(text))
+		return fmt.Errorf("%s: %s", method, c.WithoutToken(text))
 	}
 	return fmt.Errorf("%s: %w", method, err)
 }

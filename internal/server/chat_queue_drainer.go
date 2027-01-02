@@ -207,6 +207,12 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	if !ok {
 		return
 	}
+	if !d.server.telegram.mayRun(item.Source, nil) {
+		d.forget(item)
+		d.server.telegram.noteDropped()
+		d.server.notifyQueueChanged(sessionID) // the next one may
+		return
+	}
 	req := chat.Request{Message: item.Message, Images: item.Images, CopyID: item.Position, Source: item.Source}
 	if instructions, isCompact := chat.CompactCommand(item.Message); isCompact {
 		// A queued "/compact" compacts when its turn comes. Sent as a prompt
@@ -219,6 +225,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 	} else {
 		d.setDispatching(sessionID, true)
 		d.server.noteUserMessage(sessionID, item.Source)
+		d.server.telegram.noteGiven(sessionID, req)
 		d.server.noteRulesOnTheWay(sessionID, item.Message)
 		started := d.server.startTask(func(taskCtx context.Context) {
 			sent := false
@@ -234,6 +241,11 @@ func (d *queueDrainer) drainSession(sessionID string) {
 			}()
 			ctx, cancel := context.WithTimeout(taskCtx, d.dispatchTimeout)
 			defer cancel()
+			// It can have been switched off since. From here on that ends ctx, and the
+			// message comes back to the queue, unless pi has it.
+			if !d.server.telegram.mayRun(item.Source, cancel) {
+				cancel()
+			}
 			var err error
 			outOfTime := false
 			if chat.IsReloadCommand(item.Message) {
@@ -243,6 +255,7 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				if send, err = d.server.chatSender.StartSend(sessionID, resolved.Path, req); err == nil {
 					err = send(ctx, func(err error) {
 						d.server.messageDidNotGoOut(sessionID)
+						d.server.telegram.noteNotGiven(req)
 						// Or shutting down. Those are restored below, at their old place.
 						outOfTime = ctx.Err() != nil || errors.Is(err, workers.ErrEnding)
 						if !outOfTime && !errors.Is(err, workers.ErrCompacting) {
@@ -257,6 +270,10 @@ func (d *queueDrainer) drainSession(sessionID string) {
 				// saw the message, so it goes back to its place until that ends.
 				d.restore(item, err)
 				return
+			}
+			if errors.Is(err, workers.ErrStartStopped) {
+				d.server.telegram.noteNotGiven(req)
+				d.server.telegram.noteUnsent(req, err)
 			}
 			if chat.IsReloadCommand(item.Message) {
 				d.forget(item)

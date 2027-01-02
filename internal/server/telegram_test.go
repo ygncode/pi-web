@@ -175,13 +175,21 @@ type writingPi struct {
 	paths    map[string]string
 	entries  int
 	refuse   error
+	starting func(context.Context) // before pi has the message
 }
 
 func (p *writingPi) StartSend(sessionID, path string, message chat.Request) (func(context.Context, func(error)) error, error) {
-	return func(_ context.Context, unsent func(error)) error {
+	return func(ctx context.Context, unsent func(error)) error {
 		if p.refuse != nil {
 			unsent(p.refuse)
 			return p.refuse
+		}
+		if p.starting != nil {
+			p.starting(ctx)
+		}
+		if ctx.Err() != nil {
+			unsent(ctx.Err())
+			return ctx.Err()
 		}
 		p.set(map[string]workers.WorkerStatus{sessionID: {State: workers.WorkerStateRunning, Model: "m"}})
 		p.mu.Lock()
@@ -223,7 +231,12 @@ func (p *writingPi) end(reason, text string) {
 }
 
 func (p *writingPi) Abort(context.Context, string) error {
-	p.end("aborted", "")
+	p.mu.Lock()
+	hasRun := len(p.sessions) > 0
+	p.mu.Unlock()
+	if hasRun {
+		p.end("aborted", "")
+	}
 	return nil
 }
 
@@ -244,6 +257,25 @@ type telegramBox struct {
 	srv *httptest.Server
 	api *fakeTelegram
 	pi  *writingPi
+	log *lockedText
+}
+
+// lockedText is the log of the bot. os.Stderr cannot be changed while others write to it.
+type lockedText struct {
+	mu   sync.Mutex
+	text strings.Builder
+}
+
+func (l *lockedText) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.text.Write(p)
+}
+
+func (l *lockedText) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.text.String()
 }
 
 func startTelegram(t *testing.T) *telegramBox {
@@ -251,7 +283,7 @@ func startTelegram(t *testing.T) *telegramBox {
 	firstRetry := telegramFirstRetry
 	telegramFirstRetry = 20 * time.Millisecond
 	t.Cleanup(func() { telegramFirstRetry = firstRetry })
-	box := &telegramBox{api: startFakeTelegram(t), pi: &writingPi{}}
+	box := &telegramBox{api: startFakeTelegram(t), pi: &writingPi{}, log: &lockedText{}}
 	box.start(t, t.TempDir())
 	return box
 }
@@ -265,7 +297,7 @@ func (box *telegramBox) start(t *testing.T, dir string) {
 			t.Fatal(err)
 		}
 	})
-	box.pi.s = box.s
+	box.pi.s, box.s.telegram.stderr = box.s, box.log
 	if _, err := box.s.db.Exec(`INSERT OR REPLACE INTO settings (key, value) VALUES (?, 'false')`, settingAutoTitleEnabled); err != nil {
 		t.Fatal(err)
 	}
@@ -426,7 +458,6 @@ func TestTelegramCodeExpires(t *testing.T) {
 }
 
 func TestNothingShowsTheTelegramToken(t *testing.T) {
-	stderr := captureStderr(t)
 	box := paired(t)
 	path := box.s.telegram.path
 	if info, err := os.Stat(path); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
@@ -450,7 +481,7 @@ func TestNothingShowsTheTelegramToken(t *testing.T) {
 	request, _ = http.NewRequest(http.MethodGet, box.srv.URL+"/api/settings", nil)
 	_, _, settings := answerOf(t, request)
 	waitTill(t, func() bool { return box.s.telegram.report().State == telegramOffline }, func() string { return box.s.telegram.report().State })
-	for name, text := range map[string]string{"form": wrongForm, "unreachable": unreachable, "status": status, "settings": settings, "log": stderr()} {
+	for name, text := range map[string]string{"form": wrongForm, "unreachable": unreachable, "status": status, "settings": settings, "log": box.log.String()} {
 		if strings.Contains(text, secret) {
 			t.Errorf("%s: %s", name, text)
 		}
@@ -478,18 +509,6 @@ func TestNothingShowsTheTelegramToken(t *testing.T) {
 			t.Error("in the database")
 		}
 	}
-}
-
-func captureStderr(t *testing.T) func() string {
-	t.Helper()
-	file, err := os.Create(filepath.Join(t.TempDir(), "stderr"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	before := os.Stderr
-	os.Stderr = file
-	t.Cleanup(func() { os.Stderr = before; file.Close() })
-	return func() string { data, _ := os.ReadFile(file.Name()); return string(data) }
 }
 
 func TestTelegramDoesNotUseAFileThatOthersCanRead(t *testing.T) {
@@ -723,5 +742,183 @@ func TestAnotherBotHasNoOwner(t *testing.T) {
 	answer := box.must(t, map[string]any{"action": "connect", "token": telegramOtherToken, "folder": folder})
 	if answer["owner"] != nil || box.s.telegram.talk.Session != "" {
 		t.Fatalf("%v", answer)
+	}
+}
+
+// A message that the queue has taken is not in it any more, and comes back when pi does not
+// get it.
+func TestNothingRunsAfterTelegramIsSwitchedOff(t *testing.T) {
+	for _, action := range []string{"switch", "unpair", "remove", "/stop"} {
+		for _, when := range []string{"pi starts", "it comes back to the queue"} {
+			t.Run(action+", "+when, func(t *testing.T) {
+				box := paired(t)
+				asked, goOn := make(chan struct{}), make(chan struct{})
+				var once sync.Once
+				release := sync.OnceFunc(func() { close(goOn) })
+				t.Cleanup(release) // a failure must not hold the end of the server up
+				isBack := when != "pi starts"
+				box.pi.starting = func(ctx context.Context) {
+					once.Do(func() { close(asked) })
+					if !isBack {
+						<-ctx.Done()
+						return
+					}
+					<-goOn
+				}
+				box.api.write(ownerID, "DELETE IT")
+				<-asked
+				session := box.s.telegram.session()
+				if action == "/stop" {
+					box.api.write(ownerID, "/stop")
+					waitTill(t, func() bool {
+						box.s.telegram.talkMu.Lock()
+						defer box.s.telegram.talkMu.Unlock()
+						return box.s.telegram.talk.Stops > 0
+					}, func() string { return "not stopped" })
+				} else {
+					box.must(t, map[string]any{"action": action, "on": false})
+				}
+				release()
+				waitTill(t, func() bool { return !box.s.queueDrainer.isDispatching(session) }, func() string { return "still on its way" })
+				box.s.queueDrainer.kick(session)
+				box.waitForQueue(t, session, 0)
+				box.pi.waitFor(t)
+			})
+		}
+	}
+}
+
+func TestNothingRunsWhenTheFileIsGoneAtTheStart(t *testing.T) {
+	for name, change := range map[string]func(path string) error{
+		"removed": os.Remove,
+		"damaged": func(path string) error { return os.WriteFile(path, []byte("{"), 0o600) },
+		"switched off": func(path string) error {
+			config, err := readTelegramConfig(path)
+			config.On = false
+			return errors.Join(err, writeTelegramConfig(path, config))
+		},
+		"another bot": func(path string) error {
+			config, err := readTelegramConfig(path)
+			config.Permit = "another"
+			return errors.Join(err, writeTelegramConfig(path, config))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			box := paired(t)
+			box.api.write(ownerID, "one")
+			box.pi.waitFor(t, "one")
+			session := box.pi.lastSession()
+			box.api.write(ownerID, "DELETE IT")
+			box.waitForQueue(t, session, 1)
+			box.s.Shutdown()
+			if err := change(box.s.telegram.path); err != nil {
+				t.Fatal(err)
+			}
+			box.pi.set(nil)
+			box.start(t, box.s.agentDir)
+			box.waitForQueue(t, session, 0)
+			box.pi.waitFor(t, "one")
+		})
+	}
+}
+
+func TestWhatWaitsSurvivesARestart(t *testing.T) {
+	box := paired(t)
+	box.api.write(ownerID, "one")
+	box.pi.waitFor(t, "one")
+	box.api.write(ownerID, "two")
+	box.waitForQueue(t, box.pi.lastSession(), 1)
+	box.s.Shutdown()
+	box.pi.write(box.pi.lastSession(), map[string]any{"role": "assistant", "stopReason": "stop", "content": "first"})
+	box.pi.set(nil)
+	box.start(t, box.s.agentDir)
+	box.pi.waitFor(t, "one", "two")
+	box.pi.end("stop", "second")
+	box.api.waitFor(t, "42: first", "42: second")
+}
+
+const onlyInPiWeb = "42: pi has finished. The answer is only in pi-web, because somebody may also have written to this session there."
+
+func TestAnswersForOthersDoNotGoToTelegram(t *testing.T) {
+	elsewhere := func(box *telegramBox, session string) {
+		box.pi.write(session, map[string]any{"role": "user", "content": "typed elsewhere"})
+	}
+	t.Run("a terminal while pi-web was off", func(t *testing.T) {
+		box := paired(t)
+		box.api.write(ownerID, "one")
+		box.pi.waitFor(t, "one")
+		box.pi.end("stop", "first")
+		box.api.waitFor(t, "42: first")
+		session := box.pi.lastSession()
+		box.s.Shutdown()
+		elsewhere(box, session)
+		box.pi.write(session, map[string]any{"role": "assistant", "stopReason": "stop", "content": "for the terminal"})
+		box.pi.set(nil)
+		box.start(t, box.s.agentDir)
+		waitTill(t, func() bool { box.s.telegram.collect(session, false); return !box.follows() }, func() string { return "still follows" })
+		box.api.write(ownerID, "/stop")
+		box.api.waitFor(t, "42: first", "42: pi is not working.")
+	})
+	t.Run("added to a run from Telegram", func(t *testing.T) {
+		box := paired(t)
+		box.api.write(ownerID, "one")
+		box.pi.waitFor(t, "one")
+		box.s.noteUserMessage(box.pi.lastSession(), sourceThisPage)
+		elsewhere(box, box.pi.lastSession())
+		box.pi.end("stop", "for the browser")
+		box.api.waitFor(t, onlyInPiWeb)
+	})
+	t.Run("after a command that left no message", func(t *testing.T) {
+		box := paired(t)
+		box.api.write(ownerID, "/extension-command")
+		box.pi.waitFor(t, "/extension-command")
+		session := box.pi.lastSession()
+		box.s.telegram.talkMu.Lock()
+		box.s.telegram.talk.Seen = box.s.sessionEnds.of(box.pi.paths[session]).ID // as if it had left none
+		box.s.telegram.talk.SeenSize = fileSize(box.pi.paths[session])
+		box.s.telegram.talkMu.Unlock()
+		box.pi.set(nil)
+		waitTill(t, func() bool {
+			box.s.telegram.collect(session, false)
+			box.s.telegram.talkMu.Lock()
+			defer box.s.telegram.talkMu.Unlock()
+			return box.s.telegram.talk.Given == ""
+		}, func() string { return "still waits for it" })
+		elsewhere(box, session)
+		box.pi.write(session, map[string]any{"role": "assistant", "stopReason": "stop", "content": "for the terminal"})
+		waitTill(t, func() bool { box.s.telegram.collect(session, false); return !box.follows() }, func() string { return "still follows" })
+		box.api.waitFor(t)
+	})
+}
+
+func (box *telegramBox) follows() bool {
+	box.s.telegram.talkMu.Lock()
+	defer box.s.telegram.talkMu.Unlock()
+	return box.s.telegram.talk.Follows
+}
+
+func TestTelegramCommands(t *testing.T) {
+	box := paired(t)
+	for _, text := range []string{"/start " + strings.Repeat("A", 26), "/help@my_pi_bot", "/START"} {
+		box.api.write(ownerID, text)
+	}
+	waitTill(t, func() bool { return len(box.api.messages()) == 3 }, func() string { return fmt.Sprint(box.api.messages()) })
+	for _, text := range box.api.messages() {
+		if !strings.Contains(text, "/new starts a new session") {
+			t.Fatal(text)
+		}
+	}
+	box.api.write(ownerID, "stop@home is a good name, use it")
+	box.pi.waitFor(t, "stop@home is a good name, use it")
+}
+
+func TestTheTokenIsTakenOutBeforeTheTextIsCut(t *testing.T) {
+	box := paired(t)
+	box.api.write(ownerID, "one")
+	box.pi.waitFor(t, "one")
+	box.pi.end("stop", strings.Repeat("a", telegram.MessageLimit-10)+telegramTestToken)
+	waitTill(t, func() bool { return len(box.api.messages()) > 0 }, func() string { return "nothing" })
+	if all := strings.Join(box.api.messages(), ""); strings.Contains(all, telegramTestToken[:8]) {
+		t.Fatal(all)
 	}
 }

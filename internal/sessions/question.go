@@ -1,8 +1,10 @@
 package sessions
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"slices"
@@ -275,4 +277,34 @@ func PlainLine(text string, limit int) string {
 		return string(runes[:limit-1]) + "…"
 	}
 	return text
+}
+
+// UserTextsFrom returns the messages of users that were written to a session file after
+// its first offset bytes, on any branch. It fails when the file is shorter.
+func UserTextsFrom(path string, offset int64) ([]string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	if info, err := file.Stat(); err != nil || info.Size() < offset {
+		return nil, errors.Join(err, errors.New("the session file is another one"))
+	}
+	if _, err := file.Seek(offset, io.SeekStart); err != nil {
+		return nil, err
+	}
+	var texts []string
+	for reader := bufio.NewReader(file); ; {
+		line, err := reader.ReadBytes('\n')
+		var entry questionEntry
+		if bytes.Contains(line, []byte(`"user"`)) && json.Unmarshal(line, &entry) == nil && entry.Type == "message" && entry.Message.Role == "user" {
+			texts = append(texts, extractRawText(entry.Message.Content))
+		}
+		if errors.Is(err, io.EOF) {
+			return texts, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 }

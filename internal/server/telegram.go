@@ -3,7 +3,9 @@ package server
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,13 +14,13 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"pi-web/internal/agentdir"
 	"pi-web/internal/chat"
-	"pi-web/internal/pikeeper"
 	"pi-web/internal/sessions"
 	"pi-web/internal/telegram"
 	"pi-web/internal/workers"
@@ -67,6 +69,9 @@ type telegramConfig struct {
 	Folder string         `json:"folder"`
 	// Owner is the only one the bot listens to, nil until somebody is paired.
 	Owner *telegramPerson `json:"owner,omitempty"`
+	// Permit is another one after each change that ends the right to run what was sent
+	// before. It is in the file, so that the right ends with the file too.
+	Permit string `json:"permit"`
 }
 
 type telegramPerson struct {
@@ -85,11 +90,19 @@ type telegramTalk struct {
 	// Offset is the first message that was not fetched yet.
 	Offset  int64  `json:"offset"`
 	Session string `json:"session"`
-	// Follows: the last one who wrote to the session did it in Telegram, so its answers
-	// go there.
+	// Stops counts /stop, which ends the right of a message to run as well.
+	Stops int `json:"stops"`
+	// Follows: nobody has written to the session since the owner did in Telegram, as far
+	// as is known. collect looks again.
 	Follows bool `json:"follows"`
-	// Seen is the sessions.End whose answer was sent, or is not for Telegram.
-	Seen string `json:"seen"`
+	// Seen is the sessions.End whose answer was sent, or is not for Telegram, and SeenSize
+	// the size of the session file then.
+	Seen     string `json:"seen"`
+	SeenSize int64  `json:"seenSize"`
+	// Given is the hash of the message from Telegram that pi has got since.
+	Given string `json:"given"`
+	// GivenCommand: it began with "/", and pi can put another text in its place.
+	GivenCommand bool `json:"givenCommand"`
 }
 
 type telegramMessage struct {
@@ -100,6 +113,7 @@ type telegramMessage struct {
 type telegramBot struct {
 	s         *Server
 	api, path string
+	stderr    io.Writer
 
 	changing sync.Mutex // one change of the settings at a time; taken before mu
 
@@ -114,6 +128,8 @@ type telegramBot struct {
 	pairCode string
 	pairEnd  time.Time
 	unsent   []telegramMessage
+	source   string               // of a message that may run now, "" when none may
+	onTheWay []context.CancelFunc // of messages that pi may not have yet
 
 	talkMu sync.Mutex // taken before mu
 	talk   telegramTalk
@@ -123,10 +139,12 @@ type telegramBot struct {
 
 func newTelegramBot(s *Server, api string) *telegramBot {
 	return &telegramBot{
-		s: s, api: api, path: filepath.Join(agentdir.WebDir(s.agentDir), "telegram.json"), state: telegramOff,
+		s: s, api: api, stderr: os.Stderr, path: filepath.Join(agentdir.WebDir(s.agentDir), "telegram.json"), state: telegramOff,
 		changed: make(chan struct{}, 1), hasUnsent: make(chan struct{}, 1),
 	}
 }
+
+func (b *telegramBot) log(format string, args ...any) { fmt.Fprintf(b.stderr, format, args...) }
 
 func readTelegramConfig(path string) (telegramConfig, error) {
 	var config telegramConfig
@@ -174,16 +192,19 @@ func writeTelegramConfig(path string, config telegramConfig) error {
 func (b *telegramBot) start() {
 	config, err := readTelegramConfig(b.path)
 	b.talkMu.Lock()
+	defer b.talkMu.Unlock()
 	b.readTalk()
-	b.talkMu.Unlock()
+	b.talk.GivenCommand = false // what came into the session meanwhile can be anything
 	b.mu.Lock()
 	b.isRunning = true
 	b.useLocked(config)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		b.state = telegramBadFile
-		fmt.Fprintf(os.Stderr, "the Telegram bot is off, because %s cannot be used: %v\n", b.path, err)
+		b.log("the Telegram bot is off, because %s cannot be used: %v\n", b.path, err)
 	}
 	b.mu.Unlock()
+	// The file can have been removed or changed while no pi-web ran.
+	b.removeWaiting()
 	ctx := b.s.taskCtx
 	for _, work := range []func(context.Context){b.receive, b.sendAll, b.showTyping} {
 		b.s.wg.Add(1)
@@ -209,8 +230,53 @@ func (b *telegramBot) useLocked(config telegramConfig) {
 	if b.stopPoll != nil {
 		b.stopPoll()
 	}
+	b.permitLocked()
 	signal(b.changed)
 	signal(b.hasUnsent) // those to the same owner go on
+}
+
+// permitLocked sets which messages may run now, by their source. Those that may not any
+// more are called back, unless pi has them. talkMu is held too.
+func (b *telegramBot) permitLocked() {
+	source := ""
+	if b.config.On && b.config.Owner != nil && b.config.Permit != "" {
+		source = fmt.Sprintf("%s%s:%d", sourceTelegram, b.config.Permit, b.talk.Stops)
+	}
+	if source == b.source {
+		return
+	}
+	b.source = source
+	for _, cancel := range b.onTheWay {
+		cancel()
+	}
+	b.onTheWay = nil
+}
+
+// mayRun is asked right before a message of any source goes to pi. cancel is called when
+// that ends. What was taken from the queue before the bot was switched off comes back to
+// it later, so it is not enough to empty the queue.
+func (b *telegramBot) mayRun(source string, cancel context.CancelFunc) bool {
+	if !strings.HasPrefix(source, sourceTelegram) {
+		return true
+	}
+	if b == nil {
+		return false
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if source != b.source {
+		return false
+	}
+	if cancel != nil {
+		// The queue has one session with such messages, and sends one at a time there.
+		b.onTheWay = append(b.onTheWay[max(0, len(b.onTheWay)-10):], cancel)
+	}
+	return true
+}
+
+// noteDropped: the queue had a message that may not run any more.
+func (b *telegramBot) noteDropped() {
+	b.say("A message that pi did not have yet was dropped.")
 }
 
 func signal(channel chan struct{}) {
@@ -222,6 +288,18 @@ func signal(channel chan struct{}) {
 
 // change saves and uses other settings. With nil the bot is gone.
 func (b *telegramBot) change(config *telegramConfig) error {
+	b.mu.Lock()
+	before := b.config
+	b.mu.Unlock()
+	isSameOwner, isOtherFolder := false, true
+	if config != nil {
+		isSameOwner = config.On && before.On && config.Owner != nil && before.Owner != nil &&
+			config.Bot.ID == before.Bot.ID && config.Owner.ID == before.Owner.ID
+		isOtherFolder = config.Folder != before.Folder
+		if !isSameOwner || isOtherFolder {
+			config.Permit = rand.Text()
+		}
+	}
 	if config == nil {
 		if err := os.Remove(b.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
@@ -233,9 +311,6 @@ func (b *telegramBot) change(config *telegramConfig) error {
 	b.talkMu.Lock()
 	defer b.talkMu.Unlock()
 	b.mu.Lock()
-	isSameOwner := config.On && config.Owner != nil && b.config.Owner != nil &&
-		config.Bot.ID == b.config.Bot.ID && config.Owner.ID == b.config.Owner.ID
-	isOtherFolder := config.Folder != b.config.Folder
 	b.useLocked(*config)
 	if !isSameOwner {
 		b.unsent = nil
@@ -255,18 +330,20 @@ func (b *telegramBot) change(config *telegramConfig) error {
 	return b.saveTalk()
 }
 
+// removeWaiting deletes the messages that may not run any more, in every session, and says
+// how many there were.
 func (b *telegramBot) removeWaiting() int {
-	if b.talk.Session == "" || b.s.chatQueue == nil {
-		return 0
-	}
-	count, err := b.s.chatQueue.RemoveFrom(b.talk.Session, sourceTelegram)
+	b.mu.Lock()
+	source := b.source
+	b.mu.Unlock()
+	sessionIDs, err := b.s.chatQueue.RemoveFrom(sourceTelegram, source)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: waiting messages: %v\n", err)
+		b.log("Telegram: waiting messages: %v\n", err)
 	}
-	if count > 0 {
-		b.s.notifyQueueChanged(b.talk.Session)
+	for _, sessionID := range sessionIDs {
+		b.s.notifyQueueChanged(sessionID)
 	}
-	return count
+	return len(sessionIDs)
 }
 
 func (b *telegramBot) readTalk() {
@@ -283,7 +360,7 @@ func (b *telegramBot) saveTalk() error {
 			ON CONFLICT(key) DO UPDATE SET value = excluded.value`, settingTelegramTalk, string(value))
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: %v\n", err)
+		b.log("Telegram: %v\n", err)
 	}
 	return err
 }
@@ -429,7 +506,13 @@ func (b *telegramBot) handle(ctx context.Context, turn int, message *telegram.Me
 		b.say("This message was not given to pi, because pi-web was not reachable for more than an hour. Send it again if you still want it: “" + sessions.PlainLine(text, 80) + "”")
 		return
 	}
-	command, _, _ := strings.Cut(strings.ToLower(text), "@")
+	// A command can have the name of the bot behind it, and "/start" a code.
+	command := strings.ToLower(text)
+	if strings.HasPrefix(command, "/") {
+		if word, _, hasMore := strings.Cut(command, " "); !hasMore || word == "/start" {
+			command, _, _ = strings.Cut(word, "@")
+		}
+	}
 	switch command {
 	case "/start", "/help":
 		b.say("What you write here goes to pi on your computer.\n\n/new starts a new session\n/stop stops pi\n/status shows what it does\n/compact shortens a long session")
@@ -460,7 +543,7 @@ func (b *telegramBot) pair(user telegram.User, text string) {
 	owner := telegramPersonOf(user)
 	config.Owner = &owner
 	if err := b.change(&config); err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: pairing was not saved: %v\n", err)
+		b.log("Telegram: pairing was not saved: %v\n", err)
 		return
 	}
 	b.say("Connected. What you write here goes to pi on your computer. /help shows the commands.")
@@ -501,6 +584,11 @@ func (b *telegramBot) stop(ctx context.Context) {
 	b.talkMu.Lock()
 	session, follows := b.talk.Session, b.talk.Follows
 	// First, or the next one would start when pi stops.
+	b.talk.Stops++
+	_ = b.saveTalk()
+	b.mu.Lock()
+	b.permitLocked()
+	b.mu.Unlock()
 	dropped := b.removeWaiting()
 	b.talkMu.Unlock()
 	if session != "" {
@@ -545,7 +633,7 @@ func (b *telegramBot) startAgain() {
 		}
 	}
 	b.talkMu.Lock()
-	b.talk.Session, b.talk.Follows, b.talk.Seen = "", false, ""
+	b.talk.Session, b.talk.Follows = "", false
 	err := b.saveTalk()
 	b.talkMu.Unlock()
 	if err != nil {
@@ -558,7 +646,7 @@ func (b *telegramBot) startAgain() {
 func (b *telegramBot) giveToPi(turn int, text string) {
 	session, err := b.openSession()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: no session: %v\n", err)
+		b.log("Telegram: no session: %v\n", err)
 		b.say("The session could not be opened. Look at Settings > Telegram in pi-web on the computer.")
 		return
 	}
@@ -571,10 +659,10 @@ func (b *telegramBot) giveToPi(turn int, text string) {
 		// Together with switching the bot off, which removes what waits.
 		b.talkMu.Lock()
 		b.mu.Lock()
-		isCurrent := b.turn == turn
+		isCurrent, source := b.turn == turn, b.source
 		b.mu.Unlock()
 		if isCurrent {
-			_, err = b.s.chatQueue.Add(session, text, text, nil, sourceTelegram)
+			_, err = b.s.chatQueue.Add(session, text, text, nil, source)
 		}
 		b.talkMu.Unlock()
 		if !isCurrent {
@@ -582,7 +670,7 @@ func (b *telegramBot) giveToPi(turn int, text string) {
 		}
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: a message was not saved: %v\n", err)
+		b.log("Telegram: a message was not saved: %v\n", err)
 		b.say("This message could not be saved, so pi did not get it. Send it again.")
 		return
 	}
@@ -624,40 +712,69 @@ func (b *telegramBot) openSession() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	b.talk.Session, b.talk.Follows, b.talk.Seen = resolved.Session.ID, false, ""
+	b.talk.Session, b.talk.Follows = resolved.Session.ID, false
 	if err := b.saveTalk(); err != nil {
 		return "", err
 	}
 	return b.talk.Session, nil
 }
 
-// noteWriter is called for each message of a person right before it goes to pi. The
-// answers go to where he wrote last.
+// noteWriter is called for most messages of a person right before they go to pi. The
+// answers go to where he wrote last, and the one before is still for Telegram.
 func (b *telegramBot) noteWriter(sessionID, source string) {
-	if b == nil || source == "" || sessionID != b.session() {
+	if b == nil || source == "" || strings.HasPrefix(source, sourceTelegram) || sessionID != b.session() {
 		return
 	}
-	isTelegram := source == sourceTelegram
-	if !isTelegram && b.s.isResponding(sessionID) {
-		return // added to a run, which stays the one of who began it
+	if b.s.isResponding(sessionID) {
+		return // added to a run, which collect finds out
 	}
 	b.collect(sessionID, true)
 	b.talkMu.Lock()
 	defer b.talkMu.Unlock()
-	if b.talk.Session != sessionID {
+	if b.talk.Session == sessionID && b.talk.Follows {
+		b.talk.Follows = false
+		_ = b.saveTalk()
+	}
+}
+
+// noteGiven is called right before pi gets a message from Telegram.
+func (b *telegramBot) noteGiven(sessionID string, request chat.Request) {
+	if b == nil || !strings.HasPrefix(request.Source, sourceTelegram) {
 		return
 	}
-	if resolved, err := b.s.resolveSummary(sessionID); err == nil {
-		b.talk.Seen = b.s.sessionEnds.of(resolved.Path).ID
+	b.collect(sessionID, true)
+	b.talkMu.Lock()
+	defer b.talkMu.Unlock()
+	resolved, err := b.s.resolveSummary(sessionID)
+	if b.talk.Session != sessionID || err != nil {
+		return
 	}
-	b.talk.Follows = isTelegram
+	b.talk.Seen, b.talk.SeenSize = b.s.sessionEnds.of(resolved.Path).ID, fileSize(resolved.Path)
+	b.talk.Given, b.talk.GivenCommand = telegramHash(request.Message), strings.HasPrefix(request.Message, "/")
+	b.talk.Follows = true
 	_ = b.saveTalk()
+}
+
+// noteNotGiven takes noteGiven back.
+func (b *telegramBot) noteNotGiven(request chat.Request) {
+	if b == nil || !strings.HasPrefix(request.Source, sourceTelegram) {
+		return
+	}
+	b.talkMu.Lock()
+	defer b.talkMu.Unlock()
+	b.talk.Given, b.talk.GivenCommand = "", false
+	_ = b.saveTalk()
+}
+
+func telegramHash(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:])
 }
 
 // noteUnsent is called when pi did not get a message, which is in the queue as stopped.
 func (b *telegramBot) noteUnsent(request chat.Request, err error) {
 	switch {
-	case request.Source != sourceTelegram:
+	case !strings.HasPrefix(request.Source, sourceTelegram):
 	case errors.Is(err, workers.ErrStartStopped):
 		b.say("Stopped before pi got your message.")
 	default:
@@ -667,27 +784,13 @@ func (b *telegramBot) noteUnsent(request chat.Request, err error) {
 
 // noteRunning is called when a session starts or stops working.
 func (b *telegramBot) noteRunning(sessionID string, isRunning bool) {
-	if b == nil || sessionID != b.session() {
-		return
-	}
-	if !isRunning {
+	if b != nil && !isRunning && sessionID == b.session() {
 		b.s.startTask(func(context.Context) { b.collect(sessionID, false) })
-		return
-	}
-	// Somebody writes in a terminal. A pi that a pi-web before this one started looks
-	// the same, but is known to its keeper.
-	if b.s.runsOutsidePiWeb(sessionID) && !pikeeper.RunsWithoutPiWeb(b.s.agentDir, sessionID) {
-		b.talkMu.Lock()
-		defer b.talkMu.Unlock()
-		if b.talk.Session == sessionID && b.talk.Follows {
-			b.talk.Follows = false
-			_ = b.saveTalk()
-		}
 	}
 }
 
-// collect sends the answer of a run that has ended, once. Right before the next message
-// goes to pi the session is idle for sure.
+// collect sends the answer of a run that has ended, once, if nobody wrote to the session
+// elsewhere. Right before the next message goes to pi the session is idle for sure.
 func (b *telegramBot) collect(sessionID string, isBeforeNext bool) {
 	if sessionID == "" {
 		return
@@ -704,14 +807,41 @@ func (b *telegramBot) collect(sessionID string, isBeforeNext bool) {
 	if err != nil {
 		return
 	}
+	size := fileSize(resolved.Path) // before the end is read: what comes meanwhile is for the next time
 	end := b.s.sessionEnds.of(resolved.Path)
 	if end.ID == "" || end.ID == b.talk.Seen {
+		if !isBeforeNext && b.talk.Given != "" {
+			// pi did something else with it, as with a command of an extension. What
+			// comes into the session from now on is not that message.
+			b.talk.Given, b.talk.GivenCommand = "", false
+			_ = b.saveTalk()
+		}
 		return
 	}
-	b.talk.Seen = end.ID
-	if b.saveTalk() == nil {
+	// After the end was read, so that no message before that answer is missed.
+	texts, err := sessions.UserTextsFrom(resolved.Path, b.talk.SeenSize)
+	isForTelegram := err == nil && b.isOnlyFromTelegram(texts)
+	wasGiven := b.talk.Given != ""
+	b.talk.Seen, b.talk.SeenSize, b.talk.Given, b.talk.GivenCommand = end.ID, size, "", false
+	b.talk.Follows = isForTelegram
+	switch {
+	case b.saveTalk() != nil:
+	case isForTelegram:
 		b.say(telegramAnswer(end))
+	case wasGiven:
+		b.say("pi has finished. The answer is only in pi-web, because somebody may also have written to this session there.")
 	}
+}
+
+// isOnlyFromTelegram looks at the messages that came into the session since the last
+// answer. The session file has them all, also from a terminal while no pi-web ran. What a
+// session of the swarm reports is not written by a person.
+func (b *telegramBot) isOnlyFromTelegram(texts []string) bool {
+	texts = slices.DeleteFunc(texts, isReport)
+	if len(texts) == 0 {
+		return true
+	}
+	return len(texts) == 1 && b.talk.Given != "" && (b.talk.GivenCommand || telegramHash(texts[0]) == b.talk.Given)
 }
 
 func telegramAnswer(end sessions.End) string {
@@ -759,7 +889,7 @@ func (b *telegramBot) say(text string) {
 	if b.client == nil || b.config.Owner == nil {
 		return
 	}
-	for _, part := range telegram.Split(text, telegramMaxParts, "… The rest is in pi-web.") {
+	for _, part := range telegram.Split(b.client.WithoutToken(text), telegramMaxParts, "… The rest is in pi-web.") {
 		b.unsent = append(b.unsent, telegramMessage{b.config.Owner.ID, part})
 	}
 	b.unsent = b.unsent[max(0, len(b.unsent)-telegramMaxUnsent):]
@@ -790,7 +920,7 @@ func (b *telegramBot) sendAll(ctx context.Context) {
 		err := client.Send(ctx, next.to, next.text)
 		if err == nil || errors.Is(err, telegram.ErrRefused) || errors.Is(err, telegram.ErrToken) {
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "Telegram: an answer was not sent: %v\n", err)
+				b.log("Telegram: an answer was not sent: %v\n", err)
 			}
 			retry = telegramFirstRetry
 			continue
@@ -842,12 +972,12 @@ func (b *telegramBot) showTyping(ctx context.Context) {
 		}
 		b.talkMu.Lock()
 		session := b.talk.Session
-		follows := b.talk.Follows
+		isWorkingForUs := b.talk.Follows && b.talk.Given != ""
 		b.talkMu.Unlock()
 		b.mu.Lock()
 		client, owner, state := b.client, b.config.Owner, b.state
 		b.mu.Unlock()
-		if follows && client != nil && owner != nil && state == telegramOnline && b.s.isResponding(session) {
+		if isWorkingForUs && client != nil && owner != nil && state == telegramOnline && b.s.isResponding(session) {
 			_ = client.Typing(ctx, owner.ID) // the next one comes soon
 		}
 	}

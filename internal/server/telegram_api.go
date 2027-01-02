@@ -3,10 +3,8 @@ package server
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -147,11 +145,11 @@ func (b *telegramBot) connect(ctx context.Context, token, folder string) (status
 	}
 	client, err := telegram.NewClient(b.api, token)
 	if err != nil {
-		return telegramProblem(err)
+		return b.problem(err)
 	}
 	me, err := client.Me(ctx)
 	if err != nil {
-		return telegramProblem(err)
+		return b.problem(err)
 	}
 	if status, code := b.takeOver(ctx, client); code != "" {
 		return status, code
@@ -174,22 +172,22 @@ func (b *telegramBot) takeOver(ctx context.Context, client *telegram.Client) (st
 		err = client.DropWaiting(ctx)
 	}
 	if err != nil {
-		return telegramProblem(err)
+		return b.problem(err)
 	}
 	return 0, ""
 }
 
-func telegramProblem(err error) (status int, code string) {
+func (b *telegramBot) problem(err error) (status int, code string) {
 	if errors.Is(err, telegram.ErrToken) {
 		return http.StatusBadRequest, telegramErrToken
 	}
-	fmt.Fprintf(os.Stderr, "Telegram: %v\n", err)
+	b.log("Telegram: %v\n", err)
 	return http.StatusBadGateway, telegramErrReach
 }
 
 func (b *telegramBot) save(config *telegramConfig) (status int, code string) {
 	if err := b.change(config); err != nil {
-		fmt.Fprintf(os.Stderr, "Telegram: %v\n", err)
+		b.log("Telegram: %v\n", err)
 		return http.StatusInternalServerError, telegramErrNotSaved
 	}
 	return 0, ""
@@ -204,7 +202,7 @@ func (b *telegramBot) switchTo(ctx context.Context, on bool) (status int, code s
 	if on {
 		client, err := telegram.NewClient(b.api, config.Token)
 		if err != nil {
-			return telegramProblem(err)
+			return b.problem(err)
 		}
 		if status, code := b.takeOver(ctx, client); code != "" {
 			return status, code

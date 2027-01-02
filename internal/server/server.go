@@ -371,12 +371,13 @@ func (s *Server) StartBackgroundJobs() {
 		defer s.wg.Done()
 		s.runScheduler(s.stopCh, scheduleTickInterval)
 	}()
-	// Autonomous queue drainer: drains chat_queue items into the worker even
-	// when nobody has the session open in a browser. Stop in Shutdown.
-	s.queueDrainer.start()
+	// Before the drainer, which asks it about the messages from Telegram.
 	if !s.headless {
 		s.telegram.start()
 	}
+	// Autonomous queue drainer: drains chat_queue items into the worker even
+	// when nobody has the session open in a browser. Stop in Shutdown.
+	s.queueDrainer.start()
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()

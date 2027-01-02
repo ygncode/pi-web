@@ -27,7 +27,12 @@ The owner of a pi-web can write to pi from the Telegram app. `internal/telegram`
 2. It goes into the [chat queue](../sequence-flows/chat.md) of the bot's session with the source `telegram`. The queue has the order, restarts, and runs in a terminal. The session is made with the first message, in the folder from Settings. `/new` makes another.
 3. `collect` sends the last answer, the error, or the question of pi when the session is idle. `Seen` is the last entry that was dealt with, so each is sent once, also after a restart.
 
-**Answers go to where somebody wrote last** (`Follows`). After a message from a browser or a terminal nothing more goes to Telegram until the owner writes there again. So a background job that ends later still reports to Telegram, and what is typed in the browser does not get there.
+**An answer goes to Telegram only when nobody else has written since the last one** (`collect`). It looks for messages of a user in the session file itself (`sessions.UserTextsFrom`), which also has those from a terminal while no pi-web ran. The only one allowed is the message that the bot gave to pi, known by its hash. Otherwise the owner is told that the answer is in pi-web, and nothing more goes to Telegram until he writes there again. A background job that ends later still reports to Telegram, because no user wrote.
+
+- When an extension of pi changes the text of a message, its hash is another one, and the answer stays in pi-web.
+- pi puts another text in the place of a command such as `/skill:name`. After one of these a single message of any text is allowed. So when such a command leaves no message, and somebody writes into that same run in a browser, this answer gets to Telegram.
+
+**A message runs only with a permit that still holds.** Its source in the queue has the `permit` from `telegram.json` and the number of `/stop` so far. Switching off, disconnecting the account, removing the bot, another folder and `/stop` end it. The queue drainer asks `mayRun` when it takes a message and again right before it sends it; a send that has begun is cancelled until pi has the message. So also one that comes back to the queue does not run, and neither does one from before, when the file was removed or damaged while no pi-web ran. Once pi has a message, only Stop ends it.
 
 | | |
 |---|---|
