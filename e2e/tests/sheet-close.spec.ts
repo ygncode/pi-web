@@ -3,6 +3,9 @@ import { test, expect, collapseScratchpad, isMobileLayout } from "../lib/test";
 import { activitySession, bash, openSteps, text } from "../lib/activity";
 import { realWorkingDir, uniqueSessionName, writeIdleSession } from "../lib/sessions";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 async function openSession(page: Page, sessionsDir: string, testInfo: TestInfo) {
   const session = activitySession(realWorkingDir());
   const call = bash("ls");

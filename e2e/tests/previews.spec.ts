@@ -7,6 +7,9 @@ import { api, removeServer, seedSession, signIn, startQuietServer } from "../lib
 import { assistantTextEntry, buildSession, realWorkingDir } from "../lib/sessions";
 import type { StartedServer } from "../lib/server";
 
+// See "Back and forward in WebKit" in docs/dev/e2e-testing.md.
+test.use({ serviceWorkers: "block" });
+
 const TOKEN = "e2e-dummy-token";
 const SESSION = "previews.jsonl";
 
