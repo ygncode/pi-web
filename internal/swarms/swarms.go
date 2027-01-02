@@ -146,6 +146,16 @@ func (s *Store) reserve(caller string, exists func(machine, sessionID string) bo
 		return "", Refusal(fmt.Sprintf("refused: this session is %d levels below the lead of its swarm and cannot start others. "+
 			"Do the work here, or say in your report what is left", MaxLevel))
 	}
+	if swarm.ID == "" {
+		var isFull bool
+		if err := s.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM swarm_guest_levels WHERE session_id = ? AND places = 0)`, caller).Scan(&isFull); err != nil {
+			return "", err
+		}
+		if isFull {
+			return "", Refusal(fmt.Sprintf("refused: the swarm of this session had %d sessions when it was started, which is its limit. "+
+				"Do not start it another way. Do the work here, or say in your report what is left", MaxSessions))
+		}
+	}
 	rules := s.newRules() // before the transaction: there is one connection
 	tx, err := s.db.Begin()
 	if err != nil {

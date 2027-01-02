@@ -438,3 +438,24 @@ func TestAMachineShowsNoMoreLevelsThanThereAre(t *testing.T) {
 		t.Fatalf("%+v", started)
 	}
 }
+
+// The session elsewhere took the last place of its swarm.
+func TestTheTwentiethSessionStartsNoneElsewhere(t *testing.T) {
+	hub, url, remote, _ := startGuest(t)
+	for range 17 {
+		if _, err := hub.swarms.Reserve("lead.jsonl", func(string, string) bool { return true }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id := startedThere(t, url, remote)
+	var refused swarms.Refusal
+	if err := startsThere(t, remote, id, "one.jsonl"); !errors.As(err, &refused) {
+		t.Fatal("the 21st session", err)
+	}
+	if remote.isInSwarm(id) {
+		t.Fatal("a refused start leaves a swarm")
+	}
+	if _, count := swarmOfLead(t, url); count != swarms.MaxSessions {
+		t.Fatal(count)
+	}
+}
