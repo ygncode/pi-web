@@ -92,7 +92,7 @@ describe('CommandPalette', () => {
     await screen.findByText('Ship two');
     expect(
       [...document.querySelectorAll('.palette-result-title')].map((el) => el.textContent),
-    ).toEqual(['Ship two', 'Ship one']);
+    ).toEqual(['Ship two', 'Ship elsewhere', 'Ship one']);
     expect(document.querySelector('.palette-result--selected').textContent).toContain('Ship one');
   });
 
@@ -511,6 +511,32 @@ describe('CommandPalette with every machine shown', () => {
     expect(document.querySelector('[data-palette-missing-machine]').textContent).toMatch(
       /Pi RC\s*Offline/,
     );
+  });
+
+  it('searches every project of one computer, and names the other ones', async () => {
+    resetMachines();
+    otherMachines.machines = [];
+    own.send({
+      type: 'upsert',
+      session: row('s3', 'Ship elsewhere', '/srv/api', day(3)),
+      projectEnabled: true,
+    });
+    own.send({
+      type: 'upsert',
+      session: row('s4', 'Ship unseen', '/srv/secret', day(4)),
+      projectEnabled: false,
+    });
+    await open();
+    expect(titles()).toEqual(['Ship here', 'Ship hidden']);
+    await search('ship');
+    // The open project is searched although it is hidden, another hidden one is not.
+    expect(titles()).toEqual(['Ship elsewhere', 'Ship here', 'Ship hidden']);
+    const metas = [...document.querySelectorAll('.palette-results .palette-result-meta')];
+    expect(metas.map((el) => el.textContent.split(' · ')[0] === 'api')).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('keeps to this machine when the view is off', async () => {
