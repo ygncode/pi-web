@@ -60,21 +60,26 @@
   );
   const isSafe = $derived(workingAway.length + unknownAway.length === 0);
 
-  // Whatever its pause says: one that the pause has reached still comes to rest.
-  const mayChangeAway = $derived(unknownAway.length > 0 || working.some(({ machine }) => machine));
-
-  // No event comes from another machine. On the website each look costs live time.
-  const AWAY_MS = 15_000;
-  $effect(() => {
-    if (isServiceMode() || !swarm.paused || !mayChangeAway) return;
-    const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
-    return () => clearInterval(look);
-  });
   const allHeld = $derived(
     (swarm.sessions || []).filter(
       (session) => session.state === 'held' && (session.id === sessionId || isBelow(session)),
     ),
   );
+  // A card here is about a session elsewhere: it waits for room there, or the pause is not
+  // over. Whatever its pause says: one that the pause has reached still comes to rest.
+  const mayChangeAway = $derived(
+    swarm.paused
+      ? unknownAway.length > 0 || working.some(({ machine }) => machine)
+      : allHeld.some(({ machine }) => machine),
+  );
+
+  // No event comes from another machine. On the website each look costs live time.
+  const AWAY_MS = 15_000;
+  $effect(() => {
+    if (isServiceMode() || !mayChangeAway) return;
+    const look = setInterval(() => !document.hidden && loadSoon(0), AWAY_MS);
+    return () => clearInterval(look);
+  });
   // One card for each computer, this one first.
   const heldByMachine = $derived(
     [...new Set(allHeld.map(({ machine }) => machine || ''))].sort().map((machine) => ({
@@ -272,6 +277,9 @@
       await postJSON(url, { startAnyway: true });
       loadSoon(0); // that answer is not about this swarm
     } catch (err) {
+      await load().catch(() => {});
+      // It can have got room by itself since.
+      if (!allHeld.some((session) => session.id === id && session.machine === machine)) return;
       showToast(t('swarm.answerFailed', { error: err.message }), {
         id: 'swarm-answer',
         duration: 4000,

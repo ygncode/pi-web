@@ -22,12 +22,14 @@ let noRoom;
 let paused;
 let sent;
 let chatAnswer;
+let swarmThere;
 
 beforeEach(async () => {
   sent = [];
   waitingReports = 0;
   noRoom = null;
   paused = false;
+  swarmThere = () => Response.json({ sessions: [] });
   chatAnswer = () => Response.json({ ok: true }, { status: 202 });
   vi.stubGlobal('fetch', async (url, options = {}) => {
     if (url.startsWith('/api/session-index')) {
@@ -41,6 +43,7 @@ beforeEach(async () => {
     }
     if (url.startsWith('/api/swarm?id=login') || url.startsWith('/m/pirc/api/swarm')) {
       sent.push([url, JSON.parse(options.body)]);
+      if (url.startsWith('/m/')) return swarmThere();
       return Response.json({ sessions: [] });
     }
     if (url.includes('/api/chat/cancel')) {
@@ -241,6 +244,37 @@ describe('SwarmQuestions', () => {
     expect(screen.getByText(/did not reach all sessions on other machines/)).toBeInTheDocument();
     expect(screen.queryByText('Paused. Safe to leave.')).not.toBeInTheDocument();
     expect(screen.getByText('Arm build · pirc')).toBeInTheDocument();
+  });
+
+  it('sees that a session on another machine has got room', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const away = { id: 'arm', name: 'Arm build', startedBy: 'lead' };
+      const there = { ...away, machine: 'pirc', machineName: 'Pi RC' };
+      swarm = [{ id: 'lead' }, { ...there, state: 'held' }];
+      show();
+      expect(await screen.findByText('Waiting for room on Pi RC')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(2000); // the looks that follow the first answer
+      swarm = [{ id: 'lead' }, { ...there, state: 'running' }];
+      await vi.advanceTimersByTimeAsync(16_000);
+      await waitFor(() =>
+        expect(screen.queryByText('Waiting for room on Pi RC')).not.toBeInTheDocument(),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('looks again when a session elsewhere no longer waits for room', async () => {
+    const there = { id: 'arm', name: 'Arm build', startedBy: 'lead', machine: 'pirc' };
+    swarm = [{ id: 'lead' }, { ...there, state: 'held' }];
+    show();
+    const start = await screen.findByRole('button', { name: 'Start anyway' });
+    swarm = [{ id: 'lead' }, { ...there, state: 'running' }];
+    swarmThere = () => Response.json({ error: 'this session is in no swarm' }, { status: 404 });
+    await userEvent.click(start);
+    await waitFor(() => expect(start).not.toBeInTheDocument());
+    expect(screen.queryByText(/was not sent/)).not.toBeInTheDocument();
   });
 
   it('starts one anyway that waits for room on another machine', async () => {
