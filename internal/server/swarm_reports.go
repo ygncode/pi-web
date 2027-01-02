@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode"
 
+	"pi-web/internal/auth"
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 	"pi-web/internal/swarms"
@@ -160,6 +161,10 @@ func isReport(message string) bool {
 // back, and only his message lets them come again.
 func (s *Server) isByUser(r *http.Request) bool {
 	if r.Header.Get(machines.AgentHeader) != "" {
+		return false
+	}
+	// callingSession finds no session here for it, and that must not make it the user.
+	if _, ok := auth.FromOtherComputer(r.Context()); ok {
 		return false
 	}
 	if isPerson(s.messageSource(r)) {

@@ -40,9 +40,6 @@ func (s *Server) runScheduler(stop <-chan struct{}, interval time.Duration) {
 	defer ticker.Stop()
 	for {
 		s.evaluateSchedules(state)
-		if err := s.control.Expire(); err != nil {
-			fmt.Fprintf(os.Stderr, "control: %v\n", err)
-		}
 		select {
 		case <-ticker.C:
 		case <-stop:

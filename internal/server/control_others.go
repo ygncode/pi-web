@@ -1,9 +1,12 @@
 package server
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strconv"
@@ -11,9 +14,9 @@ import (
 	"sync"
 	"time"
 
+	"pi-web/internal/chat"
 	"pi-web/internal/control"
 	"pi-web/internal/remote"
-	"pi-web/internal/sessions"
 )
 
 // ── News for the computers that asked here ─────────────────────────────────
@@ -39,22 +42,18 @@ type outgoingControlNews struct {
 	at     time.Time
 }
 
-func (s *Server) tellController(job control.Job) {
-	s.queueControlNews(job.Caller, remote.ControlNews{Number: job.Number, SessionID: job.SessionID, State: string(job.State)})
-}
-
-// tellControllerOfRun is for the end of each run of a session that another computer
-// started, also one that the user began there.
-func (s *Server) tellControllerOfRun(sessionID string) {
+// tellControlUsers is for the end of each run of a session that other computers wrote to,
+// also one that the user began.
+func (s *Server) tellControlUsers(sessionID string) {
 	if s.control == nil {
 		return // a Server of a test, without a database
 	}
-	caller, err := s.control.Of(sessionID)
+	users, err := s.control.Users(sessionID)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "control: %v\n", err)
 	}
-	if caller.ID != "" {
-		s.queueControlNews(caller, remote.ControlNews{SessionID: sessionID, State: "finished"})
+	for _, id := range users {
+		s.queueControlNews(control.Caller{ID: id}, remote.ControlNews{SessionID: sessionID, State: "finished"})
 	}
 }
 
@@ -167,29 +166,18 @@ func (in *controlNewsIn) next(after, computer, number, sessionID string) (view c
 
 // ── What pi-web-ctl asks ───────────────────────────────────────────────────
 
-const maxControlWait = 5 * time.Minute
+const (
+	maxControlWait = 5 * time.Minute
+	maxControlHead = 16 << 10
+)
 
-// fromAnotherComputer reports whether the session, or one above it, was started by
-// another computer.
-func (s *Server) fromAnotherComputer(sessionID string) (bool, error) {
-	for range 10 {
-		if sessionID == "" {
-			return false, nil
-		}
-		caller, err := s.control.Of(sessionID)
-		if err != nil || caller.ID != "" {
-			return true, err
-		}
-		if sessionID, err = s.swarms.Parent(sessionID); err != nil {
-			return true, err
-		}
-	}
-	return true, nil
-}
+// controlAfterHeader is where a wait for news of this request begins.
+const controlAfterHeader = "X-Pi-Control-After"
 
-// handleControlOthers: GET lists the computers that this one may ask through the website,
-// POST asks one of them. Only for pi-web-ctl here: a page, a hub or the website must not
-// use this computer as a step to another one.
+// handleControlOthers: GET lists the computers that this one may use through the website,
+// POST sends a request to one of them: a line of JSON, then the body as it is. Only for
+// pi-web-ctl here: a page, a hub or the website must not use this computer as a step to
+// another one.
 func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	if !s.fromLocalCLI(r) {
 		writeJSONError(w, http.StatusForbidden, "run pi-web-ctl as the user who runs pi-web on this computer")
@@ -197,58 +185,51 @@ func (s *Server) handleControlOthers(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	configPath := remote.ConfigPath(s.agentDir)
-	if r.Method == http.MethodGet {
-		computers, err := remote.ControlComputers(r.Context(), configPath)
+	switch r.Method {
+	case http.MethodGet:
+		computers, off, err := remote.ControlComputers(r.Context(), configPath)
 		if err != nil {
 			writeJSONError(w, http.StatusServiceUnavailable, err.Error())
 			return
 		}
-		if computers == nil {
-			computers = []string{}
-		}
-		writeJSON(w, 0, map[string]any{"computers": computers})
+		writeJSON(w, 0, map[string]any{"computers": append([]string{}, computers...), "off": append([]string{}, off...)})
 		return
-	}
-	if r.Method != http.MethodPost {
+	case http.MethodPost:
+	default:
 		w.Header().Set("Allow", "GET, POST")
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	var ask struct {
-		Computer string         `json:"computer"`
-		Method   string         `json:"method"`
-		Path     string         `json:"path"`
-		Body     map[string]any `json:"body"`
-	}
-	if !decodeJSONBody(w, r, &ask) {
+	body := bufio.NewReaderSize(http.MaxBytesReader(w, r.Body, chat.DefaultMaxRequestBytes), maxControlHead)
+	head, err := body.ReadSlice('\n')
+	var ask remote.ControlRequest
+	if err != nil || json.Unmarshal(head, &ask) != nil || ask.Computer == "" {
+		writeJSONError(w, http.StatusBadRequest, "a line with to, method and path is required")
 		return
 	}
-	caller, err := s.callingSession(r)
+	// An update of the others that runs here would lose the computer.
+	if ask.Path == "/api/restart" && s.machineUpdate.active() {
+		writeJSONError(w, http.StatusConflict, "an update of your machines is running")
+		return
+	}
+	if ask.Method != http.MethodGet && ask.Method != http.MethodHead {
+		ask.Body = body
+	}
+	w.Header().Set(controlAfterHeader, s.controlIn.position()) // before it is asked, so that no news is missed
+	res, err := remote.Control(r.Context(), configPath, ask)
+	var problem remote.ControlProblem
+	if errors.As(err, &problem) {
+		writeJSON(w, problem.Status, map[string]string{"error": problem.Text, "code": problem.Code})
+		return
+	}
 	if err != nil {
-		writeJSONError(w, http.StatusServiceUnavailable, "nothing was asked: "+err.Error()+". Try again")
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	if isForeign, err := s.fromAnotherComputer(caller); err != nil || isForeign {
-		writeJSONError(w, http.StatusForbidden, "refused: this session was started by another computer, so it cannot use a third one. Say in your answer what is left to do")
-		return
-	}
-	var body json.RawMessage
-	if ask.Body != nil {
-		delete(ask.Body, "session")
-		if caller != "" {
-			if resolved, err := s.resolveSummary(caller); err == nil {
-				ask.Body["session"] = sessions.PlainLine(resolved.Session.Name, maxControlName)
-			}
-		}
-		body, _ = json.Marshal(ask.Body)
-	}
-	after := s.controlIn.position() // before it is asked, so that no news is missed
-	answer, err := remote.Control(r.Context(), configPath, ask.Computer, ask.Method, ask.Path, body)
-	if err != nil {
-		writeJSONError(w, http.StatusServiceUnavailable, err.Error())
-		return
-	}
-	writeJSON(w, 0, map[string]any{"status": answer.Status, "answer": answer.Body, "after": after})
+	defer res.Body.Close()
+	w.Header().Set("Content-Type", res.Header.Get("Content-Type"))
+	w.WriteHeader(res.StatusCode)
+	_, _ = io.Copy(w, res.Body)
 }
 
 // handleWaitForControl answers when there is news of a request or session. It asks

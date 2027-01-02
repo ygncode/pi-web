@@ -26,7 +26,7 @@ const commandUsage = `Usage:
   pi-web remote connect --code CODE [--url URL]   as --code-stdin, but other users can see the code while it runs
   pi-web remote disconnect                        forget the website on this machine
   pi-web remote terminal on|off                   let the website open a terminal here; on unless you turn it off
-  pi-web remote control on|off                    let other computers of your account work here; off unless you turn it on
+  pi-web remote control on|off                    let the other computers of your account use this one; on unless you turn it off
   pi-web remote status                            show which website may use this machine
 
   --agent-dir FOLDER   the pi-web that uses this folder, for all of them. Needed only when
@@ -279,46 +279,42 @@ func onOrOff(flags *flag.FlagSet, args []string, stderr io.Writer) (choice strin
 	return words[0], true
 }
 
-const controlTurnedOn = `Other computers of your account can now ask to work here, once you allow each one on the
-website: Settings → Machines. That needs a code from your phone.
-Work that they start runs with the rights of your user. This is not a sandbox: whoever can
-start a session here can run commands here.
+const controlTurnedOn = `The other computers of your account can use this one: read sessions, start work, run
+commands, and change files and settings, with the rights of your user. This is not a sandbox.
+Settings → Machines on the website has a switch for it too.
 To turn it off: %s
 `
 
-const controlTurnedOff = `Other computers of your account can do nothing here. Sessions that they started are not
-stopped.
+const controlTurnedOff = `The other computers of your account can do nothing here, also when you connect again. What
+is open ends within a few seconds. Work that they started goes on; stop it in pi-web.
 `
 
-// controlCommand switches it for the pi-web that is connected. Without a connection
-// there is nothing to switch on.
+// controlCommand switches it, also before the first connection.
 func controlCommand(flags *flag.FlagSet, args []string, dirs *AgentDirs, stdout, stderr io.Writer) int {
 	choice, ok := onOrOff(flags, args, stderr)
 	if !ok {
 		return 2
 	}
 	found := dirs.withKey()
-	if len(found) != 1 {
-		if len(found) == 0 {
-			fmt.Fprintf(stderr, "Nothing was changed: there is no key for a website in\n%s", list(dirs.all()))
-		} else {
-			fmt.Fprintf(stderr, "Nothing was changed: there is a key in each of these folders\n%sSay which one with --agent-dir FOLDER.\n", list(found))
+	if len(found) == 0 {
+		found = []string{dirs.toConnect()}
+		if dirs.differ() {
+			found = []string{dirs.Shell, dirs.Service}
 		}
+	}
+	if len(found) > 1 {
+		fmt.Fprintf(stderr, "Nothing was changed: each of these folders can be meant\n%s"+
+			"Say which one with --agent-dir FOLDER.\n", list(found))
 		return 1
 	}
-	path := ConfigPath(found[0])
-	if choice == "off" {
-		if err := forbidControl(path); err != nil {
-			fmt.Fprintf(stderr, "Could not turn it off: %v\n", err)
-			return 1
-		}
-		fmt.Fprint(stdout, controlTurnedOff)
-	} else {
-		if err := allowControl(context.Background(), path); err != nil {
-			fmt.Fprintf(stderr, "Could not turn it on: %v\n", err)
-			return 1
-		}
+	if err := allowControl(ConfigPath(found[0]), choice == "on"); err != nil {
+		fmt.Fprintf(stderr, "Could not turn it %s: %v\n", choice, err)
+		return 1
+	}
+	if choice == "on" {
 		fmt.Fprintf(stdout, controlTurnedOn, dirs.commandFor(found[0], "control", "off"))
+	} else {
+		fmt.Fprint(stdout, controlTurnedOff)
 	}
 	fmt.Fprintf(stdout, "This is for the pi-web that uses %s.\n", found[0])
 	return 0
@@ -346,9 +342,9 @@ func statusCommand(dirs AgentDirs, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintf(stdout, "Terminal through the website: %s.\n", terminal)
 		if ControlAllowed(ConfigPath(dir)) {
-			fmt.Fprintln(stdout, "Work from other computers of the account: on, for those you allowed on the website.")
+			fmt.Fprintln(stdout, "Use by the other computers of the account: on, unless it is off on the website.")
 		} else {
-			fmt.Fprintln(stdout, "Work from other computers of the account: off.")
+			fmt.Fprintln(stdout, "Use by the other computers of the account: off.")
 		}
 	}
 	return exit

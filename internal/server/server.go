@@ -134,8 +134,6 @@ type Server struct {
 	queueDrainer          *queueDrainer
 	swarms                *swarms.Store
 	control               *control.Store
-	controlCallers        controlCallers
-	controlMessages       sync.Mutex // a message of another computer, or the user's Stop
 	controlOut            controlNewsOut
 	controlIn             *controlNewsIn
 	sessionEnds           sessionEnds
@@ -357,9 +355,6 @@ func (s *Server) StartBackgroundJobs() {
 	if err := s.swarms.NoteAllRunsOver(); err != nil {
 		fmt.Fprintf(os.Stderr, "pauses in swarms: %v\n", err)
 	}
-	if err := s.control.FailUnfinished(); err != nil {
-		fmt.Fprintf(os.Stderr, "control: %v\n", err)
-	}
 	s.wg.Add(3)
 	go func() {
 		defer s.wg.Done()
@@ -452,8 +447,9 @@ func initDB(agentDir string) (*sql.DB, error) {
 		{"chat_queue_state table", chatqueue.StateTableDDL},
 		{"control_log table", control.LogTableDDL},
 		{"insights_sessions table", insights.TableDDL},
-		{"control_jobs table", control.JobsTableDDL},
-		{"control_sessions table", control.SessionsTableDDL},
+		{"control_users table", control.UsersTableDDL},
+		// From the form that asked for each piece of work, which nobody could switch on.
+		{"old control tables", "DROP TABLE IF EXISTS control_jobs; DROP TABLE IF EXISTS control_sessions"},
 		{"swarms table", swarms.SwarmsTableDDL},
 		{"swarm_nodes table", swarms.NodesTableDDL},
 		{"swarm_away table", swarms.AwayTableDDL},
@@ -618,7 +614,6 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/ui/settings", s.auth.Wrap(s.handleWebsiteSettings))
 	mux.HandleFunc("/api/ui/themes", s.auth.Wrap(s.handleWebsiteThemes))
 	mux.HandleFunc("/api/control", s.auth.Wrap(s.handleControl))
-	mux.HandleFunc("/api/control/jobs", s.auth.Wrap(s.handleControlJobs))
 	mux.HandleFunc("/api/btw", s.auth.Wrap(s.handleGetBtw))
 	mux.HandleFunc("/api/btw/new", s.auth.Wrap(s.handleNewBtw))
 	mux.HandleFunc("/api/session-index", s.auth.Wrap(s.handleApiSessionIndex))

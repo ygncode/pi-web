@@ -21,6 +21,9 @@ const (
 	sourceHub      = "hub"
 	// sourceHubAgent is a session of the hub, not its user. An older hub does not say so.
 	sourceHubAgent = "hub-agent"
+	// sourceOtherComputer is another computer of the website account. Whether its user or
+	// pi sent something is not known, so it never counts as the user.
+	sourceOtherComputer = "other-computer"
 
 	// localPIDHeader names the process of pi-web-ctl. It is a hint: a program here can
 	// name any. It decides where a change goes, never whether it is allowed.
@@ -28,6 +31,9 @@ const (
 )
 
 func (s *Server) messageSource(r *http.Request) string {
+	if _, ok := auth.FromOtherComputer(r.Context()); ok {
+		return sourceOtherComputer
+	}
 	switch {
 	case auth.FromRemoteLine(r.Context()):
 		return auth.RemoteEnrollment(r.Context())
@@ -43,7 +49,7 @@ func (s *Server) messageSource(r *http.Request) string {
 
 // isPerson is whether a message with this source was written by the user.
 func isPerson(source string) bool {
-	return source != "" && source != sourceHubAgent
+	return source != "" && source != sourceHubAgent && source != sourceOtherComputer
 }
 
 // callerSource is the source of the run that pi-web-ctl was started in.

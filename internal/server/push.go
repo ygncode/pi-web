@@ -15,7 +15,6 @@ import (
 	webpush "github.com/SherClockHolmes/webpush-go"
 
 	"pi-web/internal/agentdir"
-	"pi-web/internal/control"
 	"pi-web/internal/machines"
 	"pi-web/internal/sessions"
 )
@@ -243,17 +242,6 @@ func (m *PushManager) NotifySwarm(news swarmNews, ended string) {
 		"title":     title,
 		"body":      title + " " + swarmNewsBody(news.Kind),
 	}, 0)
-}
-
-// NotifyControlJob says that another computer asks for work, never for what. It has no
-// session: a click opens the app, which shows the request.
-func (m *PushManager) NotifyControlJob(computer, kind string) {
-	body := "wants to start work on this computer"
-	if kind == control.KindMessage {
-		body = "wants to go on with its work on this computer"
-	}
-	computer = sessions.PlainLine(computer, 100)
-	m.notify(map[string]string{"type": "control", "title": computer, "body": computer + " " + body, "url": "/"}, 0)
 }
 
 // NotifyScheduleDone sends a schedule-specific push when a scheduled run

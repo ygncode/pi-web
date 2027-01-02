@@ -5,7 +5,6 @@ package control
 import (
 	"database/sql"
 	"fmt"
-	"sync"
 	"time"
 )
 
@@ -25,17 +24,25 @@ const LogTableDDL = `CREATE TABLE IF NOT EXISTS control_log (
 	PRIMARY KEY (caller, kind, session_id, hour)
 )`
 
+// UsersTableDDL says which computers wrote to a session, so that they hear when a run of
+// it ends.
+const UsersTableDDL = `CREATE TABLE IF NOT EXISTS control_users (
+	session_id TEXT NOT NULL,
+	caller     TEXT NOT NULL,
+	PRIMARY KEY (session_id, caller)
+)`
+
 // Kind is what a computer did.
 type Kind string
 
 const (
-	Looked   Kind = "looked"   // lists of sessions, projects and models; how busy it is here; its own sessions
-	Refused  Kind = "refused"  // something it may not do
-	Asked    Kind = "asked"    // for work that waits for the user
-	Declined Kind = "declined" // the user said no
-	Began    Kind = "started"  // a session
-	Messaged Kind = "message"  // to a session it started
-	Stopped  Kind = "stopped"  // a session it started
+	Looked    Kind = "looked"
+	Began     Kind = "started" // a session
+	Messaged  Kind = "message"
+	Stopped   Kind = "stopped" // a run or a command
+	Deleted   Kind = "deleted"
+	Restarted Kind = "restarted" // pi-web
+	Changed   Kind = "changed"   // anything else
 )
 
 // Caller is the computer that asks. ID is that of the website, for one connection of
@@ -43,8 +50,6 @@ const (
 type Caller struct {
 	ID   string
 	Name string
-	// Grant is the permission it has now, see remote.ControlCaller. Not in the log.
-	Grant string
 }
 
 // Entry is one line of the log.
@@ -59,18 +64,9 @@ type Entry struct {
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
-	mu  sync.Mutex // one change of a job at a time
 }
 
 func NewStore(db *sql.DB, now func() time.Time) *Store { return &Store{db: db, now: now} }
-
-// wipe takes a deleted text out of the file as well: PRAGMA secure_delete, which initDB
-// sets, writes over it, and this empties the log that still has the old pages. A program
-// that reads the database at this moment can hold it up until the next time.
-func (s *Store) wipe() error {
-	_, err := s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
-	return err
-}
 
 // Note adds to the log.
 func (s *Store) Note(caller Caller, kind Kind, sessionID string) error {
@@ -106,4 +102,28 @@ func (s *Store) Log(limit int) ([]Entry, error) {
 		entries = append(entries, entry)
 	}
 	return entries, rows.Err()
+}
+
+// Uses notes that caller writes to the session.
+func (s *Store) Uses(caller Caller, sessionID string) error {
+	_, err := s.db.Exec(`INSERT INTO control_users (session_id, caller) VALUES (?, ?) ON CONFLICT DO NOTHING`, sessionID, caller.ID)
+	return err
+}
+
+// Users are the ids of the computers that wrote to the session.
+func (s *Store) Users(sessionID string) ([]string, error) {
+	rows, err := s.db.Query(`SELECT caller FROM control_users WHERE session_id = ?`, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
 }

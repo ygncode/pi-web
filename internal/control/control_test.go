@@ -17,7 +17,7 @@ func newTestStore(t *testing.T, now *time.Time) *Store {
 	}
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { db.Close() })
-	if _, err := db.Exec(LogTableDDL); err != nil {
+	if _, err := db.Exec(LogTableDDL + ";" + UsersTableDDL); err != nil {
 		t.Fatal(err)
 	}
 	return NewStore(db, func() time.Time { return *now })
@@ -27,7 +27,7 @@ func TestAskingAgainAndAgainIsOneLineAnHour(t *testing.T) {
 	now := time.Date(2027, 1, 1, 10, 0, 0, 0, time.UTC)
 	store := newTestStore(t, &now)
 	win := Caller{ID: "a", Name: "win"}
-	if err := store.Note(win, Refused, ""); err != nil {
+	if err := store.Note(win, Deleted, ""); err != nil {
 		t.Fatal(err)
 	}
 	for range maxLog + 5 {
@@ -47,7 +47,7 @@ func TestAskingAgainAndAgainIsOneLineAnHour(t *testing.T) {
 	for _, entry := range log[1:] {
 		counts[entry.Kind] = entry.Count
 	}
-	if counts[Looked] != maxLog+5 || counts[Refused] != 1 {
+	if counts[Looked] != maxLog+5 || counts[Deleted] != 1 {
 		t.Fatalf("%v", counts)
 	}
 }
@@ -64,5 +64,21 @@ func TestTheLogKeepsTheNewest(t *testing.T) {
 	log, err := store.Log(maxLog * 2)
 	if err != nil || len(log) != maxLog || log[0].SessionID != fmt.Sprint(maxLog+2) || log[maxLog-1].SessionID != "3" {
 		t.Fatalf("%d %v", len(log), err)
+	}
+}
+
+func TestTheComputersOfASession(t *testing.T) {
+	now := time.Now()
+	store := newTestStore(t, &now)
+	for _, id := range []string{"win", "win", "mac"} {
+		if err := store.Uses(Caller{ID: id}, "a.jsonl"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if users, err := store.Users("a.jsonl"); err != nil || len(users) != 2 {
+		t.Errorf("%v %v", users, err)
+	}
+	if users, err := store.Users("b.jsonl"); err != nil || len(users) != 0 {
+		t.Errorf("%v %v", users, err)
 	}
 }

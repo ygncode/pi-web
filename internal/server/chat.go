@@ -291,9 +291,6 @@ func (s *Server) handleCancelChat(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	if resolved, err := s.resolveSummary(r.URL.Query().Get("id")); err == nil {
-		s.stopControl(resolved.Session.ID)
-	}
 	s.cancelChat(w, r, s.isByUser)
 }
 

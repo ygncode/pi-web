@@ -46,20 +46,3 @@ func TestTitlesLeaveOutTheSender(t *testing.T) {
 		}
 	}
 }
-
-func TestAfterComputerMark(t *testing.T) {
-	message := func(role, text string) map[string]any {
-		return map[string]any{"type": "message", "message": map[string]any{"role": role, "content": []any{map[string]any{"type": "text", "text": text}}}}
-	}
-	entries := []map[string]any{
-		message("user", "[Sent from the computer \"win\" (OLD1)]\n\ncontinue"), message("assistant", "old"),
-		message("user", "[Sent from the computer \"win\", by the session \"x\" (NEW2)]\n\ncontinue"),
-		{"type": "model_change"}, message("toolResult", "[Sent from the computer \"win\" (NEW2)]"), message("assistant", "new"),
-	}
-	for id, want := range map[string]int{"OLD1": 1, "NEW2": 3, "": -1, "NONE": -1} {
-		after, ok := AfterComputerMark(entries, id)
-		if ok != (want >= 0) || ok && len(after) != want {
-			t.Errorf("%q: %d %v", id, len(after), ok)
-		}
-	}
-}

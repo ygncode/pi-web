@@ -502,7 +502,7 @@ func (s *Server) writeAutoUpdate(w http.ResponseWriter, r *http.Request, code in
 	if run := s.machineUpdate.snapshot(); run != nil {
 		status.Updating = run.Automatic && run.FinishedAt.IsZero()
 	}
-	if status.Last != nil && auth.FromRemoteLine(r.Context()) {
+	if _, isOther := auth.FromOtherComputer(r.Context()); status.Last != nil && (isOther || auth.FromRemoteLine(r.Context())) {
 		status.Last.Error = "" // the output of npm, with paths of this computer
 	}
 	writeJSON(w, code, status)
@@ -544,7 +544,8 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// Only a page of this pi-web can have shown it, and the first update waits for that.
-	if input.On == nil && r.Header.Get(machines.HubHeader) != "" {
+	_, isOther := auth.FromOtherComputer(r.Context())
+	if input.On == nil && (isOther || r.Header.Get(machines.HubHeader) != "") {
 		writeJSONError(w, http.StatusForbidden, "only the pages of this pi-web can say that something was read")
 		return
 	}
@@ -557,7 +558,7 @@ func (s *Server) handleChangeAutoUpdate(w http.ResponseWriter, r *http.Request) 
 	by := changedHere
 	if auth.FromRemoteLine(r.Context()) {
 		by = changedByWebsite
-	} else if r.Header.Get(machines.HubHeader) != "" {
+	} else if isOther || r.Header.Get(machines.HubHeader) != "" {
 		by = changedByHub
 	}
 	isFirstTold := false
