@@ -173,7 +173,8 @@ const (
 )
 
 // sendToComputer sends requests to another computer of the account, each once. A problem is
-// a remote.ControlProblem. byUser: the user pressed it on a page here, see isByUser.
+// a remote.ControlProblem. byUser: the user pressed it on a page here. By
+// fromBrowser at that moment, never by isByUser: that is also true when nobody is found who asks.
 func (s *Server) sendToComputer(id string, byUser bool) func(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error) {
 	return func(ctx context.Context, method, path string, header http.Header, body io.Reader) (*http.Response, error) {
 		ask := remote.ControlRequest{Computer: id, Method: method, Path: path, Body: body, ByUser: byUser, Headers: map[string]string{}}

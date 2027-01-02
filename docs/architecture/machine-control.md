@@ -37,7 +37,7 @@ the website.** A request never has that mark and the one of the website.
 | `/api/settings` | Refuses the terminal setting: off ends terminals that are open |
 | `/api/auto-update` | `on` works and is noted as `hub`. `read` and `told` are refused |
 | `/api/restart` | 409 unless a service is known to start pi-web again |
-| `/api/pause-session` | Only for a session of a swarm that is led from that computer (`isLedFrom`). A resume also needs its word that its user pressed it, `byUser` |
+| `/api/pause-session` | Only for a session of a swarm that is led from that computer (`isLedFrom`). A resume also needs its word that its user pressed it, `byUser`. That computer takes it from `fromBrowser` at the moment of the press and keeps it with the order, because an order can be sent much later |
 
 **A new check of `FromRemoteLine` or `HubHeader` has to decide for this mark too.**
 
