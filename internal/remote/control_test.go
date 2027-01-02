@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
@@ -378,5 +379,68 @@ func TestTheWebsitesListAndRefusalsReachPiWeb(t *testing.T) {
 		machine.mu.Lock()
 		defer machine.mu.Unlock()
 		return slices.Equal(machine.callers, []string{winID}) && slices.Equal(machine.refused, []string{winID})
+	})
+}
+
+func TestARenewedKeyIsTheSameConnection(t *testing.T) {
+	end, path, _, machine := used(t, true)
+	before, err := LoadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamp := configStamp(path)
+	end.send(frame{T: "renew-key"})
+	asked := end.waitFrame(func(f frame) bool { return f.T == "new-key" })
+	waiting, err := LoadConfig(path)
+	if err != nil || waiting.Key != before.Key || waiting.NextKey == "" || asked.Hash != keyHash(waiting.NextKey, waiting.MachineID) {
+		t.Fatalf("%+v %v, hash %q", waiting, err, asked.Hash)
+	}
+	// Asked again, it is the same key, and a word about another one counts for nothing.
+	end.send(frame{T: "renew-key"}, frame{T: "key-renewed", Hash: "other"})
+	if again := end.waitFrame(func(f frame) bool { return f.T == "new-key" }); again.Hash != asked.Hash {
+		t.Errorf("another key: %q", again.Hash)
+	}
+	end.send(frame{T: "key-renewed", Hash: asked.Hash})
+	waitFor(t, "the new key", func() bool {
+		now, err := LoadConfig(path)
+		return err == nil && now.Key == waiting.NextKey && now.NextKey == ""
+	})
+	if now, _ := LoadConfig(path); now.Enrollment() != before.Enrollment() || configStamp(path) != stamp {
+		t.Error("it counts as connected anew")
+	}
+	// The line is still there.
+	time.Sleep(5 * configCheck)
+	end.send(frame{T: "control-callers", IDs: []string{winID}})
+	waitFor(t, "a frame on the same line", func() bool {
+		machine.mu.Lock()
+		defer machine.mu.Unlock()
+		return len(machine.callers) == 1
+	})
+}
+
+func TestTheNextKeyIsTriedWhenTheOldOneOpensNothing(t *testing.T) {
+	config := testConfig("")
+	next := strings.Repeat("n", 43)
+	w := newWebsite(t)
+	refuse := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") == "Bearer "+config.Key {
+			rw.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.server.Config.Handler.ServeHTTP(rw, r)
+	}))
+	t.Cleanup(refuse.Close)
+	config.URL = refuse.URL
+	first := config.Enrollment()
+	config.NextKey = "prc_" + config.MachineID + "_" + next
+	path := ConfigPath(t.TempDir())
+	if err := SaveConfig(path, config); err != nil {
+		t.Fatal(err)
+	}
+	runClient(t, path, newFakeMachine(http.NotFoundHandler()))
+	w.accept()
+	waitFor(t, "the new key in the file", func() bool {
+		now, err := LoadConfig(path)
+		return err == nil && now.Key == config.NextKey && now.NextKey == "" && now.Enrollment() == first
 	})
 }

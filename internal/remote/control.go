@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -149,6 +150,11 @@ func (l *line) startControl(f frame) error {
 		refused = codeControlOff
 	case !machineIDPattern.MatchString(f.From), !machines.OtherComputerMaySend(path, method):
 		refused = machines.CodePathForbidden
+	}
+	// A computer that was added since the list came.
+	if refused == "" && l.callers != nil && !slices.Contains(l.callers, f.From) {
+		l.callers = append(slices.Clone(l.callers), f.From)
+		l.machine.SetControlCallers(l.enrollment, l.callers)
 	}
 	l.mu.Lock()
 	open, own := 0, 0
