@@ -27,7 +27,7 @@ func (s *Server) handleMachine(w http.ResponseWriter, r *http.Request) {
 		proxy = s.endingStream(proxy)
 	}
 	if r.Method == http.MethodPost && createsSession[rest] {
-		s.createAway(w, r, id, proxy)
+		s.createAway(w, r, awayTarget{key: id, send: proxy})
 		return
 	}
 	if rest == "api/restart" && s.machineUpdate.active() {

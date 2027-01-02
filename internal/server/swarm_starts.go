@@ -110,8 +110,8 @@ var errStartUnknown = errors.New("it is not known yet what became of a start")
 
 // settleStart asks what became of a start without a clear answer. id is "" when there is
 // no session, and its place is free again then.
-func (s *Server) settleStart(ctx context.Context, machine machines.Machine, place string) (id string, err error) {
-	id, isOpen, err := machines.Remote{Machine: machine}.WhatBecameOf(ctx, place)
+func (s *Server) settleStart(ctx context.Context, remote machines.Remote, place string) (id string, err error) {
+	id, isOpen, err := remote.WhatBecameOf(ctx, place)
 	switch {
 	case errors.Is(err, machines.ErrUnsupported):
 		return "", errors.Join(err, s.swarms.SettleUnsureStart(place)) // it keeps its place for a while
@@ -132,12 +132,12 @@ func (s *Server) askForStart(ctx context.Context, machineID, place string) (id s
 	if err := s.swarms.NoteUnsureStart(place); err != nil {
 		return "", err
 	}
-	machine, ok := s.machines.Lookup(machineID)
+	remote, ok := s.awayRemote(machineID)
 	if !ok {
 		return "", machines.ErrOffline
 	}
 	for range startAsks {
-		if id, err = s.settleStart(ctx, machine, place); err == nil || errors.Is(err, machines.ErrUnsupported) {
+		if id, err = s.settleStart(ctx, remote, place); err == nil || errors.Is(err, machines.ErrUnsupported) {
 			return id, err
 		}
 		select {
@@ -150,21 +150,21 @@ func (s *Server) askForStart(ctx context.Context, machineID, place string) (id s
 }
 
 // settleStarts is for those of a machine that did not answer then.
-func (s *Server) settleStarts(ctx context.Context, machine machines.Machine) error {
+func (s *Server) settleStarts(ctx context.Context, remote machines.Remote) error {
 	unsure, err := s.swarms.UnsureStarts()
 	if err != nil {
 		return err
 	}
 	var failed error
-	for _, place := range unsure[machine.ID] {
-		id, err := s.settleStart(ctx, machine, place)
+	for _, place := range unsure[remote.Machine.ID] {
+		id, err := s.settleStart(ctx, remote, place)
 		if err != nil && !errors.Is(err, machines.ErrUnsupported) {
 			failed = err
 		}
 		if err != nil || id == "" {
 			continue
 		}
-		if starter, err := s.swarms.AwayStartedBy(machine.ID, id); err == nil && starter != "" {
+		if starter, err := s.swarms.AwayStartedBy(remote.Machine.ID, id); err == nil && starter != "" {
 			s.noteSessionChanged(starter)
 			s.orderToPaused(ctx, starter)
 		}

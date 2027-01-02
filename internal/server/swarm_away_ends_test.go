@@ -72,7 +72,7 @@ func lookAt(t *testing.T, hub *Server) {
 	if !ok {
 		t.Fatal("no machine")
 	}
-	if err := hub.lookAway(t.Context(), machine, map[string]string{}); err != nil {
+	if err := hub.lookAway(t.Context(), machines.Remote{Machine: machine}, map[string]string{}); err != nil {
 		t.Fatal(err)
 	}
 }
