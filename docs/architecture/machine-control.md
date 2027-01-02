@@ -86,7 +86,7 @@ request is carried out, and **what cannot be logged is not done**. What is refus
 to the user here and on the website, not to a hub or another computer. `control_users` has which computers wrote to a session.
 
 A computer is known by the website's id **and** the enrollment of this one, so another website or account cannot speak for one of
-before. Compare the two together. Which computer asked is certain, as far as the website is.
+before. Compare the two together. After this computer is connected anew, sessions that another one started before belong to no known computer: its orders for them are refused, and the user stops or resumes them here. Which computer asked is certain, as far as the website is.
 
 ## Tests
 
