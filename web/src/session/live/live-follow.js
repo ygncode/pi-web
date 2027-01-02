@@ -260,6 +260,16 @@ export function createFollowScrollController({
   };
   on(windowImpl, 'pointerdown', onPointerDown, { passive: true });
 
+  // When the chat gets short enough to fit, or the window high enough, no scroll event tells it.
+  if (contentEl && windowImpl.ResizeObserver) {
+    const observer = new windowImpl.ResizeObserver(() => {
+      if (followBtn && isAtBottom(scrollImpls)) onScroll();
+    });
+    observer.observe(contentEl);
+    for (const part of contentEl.children) observer.observe(part);
+    cleanups.push(() => observer.disconnect());
+  }
+
   scrollToBottom(false, scrollImpls);
 
   return {

@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createFollowScrollController } from './live-follow.js';
 
-function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } = {}) {
+function setup({
+  scrollHeight = 2000,
+  innerHeight = 1000,
+  endsAtOlderMessage,
+  ResizeObserver,
+} = {}) {
   const dom = new JSDOM('<body><main id="content"></main></body>');
   const documentImpl = dom.window.document;
   Object.defineProperty(documentImpl.documentElement, 'scrollHeight', {
@@ -19,6 +24,7 @@ function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } =
     scrollY: 0,
     pageYOffset: 0,
     innerHeight,
+    ResizeObserver,
     scrollTo: vi.fn(),
     setTimeout: (cb) => {
       cb();
@@ -53,6 +59,30 @@ function setup({ scrollHeight = 2000, innerHeight = 1000, endsAtOlderMessage } =
 describe('createFollowScrollController', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it('hides the button when the chat gets too short to scroll, which no scroll event tells', () => {
+    const resized = [];
+    const disconnect = vi.fn();
+    const ResizeObserver = class {
+      constructor(callback) {
+        resized.push(callback);
+      }
+      observe() {}
+      disconnect = disconnect;
+    };
+    const { documentImpl, windowImpl, fire, controller } = setup({ ResizeObserver });
+    fire('wheel');
+    resized.forEach((callback) => callback());
+    expect(documentImpl.querySelector('.follow-button')).not.toBeNull();
+
+    windowImpl.innerHeight = 2000;
+    resized.forEach((callback) => callback());
+    expect(documentImpl.querySelector('.follow-button')).toBeNull();
+    expect(controller.isFollowing()).toBe(true);
+
+    controller.dispose();
+    expect(disconnect).toHaveBeenCalled();
+  });
 
   it('starts following and scrolls to bottom on init', () => {
     const { windowImpl, controller } = setup();
@@ -271,7 +301,7 @@ describe('createFollowScrollController', () => {
 
   it('takes its button with it and stops scrolling when disposed', () => {
     vi.useFakeTimers();
-    const dom = new JSDOM('<body></body>');
+    const dom = new JSDOM('<body><main id="content"></main></body>');
     const { document: documentImpl } = dom.window;
     dom.window.scrollTo = vi.fn();
     const frames = [];

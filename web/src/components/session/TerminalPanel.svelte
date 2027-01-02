@@ -277,7 +277,7 @@
     setHeight(panelEl.offsetHeight + step);
   }
 
-  // The button that jumps to the newest message floats above this panel.
+  // What floats above the message box, such as a notice with a button, is above this panel too.
   let crowded = $state(false);
   $effect(() => {
     if (!panelEl) return;
